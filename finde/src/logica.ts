@@ -17,6 +17,7 @@ export type Evento = {
   /** Nombre de una foto de fotos.ts. Tiene que mostrar el lugar o justo lo que se hace ahí; si no hay una así, se deja sin foto. */ foto?: string;
   /** Foto que el lugar u organizador nos dio con permiso escrito. Es una copia en nuestro sitio, nunca un enlace a la suya. */ imagen?: Imagen;
   nota?: Texto; reserva?: string;
+  /** Teléfono que publica el propio lugar, para confirmar antes de salir. */ telefono?: string;
   /** La fuente dice que es para niños. */ peques: boolean;
   /** Bajo techo; null = no se sabe. */ techo: boolean | null;
   /** Empieza a una hora fija: hay que llegar puntual. */ puntual?: boolean;
@@ -51,6 +52,12 @@ export function proxima(e: Evento, hoy: string): string | null {
 
 /** Un evento con fecha se revisa cada semana; un lugar que abre todo el año, cada mes. */
 export const sinRevisar = (e: Evento, hoy: string) => diasEntre(e.verificado, hoy) > (e.fijo ? 35 : 7);
+/** Si la fuente es de este año, no se contradice y la revisamos hace poco. Sin eso no se dice «abierto»: se dice qué suele abrir y se pide confirmar. */
+export const seguro = (e: Evento, hoy: string) => !sinRevisar(e, hoy) && !e.publicado && !e.dudoso;
+/** Pasadas dos semanas sin una agenda nueva, los eventos con fecha ya no se recomiendan: pudieron cambiar o cancelarse. */
+export const agendaVieja = (a: Pick<Agenda, 'actualizado'>, hoy: string) => diasEntre(a.actualizado, hoy) > 14;
+/** Feriado en que casi ningún lugar nos dijo si abre. */
+export const sinDatosDelDia = (eventos: Evento[], f: string) => eventos.filter((e) => e.fijo && e.cuando.some((p) => p.desde <= f && f <= p.hasta && p.salvo?.includes(f))).length > 10;
 /** Q por un niño de esa edad y un adulto; null si la fuente no da los dos precios. */
 export const entreDos = (e: Evento, edad: number | null) => (e.precio === null || e.adulto === undefined ? null : e.adulto + (edad !== null && e.libreHasta !== undefined && edad < e.libreHasta ? 0 : e.precio));
 
@@ -71,6 +78,7 @@ export function errores(e: any): string[] {
   if (typeof e.peques !== 'boolean' || ![true, false, null].includes(e.techo)) m.push('falta peques o techo');
   if (e.instagram !== undefined && !/^https:\/\/www\.instagram\.com\/[\w.]+\/$/.test(e.instagram)) m.push('instagram debe ser un perfil');
   if (e.imagen !== undefined && !(IMAGEN.test(e.imagen?.url) && typeof e.imagen.credito === 'string' && e.imagen.credito.trim() && fechaOk(e.imagen.permiso))) m.push('imagen sin permiso, sin crédito o fuera de nuestro sitio');
+  if (e.telefono !== undefined && !/^\+502\d{8}$/.test(e.telefono)) m.push('teléfono inválido');
   if (e.publicado !== undefined && !fechaOk(e.publicado)) m.push('publicado inválido');
   if (e.ideal !== undefined && !(Array.isArray(e.ideal) && e.ideal.length === 2 && e.ideal[0] <= e.ideal[1])) m.push('ideal inválido');
   if (e.fijo !== undefined && typeof e.fijo !== 'boolean') m.push('fijo inválido');

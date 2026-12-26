@@ -2,11 +2,11 @@ import { DEL_LUGAR } from '../src/lugares.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { elegir, elegirDia, espera, evaluar, km, otroDia, type Contexto } from '../src/elegir.ts';
+import { elegir, elegirDia, espera, evaluar, finde, km, otroDia, type Contexto } from '../src/elegir.ts';
 import { calendario } from '../src/calendario.ts';
 import { existsSync } from 'node:fs';
 import { CENTROS, lugares, porCentro, porVenir } from '../src/agenda.ts';
-import { anunciosDe, entreDos, errores, hoyGuate, leerAgenda, periodoEn, proxima, sinRevisar, sumar, type Evento } from '../src/logica.ts';
+import { agendaVieja, anunciosDe, entreDos, errores, hoyGuate, leerAgenda, periodoEn, proxima, seguro, sinDatosDelDia, sinRevisar, sumar, type Evento } from '../src/logica.ts';
 const agenda = JSON.parse(readFileSync(new URL('../datos/eventos.json', import.meta.url), 'utf8'));
 const evs: Evento[] = agenda.eventos, de = (id: string) => evs.find((e) => e.id === id)!;
 const ctx = (p: Partial<Contexto> = {}): Contexto => ({ edad: null, zona: null, siesta: null, gratis: false, lluvia: false, hoy: '2026-12-23', fecha: '2026-12-26', ahora: 600, ...p });
@@ -155,4 +155,20 @@ test('cada centro comercial junta lo suyo y su Instagram es el mismo que trae la
   const v = porCentro(evs, nadie, '2026-12-26', 540), iv = v.find((x) => x.nombre === 'Interplaza Villalobos')!;
   assert.ok(iv.planes.length >= 9); assert.equal(v.length, CENTROS.length);
   for (const x of CENTROS) if (x.instagram) assert.ok(evs.some((e) => x.en.test(e.lugar) && e.instagram === `https://www.instagram.com/${x.instagram}/`), x.nombre);
+});
+test('sin una revisión reciente no se asegura que esté abierto', () => {
+  const e = de('zoo-aurora'); assert.ok(seguro(e, '2027-01-20')); assert.ok(!seguro(e, '2027-03-01')); assert.ok(!seguro({ ...e, dudoso: true }, '2027-01-20')); assert.ok(!seguro({ ...e, publicado: '2025-06-19' }, '2027-01-20'));
+  assert.ok(!agendaVieja({ actualizado: '2026-12-26' }, '2027-01-09')); assert.ok(agendaVieja({ actualizado: '2026-12-26' }, '2027-01-10'));
+  assert.ok(sinDatosDelDia(evs, '2027-05-01')); assert.ok(!sinDatosDelDia(evs, '2027-04-30'));
+});
+test('el teléfono es de Guatemala o no entra', () => { assert.ok(evs.some((e) => e.telefono)); assert.ok(errores({ ...de('zoo-aurora'), telefono: '2213-8989' }).length); });
+test('el fin de semana trae sábado y domingo distintos, y el sábado mantiene lo propuesto', () => {
+  const fijos = evs.filter((e) => e.fijo);
+  for (const zona of ['Zona 1', 'Zona 10', 'Mixco']) for (const edad of [1, 3, 5]) {
+    const c = ctx({ hoy: '2027-01-20', fecha: '2027-01-20', ahora: 540, edad, zona }), v = finde(fijos, c, '2027-01-20');
+    assert.deepEqual(v.map((x) => x.fecha), ['2027-01-23', '2027-01-24']); assert.notEqual(v[0].plan.evento.id, v[1].plan.evento.id);
+    const prometidos = Object.fromEntries(v.map((x) => [x.fecha, x.plan.evento.id])), vistos: Record<string, string[]> = {};
+    for (const f of ['2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23']) { const t = elegirDia(fijos, { ...c, hoy: f, fecha: f, prometidos, vistos }, f).map((x) => x.evento.id); vistos[f] = t; if (f.endsWith('23')) assert.equal(t[0], prometidos[f], `${zona} ${edad}`); }
+  }
+  assert.deepEqual(finde(fijos, ctx({ hoy: '2027-01-23', fecha: '2027-01-23' }), '2027-01-23').map((x) => x.fecha), ['2027-01-24']); assert.deepEqual(finde(fijos, ctx({ hoy: '2027-01-24', fecha: '2027-01-24' }), '2027-01-24'), []);
 });

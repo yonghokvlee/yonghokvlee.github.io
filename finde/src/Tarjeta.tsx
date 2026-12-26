@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Boton, Guardar, rutas, T } from './base';
 import type { Plan } from './elegir';
 import { Foto } from './Foto';
-import { diaSemana, sinRevisar, type Idioma } from './logica';
+import { diaSemana, seguro, type Evento, type Idioma } from './logica';
 import { C, F, fotoDe } from './tema';
 import { cuandoIr, cuesta, type Textos } from './textos';
 
@@ -14,8 +14,8 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, i, t, guardado, alGuard
 }) {
   const { height } = useWindowDimensions(), { evento: e, periodo: p } = plan, grande = forma === 'grande', fila = forma === 'fila', sitio = e.lugar.split(',')[0];
   const dia = conDia && fecha !== hoy ? `${inicial(fecha, i)} ${+fecha.slice(8)}` : null, hora = p.de ? cuandoIr(p, e, { fecha, hoy, ahora }, t) : null, cuando = [dia, hora].filter(Boolean).join(' · ');
-  const unico = (['soloHoy', 'ultimo', 'nuevo'] as const).find((r) => plan.razones.includes(r));
-  const aviso = e.dudoso || (sinRevisar(e, hoy) && (numero || !e.fijo)) ? t.confirma : e.publicado && numero ? t.viejaFuente(e.publicado.slice(0, 4)) : numero && unico ? t.r[unico] : null;
+  const firme = seguro(e, hoy), unico = (['soloHoy', 'ultimo', 'nuevo'] as const).find((r) => plan.razones.includes(r));
+  const aviso = !firme && (numero || !e.fijo) ? t.confirma : numero && unico ? t.r[unico] : null;
   // Sin dato no se gasta un renglón en la lista; en los tres de hoy sí se dice que toca preguntar.
   const precio = numero || e.precio !== null || e.compra ? cuesta(e, edad, t) : null;
   const foto = sinFoto ? null : fotoDe(e), imagen = sinFoto ? undefined : e.imagen, hay = !!(foto || imagen), boton = <Guardar id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} sobre={!fila} />;
@@ -33,11 +33,14 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, i, t, guardado, alGuard
     </Pressable>
     {fila ? boton : <View style={s.esquina}>{boton}</View>}
     {grande ? <View style={s.botones}>
-      <Boton chico testID={`ir-${e.id}`} fuerte texto={t.mapa} etiqueta={`${t.mapa}, Google Maps: ${e.lugar}`} url={rutas(`${e.lugar}, ${e.zona}`).maps} />
-      {e.instagram ? <Boton chico borde testID={`directo-${e.id}`} texto="Instagram" etiqueta={`${t.enInstagram}: ${e.lugar}`} url={e.instagram} /> : null}
+      {firme ? null : <Boton chico fuerte testID={`confirmar-${e.id}`} texto={e.telefono ? t.llamar : t.confirmar} etiqueta={`${e.telefono ? t.llamar : t.confirmar}: ${e.lugar}`} url={confirmar(e)} />}
+      <Boton chico testID={`ir-${e.id}`} fuerte={firme} borde={!firme} texto={t.mapa} etiqueta={`${t.mapa}, Google Maps: ${e.lugar}`} url={rutas(`${e.lugar}, ${e.zona}`).maps} />
+      {e.instagram && firme ? <Boton chico borde testID={`directo-${e.id}`} texto="Instagram" etiqueta={`${t.enInstagram}: ${e.lugar}`} url={e.instagram} /> : null}
     </View> : null}
   </View>;
 }
+/** Por dónde se confirma más rápido: el teléfono del lugar, su Instagram o la publicación. */
+export const confirmar = (e: Evento) => (e.telefono ? `tel:${e.telefono}` : e.instagram ?? e.fuente.url);
 export const inicial = (f: string, i: Idioma) => ({ es: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ko: ['일', '월', '화', '수', '목', '금', '토'] })[i][diaSemana(f)];
 const s = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: C.linea, paddingVertical: 10 },
@@ -52,5 +55,5 @@ const s = StyleSheet.create({
   dato: { fontSize: 14, lineHeight: 20, color: C.gris },
   fuerte: { fontFamily: F.medio, color: C.tinta },
   esquina: { position: 'absolute', top: 4, right: 4 },
-  botones: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  botones: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
 });

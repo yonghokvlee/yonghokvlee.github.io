@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-25",
+  "actualizado": "2026-12-26",
   "eventos": [
     {
       "id": "pla-chocolateria-1226",
@@ -214,7 +214,7 @@
         "url": "https://museodelosninos.gt/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-26",
       "nota": {
         "es": "Q50 de 2 a 12 años y adultos. Q40 adultos mayores.",
         "en": "Q50 ages 2 to 12 and adults. Q40 seniors.",
@@ -235,7 +235,8 @@
       "foto": "lugar-ninos",
       "fijo": true,
       "adulto": 50,
-      "libreHasta": 2
+      "libreHasta": 2,
+      "telefono": "+50222138989"
     },
     {
       "id": "miraflores-nahual-1227",
@@ -664,7 +665,7 @@
         "url": "https://www.aurorazoo.org.gt",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-24",
+      "verificado": "2026-12-26",
       "peques": true,
       "techo": false,
       "nota": {
@@ -684,7 +685,8 @@
         "ko": "어떤 동물부터 보러 갈까?"
       },
       "foto": "lugar-zoo",
-      "adulto": 60
+      "adulto": 60,
+      "telefono": "+50224630463"
     },
     {
       "id": "miraflores-museo",
@@ -839,7 +841,13 @@
         "en": "Real Maya artifacts",
         "ko": "진짜 마야 유물 보기"
       },
-      "foto": "lugar-arqueologia"
+      "foto": "lugar-arqueologia",
+      "dudoso": true,
+      "nota": {
+        "es": "Las fuentes no coinciden: Prensa Libre dice de martes a domingo y el sitio del Ministerio, de lunes a viernes. Confirmá, sobre todo el fin de semana.",
+        "en": "Sources disagree: Prensa Libre says Tuesday to Sunday, the Ministry’s site says Monday to Friday. Check first, especially on weekends.",
+        "ko": "출처가 서로 달라요. 프렌사 리브레는 화~일요일, 문화체육부 사이트는 월~금요일이라고 해요. 특히 주말에는 먼저 확인하세요."
+      }
     },
     {
       "id": "historia-museo",
@@ -950,10 +958,11 @@
         "ko": "옛 과테말라 살펴보기"
       },
       "nota": {
-        "es": "El domingo cierra de 13:00 a 14:00.",
-        "en": "Closed from 1 to 2 pm on Sundays.",
-        "ko": "일요일에는 13시~14시에 문을 닫아요."
-      }
+        "es": "El domingo cierra de 13:00 a 14:00. Otra guía da un horario distinto: confirmá antes de ir.",
+        "en": "Closed 1 to 2 pm on Sunday. Another guide lists different hours, so check first.",
+        "ko": "일요일은 13~14시에 문을 닫아요. 다른 안내서에는 시간이 다르게 나와 있으니 먼저 확인하세요."
+      },
+      "dudoso": true
     },
     {
       "id": "sexta-luces",
@@ -1041,7 +1050,7 @@
         "url": "https://www.guatemala.com/eventos/eventos-familiares/pista-hielo-mixco-2026",
         "tipo": "prensa"
       },
-      "verificado": "2026-12-24",
+      "verificado": "2026-12-26",
       "peques": true,
       "techo": null,
       "nota": {
@@ -1214,7 +1223,6 @@
         "en": "Room to run and ride",
         "ko": "뛰고 자전거 타는 넓은 공간"
       },
-      "foto": "bicicleta",
       "nota": {
         "es": "En diciembre de 2026 el Ministerio de Cultura publicó sus horarios de fin de año. No encontramos el horario de cada día: confirmá si van temprano o tarde.",
         "en": "The Ministry of Culture posted holiday hours in December 2026. We couldn’t find the everyday hours, so check first if you’re going early or late.",
@@ -1224,7 +1232,7 @@
     {
       "precio": null,
       "edad": null,
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-26",
       "peques": true,
       "techo": true,
       "id": "skyzone-majadas",
@@ -1369,12 +1377,13 @@
         "es": "Saltar hasta cansarse",
         "en": "Jump until you drop",
         "ko": "지칠 때까지 점프"
-      }
+      },
+      "telefono": "+50223268118"
     },
     {
       "precio": null,
       "edad": null,
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-26",
       "peques": true,
       "techo": true,
       "id": "skyzone-cayala",
@@ -1524,7 +1533,7 @@
     {
       "precio": null,
       "edad": null,
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-26",
       "peques": true,
       "techo": true,
       "id": "skyzone-tiffany",
@@ -1674,7 +1683,7 @@
     {
       "precio": 1,
       "edad": null,
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-26",
       "peques": false,
       "techo": true,
       "id": "ferrocarril",
@@ -1844,7 +1853,7 @@
     },
     {
       "edad": null,
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-26",
       "peques": true,
       "techo": true,
       "id": "biblio-nacional",
@@ -1911,11 +1920,12 @@
         "en": "Pick a story and read together",
         "ko": "동화책 골라 함께 읽기"
       },
-      "foto": "lugar-biblioteca"
+      "foto": "lugar-biblioteca",
+      "telefono": "+50222322443"
     },
     {
       "edad": null,
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-26",
       "peques": true,
       "techo": true,
       "id": "cce-biblioteca",
@@ -2000,11 +2010,12 @@
         "en": "Stories in a quiet corner",
         "ko": "조용한 자리에서 동화 읽기"
       },
-      "foto": "cuentos"
+      "foto": "cuentos",
+      "telefono": "+50223772200"
     },
     {
       "edad": null,
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-26",
       "peques": true,
       "techo": true,
       "id": "air-square",
@@ -2021,7 +2032,7 @@
         {
           "desde": "2026-12-23",
           "hasta": "2027-12-31",
-          "de": "12:00",
+          "de": "11:00",
           "a": "20:00",
           "dias": [
             1,
@@ -2120,7 +2131,8 @@
         "es": "Una hora de puros saltos",
         "en": "A full hour of jumping",
         "ko": "한 시간 내내 점프"
-      }
+      },
+      "telefono": "+50250189970"
     },
     {
       "id": "pradera-trencito",
@@ -2483,16 +2495,16 @@
       "precio": 15,
       "edad": null,
       "nota": {
-        "es": "Q15 por niño. También cierra el Miércoles Santo.",
-        "en": "Q15 per child. Also closed on Holy Wednesday.",
-        "ko": "아이 Q15. 성주간 수요일에도 쉬어요."
+        "es": "Q15 por niño y Q45 por adulto. También cierra el Miércoles Santo.",
+        "en": "Q15 per child, Q45 per adult. Also closed on Holy Wednesday.",
+        "ko": "어린이 Q15, 어른 Q45. 성주간 수요일에도 쉬어요."
       },
       "fuente": {
         "nombre": "Museo Ixchel",
         "url": "https://ixchelm.squarespace.com/vistanos-1",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-26",
       "peques": false,
       "techo": true,
       "fijo": true,
@@ -2506,7 +2518,9 @@
         "en": "Find your color in the huipiles",
         "ko": "전통 옷에서 좋아하는 색 찾기"
       },
-      "foto": "lugar-ixchel"
+      "foto": "lugar-ixchel",
+      "telefono": "+50223618081",
+      "adulto": 45
     },
     {
       "id": "sky-city",
@@ -4031,7 +4045,7 @@
         "url": "https://culturaguate.gob.gt/palacio-nacional-de-la-cultura/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-26",
       "peques": false,
       "techo": true,
       "ideal": [
@@ -5536,7 +5550,7 @@
       "publicado": "2025-06-05"
     },
     {
-      "verificado": "2026-12-24",
+      "verificado": "2026-12-26",
       "peques": true,
       "id": "kidz-playhouse",
       "categoria": "parque",
@@ -5600,7 +5614,7 @@
       "foto": "tobogan"
     },
     {
-      "verificado": "2026-12-24",
+      "verificado": "2026-12-26",
       "peques": true,
       "id": "loops-toddler",
       "categoria": "parque",
@@ -5746,7 +5760,8 @@
         "ko": "Q80은 놀이터 팔찌 값이에요. 한 번 타기는 Q39예요."
       },
       "instagram": "https://www.instagram.com/loops.gt/",
-      "foto": "carrito"
+      "foto": "carrito",
+      "telefono": "+50266373339"
     },
     {
       "verificado": "2026-12-23",
@@ -5936,7 +5951,7 @@
         "url": "https://banguat.gob.gt/page/museo-numismatico-de-guatemala",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-26",
       "peques": false,
       "techo": true,
       "ideal": [
@@ -5950,7 +5965,8 @@
         "ko": "옛날 동전과 지폐 구경하기"
       },
       "instagram": "https://www.instagram.com/banguat/",
-      "foto": "monedas"
+      "foto": "monedas",
+      "telefono": "+50224296000"
     },
     {
       "verificado": "2026-12-23",
@@ -6100,7 +6116,7 @@
         "url": "https://www.guatemala.com/eventos/eventos-familiares/pista-de-hielo-en-fraijanes-2026",
         "tipo": "prensa"
       },
-      "verificado": "2026-12-24",
+      "verificado": "2026-12-26",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -6117,7 +6133,8 @@
         "en": "Ice skating in the park",
         "ko": "공원에서 스케이트 타기"
       },
-      "foto": "pistahielo"
+      "foto": "pistahielo",
+      "dudoso": true
     },
     {
       "id": "antigua-nacimiento-2026",

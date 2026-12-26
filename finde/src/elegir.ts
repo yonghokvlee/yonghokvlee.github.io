@@ -1,4 +1,4 @@
-import { entreDos, periodoEn, proxima, sumar, type Evento, type Periodo } from './logica.ts';
+import { entreDos, periodoEn, proxima, sumar, type Evento, type Periodo, diaSemana, seguro } from './logica.ts';
 
 /** Centro aproximado de cada zona. Solo sirve para decir cerca, medio o lejos; no es una ubicación exacta. */
 export const ZONAS: Record<string, [number, number]> = {
@@ -13,7 +13,7 @@ export function km(a: string, b: string): number | null {
   return x && y ? Math.hypot((x[0] - y[0]) * 110.6, (x[1] - y[1]) * 107.7) : null;
 }
 export type Perfil = { edad: number | null; zona: string | null; siesta: string | null; gratis: boolean };
-export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde medianoche. */ ahora: number; lluvia: boolean; /** Qué salió entre los tres cada día. */ vistos?: Record<string, string[]>; /** Lo que la familia apartó, y hasta qué día. */ fuera?: Record<string, string> };
+export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde medianoche. */ ahora: number; lluvia: boolean; /** El primero que ya se les propuso para un día que viene: se respeta cuando llega. */ prometidos?: Record<string, string>; /** Qué salió entre los tres cada día. */ vistos?: Record<string, string[]>; /** Lo que la familia apartó, y hasta qué día. */ fuera?: Record<string, string> };
 export type Razon = 'tuZona' | 'cerca' | 'techo' | 'siesta' | 'ultimo' | 'soloHoy' | 'peques' | 'nuevo';
 export type Plan = { evento: Evento; periodo: Periodo; razones: Razon[]; puntos: number; /** Kilómetros aproximados entre el centro de las dos zonas. */ lejos?: number };
 
@@ -74,7 +74,7 @@ const turno = (id: string, fecha: string) => ([...`${id}${fecha}`].reduce((a, c)
 const lugar = (e: Evento) => e.lugar.split(',')[0];
 const MANANA = 8 * 60 + 30; // para otro día se supone que salen por la mañana
 /** El primero tiene que resolver la salida solo: se puede ir ya, queda a mano, dice cuánto cuesta y tiene datos de este año. */
-const dudas = ({ evento: e, periodo: p, lejos }: Plan, c: Contexto) => (espera(p, c.fecha === c.hoy ? c : { fecha: c.fecha, hoy: c.fecha, ahora: MANANA }) > YA ? 40 : 0) + Math.max(0, (lejos ?? 0) - 4) * 0.8 + (e.precio === null ? 6 : 0) + (e.publicado ? 6 : 0) + (e.dudoso ? 6 : 0) + (c.edad !== null && c.edad < (e.ideal?.[0] ?? 0) ? 5 : 0) + (e.foto || e.imagen ? 0 : 3);
+const dudas = ({ evento: e, periodo: p, lejos }: Plan, c: Contexto) => (espera(p, c.fecha === c.hoy ? c : { fecha: c.fecha, hoy: c.fecha, ahora: MANANA }) > YA ? 40 : 0) + Math.max(0, (lejos ?? 0) - 4) * 0.8 + (e.precio === null ? 6 : 0) + (seguro(e, c.hoy) ? 0 : 6) + (c.edad !== null && c.edad < (e.ideal?.[0] ?? 0) ? 5 : 0) + (e.foto || e.imagen ? 0 : 3);
 /** Tres planes distintos entre sí: no repite lugar y prefiere variar el tipo. Los lugares nuevos se reparten de uno en uno para que alcancen semanas. */
 export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   const quedan = eventos.filter((e) => !(c.fuera?.[e.id] && c.fuera[e.id] >= c.fecha)).map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c)), van: Plan[] = [];
@@ -82,7 +82,7 @@ export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   while (van.length < cuantos && quedan.length) {
     const ya = van.some(nuevo), ultimo = van.length === cuantos - 1;
     // Lo que ya se les mostró hoy se queda mientras todavía sirva.
-    const nota = (x: Plan) => x.puntos + (c.vistos?.[c.fecha]?.includes(x.evento.id) ? 6 : 0) + turno(x.evento.id, c.fecha) - repetido(x, c) - (van.length ? 0 : dudas(x, c)) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 4 * van.filter((v) => v.evento.categoria === x.evento.categoria).length
+    const nota = (x: Plan) => x.puntos + (c.vistos?.[c.fecha]?.includes(x.evento.id) ? 6 : 0) + (!van.length && c.prometidos?.[c.fecha] === x.evento.id ? 15 : 0) + turno(x.evento.id, c.fecha) - repetido(x, c) - (van.length ? 0 : dudas(x, c)) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 4 * van.filter((v) => v.evento.categoria === x.evento.categoria).length
       + (nuevo(x) ? (ya && x.evento.fijo ? -6 : ultimo && !ya ? 12 : 0) : 0);
     quedan.sort((a, b) => nota(b) - nota(a) || a.evento.id.localeCompare(b.evento.id));
     const x = quedan.shift()!;
@@ -95,6 +95,15 @@ export function elegirDia(eventos: Evento[], c: Contexto, desde: string): Plan[]
   const vistos = { ...c.vistos };
   for (let f = desde; f < c.fecha; f = sumar(f, 1)) vistos[f] ??= elegir(eventos, { ...c, fecha: f, lluvia: false, vistos }).map((x) => x.evento.id);
   return elegir(eventos, { ...c, vistos });
+}
+/** Un plan distinto para el sábado y otro para el domingo de esta semana. El sábado queda solo el domingo, y el domingo ninguno. */
+export function finde(eventos: Evento[], c: Contexto, desde: string): { fecha: string; plan: Plan }[] {
+  const falta = (7 - diaSemana(desde)) % 7, dias = [falta - 1, falta].filter((k) => k > 0).map((k) => sumar(desde, k)), van: { fecha: string; plan: Plan }[] = [];
+  for (const fecha of dias) {
+    const [plan] = elegirDia(eventos.filter((e) => !van.some((v) => v.plan.evento.id === e.id)), { ...c, fecha, lluvia: false }, desde);
+    if (plan) van.push({ fecha, plan });
+  }
+  return van;
 }
 /** Próximo día, dentro de una semana, con tres planes. */
 export function otroDia(eventos: Evento[], c: Contexto): string | null {

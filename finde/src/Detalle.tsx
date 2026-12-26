@@ -8,7 +8,7 @@ import { Foto } from './Foto';
 import { sinRevisar, type Evento, type Idioma } from './logica';
 import { DEL_LUGAR } from './lugares';
 import { C, F, fotoDe } from './tema';
-import { fechaCorta, horario, nombreDia, precioDe, type Textos } from './textos';
+import { fechaCorta, horario, mesAnio, nombreDia, precioDe, type Textos } from './textos';
 
 /** Dice siempre de dónde sale la foto y si muestra el lugar o solo el ambiente. */
 function Credito({ e, t }: { e: Evento; t: Textos }) {
@@ -21,7 +21,7 @@ function Credito({ e, t }: { e: Evento; t: Textos }) {
 }
 /** Todo sobre un plan en una hoja: cuándo, dónde, cuánto y cada enlace una sola vez. */
 export function Detalle({ plan, fecha, hoy, i, t, guardado, alGuardar, apartado, alApartar, cerrar }: { plan: Plan; fecha: string; hoy: string; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; /** Ya se pidió no sugerirlo. */ apartado: boolean; /** Días sin sugerirlo; 0 lo devuelve. */ alApartar: (dias: number) => void; cerrar: () => void }) {
-  const m = useSafeAreaInsets(), { evento: e, periodo: p } = plan, sitio = `${e.lugar}, ${e.zona}`, r = rutas(sitio), hora = horario(p, e, t), precio = precioDe(e, t);
+  const m = useSafeAreaInsets(), { evento: e, periodo: p } = plan, sitio = `${e.lugar}, ${e.zona}`, r = rutas(sitio), hora = horario(p, e, t, hoy), precio = precioDe(e, t);
   const ultimo = e.cuando.reduce((a, x) => (x.hasta > a ? x.hasta : a), ''), sigue = !e.fijo && ultimo > fecha ? `${t.hasta} ${fechaCorta(ultimo, i)}` : null;
   const mensaje = `${e.titulo[i]}\n${nombreDia(fecha, i)}, ${fechaCorta(fecha, i)}, ${hora}\n${sitio}\n${r.maps}\n${precio}\n${e.fuente.url}\n${t.visto}`;
   const datos: [string, string][] = [[t.cuando, [`${nombreDia(fecha, i)}, ${fechaCorta(fecha, i)}`, hora, sigue].filter(Boolean).join('\n')], [t.donde, `${sitio}${plan.lejos ? ` · ≈${plan.lejos} km` : ''}`], [t.precio, precio], [t.edad, e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : e.ideal ? `${t.edadNo}; ${t.creemos(...e.ideal)}` : t.edadNo], [t.fuente, `${e.fuente.nombre} · ${t.revisado} ${fechaCorta(e.verificado, i)}`]];
@@ -35,12 +35,13 @@ export function Detalle({ plan, fecha, hoy, i, t, guardado, alGuardar, apartado,
         <Foto cual={foto} imagen={e.imagen} style={{ height: 190, borderRadius: 0 }} />
         <View style={{ padding: 20, paddingTop: hay ? 16 : 4 }}>
           <T role="heading" style={s.titulo}>{e.titulo[i]}</T>{e.gancho ? <T>{e.gancho[i]}</T> : null}
-          {sinRevisar(e, hoy) ? <T testID={`viejo-${e.id}`} style={{ fontFamily: F.medio, marginTop: 8 }}>{t.viejo(fechaCorta(e.verificado, i))}</T> : null}
+          {sinRevisar(e, hoy) ? <T testID={`viejo-${e.id}`} style={{ fontFamily: F.medio, marginTop: 8 }}>{t.viejo(fechaCorta(e.verificado, i))}</T> : e.publicado ? <T testID={`viejo-${e.id}`} style={{ fontFamily: F.medio, marginTop: 8 }}>{t.deEl(mesAnio(e.publicado, i))}</T> : e.dudoso ? <T style={{ fontFamily: F.medio, marginTop: 8 }}>{t.confirma}</T> : null}
           <View style={{ marginVertical: 12 }}>{datos.map(([k, v]) => <View key={k} style={s.dato}><T style={s.clave}>{k}</T><T style={{ flex: 1 }}>{v}</T></View>)}</View>
           {e.nota ? <T style={{ marginBottom: 14 }}>{e.nota[i]}</T> : null}
           <T style={{ color: C.gris }}>{t.mapa}</T>
           <View style={s.dos}><View style={{ flex: 1 }}><Boton fuerte chico testID={`mapa-${e.id}`} texto="Google Maps" etiqueta={`${t.mapa}, Google Maps: ${sitio}`} url={r.maps} /></View><View style={{ flex: 1 }}><Boton fuerte chico testID={`waze-${e.id}`} texto="Waze" etiqueta={`${t.mapa}, Waze: ${sitio}`} url={r.waze} /></View></View>
           <View style={{ marginTop: 8 }}>
+            {e.telefono ? <Boton renglon testID={`llamar-${e.id}`} texto={`${t.llamar} ${e.telefono.slice(4, 8)}-${e.telefono.slice(8)}`} etiqueta={`${t.llamar}: ${e.lugar}`} url={`tel:${e.telefono}`} /> : null}
             {e.instagram ? <Boton renglon testID={`insta-${e.id}`} texto={t.enInstagram} etiqueta={`Instagram: ${e.lugar}`} url={e.instagram} /> : null}
             <Boton renglon testID={`fuente-${e.id}`} texto={t.original} etiqueta={`${t.original}: ${e.fuente.nombre}`} url={e.fuente.url} />
             <Boton renglon testID={`compartir-${e.id}`} texto={t.compartir} etiqueta={`${t.compartir}: ${e.titulo[i]}`} url={`https://wa.me/?text=${encodeURIComponent(mensaje)}`} />
