@@ -115,7 +115,7 @@ export const RECETAS = {
     ['normal', ['corriente', 'ascensores', 'noria', 'zarzas', 'hongos', 'espiral', 'puente', 'cortina', 'bifurca'], 'Más alto que la lluvia', 'Higher Than Rain', '비보다 높이', { grande: 1 }],
     ['vivo', ['espiral', 'zarzas', 'pozo', 'cortina', 'pendulos'], 'Nada se queda quieto', 'Nothing Sits Still', '전부 움직여요', { reto: 1 }],
     ['racha', ['ascensores', 'hongos', 'bifurca'], 'Un hilo de nubes', 'A Thread of Clouds', '구름 한 줄', { n: [8, 11, 14] }],
-    ['tormenta', ['ascensores', 'travesia', 'espiral', 'hongos'], 'Nubes enojadas', 'Grumpy Clouds', '화난 구름', { per: 5.5 }],
+    ['tormenta', ['ascensores', 'travesia', 'espiral', 'hongos'], 'Nubes enojadas', 'Grumpy Clouds', '화난 구름', { per: 6.4 }],
     ['hambre', ['hongos', 'corriente', 'espiral', 'travesia'], 'La sopa está arriba', 'Soup’s Upstairs', '밥은 꼭대기에', { per: 7.4 }],
   ],
   6: [
@@ -134,7 +134,7 @@ export const RECETAS = {
     ['normal', ['repisas', 'patrulla', 'noria', 'cintas', 'cocos', 'impostores', 'zarzas', 'hongos', 'cintas'], 'El mercado de arriba', 'The Upper Market', '하늘 시장', { grande: 1 }],
     ['ritmo', ['espiral', 'cortina', 'pendulos', 'pozo', 'noria'], 'Concierto difícil', 'Encore!', '앙코르!', { reto: 1 }],
     ['hambre', ['repisas', 'cintas', 'cocos', 'pozo'], 'Olor a fritanga', 'Something’s Frying', '시장 냄새에 꼬르륵', { per: 7 }],
-    ['tormenta', ['repisas', 'noria', 'pozo', 'bifurca'], 'Se fue la luz', 'Power Cut', '정전이에요', { per: 5.2 }],
+    ['tormenta', ['repisas', 'noria', 'pozo', 'bifurca'], 'Se fue la luz', 'Power Cut', '정전이에요', { per: 6 }],
     ['racha', ['noria', 'repisas', 'escalones'], 'Rebaja relámpago', 'Everything Must Go', '쉬지 않고 담기', { n: [6, 8, 11] }],
   ],
   7: [
@@ -154,7 +154,7 @@ export const RECETAS = {
     ['marea', ['cortina', 'puente', 'pendulos', 'impostores', 'pozo', 'espiral'], 'Chamuscado', 'Singed', '꼬리 끝이 탔어요', { v: 153, tipo: 'lava', reto: 1 }],
     ['racha', ['espiral', 'geiser', 'escalones'], 'Reguero de pólvora', 'Like Wildfire', '불꽃처럼 이어서', { n: [7, 10, 13] }],
     ['hambre', ['espiral', 'geiser', 'corriente', 'pozo'], 'Hambre volcánica', 'Volcanic Hunger', '화산만큼 배고파', { per: 6.6 }],
-    ['tormenta', ['puente', 'espiral', 'noria', 'pozo'], 'Rayos y ceniza', 'Ash and Lightning', '번개와 화산재', { per: 4.9 }],
+    ['tormenta', ['puente', 'espiral', 'noria', 'pozo'], 'Rayos y ceniza', 'Ash and Lightning', '번개와 화산재', { per: 5.6 }],
   ],
   8: [
     ['torre', ['hojas', 'patrulla', 'escalones', 'cortina', 'espiral'], 'La torre más alta', 'The Tallest Stack', '가장 높이 쌓기', { corto: 1 }],
