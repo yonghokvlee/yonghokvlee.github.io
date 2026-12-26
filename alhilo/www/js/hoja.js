@@ -1,6 +1,6 @@
 // La lista como una sola imagen: lo que se manda por WhatsApp o se enseña en el mostrador.
 const TINTA = '#1D2022', SUAVE = '#4C5254', HILO = '#FF4A1C', W = 1080, M = 64;
-const foto = url => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = url; });
+const foto = url => new Promise(r => { if (!url) { r(null); return; } const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = url; });
 const letra = (c, t, x, y, f, color = TINTA, al = 'left') => { c.font = f; c.fillStyle = color; c.textAlign = al; c.fillText(t, x, y); };
 const N = '"Big Shoulders","Noto Sans KR","Noto Sans CJK KR",sans-serif', T = '"Hanken Grotesk","Noto Sans KR","Noto Sans CJK KR",sans-serif';
 // Parte un texto en renglones que caben

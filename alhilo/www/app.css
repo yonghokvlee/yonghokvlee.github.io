@@ -94,3 +94,5 @@ button.pregunta{display:flex;align-items:center;justify-content:center;gap:8px}b
 .cuentas{display:grid;gap:4px;margin:0}.cuentas div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.cuentas dd{margin:0;font:800 28px/1.1 var(--n)}.cuentas small{display:block;color:var(--suave)}.cuentas .q{border-top:1.5px solid var(--tinta);padding-top:6px;font-weight:700}
 .recibi .caja{border:1.5px solid var(--tinta);border-radius:4px;background:#fff;padding:0 12px;justify-content:flex-start}.recibi .caja input{text-align:left}.quit{display:flex;justify-content:space-between;align-items:center}
 .jale.ojo2{font-weight:700}
+.eligeobra select{font:inherit;font-weight:700;min-height:48px;max-width:58%;padding:0 10px;border:1.5px solid var(--tinta);border-radius:4px;background:#fff;color:var(--tinta)}
+.cuentas dd{white-space:nowrap}
