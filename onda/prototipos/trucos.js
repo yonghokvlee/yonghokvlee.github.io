@@ -48,13 +48,13 @@ async function buey(E, t, G, X) {
   const orden = revuelve(COSAS), dentro = [0, 1, 2].map(() => revuelve([0, 1, 2])), donde = orden.map((k, i) => { const a = Math.floor(i / 6), b = i % 3; return { k, en: [a, b, (Math.floor(i % 6 / 3) + a + b) % 3].map((v, r) => dentro[r][v]) }; }), dio = [];
   E.di(t.a);
   while (dio.length < 3) {
-    E.z.innerHTML = `<div class="fas">${revuelve(donde).reduce((l, x) => (l[x.en[dio.length]].push(x.k), l), [[], [], []]).map((l, i) => `<button class="fa f${i}" data-f="${i}"><i></i>${l.map(k => `<span>${X[k][0]}</span>`).join("")}<i></i></button>`).join("")}</div>`;
-    const x = await E.toca(E.z, ".fa"); x.classList.add("va"); dio.push(+x.dataset.f); E.gira(+x.dataset.f - 1); await E.espera(380); E.gira(0); if (dio.length < 3) E.di(t.otra[dio.length - 1]);
+    E.z.className = "z tela alta"; E.z.innerHTML = `${patas(1)}<div class="fas">${revuelve(donde).reduce((l, x) => (l[x.en[dio.length]].push(x.k), l), [[], [], []]).map((l, i) => `<button class="fa f${i}" data-f="${i}"><i></i>${l.map(k => `<span>${X[k][0]}</span>`).join("")}<i></i></button>`).join("")}</div>`;
+    const x = await E.toca(E.z, ".fa"); x.classList.add("va"); dio.push(+x.dataset.f); E.gira((+x.dataset.f - 1) * .5); await E.espera(380); E.gira(0); if (dio.length < 3) E.di(t.otra[dio.length - 1]);
   }
-  E.z.innerHTML = ""; E.di(t.b); await E.redoble(); const k = donde.find(d => d.en.every((v, r) => v === dio[r]))?.k; if (!k) { E.pose("asusta"); E.di(t.trampa); await E.espera(2200); return buey(E, t, G, X); }
+  E.z.className = "z"; E.z.innerHTML = ""; E.di(t.b); await E.redoble(); const k = donde.find(d => d.en.every((v, r) => v === dio[r]))?.k; if (!k) { E.pose("asusta"); E.di(t.trampa); await E.espera(2200); return buey(E, t, G, X); }
   E.pose("pillo rie"); Son.triunfo(true); E.di(t.fin); E.grande(X[k][0]); await E.espera(1800);
   const v = G.dichas[k] = (G.dichas[k] || 0) + 1, [, uno, si, no, cuatro, cinco] = X[k]; E.z.innerHTML = `<div class="papel"><p>${[uno, cinco, cuatro][(v - 1) % 3]}</p></div>`; $(".gran").classList.add("arr"); E.di("");
-  const r = await E.botones([t.si, t.no], "dos"); E.pose(r ? "asusta" : "pillo rie"); if (v % 3 === 1) { E.z.innerHTML = `<div class="papel"><p>${r ? no : si}</p></div>`; await E.espera(2600); } $(".gran")?.remove();
+  const r = await E.botones([t.si, t.no], "dos"); if (!r) { const y = { i: 1, k, v: [1, 5, 4][(v - 1) % 3] }; G.yo = [y, ...G.yo.filter(z => z.k !== k || z.v !== y.v)]; } E.pose(r ? "asusta" : "pillo rie"); if (v % 3 === 1) { E.z.innerHTML = `<div class="papel"><p>${r ? no : si}</p></div>`; await E.espera(2600); } $(".gran")?.remove();
 }
 /* 0 rata: del cuarto toque en adelante va del doce para atrás. Quien cuenta hasta dieciséis cae en el suyo. */
 async function rata(E, t) {

@@ -13,8 +13,8 @@ export const MANIA = {
   3: f => { const d = lado(); return f === 0 ? { d, uno: () => {}, dos: V => V.oreja(d, 260) } : f === 1 ? { d, uno: V => { V.oreja(1); V.oreja(-1); }, dos: V => V.oreja(-d, 0) } : { d, uno: V => V.oreja(d, 200), dos: V => V.oreja(-d, 200) }; },
   // serpiente: saca la lengua. Una vez, para ese lado; dos veces, para el otro.
   5: f => { const d = lado(), doble = f > 0 && Math.random() < .5; return { d, uno: V => V.lengua(doble ? -d : f === 2 && !doble ? d : 0), dos: V => V.lengua(doble ? -d : f === 2 && !doble ? 0 : d) }; },
-  // mono: no se le nota nada. Apuesta a lo que uno va a repetir.
-  8: (f, h, ataca) => { const p = adivina(h); return { d: ataca ? -p : p, uno: () => {}, dos: V => V.cuenta(), mente: true }; },
+  // mono: enseña para dónde cree que uno va. Hay que hacer lo contrario. Al final ya no lo enseña.
+  8: (f, h, ataca) => { const p = adivina(h); return { d: ataca ? -p : p, uno: V => f < 2 && V.globo(p), dos: V => { V.cuenta(); f === 1 && V.globo(0); }, mente: true }; },
   // dragón: truena por un lado y él huye para el otro.
   4: f => { const d = lado(); return { d, uno: V => f && V.rayo(f === 1 ? -d : d, .55), dos: V => V.rayo(-d, 1) }; },
   // rata: no avisa, pero sigue un orden que se repite.
@@ -29,4 +29,4 @@ export const MANIA = {
   11: f => { const d = lado(), a = ent(3, 4) + f, b = a - 2; return f ? { d, uno: V => V.monedas(-d, a, b), dos: V => V.caen(d, f + 2) } : { d, uno: V => V.monedas(d, a, b), dos: () => {} }; },
   11: f => { const d = lado(), a = [ent(3, 4), ent(4, 5), ent(5, 7)][f], b = a - [2, 1, 1][f]; return { d, uno: V => V.monedas(d, a, b), dos: () => {} }; },
 };
-export const META = { 1: 4 }, meta = i => META[i] ?? 6;
+export const META = { 1: 4 }, meta = i => META[i] ?? 4;
