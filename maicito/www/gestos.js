@@ -46,7 +46,7 @@ const tapa = (l, html, cl = "") => { const e = $(`.mitad.l${l} .tapa`); e.classN
 /** Un aviso en la barra del tiempo, de cara al lado l: así nunca tapa una carta. */
 const avisa = (l, x, ms) => { const e = $(".tiempo"); if (!e) return; e.dataset.x = x; e.className = `tiempo avisa a${l}`; clearTimeout(quita); quita = setTimeout(() => { e.className = "tiempo"; }, ms); }; let quita = 0;
 /** Ya hay resultado: la barra se queda callada. */
-const calla = () => { clearTimeout(quita); const e = $(".tiempo"); if (e) e.className = "tiempo"; };
+const calla = () => { clearTimeout(quita); document.querySelectorAll(".mitad.abre").forEach(m => m.classList.remove("abre")); const e = $(".tiempo"); if (e) e.className = "tiempo"; };
 /** El lado que no actúa ve su cartón a media luz y no puede tocarlo hasta que se acabe la ventaja. */
 const aguarda = () => { const o = 1 - G.act, e = $(".tiempo"); tapa(o, espera ? "<i></i>" : "", "robo"); if (e && espera) { e.dataset.x = X.T.robenla; e.className = `tiempo falta a${o}`; } if (!espera && !G.fuera[G.act]) { M.nota(67, 1); N.vibra(); avisa(o, X.T.roben, 2400); $(".tiempo").dataset.y = X.T.apurense; $(".tiempo").classList.add("dos"); const m = $(`.mitad.l${o}`); m.classList.add("abre"); setTimeout(() => m.classList.remove("abre"), 2400); } };
 /** Le toca actuar al otro lado: el botón queda viendo hacia ellos. */
@@ -72,7 +72,7 @@ export async function tocar(l, p) {
 async function gana(l, r, t) {
   const T = X.T; G.fin = true; const suyas = r.linea ? r.linea.map(p => G.ord[l][p]) : [...G.de.keys()].filter(k => G.de[k] === l); for (const p of r.linea || []) { $(`.mitad.l${l} [data-p="${p}"]`).classList.add("lin"); M.nota(76 + r.linea.indexOf(p) * 4, 1.2); await dormir(190); if (t !== turno) return; }
   S().gan[l]++; sale = 1 - l; for (const [k, d] of G.de.entries()) if (d != null) { const n = POR[G.car[k]].n; X.S.album[n] = (X.S.album[n] || 0) + 1; } X.guardar(); const g = document.createElement("div"); g.className = "gritar" + (l ? " alla" : ""); g.innerHTML = "<span>¡Lotería!</span>"; app.append(g); setTimeout(() => g.remove(), 1900); V.decir(["loteria"]); M.golpe("gana"); lluvia(); N.vibra(true);
-  await dormir(1500); if (t !== turno) return; for (const x of [0, 1]) tapa(x, `<div class="trio${suyas.length > 3 ? " cinco" : ""}">${suyas.map(k => `<i class="fi${osc(G.car[k])}" style="--papel:${PAPEL[G.car[k]]}">${X.img(G.car[k])}${ficha(l)}</i>`).join("")}</div><b>${x === l ? T.ganaEq : T.revancha}</b><small>${x === l ? "" : T.equipos[l] + ": "}${r.linea ? T.porLinea : T.porCinco}</small>${marcas(x)}`, x === l ? "si" : "revancha");
+  await dormir(1500); if (t !== turno) return; for (const x of [0, 1]) tapa(x, `<div class="mio final"><div class="tab">${G.ord[l].map(k => `<i class="fi${osc(G.car[k])}${suyas.includes(k) ? " puesta e" + l : ""}" style="--papel:${PAPEL[G.car[k]]}">${X.img(G.car[k])}${suyas.includes(k) ? ficha(l) : ""}</i>`).join("")}</div></div><b>${x === l ? T.ganaEq : T.revancha}</b><small>${x === l ? "" : T.equipos[l] + ": "}${r.linea ? T.porLinea : T.porCinco}</small>${marcas(x)}`, x === l ? "si" : "revancha");
   $(".medianera").innerHTML = `<button class="btn b2" data-a="finGestos">${T.inicio}</button><button class="btn" data-a="otraGestos">${T.otraGes}</button>`;
 }
 // Dos manos a la vez: el clic solo cuenta el primer dedo, por eso se escucha cada dedo que baja.
