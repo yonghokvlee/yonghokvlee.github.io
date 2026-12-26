@@ -17,7 +17,7 @@ export function vienen(i, n) {
 let f = null;
 const TX = [-6, 5, -4, 8, 6, -7, 5, -6],
   TY = [4, -9, 6, -5, -4, 10, -8, 7];
-export const lugar = k => ({ x: (k < 4 ? 66 + k * 86 : 48 + (k % 4) * 98) + TX[k], y: (k < 4 ? 452 : 552) + TY[k] }); // dónde va cada cosa en la mesa
+export const lugar = k => ({ x: (k < 4 ? 66 + k * 86 : 52 + (k % 4) * 95) + TX[k], y: (k < 4 ? 452 : 552) + TY[k] }); // dónde va cada cosa en la mesa
 export function abrir(i, a, { C, sil, L, IDI }) {
   const F = fiesta(i),
     r = deFiesta(a, i),
@@ -85,14 +85,15 @@ function escena(dt) {
   // dos filas atrás; la de en medio deja libre a quien hace la fiesta
   const at = f.mas.slice(0, 7),
     me = f.mas.slice(7);
-  at.forEach((q, k) => persona(q, 'feliz', BX + (k - (at.length - 1) / 2) * 53, 326, 118, tg - k * 0.07, k));
-  me.forEach((q, k) => persona(q, 'feliz', k % 2 ? W - 40 - (k >> 1) * 42 : 40 + (k >> 1) * 42, 374, 120, tg - 0.5 - k * 0.07, k));
-  for (const s of [3, 4, 2, 5, 1, 6, 0, 7]) {
+  at.forEach((q, k) => persona(q, 'feliz', BX + (k - (at.length - 1) / 2) * 53, 286, 112, tg - k * 0.07, k));
+  me.forEach((q, k) => persona(q, 'feliz', k % 2 ? W - 40 - (k >> 1) * 42 : 40 + (k >> 1) * 42, 330, 114, tg - 0.5 - k * 0.07, k));
+  for (const s of [3, 4, 1, 6, 2, 5, 0, 7]) {
     const k = f.sitio.indexOf(s),
       q = f.lleva[k],
       v = r[k],
-      px = s < 4 ? 36 + s * 40 : W - 36 - (7 - s) * 40,
-      py = 420 + (s % 7 ? 0 : 6),
+      n = s < 4 ? s : 7 - s, // de la orilla al centro: adelante, atrás, adelante, atrás
+      px = s < 4 ? [32, 66, 98, 136][n] : W - [32, 66, 98, 136][n],
+      py = n % 2 ? 378 : 428,
       t = f.t - 0.7 - k * 0.34,
       como = v?.[3] || {};
     if (!v || q === F.q || t <= 0) continue;
@@ -105,7 +106,7 @@ function escena(dt) {
     // se vino con el gato en la cabeza
     (como.h || []).forEach((h, i) => dib(C[h][0], px, py - 142 - i * 34 - sa + (1 - e) * 90, 62, { ay: 1, r: 0.06 * Math.sin(f.t * 3 + i) }));
   }
-  persona(F.q, f.t < f.tCosas ? 'normal' : f.hay ? 'feliz' : 'apuro', BX, 440, 176, f.t, 0);
+  persona(F.q, f.t < f.tCosas ? 'normal' : f.hay ? 'feliz' : 'apuro', BX, 442, 158, f.t, 0);
   x.save();
   x.translate(BX, 0);
   x.scale(1 + borde.x / BX, 1);
@@ -168,7 +169,7 @@ function escena(dt) {
     }
     x.fillStyle = '#5a163440';
     x.beginPath();
-    x.ellipse(p.x, p.y + ((an * s.h) / s.w) * 0.46, an * 0.42, 8, 0, 0, 7);
+    x.ellipse(p.x, p.y + ((an * s.h) / s.w) * 0.4, an * 0.4, 9, 0, 0, 7);
     x.fill();
     if (!v || v[0] === PERDIDO) {
       x.globalAlpha = 0.45;

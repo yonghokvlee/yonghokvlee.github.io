@@ -14,7 +14,7 @@ export function renglones(s, px, py, t, an) {
 }
 // ---- atrapar ----
 export function lluvia(g, l) {
-  g.cielo = { l: l.splice(0), cae: [], t: -1.1, lado: Math.random() < 0.5 ? -1 : 1, otra: 5, pedida: 1 };
+  g.cielo = { l: l.splice(0), cae: [], t: -1.1, lado: Math.random() < 0.5 ? -1 : 1, otra: 2, pedida: 1 };
   g.dx = g.meta = 0;
 }
 export const enElCielo = g => (g.cielo ? g.cielo.l.length + g.cielo.cae.length : 0);
@@ -48,12 +48,13 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto, suelta })
     const vel = (g.dx - va) / Math.max(dt, 0.001);
     g.w.lado += lim(((g.vel || 0) - vel) * 9, -2600, 2600);
     g.vel = vel;
-    c.t += dt;
+    if (!g.cartel) c.t += dt;
     if (c.t > 0 && c.l.length) {
       const k = c.l.shift(),
-        r = Math.min(166, alcance(g) + g.w.ancho * 0.8);
+        r = Math.min(150, alcance(g) + g.w.ancho * 0.85),
+        cerca = Math.min(g.w.ancho + 22, r - 6); // en el centro no cae casi nada
       if (Math.random() < 0.68) c.lado *= -1; // de un lado al otro: hay que mover la bolsa
-      c.cae.push({ k, x: BX + c.lado * az(r * 0.6, r), y: -50, v: 0, t: 0, giro: az(-2, 2) });
+      c.cae.push({ k, x: BX + c.lado * az(cerca, r), y: -50, v: 0, t: 0, giro: az(-2, 2) });
       c.t = -(Math.random() < 0.28 ? 0.7 : az(1.15, 1.7)); // sin compás fijo
       S.silbo?.();
     }
