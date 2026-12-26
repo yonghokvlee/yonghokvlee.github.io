@@ -1,0 +1,61 @@
+/* Todo vive en este teléfono. Se guarda dos veces: si una copia se daña, queda la otra. */
+(function (raiz) {
+  'use strict';
+  var A = 'caigale.1', B = 'caigale.2', mem = null;
+  function lee(k) { try { var x = JSON.parse(localStorage.getItem(k)); return x && Array.isArray(x.fiestas) ? x : null; } catch (_) { return null; } }
+  function todo() {
+    if (mem) return mem;
+    var a = lee(A), b = lee(B);
+    mem = a && b ? ((b.n || 0) > (a.n || 0) ? b : a) : a || b || { n: 0, fiestas: [], tel: '', pais: '502', idioma: '' };
+    return mem;
+  }
+  /* WhatsApp abre cada enlace en otra pestaña: si otra guardó algo más nuevo, se usa eso. */
+  function pone_al_dia() { if (!mem) return false; var a = lee(A), b = lee(B), x = a && b ? ((b.n || 0) > (a.n || 0) ? b : a) : a || b; if (x && (x.n || 0) > (mem.n || 0)) { mem = x; return true; } return false; }
+  function borrador(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('caigale.b')); if (v) localStorage.setItem('caigale.b', JSON.stringify(v)); else localStorage.removeItem('caigale.b'); } catch (_) { return null; } }
+  function guarda() {
+    var m = todo(); m.n = (m.n || 0) + 1; var s = JSON.stringify(m), ok = false;
+    try { localStorage.setItem(A, s); ok = true; } catch (_) {}
+    try { localStorage.setItem(B, s); } catch (_) { ok = false; }
+    return ok;
+  }
+  function foto(id, v) {
+    try { if (v === undefined) return localStorage.getItem('caigale.f.' + id) || ''; if (v) localStorage.setItem('caigale.f.' + id, v); else localStorage.removeItem('caigale.f.' + id); return true; } catch (_) { return v === undefined ? '' : false; }
+  }
+  function mia(id, v) { try { if (v) { localStorage.setItem('caigale.r.' + id, JSON.stringify(v)); return v; } return JSON.parse(localStorage.getItem('caigale.r.' + id)); } catch (_) { return v || null; } }
+  function una(id) { return todo().fiestas.filter(function (f) { return f.id === id; })[0]; }
+  function cuenta(f) {
+    var c = { a: 0, k: 0, tal: 0, g: { si: [], tal: [], no: [], '?': [] } };
+    f.inv.forEach(function (p) { c.g[p.r].push(p); if (p.r === 'si') { c.a += p.a; c.k += p.k; } else if (p.r === 'tal') c.tal += Math.max(1, p.a + p.k); });
+    c.n = c.a + c.k; return c;
+  }
+  function igual(a, b) { a = Leer.llano(a).trim(); b = Leer.llano(b).trim(); return a === b || a + 's' === b || b + 's' === a || a + 'es' === b || b + 'es' === a; }
+  /* Lo pedido más lo que ofrecieron sin que se pidiera. */
+  function cosas(f) {
+    var l = (f.pide ? f.cosas : []).map(function (c) { return { n: c.n, c: c.c, quien: [], pedida: true }; });
+    f.inv.forEach(function (p) {
+      if (p.r === 'no' || p.r === '?') return;
+      (p.t || []).forEach(function (x) { var h = l.filter(function (c) { return igual(c.n, x); })[0]; if (!h) { h = { n: x, c: 0, quien: [] }; l.push(h); } if (h.quien.indexOf(p.n) < 0) h.quien.push(p.n); });
+    });
+    return l;
+  }
+  function llanoN(s) { return Leer.llano(s).replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim(); }
+  /* A quién corresponde una respuesta: mismo teléfono, mismo nombre, o el único
+     pendiente de la lista con ese primer nombre. */
+  function quien(f, r) {
+    var p, x = llanoN(r.n);
+    if (r.g && (p = f.inv.filter(function (i) { return i.g === r.g; })[0])) return p;
+    if (!x) return null;
+    p = f.inv.filter(function (i) { return llanoN(i.n) === x && !(i.g && r.g); }); if (p.length === 1) return p[0];
+    p = f.inv.filter(function (i) { return i.r === '?' && parecido(i.n, r.n); });
+    return p.length === 1 ? p[0] : null;
+  }
+  /* "Rosa" y "Tía Rosa": todas las palabras de uno están en el otro. */
+  function parecido(a, b) { a = llanoN(a).split(' '); b = llanoN(b).split(' '); if (a.length > b.length) { var c = a; a = b; b = c; } return !!a[0] && a.every(function (w) { return b.indexOf(w) >= 0; }); }
+  function anota(f, r) {
+    var p = quien(f, r); if (p && r.enlace !== undefined && r.g && p.g === r.g && r.ts && p.ts && r.ts < p.ts) return null;
+    if (!p) { p = { id: Enlace.id(6) }; f.inv.push(p); }
+    if (r.g) p.g = r.g; if (!p.n || r.n.length >= p.n.length) p.n = r.n; p.r = r.r; p.a = r.r === 'no' ? 0 : r.a; p.k = r.r === 'no' ? 0 : r.k; p.t = r.r === 'no' ? [] : (r.t || []).slice(); p.nota = r.nota || ''; if (r.ts) p.ts = r.ts; delete p.viejo;
+    return p;
+  }
+  raiz.Datos = { todo: todo, guarda: guarda, foto: foto, mia: mia, una: una, cuenta: cuenta, cosas: cosas, pone_al_dia: pone_al_dia, borrador: borrador, parecido: parecido, quien: quien, anota: anota, igual: igual };
+})(window);

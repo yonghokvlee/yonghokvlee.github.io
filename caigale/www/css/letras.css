@@ -1,0 +1,10 @@
+/* Letras OFL-1.1. Las coreanas solo se descargan cuando hay hangul en pantalla. */
+@font-face{font-family:Redhat;src:url(../fonts/redhat.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Shrikhand;src:url(../fonts/shrikhand.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Bodoni;src:url(../fonts/bodoni.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Bodoni;src:url(../fonts/bodoni-i.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:Pinyon;src:url(../fonts/pinyon.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Limelight;src:url(../fonts/limelight.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Corben;src:url(../fonts/corben.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Gasoek;src:url(../fonts/gasoek.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
+@font-face{font-family:SongMyung;src:url(../fonts/songmyung.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
