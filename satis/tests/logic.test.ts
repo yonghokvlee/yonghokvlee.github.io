@@ -10,7 +10,7 @@ import { ITEMS, POR_ID } from '../src/data/banco.ts';
 import { CLAVES } from '../src/data/claves.ts';
 import { contar, DE_SUBTEMA, estado, SUBTEMA, tira } from '../src/logic/alcance.ts';
 import { FORMULAS, partir } from '../src/data/formulas.ts';
-import {CUANTAS, FOCO, peorDe, primeroDe, REPASOS, aLaPrimera, clave, descansar, otraDeUbicar, practica, repasos, siguientes, type Hechos, type Paso} from '../src/logic/camino.ts';
+import {CUANTAS, FOCO, peorDe, primeroDe, REPASOS, aLaPrimera, clave, descansar, otraDeUbicar, practica, repasos, siguientes, type Hechos, type Paso, type Sugerido} from '../src/logic/camino.ts';
 import { DETALLES } from '../src/data/detalles.ts';
 import { LECCIONES } from '../src/data/lecciones.ts';
 import { SUBTEMAS } from '../src/data/alcance.ts';
@@ -77,7 +77,7 @@ test('La ubicación trae 12 de una sola prueba, sin repetir tema ni unidad segui
 });
 test('La ubicación encuentra la unidad floja mucho más seguido que al azar', () => {
   // Quien acierta 3 de cada 10 en una unidad y 3 de cada 4 en las demás. Antes: 39 de 100 en Lenguaje sola y 5 de 100 con cuatro pruebas.
-  for (const m of TODAS) { const r = conSemilla(9), n = MATERIAS[m].pesos.length, N = 300; let primero = 0, entre3 = 0; for (let k = 0; k < N; k++) { const u = Math.floor(r() * n), [, mem] = ubicar(m, r, (id) => r() < (POR_ID.get(id)!.t === u ? 0.3 : 0.75)), l = siguientes(mem, [m], 0); primero += +(l[0].t === u); entre3 += +l.some((x) => x.t === u); } console.log(`# ${m}: la floja sale primera ${Math.round(primero / N * 100)} de 100 y entre las tres ${Math.round(entre3 / N * 100)}; al azar, ${Math.round(100 / n)}`); assert.ok(primero / N >= 0.33 && primero / N > 3 / n, `${m} ${primero / N}`); assert.ok(entre3 / N >= 0.5, `${m} ${entre3 / N}`); }
+  for (const m of TODAS) { const r = conSemilla(9), n = MATERIAS[m].pesos.length, N = 300; let primero = 0, entre3 = 0; for (let k = 0; k < N; k++) { const u = Math.floor(r() * n), [, mem] = ubicar(m, r, (id) => r() < (POR_ID.get(id)!.t === u ? 0.3 : 0.75)), l = siguientes(mem, [m], 0); const de = (x: (typeof l)[number]) => (x.antes ?? x).t; /* La base de un tema fallado cuenta para la unidad de ese tema: la pantalla dice «va antes de…». */ primero += +(de(l[0]) === u); entre3 += +l.some((x) => de(x) === u); } console.log(`# ${m}: la floja sale primera ${Math.round(primero / N * 100)} de 100 y entre las tres ${Math.round(entre3 / N * 100)}; al azar, ${Math.round(100 / n)}`); assert.ok(primero / N >= 0.33 && primero / N > 3 / n, `${m} ${primero / N}`); assert.ok(entre3 / N >= 0.5, `${m} ${entre3 / N}`); }
 });
 test('La práctica empieza con todo lo del tema escogido; los repasos van al final y son pocos', () => {
   let m: Memoria = {}; for (const x of TODAS) [, m] = ubicar(x, conSemilla(1), () => false, m);
@@ -113,13 +113,13 @@ const semana = (m: Materia, u: number, r: () => number, dias = 4) => {
 };
 test('Lo que se encontró flojo se sigue enseñando, sin saltar a otra prueba, y las preguntas no se repiten a cada rato', () => {
   const r = conSemilla(4), N = 200; let corridos = 0, delaUnidad = 0, deLaPrueba = 0, deLoFallado = 0, muchas = 0, vistas = 0;
-  for (let k = 0; k < N; k++) { const m = (['len', 'mat', 'fis', 'qui'] as Materia[])[k % 4], u = Math.floor(r() * MATERIAS[m].pesos.length), { temas, falladas, veces } = semana(m, u, r); corridos += temas.filter((x, i) => i && x.t === temas[i - 1].t).length; delaUnidad += +temas.some((x) => x.m === m && x.t === u); deLaPrueba += temas.filter((x) => x.m === m).length / 4; deLoFallado += temas.filter((x) => falladas.has(clave(x))).length / 4; muchas += [...veces.values()].filter((n) => n > 3).length; vistas += veces.size; }
+  for (let k = 0; k < N; k++) { const m = (['len', 'mat', 'fis', 'qui'] as Materia[])[k % 4], u = Math.floor(r() * MATERIAS[m].pesos.length), { temas, falladas, veces } = semana(m, u, r); corridos += temas.filter((x, i) => i && x.t === temas[i - 1].t).length; delaUnidad += +temas.some((x) => x.m === m && ((x as Sugerido).antes ?? x).t === u); deLaPrueba += temas.filter((x) => x.m === m).length / 4; deLoFallado += temas.filter((x) => falladas.has(clave(x))).length / 4; muchas += [...veces.values()].filter((n) => n > 3).length; vistas += veces.size; }
   console.log(`# en 4 días: ${(corridos / N).toFixed(1)} de 3 pasos siguen en la misma unidad; la unidad floja sale en ${Math.round(100 * delaUnidad / N)} de 100; ${Math.round(100 * deLaPrueba / N)} % de los temas son de la prueba ubicada y ${Math.round(100 * deLoFallado / N)} % son de lo fallado; ${(100 * muchas / vistas).toFixed(1)} % de las preguntas salen más de tres veces`);
   assert.ok(delaUnidad / N >= 0.4); assert.ok(corridos / N >= 1.8, 'los temas van seguidos en la misma unidad'); assert.ok(muchas / vistas < 0.02);
 });
 test('Un repaso pregunta otra cosa del mismo tema cuando la hay', () => {
   let m: Memoria = {}; const x: Paso = { m: 'len', t: 2, s: 10 }, ids = DE_SUBTEMA.len[2][10]; m = responder(m, ids[0], false, 0); m = responder(m, ids[1], false, 0);
-  const p = practica(m, { m: 'mat', t: 0, s: 0 }, ['len', 'mat'], 1, conSemilla(1), { 'len-2-10': 0 }), rep = p.ids.slice(p.propias); assert.equal(rep.length, 1, 'uno por tema'); assert.ok(ids.includes(rep[0]) && !m[rep[0]], 'debe ser una que no ha visto'); const n = descansar(m, p.por[rep[0]], 1); assert.equal(n[p.por[rep[0]]].v, 8); assert.ok(n[p.por[rep[0]]].e, 'no cuenta como acertada'); assert.equal(clave(x), 'len-2-10');
+  const p = practica(m, { m: 'mat', t: 0, s: 0 }, ['len', 'mat'], 1, conSemilla(1), { 'len-2-10': 0 }), rep = p.ids.slice(p.propias); assert.equal(rep.length, 1, 'uno por tema'); assert.ok(ids.includes(rep[0]) && !m[rep[0]], 'debe ser una que no ha visto'); const n = descansar(m, p.por[rep[0]], 1); assert.equal(n[p.por[rep[0]]].v, 2, 'la fallada vuelve pronto'); assert.ok(n[p.por[rep[0]]].e, 'no cuenta como acertada'); assert.equal(clave(x), 'len-2-10');
 });
 test('Los repasos solo preguntan de temas que ya leyó, y lo fallado va con su base primero', () => {
   let m: Memoria = {}; for (const x of TODAS) [, m] = ubicar(x, conSemilla(3), () => false, m);
@@ -139,6 +139,11 @@ test('Las cuentas de los problemas resueltos salen', () => {
 test('El simulacro no trae las de entrada ni repite, y prefiere las que no ha visto', () => {
   { let m: Memoria = {}; const a = simulacro('len', conSemilla(1)); for (const id of a) m = responder(m, id, true, 0); assert.ok(simulacro('len', conSemilla(2), m).filter((id) => a.includes(id)).length <= 2); }
   for (const m of TODAS) for (let k = 0; k < 30; k++) { const l = simulacro(m, conSemilla(k)); assert.equal(new Set(l).size, 20); assert.ok(l.every((id) => !ITEMS.find((i) => i.id === id)!.facil)); }
+});
+test('Lo que se falla vuelve: la misma pregunta sale otra vez en los días siguientes', () => {
+  const r = conSemilla(6), mats: Materia[] = ['fis', 'len']; let vuelve = 0, total = 0;
+  for (let k = 0; k < 40; k++) { let [, mem] = ubicar('fis', r, () => r() < 0.4); const hechos: Hechos = {}, cuando = new Map<string, number>(), otra = new Set<string>(); for (let d = 1; d <= 9; d++) { const [x] = siguientes(mem, mats, d, 3, hechos, { m: 'fis', n: FOCO + 1 - d }), p = practica(mem, x, mats, d, r, hechos); hechos[clave(x)] = d; for (const id of p.ids) { if (cuando.has(id) && cuando.get(id)! < d) otra.add(id); const bien = r() < 0.6; if (!bien && d <= 4 && !cuando.has(id)) cuando.set(id, d); mem = descansar(responder(mem, id, bien, d), p.por[id], d); } } total += cuando.size; vuelve += otra.size; }
+  console.log(`# de lo fallado en los días 1 a 4 vuelve antes del 9: ${Math.round(100 * vuelve / total)} de 100`); assert.ok(vuelve / total >= 0.8, `${vuelve} de ${total}`);
 });
 test('La última cuenta la escoge la persona: tres opciones distintas y una sola buena', () => {
   let n = 0; for (const [k, x] of Object.entries(RESUELTOS)) { const c = partirCuenta(x.pasos.at(-1)!.e); if (!c) continue; n++; assert.equal(new Set(c.op).size, 3, k); assert.ok(c.op.includes(c.ok), k); assert.equal(`${c.antes} = ${c.ok}`, x.pasos.at(-1)!.e, k); }

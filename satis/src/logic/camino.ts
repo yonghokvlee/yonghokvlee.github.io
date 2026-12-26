@@ -17,19 +17,19 @@ export function aLaPrimera(mem: Memoria, mats: Materia[]): Record<string, { bien
 export type Hechos = Record<string, number>;
 export const clave = (x: Paso) => `${x.m}-${x.t}-${x.s}`;
 /** El orden en que conviene aprender, donde no es el de la guía: primero lo que hace falta para lo que sigue. */
-const ANTES: Record<string, number[]> = { 'qui-5': [1, 2, 0, 3, 4], 'qui-1': [2, 4, 0, 5, 3, 1], 'qui-3': [1, 0, 2, 3, 4, 5], 'mat-1': [0, 2, 1, 3, 4], 'mat-2': [4, 0, 7, 5, 6, 3, 2, 1] };
+const ANTES: Record<string, number[]> = { 'qui-5': [1, 2, 0, 3, 4], 'qui-1': [2, 4, 0, 5, 3, 1], 'qui-3': [1, 0, 2, 3, 4, 5], 'fis-2': [0, 1, 3, 2], 'mat-1': [0, 2, 1, 3, 4], 'mat-2': [4, 0, 7, 5, 6, 3, 2, 1] };
 /** Lo que hay que saber antes de cada tema. Si falló uno y no ha visto su base, primero va la base: a quien no entendía los moles le tocaban los números cuánticos antes que las partículas del átomo. `*` es el resto de la unidad. */
 const PRE: Record<string, string> = Object.fromEntries(`
-fis-5-* fis-5-0; fis-6-3 fis-6-1 fis-6-2; fis-7-* fis-7-0; fis-8-* fis-7-0; fis-2-2 fis-2-1; fis-2-3 fis-2-1; fis-3-0 fis-2-1; fis-3-1 fis-2-3; fis-3-2 fis-4-0; fis-4-0 fis-2-3; fis-1-2 fis-1-0; fis-1-3 fis-1-0; fis-1-4 fis-1-2
+fis-5-* fis-5-0; fis-6-3 fis-6-1 fis-6-2; fis-7-* fis-7-0; fis-8-* fis-7-0; fis-2-2 fis-2-3; fis-2-3 fis-2-1; fis-3-0 fis-2-3; fis-3-1 fis-2-3; fis-3-2 fis-4-0; fis-4-0 fis-2-3; fis-1-1 fis-1-0; fis-1-2 fis-1-1; fis-1-3 fis-1-1; fis-1-4 fis-1-2 fis-1-3
 qui-3-2 qui-3-1; qui-3-3 qui-3-1; qui-3-4 qui-3-1; qui-4-* qui-4-2; qui-4-2 qui-3-4 qui-3-5; qui-6-0 qui-5-1; qui-4-0 qui-3-4; qui-5-2 qui-5-1; qui-5-0 qui-5-2; qui-5-3 qui-5-2; qui-5-4 qui-5-0; qui-6-1 qui-6-0; qui-6-3 qui-6-0; qui-7-1 qui-7-0; qui-7-2 qui-5-0 qui-7-1; qui-7-4 qui-7-3
-mat-0-1 mat-0-0; mat-1-1 mat-1-2; mat-1-2 mat-1-0; mat-1-3 mat-1-1; mat-1-4 mat-1-1; mat-4-1 mat-4-0; mat-4-2 mat-4-3; mat-5-1 mat-6-0; mat-5-2 mat-5-0; mat-5-5 mat-5-0; mat-6-0 mat-4-1; mat-6-1 mat-4-0; mat-6-2 mat-6-0; mat-7-1 mat-7-0; mat-7-2 mat-7-0; mat-7-3 mat-7-0; mat-7-4 mat-7-0; mat-9-3 mat-9-2; mat-3-0 mat-2-7; mat-9-4 mat-9-3; mat-10-4 mat-10-3; mat-10-6 mat-10-5
+mat-0-1 mat-0-0; mat-2-7 mat-2-4; mat-4-0 mat-2-4; mat-5-0 mat-2-7; mat-7-2 mat-5-0; mat-1-1 mat-1-2; mat-1-2 mat-1-0; mat-1-3 mat-1-1; mat-1-4 mat-1-1; mat-4-1 mat-4-0; mat-4-2 mat-4-3; mat-5-1 mat-6-0; mat-5-2 mat-5-0; mat-5-5 mat-5-0; mat-6-0 mat-4-1; mat-6-1 mat-4-0; mat-6-2 mat-6-0; mat-7-1 mat-7-0; mat-7-2 mat-7-0; mat-7-3 mat-7-0; mat-7-4 mat-7-0; mat-9-3 mat-9-2; mat-3-0 mat-2-7; mat-9-4 mat-9-3; mat-10-4 mat-10-3; mat-10-6 mat-10-5
 bio-2-1 bio-2-0; bio-6-2 bio-6-1; bio-6-3 bio-6-1; bio-6-4 bio-6-1; bio-6-5 bio-6-0; bio-8-8 bio-8-5`.trim().split(/[;\n]/).map((l) => { const [k, ...v] = l.trim().split(' '); return [k, v.join(' ')]; }));
 export const previos = (k: string): string[] => (PRE[k] ?? PRE[k.replace(/\d+$/, '*')] ?? '').split(' ').filter((x) => x && x !== k);
 const turno = (m: Materia, t: number, s: number) => { const i = ANTES[`${m}-${t}`]?.indexOf(s) ?? -1; return i < 0 ? s : i; };
 /** Días que descansa un tema practicado antes de volver a salir como sugerencia. Sin esto, a quien le cuesta le tocaban siempre los mismos. */
 const DESCANSO = 6;
-/** Para la persona, «practicado» pide además haber acertado en dos días distintos: lo que sale bien a los minutos de leerlo todavía es memoria corta. */
-export const alaVista = (mem: Memoria, ids: string[]): Estado => { const e = estado(mem, ids); return e === 2 && new Set(ids.filter((id) => mem[id]).map((id) => visto(mem[id]))).size < 2 ? 1 : e; };
+/** Para la persona, «practicado» pide además haber acertado en dos días distintos: lo que sale bien a los minutos de leerlo todavía es memoria corta. Una fallada que ya salió prueba lo mismo, porque solo se da por buena otro día. */
+export const alaVista = (mem: Memoria, ids: string[]): Estado => { const e = estado(mem, ids); return e === 2 && new Set(ids.filter((id) => mem[id]).map((id) => visto(mem[id]))).size < 2 && !ids.some((id) => mem[id]?.p === 0) ? 1 : e; };
 /** Los cuadros que ve la persona: una pregunta suelta de ubicar o de un simulacro no cuenta como haber visto el tema. */
 export const avance = (mem: Memoria, hechos: Hechos, m: Materia): Estado[][] => DE_SUBTEMA[m].map((l, t) => l.map((ids, s) => { const v = alaVista(mem, ids); return v === 1 && hechos[clave({ m, t, s })] === undefined ? 0 : v; }));
 /** Cuánto baja una unidad por cada tema suyo de estos días. Las 12 preguntas señalan bien a la primera la mitad de las veces: así, si no era esa, al otro día se prueba con la siguiente. */
@@ -52,10 +52,12 @@ export function flojas(mem: Memoria, m: Materia): number[] {
 }
 /** Desde qué sospecha una unidad se toma desde el principio. */
 const FLOJA = 0.6;
+/** Con menos de la mitad acertada a la primera, a la prueba entera le falta base: ahí también se va en orden, desde lo primero. */
+const enCero = (mem: Memoria, m: Materia) => { const { bien, n } = aLaPrimera(mem, [m])[m]; return n >= 6 && bien < n / 2; };
 /** La base más honda que todavía no sabe. En una unidad floja solo cuenta haberla leído: una acertada de cuatro opciones pudo ser suerte, y se llegaba al producto punto sin haber visto los vectores. */
 export function baseDe(mem: Memoria, x: Paso, hechos: Hechos): Paso | undefined {
-  let falta: Paso | undefined, ks = previos(clave(x)); const sospecha = flojas(mem, x.m);
-  for (let i = 0; i < 6; i++) { const k = ks.find((y) => hechos[y] === undefined && (sospecha[+y.split('-')[1]] >= FLOJA || !preguntas(y).some((id) => mem[id] && !mem[id].e))); if (!k) break; const [m, t, s] = k.split('-'); falta = { m: m as Materia, t: +t, s: +s }; ks = previos(k); }
+  let falta: Paso | undefined, ks = previos(clave(x)); const sospecha = flojas(mem, x.m), cero = enCero(mem, x.m);
+  for (let i = 0; i < 6; i++) { const k = ks.find((y) => hechos[y] === undefined && (cero || sospecha[+y.split('-')[1]] >= FLOJA || !preguntas(y).some((id) => mem[id] && !mem[id].e))); if (!k) break; const [m, t, s] = k.split('-'); falta = { m: m as Materia, t: +t, s: +s }; ks = previos(k); }
   return falta;
 }
 const preguntas = (k: string): string[] => { const [m, t, s] = k.split('-'); return DE_SUBTEMA[m as Materia]?.[+t]?.[+s] ?? []; };
@@ -79,13 +81,13 @@ export function siguientes(mem: Memoria, mats: Materia[], hoy: number, cuantos =
   const enCurso = Object.keys(hechos).reduce((a, k) => (a && hechos[a] > hechos[k] ? a : k), '').replace(/-\d+$/, '');
   const pr = aLaPrimera(mem, mats), l: (Sugerido & { v: number })[] = [];
   for (const m of mats) {
-    const { pesos } = MATERIAS[m], total = pesos.reduce((a, b) => a + b, 0), nivel = (pr[m].bien + 1.2) / (pr[m].n + 2), urge = 1 + 2 * Math.max(0, 0.8 - nivel), floja = flojas(mem, m), sabemos = pr[m].n ? 1 : 0.5; // De una prueba sin ninguna respuesta no se sabe nada: primero lo que ya se vio fallar.
+    const { pesos } = MATERIAS[m], total = pesos.reduce((a, b) => a + b, 0), nivel = (pr[m].bien + 1.2) / (pr[m].n + 2), urge = 1 + 2 * Math.max(0, 0.8 - nivel), floja = flojas(mem, m), cero = enCero(mem, m), sabemos = pr[m].n ? 1 : 0.5; // De una prueba sin ninguna respuesta no se sabe nada: primero lo que ya se vio fallar.
     DE_SUBTEMA[m].forEach((ss, t) => {
       const temas = ss.flatMap((ids, s) => {
         if (estado(mem, ids) === 2) return [];
         const vistas = ids.filter((id) => mem[id]), ultimo = hechos[clave({ m, t, s })], practicado = ultimo !== undefined, mal = vistas.filter((id) => mem[id].e).length;
         return [{ s, mal, vio: vistas.length, k: mal && !practicado ? 0 : practicado ? 2 : 1, descansa: practicado && hoy - ultimo < DESCANSO }];
-      }), fila = temas.filter((y) => !y.descansa).sort((a, b) => (floja[t] >= FLOJA ? +(a.k === 2) - +(b.k === 2) : a.k - b.k) || turno(m, t, a.s) - turno(m, t, b.s)), x = fila[0], base = x?.mal || (x && floja[t] >= FLOJA) ? baseDe(mem, { m, t, s: x.s }, hechos) : undefined;
+      }), fila = temas.filter((y) => !y.descansa).sort((a, b) => (cero || floja[t] >= FLOJA ? +(a.k === 2) - +(b.k === 2) : a.k - b.k) || turno(m, t, a.s) - turno(m, t, b.s)), x = fila[0], base = x?.mal || (x && (cero || floja[t] >= FLOJA)) ? baseDe(mem, { m, t, s: x.s }, hechos) : undefined;
       const sigue = enCurso === `${m}-${t}` && foco.m === m && foco.n > 0 && !yaSabe(mem, m, t, hechos), y = fila[1];
       if (x) l.push({ m, t, s: x.s, mal: x.mal, vio: x.vio, ...(base ? { ...base, mal: 0, vio: 0, ...(x.mal ? { antes: { m, t, s: x.s } } : {}) } : {}), v: (pesos[t] / total) * floja[t] * urge * sabemos * (x.k === 2 ? OTRA_VEZ : 1) * (x.mal ? 1 : SIN_FALLA) * (temas.length / ss.length) * (sigue && x.k !== 2 ? CORRIDO : SEGUIDO ** ss.filter((_, s) => hoy - (hechos[clave({ m, t, s })] ?? -99) < 4).length) });
       // Lo que viene después en la misma unidad, para que se vea el camino.
@@ -106,14 +108,14 @@ export const REPASOS = 3;
 const SIN_REPETIR = 5, FALLADA = 2;
 /** Solo de temas que ya leyó: preguntar en un repaso algo que nunca se explicó desanima. Lo que falló en la ubicación o en un simulacro vuelve como tema. */
 const leido = (id: string, hechos: Hechos) => { const k = SUBTEMA.get(id); return !k || hechos[k] !== undefined; };
-const toca = (mem: Memoria, mats: Materia[], hoy: number, r: Azar, hechos: Hechos) => mezclar(Object.keys(mem).filter((id) => { const i = POR_ID.get(id); return i && mats.includes(i.m) && mem[id].v <= hoy && leido(id, hechos); }), r).sort((a, b) => (mem[b].e ?? 0) - (mem[a].e ?? 0) || mem[a].c - mem[b].c);
+const toca = (mem: Memoria, mats: Materia[], hoy: number, r: Azar, hechos: Hechos) => mezclar(Object.keys(mem).filter((id) => { const i = POR_ID.get(id); return i && mats.includes(i.m) && mem[id].v <= hoy && leido(id, hechos); }), r).sort((a, b) => (mem[b].e ?? 0) - (mem[a].e ?? 0) || (mem[a].e ? (mem[a].f ?? 0) - (mem[b].f ?? 0) : 0) || mem[a].c - mem[b].c);
 const otra = (id: string, m: Materia) => +!id.startsWith(m), visto = (f: Memoria[string]) => f.v - ESPERA[f.c];
 /** Para repasar un tema se pregunta otra cosa del mismo tema: con la misma pregunta se aprende la respuesta y no el tema. Primero una que no ha visto; si no hay, la que hace más tiempo no sale; si todas son de hace poco, ninguna. */
 const hermana = (mem: Memoria, id: string, hoy: number): string | undefined => {
   const i = POR_ID.get(id)!, k = SUBTEMA.get(id); if (!k || i.calc) return id;
   const [m, t, s] = k.split('-'), c = DE_SUBTEMA[m as Materia][+t][+s].filter((x) => x !== id).sort((a, b) => +parecidas(POR_ID.get(a)!, i) - +parecidas(POR_ID.get(b)!, i));
-  // Lo que falló no puede esperar cinco días: si ya no hay otra pregunta nueva, vuelve la misma a los dos.
-  return c.find((x) => !mem[x]) ?? (mem[id].e && visto(mem[id]) <= hoy - FALLADA ? id : undefined) ?? [id, ...c].filter((x) => visto(mem[x]) <= hoy - SIN_REPETIR).sort((a, b) => visto(mem[a]) - visto(mem[b]))[0];
+  // Lo que falló vuelve tal cual a los dos días, porque eso se le promete a la persona. Antes de eso, otra del mismo tema.
+  return (mem[id].e && visto(mem[id]) <= hoy - FALLADA ? id : undefined) ?? c.find((x) => !mem[x]) ?? [id, ...c].filter((x) => visto(mem[x]) <= hoy - SIN_REPETIR).sort((a, b) => visto(mem[a]) - visto(mem[b]))[0];
 };
 /** Los repasos: de cada tema uno solo, y cambiado por otra pregunta suya. `por` dice cuál le tocaba, para que esa también descanse. */
 function cambiados(mem: Memoria, ids: string[], cuantos: number, hoy: number, menos: string[] = []): { ids: string[]; por: Record<string, string> } {
@@ -121,8 +123,8 @@ function cambiados(mem: Memoria, ids: string[], cuantos: number, hoy: number, me
   for (const id of ids) { const k = SUBTEMA.get(id); if (sale.length >= cuantos || (k && temas.has(k))) continue; const x = hermana(mem, id, hoy); if (!x || menos.includes(x) || sale.includes(x)) continue; temas.add(k); sale.push(x); if (x !== id) por[x] = id; }
   return { ids: sale, por };
 }
-/** La que se cambió por otra vuelve en una semana, sin contar como acertada. */
-export const descansar = (mem: Memoria, id: string | undefined, hoy: number): Memoria => (id && mem[id] ? { ...mem, [id]: { ...mem[id], v: hoy + 7 } } : mem);
+/** La que se cambió por otra vuelve en una semana, sin contar como acertada. Si estaba fallada, mañana: con la semana, algunas no volvían nunca. */
+export const descansar = (mem: Memoria, id: string | undefined, hoy: number): Memoria => (id && mem[id] ? { ...mem, [id]: { ...mem[id], v: hoy + (mem[id].e ? 1 : 7) } } : mem);
 /** La práctica: primero todo lo del tema que dice el botón y al final unos repasos de otros días, primero los de la misma prueba. */
 export function practica(mem: Memoria, x: Paso, mats: Materia[], hoy: number, r: Azar, hechos: Hechos): { ids: string[]; propias: number; por: Record<string, string> } {
   // Lo que acertó hoy mismo, al ubicarse o en un simulacro, ya se vio: preguntarlo otra vez a los minutos no enseña nada.

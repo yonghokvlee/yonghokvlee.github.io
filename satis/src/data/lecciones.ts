@@ -178,15 +178,15 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     [
       ['Un escalar es solo un número con su unidad. Un vector tiene además dirección y sentido.', 'Escalares: masa, tiempo, temperatura, rapidez. Vectores: fuerza, velocidad, desplazamiento.'],
       ['Un vector se dibuja como flecha: el largo es la magnitud, la inclinación es la dirección y la punta es el sentido. Se usa una escala.', 'Con 1 cm = 10 N, una fuerza de 35 N mide 3.5 cm.'],
-      ['Con el ángulo medido desde el eje x: Ax = A cos θ y Ay = A sen θ.', '10 N a 30°: Ay = 10 × 0.5 = 5 N.'],
+      ['Un vector inclinado hace dos cosas a la vez: avanza hacia un lado y sube. Las componentes son esas dos partes: Ax, la horizontal, y Ay, la vertical. Con el ángulo desde el eje x, la horizontal va con coseno y la vertical con seno.', '10 N a 30°: Ay = 10 × 0.5 = 5 N.'],
       ['Hacia el mismo lado se suman, en contra se restan y a 90° se usa Pitágoras. En general, se suman las x con las x y las y con las y.', '3 al este y 4 al norte: √(9 + 16) = 5.'],
-      ['El producto punto da un número: A · B = AB cos θ, y es cero si forman 90°. El producto cruz da un vector perpendicular a los dos: su tamaño es AB sen θ, y es cero si son paralelos.', '(2, 3) · (4, 1) = 2 × 4 + 3 × 1 = 11.'],
+      ['El producto punto da un número: cuánto van dos vectores hacia el mismo lado. Es cero si forman 90°. El producto cruz da un vector perpendicular a los dos, y es cero si son paralelos.', 'Si te dan tamaños y ángulo, usá coseno. Si te dan componentes, x por x más y por y: (2, 3) · (4, 1) = 8 + 3 = 11.'],
     ],
     [
       ['Distancia es todo lo que caminaste. Desplazamiento es la línea recta de donde saliste a donde terminaste, con dirección.', 'Das una vuelta completa a una cancha de 400 m: distancia 400 m, desplazamiento 0.'],
       ['Rapidez media = distancia ÷ tiempo. Velocidad media = desplazamiento ÷ tiempo, y lleva dirección. Para pasar de km/h a m/s, dividí entre 3.6.', '72 km/h ÷ 3.6 = 20 m/s.'],
-      ['Es la velocidad en un instante exacto, no el promedio del viaje. En la gráfica de posición y tiempo, es la pendiente en ese punto.', 'Vas a 60 km/h en promedio, pero al pasar el túmulo vas a 10: esa es la de ese instante.'],
-      ['Aceleración es cuánto cambia la velocidad cada segundo. Si es constante sirven estas tres. La primera da la aceleración; la segunda, cuánto avanzó; la tercera se usa si no te dan el tiempo.', 'De 5 a 17 m/s en 4 s: 12 ÷ 4 = 3 m/s².'],
+      ['Es la velocidad en un instante exacto, no el promedio del viaje. En una gráfica de posición y tiempo se ve en qué tan empinada está la línea en ese punto: eso es la pendiente. Más empinada, más rápido.', 'Vas a 60 km/h en promedio, pero al pasar el túmulo vas a 10: esa es la de ese instante.'],
+      ['Aceleración es cuánto cambia la velocidad cada segundo. Si es constante, la primera fórmula la calcula. La segunda dice cuánto avanzó, y la tercera sirve cuando no te dan el tiempo.', 'De 5 a 17 m/s en 4 s: 12 ÷ 4 = 3 m/s².'],
     ],
     [
       ['En posición y tiempo, la pendiente es la velocidad. En velocidad y tiempo, la pendiente es la aceleración y el área es el desplazamiento.', 'Una línea horizontal en posición y tiempo: está quieto. En velocidad y tiempo: va a velocidad constante.'],
