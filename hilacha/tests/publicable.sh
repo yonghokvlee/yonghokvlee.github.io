@@ -19,4 +19,6 @@ adb shell input keyevent KEYCODE_BACK; sleep 3; foto 4-atras
 adb shell pidof $P
 if adb logcat -d | grep -E "ANR in $P|FATAL EXCEPTION|chromium.*Uncaught"; then echo "la app publicable falló"; exit 1; fi
 [ "$(md5sum pruebas/pub-*.png | cut -d' ' -f1 | sort -u | wc -l)" -ge 3 ] || { echo "PANTALLA QUIETA"; exit 1; }
+# Las fotos, chiquitas, también en el registro: así se pueden ver sin bajar el artefacto.
+if command -v convert >/dev/null; then for f in pruebas/pub-*.png; do echo "FOTO $(basename "$f") $(convert "$f" -resize 270x -quality 60 jpg:- | base64 -w0)"; done; else echo "sin convert"; fi
 echo "TODO BIEN"
