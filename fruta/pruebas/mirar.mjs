@@ -16,5 +16,5 @@ for (const q of lista.split(/\s+/)) {
     await pg.waitForTimeout(150); fotos.push([q, (await pg.screenshot({ type: 'jpeg', quality: 85 })).toString('base64')]);
   } catch (e) { err.push(id + ' ' + String(e).slice(0, 300)); }
 }
-const col = Math.min(6, fotos.length), W = Math.min(+w, 330), s = await nav.newPage({ viewport: { width: col * (W + 6), height: Math.ceil(fotos.length / col) * ((W * h) / w + 24) | 0 } });
-await s.setContent(`<body style="margin:0;background:#222;color:#fff;font:14px sans-serif;display:flex;flex-wrap:wrap;gap:4px 6px">${fotos.map(([q, f]) => `<div>${q}<br><img width="${W}" src="data:image/jpeg;base64,${f}"></div>`).join('')}`); await s.screenshot({ path: sal }); console.log(sal, err.length ? err.slice(0, 6) : 'sin errores'); await nav.close();
+await nav.close(); if (!fotos.length) { console.log(err); process.exit(1); } const nav2 = await chromium.launch(); const col = Math.min(6, fotos.length), W = Math.min(+w, 330), s = await nav2.newPage({ viewport: { width: col * (W + 6), height: Math.ceil(fotos.length / col) * ((W * h) / w + 24) | 0 } });
+await s.setContent(`<body style="margin:0;background:#222;color:#fff;font:14px sans-serif;display:flex;flex-wrap:wrap;gap:4px 6px">${fotos.map(([q, f]) => `<div>${q}<br><img width="${W}" src="data:image/jpeg;base64,${f}"></div>`).join('')}`); await s.screenshot({ path: sal }); console.log(sal, err.length ? err.slice(0, 6) : 'sin errores'); await nav2.close();

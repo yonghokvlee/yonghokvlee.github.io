@@ -188,6 +188,8 @@ export class Juego {
       case 'pillado': this.ui.cartel(L.x.cachado, '', 1); break;
       case 'jefeTira': son('viaje_salto', { v: 0.5, tono: -6 }); break;
       case 'jefeGolpe': son(v.vidas ? 'jefe_golpe' : 'jefe_fin', { v: 1 }); e.letrero('¡POC!', v.x, v.y - 50, { tam: 70, color: 0xffe14d, d: 0.9 }); e.estallido('estrella', v.x, v.y, 26, 620, { color: 0xffe14d, d: 0.9, roce: 1.4 }); e.cam.golpe = 1; this.congela = 0.1; this.camaraLenta(0.3, v.vidas ? 0.4 : 1.1); break;
+      case 'jefeRebota': son('salto', { v: 0.8, tono: -6 }); break;
+      case 'verde': son('rama', { v: 0.5, tono: 5 }); break;
       case 'encarama': son('pasto', { v: 0.3 }); break;
       case 'viajeSalto': son('viaje_salto', { v: 0.6 }); e.estallido('humo', v.x, v.y, 5, 110, { color: 0xffffff, d: 0.35, e0: 0.5, e1: 1, a: 0.7 }); break;
       case 'toc': son('coco_golpe', { v: 0.9, tono: v.n * 3 }); break;

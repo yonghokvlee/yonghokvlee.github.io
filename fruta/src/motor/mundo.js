@@ -87,7 +87,7 @@ export function crearMundo(nivel, animal = 'coati') {
     combo: 0, comboMax: 0, tCombo: 0, puntos: 0, frutas: 0, doradas: 0, puaj: 0, zas: 0,
     cadenaZas: 0, impulso: 0, casi: 0, vuelos: 0, pedido: 0, ultima: 0, falla: 0, turno: 0, orden: 0, luces: [], tiros: [],
     marea: nivel.marea ? { ...nivel.marea, y: nivel.marea.y0 ?? nivel.y1 + 260, t: -(nivel.marea.espera || 0) } : null,
-    jefe: nivel.jefe ? { ...nivel.jefe, vidas: nivel.jefe.vidas || 3, y: nivel.jefe.y, t: 0, fase: 0, golpe: 0, tiro: 2.2, quien: 0 } : null,
+    jefe: nivel.jefe ? { ...nivel.jefe, vidas: nivel.jefe.vidas || 3, vidas0: nivel.jefe.vidas || 3, guardia: 1.5, y: nivel.jefe.y, t: 0, fase: 0, golpe: 0, tiro: 2.2, quien: 0 } : null,
     vigia: nivel.vigia ? { ...nivel.vigia, t: 0, mira: false, aviso: false } : null, nx: 1, ny: 1,
     seguidas: { pepino: 0, brocoli: 0, limon: 0 }, pisoSuelo: false, ultimaFruta: 0,
   };
@@ -566,7 +566,7 @@ function moverFuga(m, dt) {
     if (f.atrapado) continue;
     const gap = f.x - j.x;
     f.susto = gap < 230 && gap > -40 && !f.cansado ? (f.susto || 0) + dt : Math.max(0, (f.susto || 0) - dt * 0.5);
-    if (f.susto > 1.3) { f.cansado = 1.7; f.susto = 0; ev(m, 'cansancio', { f }); }
+    if (f.susto > 1.3 + f.i * 0.12 + (m.nivel.region === 1 ? 0.7 : 0)) { f.cansado = 1.7; f.susto = 0; ev(m, 'cansancio', { f }); }
     if (f.cansado > 0) f.cansado -= dt; else f.cansado = 0;
     const meta = f.x >= fin - f.i * 70 ? 0 : gap < -40 ? 470 : f.cansado ? 200 : gap > 760 ? 210 : gap < 230 ? 460 : 335 + f.i * 14;
     f.v = hacia(f.v, meta, 900 * dt); f.x += f.v * dt;
@@ -679,19 +679,21 @@ const RUTAS = {
   fijo: (q) => [q.cx, q.cy],
 };
 function moverJefe(m, dt) {
-  const q = m.jefe, j = m.j; q.t += dt * (1 + (3 - q.vidas) * 0.16); if (q.golpe > 0) q.golpe -= dt;
+  const q = m.jefe, j = m.j; const u0 = 1 - q.vidas / q.vidas0; if (q.guardia > 0) q.guardia -= dt; q.t += dt * (1 + u0 * 0.45 + (q.guardia > 0 ? 0.35 : 0)); if (q.golpe > 0) q.golpe -= dt;
   const [x, y] = RUTAS[q.ruta || 'flota'](q, q.t); q.vx = (x - q.x) / dt || 0;
   if (q.ruta === 'salta') { q.oculto = q.t % 2.6 < 0.5 || q.t % 2.6 > 2.3; q.x = x; q.y = y; } else { q.x += (x - q.x) * Math.min(1, dt * 6); q.y += (y - q.y) * Math.min(1, dt * 6); }
   q.tiro -= dt;
   if (q.tiro <= 0 && !q.oculto && Math.abs(q.x - j.x) < 900 && Math.abs(q.y - j.y) < 900) {
-    q.tiro = (q.cada || 2.4) * (0.6 + q.vidas * 0.13); const d = Math.sign(j.x - q.x) || 1, n = q.vidas < (q.vidas0 || 3) - 1 ? 2 : 1;
+    q.tiro = (q.cada || 2.4) * (1 - u0 * 0.35) * (q.guardia > 0 ? 0.55 : 1); const d = Math.sign(j.x - q.x) || 1, n = 1 + Math.floor(u0 * 2.4);
     for (let i = 0; i < n; i++) m.tiros.push({ x: q.x, y: q.y - q.alto * 0.6, vx: d * (130 + i * 190), vy: -420 - i * 90, g: q.lento ? 420 : 1100, max: q.lento ? 150 : 700, vida: 6, tipo: q.tira || 'brocoli' });
     ev(m, 'jefeTira', {});
   }
-  if (q.oculto || q.golpe > 0) return;
+  if (q.oculto) return;
+  // Después de cada golpe se enfurece un rato: rebota a quien le caiga encima y tira más cosas.
+  if (q.golpe > 0 || q.guardia > 0) { if (Math.abs(j.x - q.x) < q.ancho * 0.5 && j.vy > 40 && j.y > q.y - q.alto - 16 && j.y < q.y - q.alto * 0.5 && j.estado === 'aire') { j.vy = -1050; j.vx = (j.x < q.x ? -1 : 1) * 520; j.tAire = 9; ev(m, 'jefeRebota', { x: j.x, y: j.y }); } return; }
   const dx = Math.abs(j.x - q.x), encima = j.y > q.y - q.alto - 20 && j.y < q.y - q.alto * 0.45;
   const dar = () => {
-    q.vidas--; q.golpe = 1.6; m.puntos += 1000; ev(m, 'jefeGolpe', { x: q.x, y: q.y - q.alto, vidas: q.vidas });
+    q.vidas--; q.golpe = 1.2; q.guardia = q.con === 'coco' ? 2.2 : 4.2; m.puntos += 1000; ev(m, 'jefeGolpe', { x: q.x, y: q.y - q.alto, vidas: q.vidas });
     if (q.vidas <= 0) terminar(m);
   };
   if (q.con !== 'coco' && dx < q.ancho * 0.55 && encima && j.estado === 'aire' && j.vy > 40) { j.vy = -1250; j.tAire = 9; j.invul = 0.5; dar(); return; }

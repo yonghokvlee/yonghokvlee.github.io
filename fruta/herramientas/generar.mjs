@@ -11,7 +11,9 @@ export function hacer(z, i, semilla) {
   const n = armar({ salas, F: ex.F || Z.F, V: Z.V, d, k: ex.k, W: ex.W || (modo === 'vuelos' ? 1100 : 1240) }, semilla * 100 + z * 17 + i);
   Object.assign(n, { id: `r${z}a${i + 1}`, region: z, modo, ambiente: {} }); if (ex.paraguas) n.ambiente.paraguas = 1;
   const extra = () => { n.frutas = n.frutas.map(([t, x, h, op]) => [t, x, h, { ...op, extra: true }]); };
-  if (modo === 'cajas') { n.objetivo = 'cajas'; extra(); n.frutas.forEach((f) => { if (f[0] === 'coco' || f[0] === ex.k) f[3] = { ...f[3], renace: 4 }; }); }
+  if (modo === 'cajas') { n.objetivo = 'cajas'; extra(); n.frutas.forEach((f) => { if (f[0] === 'coco' || f[0] === ex.k) f[3] = { ...f[3], renace: 4 }; });
+    // Toda caja queda debajo de algún coco: romperla es cuestión de puntería, no de suerte.
+    for (const b of n.bloques) if (b[4]?.fragil) { const c = n.frutas.filter((f) => f[3]?.renace && f[2] > b[1] + b[3] + 60).sort((p, q) => Math.abs(p[1] - b[0] - b[2] / 2) + (p[2] - b[1]) * 0.6 - Math.abs(q[1] - b[0] - b[2] / 2) - (q[2] - b[1]) * 0.6)[0]; if (c && Math.abs(c[1] - b[0] - b[2] / 2) > 100) b[0] = c[1] - b[2] / 2 + (az() - 0.5) * 80; } }
   if (modo === 'marea') { n.objetivo = 'cima'; extra(); n.marea = { v: ex.v, espera: 3.5, tipo: ex.tipo, h0: -330 }; n.resorte = null; }
   if (modo === 'pedido') { n.objetivo = 'pedido'; extra(); const T = [...new Set(n.frutas.map((f) => f[0]))]; n.pedido = Array.from({ length: ex.n }, (_, k) => T[(Math.floor(az() * (T.length - 1)) + k) % T.length]); }
   if (modo === 'orden') { const F = n.frutas, D = 0.5 + z * 0.35; F.map((f, k) => [k + az() * D * 2, f]).sort((a, b) => a[0] - b[0]).map((q) => q[1]).forEach((f, k) => { f[3] = { ...f[3], orden: k + 1 }; }); n.verduras = n.verduras.slice(0, 2); }

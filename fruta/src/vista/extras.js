@@ -23,6 +23,7 @@ export class Extras {
     for (const z of m.zonas) {
       const o = { z, sale: 0 }; this.zonas.push(o);
       if (z.tipo === 'agua') { o.fondo = new Graphics().rect(z.x, z.y + 70, z.w, z.h - 66).fill({ color: 0x2696be, alpha: 0.6 }); e.cFrente.addChild(o.fondo); o.s = cola('agua', z.x, z.w, z.y, e.cFrente); o.s.alpha = 0.85; }
+      if (z.tipo === 'rio') { e.cSuelo.visible = false; e.cSuelo.y = 0; e.cCosas.visible = false; for (const c of [...e.cTronco.children]) c.visible = false; e.cFrente.addChild(new Graphics().rect(z.x, z.y + 60, z.w, 900).fill({ color: 0x2391ba })); o.s = cola('agua', z.x, z.w, z.y + 6, e.cFrente); o.rio = 1; }
       if (z.tipo === 'burbuja') { o.fondo = new Graphics().roundRect(z.x, z.y, z.w, z.h, 90).fill({ color: 0xbff2ff, alpha: 0.2 }).stroke({ width: 5, color: 0xffffff, alpha: 0.3 }); e.cRamitas.addChildAt(o.fondo, 0); }
       if (z.tipo === 'espina') cola('espina', z.x, z.w, z.y + z.h + 4, e.cCosas);
     }
@@ -37,7 +38,7 @@ export class Extras {
     if (m.vigia) { const v = (this.guardia = new Vecino(VECINO[n.region])); this.gC = new Container(); this.gLuz = new Graphics(); this.gC.addChild(this.gLuz, v.raiz); e.raiz.addChild(this.gC); }
     if (m.jefe) this.armarJefe(n.region);
     if (n.ambiente.paraguas) { this.par = new Vecino('paraguas'); this.par.raiz.visible = false; e.cJug.addChildAt(this.par.raiz, 0); }
-    if (n.viaje) { this.carro = new Vecino(n.viaje.en); this.carro.raiz.sortableChildren = true; e.cJug.addChildAt(this.carro.raiz, 0); }
+    if (n.viaje) { this.carro = new Vecino(n.viaje.en); this.carro.raiz.sortableChildren = true; if (n.viaje.en === 'teleferico') { this.cable = new Graphics(); e.cJug.addChildAt(this.cable, 0); } if (n.viaje.en === 'vagoneta') { const g = new Graphics(); for (let x = -600; x < n.ancho + 600; x += 58) g.rect(x, 3, 22, 15).fill(0x6a3a22).stroke({ width: 3, color: 0x3a1a10 }); g.rect(-700, -3, n.ancho + 1400, 8).fill(0xb9b0c4).stroke({ width: 3, color: 0x3a1a10 }); e.cCosas.addChild(g); } e.cJug.addChildAt(this.carro.raiz, 0); }
     this.tir = [];
   }
   armarJefe(z) {
@@ -82,13 +83,13 @@ export class Extras {
   moverJefe(dt, t) {
     const { e, m } = this, q = m.jefe, z = m.nivel.region, vs = this.jefe, vivo = Math.max(0, q.vidas), esc = q.esc || 1.5;
     vs.forEach((v, i) => {
-      const c = v.p.cuerpo, juntos = vs.length > 1, mio = !juntos || i === (q.vidas0 - vivo) % vs.length; v.raiz.visible = !(juntos && i < q.vidas0 - vivo) && !(q.vidas <= 0 && q.golpe <= 0.2);
+      const c = v.p.cuerpo, juntos = vs.length > 1, mio = !juntos || i === Math.min(2, Math.floor((q.vidas0 - vivo) / 2)); v.raiz.visible = !(juntos && i < Math.floor((q.vidas0 - vivo) / 2)) && !(q.vidas <= 0 && q.golpe <= 0.2);
       const x = mio ? q.x : q.cx + (i - 1) * 300, y = mio ? q.y : (alturaEn(m.sup[0], q.cx + (i - 1) * 300) ?? q.cy);
       v.raiz.position.set(x, y); v.raiz.scale.set(esc * (m.j.x < x || z === 2 || z === 8 ? 1 : -1), esc);
-      const g = q.golpe > 0 && mio ? q.golpe : 0; c.sy = lerp(c.sy, g > 1 ? 0.55 : 1 + S(t * 4 + i) * 0.03, 0.3); c.sx = lerp(c.sx, g > 1 ? 1.35 : 1, 0.3); c.rot = g ? S(t * 40) * 0.08 : S(t * 2.2 + i) * 0.05; v.raiz.alpha = q.oculto ? 0.12 : 1; v.t += dt;
+      const g = q.golpe > 0 && mio ? q.golpe : 0; c.sy = lerp(c.sy, g > 1 ? 0.55 : 1 + S(t * 4 + i) * 0.03, 0.3); c.sx = lerp(c.sx, g > 1 ? 1.35 : 1, 0.3); c.rot = g ? S(t * 40) * 0.08 : S(t * 2.2 + i) * 0.05; v.raiz.alpha = q.oculto ? 0.12 : 1; v.raiz.tint = mio && q.guardia > 0 && q.golpe <= 0 ? (S(t * 18) > 0 ? 0xff9a80 : 0xffd0b8) : 0xffffff; if (mio && q.guardia > 0 && q.golpe <= 0 && Math.random() < dt * 8) e.chispa('humo', x + (Math.random() - 0.5) * 80, y - q.alto, { color: 0xffffff, vy: -170, d: 0.5, e0: 0.5, e1: 1, a: 0.8 }); v.t += dt;
       for (const [k, a] of [['brazo_i', 1], ['brazo_d', -1]]) if (v.p[k]) v.p[k].rot = S(t * 7 + i) * 0.35 * a + (q.tiro < 0.4 ? a * 0.9 : 0); if (v.p.sogas) { v.p.sogas.rot = -c.rot * 1.4 + S(t * 1.7) * 0.05; }
-      if (z === 8) { const ab = q.vidas0 - vivo; for (let k = 1; k <= 3; k++) { const h = 3 - k < ab ? 1 : 0; for (const [l, s] of [['i', -1], ['d', 1]]) { const o = v.p[`capa${k}_${l}`]; if (o) { o.rot = lerp(o.rot, h * s * 0.9, 0.08); o.dx = lerp(o.dx, h * s * 46, 0.08); } } } for (const k of ['puerta', 'bandera_i', 'bandera_d']) if (v.p[k]) v.p[k].s.alpha = lerp(v.p[k].s.alpha, ab ? 0 : 1, 0.1); }
-      if (z === 2) { if (v.p.parche) v.p.parche.s.visible = vivo < 3; if (v.p.parche_2) v.p.parche_2.s.visible = vivo < 2; }
+      if (z === 8) { const ab = Math.floor((q.vidas0 - vivo) / 2); for (let k = 1; k <= 3; k++) { const h = 3 - k < ab ? 1 : 0; for (const [l, s] of [['i', -1], ['d', 1]]) { const o = v.p[`capa${k}_${l}`]; if (o) { o.rot = lerp(o.rot, h * s * 0.9, 0.08); o.dx = lerp(o.dx, h * s * 46, 0.08); } } } for (const k of ['puerta', 'bandera_i', 'bandera_d']) if (v.p[k]) v.p[k].s.alpha = lerp(v.p[k].s.alpha, ab ? 0 : 1, 0.1); }
+      if (z === 2) { if (v.p.parche) v.p.parche.s.visible = vivo < 4; if (v.p.parche_2) v.p.parche_2.s.visible = vivo < 2; }
       v.bocaA(g ? 'boca_grita' : 'boca_contenta'); v.aplicar([Math.sign(m.j.x - x) * (m.j.x < x || z === 2 || z === 8 ? 1 : -1), S(t) * 0.4]);
     });
   }
@@ -96,6 +97,7 @@ export class Extras {
     const v = this.carro, j = this.m.j, a = v.r.asiento, c = v.p.cuerpo, cy = c.p.y; v.t += dt; const incl = j.estado === 'suelo' ? S(t * 8) * 0.03 : Math.max(-0.35, Math.min(0.35, j.vy * 0.0005)); this.inc = lerp(this.inc || 0, incl, 0.2);
     v.raiz.position.set(j.x, j.y); v.raiz.rotation = this.inc; for (const k in v.p) if (k.startsWith('rueda')) v.p[k].rot += dt * 9; if (v.id === 'sandia') c.rot += dt * 6;
     for (const k of ['ala_cerca', 'ala_lejos']) if (v.p[k]) v.p[k].rot = j.vy < 0 ? S(t * 26) * 0.7 : S(t * 5) * 0.2; if (v.p.fuego) { v.p.fuego.sx = 0.8 + S(t * 40) * 0.25; if (Math.random() < dt * 20) this.e.chispa('humo', j.x - 70, j.y - 30, { color: 0xffe0b0, vx: -160, d: 0.5, e0: 0.5, e1: 1 }); }
+    if (this.cable) { this.cable.clear(); const top = j.y - 150; this.cable.moveTo(j.x - 900, top - 90).quadraticCurveTo(j.x - 300, top, j.x, top).quadraticCurveTo(j.x + 300, top, j.x + 900, top - 90).stroke({ width: 6, color: 0x4a2618 }); }
     v.aplicar(); this.asiento = [a.x, cy + a.y];
   }
   dibujarTiros() {

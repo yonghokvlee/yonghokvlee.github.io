@@ -4,16 +4,15 @@ import { nivel, porPisos, B, C, L, M } from './taller.js';
 export default [
   // 1. Aprender: saltar, colgarse, soltarse. Un pepino muy mal disfrazado.
   nivel({
-    id: 'r1a1', ancho: 1100, alto: 2250, inicio: [180, 0], meta: 9000, tiempo: 90,
+    id: 'r1a1', ancho: 1100, alto: 2300, inicio: [180, 0], meta: 12000, tiempo: 90,
     suelo: [[0, 0], [330, 0], [520, 34], [760, 34], [1100, 0]],
-    ...porPisos([
-      [null, 0, 0, 400, [B, [0, 180, B], [140, 120, B]]],
-      [600, 1040, 480, 850, [B, [-140, 130, B], [-160, 110, B]]],
-      [60, 520, 900, 230, [B, [60, 180, C], [120, 320, B]]],
-      [440, 960, 1580, 800, [B, [-150, 120, B]]],
-    ]),
-    doradas: [[1010, 280, B], [720, 1330, B], [900, 2060, B]],
-    verduras: [['pepino', 700, 1010, { torpe: 1 }], ['pepino', 130, 1330, { torpe: 1 }]],
+    // Las seis primeras cuelgan en fila: quien se suelta a tiempo, sin apuntar, llega de una a otra.
+    frutas: [[B, 370, 232], [B, 392, 410], [B, 350, 588], [B, 398, 766], [B, 345, 944], [B, 370, 1118],
+      // Descanso en la rama y, desde aquí, a apuntar: primero un poco, luego de lado a lado.
+      [B, 700, 1640], [B, 560, 1780], [C, 430, 1900], [B, 640, 2130]],
+    ramas: [[430, 1235, 820, 1243], [600, 1395, 960, 1400], [150, 1660, 400, 1666]],
+    doradas: [[880, 1640, B], [250, 1905, B], [860, 2120, B]],
+    verduras: [['pepino', 760, 1470, { torpe: 1 }]].map(([v, x, h, o]) => [v, x + 150, h + 60, o]).concat([['pepino', 180, 1130, { torpe: 1 }]]),
     guia: ['salta', 'suelta', 'inclina'],
   }),
   // 2. El coco: rama muy honda, vuelo muy alto, y lo que cae rompe cosas.

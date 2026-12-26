@@ -69,7 +69,7 @@ export class Escena {
     this.troncoDe = tr;
     // Ramas para pisar
     for (const s of m.sup) {
-      if (s.tipo === 'hongo') { const sp = this.pieza('hongo', (s.p[0][0] + s.p[1][0]) / 2, s.p[0][1] + 95, 3.1, this.cCosas); this.ramas.push({ s, hongo: sp }); continue; }
+      if (s.tipo === 'hongo') { const sp = this.pieza('hongo', (s.p[0][0] + s.p[1][0]) / 2, s.p[0][1] + 50, 3.1, this.cCosas); this.ramas.push({ s, hongo: sp }); continue; }
       if (s.tipo !== 'rama') continue;
       const N = 13, c = new Cinta(T[this.ar + 'rama.webp'], N, {}); const g = new Container(); g.addChild(c.malla); this.cRamas.addChild(g);
       const [a, b] = [s.p[0], s.p[s.p.length - 1]], t = tr((a[0] + b[0]) / 2), desde = t[0] < (a[0] + b[0]) / 2 ? 0 : 1;
@@ -93,6 +93,12 @@ export class Escena {
       if (m.sup.some((q) => q.tipo === 'hongo' && Math.abs((q.p[0][0] + q.p[1][0]) / 2 - x) < 130) || n.puertas.some((q) => Math.abs(q.x - x) < 130)) continue;
       const k = az() < 0.5 ? 'arbusto' : az() < 0.6 ? 'piedra' : 'hongo';
       this.pieza(k, x, ySuelo(x) + 4, 0.7 + az() * 0.6, az() < 0.7 ? this.cTronco : this.cCosas, az() > 0.5);
+    }
+    // Bajo tierra: raíces que duermen, piedras. La isla guarda más de lo que se ve.
+    for (let x = n.x0 - 250 + az() * 300; x < n.x1 + 300; x += 260 + az() * 420) {
+      const k = az(), y = ySuelo(x) + 120 + az() * 110; let q;
+      if (k < 0.45) { q = this.pieza('piedra', x, y, 0.8 + az() * 0.7, this.cSuelo, az() > 0.5); } else { q = this.frutaSprite(['zanahoria', 'cebolla', 'remolacha'][Math.floor(az() * 3)]); q.position.set(x, y); q.rotation = (az() - 0.5) * 0.7; q.scale.set(1.2); this.cSuelo.addChild(q); }
+      q.alpha = 0.5; q.tint = 0xb08a80;
     }
     // Bloques
     this.bloques = m.bloques.map((b) => {

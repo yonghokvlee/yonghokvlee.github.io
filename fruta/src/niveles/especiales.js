@@ -10,21 +10,21 @@ export const JEFES = {
   2: { // Brócoli en globo: se sube con el viento y se le cae encima
     ancho: 1300, alto: 1250, inicio: [200, 0], ambiente: { paraguas: 1 }, ramas: pisos(1300, [[40, 330, 420], [970, 1260, 420], [470, 830, 300]]), hongos: [],
     zonas: [{ tipo: 'viento', x: 60, h0: 440, h1: 1050, w: 200, vy: -4300, tope: 560 }, { tipo: 'viento', x: 1040, h0: 440, h1: 1050, w: 200, vy: -4300, tope: 560 }],
-    frutas: [['banana', 420, 235, R], ['pina', 900, 235, R], ['mango', 330, 900, R], ['mango', 970, 900, R], ['banana', 650, 540, R]], jefe: { x: 650, h: 480, ruta: 'flota', rx: 330, ry: 60, esc: 1.25, alto: 330, ancho: 250, vidas: 3, tira: 'brocoli', lento: 1, cada: 2.6 } },
+    frutas: [['banana', 420, 235, R], ['pina', 900, 235, R], ['mango', 330, 900, R], ['mango', 970, 900, R], ['banana', 650, 540, R]], jefe: { x: 650, h: 480, ruta: 'flota', rx: 330, ry: 60, esc: 1.25, alto: 330, ancho: 250, vidas: 4, tira: 'brocoli', lento: 1, cada: 2.6 } },
   3: { ancho: 1500, alto: 1000, inicio: [170, 0], ramas: pisos(1500, [[60, 340, 330], [1160, 1440, 330], [600, 900, 430]]), frutas: [['sandia', 450, 235, R], ['maracuya', 1050, 235, R], ['banana', 520, 600, R], ['banana', 980, 600, R], ['mango', 750, 680, R]],
-    jefe: { x: 750, h: 0, ruta: 'brinca', rx: 520, ry: 250, esc: 1.7, alto: 165, ancho: 150, vidas: 3, tira: 'cebolla', cada: 2.8 } },
+    jefe: { x: 750, h: 0, ruta: 'brinca', rx: 520, ry: 250, esc: 1.7, alto: 165, ancho: 150, vidas: 6, tira: 'cebolla', cada: 2.8 } },
   4: { ancho: 1400, alto: 1050, inicio: [170, 0], ambiente: { oscuro: 330 }, ramas: pisos(1400, [[60, 360, 360], [1040, 1340, 360], [540, 860, 480]]), frutas: [['pitaya', 430, 235, R], ['pitaya', 970, 235, R], ['pina', 470, 650, R], ['pina', 930, 650, R], ['pitaya', 700, 730, R]],
-    jefe: { x: 700, h: 0, ruta: 'brinca', rx: 480, ry: 300, esc: 1.6, alto: 190, ancho: 150, vidas: 3, tira: 'mancha', cada: 2.2 } },
+    jefe: { x: 700, h: 0, ruta: 'brinca', rx: 480, ry: 300, esc: 1.6, alto: 190, ancho: 150, vidas: 5, tira: 'mancha', cada: 2.2 } },
   5: { ancho: 1400, alto: 1300, inicio: [700, 0], ramas: pisos(1400, [[80, 420, 330], [980, 1320, 330], [530, 870, 560], [90, 400, 800], [1000, 1310, 800]]), frutas: [['papaya', 560, 235, R], ['papaya', 850, 235, R], ['banana', 250, 570, R], ['banana', 1150, 570, R], ['papaya', 600, 800, R], ['papaya', 800, 800, R], ['mango', 250, 1040, R], ['mango', 1150, 1040, R]],
-    jefe: { x: 250, h: 340, ruta: 'salta', puestos: [[250, 336], [700, 566], [1150, 336], [250, 806], [1150, 806], [700, 0], [1150, 806], [250, 336]], esc: 1.6, alto: 175, ancho: 130, vidas: 4, tira: 'hoja', cada: 2 } },
+    jefe: { x: 250, h: 340, ruta: 'salta', puestos: [[250, 336], [700, 566], [1150, 336], [250, 806], [1150, 806], [700, 0], [1150, 806], [250, 336]], esc: 1.6, alto: 175, ancho: 130, vidas: 5, tira: 'hoja', cada: 2 } },
   6: { ancho: 1400, alto: 1000, inicio: [160, 0], ritmo: 0.9524, ramas: pisos(1400, [[60, 360, 340], [1040, 1340, 340], [520, 880, 440]]), hongos: [[450, 0, { fuerza: 1250 }], [950, 0, { fuerza: 1250 }]], frutas: [['guayaba', 460, 640, R], ['guayaba', 940, 640, R], ['papaya', 700, 700, R], ['guayaba', 250, 580, R], ['guayaba', 1150, 580, R]],
-    jefe: { x: 700, h: 0, ruta: 'brinca', rx: 500, ry: 330, esc: 1.9, alto: 185, ancho: 120, vidas: 3, tira: 'nota', cada: 1.9 } },
+    jefe: { x: 700, h: 0, ruta: 'brinca', rx: 500, ry: 330, esc: 1.9, alto: 185, ancho: 120, vidas: 6, tira: 'nota', cada: 1.9 } },
   8: { ancho: 1500, alto: 1300, inicio: [150, 0], ramas: pisos(1500, [[40, 340, 330], [1160, 1460, 330], [40, 330, 640], [1170, 1460, 640]]), frutas: [['banana', 420, 235, R], ['banana', 1080, 235, R], ['papaya', 380, 560, R], ['papaya', 1120, 560, R], ['coco', 600, 840, { renace: 2, extra: true }], ['coco', 750, 960, { renace: 2, extra: true }], ['coco', 900, 840, { renace: 2, extra: true }], ['guanabana', 330, 880, R], ['guanabana', 1170, 880, R]],
-    jefe: { x: 750, h: 0, ruta: 'fijo', con: 'coco', esc: 1.75, alto: 290, ancho: 380, vidas: 3, tira: 'repollo', cada: 2.2 } },
+    jefe: { x: 750, h: 0, ruta: 'fijo', con: 'coco', esc: 1.75, alto: 290, ancho: 380, vidas: 6, tira: 'repollo', cada: 2.2 } },
 };
-export const jefe = (z) => nivel({ id: `r${z}c`, region: z, tipo: 'jefe', objetivo: 'jefe', tiempo: 90, meta: 9000, musica: 'jefe', troncos: [[JEFES[z].ancho / 2, 1.2]], ...JEFES[z] });
+export const jefe = (z) => nivel({ id: `r${z}c`, region: z, tipo: 'jefe', objetivo: 'jefe', tiempo: 90, meta: z === 2 ? 9000 : 18000, musica: 'jefe', troncos: [[JEFES[z].ancho / 2, 1.2]], ...JEFES[z] });
 export const tren = () => nivel({
-  id: 'r7c', region: 7, tipo: 'fuga', ancho: 11000, alto: 1000, inicio: [160, 0], meta: 9000, tiempo: 75, musica: 'persecucion', fuga: [{ x: 1500, tren: 1 }, { x: 1170, vagon: 1 }, { x: 880, vagon: 1 }],
+  id: 'r7c', region: 7, tipo: 'fuga', ancho: 11000, alto: 1000, inicio: [160, 0], meta: 9000, tiempo: 75, musica: 'persecucion', fuga: [{ x: 2160, tren: 1 }, { x: 1830, vagon: 1 }, { x: 1540, vagon: 1 }, { x: 1250, vagon: 1 }, { x: 960, vagon: 1 }],
   suelo: [[0, 0], [1200, 0], [1700, 110], [2300, 40], [3000, 40], [3500, 180], [4200, 120], [4900, 0], [5600, 60], [6100, 220], [6900, 160], [7600, 20], [8600, 60], [9300, 0], [11000, 0]], troncos: [900, 2300, 3700, 5200, 6700, 8200, 9700].map((x) => [x, 0.9]),
   frutas: (() => { const f = [], P = [['pina', 0, 0], ['carambola', 260, 150], ['mango', 230, 130], ['banana', 420, 10], ['carambola', 250, 70]]; [900, 2700, 4500, 6300, 8100].forEach((x0, k) => { let x = x0, h = 330; for (const [t, dx, dh] of P) { x += dx; h += dh; f.push([t, x, h, { extra: true }]); } }); return f; })(),
   hongos: [[2100, 62], [5000, 8], [7700, 24]], verduras: [['zanahoria', 1900, 560], ['chile', 4000, 640], ['zanahoria', 7050, 720], ['zanahoria', 9000, 480]], doradas: [[2450, 900], [5900, 860], [8900, 880]],
@@ -40,11 +40,11 @@ export function viaje(z) {
       verduras.push([V[k % V.length], x + 200, modo === 'salta' ? 78 : alto]); for (let i = 0; i < arco; i++) frutas.push([f, x + i * 100, (modo === 'salta' ? 150 : alto + 60) + Math.sin((i / (arco - 1)) * Math.PI) * 190]);
     } else if (k % 4 === 1) { verduras.push([V[(k + 1) % V.length], x + 60, alto + (modo === 'salta' ? 210 : 190)], [V[k % V.length], x + 330, modo === 'salta' ? 78 : alto - 190]); for (let i = 0; i < 4; i++) frutas.push([f, x + i * 110, modo === 'salta' ? (i > 1 ? 280 : 100) : alto + (i % 2 ? 24 : -8)]); }
     else for (let i = 0; i < 6; i++) frutas.push([f, x + i * 95, modo === 'salta' ? (k % 4 === 2 ? 120 + Math.abs(Math.sin(i * 0.62)) * 230 : 95) : alto + Math.sin(i * 0.9 + k) * 120]);
-    if (k === 4 || k === 11 || k === 17) doradas.push([x + 260, modo === 'salta' ? 430 : alto + 260]);
+    if (k === 4 || k === 8 || k === 12) doradas.push([x + 260, modo === 'salta' ? 430 : alto + 260]);
     x += 780 + az() * 220; k++;
   }
   const suelo = modo === 'salta' ? [[0, 0], [largo, 0]] : [[0, -30], [largo, -30]];
-  return nivel({ id: `r${z}v`, region: z + 1, tipo: 'viaje', ancho: largo, alto: 1000, inicio: [160, modo === 'salta' ? 10 : 420], meta: Math.round(frutas.length * 9) * 100, tiempo: 60, musica: 'viaje', resorte: null, troncos: [], suelo, viaje: { en, modo, v: 330 }, zonas: ['balsa', 'canoa'].includes(en) ? [{ tipo: 'rio', x: -700, h0: -400, h1: 14, w: largo + 1400 }] : [],
+  return nivel({ id: `r${z}v`, region: z + 1, tipo: 'viaje', ancho: largo, alto: 1000, inicio: [160, modo === 'salta' ? 10 : 420], meta: Math.round(frutas.length * 5.5) * 100, tiempo: 60, musica: 'viaje', resorte: null, troncos: [], suelo, viaje: { en, modo, v: 330 }, zonas: ['balsa', 'canoa'].includes(en) ? [{ tipo: 'rio', x: -700, h0: -400, h1: 14, w: largo + 1400 }] : [],
     frutas: frutas.map(([t, a, h]) => [t, a, h, { extra: true }]), verduras, doradas });
 }
 
