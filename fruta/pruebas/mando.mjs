@@ -1,6 +1,6 @@
 // Mando a distancia: el juego queda en pausa entre órdenes, así alguien puede jugarlo mirando cuadros.
 //   node pruebas/mando.mjs servir [puerto] [ancho] [alto] [idioma]     (deja abierto; antes: npx vite preview --port 4173)
-//   node pruebas/mando.mjs <puerto> "izq 0.4; salto; espera 1; der+salto 0.3; toca 180 520; foto"
+//   node pruebas/mando.mjs <puerto> "izq 0.4; salto; espera 1; der+salto 0.3; toca 180 520; ir r3a2; foto"
 // Cada orden avanza el tiempo del juego; al final se guarda una tira de cuadros en /tmp/mando-<puerto>.png
 import http from 'node:http';
 import { createRequire } from 'node:module';
@@ -12,7 +12,7 @@ if (a !== 'servir') {
   const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const W = +(c || 360), H = +(d || 640), pg = await nav.newPage({ viewport: { width: W, height: H }, hasTouch: true, locale: e || 'es-GT' });
   const errores = []; pg.on('pageerror', (x) => errores.push(String(x)));
-  await pg.goto(`http://localhost:4173/#prueba`); await pg.waitForSelector('body[data-listo]', { timeout: 60000 });
+  await pg.goto(`${process.env.BASE || 'http://localhost:4173'}/#prueba`); await pg.waitForSelector('body[data-listo]', { timeout: 60000 });
   await pg.evaluate(() => { app.ticker.stop(); window.reloj = performance.now(); });
   // Avanza el juego a 60 cuadros por segundo sin depender de la velocidad de esta máquina
   const avanza = (s) => pg.evaluate(async (s) => { const n = Math.round(s * 60); for (let i = 0; i < n; i++) { reloj += 1000 / 60; const pinta = i === n - 1; if (!pinta) app.renderer.render = () => {}; else delete app.renderer.render; app.ticker.update(reloj); if (i % 6 === 5) await new Promise((r) => setTimeout(r, 0)); } }, s);
@@ -23,6 +23,7 @@ if (a !== 'servir') {
       for (const o of t.split(';').map((x) => x.trim()).filter(Boolean)) {
         const [que, x, y] = o.split(/\s+/);
         if (que === 'toca') { await pg.touchscreen.tap(+x, +y); await pg.waitForTimeout(900); await avanza(0.3); await foto(); continue; }
+        if (que === 'ir') { await pg.evaluate(async (id) => { G.animal ||= 'coati'; for (let z = 1; z <= +id[1]; z++) for (const k of ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', ...(z < +id[1] ? ['c', 'v'] : [])]) G.niveles[`r${z}${k}`] ||= { hecho: true, mejores: [], hojas: [true, false, false] }; ui.limpiar(); juego.pila = []; await juego.abrir(id); }, x); await avanza(0.3); await foto(); continue; }
         if (que === 'foto') { await foto(); continue; }
         const ks = que.split('+'), T = +(x || (que === 'salto' ? 0.15 : 0.5));
         await pg.evaluate((ks) => { control.teclas.clear(); if (ks.includes('izq')) control.teclas.add('ArrowLeft'); if (ks.includes('der')) control.teclas.add('ArrowRight'); if (ks.includes('salto')) control.teclas.add(' '); }, ks);

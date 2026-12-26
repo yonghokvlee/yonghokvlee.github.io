@@ -23,7 +23,7 @@ export class Extras {
     for (const z of m.zonas) {
       const o = { z, sale: 0 }; this.zonas.push(o);
       if (z.tipo === 'agua') { o.fondo = new Graphics().rect(z.x, z.y + 70, z.w, z.h - 66).fill({ color: 0x2696be, alpha: 0.6 }); e.cFrente.addChild(o.fondo); o.s = cola('agua', z.x, z.w, z.y, e.cFrente); o.s.alpha = 0.85; }
-      if (z.tipo === 'rio') { e.cSuelo.visible = false; e.cSuelo.y = 0; e.cCosas.visible = false; for (const c of [...e.cTronco.children]) c.visible = false; e.cFrente.addChild(new Graphics().rect(z.x, z.y + 60, z.w, 900).fill({ color: 0x2391ba })); o.s = cola('agua', z.x, z.w, z.y + 6, e.cFrente); o.rio = 1; }
+      if (z.tipo === 'rio') { e.cSuelo.visible = false; e.cSuelo.y = 0; e.cCosas.visible = false; for (const c of [...e.cTronco.children]) c.visible = false; const h = new Graphics(); [0x2391ba, 0x1e83ae, 0x19749f, 0x15668f, 0x115880].forEach((col, i) => { const y = z.y + 60 + i * 95, P = [z.x, y + 900]; for (let x = z.x; x <= z.x + z.w; x += 60) P.push(x, y + (i ? S(x * 0.006 + i * 1.7) * 13 : 0)); P.push(z.x + z.w, y + 900); h.poly(P).fill({ color: col }); }); e.cFrente.addChild(h); o.s = cola('agua', z.x, z.w, z.y + 6, e.cFrente); o.rio = 1; }
       if (z.tipo === 'burbuja') { o.fondo = new Graphics().roundRect(z.x, z.y, z.w, z.h, 90).fill({ color: 0xbff2ff, alpha: 0.2 }).stroke({ width: 5, color: 0xffffff, alpha: 0.3 }); e.cRamitas.addChildAt(o.fondo, 0); }
       if (z.tipo === 'espina') cola('espina', z.x, z.w, z.y + z.h + 4, e.cCosas);
     }
@@ -69,7 +69,7 @@ export class Extras {
     if (this.osc) this.dibujarNoche(t);
   }
   moverRival(dt) {
-    const { m } = this, r = m.nivel.rival, k = Math.min(r.p.length / 3 - 1.001, (m.t * 120) / 15), i = Math.floor(k), u = k - i, p = r.p, x = lerp(p[i * 3], p[i * 3 + 3] ?? p[i * 3], u), y = lerp(p[i * 3 + 1], p[i * 3 + 4] ?? p[i * 3 + 1], u), q = this.rival, vx = (x - (this.rx ?? x)) / (dt || 1), vy = (y - (this.ry ?? y)) / (dt || 1);
+    const { m } = this, r = m.nivel.rival, k = Math.min(r.p.length / 3 - 1.001, (m.t * (r.v || 1) * 120) / 15), i = Math.floor(k), u = k - i, p = r.p, x = lerp(p[i * 3], p[i * 3 + 3] ?? p[i * 3], u), y = lerp(p[i * 3 + 1], p[i * 3 + 4] ?? p[i * 3 + 1], u), q = this.rival, vx = (x - (this.rx ?? x)) / (dt || 1), vy = (y - (this.ry ?? y)) / (dt || 1);
     this.rx = x; this.ry = y; const est = ['aire', 'suelo', 'colgado'][p[i * 3 + 2]], fin = k >= r.p.length / 3 - 1.1; if (Math.abs(vx) > 30) this.rd = Math.sign(vx);
     q.animar(dt, { estado: est, vx, vy, quieto: 0, reaccion: fin ? 'fiesta' : null, tr: this.t, dr: 1e9 }); q.raiz.position.set(x, y); q.raiz.scale.x = this.rd || 1;
   }

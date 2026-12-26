@@ -31,9 +31,10 @@ export class Juego {
     this.escena = new Escena(this.app, m, { fondo: nivel.region, guiaLarga: G.op.guia, letra: 'Titulo' });
     if (this.escena.colg) this.escena.colg.forEach((o) => { if (nivel.tipo === 'mapa' && o.c.sinBrote) o.g.alpha = 0; });
     this.gente(); this.ambiente(); this.cuadroCara(); this.vestir();
-    this.nivel = nivel; this.pausa = false; this.resto = 0; this.fin = 0; this.pasoGuia = 0; this.tGuia = 0;
+    this.perdio = 0; this.nivel = nivel; this.pausa = false; this.resto = 0; this.fin = 0; this.pasoGuia = 0; this.tGuia = 0;
     tocar(nivel.musica || (this.alternar++ % 2 ? 'arbol2' : 'arbol1'));
     this.ui.hud(this); if (nivel.tipo !== 'mapa' && nivel.tipo !== 'secreto' && !mundo && id !== 'r1a1') this.ui.regla(nivel);
+    if (m.fuga.length && !mundo) this.escena.ver = { o: m.fuga[0], t: 1.7 };
     if (m.jefe && !mundo) this.escena.ver = { o: m.jefe, t: 1.9 };
     this.escena.cam.z = nivel.tipo === 'arbol' && !mundo ? 0.72 : 1; this.escena.cam.vel = 1.8;
   }
@@ -88,7 +89,7 @@ export class Juego {
     if (u > c.d) { c.cont.visible = false; return; }
     const w = this.app.screen.width, lado = 1;
     if (u < dt * 2) c.lado = lado;
-    const entra = u < 0.16 ? 1 - (1 - u / 0.16) ** 3 : u > c.d - 0.14 ? (c.d - u) / 0.14 : 1, k = e * 1.02;
+    const entra = u < 0.16 ? 1 - (1 - u / 0.16) ** 3 : u > c.d - 0.14 ? (c.d - u) / 0.14 : 1, k = e * 0.8;
     c.cont.scale.set(k * (u < 0.24 ? 1.12 - (u / 0.24) * 0.12 : 1)); c.cont.rotation = c.lado * -0.05;
     c.cont.position.set(c.lado > 0 ? w + (150 - 290 * entra) * k : (-150 + 290 * entra) * k, this.app.screen.height * 0.27);
     c.rayos.rotation = u * 0.5; c.mar.animar(dt, { estado: 'suelo', vx: 0, vy: 0, quieto: 0, reaccion: c.r, tr: u + 0.12, dr: 9, melena: this.m.j.efecto === 'melena' });
@@ -108,6 +109,7 @@ export class Juego {
     if (this.fin && !this.pausa) { this.fin += dtReal; if (this.fin > 2.6 && !this.mostro) { this.mostro = true; this.terminar(); if (!this.escena) return; } }
     if (m.j.viaje && dt) { this.escena.giro += dt * 13 * m.j.mira; this.escena.chispa('estrella', m.j.x + (Math.random() - 0.5) * 40, m.j.y - 40, { color: [0xffa0c0, 0xffe14d, 0xffffff][Math.floor(Math.random() * 3)], d: 0.6, e0: 1.1, vy: 60 }); }
     if (m.nivel.ambiente.lluvia && dt && m.t > 12 && m.t % 24 < dt && !m.terminado) { m.lluvia = 3; m.lluviaDe = FIRMA[m.nivel.region]; }
+    if (m.nivel.rival && dt && !m.terminado && m.t >= m.nivel.rival.t && !this.perdio) { this.perdio = 1; this.ui.cartel(L.x.perdiste, '', 1.8); son('pedido_no', { v: 0.6 }); }
     this.moverGente(dt);
     this.escena.dibujar(this.pausa ? dtReal * 0.0001 : Math.max(dt, this.congela > 0 ? 0.0005 : dt), ent);
     this.moverCara(dtReal);
@@ -170,12 +172,12 @@ export class Juego {
       case 'cruje': son('rama', { v: 0.9, tono: 3 }); break;
       case 'recoge': son('agarre', { tono: 7, v: 0.6 }); e.estallido('estrella', v.x, v.y - 20, 4, 160, { color: 0xffffff, d: 0.35, e0: 0.7 }); this.ui.salta(); break;
       case 'comboFin': if (v.combo > 4) son(`voz_${animal}_yupi`, { v: 0.6 }); break;
-      case 'comboRoto': son('frutas_ruedan', { v: 0.7 }); break;
+      case 'comboRoto': if (m.sueltas.length) e.letrero('−1', m.j.x, m.j.y - 130, { tam: 46, color: 0xff8a6a, d: 1.1 }); son('frutas_ruedan', { v: 0.7 }); break;
       case 'casi': son('viaje_salto', { v: 0.5, tono: 4 }); e.letrero(L.x.casi, v.x, v.y - 40, { tam: 26, color: 0xb8ffb0, d: 0.7 }); break;
       case 'propina': son('hoja', { v: 0.7 }); this.ui.cartel(L.x.propina, '', 1.6); break;
       case 'pedidoSi': son('pedido_si', { v: 0.8 }); this.ui.pedido(m, 1); break;
       case 'pedidoNo': son('pedido_no', { v: 0.6 }); this.ui.pedido(m, -1); break;
-      case 'falla': son(`voz_${animal}_uy`, { v: 0.9 }); this.ui.cartel(L.x.otraVez, '', 1.4); setTimeout(() => { if (this.m === m && !this.pausa) this.ui.telon(() => this.abrir(m.nivel.id)); }, 1100); break;
+      case 'falla': son(`voz_${animal}_uy`, { v: 0.9 }); this.ui.cartel(L.x.seAcabo[m.nivel.ladoB] || L.x.otraVez, '', 1.4); setTimeout(() => { if (this.m === m && !this.pausa) this.ui.telon(() => this.abrir(m.nivel.id)); }, 1100); break;
       case 'marea': son(m.marea.tipo === 'lava' ? 'jefe_golpe' : 'agua', { v: 0.8 }); son(`voz_${animal}_uy`, { v: 0.9 }); e.reaccionar('golpe', 0.9); e.cam.golpe = 1; e.estallido(m.marea.tipo === 'agua' ? 'gota' : 'humo', v.x, v.y, 18, 420, { color: { agua: 0xbfeaff, lava: 0xffb04a, niebla: 0xf4ffff }[m.marea.tipo], g: 700, d: 0.8, dir: -1.57, abre: 2.2 }); break;
       case 'nada': son('burbuja', { v: 0.6 }); e.estallido('zonas/burbuja.webp', v.x, v.y - 40, 4, 120, { d: 0.7, e0: 0.4, e1: 0.8, a: 0.8 }); break;
       case 'vigiaMira': son('sudor', { v: 0.9, tono: -5 }); this.ui.cartel(L.x.vigiaYa, '', 0.9); break;
@@ -229,7 +231,7 @@ export class Juego {
     setTimeout(() => { if (this.m !== m) return; m.j.invul = 1; this.pila.push(m); this.ui.telon(() => this.abrir(cuarto)); }, 1300);
   }
   completar() {
-    this.fin = this.espera ? -1.6 : 0.001; this.espera = 0; this.mostro = false; const e = this.escena, m = this.m; son('flor', { v: 1 }); son(`voz_${m.animal}_yupi`, { v: 0.9, espera: 0.3 }); tocar(null); son('hoja', { espera: 0.5 });
+    this.fin = this.espera ? -1.6 : 0.001; this.espera = 0; this.mostro = false; const e = this.escena, m = this.m; e.textos.forEach((o) => { o.vida = o.d; }); son('flor', { v: 1 }); son(`voz_${m.animal}_yupi`, { v: 0.9, espera: 0.3 }); tocar(null); son('hoja', { espera: 0.5 });
     this.camaraLenta(0.35, 0.8); e.cam.tz = 1.35; e.cam.vel = 3; e.florece = 0.01; e.sinGuia = true; e.letrero({ fuga: L.x.vencido, jefe: L.x.vencido, viaje: L.x.llegaste }[m.nivel.tipo] || { cima: L.x.llegaste, cajas: L.x.rotas, pedido: L.x.servido }[m.nivel.objetivo] || L.todas, m.j.x, m.j.y - 170, { tam: 56, color: 0xffe14d, d: 1.8 });
     const llover = () => { if (this.escena !== e || this.mostro) return; for (let i = 0; i < 4; i++) e.chispa('hojita', e.cam.x + (Math.random() - 0.5) * 700, e.cam.y - 480, { color: [0xffa0c0, 0xffe14d, 0xffffff, 0x9be36a][i], vx: (Math.random() - 0.5) * 120, vy: 180 + Math.random() * 120, d: 2.6, e0: 1.3, e1: 1, giro: 5 }); if (m.j.estado === 'suelo') { e.reaccionar('fiesta', 9); } setTimeout(llover, 90); }; llover();
   }

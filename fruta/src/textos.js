@@ -9,11 +9,11 @@ const es = {
   intro: ['La noche antes de la gran merienda…', '«Desde hoy, yo soy banano.»'],
   elegir: '¿Con quién jugás?', listo: '¡Vamos!',
   animales: { coati: ['Nuno', 'Gira mejor en el aire'], capibara: ['Bombo', 'Pesa más y sale más fuerte'], rana: ['Tilín', 'Agarra desde más lejos'], jaguar: ['Motas', 'Salta un poco más alto'], armadillo: ['Bolita', 'Corre más rápido'], perezoso: ['Siestón', 'Se cuelga mucho más rato'] },
-  guia: { salta: 'Tocá a la derecha para saltar', mueve: 'Deslizá a la izquierda para caminar', suelta: 'Cuando los puntos se pongan amarillos, ¡soltate!', inclina: 'Deslizá para apuntar', zas: 'En amarillo sale más fuerte: ¡ZAS!' },
+  guia: { salta: 'Pulgar derecho: tocá para saltar', mueve: 'Pulgar izquierdo: deslizá para caminar', suelta: 'Cuando los puntos se pongan amarillos, ¡soltate!', inclina: 'Deslizá para apuntar', zas: 'En amarillo sale más fuerte: ¡ZAS!' },
   frutas: 'frutas', faltan: 'Te faltan', todas: '¡Todas!',
   hecho: '¡Árbol pelado!', puntos: 'Puntos', tiempo: 'Rapidez', limpio: 'Sin morder verduras', record: '¡Récord nuevo!', mejor: 'Tus mejores', otra: 'Otra vez', mapa: 'Al mapa', sig: 'Siguiente',
   hojas: ['Todas las frutas', 'Las 3 doradas', (n) => `${n} puntos`],
-  pausa: 'Pausa', volver: 'Seguir jugando', reiniciar: 'Empezar de nuevo', musica: 'Música', efectos: 'Efectos', guiaLarga: 'Ver el vuelo completo', licencias: 'Licencias', privacidad: 'Privacidad', creditos: 'Créditos', borrar: 'Borrar todo el avance', seguro: '¿Seguro? Se borra todo.', si: 'Sí, borrar', no: 'No',
+  pausa: 'Pausa', volver: 'Seguir jugando', ok: 'Listo', reiniciar: 'Reiniciar', musica: 'Música', efectos: 'Efectos', guiaLarga: 'Puntos de vuelo más largos', licencias: 'Licencias', privacidad: 'Privacidad', creditos: 'Créditos', borrar: 'Borrar todo el avance', seguro: '¿Seguro? Se borra todo.', si: 'Sí, borrar', no: 'No',
   entrar: 'Entrar', hablar: 'Hablar', libreta: 'Rumores', cerrado: (n) => `Primero: ${n}`,
   primero: 'La primera mordida',
   puaj: { pepino: ['«¡Botánicamente, yo también soy fruta!»', '«¡Oiga, eso dolió!»', '«¿Otra vez yo? …¿Le gusto?»'], brocoli: ['«¡Mi peinado!»', '«Soy un coco. Un coco con volumen.»'] },
@@ -26,11 +26,11 @@ const en = {
   intro: ['The night before the Big Snack…', '“From now on, I’m a banana.”'],
   elegir: 'Who’s climbing?', listo: 'Let’s go!',
   animales: { coati: ['Nuno', 'Turns better in the air'], capibara: ['Bombo', 'Heavier, so he launches harder'], rana: ['Tilín', 'Grabs from farther away'], jaguar: ['Motas', 'Jumps a little higher'], armadillo: ['Bolita', 'Runs faster'], perezoso: ['Siestón', 'Hangs on much longer'] },
-  guia: { salta: 'Tap on the right to jump', mueve: 'Slide on the left to walk', suelta: 'When the dots turn yellow, let go!', inclina: 'Slide to aim', zas: 'Yellow means more power: ZAS!' },
+  guia: { salta: 'Right thumb: tap to jump', mueve: 'Left thumb: slide to walk', suelta: 'When the dots turn yellow, let go!', inclina: 'Slide to aim', zas: 'Yellow means more power: ZAS!' },
   frutas: 'fruit', faltan: 'Still to pick', todas: 'Got them all!',
   hecho: 'Tree picked clean!', puntos: 'Points', tiempo: 'Speed', limpio: 'No veggies bitten', record: 'New record!', mejor: 'Your best', otra: 'Again', mapa: 'To the map', sig: 'Next',
   hojas: ['Every fruit', 'All 3 golden ones', (n) => `${n} points`],
-  pausa: 'Paused', volver: 'Keep playing', reiniciar: 'Start over', musica: 'Music', efectos: 'Sounds', guiaLarga: 'Show the whole flight', licencias: 'Licenses', privacidad: 'Privacy', creditos: 'Credits', borrar: 'Erase all progress', seguro: 'Erase it all? This can’t be undone.', si: 'Yes, erase', no: 'No',
+  pausa: 'Paused', volver: 'Keep playing', ok: 'OK', reiniciar: 'Restart', musica: 'Music', efectos: 'Sounds', guiaLarga: 'Longer flight dots', licencias: 'Licenses', privacidad: 'Privacy', creditos: 'Credits', borrar: 'Erase all progress', seguro: 'Erase it all? This can’t be undone.', si: 'Yes, erase', no: 'No',
   entrar: 'Climb', hablar: 'Talk', libreta: 'Rumors', cerrado: (n) => `First: ${n}`,
   primero: 'First Bite',
   puaj: { pepino: ['“Botanically, I AM a fruit!”', '“Hey! That hurt!”', '“Me again? …Do you like me?”'], brocoli: ['“My hair!”', '“I’m a coconut. With volume.”'] },
@@ -43,11 +43,11 @@ const ko = {
   intro: ['큰 간식날 전날 밤…', '“오늘부터 나도 바나나야.”'],
   elegir: '누구랑 갈까요?', listo: '출발!',
   animales: { coati: ['누노', '공중에서 방향을 잘 바꿔요'], capibara: ['봄보', '묵직해서 더 세게 날아가요'], rana: ['틸린', '더 멀리 있는 과일도 잡아요'], jaguar: ['모타스', '조금 더 높이 뛰어요'], armadillo: ['볼리타', '더 빨리 달려요'], perezoso: ['시에스톤', '훨씬 오래 매달려요'] },
-  guia: { salta: '오른쪽을 누르면 뛰어요', mueve: '왼쪽을 밀면 걸어요', suelta: '점이 노래지면 눌러서 놓아요!', inclina: '밀어서 날아갈 쪽을 골라요', zas: '노랄 때 놓으면 더 세게, 휙!' },
+  guia: { salta: '오른손 엄지로 톡! 점프해요', mueve: '왼손 엄지를 밀어서 걸어요', suelta: '점이 노란색일 때 톡! 손을 놓아요', inclina: '왼손 엄지로 날아갈 쪽을 골라요', zas: '노란색일 때 놓으면 더 세게, 휙!' },
   frutas: '과일', faltan: '남은 과일', todas: '다 땄다!',
   hecho: '나무 하나 싹쓸이!', puntos: '점수', tiempo: '빠르기', limpio: '채소 안 먹기', record: '새 최고 기록!', mejor: '내 기록', otra: '한 번 더', mapa: '지도로', sig: '다음 나무',
   hojas: ['과일 모두 따기', '황금 과일 3개', (n) => `${n}점 넘기`],
-  pausa: '잠깐 멈춤', volver: '계속하기', reiniciar: '처음부터', musica: '음악', efectos: '효과음', guiaLarga: '비행 궤적 길게 보기', creditos: '만든 사람들', licencias: '라이선스', privacidad: '개인정보 안내', borrar: '기록 모두 지우기', seguro: '정말 지울까요? 되돌릴 수 없어요.', si: '지우기', no: '취소',
+  pausa: '잠깐 멈춤', volver: '계속하기', ok: '확인', reiniciar: '처음부터', musica: '음악', efectos: '효과음', guiaLarga: '비행 궤적 길게 보기', creditos: '만든 사람들', licencias: '라이선스', privacidad: '개인정보 안내', borrar: '기록 모두 지우기', seguro: '정말 지울까요? 되돌릴 수 없어요.', si: '지우기', no: '취소',
   entrar: '올라가기', hablar: '말 걸기', libreta: '소문', cerrado: (n) => `「${n}」부터 깨고 오세요`,
   primero: '첫입',
   puaj: { pepino: ['“식물학적으로는 나도 열매거든?!”', '“아야! 깨물었어!”', '“또 나야? …혹시 나 좋아해?”'], brocoli: ['“내 머리!”', '“코코넛이라니까. 숱 많은 코코넛.”'] },
@@ -59,7 +59,7 @@ for (const [k, t] of Object.entries({ es, en, ko })) { const h = HISTORIA[k]; Ob
 export const IDIOMAS = { es, en, ko };
 export let L = es, cod = 'es';
 export function nombreNivel(id) {
-  if (id[0] === 'h') return nombreNivel(origenDe(id)); const z = id[1], q = id.slice(2); if (id === 'r1a1') return L.primero; if (q === 'c') return L.jefes[z]; if (q === 'v') return L.viajes[z]; if (q === 'm') return L.regiones[z]; if (q[0] === 's') return L.secretos[z][q[1] - 1][0];
+  if (id[0] === 'h' || id[0] === 'e') return nombreNivel(origenDe(id)); const z = id[1], q = id.slice(2); if (id === 'r1a1') return L.primero; if (q === 'c') return L.jefes[z]; if (q === 'v') return L.viajes[z]; if (q === 'm') return L.regiones[z]; if (q[0] === 's') return L.secretos[z][q[1] - 1][0];
   const r = RECETAS[z]?.[q.slice(1) - 1]; return r?.[{ es: 2, en: 3, ko: 4 }[cod]] || id;
 }
 export function ponerIdioma(c) { cod = IDIOMAS[c] ? c : 'es'; L = IDIOMAS[cod]; document.documentElement.lang = cod; }

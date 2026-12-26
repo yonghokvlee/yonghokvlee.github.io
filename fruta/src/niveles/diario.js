@@ -19,6 +19,13 @@ export function espejo(d) {
   return n;
 }
 
+// El otro lado de un árbol ya conocido: en espejo, con otra regla y tres hojas aparte. Se abre al vencer al jefe de la región.
+export function otroLado(d, id, i) {
+  const n = espejo(d); n.id = id; const tapado = n.ambiente.oscuro, sinPiso = d.modo === 'suelo' || d.modo === 'marea' || d.modo === 'bajada';
+  let r = ['reloj', 'pluma', 'noche'][i % 3]; if (r === 'noche' && tapado) r = 'reloj'; if (r === 'pluma' && sinPiso) r = 'noche'; if (r === 'noche' && d.modo === 'impostor') r = 'reloj';
+  n.ladoB = r; if (r === 'noche') n.ambiente.oscuro = 320; if (r === 'pluma') n.caidas = 3; if (r === 'reloj') n.limite = Math.round(d.tiempo * 1.1); n.meta = Math.round((d.meta * 1.08) / 500) * 500; return n;
+}
+
 export const CAMBIOS = ['espejo', 'noche', 'lluvia'];
 // clave = 20261226. El mismo día da el mismo árbol en ese teléfono.
 export function arbolDeHoy(d, id, cambio) {

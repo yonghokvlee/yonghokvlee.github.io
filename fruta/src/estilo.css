@@ -119,3 +119,14 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 @media (max-width: 400px) { .vidas { gap: 3px; } .vidas i { width: 21px; height: 21px; border-width: 3px; } }
 .placa:not(.zona) { min-width: max-content; }
 .enlaces a { min-height: 48px; display: grid; place-items: center; color: inherit; font-size: 16px; }
+
+/* Tercera vuelta: nada tapa la fruta */
+.cartel { top: auto; bottom: calc(var(--sb) + 5vh); }
+.placa { transition: opacity .2s; } .placa.tenue { opacity: .28; }
+.pts small { font-size: .62em; opacity: .8; margin-left: 3px; color: var(--crema); -webkit-text-stroke: 0; }
+.placa:not(.zona) { min-width: 0; width: max-content; max-width: calc(100vw - 92px); } .arriba .bots { flex: none; } .cuenta small { flex: none; }
+.islas { overflow-y: auto; max-height: calc(100vh - 190px); } .fila .b { white-space: nowrap; }
+.gorros span img { filter: brightness(0) opacity(.22); width: 76%; }
+.res { position: relative; margin-top: 46px; } .gana { position: absolute; width: 92px; left: 50%; top: -66px; margin-left: -46px; animation: brinca .7s ease-in-out infinite alternate; } .res h2 { margin-top: 12px; }
+@keyframes brinca { to { transform: translateY(-9px) rotate(5deg); } } @media (prefers-reduced-motion: reduce) { .gana { animation: none; } }
+.globo .lado { width: 100%; margin: 7px 0 1px; min-height: 48px; padding: 4px 12px; border-radius: 15px; background: #5b2f7d; color: #fff4dc; -webkit-text-stroke: 0; font: 700 17px Texto; display: flex; align-items: center; justify-content: center; gap: 5px; } .globo .lado img { height: 20px; }

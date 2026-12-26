@@ -56,8 +56,8 @@ export class Escena {
     const cima = n.y0 - 500;
     // Copas lejanas: hojas grandes teñidas, para que el árbol no flote en el cielo vacío
     this.lejanas = [];
-    for (let y = n.tipo === 'arbol' ? -500 : -760; y > n.y0 - 200; y -= 210) for (let k = 0; k < Math.max(2, n.ancho / 420); k++) {
-      const s = this.pieza('hojas' + (1 + Math.floor(az() * 6)), az() * (n.ancho + 500) - 250, y + az() * 160, 1.9 + az() * 1.3, this.cLejos, az() > 0.5);
+    for (let y = n.tipo === 'arbol' ? -500 : -760; y > n.y0 - 200; y -= 210) for (let k = 0; k < (n.troncos.length ? 3 : 0); k++) {
+      const tx = n.troncos[k % n.troncos.length][0], s = this.pieza('hojas' + (1 + Math.floor(az() * 6)), tx + (k % 2 ? 1 : -1) * (60 + az() * 330), y + az() * 160, 1.9 + az() * 1.3, this.cLejos, az() > 0.5);
       s.texture = T[this.ar + 'lejos' + (1 + Math.floor(az() * 6))]; s.alpha = 0.8; s.rotation = az() * 6; this.lejanas.push(s);
     }
     for (const [tx, te] of n.troncos) {
@@ -219,7 +219,8 @@ export class Escena {
       for (let i = 0; i < N; i++) { const u = i / (N - 1), a = 1 - u, k = izq ? i : N - 1 - i; p[k * 2] = a * a * x0 + 2 * a * u * px + u * u * tx; p[k * 2 + 1] = a * a * y0 + 2 * a * u * py + u * u * ty; }
       const base = Math.min(15, 7 + o.dist * 0.018), gr = (u) => { const v = izq ? u : 1 - u; return base * (1 - v * 0.72); }; o.r.poner(p, gr, gr);
       const h = o.h[0], ku = 0.72, a = 1 - ku; h.position.set(a * a * x0 + 2 * a * ku * px + ku * ku * tx, a * a * y0 + 2 * a * ku * py + ku * ku * ty - 4); h.rotation = Math.sin(t * 1.6 + o.f) * 0.08 + c.dy * 0.002;
-      o.g.position.set(tx, ty); o.g.rotation = (j.colg === c ? -c.vx * 0.0009 : Math.sin(t * 1.9 + o.f) * 0.07 - c.vx * 0.002);
+      const cansa = j.colg === c && !m.nivel.ritmo ? Math.max(0, j.tColg - 1.7) : 0; // la rama avisa que ya no aguanta
+      o.g.position.set(tx + (cansa ? Math.sin(t * 55) * Math.min(5, cansa * 5) : 0), ty); o.g.rotation = (j.colg === c ? -c.vx * 0.0009 : Math.sin(t * 1.9 + o.f) * 0.07 - c.vx * 0.002);
       if (c.clase === 'fruta') {
         const falta = c.tomado || c.suelta; o.s.visible = !falta; o.b.visible = falta; if (o.luz) { o.luz.visible = o.sol.visible = !falta; o.sol.rotation = t * 0.5;  o.luz.scale.set(1.1 + Math.sin(t * 4) * 0.15); }
         o.sal = lerp(o.sal, 1, 1 - Math.exp(-9 * dt)); const verde = c.orden && c.orden > m.orden + 1, sig = c.orden && c.orden === m.orden + 1; o.s.tint = verde ? 0x8fc07a : c.dorada ? 0xfff0a0 : 0xffffff; o.s.alpha = verde ? 0.75 : 1;
@@ -255,7 +256,7 @@ export class Escena {
     for (let i = 0; i < p.length; i += 4) g.circle(p[i], p[i + 1], (justo ? 8.5 : 6.5) - (i / p.length) * 3).fill({ color, alpha: 0.95 - (i / p.length) * 0.35 }).stroke({ width: 3, color: 0x4a2618, alpha: 0.7 });
     this.miraC = c; this.mira = [p[p.length - 2], p[p.length - 1]];
     // Aro sobre la fruta a la que se llega
-    if (c && c.clase === 'fruta') { const r = 40 + Math.sin(this.t * 9) * 4; g.circle(c.x, c.y, r).stroke({ width: 9, color: 0x4a2618, alpha: 0.5 }).circle(c.x, c.y, r).stroke({ width: 5, color }); }
+    if (c && c.clase === 'fruta' && justo) { const r = 40 + Math.sin(this.t * 9) * 4; g.circle(c.x, c.y, r).stroke({ width: 9, color: 0x4a2618, alpha: 0.5 }).circle(c.x, c.y, r).stroke({ width: 5, color }); }
   }
   camara(dt, ya) {
     const m = this.m, j = m.j, c = this.cam, n = m.nivel; c.z = lerp(c.z, c.tz, 1 - Math.exp(-(c.vel || 6) * dt));

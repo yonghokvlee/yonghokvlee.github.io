@@ -1,4 +1,4 @@
-// Arma y comprueba todos los árboles: node herramientas/generar.mjs [región] [prefijo]   →  src/niveles/bosque/r<n>.json
+// Arma y comprueba todos los árboles: node herramientas/generar.mjs [regiones] [números, modos o ids] [semilla]   →  src/niveles/bosque/r<n>.json
 // Para cada receta prueba semillas hasta que: toda fruta se alcanza y dos robots torpes lo terminan.
 // Modos: normal, cajas (soltar cocos), pedido (en el orden que piden), marea (algo sube), carrera (contra un vecino), vuelos (pocos saltos),
 // orden (maduran por turnos), suelo (abajo hay niebla), bajada (de arriba abajo con paraguas), noche, impostor, vigia (luz roja), ritmo, vivo (las ramas se mueven).
@@ -47,14 +47,15 @@ if (process.send) {
     d.tiempo = Math.round(bien[0].m.tFin * 1.5 + 20); d.meta = Math.ceil((Math.max(...bien.map((r) => resultado(r.m).puntos)) * 1.05) / 500) * 500;
     if (d.modo === 'vuelos') d.vuelos = Math.ceil(Math.min(...bien.map((r) => r.m.vuelos)) * 1.15) + 1;
     if (d.modo === 'carrera') { // el rival repite el recorrido de un robot, un poco más lento
-      const n = nivel(d), m = crearMundo(n), P = []; let k = 0; for (const e of med.cinta) { paso(m, e); m.eventos.length = 0; if (k++ % 15 === 0) P.push(Math.round(m.j.x), Math.round(m.j.y), m.j.estado === 'colgado' ? 2 : m.j.estado === 'suelo' ? 1 : 0); if (m.terminado) break; } d.rival = { p: P, t: Math.round(m.tFin) };
+      const n = nivel(d), m = crearMundo(n), P = [], fr = n.colgantes.filter((c) => c.clase === 'fruta' && !c.extra).length; let k = 0; for (const e of med.cinta) { paso(m, e); m.eventos.length = 0; if (k++ % 15 === 0) P.push(Math.round(m.j.x), Math.round(m.j.y), m.j.estado === 'colgado' ? 2 : m.j.estado === 'suelo' ? 1 : 0); if (m.terminado) break; } // Va más rápido que el mejor robot: ganarle cuesta, pero perder solo quita una hoja.
+      const t = Math.round(Math.max(28, Math.min(bien[0].m.tFin * 0.95, fr * 3))); d.rival = { p: P, t, v: Math.max(1, m.tFin / t) };
     }
     process.send({ z, i, d: redondo(d), s, firme, robot: bien.map((r) => Math.round(r.m.tFin)), puntos: bien.map((r) => r.m.puntos), nota, ms: Date.now() - t0 });
   });
 } else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   fs.mkdirSync(DIR, { recursive: true });
-  const zs = process.argv[2] ? process.argv[2].split(',').map(Number) : Object.keys(RECETAS).map(Number), solo = process.argv[3] ? process.argv[3].split(',').map(Number) : null, semilla = +process.argv[4] || 1;
-  const cola = zs.flatMap((z) => RECETAS[z].map((r, i) => ({ z, i, s0: semilla }))).filter(({ z, i }) => RECETAS[z][i][0] !== 'mano' && (!solo || solo.includes(i + 1)));
+  const zs = process.argv[2] ? process.argv[2].split(',').map(Number) : Object.keys(RECETAS).map(Number), solo = process.argv[3] ? process.argv[3].split(',') : null, semilla = +process.argv[4] || 1;
+  const cola = zs.flatMap((z) => RECETAS[z].map((r, i) => ({ z, i, s0: semilla }))).filter(({ z, i }) => RECETAS[z][i][0] !== 'mano' && (!solo || solo.includes(String(i + 1)) || solo.includes(RECETAS[z][i][0]) || solo.includes(`r${z}a${i + 1}`)));
   const leer = (z) => { try { return JSON.parse(fs.readFileSync(DIR + `r${z}.json`)); } catch { return {}; } };
   for (let k = 0, N = Math.min(cpus().length, cola.length); k < N; k++) {
     const h = fork(fileURLToPath(import.meta.url)); const sigue = () => (cola.length ? h.send(cola.shift()) : h.kill());

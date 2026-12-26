@@ -296,7 +296,7 @@ function pisar(m, s, vy) {
   if (j.estado !== 'suelo') ev(m, 'aterriza', { s, x: j.x, y: j.y, vy });
   j.estado = 'suelo'; j.sup = s; j.vy = 0; j.tSuelo = 0; j.flota = 0; j.doble = false;
   if (s.flex) s.vh += vy * 0.35;
-  if (s.tipo === 'suelo') m.pisoSuelo = true;
+  if (s.tipo === 'suelo') { m.pisoSuelo = true; if (m.tocoRama && m.nivel.caidas) { m.caidas = (m.caidas || 0) + 1; m.tocoRama = false; } } else m.tocoRama = true;
   if (s.tipo === 'rama' && !s.quiebra && (!m.cima || s.p[0][1] < m.cima.p[0][1])) { m.cima = s; if (s.meta && m.nivel.objetivo === 'cima') terminar(m); if (m.nivel.resorte && s.p[0][1] < -450) { if (!m.resorte) ev(m, 'resorteListo', {}); m.resorte = true; } }
   if (s.quiebra && !s.roto) { s.roto = 0.001; ev(m, 'cruje', { s }); }
 }
@@ -359,6 +359,7 @@ function moverJugador(m, e, dt) {
     c.vy += (f.peso * m.hab.peso - f.k * c.dy - 1.5 * c.vy) * dt;
     c.vx += (e.x * 1900 - f.k * c.dx - 2.2 * c.vx) * dt;
     c.dy += c.vy * dt; c.dx += c.vx * dt;
+    const piso = m.sup[0]?.tipo === 'suelo' ? alturaEn(m.sup[0], j.x) : null; if (piso !== null && c.y + c.dy + F.manos > piso - 4 && c.y + F.manos < piso) { c.dy = piso - 4 - F.manos - c.y; if (c.vy > 0) c.vy = 0; } // los pies tocan el suelo, no lo atraviesan
     j.x = c.x + c.dx; j.y = c.y + c.dy + F.manos; j.vx = c.vx; j.vy = c.vy;
     if (Math.abs(e.x) > 0.3) j.mira = Math.sign(e.x);
     if (j.tMemoria < F.memoria && j.tColg > 0.03) { j.tMemoria = 9; salirVolando(m, e); return; }
@@ -638,6 +639,7 @@ export function paso(m, e, dt = DT) {
 
   if (m.luces.length) { for (const l of m.luces) l.t -= dt; m.luces = m.luces.filter((l) => l.t > 0); }
   if (m.falla) { m.falla += dt; if (m.falla > 1.6 && m.frutas < m.total && !m.fallo) { m.fallo = true; ev(m, 'falla', {}); } }
+  if (!m.fallo && !m.terminado && !m.ultima && ((m.nivel.limite && m.t > m.nivel.limite) || (m.nivel.caidas && m.caidas > m.nivel.caidas))) { m.fallo = true; ev(m, 'falla', {}); }
   if (m.marea) moverMarea(m, dt);
   if (m.vigia) moverVigia(m, dt);
   if (m.jefe && !m.terminado) moverJefe(m, dt);
@@ -655,10 +657,10 @@ export function paso(m, e, dt = DT) {
 function moverMarea(m, dt) {
   const q = m.marea, j = m.j; q.t += dt; if (q.t < 0 || m.terminado) return;
   // Si se queda muy atrás, aprieta; si alcanza, afloja: siempre se siente cerca.
-  const falta = q.y - j.y, v = q.v * (falta > 900 ? 2.2 : falta < 260 ? 0.65 : 1);
+  const falta = q.y - j.y, v = q.v * (falta > 900 ? 2.2 : falta < 260 ? 0.75 : 1);
   if (q.freno > 0) q.freno -= dt; else q.y = Math.max(q.tope ?? m.nivel.y0, q.y - v * dt);
   if (j.y > q.y + 14 && j.invul <= 0 && !j.viaje) {
-    if (j.colg) soltarColgante(m); j.estado = 'aire'; j.sup = null; j.vx = 0; j.tAire = 9; j.rayo = 0; j.flota = 0; j.invul = 0.9; q.y += q.v ? 150 : 0; q.freno = 1.6;
+    if (j.colg) soltarColgante(m); j.estado = 'aire'; j.sup = null; j.vx = 0; j.tAire = 9; j.rayo = 0; j.flota = 0; j.invul = 0.9; q.y += q.v ? 90 : 0; q.freno = 1.3;
     // Sale disparado hacia la rama seca más cercana: el susto cuesta tiempo, no el árbol.
     let mejor = null, d = 1e9; for (const s of m.sup) { if (s.tipo !== 'rama' || s.quiebra || s.meta) continue; const x = (s.p[0][0] + s.p.at(-1)[0]) / 2, y = alturaEn(s, x), e = Math.abs(x - j.x) * 0.5 + (q.y - y); if (y < q.y - 90 && e < d) { d = e; mejor = [x, y]; } }
     if (!q.v && m.refugio) mejor = m.refugio; // niebla quieta: devuelve a la última rama pisada
@@ -719,7 +721,7 @@ export function resultado(m) {
   const n = m.nivel;
   const tiempo = Math.max(0, Math.round((n.tiempo - m.tFin) * 20));
   const limpio = m.puaj === 0 ? 1000 : 0;
-  const puntos = m.puntos + tiempo + limpio;
+  const puntos = m.puntos + tiempo + limpio, comidas = n.viaje ? m.colg.filter((c) => c.clase === 'fruta' && c.tomado).length : 0, pide = n.viaje ? Math.ceil(m.colg.filter((c) => c.clase === 'fruta' && !c.dorada).length * 0.6) : 0; // en los viajes la primera hoja se gana comiendo
   return { puntos, base: m.puntos, tiempo, limpio, comboMax: m.comboMax, zas: m.zas, segundos: m.tFin, puaj: m.puaj,
-    doradas: m.doradas, casi: m.casi, hojas: [true, m.totalDoradas ? m.doradas >= m.totalDoradas : m.puaj === 0, puntos >= n.meta] };
+    doradas: m.doradas, casi: m.casi, pide, hojas: [comidas >= pide, m.totalDoradas ? m.doradas >= m.totalDoradas : m.puaj === 0, puntos >= n.meta] };
 }

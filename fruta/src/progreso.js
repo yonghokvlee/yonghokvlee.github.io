@@ -1,7 +1,7 @@
 // Qué está abierto, qué sigue y qué se ha ganado. Todo sale de lo guardado en el teléfono.
 import { G } from './guardar.js';
 import { RECETAS } from './niveles/recetas.js';
-import { arboles, ZONAS_N, enBosque } from './niveles/indice.js';
+import { arboles, ZONAS_N, enBosque, ladoB } from './niveles/indice.js';
 
 export const hecho = (id) => !!G.niveles[id]?.hecho;
 export const regionDe = (id) => +id[1];
@@ -25,7 +25,11 @@ export function siguiente(id) {
   return l.find((k) => orden(z).indexOf(k) > i) || l[0] || null;
 }
 export const falta = (id) => { const z = regionDe(id), q = id.slice(2); if (q === 'c') return ['arboles', PARA_JEFE - cuantos(z)]; if (q === 'v' || (q[0] === 'a' && reto(z, +q.slice(1) - 1))) return ['jefe', 0]; const i = +q.slice(1) - 1; return ['arboles', Math.max(1, (i === 1 ? 1 : i - 1) - cuantos(z))]; };
-export const hojasDe = (z) => orden(z).reduce((s, id) => s + (G.niveles[id]?.hojas || []).filter(Boolean).length, 0);
+export const conLadoB = (id) => id[2] === 'a' && hecho(id) && hecho(`r${id[1]}c`) && enBosque(id);
+// Al vencer al jefe, cada árbol estrena su otro lado y la región tiene más hojas por ganar.
+const conHojas = (z) => (hecho(`r${z}c`) ? [...orden(z), ...arboles(z).filter(enBosque).map(ladoB)] : orden(z));
+export const hojasTotal = (z) => conHojas(z).length * 3;
+export const hojasDe = (z) => conHojas(z).reduce((s, id) => s + (G.niveles[id]?.hojas || []).filter(Boolean).length, 0);
 export const ANIMALES_LISTA = () => ['coati', 'capibara', 'rana', 'jaguar', ...(hecho('r3c') ? ['armadillo'] : []), ...(hecho('r5c') ? ['perezoso'] : [])];
 
 // ---- el árbol de hoy ----

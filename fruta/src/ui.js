@@ -2,8 +2,8 @@
 import { L, cod, ponerIdioma, IDIOMAS, NOMBRE, nombreNivel } from './textos.js';
 import { G, guardar, borrar, anotar } from './guardar.js';
 import { son, tocar, volumen, ajustar, nota } from './sonido.js';
-import { nivelDe, cambioDe } from './niveles/indice.js';
-import { siguiente, abierta, falta, hecho, zonas, zonaAbierta, hojasDe, orden, cuantos, deHoy, hoyHecho, marcarHoy, ANIMALES_LISTA } from './progreso.js';
+import { nivelDe, cambioDe, ladoB, origenDe } from './niveles/indice.js';
+import { siguiente, abierta, falta, hecho, zonas, zonaAbierta, hojasDe, hojasTotal, conLadoB, orden, cuantos, deHoy, hoyHecho, marcarHoy, ANIMALES_LISTA } from './progreso.js';
 import { ESTELA } from './secretos.js';
 import { CREDITOS, LICENCIAS } from './creditos.js';
 
@@ -52,33 +52,35 @@ export class UI {
     const total = { fuga: m.fuga.length, cajas: m.bloques.filter((b) => b.fragil).length, frutas: m.total }[this.modo], ico = { fuga: n.region === 1 ? 'frutas/pepino' : 'frutas/zanahoria', cajas: 'bloques/fragil' }[this.modo] || 'arbol/canasta';
     const cuenta = this.modo === 'jefe' ? `<div class="vidas">${'<i></i>'.repeat(m.jefe.vidas)}</div>` : this.modo === 'pedido' ? '<div class="pedido"></div>' : `<div class="cuenta"><img src="${img(ico)}" alt=""><span class="n">0</span>${total ? `<small>/${total}</small>` : ''}</div>`;
     const barra = this.modo === 'cima' || t === 'viaje' || n.rival ? `<div class="barra"><i class="yo" style="background-image:url(${cabezas[m.animal]})"></i>${n.rival ? `<i class="el" style="background-image:url(${cabezas[juego.escena.ex.rivalN]})"></i>` : ''}</div>` : '';
-    const placa = mapa ? `<div class="placa zona"><b>${L.regiones[n.region]}</b><span class="hj"><img src="${img('arbol/hoja_premio')}" alt="">${hojasDe(n.region)}/${orden(n.region).length * 3}</span></div>` : `<div class="placa">${cuenta}<div class="pts">0</div>${m.totalDoradas ? `<div class="dor">${`<img src="${img('arbol/hoja_premio')}" alt="">`.repeat(m.totalDoradas)}</div>` : ''}${n.vuelos ? `<div class="vue">${n.vuelos}</div>` : ''}${barra}</div>`;
+    const placa = mapa ? `<div class="placa zona"><b>${L.regiones[n.region]}</b><span class="hj"><img src="${img('arbol/hoja_premio')}" alt="">${hojasDe(n.region)}/${hojasTotal(n.region)}</span></div>` : `<div class="placa">${cuenta}<div class="pts"><span>0</span>${n.rival || n.objetivo === 'jefe' || t === 'fuga' ? '' : `<small>/${num(n.meta)}</small>`}</div>${m.totalDoradas ? `<div class="dor">${`<img src="${img('arbol/hoja_premio')}" alt="">`.repeat(m.totalDoradas)}</div>` : ''}${n.vuelos || n.limite || n.caidas ? '<div class="vue"></div>' : ''}${barra}</div>`;
     this.hudEl.innerHTML = `<div class="arriba">${placa}<div class="bots">${mapa && deHoy() ? `<button class="ico${hoyHecho() ? '' : ' nuevo'}" id="hoy" aria-label="${L.x.diaria}">${CALEN}</button>` : ''}${mapa ? `<button class="ico" id="via" aria-label="${L.x.islas}">${MAPA}</button><button class="ico" id="lib" aria-label="${L.libreta}">${LIBRO}</button>` : ''}<button class="ico" id="pau" aria-label="${L.pausa}">${PAUSA}</button></div></div><div class="combo"></div>`;
     this.dorada(m.doradas); this.al('#pau', () => this.pausa(), this.hudEl); this.al('#lib', () => this.libreta(), this.hudEl); this.al('#via', () => this.viajar(), this.hudEl); this.al('#hoy', () => this.diario(), this.hudEl);
-    this.nEl = $('.cuenta .n', this.hudEl); this.pEl = $('.pts', this.hudEl); this.cEl = $('.combo', this.hudEl); this.bEl = $('.barra', this.hudEl); this.vEl = $('.vue', this.hudEl); this.vN = this.vP = this.vC = this.vV = -1; this.globo = null; this.gEl = null; this.fEl = null; this.gTxt = ''; this.tCartel = 0;
+    this.nEl = $('.cuenta .n', this.hudEl); this.pEl = $('.pts span', this.hudEl); this.cEl = $('.combo', this.hudEl); this.bEl = $('.barra', this.hudEl); this.vEl = $('.vue', this.hudEl); this.vN = this.vP = this.vC = this.vV = -1; this.globo = null; this.gEl = null; this.fEl = null; this.gTxt = ''; this.tCartel = 0;
     if (this.modo === 'pedido') this.pedido(m, 0);
   }
   salta() { const c = $('.cuenta', this.hudEl); if (c) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } }
   // Las hojas del marcador se llenan; la que se acaba de ganar llega volando desde la fruta.
   dorada(n, v) {
     const hs = [...this.hudEl.querySelectorAll('.dor img')]; hs.forEach((i, k) => i.classList.toggle('si', k < n)); const d = hs[n - 1]; if (!v || !d) return;
-    const [x, y] = this.juego.escena.aPantalla(v.x, v.y), q = d.getBoundingClientRect(); d.animate([{ transform: `translate(${x - q.left}px, ${y - q.top}px) scale(2.6) rotate(-200deg)` }, { transform: `translate(${(x - q.left) * 0.4}px, ${(y - q.top) * 0.5}px) scale(3) rotate(-60deg)`, offset: 0.55 }, { transform: 'none' }], { duration: 750, easing: 'cubic-bezier(.4,0,.5,1)' });
+    const [x, y] = this.juego.escena.aPantalla(v.x, v.y), q = d.getBoundingClientRect(); d.animate([{ transform: `translate(${x - q.left}px, ${y - q.top}px) scale(1.5) rotate(-200deg)` }, { transform: `translate(${(x - q.left) * 0.4}px, ${(y - q.top) * 0.5}px) scale(1.4) rotate(-60deg)`, offset: 0.55 }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.4,0,.5,1)' });
   }
   pedido(m, s) {
     const c = $('.pedido', this.hudEl); if (!c) return; const P = m.nivel.pedido, k = m.pedido;
     c.innerHTML = P.slice(k, k + 4).map((f, i) => `<img src="${img('frutas/' + f)}" alt="${f}" class="${i ? '' : 'ya'}">`).join('') + `<small>${k}/${P.length}</small>`; if (s) { c.classList.remove('bien', 'mal'); void c.offsetWidth; c.classList.add(s > 0 ? 'bien' : 'mal'); }
   }
   // Letrero corto del principio: cómo se llama el árbol y qué tiene de raro.
-  cartel(t, d = '', seg = 2.6) { $('.cartel', this.hudEl)?.remove(); this.hudEl.insertAdjacentHTML('beforeend', `<div class="cartel" style="--d:${seg}s"><div class="t">${t}</div>${d ? `<p>${d}</p>` : ''}</div>`); const e = this.hudEl.lastElementChild; setTimeout(() => e.remove(), seg * 1000); this.tCartel = seg; }
+  cartel(t, d = '', seg = 2.6) { $('.cartel', this.hudEl)?.remove(); this.hudEl.insertAdjacentHTML('beforeend', `<div class="cartel" style="--d:${seg}s"><div class="t">${t}</div>${d ? `<p>${d}</p>` : ''}</div>`); const e = this.hudEl.lastElementChild; setTimeout(() => e.remove(), seg * 1000); this.tCartel = seg; this.eCartel = e; }
   regla(n) {
-    if (n.diario) { const o = L.reglas[n.modo]; return this.cartel(nombreNivel(n.id), (typeof o === 'function' ? o(n.vuelos) : o ? o + '. ' : '') + L.x.hoyR[n.diario], 3.6); }
-    const R = L.reglas, d = n.objetivo === 'jefe' ? (n.jefe.con === 'coco' ? R.jefeCoco : R.jefe) : n.tipo === 'fuga' ? R.fuga : n.viaje ? (n.viaje.modo === 'vuela' ? R.viajeVuela : R.viajeSalta) : n.modo === 'vuelos' ? R.vuelos(n.vuelos) : R[n.modo] || ''; this.cartel((n.reto ? `${R.reto}: ` : '') + nombreNivel(n.id), d, d ? 3.4 : 1.8);
+    if (n.ladoB) { const o = L.reglas[n.modo]; return this.cartel(`${nombreNivel(n.id)}`, `${L.x.ladoB}: ${L.x.ladoR[n.ladoB]}${typeof o === 'string' ? '. ' + o : ''}`, 2.8); }
+    if (n.diario) { const o = L.reglas[n.modo]; return this.cartel(nombreNivel(n.id), (typeof o === 'function' ? o(n.vuelos) : o ? o + '. ' : '') + L.x.hoyR[n.diario], 2.8); }
+    const R = L.reglas, d = n.objetivo === 'jefe' ? (n.jefe.con === 'coco' ? R.jefeCoco : R.jefe) : n.tipo === 'fuga' ? R.fuga : n.viaje ? (n.viaje.modo === 'vuela' ? R.viajeVuela : R.viajeSalta) : n.modo === 'vuelos' ? R.vuelos(n.vuelos) : R[n.modo] || ''; this.cartel((n.reto ? `${R.reto}: ` : '') + nombreNivel(n.id), d, d ? 2.6 : 1.6);
   }
   cuadro(jg, dt, ent) {
-    const m = jg.m, n = m.nivel, j = m.j; if (this.tCartel > 0) this.tCartel -= dt;
+    const m = jg.m, n = m.nivel, j = m.j; if (this.tCartel > 0 && (this.tCartel -= dt) <= 0) this.eCartel?.remove();
+    if (n.tipo !== 'mapa' && (this.nT = (this.nT || 0) + 1) % 12 === 0) { const [px, py] = jg.escena.aPantalla(j.x, j.y - 60), q = this.hudEl.querySelector('.placa')?.getBoundingClientRect(); if (q) this.hudEl.querySelector('.placa').classList.toggle('tenue', px < q.right + 40 && py < q.bottom + 70); }
     if (this.nEl) { const v = { fuga: () => m.fuga.filter((f) => f.atrapado).length, cajas: () => m.bloques.filter((b) => b.fragil && b.roto).length, frutas: () => m.frutas }[this.modo]?.() ?? m.colg.filter((c) => c.clase === 'fruta' && c.tomado && !c.perdida).length; if (v !== this.vN) this.nEl.textContent = this.vN = v; }
     if (this.pEl && m.puntos !== this.vP) this.pEl.textContent = num((this.vP = m.puntos));
-    if (this.vEl) { const v = Math.max(0, n.vuelos - m.vuelos); if (v !== this.vV) { this.vV = v; this.vEl.textContent = v; this.vEl.classList.toggle('poco', v < 4); } }
+    if (this.vEl) { const v = Math.max(0, n.limite ? Math.ceil(n.limite - m.t) : n.caidas ? n.caidas - (m.caidas || 0) : n.vuelos - m.vuelos); if (v !== this.vV) { this.vV = v; this.vEl.textContent = n.limite ? reloj(v) : v; this.vEl.classList.toggle('poco', v < (n.limite ? 11 : n.caidas ? 1 : 4)); } }
     if (this.modo === 'jefe' && m.jefe.vidas !== this.vV) { this.vV = m.jefe.vidas; this.hudEl.querySelectorAll('.vidas i').forEach((i, k) => i.classList.toggle('no', k >= m.jefe.vidas)); }
     if (this.bEl) { const alto = Math.abs(n.y0 - n.inicio[1]) - 400, p = n.viaje ? j.x / (n.x1 - 500) : n.rival ? m.frutas / m.total : (n.inicio[1] - j.y) / alto; this.bEl.children[0].style.left = Math.max(0, Math.min(1, p)) * 100 + '%'; if (n.rival) this.bEl.children[1].style.left = Math.min(1, m.t / n.rival.t) * 100 + '%'; }
     if (m.combo !== this.vC) { this.vC = m.combo; const c = this.cEl; if (m.combo > 1) { c.textContent = 'x' + m.combo; c.style.opacity = 1; c.animate([{ transform: 'scale(1.5) rotate(-6deg)' }, { transform: 'scale(1)' }], { duration: 200 }); } else c.style.opacity = 0; }
@@ -95,7 +97,7 @@ export class UI {
     if (id === 'r1a1' && !V.guia) {
       if (j.estado === 'colgado' && !j.colg.tomado) { if (m.frutas < 2) return this.decir(g.suelta, 'd'); if (m.frutas >= 6 && !V.inclina && j.tColg > 1.4) { return this.decir(g.inclina, 'i'); } return this.decir(''); }
       if (m.frutas >= 8) { V.guia = 1; guardar(); }
-      if (m.frutas === 0) { const x = m.colg.find((c) => c.clase === 'fruta')?.x || 300, cerca = Math.abs(j.x - x) < 60; return this.decir(cerca ? g.salta : g.mueve, cerca ? 'd' : 'i'); }
+      if (m.frutas === 0) { const x = m.colg.find((c) => c.clase === 'fruta')?.x || 300; if (Math.abs(j.x - x) < 60) V.camina = 1; const cerca = V.camina; return this.decir(cerca ? g.salta : g.mueve, cerca ? 'd' : 'i'); }
       return this.decir('');
     }
     this.decir('');
@@ -108,7 +110,7 @@ export class UI {
     else if (n.objetivo === 'cajas') { if (m.t - m.ultimaFruta > 10) cerca(m.bloques.filter((b) => b.fragil && !b.roto), (b) => ({ x: b.x + b.w / 2, y: b.y, i: 'coco' })); }
     else if (n.objetivo === 'pedido') { const f = n.pedido[m.pedido]; if (m.t - m.ultimaFruta > 5) cerca(m.colg.filter((c) => c.fruta === f && !c.tomado && !c.dorada), (c) => ({ x: c.x, y: c.y, i: f })); }
     else if (m.maxOrden) { cerca(m.colg.filter((c) => c.orden === m.orden + 1 && !c.tomado), (c) => ({ x: c.x, y: c.y, i: c.fruta })); }
-    else if (!n.viaje && n.objetivo !== 'cima' && n.objetivo !== 'jefe') { const falta = m.colg.filter((c) => c.clase === 'fruta' && !c.extra && !c.tomado); if (falta.length && (falta.length <= 3 || m.t - m.ultimaFruta > 14)) cerca(falta, (c) => ({ x: c.x, y: c.y, i: c.fruta })); }
+    else if (!n.viaje && n.objetivo !== 'cima' && n.objetivo !== 'jefe') { const falta = m.colg.filter((c) => c.clase === 'fruta' && !c.extra && !c.tomado); if (falta.length && (falta.length <= 3 || m.t - m.ultimaFruta > (n.id === 'r1a1' ? 4 : 10))) cerca(falta, (c) => ({ x: c.x, y: c.y, i: c.fruta })); }
     let oc = true;
     if (meta && !jg.fin) { const [x, y] = jg.escena.aPantalla(meta.x, meta.y), w = innerWidth, h = innerHeight, M = 38, arriba = this.hudEl.firstElementChild.getBoundingClientRect().bottom + 40; oc = x > 10 && x < w - 10 && y > 60 && y < h - 20;
       if (!oc && (this.tFl = (this.tFl || 0) + 1 / 60) > 1.2) { const cx = Math.max(M, Math.min(w - M, x)), cy = Math.max(arriba, Math.min(h - 60, y)); if (!this.fEl?.isConnected) { this.hudEl.insertAdjacentHTML('beforeend', '<div class="flecha"><img alt=""></div>'); this.fEl = this.hudEl.lastElementChild; } const f = this.fEl; f.style.display = ''; f.style.transform = `translate(${cx}px,${cy}px)`; f.style.setProperty('--a', Math.atan2(y - cy, x - cx) + 'rad'); const s = img('frutas/' + meta.i); if (f.firstElementChild.getAttribute('src') !== s) f.firstElementChild.src = s; return; } }
@@ -120,7 +122,8 @@ export class UI {
     const m = jg.m, j = m.j, n = m.nivel; if (this.hablo) return; let q = null;
     if (j.estado === 'suelo') { for (const p of n.puertas) if (Math.abs(p.x - j.x) < 78 && Math.abs(p.y - j.y) < 90) q = { id: p.destino, x: p.x, y: p.y - 215, puerta: 1 }; if (!q) for (const g of n.gente) if (g.habla && Math.abs(g.x - j.x) < 110) q = { id: g.quien, x: g.x, y: g.y - 150 }; }
     if (q?.id !== this.globo) { this.globo = q?.id; this.gEl?.remove(); this.gEl = null; if (q) { const ab = !q.puerta || abierta(q.id); let t; if (!q.puerta) t = L.hablar; else if (ab) t = `<small>${nombreNivel(q.id)}</small>${L.entrar}`; else { const [k, c] = falta(q.id); t = `<small>${nombreNivel(q.id)}</small>${CANDADO}${k === 'jefe' ? L.x.faltaJefe : L.x.faltan(c)}`; }
-      this.hudEl.insertAdjacentHTML('beforeend', `<button class="b globo ${ab ? (q.puerta ? 'verde' : '') : 'papel'}">${t}</button>`); this.gEl = this.hudEl.lastElementChild; if (ab) this.gEl.addEventListener('click', () => { son('boton', { v: 0.6 }); if (q.puerta) { guardar(); this.telon(() => jg.abrir(q.id)); } else this.charla(jg, q.id); }); } }
+      this.hudEl.insertAdjacentHTML('beforeend', `<button class="b globo ${ab ? (q.puerta ? 'verde' : '') : 'papel'}">${t}</button>`); this.gEl = this.hudEl.lastElementChild; if (q.puerta && conLadoB(q.id)) { const b = ladoB(q.id), hs = (G.niveles[b]?.hojas || []).filter(Boolean).length, d = document.createElement('span'); d.className = 'lado'; d.setAttribute('role', 'button'); d.innerHTML = `${L.x.ladoB} <img src="${img('arbol/hoja_premio')}" alt="">${hs}/3`; this.gEl.append(d); d.addEventListener('click', (e) => { e.stopPropagation(); son('boton', { v: 0.6 }); guardar(); this.telon(() => jg.abrir(b)); }); }
+      if (ab) this.gEl.addEventListener('click', () => { son('boton', { v: 0.6 }); if (q.puerta) { guardar(); this.telon(() => jg.abrir(q.id)); } else this.charla(jg, q.id); }); } }
     if (this.gEl && q) { const [x, y] = jg.escena.aPantalla(q.x, q.y), w = this.gEl.offsetWidth / 2 + 10; this.gEl.style.left = Math.max(w, Math.min(innerWidth - w, x)) + 'px'; this.gEl.style.top = Math.max(this.hudEl.firstElementChild.getBoundingClientRect().bottom + this.gEl.offsetHeight + 6, y) + 'px'; }
   }
   charla(jg, quien) {
@@ -139,7 +142,7 @@ export class UI {
 
   // ---- menús ----
   vuelve() { this.limpiar(); this.juego.pausa = false; }
-  hoja(titulo, cuerpo, pie = `<button class="b" id="v">OK</button>`, cls = '') { this.juego.pausa = true; this.poner(`<div class="velo"><div class="papel-g ${cls}"><h2>${titulo}</h2>${cuerpo}${pie}</div></div>`); }
+  hoja(titulo, cuerpo, pie = `<button class="b" id="v">${L.ok}</button>`, cls = '') { this.juego.pausa = true; this.poner(`<div class="velo"><div class="papel-g ${cls}"><h2>${titulo}</h2>${cuerpo}${pie}</div></div>`); }
   pausa() {
     const jg = this.juego; if (jg.fin || this.hablo) return; const mapa = jg.m.nivel.tipo === 'mapa', o = G.op;
     const aj = (k, t, on) => `<button class="ajuste" data-k="${k}" aria-pressed="${!!on}">${t}<i></i></button>`;
@@ -154,7 +157,7 @@ export class UI {
   creditos(largo) { this.hoja(largo ? L.licencias : L.creditos, `<div class="cred"></div>${largo ? '' : `<div class="enlaces"><button id="l">${L.licencias}</button><a href="privacidad.html?${cod}">${L.privacidad}</a></div>`}`); $('.cred').textContent = largo ? LICENCIAS : CREDITOS; this.al('#v', () => (largo ? this.creditos() : this.pausa())); this.al('#l', () => this.creditos(1)); }
   gorros() {
     const S = Object.keys(L.sombreros), E = Object.keys(ESTELA).filter((z) => G.estelas[z]);
-    this.hoja(L.x.sombreros, `<div class="gorros"><button data-g="" aria-pressed="${!G.sombrero}" aria-label="${L.x.ninguno}"><img src="${cabezas[G.animal]}" alt=""></button>${S.map((s) => (G.sombreros[s] ? `<button data-g="${s}" aria-pressed="${G.sombrero === s}" aria-label="${L.sombreros[s]}"><img src="${img('sombreros/' + s)}" alt=""></button>` : '<span>?</span>')).join('')}</div>${E.length ? `<div class="estelas"><button data-e="0" aria-pressed="${!G.estela}"></button>${E.map((z) => `<button data-e="${z}" aria-pressed="${G.estela == z}" style="--c:#${ESTELA[z].toString(16).padStart(6, '0')}"></button>`).join('')}</div>` : ''}`);
+    this.hoja(L.x.sombreros, `<div class="gorros"><button data-g="" aria-pressed="${!G.sombrero}" aria-label="${L.x.ninguno}"><img src="${cabezas[G.animal]}" alt=""></button>${S.map((s) => (G.sombreros[s] ? `<button data-g="${s}" aria-pressed="${G.sombrero === s}" aria-label="${L.sombreros[s]}"><img src="${img('sombreros/' + s)}" alt=""></button>` : `<span><img src="${img('sombreros/' + s)}" alt="?"></span>`)).join('')}</div>${E.length ? `<div class="estelas"><button data-e="0" aria-pressed="${!G.estela}"></button>${E.map((z) => `<button data-e="${z}" aria-pressed="${G.estela == z}" style="--c:#${ESTELA[z].toString(16).padStart(6, '0')}"></button>`).join('')}</div>` : ''}`);
     this.al('#v', () => this.vuelve()); this.al('[data-g]', (b) => { G.sombrero = b.dataset.g || null; guardar(); this.juego.vestir(); son('sombrero', { v: 0.7 }); this.gorros(); }); this.al('[data-e]', (b) => { G.estela = +b.dataset.e; guardar(); this.juego.vestir(); this.gorros(); });
   }
   libreta(z = this.juego.m.nivel.region) {
@@ -166,31 +169,31 @@ export class UI {
     const jg = this.juego, id = deHoy(), h = new Date(), Y = h.getFullYear(), M = h.getMonth(), D = G.hoy.dias || {}, n = new Date(Y, M + 1, 0).getDate(), hueco = new Date(Y, M, 1).getDay(), ya = hoyHecho();
     const sem = [...{ es: 'DLMMJVS', en: 'SMTWTFS', ko: '일월화수목금토' }[cod]].map((x) => `<b>${x}</b>`).join('');
     const dias = Array.from({ length: n }, (_, i) => { const f = Y * 10000 + (M + 1) * 100 + i + 1; return `<span class="${D[f] ? 'si' : ''}${i + 1 === h.getDate() ? ' hoy' : ''}"${i ? '' : ` style="grid-column:${hueco + 1}"`}>${D[f] ? `<img src="${img('arbol/hoja_premio')}" alt="">` : i + 1}</span>`; }).join('');
-    this.hoja(L.x.diaria, `<h3 class="sub">${nombreNivel(id)}</h3><p class="hoyr">${L.x.hoyR[cambioDe(id)]}</p><div class="mes">${sem}${dias}</div><p class="hoyn">${ya ? L.x.hoyYa + ' ' : ''}${L.x.hoyDias(Object.keys(D).length)}</p>`, `<button class="b" id="j">${ya ? L.otra : L.jugar}</button><button class="enlace" id="v">${L.mapa}</button>`);
+    this.hoja(L.x.diaria, `<h3 class="sub">${new Intl.DateTimeFormat({ es: 'es-GT', ko: 'ko-KR', en: 'en-US' }[cod], { month: 'long', day: 'numeric' }).format(h)} · ${nombreNivel(id)}</h3><p class="hoyr">${L.x.hoyR[cambioDe(id)]}</p><div class="mes">${sem}${dias}</div><p class="hoyn">${ya ? L.x.hoyYa + ' ' + L.x.hoyDias(Object.keys(D).length) : L.x.hoyPremio}</p>`, `<button class="b" id="j">${ya ? L.otra : L.jugar}</button><button class="enlace" id="v">${L.mapa}</button>`);
     this.al('#v', () => this.vuelve()); this.al('#j', () => this.telon(() => jg.abrir(id)));
   }
   viajar() {
     const jg = this.juego, aqui = jg.m.nivel.region;
-    this.hoja(L.x.islas, `<div class="islas">${Object.keys(L.regiones).map((z) => { const ab = zonaAbierta(+z); return `<button data-z="${z}" ${ab ? '' : 'disabled'} aria-current="${+z === aqui}"><i>${z}</i><span>${ab ? L.regiones[z] : '???'}</span>${ab ? `<small><img src="${img('arbol/hoja_premio')}" alt="">${hojasDe(+z)}/${orden(+z).length * 3}</small>` : CANDADO}</button>`; }).join('')}</div>`);
+    this.hoja(L.x.islas, `<div class="islas">${Object.keys(L.regiones).map((z) => { const ab = zonaAbierta(+z); return `<button data-z="${z}" ${ab ? '' : 'disabled'} aria-current="${+z === aqui}"><i>${z}</i><span>${ab ? L.regiones[z] : '???'}</span>${ab ? `<small><img src="${img('arbol/hoja_premio')}" alt="">${hojasDe(+z)}/${hojasTotal(+z)}</small>` : CANDADO}</button>`; }).join('')}</div>`);
     this.al('#v', () => this.vuelve()); this.al('[data-z]', (b) => { const z = +b.dataset.z; if (z === aqui) return this.vuelve(); this.telon(() => jg.abrir(`r${z}m`)); });
   }
   resultado(id, r, animal) {
-    const nuevo = !hecho(id), g = anotar(id, r, animal), n = nivelDe(id), z = n.region, va = n.tipo === 'viaje' && z <= 8, hoy = n.diario && marcarHoy(L.secretos), sig = va || n.diario ? null : siguiente(id), hojaT = [n.tipo === 'arbol' || n.tipo === 'viaje' ? (n.objetivo && n.objetivo !== 'todas') || n.tipo === 'viaje' ? L.x.llegaste : L.hojas[0] : L.x.vencido, n.doradas || r.tieneDoradas || nivelDe(id).colgantes.some((c) => c.dorada) ? L.hojas[1] : L.x.limpio, n.rival ? L.x.ganaste : L.hojas[2](num(n.meta))];
+    const nuevo = !hecho(id), g = anotar(id, r, animal), n = nivelDe(id), z = n.region, va = n.tipo === 'viaje' && z <= 8, hoy = n.diario && marcarHoy(L.secretos), sig = va || n.diario || n.ladoB ? null : siguiente(id), hojaT = [n.tipo === 'arbol' || n.tipo === 'viaje' ? (n.objetivo && n.objetivo !== 'todas') || n.tipo === 'viaje' ? (n.viaje ? L.x.comidas(r.pide) : { cajas: L.x.rotas, pedido: L.x.servido }[n.objetivo] || L.x.llegaste) : L.hojas[0] : L.x.vencido, n.doradas || r.tieneDoradas || nivelDe(id).colgantes.some((c) => c.dorada) ? L.hojas[1] : L.x.limpio, n.rival ? L.x.ganaste : L.hojas[2](num(n.meta))];
     const titulo = n.rival ? (r.gano ? L.x.ganaste : L.x.perdiste) : n.tipo === 'arbol' && (!n.objetivo || n.objetivo === 'todas') ? L.hecho : { cima: L.x.llegaste, cajas: L.x.rotas, pedido: L.x.servido }[n.objetivo] || (va ? L.x.llegaste : L.x.vencido);
     tocar('victoria');
-    this.poner(`<div class="velo"><div class="papel-g"><h2>${titulo}</h2><div class="hojas">${hojaT.map((t, i) => `<div class="${g.hojas[i] ? 'si' : 'no'}" style="--i:${i}"><img src="${img('arbol/hoja_premio')}" alt="">${t}</div>`).join('')}</div>
+    this.poner(`<div class="velo"><div class="papel-g res"><img class="gana" src="${cabezas[animal]}" alt=""><h2>${titulo}</h2><div class="hojas">${hojaT.map((t, i) => `<div class="${g.hojas[i] ? 'si' : 'no'}" style="--i:${i}"><img src="${img('arbol/hoja_premio')}" alt="">${t}</div>`).join('')}</div>
       <div class="total">0</div>${g.record ? `<div class="record">${L.record}</div>` : ''}<div><div class="desg"><span>${L.tiempo} · ${reloj(r.segundos)}</span><b>+${num(r.tiempo)}</b></div><div class="desg"><span>${L.limpio}</span><b>+${num(r.limpio)}</b></div></div>
       ${hoy?.length ? `<div class="rumor si"><b>${L.x.hoyPista}</b>${hoy[1][1]}</div>` : ''}<ol class="tabla"><h3>${L.mejor}</h3>${g.mejores.slice(0, hoy ? 1 : innerHeight < 700 ? 3 : 5).map((m, i) => `<li class="${i === g.puesto ? 'yo' : ''}"><i>${i + 1}</i><img src="${cabezas[m.a] || ''}" alt=""><span>${num(m.p)}</span>${reloj(m.s)}</li>`).join('')}</ol>
       <div class="fila"><button class="b papel" id="o">${L.otra}</button>${sig || va ? '' : `<button class="b" id="m">${L.mapa}</button>`}${sig || va ? `<button class="b" id="s">${L.sig}</button>` : ''}</div></div></div>`);
     const t = $('.total', this.capa); let k = 0; const f = () => { k = Math.min(1, k + 0.028); t.textContent = num(Math.round(r.puntos * (1 - (1 - k) ** 3))); if (k < 1 && t.isConnected) requestAnimationFrame(f); }; setTimeout(f, 300);
     g.hojas.forEach((h, i) => { if (h) setTimeout(() => t.isConnected && nota(i * 2 + 2, 0.8), 250 + i * 220); });
-    const jg = this.juego, mapa = async () => { const Z = z, p = nivelDe(`r${Z}m`).puertas.find((q) => q.destino === id); if (p) G.mapaX[Z] = p.x + 110; guardar(); await jg.abrir(`r${Z}m`); this.alLlegar(jg, id, nuevo); };
+    const jg = this.juego, mapa = async () => { const Z = z, de = n.ladoB || n.diario ? origenDe(id) : id, p = nivelDe(`r${Z}m`).puertas.find((q) => q.destino === de); if (p) G.mapaX[Z] = p.x + 110; guardar(); await jg.abrir(`r${Z}m`); this.alLlegar(jg, id, nuevo); };
     this.al('#o', () => this.telon(() => jg.abrir(id))); this.al('#m,#s', () => (id === 'r8c' && nuevo ? this.telon(() => this.alFinal()) : this.telon(mapa)));
   }
   // Lo que pasa en el mapa después de algo importante: quién habla, quién se une.
   alLlegar(jg, id, nuevo) {
     if (!nuevo) return; const z = jg.m.nivel.region, T = L.tuca[z], N = { es: 'Abuela Tuca', en: 'Grandma Tuca', ko: '투카 할머니' }[cod]; let l = null;
-    if (id[2] === 'v') { G.mapaX[z] = null; l = [T[0]]; } else if (id === `r${z}c`) l = [T[3]]; else if (cuantos(z) === 8 && !hecho(`r${z}c`)) l = [T[2]]; else if (cuantos(z) === 3) l = [T[1]]; else if (id === 'r1a1') l = [T[0]];
+    if (id[2] === 'v') { G.mapaX[z] = null; l = [T[0]]; } else if (id === `r${z}c`) l = [T[3], L.x.estrenan]; else if (cuantos(z) === 8 && !hecho(`r${z}c`)) l = [T[2]]; else if (cuantos(z) === 3) l = [T[1]]; else if (id === 'r1a1') l = [T[0]];
     if (l) setTimeout(() => { if (jg.m.nivel.id === `r${z}m` && !jg.pausa) this.decirDe(jg, 'tuca', N, l, () => { if (id === 'r3c' || id === 'r5c') { const a = id === 'r3c' ? 'armadillo' : 'perezoso'; son(`voz_${a}_yupi`, { v: 0.9 }); this.secreto(L.animales[a][0], 1, L.x.nadie); } }); }, 700);
   }
 }

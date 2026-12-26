@@ -1,6 +1,7 @@
 #!/bin/bash
 # Abre el juego en el emulador, juega un poco, lo cierra y revisa que no se caiga.
 . tests/firme.sh
+adb shell settings put secure immersive_mode_confirmations confirmed || true
 set -e; A=com.yonghokvlee.plucoco; mkdir -p pruebas-android
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -b all -c || true
 read -r W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
