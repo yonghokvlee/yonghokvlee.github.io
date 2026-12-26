@@ -1,7 +1,7 @@
 appId: com.yonghokvlee.alhilo
 ---
 - launchApp: {clearState: true}
-- extendedWaitUntil: {visible: "Hacer mi lista|Make my list|살 것 목록 만들기", timeout: 60000}
+- extendedWaitUntil: {visible: "Hacer mi lista|Make my list|자재 목록 만들기", timeout: 60000}
 - tapOn: "Ajustes|Settings|설정"
 - tapOn: "Español"
 - waitForAnimationToEnd
