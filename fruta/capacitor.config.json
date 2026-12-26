@@ -2,6 +2,6 @@
   "appId": "com.yonghokvlee.plucoco",
   "appName": "Plucoco",
   "webDir": "dist",
-  "backgroundColor": "#2F9FB4",
+  "backgroundColor": "#4a2618",
   "android": { "allowMixedContent": false }
 }

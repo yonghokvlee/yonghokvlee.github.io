@@ -132,10 +132,13 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
   };
   const correr = (e, t) => { for (let i = 0; i < t / DT && !m.terminado; i++) { cinta.push({ x: e.x, salto: !!e.salto }); paso(m, e); for (const x of m.eventos) if (['fruta', 'puaj', 'golpe', 'marea', 'secreto', 'completo'].includes(x.tipo)) historia.push([+x.t.toFixed(1), x.tipo]); limpia(m); } };
   let tAvance = 0, tope0 = -1, tOrilla = -9, orilla = 1;
+  // Ante un guardia, una persona no se lanza si ya casi abre los ojos.
+  const yaMira = () => m.vigia && (m.vigia.t % m.vigia.per) > m.vigia.per - m.vigia.abre - 1.1;
   while (!m.terminado && m.t < tope && m.t - tAvance < atasco) {
+    if (j.estado !== 'aire' && yaMira() && !j.viaje) { correr({ x: 0, salto: false }, DT * 4); continue; }
     if (j.estado === 'suelo' && j.sup.tipo === 'suelo' && m.resorte && azar() > 0.1) {
       // Quien se cae usa la flor para volver arriba
-      for (let i = 0; i < 1500 && !j.viaje && j.estado === 'suelo'; i++) correr({ x: Math.sign(nivel.resorte[0] - j.x), salto: false }, DT);
+      for (let i = 0; i < 1500 && !j.viaje && j.estado === 'suelo'; i++) correr({ x: yaMira() ? 0 : Math.sign(nivel.resorte[0] - j.x), salto: false }, DT);
       if (j.viaje) while (j.viaje && !m.terminado) correr({ x: 0, salto: false }, DT);
       continue;
     }
@@ -184,7 +187,7 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
       const x = Math.max(-1, Math.min(1, o.x + ruido)), buscaJusto = o.justo || azar() < justo;
       while (!m.terminado && volo < 3) {
         let ex = x, salto = false;
-        if (j.estado === 'colgado' && !volo) { salto = j.tColg > espera && (!buscaJusto || balanceo(m, c0).justo || j.tColg > 1.5) && !m.saltoAntes; }
+        if (j.estado === 'colgado' && !volo) { salto = j.tColg > espera && !yaMira() && (!buscaJusto || balanceo(m, c0).justo || j.tColg > 1.5) && !m.saltoAntes; }
         else { volo += DT; if (o.luego === 'nada') ex = 0; else if (o.luego === 'vuelve' && volo > 0.3) ex = -x; if (meta && volo > 0.25) ex = guiar(ex); }
         correr({ x: ex, salto }, DT);
         if (volo && j.estado !== 'aire' && volo > 0.05) break;

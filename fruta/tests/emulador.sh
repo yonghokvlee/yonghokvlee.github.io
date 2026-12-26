@@ -12,7 +12,7 @@ for k in 1 2 3; do
   adb shell dumpsys activity activities | grep ResumedActivity | grep -q $A || { echo "SE CERRÓ $k"; adb logcat -d | grep -E "FATAL|AndroidRuntime|$A" | tail -40; exit 1; }
   foto "abre-$k"; if [ $k -lt 3 ]; then adb shell am force-stop $A; sleep 1; fi
 done
-B=$(python3 - pruebas-android/abre-3.png <<'P'
+cat > /tmp/naranja.py <<'P'
 # Busca el botón naranja: el centro de los píxeles naranjas de la mitad de abajo.
 import struct, sys, zlib
 d = open(sys.argv[1], 'rb').read(); w, h, _, tipo = struct.unpack('>IIBB', d[16:26]); n = 4 if tipo == 6 else 3; i = 8; z = b''
@@ -35,8 +35,9 @@ for y in range(h):
             if R > 235 and 125 < G < 175 and B < 80: X += k; Y += y; c += 1
 print(X // c, Y // c) if c > 40 else print(0, 0)
 P
-); echo "botón: $B"; [ "$B" != "0 0" ]
-adb shell input tap $B; sleep 5; foto intro; toca 50 50; sleep 6; foto elegir; toca 50 91; sleep 6; foto arbol
+# Espera a que aparezca un botón naranja y lo toca (el emulador es mucho más lento que un teléfono).
+naranja() { for q in $(seq 12); do foto "$1" >/dev/null; B=$(python3 /tmp/naranja.py "pruebas-android/$1.png"); [ "$B" != "0 0" ] && break; sleep 4; done; echo "$1: botón $B"; [ "$B" != "0 0" ]; adb shell input tap $B; }
+naranja portada; sleep 14; foto intro; toca 50 50; sleep 6; naranja elegir; sleep 25; foto arbol
 # Mano derecha: saltar y soltar, unas cuantas veces.
 adb shell dumpsys gfxinfo $A reset >/dev/null || true
 for v in 1 2 3 4 5 6; do toca 80 70; sleep 1; toca 80 70; sleep 1; done; foto juega

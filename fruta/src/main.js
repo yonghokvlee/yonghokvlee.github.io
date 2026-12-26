@@ -10,6 +10,7 @@ import { L, ponerIdioma, idiomaInicial, NOMBRE } from './textos.js';
 import { despertar, tocar, volumen, callar } from './sonido.js';
 
 document.title = NOMBRE;
+if (+(navigator.userAgent.match(/Chrome\/(\d+)/)?.[1] || 999) < 123) document.documentElement.classList.add('sin-orden');
 abrir(); ponerIdioma(G.idioma || idiomaInicial()); volumen.musica = G.op.musica; volumen.efectos = G.op.efectos;
 const app = new Application();
 await app.init({ resizeTo: window, antialias: true, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true, background: 0x2f9fb4, preference: 'webgl', powerPreference: 'high-performance' });

@@ -106,7 +106,7 @@ function soltarColgante(m) {
   if (c) { c.descanso = 0.45; m.j.colg = null; }
 }
 
-function enganchar(m, c) {
+export function enganchar(m, c) {
   const j = m.j;
   // La velocidad que se trae no se pierde: una parte sale con el próximo vuelo.
   m.impulso = lim((Math.hypot(j.vx, j.vy) - 620) * 0.3, 0, 220); j.meta = null;
@@ -364,6 +364,7 @@ function moverJugador(m, e, dt) {
     if (Math.abs(e.x) > 0.3) j.mira = Math.sign(e.x);
     if (j.tMemoria < F.memoria && j.tColg > 0.03) { j.tMemoria = 9; salirVolando(m, e); return; }
     const max = (m.nivel.ritmo ? 4 : f.prisa || F.colgarMax) * m.hab.colgar;
+    if (m.vigia && (m.vigia.mira || m.vigia.aviso)) j.tColg = Math.min(j.tColg, max - 0.9); // la rama aguanta mientras el guardia mira
     if (j.tColg > max) {
       // La rama se cansa: la fruta se suelta igual, pero con un brinco corto.
       const era = c.tomado;
@@ -673,8 +674,9 @@ function moverMarea(m, dt) {
 function moverVigia(m, dt) {
   const v = m.vigia, j = m.j; v.t += dt; const u = v.t % v.per, antes = v.mira; v.aviso = u > v.per - v.abre - 0.8 && u <= v.per - v.abre; v.mira = u > v.per - v.abre;
   if (v.mira !== antes) ev(m, v.mira ? 'vigiaMira' : 'vigiaDuerme', {});
-  const seMueve = j.estado === 'aire' || (j.estado === 'suelo' && Math.abs(j.vx) > 60);
-  if (v.mira && u > v.per - v.abre + 0.3 && seMueve && j.invul <= 0 && !j.viaje) { v.pillado = (v.pillado || 0) + 1; ev(m, 'pillado', {}); golpear(m, j.x + j.mira); }
+  if (v.mira && !antes) v.vuela = j.estado === 'aire'; else if (j.estado !== 'aire') v.vuela = false;
+  const w = u - (v.per - v.abre), seMueve = j.estado === 'aire' ? !v.vuela : j.estado === 'suelo' && w > 0.4 && Math.abs(j.vx) > 60; // quien ya venía volando se salva
+  if (v.mira && w > 0.3 && seMueve && j.invul <= 0 && !j.viaje) { v.pillado = (v.pillado || 0) + 1; ev(m, 'pillado', {}); golpear(m, j.x + j.mira); }
 }
 
 // Un jefe: sigue un recorrido, lanza cosas y pierde una vida con cada pisotón (o cocazo).

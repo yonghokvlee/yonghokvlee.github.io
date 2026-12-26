@@ -14,12 +14,27 @@ const A = R + 'java/com/yonghokvlee/plucoco/MainActivity.java';
 if (!fs.existsSync(A)) throw new Error('No está MainActivity.java');
 fs.writeFileSync(A, `package com.yonghokvlee.plucoco;
 
+import android.os.Build;
+import android.os.Bundle;
+import android.view.WindowManager;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle estado) {
+        super.onCreate(estado);
+        // La imagen llega hasta el borde, también junto a la cámara.
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams p = getWindow().getAttributes();
+            p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(p);
+        }
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+    }
+
     @Override
     public void onWindowFocusChanged(boolean conFoco) {
         super.onWindowFocusChanged(conFoco);
