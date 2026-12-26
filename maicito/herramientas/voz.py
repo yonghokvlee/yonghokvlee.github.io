@@ -1,31 +1,39 @@
 """Graba la voz del cantador (www/voz/*.mp3) y revisa cada audio con un reconocedor de voz.
 
-Voz: Piper es_MX-claude-high (Apache-2.0). Revisión: Whisper small, que solo se usa aquí y no va en la app.
-Uso: python3 voz.py MODELO.onnx CARPETA_WHISPER [parte partes]   (SOLO="n1 n33" TOMAS=40 repite solo esas)
+Voz: inventada con Qwen3-TTS VoiceDesign (Apache-2.0) a partir de una descripción escrita; no es la de ninguna persona.
+La muestra quedó en voz-modelo.flac y Qwen3-TTS Base (Apache-2.0) dice con ella todas las frases.
+Revisión: Whisper small, que solo se usa aquí y no va en la app.
+Uso: python3 voz.py CARPETA_QWEN_BASE CARPETA_WHISPER   (SOLO="n1 n33" repite solo esas, TOMAS=6)
 Hace varias tomas de cada frase y se queda con la que mejor se entiende.
+Descripción de la voz: "Voz de hombre latinoamericano de unos cincuenta años, cálida, alegre y potente, como quien canta la lotería en una feria de pueblo en Guatemala. Pronuncia muy claro, sin prisa, con buen humor. Español de América con seseo." (semilla 7)
 """
-import difflib, json, os, re, subprocess, sys, tempfile, unicodedata
-import numpy as np, sherpa_onnx, soundfile as sf
-from piper import PiperVoice, SynthesisConfig
+import difflib, json, os, re, shutil, subprocess, sys, tempfile, unicodedata
+import numpy as np, sherpa_onnx, soundfile as sf, torch
+from qwen_tts import Qwen3TTSModel
 
-AQUI = os.path.dirname(os.path.abspath(__file__)); WWW = os.path.join(AQUI, "..", "www")
-modelo, w = sys.argv[1], sys.argv[2].rstrip("/") + "/"
-parte, partes = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (0, 1)
-SOLO, TOMAS = os.environ.get("SOLO", "").split(), int(os.environ.get("TOMAS", 12))   # para repetir solo algunas
-SE_DICE = {"El violoncello": "El violonchelo", "El gallo": "El gayo", "La sandía": "La sandía"}   # se escribe de una forma y se dice de otra
+AQUI = os.path.dirname(os.path.abspath(__file__)); WWW = os.path.join(AQUI, "..", "www"); SALIDA = os.environ.get("SALIDA", os.path.join(WWW, "voz"))
+modelo, w = sys.argv[1], sys.argv[2].rstrip("/") + "/small-"; SOLO, TOMAS, LOTE = os.environ.get("SOLO", "").split(), int(os.environ.get("TOMAS", 6)), 8
+SE_DICE = {"El violoncello": "El violonchelo"}   # se escribe de una forma y se dice de otra
 SUENA_IGUAL = str.maketrans({"v": "b", "z": "s"})
-P = PiperVoice.load(modelo)
-asr = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=w + "small-encoder.int8.onnx", decoder=w + "small-decoder.int8.onnx", tokens=w + "small-tokens.txt", language="es", num_threads=1)
+torch.set_num_threads(4); M = Qwen3TTSModel.from_pretrained(modelo, device_map="cpu", dtype=torch.bfloat16)
+MUESTRA = M.create_voice_clone_prompt(ref_audio=os.path.join(AQUI, "voz-modelo.flac"), ref_text="¡La sirena! ¡Alisten sus maicitos! No le crea, que solo canta de noche. ¡El gallo! ¡Lotería!", x_vector_only_mode=False)
+asr = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=w + "encoder.int8.onnx", decoder=w + "decoder.int8.onnx", tokens=w + "tokens.txt", language="es", num_threads=4)
 
+LETRAS = {"b": "be", "v": "be", "ve": "be", "y": "i", "n": "ene", "en": "ene", "g": "ge", "je": "ge", "oh": "o"}
 def norm(x):
     x = unicodedata.normalize("NFD", x.lower()).encode("ascii", "ignore").decode()
     x = re.sub(r"[^a-z ]", "", x).replace("ll", "y").replace("h", "").replace("ce", "se").replace("ci", "si")
     return x.translate(SUENA_IGUAL).strip()
 def oir(a, sr):
     s = asr.create_stream(); s.accept_waveform(sr, np.concatenate([np.zeros(sr // 4, np.float32), a, np.zeros(sr // 2, np.float32)])); asr.decode_stream(s); return s.result.text.strip()
-def decir(txt, lento):
-    c = list(P.synthesize(txt, SynthesisConfig(length_scale=lento, noise_scale=.6, noise_w_scale=.7)))
-    return np.concatenate([x.audio_float_array for x in c]).astype(np.float32), c[0].sample_rate
+def recorta(a, sr):   # sin silencios al principio ni al final
+    e = np.convolve(np.abs(a), np.ones(sr // 100) / (sr // 100), "same"); k = np.where(e > max(.008, e.max() * .03))[0]; return a[max(0, k[0] - sr // 50):k[-1] + sr // 12] if len(k) else a
+def nota(clave, txt, a, sr):
+    h = oir(a, sr); dig = re.sub(r"\D", "", h)
+    if clave[0] in "mc" and dig: h = (re.sub(r"\d.*", "", h) if clave[0] == "c" else "") + (numero(int(dig)) if int(dig) <= 90 else "")   # el reconocedor escribe «32»
+    if clave[0] == "c": h = re.sub(r"^\W*([bn])(?=[cdnqst])", r"\1 ", h.lower()); h = re.sub(r"^\W*(\w+)\b\W*", lambda m: LETRAS.get(m[1].lower(), m[1]) + " ", h)   # y las letras a su modo: «V», «Y», «N»
+    r = difflib.SequenceMatcher(None, norm(h), norm(txt)).ratio(); largo = len(a) / sr; justo = .35 + .085 * len(txt)
+    return r - .25 * max(0, largo / justo - 1.5), h   # una toma demasiado larga trae ruidos o risas
 
 cartas = re.findall(r'\[(\d+), "\w+", "([^"]+)", "([^"]+)"', open(os.path.join(WWW, "cartas.js"), encoding="utf8").read())
 frases = [(f"n{n}", f"¡{SE_DICE.get(a, a)}!", 1.15) for n, a, _ in cartas] + [(f"d{n}", d + ".", 1.0) for n, _, d in cartas]
@@ -34,19 +42,20 @@ U = "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece c
 D = "treinta cuarenta cincuenta sesenta setenta ochenta noventa".split()
 numero = lambda n: U[n] if n < 30 else D[n // 10 - 3] + (f" y {U[n % 10]}" if n % 10 else "")
 frases += [(f"m{n}", f"¡{numero(n).capitalize()}!", 1.12) for n in range(1, 91)] + [(f"c{n}", f"¡{['Be', 'I', 'Ene', 'Ge', 'O'][(n - 1) // 15]}, {numero(n)}!", 1.14) for n in range(1, 76)] + [("bingo", "¡Bingo!", 1.15), ("inicioB", "Preparen sus cartones.", 1.05), ("finB", "Ya salieron todos los números.", 1.0)]
-for i, (clave, txt, lento) in enumerate(frases):
-    if i % partes != parte or SOLO and clave not in SOLO: continue
-    mejor = None
-    for k in range(TOMAS):
-        a, sr = decir(txt, lento + .06 * (k % 5)); h = oir(a, sr); dig = re.sub(r'\D', '', h)
-        if clave[0] in 'mc' and dig: h = (re.sub(r'\d.*', '', h) if clave[0] == 'c' else '') + (numero(int(dig)) if int(dig) <= 90 else '')   # el reconocedor escribe «32»
-        r = difflib.SequenceMatcher(None, norm(h), norm(txt)).ratio()
-        if not mejor or r > mejor[0]: mejor = (r, a, sr, h)
-        if r > .985: break
-    r, a, sr, h = mejor
-    with tempfile.NamedTemporaryFile(suffix=".wav") as f:
-        sf.write(f.name, a, sr)
-        # Recorta silencios y deja todas las cartas al mismo volumen, bien fuerte para una sala con gente.
-        corta = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f.name, "-af", f"{corta},areverse,{corta},areverse,apad=pad_dur=0.6,loudnorm=I=-14:TP=-1.5:LRA=7,atrim=end={len(a)/sr + .02:.3f}", "-ar", "24000", "-ac", "1", "-b:a", "56k", os.path.join(WWW, "voz", clave + ".mp3")], check=True)
-    print(json.dumps([clave, txt, h, round(r, 2), k + 1], ensure_ascii=False), flush=True)
+frases = [(c, t) for c, t, _ in frases if not SOLO or c in SOLO]; mejor = {}
+for v in range(TOMAS):
+    faltan = sorted([(c, t) for c, t in frases if c not in mejor or mejor[c][0] < .97], key=lambda x: len(x[1]))
+    for i in range(0, len(faltan), LOTE):
+        torch.manual_seed(100 * v + i); g = faltan[i:i + LOTE]; W, sr = M.generate_voice_clone(text=[t for _, t in g], language=["Spanish"] * len(g), voice_clone_prompt=MUESTRA, max_new_tokens=160)
+        for (c, t), a in zip(g, W):
+            a = recorta(np.asarray(a, np.float32), sr); r, h = nota(c, t, a, sr)
+            if c in mejor and mejor[c][0] >= r: continue
+            with tempfile.TemporaryDirectory() as tmp:   # todas al mismo volumen, bien fuerte para una sala con gente
+                crudo, listo = os.path.join(tmp, "a.wav"), os.path.join(tmp, "a.mp3"); sf.write(crudo, a, sr)
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", crudo, "-af", f"afade=in:d=0.01,apad=pad_dur=0.6,loudnorm=I=-14:TP=-1.5:LRA=7,atrim=end={len(a)/sr + .02:.3f}", "-ar", "24000", "-ac", "1", "-b:a", "56k", listo], check=True)
+                r2, h2 = nota(c, t, *sf.read(listo, dtype="float32"))   # cuenta también cómo se oye ya comprimida
+                if r2 < r: r, h = r2, h2
+                if c in mejor and mejor[c][0] >= r: continue
+                mejor[c] = (r, h, v); shutil.copyfile(listo, os.path.join(SALIDA, c + ".mp3"))
+            print(json.dumps([c, t, h, round(r, 2), v, round(len(a) / sr, 2)], ensure_ascii=False), flush=True)
+    print("vuelta", v, "faltan", sum(m[0] < .97 for m in mejor.values()), flush=True)
