@@ -7,7 +7,8 @@ const Fs = nativo && cap.registerPlugin('Filesystem'), Sh = nativo && cap.regist
 const DOC = 'Silla Llena', DIAS = 14;
 export const enTelefono = nativo;
 
-const mem = {};
+// Solo si el navegador no presta ningún almacenamiento se usa la memoria; si presta y falla, es un error y se dice
+const mem = {}; let presta = true; try { if (!nativo) localStorage.getItem('silla-a'); } catch { presta = false; }
 const lee = async k => {
   // Que no exista es normal la primera vez; que exista y no se deje leer no se puede confundir con eso
   if (nativo) try { return (await Fs.readFile({ path: `agenda/${k}.json`, directory: 'DATA', encoding: 'utf8' })).data || ' '; } catch (e) { return /exist|not found|FILE-0008/i.test(`${e?.code} ${e?.message}`) ? null : ' '; }
@@ -15,11 +16,11 @@ const lee = async k => {
 };
 const escribe = async (k, t) => {
   if (nativo) return Fs.writeFile({ path: `agenda/${k}.json`, directory: 'DATA', data: t, encoding: 'utf8', recursive: true });
-  try { localStorage.setItem('silla-' + k, t); } catch (e) { if (e?.name === 'QuotaExceededError') throw e; mem[k] = t; }
+  if (presta) localStorage.setItem('silla-' + k, t); else mem[k] = t;
 };
 
-// Señal aparte de que aquí ya hubo una agenda: si faltan los dos archivos, se nota
-const hubo = l => { try { if (l) localStorage.setItem('silla-hay', l); return localStorage.getItem('silla-hay') || ''; } catch { return ''; } };
+// Señal aparte de que aquí ya hubo una agenda y cuál fue su último guardado: si falta un archivo, se nota
+const hubo = l => { try { if (l) localStorage.setItem('silla-hay', l); const [i, r] = (localStorage.getItem('silla-hay') || '').split(' '); return i && { l: i, r: +r || 0 }; } catch { return ''; } };
 
 let turno = 'a', aparte = false, dosVeces = false;
 /** { s, estado }: 'nueva', 'bien', 'recuperada' si uno de los dos archivos estaba dañado, o 'danada' si no abre ninguno. Los dañados se apartan antes de que un guardado los pise. */
@@ -27,12 +28,13 @@ export async function carga() {
   const [a, b] = await Promise.all(['a', 'b'].map(lee)), A = a && abre(a), B = b && abre(b);
   if (!A && !B) {
     if (!a && !b && !hubo()) return { s: nuevo(), estado: 'nueva' };
-    for (const [k, t] of [['rota-a', a], ['rota-b', b]]) if (t?.trim()) await escribe(k, t).catch(() => {});
-    aparte = dosVeces = true; const l = [a, b].map(rescata).filter(Boolean).sort((p, q) => q.s.cit.length + q.s.cli.length - p.s.cit.length - p.s.cli.length || q.s.rev - p.s.rev);
-    return { s: nuevo(), estado: 'danada', lang: hubo(), leido: l[0] || null, crudo: [a, b].filter(t => t?.trim()) };
+    dosVeces = true; for (const [k, t] of [['rota-a', a], ['rota-b', b]]) if (t?.trim()) await escribe(k, t).catch(() => { dosVeces = false; }); // si no cupo aparte, uno de los dos se queda como está
+    aparte = true; const l = [a, b].map(rescata).filter(Boolean).sort((p, q) => q.cuando.localeCompare(p.cuando) || q.s.rev - p.s.rev);
+    if (l[1] && l[1].s.cit.length + l[1].s.cli.length <= l[0].s.cit.length + l[0].s.cli.length) l.pop(); // la anterior solo sirve si tiene más
+    return { s: nuevo(), estado: 'danada', lang: hubo().l, leido: l, crudo: [a, b].filter(t => t?.trim()) };
   }
   const usaA = A && (!B || (A.s.rev || 0) >= (B.s.rev || 0)); turno = usaA ? 'b' : 'a';
-  return { s: (usaA ? A : B).s, estado: (a && !A) || (b && !B) ? 'recuperada' : 'bien' };
+  const g = (usaA ? A : B).s, u = hubo(); return { s: g, estado: (u?.r && !g.cfg.demo ? (g.rev || 0) < u.r : (a && !A) || (b && !B)) ? 'recuperada' : 'bien' };
 }
 
 let cola = Promise.resolve(), reloj = 0;
@@ -42,8 +44,8 @@ export function guarda(s) {
   s.rev = (s.rev || 0) + 1; const t = empaca(s, new Date().toISOString());
   const p = cola.then(async () => {
     const k = turno; await escribe(k, t);
-    if (!abre(await lee(k))) throw new Error('guardado incompleto');
-    turno = k === 'a' ? 'b' : 'a'; if (!s.cfg.demo) hubo(s.cfg.lang || 'es');
+    if (await lee(k) !== t) throw new Error('guardado incompleto');
+    turno = k === 'a' ? 'b' : 'a'; if (!s.cfg.demo) hubo(`${s.cfg.lang || 'es'} ${s.rev}`);
     if (dosVeces) { dosVeces = false; await escribe(turno, t); } // que no quede ninguno dañado
   });
   cola = p.catch(() => {});

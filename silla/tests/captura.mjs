@@ -15,6 +15,6 @@ await p.click('footer [data-a=espacios]'); await foto('espacios'); await p.click
 await p.click('.toca'); await foto('toca'); await p.click('.cabeza [data-a=cerrar]');
 await p.click('.semana button >> nth=3'); await foto('manana'); await p.click('.tira'); await foto('avisar'); await p.click('.cabeza [data-a=cerrar]');
 await p.click('.titulo'); await foto('mes'); await p.click('.cabeza [data-a=cerrar]'); await p.click('[data-a=clientela]'); await foto('clientela'); await p.click('[data-a=persona] >> nth=0'); await foto('persona'); await p.click('.cabeza [data-a=cerrar]'); await p.click('[data-a=agenda]');
-await p.click('[data-a=numeros]'); await foto('cuentas'); await p.click('.cabeza [data-a=cerrar]'); await p.click('[data-a=ajustes]'); await foto('ajustes');
+await p.click('[data-a=cierre]'); await foto('cuentas'); await p.click('.cabeza [data-a=cerrar]'); await p.click('[data-a=ajustes]'); await foto('ajustes');
 for (const k of ['servicios', 'horario', 'negocio', 'avisos', 'copia', 'pais']) { await p.click(`[data-a=hoja][data-v=${k}]`); await foto(k); await p.click('.cabeza .ico >> nth=0'); }
 await b.close(); sv.cierra();

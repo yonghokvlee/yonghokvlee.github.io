@@ -91,6 +91,7 @@ export function tabla(s, c, t) {
   const j = jornada(s, c.d); if (!j) return [];
   const g = equipo(s), quienes = g.length ? c.eq ? [c.eq] : g.map(q => q.id) : [''], l = ocupado(s, c.d).filter(x => x.id !== c.id), hs = new Set([j[0]]);
   for (let h = sube(j[0], 30); h < j[1]; h += 30) hs.add(h);
+  if (c.d === t.d && t.h > j[0] && t.h < j[1]) hs.add(sube(t.h, 5)); // quien llega sin cita se sienta ahora
   for (const x of l) { const f = x.h + x.dur; if (f > j[0] && f < j[1] && f % 15 === 0) hs.add(f); }
   return [...hs].sort((a, b) => a - b).filter(h => c.d !== t.d || h > t.h - 10).map(h => {
     const en = quienes.map(q => l.find(x => ocupa(x, q) && x.h <= h && h < x.h + x.dur)), min = Math.max(0, ...quienes.map((q, i) => en[i] ? 0 : Math.min(j[1], ...l.filter(x => ocupa(x, q) && x.h > h).map(x => x.h)) - h));
@@ -222,7 +223,7 @@ export function mes(s, m, hoy) {
   const l = s.cit.filter(c => c.d.startsWith(m) && c.cli && pasada(c, hoy)), v = l.filter(vale), por = new Map(), eq = new Map();
   for (const c of v) for (const [k, g] of [[c.srv.join('+'), por], [c.eq || '', eq]]) { const a = g.get(k) || [0, 0]; g.set(k, [a[0] + 1, a[1] + (c.q || 0)]); }
   const ord = g => [...g].map(([k, [n, q]]) => [k, n, q]).sort((a, b) => b[2] - a[2] || b[1] - a[1]);
-  return { van: s.cit.filter(c => c.cli && c.d.startsWith(m) && !pasada(c, hoy)).length, citas: v.length, faltas: l.length - v.length, total: suma(l), sin: s.cit.filter(c => c.cli && c.d.startsWith(m) && c.e !== 'falto' && !c.q).length, falta: suma(s.cit.filter(c => c.d.startsWith(m) && !pasada(c, hoy))), por: ord(por), eq: ord(eq) };
+  return { sinM: v.filter(c => c.e !== 'vino').length, van: s.cit.filter(c => c.cli && c.d.startsWith(m) && !pasada(c, hoy)).length, citas: v.length, faltas: l.length - v.length, total: suma(l), sin: s.cit.filter(c => c.cli && c.d.startsWith(m) && c.e !== 'falto' && !c.q).length, falta: suma(s.cit.filter(c => c.d.startsWith(m) && !pasada(c, hoy))), por: ord(por), eq: ord(eq) };
 }
 
 /* Cambios */
@@ -271,10 +272,23 @@ export function abre(t) {
   try {
     const o = JSON.parse(t); if (o.app !== 'silla-llena' || firma(o.datos) !== o.firma) return null;
     const s = JSON.parse(o.datos); if (![s.srv, s.cli, s.cit, s.cfg?.horas].every(Array.isArray)) return null;
+    s.cit = s.cit.filter(c => c?.id && /^\d{4}-\d\d-\d\d$/.test(c.d) && Number.isFinite(c.h)); for (const c of s.cit) { if (!Array.isArray(c.srv)) c.srv = []; if (!(c.dur > 0)) c.dur = 60; }
+    s.cli = s.cli.filter(c => c?.id && typeof c.n === 'string'); s.srv = s.srv.filter(q => q?.id && typeof q.n === 'string');
     const b = nuevo(); return { s: { ...b, ...s, cfg: { ...b.cfg, ...s.cfg } }, cuando: o.cuando };
   } catch { return null; }
 }
 
+/** El día en dinero. Solo se cuenta lo que se marcó como cobrado; un anticipo cuenta el día en que se recibió, no el de la cita. */
+export function cierre(s, d, t) {
+  const l = delDia(s, d).filter(c => c.cli), ya = c => c.d < t.d || c.d === t.d && c.h <= t.h, antes = c => c.ant && c.antD !== d ? c.ant : 0;
+  const vino = l.filter(c => c.e === 'vino'), ant = s.cit.filter(c => c.cli && c.ant && c.antD === d && !vino.includes(c)), r2 = n => Math.round(n * 100) / 100;
+  return { l, sin: l.filter(c => ya(c) && c.e !== 'vino' && c.e !== 'falto'), vino, citas: r2(vino.reduce((a, c) => a + Math.max(0, (c.q || 0) - antes(c)), 0)), ant: r2(ant.reduce((a, c) => a + c.ant, 0)), ya };
+}
+/** Deshace citas recién puestas sin tocar nada más: ni lo que se hizo después ni a quien ya tiene otra cita. */
+export function quitaCitas(s, ids, nuevos = [], esp = []) {
+  s.cit = s.cit.filter(c => !ids.includes(c.id)); s.cli = s.cli.filter(k => !nuevos.includes(k.id) || s.cit.some(c => c.cli === k.id));
+  for (const q of esp) if (!(s.esp || []).some(z => z.cli === q.cli && (z.d || '') === (q.d || ''))) (s.esp ||= []).push(q);
+}
 /** El trozo {...} completo que empieza en `i`, o '' si está cortado. */
 function trozo(t, i, tope = Infinity) {
   let n = 0, txt = false;

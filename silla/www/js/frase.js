@@ -3,7 +3,7 @@
 import { normal, mas, entre, diaSem, jornada, equipo } from './core.js';
 
 const SEMANA = [/^(domingo|dom|sunday|sun|일요일)$/, /^(lunes|lun|monday|mon|월요일)$/, /^(martes|tuesday|tues?|화요일)$/, /^(miercoles|mie|wednesday|wed|수요일)$/, /^(jueves|jue|thursday|thurs?|thu|목요일)$/, /^(viernes|vie|friday|fri|금요일)$/, /^(sabado|sab|saturday|sat|토요일)$/];
-const MESES = ['enero|january|jan', 'febrero|february|feb', 'marzo|march|mar', 'abril|april|apr', 'mayo|may', 'junio|june|jun', 'julio|july|jul', 'agosto|august|aug', 'septiembre|setiembre|september|sept?', 'octubre|october|oct', 'noviembre|november|nov', 'diciembre|december|dec'];
+const MESES = ['enero|ene|january|jan', 'febrero|february|feb', 'marzo|march|mar', 'abril|abr|april|apr', 'mayo|may', 'junio|june|jun', 'julio|july|jul', 'agosto|ago|august|aug', 'septiembre|setiembre|september|sept?|set', 'octubre|october|oct', 'noviembre|november|nov', 'diciembre|dic|december|dec'];
 const MES = MESES.join('|'), numMes = w => MESES.findIndex(m => new RegExp(`^(${m})$`).test(w)) + 1;
 const LUEGO = [[/\b(pasado manana|day after tomorrow)\b|모레/, 2], [/\b(manana|tomorrow)\b|내일/, 1], [/\b(hoy|today)\b|오늘/, 0]];
 const NUM = { una: 1, one: 1, dos: 2, two: 2, tres: 3, three: 3, cuatro: 4, four: 4, cinco: 5, five: 5, seis: 6, six: 6, siete: 7, seven: 7, ocho: 8, eight: 8, nueve: 9, nine: 9, diez: 10, ten: 10, once: 11, eleven: 11, doce: 12, twelve: 12 };
@@ -11,7 +11,7 @@ const N = `(\\d{1,2}|${Object.keys(NUM).join('|')})`, MED = '(am|pm|a\\. ?m\\.?|
 const FALTAN = [new RegExp(`(?:\\ba las? )?\\b${N} menos (cuarto|\\d{1,2})(?: ${MED})?(?![a-z\\d])`), new RegExp(`\\b(?:a )?(cuarto|\\d{1,2}) para las? ${N}(?: ${MED})?(?![a-z\\d])`)];
 const HORAS = [new RegExp(`(?:\\ba las?|\\bat|@) ?${N}(?:[:.](\\d{2})| y (media|cuarto))?(?: ?${MED})?(?![a-z\\d/])`), new RegExp(`\\b${N}[:.](\\d{2})()(?: ?${MED})?(?![a-z\\d])`), new RegExp(`\\b${N}(?: y (media|cuarto))? ?${MED}(?![a-z\\d])`), new RegExp(`\\b${N} y (media|cuarto)(?![a-z\\d])`)];
 const COREANA = /(오전|오후|아침|낮|저녁|밤)? ?(\d{1,2})시(?!간)(?: ?(반)| ?(\d{1,2})분)?(에)?/;
-const SOBRA = /^(este|esta|this|이번|이번주|para|con|cita|unas|nails|de|del|el|la|a|y|por|for|with|on|book|the|예약|님|에)$/, NOSE = /\b(ayer|antier|anteayer|yesterday|proximo|proxima|siguiente|que viene|que entra|next|menos|horas?|hours?|cada|every|semanas?|weeks?)\b|어제|다음|지난/;
+const SOBRA = /^(este|esta|this|이번|이번주|para|con|cita|unas|nails|de|del|el|la|a|y|por|for|with|on|book|the|tel|cel|telefono|celular|numero|예약|님|에)$/, NOSE = /\b(ayer|antier|anteayer|yesterday|proximo|proxima|siguiente|que viene|que entra|next|menos|horas?|hours?|cada|every|semanas?|weeks?)\b|어제|다음|지난/;
 
 /** Sin comas, sin el punto de «jue.» y sin la partícula coreana pegada al día. */
 const limpia = t => normal(t).replace(/[,;](?!\d)/g, ' ').replace(/(^| )(\p{L}{3,6})\.(?= |$)/gu, (m, a, w) => SEMANA.some(r => r.test(w)) ? a + w : m).replace(/(요일|오늘|내일|모레)(에는|에|날)(?= |$)/g, '$1').replace(/\s+/g, ' ').trim();
@@ -26,15 +26,26 @@ function acomoda(s, d, h, m, med) {
   return h < 7 || h === 12 ? a + 720 : a;
 }
 
-/** { n, d, h, srv, tel, q, dur, eq }, { duda } si hay algo de fecha u hora que no se entiende, o null si es solo un nombre. `d` es el día que se está viendo. */
-export function lee(s, texto, d, t) { const r = analiza(s, texto, d, t); return r?.duda ? { duda: true, n: comienzo(texto) } : r; }
+const HANGUL = { 한: 1, 두: 2, 세: 3, 네: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열한: 11, 열두: 12, 열: 10 };
+/** Las muchas formas de escribir la hora a la carrera, llevadas a una: 3y30, 3:30p, 15h, 12 m, mediodía, 세시. */
+const alina = t => t.replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u{1f3fb}-\u{1f3ff}]/gu, ' ').replace(/\+(\d{1,3}) (?=\d)/g, '+$1').replace(/(열한|열두|다섯|여섯|일곱|여덟|아홉|한|두|세|네|열) ?시(?=$|[\s에반,.])/g, (m, w) => HANGUL[w] + '시')
+  .replace(/(^|\s)(?:al? )?medio ?d[ií]a(?=$|[\s,.])/gi, '$1a las 12:00 pm').replace(/(^|\s)12 ?m(?=$|[\s,.])/gi, '$112:00 pm').replace(/(^|\s)(\d{1,2}) ?y ?(15|30|45)(?=$|[\s,.])/gi, '$1$2:$3').replace(/(^|\s)(\d{1,2})(?:[:.](\d{2}))? ?([ap])(?=$|[\s,])(?! (?:las?|partir) )/gi, (m, s, h, i, q) => q.toLowerCase() === 'a' && !/\da$/i.test(m) ? m : `${s}${h}:${i || '00'} ${q}m`)
+  .replace(/(^|\s)(\d{1,2})h(\d{2})(?=$|[\s,.])/gi, '$1$2:$3').replace(/(^|\s)(\d{1,2}) ?(?:h|hrs?|horas)(?=$|[\s,.])/gi, (m, s, h) => +h > 6 && +h < 24 ? `${s}${h}:00` : m).replace(/\bmani ?[/+&-]? ?pedi/gi, 'mani y pedi').replace(/\s+/g, ' ').trim();
+/** «El lunes que viene», «Tuesday next week», «다음 주 화요일»: con la semana dicha no hay duda. «El próximo viernes» solo se acepta si no puede ser también el de esta semana. */
+function proxima(q, t) {
+  const sem = /다음 ?주|\b(?:de )?(?:la )?(?:proxima semana|otra semana|semana que (?:viene|entra))\b|\bnext week\b/, w = q.split(' ').map(z => SEMANA.findIndex(r => r.test(z))).find(z => z >= 0); if (w === undefined) return [q, null];
+  const lun = mas(t.d, -((diaSem(t.d) + 6) % 7)); if (sem.test(q)) return [q.replace(sem, ' '), mas(lun, 7 + (w + 6) % 7)];
+  const pr = /\b(?:proximo|proxima|next)\b|\bque (?:viene|entra)\b/; if (pr.test(q)) { const n = (w - diaSem(t.d) + 7) % 7; if (!n || mas(t.d, n) > mas(lun, 6)) return [q.replace(pr, ' '), mas(t.d, n || 7)]; } return [q, null];
+}
+/** { n, d, h, srv, tel, q, dur, eq, con }, { duda } si hay algo de fecha u hora que no se entiende, o null si es solo un nombre. `d` es el día que se está viendo. */
+export function lee(s, texto, d, t) { texto = alina(texto); const r = analiza(s, texto, d, t); return r?.duda ? { duda: true, n: comienzo(texto) } : r; }
 /** Aunque el día no se entienda, el nombre es lo que va antes de la primera fecha u hora. */
 function comienzo(texto) {
   const l = texto.trim().split(/\s+/), f = l.findIndex(w => /\d/.test(w) || SEMANA.some(r => r.test(normal(w).replace(/[.,]/g, ''))) || NOSE.test(normal(w)) || LUEGO.some(([r]) => r.test(limpia(w))) || SEMANA.some(r => r.test(limpia(w)))), n = f < 0 ? l : l.slice(0, f);
   while (n.length && SOBRA.test(normal(n[0]))) n.shift(); while (n.length && SOBRA.test(normal(n.at(-1)))) n.pop(); return n.join(' ').replace(/[.,]+$/, '');
 }
 function analiza(s, texto, d, t) {
-  let q = ' ' + limpia(texto) + ' ', h = null, m = 0, med = '', dia = null, dicho = false, tel = '', precio = 0, dur = 0, eq = '';
+  const [q0, sem] = proxima(limpia(texto), t); let q = ' ' + q0.replace(/\s+/g, ' ').trim() + ' ', h = null, m = 0, med = '', dia = null, dicho = false, tel = '', precio = 0, dur = 0, eq = '';
   const quita = r => { const k = r.exec(q); if (k) q = q.slice(0, k.index) + ' · ' + q.slice(k.index + k[0].length); return k; };
   const num = v => NUM[v] || +v, min = v => v === 'media' ? 30 : v === 'cuarto' ? 15 : +v || 0, duda = { duda: true };
   const fecha = (dd, mm) => { const a = +t.d.slice(0, 4); for (const y of [a, a + 1]) { const f = `${y}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`; if (Number.isNaN(Date.parse(f)) || new Date(f + 'T00:00:00Z').getUTCDate() !== +dd) continue; if (f >= t.d) return entre(t.d, f) > 330 ? null : f; } return null; };
@@ -51,7 +62,7 @@ function analiza(s, texto, d, t) {
   let p = q.split(' ').filter(Boolean); const nums = p.filter(w => /^\d{1,2}$/.test(w)).length, i = p.findLastIndex(w => SEMANA.some(r => r.test(w))); let exacto = dia !== null;
   if (i >= 0) {
     const w = SEMANA.findIndex(r => r.test(p[i])); if (dia) { if (diaSem(dia) === w) p[i] = '·'; else if (i) return duda; } else {
-      dia = mas(t.d, (w - diaSem(t.d) + 7) % 7); p[i] = '·';
+      dia = sem || mas(t.d, (w - diaSem(t.d) + 7) % 7); if (sem) exacto = true; p[i] = '·';
       if (/^\d{1,2}$/.test(p[i + 1]) && (h !== null || nums > 1)) { const e = delMes(+p[i + 1]); if (!e || diaSem(e) !== w) return duda; dia = e; exacto = true; p[i + 1] = '·'; }
     }
   } else if (!dia) { const e = p.findIndex((w, z) => /^(el|dia|on)$/.test(w) && /^\d{1,2}$/.test(p[z + 1])), z = p.findIndex(w => /^\d{1,2}일$/.test(w)); if (e >= 0) { dia = delMes(+p[e + 1]); p[e] = p[e + 1] = '·'; if (!dia) return duda; exacto = true; } else if (z >= 0) { dia = delMes(parseInt(p[z], 10)); p[z] = '·'; if (!dia) return duda; exacto = true; } }
@@ -62,9 +73,11 @@ function analiza(s, texto, d, t) {
   // Servicios: el nombre completo en cualquier lugar, o su comienzo si no es la primera palabra
   const srv = []; let r = ' ' + p.join(' ') + ' ';
   for (const v of s.srv.filter(v => !v.off).sort((a, b) => b.n.length - a.n.length)) { const n = normal(v.n), en = r.indexOf(' ' + n + ' '); if (en >= 0) { srv.push(v.id); r = r.slice(0, en) + ' · ' + r.slice(en + n.length + 1); } }
-  p = r.split(' ').filter(Boolean); p.forEach((w, z) => { if (!z || w.length < (/[가-힣]/.test(w) ? 1 : 3) || srv.length) return; const v = s.srv.find(v => !v.off && normal(v.n).startsWith(w)) || w.length > 4 && s.srv.find(v => !v.off && raiz(normal(v.n)) === raiz(w)); if (v) { srv.push(v.id); p[z] = '·'; } });
+  p = r.split(' ').filter(Boolean); p.forEach((w, z) => { if (!z || w.length < (/[가-힣]/.test(w) ? 1 : 3) || srv.length && !/^(·|y|and|e|\+|con|with|랑|하고)$/.test(p[z - 1])) return; const l = s.srv.filter(v => !v.off && !srv.includes(v.id)), v = l.find(v => normal(v.n).startsWith(w)) || w.length > 3 && l.find(v => normal(v.n).split(' ').some(k => k.startsWith(w) || k.length > 2 && w.startsWith(k) && w.length <= k.length + 4)) || w.length > 4 && l.find(v => raiz(normal(v.n)) === raiz(w)); if (v) { if (srv.length) p[z - 1] = '·'; srv.push(v.id); p[z] = '·'; } });
   // Lo que queda junto es el nombre, tal como se escribió. Si quedan dos pedazos, algo no se entendió
-  const tramos = p.join(' ').split('·').map(z => { const w = z.trim().split(' ').filter(Boolean); while (w.length && SOBRA.test(w[0])) w.shift(); while (w.length && SOBRA.test(w.at(-1))) w.pop(); return w.join(' ').replace(/^[.,]+|[.,]+$/g, ''); }).filter(Boolean), nn = tramos[0] || '';
+  const tramos = p.join(' ').split('·').map(z => { const w = z.trim().split(' ').filter(Boolean); while (w.length && SOBRA.test(w[0])) w.shift(); while (w.length && SOBRA.test(w.at(-1))) w.pop(); return w.join(' ').replace(/^[.,:;–-]+|[.,:;–-]+$/g, '').trim(); }).filter(Boolean); let nn = tramos[0] || '';
+  if (!eq && s.cfg.lang === 'ko') for (const p of equipo(s)) { const w = tramos.flatMap(q => q.split(' ')), y = w.findIndex(q => q.replace(/(한테|에게|쌤|선생님|언니|실장님?|원장님?)$/, '') === normal(p.n)); if (y >= 0 && w.length > 1) { eq = p.id; const k = tramos.findIndex(q => q.split(' ').includes(w[y])); tramos[k] = tramos[k].split(' ').filter(q => q !== w[y]).join(' '); if (!tramos[k]) tramos.splice(k, 1); break; } }
+  nn = tramos[0] || '';
   if (tramos.length > 1 || /\d/.test(nn)) return duda;
   if (nn.split(' ').slice(1).some(w => SEMANA.some(r => r.test(w.replace(/[^\p{L}]/gu, ''))) || LUEGO.some(([r]) => r.test(w)))) return duda;
   if (h === 12 && /noche|저녁|밤/.test(med)) return duda; // ¿la de ese día o la del siguiente?
@@ -72,35 +85,71 @@ function analiza(s, texto, d, t) {
   n = n.replace(/[.,]+$/, '').replace(/^\p{Ll}/u, c => c.toUpperCase());
   let D = dia || d, H = h === null ? null : m < 0 ? acomoda(s, D, h, 0, med) + m : acomoda(s, D, h, m, med);
   if (H !== null && D === t.d && H < t.h - 5) { if (exacto) return duda; D = dia ? mas(D, 7) : mas(t.d, 1); }
-  return D < t.d ? duda : { n, d: D, h: H, srv, tel, q: precio, dur, eq };
+  return D < t.d ? duda : { n, d: D, h: H, srv, tel, q: precio, dur, eq, con: !!dia };
 }
 
 /* ---- Varias citas pegadas de un cuaderno o de WhatsApp ---- */
-const VIENE = /^\s*(?:\[[^\]]{6,30}\]\s*[^:]{1,40}:|\d{1,2}[/.]\d{1,2}[/.]\d{2,4},?\s+\d{1,2}:\d{2}[^-]{0,8}-\s*[^:]{1,40}:)\s*/, VINETA = /^\s*(?:[-–•*·✓✅]+|\d{1,2}[).](?=\s))\s*/;
-const RANGO = /^(\d{1,2})(?:[:.](\d{2}))?\s*(?:-|–|~|a|to)\s*(\d{1,2})(?:[:.](\d{2}))?(?=\s)(?!\s+de\s)/i;
+const VIENE = /^\s*\[?(\d{1,4})[/.-](\d{1,2})[/.-](\d{2,4}),?\s+\d{1,2}:\d{2}[^\]:-]{0,3}(?::\d{2})?[^\]:-]{0,8}(?:\]|\s-)\s*([^:]{1,40}):\s*/, VINETA = /^\s*(?:[-–•*·✓✅>]+|\d{1,2}[).](?=\s))\s*/;
+const RANGO = /^(?:de )?(\d{1,2})(?:[:.](\d{2}))? ?([ap]m)?\s*(?:-|–|~|a|to)\s*(\d{1,2})(?:[:.](\d{2}))? ?([ap]m)?(?=\s)(?!\s+de\s)/i;
+const CANCELA = /\b(cancel\w*|ya no|no (?:voy|puedo|viene|va)|llego|llega|voy tarde|running late|can.?t make)\b|취소|못 ?가|늦/, SALUDO = /^(hola|buen[oa]s?|quiero|quisiera|queria|necesito|me|puede|tiene|disculpe|cita|hi|hello|hey|can|could|i|안녕\p{L}*|혹시|저)(?=$|[ ,])/u, LIBRE = /^(libre|vacio|nada|open|free|비어 ?있음|빈 ?시간|휴무|cerrado|closed)$/;
+const cerca = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i), y = b.slice(i); return x.slice(1) === y || x === y.slice(1) || x.slice(1) === y.slice(1) || x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2); };
+const NOMBRES = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'], CORTOS = { mar: 2, mier: 3, juev: 4, vier: 5, 일: 0, 월: 1, 화: 2, 수: 3, 목: 4, 금: 5, 토: 6 };
+const queDia = w => { const i = SEMANA.findIndex(r => r.test(w)); if (i >= 0) return i; if (w in CORTOS) return CORTOS[w]; return w.length > 4 ? NOMBRES.findIndex(n => cerca(w, n)) : -1; };
+
+/** Una línea que solo dice un día: { d } con fecha, { w } solo el día de la semana, { mal } si parece un día pero no se entiende, o null si no lo es. */
+function titulo(s, txt, d, t, lejos = 62) {
+  const f = limpia(alina(txt)).replace(/\s*[(–—].*$|\s+-\s.*$/, '').replace(/[.:]+$/, '').replace(/(\d)(?:ro|er|do|[°ºo]|st|nd|rd|th)(?= |$)/g, '$1').trim(), p = f.split(' '); if (!f || p.length > 6) return null;
+  if (/^[lmxjvsd]$/.test(f)) return { mal: 1 };
+  const w = p[0] === 'el' ? queDia(p[1] || '') : queDia(p[0]), resto = p.slice(p[0] === 'el' ? 2 : 1);
+  if (w >= 0 && !resto.length) return { w };
+  if (w >= 0 && resto.length === 1 && /^\d{1,2}(일)?$/.test(resto[0])) { for (let z = -6; z < lejos; z++) { const q = mas(t.d, z); if (+q.slice(8) === parseInt(resto[0], 10) && diaSem(q) === w) return { d: q }; } return { mal: 1 }; }
+  const conDia = w >= 0 || new RegExp(`\\b(${MES})\\b|월|일$|/|^(hoy|manana|pasado manana|today|tomorrow|오늘|내일|모레|dia \\d)`).test(f); if (!conDia || /\d[:.]\d\d|\d ?[ap]m\b|\d시/.test(f)) return null;
+  const g = w >= 0 ? [NOMBRES[w], ...resto].join(' ') : f, r = lee(s, `${g} 10:00`, d, { d: t.d, h: 0 }); if (r && !r.duda && !r.n && !r.srv.length && !r.tel) return { d: r.d };
+  return !r || r.duda && resto.every(q => /^\d|^de$|^del$/.test(q) || numMes(q) || queDia(q) >= 0) ? { mal: 1 } : null;
+}
 /**
- * Una fila por cita, en el orden en que venían: { txt, d, h, n, srv, tel, q, dur } o { txt, falta: 'hora' | 'nombre' | 'nada' }.
- * Una línea que solo dice un día («Lunes 28») vale para las que siguen. `d` es el día si no se dice ninguno.
+ * Una fila por cita, en el orden en que venían: { txt, d, h, n, srv, tel, q, dur } o { txt, falta: 'hora' | 'nombre' | 'dia' | 'nada', dia }.
+ * Una línea que solo dice un día («Lunes 28») vale para las que siguen. Ante la duda, la línea se devuelve: nunca se adivina el día.
  */
-export function leeVarias(s, texto, d, t) {
-  const l = [], dias = []; let hoy = null;
-  const titulo = f => { if (!/\p{L}|\//u.test(f) || lee(s, f, d, t)?.h != null) return null; const r = lee(s, `${f} 10:00`, d, { d: t.d, h: 0 }); return r && !r.duda && !r.n && !r.srv.length && !r.tel ? r : null; };
-  const partes = texto.split(/\r?\n/).flatMap(q => { const w = q.replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(VIENE, '').replace(VINETA, '').trim(); return w.split(/[,;]\s*(?=\d{1,2}(?:[:.]\d\d)?\s*(?:[ap]\.?m\.?\s+)?(?!\s*(?:[ap]\.? ?m\b|de |y |h\b|hrs?\b|horas?\b|min))\s*\p{L}{2})/iu).reduce((a, z) => { if (a.length && !/\d/.test(a.at(-1))) a[a.length - 1] += ', ' + z; else a.push(z); return a; }, []); }).flatMap(q => { const k = /^([^:]{2,30}):\s+(?=\S)/.exec(q); return k && titulo(k[1]) ? [k[1], q.slice(k[0].length)] : [q]; }).map(q => q.trim()).filter(Boolean);
-  for (const txt of partes) {
-    const f = txt.replace(/\s*:$/, ''), tit = titulo(f);
-    if (tit) {
-      const suelto = !/\d/.test(f) && SEMANA.some(r => limpia(f).split(' ').some(w => r.test(w))); hoy = { d: tit.d, suelto };
-      // «Lunes, martes, miércoles» escritos a media semana: los que quedan antes de hoy ya pasaron
-      if (dias.length && hoy.d < dias.at(-1).d) for (const q of dias) if (q.suelto) q.d = mas(q.d, -7);
-      dias.push(hoy); continue;
+export function leeVarias(s, texto, d, hoy) {
+  const l = [], filas = []; let T = { d: hoy.d, h: 0 };
+  for (const q of texto.split(/\r?\n/)) {
+    let w = q.replace(/[\u200e\u200f\u202a-\u202e]/g, ''), de = ''; const v = VIENE.exec(w);
+    if (v) { // el día en que se escribió el mensaje: su «mañana» cuenta desde ahí
+      let [a, m, y] = [+v[1], +v[2], +v[3]]; if (a > 31) [a, y] = [y, a]; else if (s.cfg.lang === 'en' && m <= 31 && a <= 12) [a, m] = [m, a]; if (m > 12) [a, m] = [m, a]; if (y < 100) y += 2000;
+      const f = `${y}-${String(m).padStart(2, '0')}-${String(a).padStart(2, '0')}`; T = { d: Number.isNaN(Date.parse(f)) || f > hoy.d ? hoy.d : f, h: 0 }; de = v[4].trim(); w = w.slice(v[0].length);
     }
-    let q = f, dur = 0; const g = RANGO.exec(q);
-    if (g) { const a = +g[1] * 60 + +(g[2] || 0), z = +g[3] * 60 + +(g[4] || 0), n = (z - a + 1440) % 720; if (n >= 10 && n <= 480 && +g[1] < 24 && +g[3] < 25) { dur = n; q = `${g[1]}:${g[2] || '00'}${q.slice(g[0].length)}`; } }
-    const D = hoy?.d || d, T = hoy ? { d: D < t.d ? D : t.d, h: 0 } : t; let r = lee(s, q, D, T);
-    if (!r) { const nums = q.match(/(?<![\d:./$])\b\d{1,2}\b(?![:./]?\d)/g) || []; if (nums.length === 1 && +nums[0] < 24) r = lee(s, q.replace(/(?<![\d:./$])\b(\d{1,2})\b(?![:./]?\d)/, '$1:00'), D, T); }
-    if (!r || r.h == null && !r.duda) l.push({ txt, falta: 'hora' }); else if (r.duda) l.push({ txt, falta: 'nada' }); else if (!r.n) l.push({ txt, falta: 'nombre' });
-    else l.push({ txt, ...r, dur: r.dur || dur, de: hoy && r.d === D ? hoy : null });
+    w = w.replace(VINETA, '').trim(); if (!w) continue;
+    let k = /^([^:\d]{2,30}):\s+(?=\S)/.exec(w), grupo = {}; if (k && !titulo(s, k[1], d, T) && !NOSE.test(normal(k[1]))) { de = k[1].trim(); w = w.slice(k[0].length); } k = /^([^:]{2,30}):\s+(?=\S)/.exec(w);
+    const partes = k && titulo(s, k[1], d, T) ? [k[1], w.slice(k[0].length)] : [w];
+    for (const z of partes) for (const f of z.split(/[,;]\s*(?=\d{1,2}(?:[:.]\d\d)?\s*(?:[ap]\.?m\.?\s+)?(?!\s*(?:[ap]\.? ?m\b|de |y |h\b|hrs?\b|horas?\b|min))\s*\p{L}{2})/iu).reduce((a, y) => { if (a.length && !/\d/.test(a.at(-1))) a[a.length - 1] += ', ' + y; else a.push(y); return a; }, [])) filas.push({ txt: f.trim(), T, de, nuevo: !!v, grupo });
   }
-  for (const c of l) if (c.de) { c.d = c.de.d; delete c.de; }
+  for (const f of filas) f.tit = titulo(s, f.txt, d, f.T);
+  // Los días sueltos van hacia adelante desde hoy. Solo si la lista empieza antes de hoy y llega hasta hoy o más allá, es la semana en curso
+  const lun = mas(hoy.d, -((diaSem(hoy.d) + 6) % 7)), idx = w => (w + 6) % 7, hoyI = idx(diaSem(hoy.d)), sueltos = filas.map(f => f.tit).filter(q => q && q.w !== undefined).map(q => idx(q.w)), corte = sueltos.findIndex((q, i) => i && q <= sueltos[i - 1]), tanda = corte < 0 ? sueltos : sueltos.slice(0, corte);
+  let esta = !filas.some(f => f.tit?.d) && tanda.length > 1 && tanda[0] < hoyI && tanda.at(-1) >= hoyI, piso = hoy.d, ult = '', usados = new Set(), dia = null;
+  for (const f of filas) {
+    const { txt, tit, T, grupo } = f; if (f.nuevo) dia = null;
+    if (tit) {
+      if (tit.mal) { dia = { mal: 1 }; l.push({ txt, falta: 'dia' }); continue; }
+      if (tit.d) { dia = { d: tit.d }; piso = tit.d; usados = new Set([diaSem(tit.d)]); esta = false; } else {
+        if (usados.has(tit.w)) { piso = mas(ult, 1); usados.clear(); esta = false; }
+        dia = { d: esta ? mas(lun, idx(tit.w)) : mas(piso, (tit.w - diaSem(piso) + 7) % 7) }; usados.add(tit.w);
+      }
+      ult = dia.d; continue;
+    }
+    let q = alina(txt).replace(/[.:]+$/, ''), dur = 0; const falta = v => l.push({ txt, falta: v, dia: dia?.d }), g = RANGO.exec(q);
+    if (g) { const a = +g[1] * 60 + +(g[2] || 0), z = +g[4] * 60 + +(g[5] || 0), n = (z - a + 1440) % 720; if (n >= 10 && n <= 480 && +g[1] < 24 && +g[4] < 25) { const ap = g[3] || (g[6] && (+g[1] % 12) * 60 + +(g[2] || 0) < (+g[4] % 12) * 60 + +(g[5] || 0) ? g[6] : ''); dur = n; q = `${g[1]}:${g[2] || '00'} ${ap || ''} ${q.slice(g[0].length)}`; } }
+    // «sab 2 Caro»: si el 2 es la fecha de ese sábado, falta la hora
+    const wn = /^(?:el )?(\p{L}+)\.? (\d{1,2}) (?!de |y |[ap]\.?m)(?=\p{L})/u.exec(normal(q)); if (wn && queDia(wn[1]) >= 0 && !/\d/.test(q.replace(/\d/, '').replace(/\d/, wn[2].length > 1 ? '' : '$&').slice(wn[0].length))) { const v = titulo(s, `${wn[1]} ${wn[2]}`, d, T, 14); if (v?.d) { grupo.d = v.d; falta('hora'); continue; } }
+    q = q.replace(/^(\d{1,2})(00|15|30|45)(?=\s+\p{L})/u, (m, h, i) => +h < 24 ? `${+h}:${i}` : m);
+    const base = grupo.d || (dia?.mal ? null : dia?.d), D = base || (f.nuevo || T.d < hoy.d ? T.d : d), T1 = { d: D < T.d ? D : T.d, h: 0 }, precio = z => z.replace(/ (\d{2,4})$/, (m, n) => +n >= 25 ? ` q${n}` : m), en0 = z => /^\d{1,2} /.test(z) ? z.replace(/^(\d{1,2})(?= )/, '$1:00') : (z.match(/(?<![\d:./$])\b\d{1,2}\b(?![:./]?\d)/g) || []).length === 1 ? z.replace(/(?<![\d:./$])\b(\d{1,2})\b(?![:./]?\d)/, '$1:00') : z;
+    let r = null; for (const z of [q, en0(q), precio(q), en0(precio(q))]) { r = lee(s, z, D, T1); if (r && !r.duda && r.h != null) break; }
+    if (CANCELA.test(normal(q))) { falta('nada'); continue; }
+    if (!r || r.h == null && !r.duda) { falta('hora'); continue; } if (r.duda) { falta('nada'); continue; }
+    if (r.con) grupo.d ||= r.d; else if (dia?.mal && !grupo.d) { falta('dia'); continue; } else if (base) r.d = base;
+    if (LIBRE.test(normal(r.n))) continue; if (SALUDO.test(normal(r.n)) || !r.n) { if (!f.de || /^(yo|you|me)$/i.test(f.de)) { falta('nombre'); continue; } r.n = f.de; }
+    l.push({ txt, ...r, dur: r.dur || dur });
+  }
   return l;
 }

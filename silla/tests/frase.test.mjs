@@ -24,3 +24,15 @@ test('varias citas pegadas', () => {
   assert.deepEqual(VA('12월 28일 월요일\n9시 김서연 젤네일\n10시 반 최수민 발 케어\n화요일\n오후 3시 박지현', 'ko'), ['12-28 9 김서연 s0 0', '12-28 10.5 최수민 s1 0', '12-29 15 박지현  0']);
   for (const q of ['', '\n\n', '((((', '9', 'lunes', 'a,b,c', '12/45', '99:99 x', '🙂 3']) VA(q);
 });
+
+test('un cuaderno escrito a la carrera: el día nunca se adivina', () => {
+  const LU = (txt, l) => leeVarias(LIBRO(l), txt, '2026-12-28', { d: '2026-12-28', h: 490 }).map(c => c.falta || `${c.d.slice(5)} ${c.h / 60} ${c.n}`), dias = [
+    ['Lunes\n9 Ana\nViernes\n9 Eva\nSabado\n9 Fer\nLunes\n10 Tere', ['12-28 9 Ana', '01-01 9 Eva', '01-02 9 Fer', '01-04 10 Tere']],
+    ['Viernes\n9 Ana\nMiercoles\n9 Bea', ['01-01 9 Ana', '12-30 9 Bea']], ['Lunes 28 dic\n9 Ana\nMartes 29 dic\n4 Rosa', ['12-28 9 Ana', '12-29 16 Rosa']],
+    ['Viernes 1\n9 Ana\nsab 2\n9 Bea\nMier 30\n9 Dora\nJuebes\n9 Eva\nJueves 31 - Fin de año\n9 Hu', ['01-01 9 Ana', '01-02 9 Bea', '12-30 9 Dora', '12-31 9 Eva', '12-31 9 Hu']],
+    ['martes 30\n9 Ivo\nM\n9 Ana', ['dia', 'dia', 'dia', 'dia']], ['sab 2 Caro gel', ['hora']], ['Martes 9 Karla gel, 11 Sofi', ['12-29 9 Karla', '12-29 11 Sofi']],
+    ['Sofi: cancelo la de mañana a las 9\nAndrea Gomez: Hola, quiero cita jueves 10am gel\n[25/12/26, 10:31:02] Tere: mañana 10am gel', ['nada', '12-31 10 Andrea Gomez', '12-26 10 Tere']],
+    ['3y30 Ana\n430 Ana\n0900 Ana\n3:30p Ana\n15h Ana\nmediodia Ana\n10am-12 Ana\nde 1 a 3 Ana', ['12-28 15.5 Ana', '12-28 16.5 Ana', '12-28 9 Ana', '12-28 15.5 Ana', '12-28 15 Ana', '12-28 12 Ana', '12-28 10 Ana', '12-28 13 Ana']],
+    ['월\n세시 최수민\n1월 4일\n열시 반 박지현\n다음주 화요일 2시 이영희', ['12-28 15 최수민', '01-04 10.5 박지현', '01-05 14 이영희'], 'ko'], ['Tuesday next week 4pm Cara\nJan 4\n10 Dee', ['01-05 16 Cara', '01-04 10 Dee'], 'en'],
+  ]; for (const [t, q, l] of dias) assert.deepEqual(LU(t, l), q, t);
+});
