@@ -15,11 +15,13 @@ function cerca(P, x, y) { // distancia con signo al borde (positivo adentro) y h
   m = Math.sqrt(m); const s = d ? 1 : -1; return { d: m * s, nx: (px - x) / (m || 1) * s, ny: (py - y) / (m || 1) * s };
 }
 export function borde(M, x, y) { let b = cerca(M.orilla, x, y); for (const h of M.hoyos || []) { const c = cerca(h, x, y); if (-c.d < b.d) b = { d: -c.d, nx: -c.nx, ny: -c.ny, hoyo: h }; } return b; }
-export const nueva = (x, y, de, r = R) => ({ x, y, de, r, m: (r / R) ** 3, vx: 0, vy: 0, viva: true });
+// Piedras con don: la pesada empuja más, el ancla se queda donde pega y el rayo avienta una sola vez a las de alrededor
+export const ONDA = 3.3; export const nueva = (x, y, de, r = R, don = '') => ({ x, y, de, r, don, m: (r / R) ** 3 * (don === 'pesada' ? 2.3 : 1), vx: 0, vy: 0, viva: true });
 export const quieta = m => m.piedras.every(p => !p.viva || (p.vx === 0 && p.vy === 0));
 export const quedan = (m, de) => m.piedras.reduce((n, p) => n + (p.viva && p.de === de), 0);
 export const copia = m => ({ mesa: m.mesa, piedras: m.piedras.map(p => ({ ...p })) });
 
+function rayo(P, yo, x, y) { yo.vx *= .2; yo.vy *= .2; for (const p of P) { if (!p.viva || p === yo) continue; const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || .01, k = 11.5 * Math.max(0, 1 - d / (ONDA + p.r)) ** .7 / p.m; p.vx += dx / d * k; p.vy += dy / d * k; } }
 export function paso(m, dt, ev) {
   const P = m.piedras, M = m.mesa, f = (M.freno || 1) * FRENO * dt;
   for (const p of P) { if (!p.viva) continue; const v = Math.hypot(p.vx, p.vy); if (!v) continue; if (v <= f) { p.vx = p.vy = 0; continue; } const k = 1 - f / v; p.vx *= k; p.vy *= k; p.x += p.vx * dt; p.y += p.vy * dt; }
@@ -28,7 +30,7 @@ export function paso(m, dt, ev) {
     for (let j = i + 1; j < P.length; j++) {
       const b = P[j]; if (!b.viva) continue; const dx = b.x - a.x, dy = b.y - a.y, s = a.r + b.r, q = dx * dx + dy * dy; if (q >= s * s) continue;
       const d = Math.sqrt(q) || .001, nx = dx / d, ny = dy / d, h = s - d, w = a.m + b.m; a.x -= nx * h * b.m / w; a.y -= ny * h * b.m / w; b.x += nx * h * a.m / w; b.y += ny * h * a.m / w;
-      const v = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (v <= 0) continue; const J = 1.62 * v / (1 / a.m + 1 / b.m); a.vx -= J / a.m * nx; a.vy -= J / a.m * ny; b.vx += J / b.m * nx; b.vy += J / b.m * ny; for (const [p, s] of [[a, 1], [b, -1]]) if (p.sigue) { p.sigue = 0; p.vx += nx * v * SIGUE * s; p.vy += ny * v * SIGUE * s; } ev?.({ t: 'choque', v, i, j, nx, ny });
+      const v = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (v <= 0) continue; const J = 1.62 * v / (1 / a.m + 1 / b.m); a.vx -= J / a.m * nx; a.vy -= J / a.m * ny; b.vx += J / b.m * nx; b.vy += J / b.m * ny; for (const [p, s] of [[a, 1], [b, -1]]) if (p.sigue) { p.sigue = 0; if (p.don === 'ancla') { p.vx = p.vy = 0; } else if (p.don === 'rayo') { p.don = ''; rayo(P, p, a.x + nx * a.r, a.y + ny * a.r); ev?.({ t: 'rayo', i: p === a ? i : j, x: a.x + nx * a.r, y: a.y + ny * a.r }); } else { p.vx += nx * v * SIGUE * s; p.vy += ny * v * SIGUE * s; } } ev?.({ t: 'choque', v, i, j, nx, ny });
     }
     for (const t of M.tazas || []) { const dx = a.x - t.x, dy = a.y - t.y, s = a.r + t.r, d = Math.hypot(dx, dy) || .001; if (d >= s) continue; const nx = dx / d, ny = dy / d; a.x = t.x + nx * s; a.y = t.y + ny * s; const v = -(a.vx * nx + a.vy * ny); if (v > 0) { a.vx += 1.8 * v * nx; a.vy += 1.8 * v * ny; ev?.({ t: 'taza', v, i, taza: t }); } }
   }
