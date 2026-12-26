@@ -1,0 +1,21 @@
+appId: com.yonghokvlee.sillallena
+---
+- launchApp: {clearState: true, permissions: {notifications: allow}}
+- extendedWaitUntil: {visible: "Español", timeout: 60000}
+- tapOn: "Español"
+- takeScreenshot: 0-presentacion
+- tapOn: "Abrir mi salón"
+- takeScreenshot: 1-oficio
+- tapOn: "Uñas"
+- tapOn: "Abrir mi agenda"
+- tapOn: "Apuntar"
+- takeScreenshot: 2-horas
+- tapOn: {text: "(8|9|10|11|12|1|2|3|4|5):(00|30)( (am|pm))?", index: 1}
+- tapOn: {id: "nom"}
+- inputText: "Karla Mendez"
+- hideKeyboard
+- tapOn: "Gel"
+- takeScreenshot: 2-nueva
+- tapOn: "Guardar cita"
+- extendedWaitUntil: {visible: ".*Karla Mendez.*Gel.*", timeout: 8000}
+- takeScreenshot: 3-guardada
