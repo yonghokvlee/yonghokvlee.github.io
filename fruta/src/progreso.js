@@ -1,7 +1,7 @@
 // Qué está abierto, qué sigue y qué se ha ganado. Todo sale de lo guardado en el teléfono.
 import { G } from './guardar.js';
 import { RECETAS } from './niveles/recetas.js';
-import { arboles, ZONAS_N } from './niveles/indice.js';
+import { arboles, ZONAS_N, enBosque } from './niveles/indice.js';
 
 export const hecho = (id) => !!G.niveles[id]?.hecho;
 export const regionDe = (id) => +id[1];
@@ -27,3 +27,20 @@ export function siguiente(id) {
 export const falta = (id) => { const z = regionDe(id), q = id.slice(2); if (q === 'c') return ['arboles', PARA_JEFE - cuantos(z)]; if (q === 'v' || (q[0] === 'a' && reto(z, +q.slice(1) - 1))) return ['jefe', 0]; const i = +q.slice(1) - 1; return ['arboles', Math.max(1, (i === 1 ? 1 : i - 1) - cuantos(z))]; };
 export const hojasDe = (z) => orden(z).reduce((s, id) => s + (G.niveles[id]?.hojas || []).filter(Boolean).length, 0);
 export const ANIMALES_LISTA = () => ['coati', 'capibara', 'rana', 'jaguar', ...(hecho('r3c') ? ['armadillo'] : []), ...(hecho('r5c') ? ['perezoso'] : [])];
+
+// ---- el árbol de hoy ----
+// Se abre después de tres árboles. Los días que no se juega no cuentan en contra: el calendario solo suma.
+export const fecha = (d = new Date()) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+const dado = (n) => { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); return (n ^ (n >>> 15)) >>> 0; };
+export function deHoy() {
+  const f = fecha(); if (G.hoy.f === f && G.hoy.id) return G.hoy.id;
+  const l = zonas().flatMap(arboles).filter((id) => hecho(id) && enBosque(id)); if (l.length < 2) return null;
+  const antes = G.hoy.id?.split('x').slice(0, 2).join('x').replace('h', 'r').replace('x', 'a'), k = l.filter((id) => id !== antes), id = k[dado(f) % k.length];
+  G.hoy = { ...G.hoy, f, id: `h${id[1]}x${id.slice(3)}x${f}` }; return G.hoy.id;
+}
+export const hoyHecho = () => !!G.hoy.dias?.[fecha()];
+// Apunta el día y regala una pista clara de un secreto que falte. Devuelve la pista, o null si ese día ya estaba.
+export function marcarHoy(lista) {
+  const f = fecha(), D = (G.hoy.dias ||= {}); if (D[f]) return null; D[f] = 1;
+  const p = zonas().flatMap((z) => lista[z].map((s, i) => [`${z}_${i}`, s, z])).filter(([k]) => !G.secretos[k] && !G.hoy.pistas?.[k])[0]; if (p) (G.hoy.pistas ||= {})[p[0]] = 1; return p || [];
+}

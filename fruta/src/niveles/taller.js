@@ -40,7 +40,7 @@ export function nivel(d) {
   if (d.resorte !== null && (d.resorte ?? n.tipo === 'arbol')) { const x = d.resorte ?? d.inicio[0] + 130; n.resorte = [x]; }
   if (d.marea) n.marea = { ...d.marea, y0: y(d.marea.h0 ?? -260), tope: d.marea.tope === undefined ? undefined : y(d.marea.tope) };
   if (d.jefe) n.jefe = { ...d.jefe, x: d.jefe.x, y: y(d.jefe.h), cx: d.jefe.x, cy: y(d.jefe.h), vidas0: d.jefe.vidas || 3, puestos: (d.jefe.puestos || []).map(([a, b]) => [a, y(b)]) };
-  for (const k of ['objetivo', 'pedido', 'vigia', 'vuelos', 'ritmo', 'pierde', 'rival', 'modo', 'viaje', 'reto', 'grande', 'guia']) if (d[k] !== undefined) n[k] = d[k];
+  for (const k of ['objetivo', 'pedido', 'vigia', 'vuelos', 'ritmo', 'pierde', 'rival', 'modo', 'viaje', 'reto', 'grande', 'guia', 'diario']) if (d[k] !== undefined) n[k] = d[k];
   if (d.fuga) n.fuga = d.fuga;
   if (d.troncoAlto) n.troncoAlto = d.troncoAlto;
   if (d.vuelta) n.vuelta = d.vuelta;

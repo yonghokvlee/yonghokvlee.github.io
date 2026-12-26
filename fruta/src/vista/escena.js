@@ -120,7 +120,7 @@ export class Escena {
       const o = { c, r, N, dir, dist, g, x0: t[0], y0: c.y + Math.min(150, 30 + dist * 0.28), pts: new Float32Array(N * 2), f: az() * 9, sal: 1, ap: 0 };
       if (dist < 90) { o.x0 = t[0] - dir * 30; o.y0 = c.y + 60; }
       if (c.clase === 'fruta') {
-        if (c.dorada) { const l = new Sprite(T.luz); l.anchor.set(0.5); l.tint = 0xffe27a; l.scale.set(1.1); l.position.y = 24; g.addChild(l); o.luz = l; }
+        if (c.dorada) { const e = new Graphics(), P = []; for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, r = i % 2 ? 47 : 64; P.push(Math.cos(a) * r, Math.sin(a) * r); } e.poly(P).fill(0xffd02e).stroke({ width: 6, color: 0x4a2618, join: 'round' }); e.circle(0, 0, 40).fill(0xfff3b0); e.position.y = 24; o.sol = e; const l = new Sprite(T.luz); l.anchor.set(0.5); l.tint = 0xffe27a; l.scale.set(1.1); l.position.y = 24; g.addChild(l, e); o.luz = l; }
         o.s = this.frutaSprite(c.fruta); if (c.dorada) o.s.tint = 0xfff0a0; g.addChild(o.s);
         o.b = new Sprite(T.brote); o.b.anchor.set(0.5, 0.05); o.b.visible = false; g.addChild(o.b);
       } else this.verdura(o, g);
@@ -146,9 +146,9 @@ export class Escena {
   }
   estallido(tex, x, y, n, v, o) { for (let i = 0; i < n; i++) { const a = o.dir !== undefined ? o.dir + (Math.random() - 0.5) * (o.abre || 1.4) : Math.random() * 6.28, k = v * (0.45 + Math.random() * 0.75); this.chispa(tex, x, y, { ...o, vx: Math.cos(a) * k, vy: Math.sin(a) * k, rot: tex === 'raya' ? a : Math.random() * 6, giro: tex === 'raya' ? 0 : (Math.random() - 0.5) * 12, e0: (o.e0 ?? 1) * (0.6 + Math.random() * 0.7) }); } }
   letrero(txt, x, y, { tam = 34, color = 0xffffff, d = 0.8, borde = 0x4a2618, ancho = 0 } = {}) {
-    const mitad = this.vw / this.cam.z / 2 - (ancho ? ancho / 2 : tam * txt.length * 0.3) - 10; x = mitad > 0 ? Math.max(this.cam.x - mitad, Math.min(this.cam.x + mitad, x)) : this.cam.x;
     const t = new Text({ text: txt, style: { fontFamily: this.op.letra || 'Titulo', fontSize: tam, fill: color, stroke: { color: borde, width: tam * 0.2, join: 'round' }, align: 'center', wordWrap: !!ancho, wordWrapWidth: ancho || 100, lineHeight: tam * 1.05 }, resolution: 2 });
-    t.anchor.set(0.5); t.position.set(x, y); this.cTexto.addChild(t); this.textos.push({ t, vida: 0, d, y, rot: (Math.random() - 0.5) * 0.2 });
+    const mitad = this.vw / Math.max(this.cam.z, this.cam.tz) / 2 - t.width * 0.56 - 12; if (mitad < 0) t.scale.set((this.vw / Math.max(this.cam.z, this.cam.tz) - 40) / (t.width * 1.12)); x = mitad > 0 ? Math.max(this.cam.x - mitad, Math.min(this.cam.x + mitad, x)) : this.cam.x;
+    const s0 = t.scale.x; t.anchor.set(0.5); t.position.set(x, y); this.cTexto.addChild(t); this.textos.push({ t, s0, vida: 0, d, y, rot: (Math.random() - 0.5) * 0.2 });
   }
   reaccionar(r, d) { this.reaccion = r; this.tr = 0; this.dr = d; }
   // ---- cada cuadro ----
@@ -201,7 +201,7 @@ export class Escena {
     for (let i = this.textos.length - 1; i >= 0; i--) {
       const o = this.textos[i]; o.vida += dt; const u = o.vida / o.d;
       if (u >= 1) { o.t.destroy(); this.textos.splice(i, 1); continue; }
-      const k = u < 0.18 ? 0.4 + (u / 0.18) * 0.85 : u < 0.3 ? 1.25 - ((u - 0.18) / 0.12) * 0.25 : 1; o.t.scale.set(k); o.t.rotation = o.rot * (1 - u); o.t.y = o.y - u * 46; o.t.alpha = Math.min(1, (1 - u) * 4);
+      const k = u < 0.18 ? 0.4 + (u / 0.18) * 0.85 : u < 0.3 ? 1.25 - ((u - 0.18) / 0.12) * 0.25 : 1; o.t.scale.set(k * o.s0); o.t.rotation = o.rot * (1 - u); o.t.y = o.y - u * 46; o.t.alpha = Math.min(1, (1 - u) * 4);
     }
     this.ex.dibujar(dt);
     if (this.flor && this.florece) { this.florece += dt; const u = Math.min(1, this.florece / 0.7), k = 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2); this.flor.scale.set(k * 5); this.flor.rotation = Math.sin(t) * 0.08; }
@@ -221,7 +221,7 @@ export class Escena {
       const h = o.h[0], ku = 0.72, a = 1 - ku; h.position.set(a * a * x0 + 2 * a * ku * px + ku * ku * tx, a * a * y0 + 2 * a * ku * py + ku * ku * ty - 4); h.rotation = Math.sin(t * 1.6 + o.f) * 0.08 + c.dy * 0.002;
       o.g.position.set(tx, ty); o.g.rotation = (j.colg === c ? -c.vx * 0.0009 : Math.sin(t * 1.9 + o.f) * 0.07 - c.vx * 0.002);
       if (c.clase === 'fruta') {
-        const falta = c.tomado || c.suelta; o.s.visible = !falta; o.b.visible = falta; if (o.luz) { o.luz.visible = !falta; o.luz.scale.set(1.1 + Math.sin(t * 4) * 0.15); }
+        const falta = c.tomado || c.suelta; o.s.visible = !falta; o.b.visible = falta; if (o.luz) { o.luz.visible = o.sol.visible = !falta; o.sol.rotation = t * 0.5;  o.luz.scale.set(1.1 + Math.sin(t * 4) * 0.15); }
         o.sal = lerp(o.sal, 1, 1 - Math.exp(-9 * dt)); const verde = c.orden && c.orden > m.orden + 1, sig = c.orden && c.orden === m.orden + 1; o.s.tint = verde ? 0x8fc07a : c.dorada ? 0xfff0a0 : 0xffffff; o.s.alpha = verde ? 0.75 : 1;
         const late = m.nivel.ritmo ? 1 + 0.2 * Math.max(0, 1 - ((m.t + (m.fase || 0)) % m.nivel.ritmo) / 0.25) : sig ? 1.12 + Math.sin(t * 7) * 0.1 : verde ? 0.72 : 1; o.g.scale.set(1.18 * late);
         const est = j.colg === c ? Math.max(-0.1, Math.min(0.2, c.vy * 0.0004)) : 0; o.s.scale.set((1 - est) * o.sal, (1 + est) * o.sal);
@@ -252,8 +252,8 @@ export class Escena {
     const g = this.guia, m = this.m, j = m.j; g.clear();
     if (j.estado !== 'colgado' || this.sinGuia) return;
     const largo = this.op.guiaLarga, { p, c, justo } = apuntar(m, entrada || { x: 0 }, largo ? 30 : 16), color = justo ? 0xffe14d : 0xffffff;
-    for (let i = 0; i < p.length; i += 4) g.circle(p[i], p[i + 1], (justo ? 8.5 : 6.5) - (i / p.length) * 3).fill({ color, alpha: 0.95 - (i / p.length) * 0.45 }).stroke({ width: 2, color: 0x4a2618, alpha: 0.35 });
-    this.mira = [p[p.length - 2], p[p.length - 1]];
+    for (let i = 0; i < p.length; i += 4) g.circle(p[i], p[i + 1], (justo ? 8.5 : 6.5) - (i / p.length) * 3).fill({ color, alpha: 0.95 - (i / p.length) * 0.35 }).stroke({ width: 3, color: 0x4a2618, alpha: 0.7 });
+    this.miraC = c; this.mira = [p[p.length - 2], p[p.length - 1]];
     // Aro sobre la fruta a la que se llega
     if (c && c.clase === 'fruta') { const r = 40 + Math.sin(this.t * 9) * 4; g.circle(c.x, c.y, r).stroke({ width: 9, color: 0x4a2618, alpha: 0.5 }).circle(c.x, c.y, r).stroke({ width: 5, color }); }
   }

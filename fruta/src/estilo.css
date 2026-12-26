@@ -106,3 +106,10 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .cuatro { flex-wrap: wrap; }
 :lang(ko) .lema, :lang(ko) .quien p { font-size: 20px; } :lang(ko) .guia { font-size: 23px; } :lang(ko) .cartel p { font-size: 22px; } :lang(ko) .dicho { font-size: 24px; } :lang(ko) .rumor, :lang(ko) .islas button { font-size: 20px; } :lang(ko) .desg, :lang(ko) .ajuste { font-size: 20px; } :lang(ko) .hojas div { font-size: 17px; } :lang(ko) .enlaces button, :lang(ko) .lenguas button { font-size: 19px; } :lang(ko) .cred { font-size: 17px; }
 @media (max-width: 360px) { .ico { width: 48px; height: 48px; } .bots { gap: 5px; } .placa.zona b { font-size: 17px; } .cartel .t { font-size: 28px; } }
+
+/* El árbol de hoy */
+.ico.nuevo { position: relative; } .ico.nuevo::after { content: ''; position: absolute; right: -5px; top: -5px; width: 15px; height: 15px; border-radius: 50%; background: #e8452c; border: 3px solid var(--oscuro, #4a2314); }
+.mes { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; width: 100%; text-align: center; font-size: 14px; }
+.mes b { font-size: 12px; opacity: .65; } .mes span { aspect-ratio: 1.12; display: grid; place-items: center; border-radius: 9px; background: #f5dfb4; }
+.mes span.hoy { box-shadow: inset 0 0 0 3px #4a2314; } .mes span.si { background: #cfeea0; } .mes img { width: 78%; }
+.hoyr, .hoyn { margin: 0; text-align: center; font-size: 15px; }

@@ -55,7 +55,7 @@ if (process.send) {
   const zs = process.argv[2] ? process.argv[2].split(',').map(Number) : Object.keys(RECETAS).map(Number), solo = process.argv[3] ? process.argv[3].split(',').map(Number) : null, semilla = +process.argv[4] || 1;
   const cola = zs.flatMap((z) => RECETAS[z].map((r, i) => ({ z, i, s0: semilla }))).filter(({ z, i }) => RECETAS[z][i][0] !== 'mano' && (!solo || solo.includes(i + 1)));
   const leer = (z) => { try { return JSON.parse(fs.readFileSync(DIR + `r${z}.json`)); } catch { return {}; } };
-  for (let k = 0; k < Math.min(cpus().length, cola.length); k++) {
+  for (let k = 0, N = Math.min(cpus().length, cola.length); k < N; k++) {
     const h = fork(fileURLToPath(import.meta.url)); const sigue = () => (cola.length ? h.send(cola.shift()) : h.kill());
     h.on('message', (r) => {
       if (r.falla !== undefined) console.log(`MAL r${r.z}a${r.i + 1} ${RECETAS[r.z][r.i][0]}:${r.falla}`);

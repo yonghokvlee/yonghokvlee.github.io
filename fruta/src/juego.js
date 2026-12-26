@@ -106,6 +106,7 @@ export class Juego {
     }
     if (this.fin && !this.pausa) { this.fin += dtReal; if (this.fin > 2.6 && !this.mostro) { this.mostro = true; this.terminar(); if (!this.escena) return; } }
     if (m.j.viaje && dt) { this.escena.giro += dt * 13 * m.j.mira; this.escena.chispa('estrella', m.j.x + (Math.random() - 0.5) * 40, m.j.y - 40, { color: [0xffa0c0, 0xffe14d, 0xffffff][Math.floor(Math.random() * 3)], d: 0.6, e0: 1.1, vy: 60 }); }
+    if (m.nivel.ambiente.lluvia && dt && m.t > 12 && m.t % 24 < dt && !m.terminado) { m.lluvia = 3; m.lluviaDe = FIRMA[m.nivel.region]; }
     this.moverGente(dt);
     this.escena.dibujar(this.pausa ? dtReal * 0.0001 : Math.max(dt, this.congela > 0 ? 0.0005 : dt), ent);
     this.moverCara(dtReal);
@@ -151,7 +152,7 @@ export class Juego {
         e.estallido('raya', j.x, j.y - 80, 6, 420, { dir: a + Math.PI, abre: 0.9, color: 0xffffff, d: 0.25, e0: 1.1, e1: 0.3 }); e.vGiro = v.rayo ? 0 : j.mira * 11; e.giro = 0; e.jug.pose.ey = 1.3; e.jug.pose.ex = 0.78; if (!v.brote) this.congela = 0.035;
         break; }
       case 'fruta': this.comer(v); break;
-      case 'zas': son('zas', { v: 0.8 }); if (!this.sinZas) e.letrero(L.zas, v.x, v.y - 50, { tam: 58, color: 0xffe14d, d: 0.7 }); e.estallido('estrella', v.x, v.y, 14, 520, { color: 0xffe14d, d: 0.55, e0: 1.2, roce: 2 }); e.cam.golpe = 0.8; this.congela = 0.07; break;
+      case 'zas': son('zas', { v: 0.8 }); if (e.miraC?.clase !== 'verdura') e.letrero(L.zas, v.x, v.y - 50, { tam: 58, color: 0xffe14d, d: 0.7 }); e.estallido('estrella', v.x, v.y, 14, 520, { color: 0xffe14d, d: 0.55, e0: 1.2, roce: 2 }); e.cam.golpe = 0.8; this.congela = 0.07; break;
       case 'resorteListo': break;
       case 'resorte': son('salto', { v: 1, tono: -7 }); son('caer', { v: 0.5, tono: 5 }); son(`voz_${animal}_yupi`, { v: 0.7, espera: 0.1 }); e.estallido('hojita', v.x, v.y - 30, 18, 520, { color: 0xffa0c0, d: 1, dir: -1.57, abre: 1.6, g: 500 }); e.cam.golpe = 0.6; break;
       case 'hongo': son('salto', { v: 0.8, tono: -4 }); e.estallido('estrella', v.x, v.y, 8, 260, { color: 0xff8fa0, d: 0.4 }); e.vGiro = j.mira * 12; break;
