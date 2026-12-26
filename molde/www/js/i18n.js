@@ -24,6 +24,7 @@ const X = {
   lema: ['Moldes de ropa a su medida', 'Sewing patterns in your size', '내 치수에 맞는 옷본'],
   lema2: ['Mida, imprima y cosa.', 'Measure, print and sew.', '치수를 재고, 인쇄해서, 만드세요.'],
   hacerVestido: ['Hacer esta prenda', 'Make this one', '이 옷 만들기'], seguirMolde: ['Seguir con este molde', 'Pick up where I left off', '이어서 만들기'],
+  gr_todo: ['Todo', 'All', '전체'], gr_arriba: ['De arriba', 'Tops', '상의'], gr_faldas: ['Faldas', 'Skirts', '치마'], gr_vestidos: ['Vestidos', 'Dresses', '원피스'], gr_pantalones: ['Pantalones', 'Pants', '바지'], gr_uniformes: ['Uniformes', 'Uniforms', '유니폼'],
   queCoser: ['¿Qué va a coser?', 'What do you want to sew?', '뭘 만들어 볼까요?'],
   misMoldes: ['Mis moldes', 'My patterns', '내 옷본'],
   nivel1: ['Para empezar', 'Good first project', '처음이어도 쉬워요'], nivel2: ['Fácil', 'Easy', '쉬워요'], nivel3: ['Con paciencia', 'Take your time', '손이 좀 가요'],

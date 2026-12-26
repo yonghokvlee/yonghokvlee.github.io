@@ -3,7 +3,7 @@ appId: com.yonghokvlee.moldecabal
 - launchApp: {clearState: true}
 - extendedWaitUntil: {visible: "Saltar|Skip", timeout: 60000}
 - takeScreenshot: 0-intro
-- tapOn: "Saltar|Skip"
+- tapOn: {text: "Saltar|Skip", retryTapIfNoChange: true} # el emulador a veces pierde el primer toque
 - extendedWaitUntil: {visible: "Hacer esta prenda|Make this one", timeout: 15000}
 - tapOn: "Español"
 - extendedWaitUntil: {visible: "Hacer esta prenda", timeout: 10000}

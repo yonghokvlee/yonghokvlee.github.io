@@ -13,7 +13,7 @@ header{display:flex;align-items:center;gap:8px;min-height:60px;padding-top:env(s
 .ic{width:48px;height:48px;margin-left:-12px;flex:none;display:grid;place-items:center}.icono{width:26px;height:26px;fill:currentColor;flex:none}
 .tx{font-weight:600;min-height:48px;min-width:48px;padding:0 4px;text-decoration:underline;text-underline-offset:4px}
 .portada{padding-top:calc(14px + env(safe-area-inset-top))}.portada h1{font-size:34px;font-weight:700;letter-spacing:-.01em}.portada .ic{margin:0 -10px 0 0}
-.prendas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 -16px;border-top:1px solid var(--linea)}
+.fila1+.prendas{margin-top:12px}.prendas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 -16px;border-top:1px solid var(--linea)}
 .prendas button{padding:20px 16px 18px;text-align:left;display:flex;flex-direction:column;border-bottom:1px solid var(--linea)}.prendas button:nth-child(odd){border-right:1px solid var(--linea)}.prendas button:active{background:#fff}
 .prendas b,.guardados b{font-weight:600;line-height:1.2}.prendas b{font-size:18px}
 .guardados{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x proximity}.guardados button{flex:0 0 auto;max-width:270px;border-right:1px solid var(--linea);padding:0 18px 0 0;display:flex;align-items:center;gap:8px;text-align:left;scroll-snap-align:center}.guardados span{display:flex;flex-direction:column}.guardados em{font-style:normal;font-size:14px;color:var(--rojo)}

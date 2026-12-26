@@ -162,6 +162,10 @@ function montarCintas(raiz) {
 
 // ---- pantallas ----
 const cab = (tit, der = '') => `<header><button class="ic" data-a="atras" aria-label="${t('atras')}">${ic('atras')}</button><h1>${esc(tit)}</h1>${der}</header>`;
+// La lista de prendas por grupo; un uniforme puede estar en dos
+const GRUPOS = { todo: null, arriba: ['camisa', 'camisaVestir', 'playera', 'blusa', 'capucha', 'chumpa', 'chaleco', 'basico'], faldas: ['paletones', 'faldaPisos', 'faldaElastico', 'circular', 'faldaRecta'], vestidos: ['vestidoRecto', 'vestido', 'vestidoSuelto', 'jumper'], pantalones: ['pantalonVestir', 'pantalon', 'licra'], uniformes: ['paletones', 'camisa', 'jumper', 'pantalonVestir', 'filipina', 'bata', 'gabacha'] };
+let grupo = 'todo';
+const prendasDe = () => (GRUPOS[grupo] || ORDEN).map(p => `<button data-a="prenda" data-v="${p}"><img src="${fotoDe(p)}" alt="" loading="lazy" width="320" height="340"><b>${t('p_' + p)}</b><small>${t('nivel' + PRENDAS[p].nivel)}</small></button>`).join('');
 const chips = (a, lista, sel, nom) => `<div class="chips">${lista.map(x => `<button data-a="${a}" data-v="${esc(x)}" aria-pressed="${x === sel}">${esc(nom(x))}</button>`).join('')}</div>`;
 const nHojas = n => n === 1 ? t('hoja1') : t('hojas', { n });
 const tituloDe = p => p.prenda === 'pantalon' ? t(p.o.corte === 'corto' ? 'o_corto' : 'o_largo') : t('p_' + p.prenda);
@@ -241,7 +245,7 @@ function inicio() {
   <button class="pri" data-a="${u ? 'abrirG' : 'hacer'}" data-v="${u ? u.id : ''}">${t(u ? 'seguirMolde' : 'hacerVestido')}</button>
   ${g.length > 1 || (u && creceDe(u)) ? `<h2>${t('misMoldes')}</h2><div class="guardados">${g.map(m => `<button data-a="abrirG" data-v="${m.id}">${m.fotoFin ? `<img src="${m.fotoFin}" alt="">` : dibujo(m)}<span><b>${esc(m.nombre || tituloDe(m))}</b><small>${esc(m.nombre ? tituloDe(m) : m.medidas?.length ? `${t(m.medidas[0])} ${med(m.m[m.medidas[0]])}` : cuerpoTxt(m))}</small>${m.hecha ? `<i class="hecha">${t('hecha')}</i>` : ''}${creceDe(m) ? `<em>${t('crecio', { n: creceDe(m) })}</em>` : ''}</span></button>`).join('')}</div>` : ''}
   ${personas().length ? `<h2>${t('personas')}</h2><div class="chips gente">${personas().map(x => `<button data-a="verPersona" data-v="${esc(x.nombre)}">${esc(x.nombre)}</button>`).join('')}</div>` : ''}
-  <h2 id="queCoser">${paraQuien ? esc(t('queCoserPara', { n: paraQuien })) : t('queCoser')}</h2><div class="prendas">${ORDEN.map(p => { const c = PRENDAS[p]; return `<button data-a="prenda" data-v="${p}"><img src="${fotoDe(p)}" alt="" loading="lazy" width="320" height="340"><b>${t('p_' + p)}</b><small>${t('nivel' + c.nivel)}</small></button>`; }).join('')}</div>`;
+  <h2 id="queCoser">${paraQuien ? esc(t('queCoserPara', { n: paraQuien })) : t('queCoser')}</h2><div class="fila1">${chips('grupo', Object.keys(GRUPOS), grupo, x => t('gr_' + x))}</div><div class="prendas">${prendasDe()}</div>`;
   montarCintas(app); if (!u) rotuloHeroe();
   alMover.h = v => { heroe.tocado = true; const H = HEROES[heroe.i]; if (H.tipo === 'nino') { heroe.v = v; G.ult = { ...G.ult, tipo: 'nino', v }; } else heroe.m[heroe.i] = v; rotuloHeroe(); const e = $('.escena'), q = prendaHeroe(); if (prob && e.contains(prob.lienzo)) { ponerlo(datos3D(q)); prob.solo(false); prob.medida(H.k === 'estatura' ? null : H.k); } else e.innerHTML = grande(q); };
   if (!u || !u.fotoFin) { const r = enteroDe(p); vestir($('.escena'), datos3D(p, r), { plan: heroe.visto ? null : disponer(r, 330) }); } if (!heroe.visto) { heroe.visto = true; if (!tiene3D) armar($('.escena .viva')); }
@@ -654,6 +658,7 @@ const ponerFit = f => { const a = P.fit; P.fit = Object.keys(f).length ? f : und
 const acc = {
   compartir: async () => { try { const b = await tarjeta(); await enviar(b, archivo(), '', 'jpg'); if (!enNativo()) decir(t('enDescargas')); } catch (e) { if (e?.name !== 'AbortError') { console.error(e); decir(t('noFoto')); } } },
   introSig: () => { intro++; pintar(); scrollTo(0, 0); history.pushState({ intro }, ''); },
+  grupo: v => { grupo = v; $('.prendas').innerHTML = prendasDe(); for (const b of document.querySelectorAll('[data-a=grupo]')) b.setAttribute('aria-pressed', b.dataset.v === v); },
   introFin: () => { const n = intro; intro = -1; heroe.visto = true; G.visto = 1; guardarG(); if (n) { saltar++; history.go(-n); } pintar(); scrollTo(0, 0); },
   verIntro: () => { cerrarHoja(); intro = 0; pintar(); scrollTo(0, 0); },
   otraPrenda: () => { heroe.i = (heroe.i + 1) % HEROES.length; heroe.tocado = true; cambiaHeroe(); },
