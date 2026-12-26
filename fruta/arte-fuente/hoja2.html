@@ -1,0 +1,10 @@
+<!doctype html><body style="margin:0"><script type="module">
+import {VECINOS} from './vecinos.js';import {FRUTAS2,ROSTRO2} from './frutas2.js';import {GESTOS} from './frutas.js';
+const cv=document.createElement('canvas');cv.width=2400;cv.height=1650;document.body.append(cv);const G=cv.getContext('2d');G.fillStyle='#3aa38c';G.fillRect(0,0,2400,1650);
+const sp=(w,h,ox,oy,f,x,y,s)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.lineCap=g.lineJoin='round';g.translate(ox,oy);f(g);G.drawImage(c,x,y,w*s,h*s)};
+const cara=(g,r,m)=>{const st=(h,x,y)=>{g.save();g.translate(x,y);g.scale(r.escala,r.escala);GESTOS[h](g);g.restore()};r.ojos.forEach(([x,y])=>{st('ojo',x,y);st('pupila',x+4,y+1)});st(m,...r.boca)};
+const V=(v,sin=[])=>g=>{for(const [k,p] of Object.entries(v.partes).filter(e=>!sin.includes(e[0])).sort((a,b)=>a[1].z-b[1].z)){g.save();g.translate(...p.eje);g.rotate(p.rot||0);g.translate(-p.eje[0],-p.eje[1]);p.pinta(g);g.restore()}if(v.rostro)cara(g,v.rostro,'boca_nervios')};
+sp(560,470,240,440,V(VECINOS.tuca),0,0,1);sp(560,470,280,440,V(VECINOS.tortuga),560,0,1);
+[['bigote','unicejo'],['corbatin','unicejo'],['bigote','corbatin','cascara']].forEach((s,i)=>sp(420,470,210,440,V(VECINOS.pepinos,s),1120+i*400,0,1));
+Object.entries(FRUTAS2).forEach(([n,f],i)=>sp(300,320,150,80,g=>{f(g);if(ROSTRO2[n])cara(g,ROSTRO2[n],n.includes('_')?'boca_disimula':'boca_grita')},i%8*300,490+(i/8|0)*330,1));
+document.title='ok'</script>

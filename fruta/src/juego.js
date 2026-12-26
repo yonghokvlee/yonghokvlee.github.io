@@ -1,0 +1,209 @@
+// Une el motor con la pantalla y el sonido: corre el reloj, responde a cada suceso y arma las escenas.
+import { Container, Graphics, Sprite, BlurFilter } from 'pixi.js';
+import { crearMundo, paso, DT, resultado, F } from './motor/mundo.js';
+import { porId } from './niveles/indice.js';
+import { Escena, JUGO } from './vista/escena.js';
+import { Vecino, Marioneta } from './vista/rig.js';
+import { T, datos, cargarAnimal, cargarFondo } from './vista/cargar.js';
+import { son, nota, tocar, agachar } from './sonido.js';
+import { G, guardar } from './guardar.js';
+import { L } from './textos.js';
+
+const OSCURO = 0x4a2618;
+
+export class Juego {
+  constructor(app, control, ui) {
+    this.app = app; this.control = control; this.ui = ui; this.escena = null; this.m = null; this.resto = 0; this.lento = 1; this.tLento = 0; this.congela = 0; this.pausa = true; this.pila = []; this.alternar = 0;
+    app.ticker.add((t) => this.cuadro(Math.min(0.05, t.deltaMS / 1000)));
+    app.renderer.on('resize', () => { this.escena?.medir(); this.vineta?.(); });
+  }
+  async abrir(id, { mundo = null } = {}) {
+    const nivel = porId[id]; await Promise.all([cargarAnimal(G.animal || 'coati'), cargarFondo(1)]);
+    this.cerrar();
+    const m = (this.m = mundo || crearMundo(nivel, G.animal || 'coati'));
+    if (nivel.tipo === 'mapa') { if (!mundo && G.mapaX) { m.j.x = G.mapaX; m.j.y = -400; } m.total = 0; for (const c of m.colg) if (c.dorada && G.doradas[id + c.i]) { c.tomado = true; c.sinBrote = true; } }
+    if (nivel.tipo === 'fuga') m.total = 0;
+    this.escena = new Escena(this.app, m, { fondo: 1, guiaLarga: G.op.guia || id === 'r1a1', letra: 'Titulo' });
+    if (this.escena.colg) this.escena.colg.forEach((o) => { if (nivel.tipo === 'mapa' && o.c.sinBrote) o.g.alpha = 0; });
+    this.gente(); this.ambiente(); this.cuadroCara();
+    this.nivel = nivel; this.pausa = false; this.resto = 0; this.fin = 0; this.pasoGuia = 0; this.tGuia = 0;
+    tocar(nivel.musica || (this.alternar++ % 2 ? 'arbol2' : 'arbol1'));
+    this.ui.hud(this);
+    this.escena.cam.z = nivel.tipo === 'arbol' && !mundo ? 0.72 : 1; this.escena.cam.vel = 1.8;
+  }
+  cerrar() { if (this.escena) { this.escena.destruir(); this.escena = null; } this.cara?.cont.destroy({ children: true }); this.cara = null; this.vineta = null; this.velo = null; this.rayos = null; }
+  // Vecinos, puertas y pepinos que caminan
+  gente() {
+    const e = this.escena, n = this.m.nivel; this.vecinos = [];
+    const disfraz = [['unicejo', 'bigote'], ['unicejo', 'corbatin'], ['cascara', 'bigote', 'corbatin']];
+    const pepino = (i) => new Vecino('pepinos', { sin: disfraz[i % 3] });
+    const poner = (v, x, y, esc = 1) => { v.raiz.position.set(x, y); v.raiz.scale.set(esc); e.cJug.addChildAt(v.raiz, 0); return v; };
+    for (const p of n.puertas) {
+      const c = new Container(), g = new Graphics(), hecho = G.niveles[p.destino]?.hecho, abierta = this.abierta(p.destino); c.position.set(p.x, p.y + 8);
+      if (p.destino !== 'r1c') {
+        g.moveTo(-46, 0).lineTo(-46, -78).bezierCurveTo(-44, -132, 44, -132, 46, -78).lineTo(46, 0).closePath().fill(abierta ? 0x2a1410 : 0x5d3a26).stroke({ width: 7, color: OSCURO });
+        if (abierta) g.moveTo(-34, 0).lineTo(-34, -74).bezierCurveTo(-32, -112, 32, -112, 34, -74).lineTo(34, 0).closePath().fill({ color: 0xffc95e, alpha: 0.35 });
+        else for (const y of [-26, -62]) g.roundRect(-52, y - 9, 104, 18, 6).fill(0xb9824e).stroke({ width: 4, color: OSCURO });
+      } else if (abierta && !hecho) [0, 1, 2].forEach((i) => this.vecinos.push({ v: poner(pepino(i), p.x - 80 + i * 80, p.y, 1), baila: 1, x: p.x - 80 + i * 80 }));
+      c.addChild(g); e.cSuelo.addChildAt(c, 0); e.cTronco.addChild(c);
+      const hojas = G.niveles[p.destino]?.hojas; if (hojas) hojas.forEach((h, i) => { const s = e.pieza('hoja_premio', (i - 1) * 44, -152 - (i === 1 ? 12 : 0), 0.85, c); if (!h) { s.tint = 0x2a1a12; s.alpha = 0.55; } });
+    }
+    for (const q of n.gente) {
+      const v = q.quien === 'pepino' ? pepino(this.vecinos.length) : new Vecino(q.quien);
+      poner(v, q.x, q.y, q.quien === 'tortuga' ? 1.25 : q.quien === 'tuca' ? 1.1 : 1); this.vecinos.push({ v, ...q });
+    }
+    this.andan = this.m.andantes.map((a, i) => poner(pepino(i), a.x, a.y, 0.95));
+    this.corren = this.m.fuga.map((f, i) => { const v = poner(pepino(i), f.x, f.y, 1.05); if (i === 1) { const c = e.pieza('canasta', 0, -92, 0.95, v.raiz); c.zIndex = 9; } return v; });
+  }
+  abierta(id) { const o = ['r1a1', 'r1a2', 'r1a3', 'r1a4', 'r1a5', 'r1c'], i = o.indexOf(id); return i <= 0 || !!G.niveles[o[i - 1]]?.hecho; }
+  previo(id) { const o = ['r1a1', 'r1a2', 'r1a3', 'r1a4', 'r1a5', 'r1c']; return o[o.indexOf(id) - 1]; }
+  ambiente() {
+    const a = this.m.nivel.ambiente, e = this.escena; if (!a.club && !a.sueno) return;
+    for (const f of e.capasF) f.s.tint = a.club ? 0x3a2350 : 0x5a6ad0;
+    for (const s of e.lejanas) { s.tint = a.club ? 0x6a3f86 : 0x5f7fd8; s.alpha = 0.55; }
+    e.cTronco.tint = a.club ? 0x9a6ab0 : 0xa0a8ff; e.cHojas.tint = e.cRamas.tint = e.cRamitas.tint = a.club ? 0xb48ad0 : 0xa8b4ff; e.cSuelo.tint = a.club ? 0x9070c0 : 0x98a4ff;
+    if (a.club) { this.focos = []; for (let i = 0; i < 6; i++) { const s = new Sprite(T.luz); s.anchor.set(0.5); s.blendMode = 'add'; s.scale.set(5); s.tint = [0xff4fa0, 0x4fd8ff, 0xffe14d][i % 3]; s.alpha = 0.55; e.cLejos.addChild(s); this.focos.push(s); } } else this.focos = null;
+    if (a.sueno) { const l = new Sprite(T.luz); l.anchor.set(0.5); l.scale.set(6); l.tint = 0xfff2c0; l.position.set(1050, -1500); e.cLejos.addChild(l); const g = new Graphics(); g.circle(1050, -1500, 150).fill(0xfff2c8); g.circle(1000, -1540, 26).fill(0xf0dca0); g.circle(1090, -1460, 36).fill(0xf0dca0); g.circle(1100, -1560, 16).fill(0xf0dca0); e.cLejos.addChild(g); }
+  }
+  // Recuadro de historieta con la cara en grande
+  cuadroCara() {
+    const cont = new Container(), marco = new Graphics(), fondo = new Container(), masc = new Graphics(), rayos = new Graphics(), mar = new Marioneta(this.m.animal);
+    this.app.stage.addChild(cont); cont.addChild(masc, fondo, marco); fondo.mask = masc; fondo.addChild(rayos, mar.raiz);
+    const P = [-118, -96, 122, -112, 112, 104, -126, 92];
+    masc.poly(P).fill(0xffffff); marco.poly(P).stroke({ width: 17, color: OSCURO, join: 'round' }); marco.poly(P).stroke({ width: 8, color: 0xfff4dc, join: 'round' });
+    mar.raiz.scale.set(2.35); mar.raiz.position.set(-14, 172); cont.visible = false;
+    this.cara = { cont, rayos, mar, t: 9, d: 1, r: null };
+  }
+  mostrarCara(r, color, d = 1) {
+    const c = this.cara; if (!c || (c.t < c.d && c.r === r)) { if (c) c.t = Math.min(c.t, 0.2); return; }
+    c.t = 0; c.d = d; c.r = r; c.cont.visible = true; c.rayos.clear(); c.rayos.rect(-200, -200, 400, 400).fill(color);
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; c.rayos.poly([0, 20, Math.cos(a) * 300, 20 + Math.sin(a) * 300, Math.cos(a + 0.19) * 300, 20 + Math.sin(a + 0.19) * 300]).fill({ color: 0xffffff, alpha: 0.3 }); }
+  }
+  moverCara(dt) {
+    const c = this.cara; if (!c || !c.cont.visible) return; c.t += dt; const u = c.t, e = this.escena.esc;
+    if (u > c.d) { c.cont.visible = false; return; }
+    const w = this.app.screen.width, lado = 1;
+    if (u < dt * 2) c.lado = lado;
+    const entra = u < 0.16 ? 1 - (1 - u / 0.16) ** 3 : u > c.d - 0.14 ? (c.d - u) / 0.14 : 1, k = e * 1.02;
+    c.cont.scale.set(k * (u < 0.24 ? 1.12 - (u / 0.24) * 0.12 : 1)); c.cont.rotation = c.lado * -0.05;
+    c.cont.position.set(c.lado > 0 ? w + (150 - 290 * entra) * k : (-150 + 290 * entra) * k, this.app.screen.height * 0.27);
+    c.rayos.rotation = u * 0.5; c.mar.animar(dt, { estado: 'suelo', vx: 0, vy: 0, quieto: 0, reaccion: c.r, tr: u + 0.12, dr: 9, melena: this.m.j.efecto === 'melena' });
+  }
+  // ---- reloj ----
+  cuadro(dtReal) {
+    if (!this.escena) return;
+    const m = this.m; let dt = this.pausa ? 0 : dtReal;
+    if (this.tLento > 0) { this.tLento -= dtReal; dt *= this.lento; }
+    if (this.congela > 0) { this.congela -= dtReal; dt = 0; }
+    const ent = this.control.leer(); if (this.fin) { ent.x = 0; ent.salto = false; }
+    if (dt) {
+      this.resto += dt;
+      while (this.resto >= DT) { this.resto -= DT; paso(m, this.cinta ? this.cinta.shift() || { x: 0, salto: false } : ent); for (const v of m.eventos) this.suceso(v); m.eventos.length = 0; if (!this.escena || this.m !== m) return; }
+    }
+    if (this.fin && !this.pausa) { this.fin += dtReal; if (this.fin > 2.6 && !this.mostro) { this.mostro = true; this.terminar(); if (!this.escena) return; } }
+    if (m.j.viaje && dt) { this.escena.giro += dt * 13 * m.j.mira; this.escena.chispa('estrella', m.j.x + (Math.random() - 0.5) * 40, m.j.y - 40, { color: [0xffa0c0, 0xffe14d, 0xffffff][Math.floor(Math.random() * 3)], d: 0.6, e0: 1.1, vy: 60 }); }
+    this.moverGente(dt);
+    this.escena.dibujar(this.pausa ? dtReal * 0.0001 : Math.max(dt, this.congela > 0 ? 0.0005 : dt), ent);
+    this.moverCara(dtReal);
+    if (!this.pausa) this.ui.cuadro(this, dtReal, ent);
+    if (this.m.nivel.tipo === 'mapa' && m.j.estado === 'suelo') G.mapaX = Math.round(m.j.x);
+  }
+  camaraLenta(k, t) { this.lento = k; this.tLento = t; }
+  moverGente(dt) {
+    const m = this.m, j = m.j, e = this.escena;
+    this.andan.forEach((v, i) => { const a = m.andantes[i]; v.raiz.position.set(a.x, a.y + 2); v.mover(dt, { aturdido: a.aturdido > 0, boca: Math.abs(j.x - a.x) < 200 ? 'boca_grita' : 'boca_contenta', mira: [Math.sign(j.x - a.x), 0] }); });
+    this.corren.forEach((v, i) => { const f = m.fuga[i]; v.raiz.position.set(f.x, f.y + 2); v.raiz.visible = !f.atrapado || m.t - f.t < 1.2; v.mover(dt, { corre: f.v > 60 && !f.cansado, aturdido: f.atrapado, boca: f.cansado ? 'boca_nervios' : 'boca_grita', mira: [Math.sign(j.x - f.x), 0] }); if (f.cansado && Math.random() < dt * 8) e.chispa('gota', f.x + (Math.random() - 0.5) * 40, f.y - 80, { color: 0x8fdcff, vy: -90, vx: (Math.random() - 0.5) * 120, g: 600, d: 0.5, e0: 0.8 }); });
+    for (const q of this.vecinos) {
+      const cerca = Math.abs(j.x - q.v.raiz.x) < 170; q.cerca = cerca;
+      if (q.baila) { const w = m.t * 11.7; q.v.mover(dt, { corre: false, boca: 'boca_contenta', mira: [0, 0] }); q.v.p.cuerpo.rot += Math.sin(w + q.x) * 0.2; q.v.p.cuerpo.dy -= Math.abs(Math.sin(w)) * 16; q.v.p.brazo_i.rot = 2.2 + Math.sin(w) * 0.6; q.v.p.brazo_d.rot = -2.2 + Math.sin(w) * 0.6; q.v.aplicar(); }
+      else q.v.mover(dt, { habla: this.hablando === q.quien });
+      if (q.quien === 'tuca') q.v.raiz.scale.x = Math.abs(q.v.raiz.scale.y) * (j.x < q.x ? -1 : 1);
+      if (q.quien === 'tortuga') {
+        this.tz = (this.tz || 0) + dt; if (this.tz > 0.9) { this.tz = 0; e.letrero('z', q.x + 60, q.y - 90, { tam: 26, color: 0xcfe8ff, d: 1.5 }); if (cerca && j.quieto > 5) e.letrero('z', j.x + 30, j.y - 110, { tam: 26, color: 0xffffff, d: 1.5 }); }
+        if (cerca && j.quieto > 8 && !this.fin) { j.quieto = 0; this.secreto('tortuga'); }
+      }
+    }
+    if (this.focos) this.focos.forEach((s, i) => s.position.set(750 + Math.sin(m.t * (0.7 + i * 0.13) + i * 2) * 620, -420 + Math.cos(m.t * (0.9 + i * 0.1) + i) * 330));
+  }
+  // ---- sucesos ----
+  suceso(v) {
+    const e = this.escena, m = this.m, j = m.j, animal = m.animal;
+    switch (v.tipo) {
+      case 'salto': son('salto', { v: 0.6 }); e.estallido('humo', v.x, v.y, 5, 90, { color: 0xf6e7c8, d: 0.35, e0: 0.5, e1: 1, a: 0.7, dir: -1.57, abre: 3 }); break;
+      case 'doble': son('salto', { v: 0.7, tono: 5 }); e.estallido('estrella', v.x, v.y - 10, 7, 200, { color: 0xffe14d, d: 0.4 }); break;
+      case 'aterriza': { const k = Math.min(1, v.vy / 1100); if (k > 0.2) { son('pasto', { v: 0.25 + k * 0.5 }); e.estallido('humo', v.x, v.y, 4 + k * 8, 160 * k + 40, { color: 0xf6e7c8, d: 0.4, e0: 0.5, e1: 1.1, a: 0.7, dir: -1.57, abre: 3.6 }); e.jug.pose.ey = 1 - k * 0.42; e.jug.pose.ex = 1 + k * 0.36; if (v.s.tipo === 'rama') { son('rama', { v: 0.35 }); e.estallido('hojita', v.x, v.y + 10, 5, 160, { color: 0x7ccb4a, g: 500, d: 0.9 }); } } break; }
+      case 'agarre': son('agarre', { v: 0.7 }); son('rama', { v: 0.3, varia: 0.12 }); e.estallido('hojita', v.c.x, v.c.y - 30, 6, 190, { color: 0x7ccb4a, g: 420, d: 0.9, roce: 1 }); e.reaccion = null; break;
+      case 'vuelo': {
+        const a = Math.atan2(j.vy, j.vx); son('pluc' + (1 + Math.floor(Math.random() * 3)), { v: v.brote ? 0.45 : 0.95 });
+        e.estallido('raya', j.x, j.y - 80, 6, 420, { dir: a + Math.PI, abre: 0.9, color: 0xffffff, d: 0.25, e0: 1.1, e1: 0.3 }); e.vGiro = v.rayo ? 0 : j.mira * 11; e.giro = 0; e.jug.pose.ey = 1.3; e.jug.pose.ex = 0.78; if (!v.brote) this.congela = 0.035;
+        if (this.nivel?.id === 'r1a1' && this.pasoGuia < 2) this.pasoGuia = 2;
+        break; }
+      case 'fruta': this.comer(v); break;
+      case 'zas': son('zas', { v: 0.8 }); e.letrero(L.zas, v.x, v.y - 50, { tam: 58, color: 0xffe14d, d: 0.7 }); e.estallido('estrella', v.x, v.y, 14, 520, { color: 0xffe14d, d: 0.55, e0: 1.2, roce: 2 }); e.cam.golpe = 0.8; this.congela = 0.07; break;
+      case 'resorteListo': break;
+      case 'resorte': son('salto', { v: 1, tono: -7 }); son('caer', { v: 0.5, tono: 5 }); son(`voz_${animal}_yupi`, { v: 0.7, espera: 0.1 }); e.estallido('hojita', v.x, v.y - 30, 18, 520, { color: 0xffa0c0, d: 1, dir: -1.57, abre: 1.6, g: 500 }); e.cam.golpe = 0.6; break;
+      case 'hongo': son('salto', { v: 0.8, tono: -4 }); e.estallido('estrella', v.x, v.y, 8, 260, { color: 0xff8fa0, d: 0.4 }); e.vGiro = j.mira * 12; break;
+      case 'sudor': son('sudor', { v: 0.35 }); break;
+      case 'puaj': {
+        const t = L.puaj[v.verdura] || L.puaj.pepino; son('mordida', { v: 0.7 }); son('puaj', { v: 0.8, espera: 0.08 }); son(`voz_${animal}_puaj`, { v: 0.8, espera: 0.15 });
+        e.reaccionar('puaj', 1.1); this.mostrarCara('puaj', 0x8fbf4a, 1.25); e.letrero(t[Math.min(v.seguidas - 1, t.length - 1)], v.x, v.y - 70, { tam: 25, color: 0xfff4dc, d: 2.2, ancho: 330 }); e.estallido('gota', v.x, v.y, 14, 330, { color: JUGO[v.verdura] || 0x6fbf4a, g: 900, d: 0.7 }); e.cam.golpe = 0.9; this.congela = 0.08; if (v.verdura === 'pepino') son('resbala', { v: 0.6, espera: 0.4 }); this.huye(v); agachar(0.8); break; }
+      case 'golpe': son(`voz_${animal}_uy`, { v: 0.9 }); e.reaccionar('golpe', 1); e.cam.golpe = 1; this.congela = 0.07; break;
+      case 'pisoton': son('pluc1', { tono: -5 }); son('puaj', { v: 0.4, tono: 6 }); nota(m.combo); e.letrero('+200', v.x, v.y - 90, { tam: 32 }); e.estallido('gota', v.x, v.y - 30, 10, 300, { color: 0x6fbf4a, g: 900, d: 0.6 }); e.vGiro = j.mira * 12; break;
+      case 'cocazo': son('coco_golpe'); e.letrero('¡POC! +300', v.a.x, v.a.y - 100, { tam: 36, color: 0xffe14d }); e.estallido('estrella', v.a.x, v.a.y - 70, 9, 300, { color: 0xffe14d, d: 0.6 }); break;
+      case 'cocoBota': son('coco_golpe', { v: Math.min(0.8, v.v / 1000) }); e.estallido('humo', v.x, v.y, 5, 120, { color: 0xf6e7c8, d: 0.35, e0: 0.4, e1: 0.9, a: 0.6, dir: -1.57, abre: 3 }); break;
+      case 'rompe': son('coco_rompe', { v: 1 }); e.cam.golpe = 1; for (let i = 0; i < 14; i++) e.chispa('punto', v.b.x + Math.random() * v.b.w, v.b.y + Math.random() * v.b.h, { color: i % 2 ? 0xb9824e : 0x8a5a34, vx: (Math.random() - 0.5) * 600, vy: -200 - Math.random() * 400, g: 1600, d: 0.9, e0: 1.6, e1: 0.8 }); break;
+      case 'quiebra': son('coco_rompe', { v: 0.7, tono: 4 }); son('caer', { v: 0.3 }); break;
+      case 'cruje': son('rama', { v: 0.9, tono: 3 }); break;
+      case 'recoge': son('agarre', { tono: 7, v: 0.6 }); e.estallido('estrella', v.x, v.y - 20, 4, 160, { color: 0xffffff, d: 0.35, e0: 0.7 }); this.ui.salta(); break;
+      case 'comboFin': if (v.combo > 4) son(`voz_${animal}_yupi`, { v: 0.6 }); break;
+      case 'comboRoto': son('frutas_ruedan', { v: 0.7 }); break;
+      case 'secreto': this.secreto(v.cual); break;
+      case 'cansancio': son('sudor', { v: 0.6 }); break;
+      case 'atrapa': son('zas', { v: 0.9 }); son('puaj', { v: 0.6, tono: 5 }); e.letrero(`¡${v.n}!`, v.x, v.y - 140, { tam: 80, color: 0xffe14d, d: 1 }); e.estallido('estrella', v.x, v.y - 50, 20, 520, { color: 0xffe14d, d: 0.8, roce: 1.5 }); e.cam.golpe = 1; this.camaraLenta(0.3, 0.5); break;
+      case 'completo': this.completar(); break;
+    }
+  }
+  // El vegetal sale corriendo sin disfraz
+  huye(v) {
+    const e = this.escena, s = e.frutaSprite(v.verdura); s.position.set(v.x, v.y); e.cFx.addChild(s); let t = 0, vy = -500, dir = this.m.j.x < v.x ? 1 : -1;
+    const f = (tk) => { const dt = Math.min(0.05, tk.deltaMS / 1000); t += dt; vy += 1700 * dt; if (s.destroyed || t > 1.5) { this.app.ticker.remove(f); if (!s.destroyed) s.destroy(); return; } s.x += dir * 330 * dt; s.y += vy * dt; s.rotation += dir * 9 * dt; }; this.app.ticker.add(f);
+  }
+  comer(v) {
+    const e = this.escena, m = this.m, j = m.j, f = v.fruta, col = JUGO[f];
+    son('mordida', { v: 0.55, espera: 0.09 }); nota(v.combo - 1, 0.75);
+    e.estallido('gota', v.x, v.y, 12, 380, { color: col, g: 1100, d: 0.6, e0: 1.1 });
+    e.letrero(`+${v.pts}`, v.x + 40, v.y - 10, { tam: 24 + Math.min(v.combo, 10) * 2, color: v.justo ? 0xffe14d : 0xffffff });
+    if (v.c.dorada) { son('hoja', { v: 0.8 }); e.estallido('estrella', v.x, v.y, 24, 480, { color: 0xffe14d, d: 0.9, roce: 1.4 }); if (m.nivel.tipo === 'mapa') { G.doradas[m.nivel.id + v.c.i] = 1; guardar(); } this.ui.dorada(m.doradas); }
+    const dur = { limon: 1.25, coco: 0.9, mango: 1.3 }[f] || 0.8; e.reaccionar(f, dur);
+    if (f === 'limon') { son('acido', { v: 0.6, espera: 0.05 }); this.mostrarCara('limon', 0xd7ee4a, 1.15); e.letrero(L.comer.limon, j.x, j.y - 150, { tam: 42, color: 0xeaff6a, d: 0.9 }); }
+    if (!G.probadas[f] && !['r1s1', 'r1s2'].includes(m.nivel.id)) {
+      // La primera vez que se prueba una fruta, el mundo se detiene a mirar la cara
+      G.probadas[f] = 1; guardar(); this.camaraLenta(0.22, 1); e.cam.vel = 9; e.cam.tz = 1.55; setTimeout(() => { if (this.escena === e) { e.cam.tz = 1; e.cam.vel = 5; } }, 950);
+      if (f !== 'limon') this.mostrarCara(f, col, 1.5);
+      if (L.comer[f] && f !== 'limon' && !v.justo) e.letrero(L.comer[f], j.x, j.y - 150, { tam: 40, color: col, d: 0.7 });
+    }
+    // La fruta vuela a la boca
+    const o = { fruta: f, x: v.x, y: v.y, rot: 0, esc: 1 }; (e.volando ||= []).push(o); let t = 0;
+    const g = (tk) => { t += tk.deltaMS / 1000; const u = Math.min(1, t / 0.16); o.x += (j.x + j.mira * 14 - o.x) * 0.45; o.y += (j.y - 55 - o.y) * 0.45; o.esc = 1 - u * 0.75; o.rot += 0.3; if (u >= 1 || this.escena !== e) { this.app.ticker.remove(g); e.volando = (e.volando || []).filter((q) => q !== o); } }; this.app.ticker.add(g);
+    this.ui.salta(); if (this.pasoGuia < 3 && v.combo >= 3) this.pasoGuia = 3;
+  }
+  secreto(cual) {
+    const nuevo = !G.secretos[cual]; G.secretos[cual] = (G.secretos[cual] || 0) + 1; guardar();
+    const e = this.escena, s = L.secretos[cual]; son('secreto', { v: 1 }); agachar(1.6, 0.2); e.estallido('estrella', this.m.j.x, this.m.j.y - 60, 30, 620, { color: 0xd9a0ff, d: 1, roce: 1.2 });
+    if (s) this.ui.secreto(s[0], nuevo);
+    if (cual === 'limones') { this.m.lluvia = 9; this.escena.jug.trabada = 9; this.mostrarCara('limon', 0xd7ee4a, 2.4); return; }
+    const destino = { pepino: 'r1s1', tortuga: 'r1s2' }[cual]; if (!destino || this.m.nivel.tipo === 'secreto') return;
+    this.camaraLenta(0.25, 1.4); const m = this.m; m.j.invul = 9;
+    setTimeout(() => { if (this.m !== m) return; m.j.invul = 1; this.pila.push(m); this.ui.telon(() => this.abrir(destino)); }, 1300);
+  }
+  completar() {
+    this.fin = 0.001; this.mostro = false; const e = this.escena, m = this.m; son('flor', { v: 1 }); son(`voz_${m.animal}_yupi`, { v: 0.9, espera: 0.3 }); tocar(null); son('hoja', { espera: 0.5 });
+    this.camaraLenta(0.35, 0.8); e.cam.tz = 1.35; e.cam.vel = 3; e.florece = 0.01; e.sinGuia = true; e.letrero(m.nivel.tipo === 'fuga' ? L.hecho.slice(0, 0) + '¡!' : L.todas, m.j.x, m.j.y - 170, { tam: 56, color: 0xffe14d, d: 1.8 });
+    const llover = () => { if (this.escena !== e || this.mostro) return; for (let i = 0; i < 4; i++) e.chispa('hojita', e.cam.x + (Math.random() - 0.5) * 700, e.cam.y - 480, { color: [0xffa0c0, 0xffe14d, 0xffffff, 0x9be36a][i], vx: (Math.random() - 0.5) * 120, vy: 180 + Math.random() * 120, d: 2.6, e0: 1.3, e1: 1, giro: 5 }); if (m.j.estado === 'suelo') { e.reaccionar('fiesta', 9); } setTimeout(llover, 90); }; llover();
+  }
+  terminar() {
+    const m = this.m, id = m.nivel.id;
+    if (m.nivel.tipo === 'secreto') { const r = resultado(m), viejo = this.pila.pop(); this.ui.telon(async () => { if (viejo) { viejo.puntos += 2000; await this.abrir(viejo.nivel.id, { mundo: viejo }); } else await this.abrir('r1m'); }); return r; }
+    this.pausa = true; this.ui.resultado(id, resultado(m), m.animal);
+  }
+}

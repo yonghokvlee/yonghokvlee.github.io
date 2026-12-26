@@ -1,0 +1,267 @@
+// Dibuja un mundo del motor: árbol, frutas, animal, chispas y cámara.
+import { Container, Sprite, TilingSprite, Graphics, Text } from 'pixi.js';
+import { T, datos } from './cargar.js';
+import { Cinta, relleno } from './malla.js';
+import { Marioneta } from './rig.js';
+import { alturaEn, balanceo, salida, trayecto, F, FRUTAS } from '../motor/mundo.js';
+
+const lerp = (a, b, t) => a + (b - a) * t;
+const alea = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+export const JUGO = { banana: 0xffd23f, coco: 0xfff3e0, limon: 0xb6e34a, mango: 0xff8a3d, pina: 0xffd84d, maracuya: 0xc05bd0, sandia: 0xff4d5e, pitaya: 0xff4fa0, papaya: 0xff8b4a, guayaba: 0xff8fa0, carambola: 0xffe55c, guanabana: 0xf2ffe0, pepino: 0x6fbf4a, brocoli: 0x3f9a44 };
+
+export class Escena {
+  constructor(app, mundo, op = {}) {
+    this.app = app; this.m = mundo; this.op = op; this.t = 0;
+    const n = mundo.nivel, az = this.az = alea(n.id.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0);
+    this.raiz = new Container(); app.stage.addChild(this.raiz);
+    this.fondo = new Container(); this.mundo = new Container(); this.frente = new Container();
+    this.raiz.addChild(this.fondo, this.mundo, this.frente);
+    const capa = () => { const c = new Container(); this.mundo.addChild(c); return c; };
+    this.cLejos = capa(); this.cRamitas = capa(); this.cRamas = capa(); this.cTronco = capa(); this.cHojas = capa(); this.cSuelo = capa(); this.cCosas = capa(); this.cFrutas = capa(); this.cJug = capa(); this.cFrente = capa(); this.cFx = capa(); this.cTexto = capa();
+    this.cam = { x: mundo.j.x, y: mundo.j.y - 200, z: 1, tz: 1, golpe: 0 };
+    this.chispas = []; this.pool = []; this.textos = [];
+    this.armarFondo(); this.armarArbol(az); this.armarColgantes(az);
+    this.guia = new Graphics(); this.cFx.addChild(this.guia);
+    this.jug = new Marioneta(mundo.animal); this.cJug.addChild(this.jug.raiz);
+    this.brillo = new Sprite(T.luz); this.brillo.anchor.set(0.5); this.brillo.visible = false; this.cJug.addChildAt(this.brillo, 0);
+    this.reaccion = null; this.tr = 0; this.dr = 0; this.giro = 0; this.vGiro = 0;
+    this.sueltas = new Map(); this.medir();
+    this.camara(1, true);
+  }
+  medir() {
+    const w = this.app.screen.width, h = this.app.screen.height;
+    this.esc = Math.min(w, h) / 620; if (h > w * 1.2) this.esc = w / 620;
+    this.vw = w / this.esc; this.vh = h / this.esc;
+    this.fondo.scale.set(this.esc);
+    for (const c of this.capasF || []) { c.s.width = this.vw + 4; if (c.n === 'cielo') { const k = Math.max(1, this.vh / 1024); c.s.height = 1024 * k; c.s.tileScale.set(k); } }
+  }
+  armarFondo() {
+    const r = this.op.fondo || 1, b = `fondo${r}/`; this.capasF = [];
+    const poner = (n, factor, y, cont) => {
+      if (!T[b + n + '.webp']) return;
+      const t = T[b + n + '.webp'], s = new TilingSprite({ texture: t, width: 1000, height: t.height }); cont.addChild(s);
+      this.capasF.push({ n, s, factor, y, alto: t.height });
+    };
+    poner('cielo', 0.02, 0, this.fondo); poner('mar', 0.08, 0.40, this.fondo); poner('selva', 0.22, 0.34, this.fondo);
+    this.cercaA = new Container(); this.cercaB = new Container(); this.frente.addChild(this.cercaA, this.cercaB);
+    poner('cerca_abajo', 1.35, 0, this.frente);
+  }
+  armarArbol(az) {
+    const m = this.m, n = m.nivel, A = datos['arbol/arbol'].piezas; this.ramas = [];
+    this.pieza = (nombre, x, y, esc, cont, espejo) => { const p = A[nombre], s = new Sprite(T['arbol/' + p.img]); s.pivot.set(p.px, p.py); s.position.set(x, y); s.scale.set(esc * (espejo ? -1 : 1), esc); cont.addChild(s); return s; };
+    const suelo = m.sup[0], ySuelo = (x) => alturaEn(suelo, Math.max(n.x0, Math.min(n.x1, x))) ?? 0;
+    const cima = n.y0 - 500;
+    // Copas lejanas: hojas grandes teñidas, para que el árbol no flote en el cielo vacío
+    this.lejanas = [];
+    for (let y = n.tipo === 'arbol' ? -500 : -760; y > n.y0 - 200; y -= 210) for (let k = 0; k < Math.max(2, n.ancho / 420); k++) {
+      const s = this.pieza('hojas' + (1 + Math.floor(az() * 6)), az() * (n.ancho + 500) - 250, y + az() * 160, 1.9 + az() * 1.3, this.cLejos, az() > 0.5);
+      s.texture = T['arbol/lejos' + (1 + Math.floor(az() * 6))]; s.alpha = 0.8; s.rotation = az() * 6; this.lejanas.push(s);
+    }
+    for (const [tx, te] of n.troncos) {
+      const y0 = ySuelo(tx), alto = n.troncoAlto || y0 - cima;
+      const t = new TilingSprite({ texture: T['arbol/tronco.webp'], width: 160, height: alto }); t.scale.set(te, 1); t.position.set(tx - 80 * te, y0 - alto + 6); t.tilePosition.y = alto % 512; this.cTronco.addChild(t);
+      this.pieza('raices', tx, y0 + 10, te, this.cTronco);
+    }
+    const tr = (x) => n.troncos.reduce((a, b) => (Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a), n.troncos[0] || [n.ancho / 2, 1]);
+    this.troncoDe = tr;
+    // Ramas para pisar
+    for (const s of m.sup) {
+      if (s.tipo === 'hongo') { const sp = this.pieza('hongo', (s.p[0][0] + s.p[1][0]) / 2, s.p[0][1] + 95, 3.1, this.cCosas); this.ramas.push({ s, hongo: sp }); continue; }
+      if (s.tipo !== 'rama') continue;
+      const N = 13, c = new Cinta(T['arbol/rama.webp'], N, {}); const g = new Container(); g.addChild(c.malla); this.cRamas.addChild(g);
+      const [a, b] = [s.p[0], s.p[s.p.length - 1]], t = tr((a[0] + b[0]) / 2), desde = t[0] < (a[0] + b[0]) / 2 ? 0 : 1;
+      if (s.quiebra) c.malla.tint = 0xc9a27a;
+      const r = { s, c, N, desde, g, hojas: [], cont: g, conecta: s.quiebra ? null : t }; this.ramas.push(r);
+      // La raíz de la rama llega hasta el tronco aunque no se pueda pisar esa parte
+      const lejos = desde ? b[0] - (t[0] - 60) : t[0] + 60 - a[0];
+      if (!s.quiebra && lejos < -10) { const nn = 8, cc = new Cinta(T['arbol/rama.webp'], nn, {}); this.cRamas.addChildAt(cc.malla, 0); r.extra = { c: cc, n: nn, x0: t[0], y0: (desde ? b[1] : a[1]) + Math.min(170, -lejos * 0.4) }; }
+      const punta = desde ? a : b, otro = desde ? b : a;
+      const hojas = (x, y, e) => { const h = this.pieza('hojas' + (1 + Math.floor(az() * 6)), x, y, e, this.cHojas, az() > 0.5); r.hojas.push({ h, x, y, f: az() * 9 }); };
+      if (!s.quiebra) { hojas(punta[0], punta[1] + 8, 0.85); hojas(otro[0], otro[1] + 26, 0.8); }
+      if (Math.abs(b[0] - a[0]) > 380 && !s.quiebra) hojas((a[0] + b[0]) / 2 + (az() - 0.5) * 120, (a[1] + b[1]) / 2 + 40, 0.6);
+    }
+    // Copa en la cima
+    if (n.tipo === 'arbol') for (const [tx] of n.troncos) for (let i = 0; i < 12; i++) this.pieza('hojas' + (1 + (i % 6)), tx + (az() - 0.5) * 620, n.y0 - 120 - az() * 300, 1.5 + az() * 0.7, this.cHojas, az() > 0.5);
+    // Suelo
+    const linea = []; for (let x = n.x0 - 700; x <= n.x1 + 700; x += 32) linea.push([x, ySuelo(x)]);
+    this.cSuelo.addChild(relleno(T['arbol/tierra.webp'], linea, 900, 256));
+    const p = new Cinta(T['arbol/pasto.webp'], linea.length, { largoTex: 512 }); p.poner(linea.flat(), () => 26, () => 54, true); this.cSuelo.addChild(p.malla);
+    for (let x = n.x0 - 300; x < n.x1 + 300; x += 150 + az() * 260) {
+      if (m.sup.some((q) => q.tipo === 'hongo' && Math.abs((q.p[0][0] + q.p[1][0]) / 2 - x) < 130) || n.puertas.some((q) => Math.abs(q.x - x) < 130)) continue;
+      const k = az() < 0.5 ? 'arbusto' : az() < 0.6 ? 'piedra' : 'hongo';
+      this.pieza(k, x, ySuelo(x) + 4, 0.7 + az() * 0.6, az() < 0.7 ? this.cTronco : this.cCosas, az() > 0.5);
+    }
+    // Bloques
+    this.bloques = m.bloques.map((b) => {
+      const c = new Container(), g = new Graphics(); c.position.set(b.x, b.y);
+      g.roundRect(0, 0, b.w, b.h, 14).fill({ color: b.fragil ? 0xb9824e : 0x7a5238 }).stroke({ width: 4, color: 0x4a2618 });
+      if (b.fragil) { g.moveTo(b.w * 0.2, 6).lineTo(b.w * 0.42, b.h * 0.4).lineTo(b.w * 0.33, b.h * 0.6).lineTo(b.w * 0.55, b.h - 8).moveTo(b.w * 0.42, b.h * 0.4).lineTo(b.w * 0.8, b.h * 0.25).stroke({ width: 4, color: 0x4a2618, cap: 'round', join: 'round' }); }
+      c.addChild(g); this.cCosas.addChild(c); return { b, c, sac: 0 };
+    });
+    if (n.resorte) { const x = n.resorte[0]; this.resorte = new Container(); this.resorte.position.set(x, ySuelo(x) + 4); this.cCosas.addChild(this.resorte); const h = this.pieza('arbusto', 0, 6, 1.05, this.resorte), f = this.pieza('flor', 0, -34, 1.5, this.resorte); this.rFlor = f; this.rAbre = 0; h.zIndex = 0; }
+    if (n.cosas) for (const c of n.cosas) if (A[c.cosa]) this.pieza(c.cosa, c.x, c.y + 4, c.esc || 1, this.cCosas);
+    this.flor = n.tipo === 'arbol' ? this.pieza('flor', n.troncos[0][0], n.y0 - 60, 0, this.cHojas) : null;
+  }
+  frutaSprite(nombre) {
+    const p = datos['frutas/frutas'].items[nombre], s = new Sprite(T['frutas/' + p.img]); s.pivot.set(p.px, p.py); return s;
+  }
+  armarColgantes(az) {
+    this.colg = this.m.colg.map((c) => {
+      const t = this.troncoDe(c.x), dir = c.x < t[0] ? -1 : 1, dist = Math.abs(c.x - t[0]);
+      const N = 12, r = new Cinta(T['arbol/rama.webp'], N, {}); r.malla.zIndex = 0; this.cRamitas.addChild(r.malla);
+      const g = new Container(); this.cFrutas.addChild(g);
+      const o = { c, r, N, dir, dist, g, x0: t[0], y0: c.y + Math.min(150, 30 + dist * 0.28), pts: new Float32Array(N * 2), f: az() * 9, sal: 1, ap: 0 };
+      if (dist < 90) { o.x0 = t[0] - dir * 30; o.y0 = c.y + 60; }
+      if (c.clase === 'fruta') {
+        if (c.dorada) { const l = new Sprite(T.luz); l.anchor.set(0.5); l.tint = 0xffe27a; l.scale.set(1.1); l.position.y = 24; g.addChild(l); o.luz = l; }
+        o.s = this.frutaSprite(c.fruta); if (c.dorada) o.s.tint = 0xfff0a0; g.addChild(o.s);
+        o.b = new Sprite(T.brote); o.b.anchor.set(0.5, 0.05); o.b.visible = false; g.addChild(o.b);
+      } else this.verdura(o, g);
+      o.h = [this.pieza('hojas' + (1 + Math.floor(az() * 6)), 0, 0, 0.34 + az() * 0.1, this.cRamitas, az() > 0.5)];
+      return o;
+    });
+  }
+  verdura(o, g) {
+    const v = o.c.verdura, I = datos['frutas/frutas'], G = I.gestos;
+    o.disf = this.frutaSprite(I.items[v + '_disfraz'] ? v + '_disfraz' : v); o.real = this.frutaSprite(v); o.real.visible = false; g.addChild(o.disf, o.real);
+    const ro = I.items[v + '_disfraz']?.rostro || I.items[v].rostro; o.ro = ro;
+    const pon = (k, x, y, e) => { const p = G[k], s = new Sprite(T['frutas/' + p.img]); s.pivot.set(p.px, p.py); s.position.set(x, y); s.scale.set(e); g.addChild(s); return s; };
+    const e = ro.escala * 1.15;
+    o.ojos = ro.ojos.map(([x, y]) => pon('ojo', x, y, e)); o.pup = ro.ojos.map(([x, y]) => pon('pupila', x, y, e));
+    o.boca = pon('boca_disimula', ro.boca[0], ro.boca[1], e); o.sud = pon('sudor', ro.ojos[1][0] + 10, ro.ojos[1][1] - 6, e); o.sud.visible = false;
+  }
+  // ---- chispas ----
+  chispa(tex, x, y, o) {
+    let s = this.pool.pop(); if (!s) { s = new Sprite(); s.anchor.set(0.5); this.cFx.addChild(s); }
+    s.texture = T[tex]; s.visible = true; s.tint = o.color ?? 0xffffff; s.position.set(x, y); s.rotation = o.rot || 0;
+    this.chispas.push({ s, vx: o.vx || 0, vy: o.vy || 0, g: o.g || 0, t: 0, d: o.d || 0.5, e0: o.e0 ?? 1, e1: o.e1 ?? 0, giro: o.giro || 0, a: o.a ?? 1, roce: o.roce || 0 });
+    if (this.chispas.length > 260) { const v = this.chispas.shift(); v.s.visible = false; this.pool.push(v.s); }
+  }
+  estallido(tex, x, y, n, v, o) { for (let i = 0; i < n; i++) { const a = o.dir !== undefined ? o.dir + (Math.random() - 0.5) * (o.abre || 1.4) : Math.random() * 6.28, k = v * (0.45 + Math.random() * 0.75); this.chispa(tex, x, y, { ...o, vx: Math.cos(a) * k, vy: Math.sin(a) * k, rot: tex === 'raya' ? a : Math.random() * 6, giro: tex === 'raya' ? 0 : (Math.random() - 0.5) * 12, e0: (o.e0 ?? 1) * (0.6 + Math.random() * 0.7) }); } }
+  letrero(txt, x, y, { tam = 34, color = 0xffffff, d = 0.8, borde = 0x4a2618, ancho = 0 } = {}) {
+    const mitad = this.vw / this.cam.z / 2 - (ancho ? ancho / 2 : tam * txt.length * 0.3) - 10; x = mitad > 0 ? Math.max(this.cam.x - mitad, Math.min(this.cam.x + mitad, x)) : this.cam.x;
+    const t = new Text({ text: txt, style: { fontFamily: this.op.letra || 'Titulo', fontSize: tam, fill: color, stroke: { color: borde, width: tam * 0.2, join: 'round' }, align: 'center', wordWrap: !!ancho, wordWrapWidth: ancho || 100, lineHeight: tam * 1.05 }, resolution: 2 });
+    t.anchor.set(0.5); t.position.set(x, y); this.cTexto.addChild(t); this.textos.push({ t, vida: 0, d, y, rot: (Math.random() - 0.5) * 0.2 });
+  }
+  reaccionar(r, d) { this.reaccion = r; this.tr = 0; this.dr = d; }
+  // ---- cada cuadro ----
+  dibujar(dt, entrada) {
+    this.t += dt; const m = this.m, j = m.j, t = this.t;
+    this.tr += dt; if (this.reaccion && this.tr > this.dr) this.reaccion = null;
+    // Ramas
+    for (const r of this.ramas) {
+      const s = r.s;
+      if (r.hongo) { const k = Math.max(-0.45, Math.min(0.45, s.hundido * 0.012)); r.hongo.scale.set(3.1 * (1 + k * 0.6), 3.1 * (1 - k)); continue; }
+      const a = s.p[0][0], b = s.p[s.p.length - 1][0], pts = r.pts ||= new Float32Array(r.N * 2);
+      const cae = s.roto > 1 ? Math.min(1, (t - (r.tq ||= t)) * 1.4) : (r.tq = 0);
+      const tiembla = s.roto && s.roto <= 1 ? Math.sin(t * 70) * 2.5 * s.roto : 0;
+      for (let i = 0; i < r.N; i++) { const u = i / (r.N - 1), x = a + (b - a) * u; let y = alturaEn(s, x) + s.hundido * ((r.desde ? 1 - u : u) - 0.5) * 0.5; pts[i * 2] = x; pts[i * 2 + 1] = y + tiembla * (i % 2 ? 1 : -1) + cae * cae * 700; }
+      const g = (u) => { const v = r.desde ? 1 - u : u; return 1 - v * 0.45; };
+      r.c.poner(pts, () => 2, (u) => 40 * g(u)); r.g.alpha = s.roto > 1 ? 1 - cae : 1;
+      if (r.extra) { const e = r.extra, q = r.desde ? r.N - 1 : 0, xa = pts[q * 2], ya = pts[q * 2 + 1], pe = e.pts ||= new Float32Array(e.n * 2); for (let i = 0; i < e.n; i++) { const u = i / (e.n - 1); pe[i * 2] = lerp(xa, e.x0, u); pe[i * 2 + 1] = ya + 2 + (e.y0 - ya) * u * u; } if (e.x0 < xa) { for (let i = 0; i < e.n / 2; i++) { const k = e.n - 1 - i; for (const d of [0, 1]) { const v = pe[i * 2 + d]; pe[i * 2 + d] = pe[k * 2 + d]; pe[k * 2 + d] = v; } } } e.c.poner(pe, () => 2, () => 42); }
+      for (const h of r.hojas) { h.h.rotation = Math.sin(t * 1.3 + h.f) * 0.03; h.h.y = h.y + s.hundido * 0.8; }
+    }
+    this.dibujarColgantes(dt, t);
+    for (const b of this.bloques) if (b.b.roto && b.c.visible) { b.c.visible = false; }
+    this.dibujarSueltas();
+    if (this.resorte) { this.rAbre = lerp(this.rAbre, m.resorte ? 1 : 0, 1 - Math.exp(-5 * dt)); const u = m.tResorte ? t - (this.rT ||= t) : 9; if (!m.tResorte || m.tResorte !== this.rV) { this.rV = m.tResorte; this.rT = t; } const k = m.tResorte && u < 0.9 ? Math.sin(u * 22) * Math.exp(-u * 5) * 0.7 : Math.sin(t * 3) * 0.06; this.rFlor.scale.set(1.6 * this.rAbre * (1 - k * 0.5), 0.95 * this.rAbre * (1 + k)); this.rFlor.y = -36 - k * 22; }
+    // Animal
+    const e = { estado: j.estado, vx: j.vx, vy: j.vy, ex: entrada?.x || 0, quieto: j.quieto, resbala: j.efecto === 'resbala', melena: j.efecto === 'melena', reaccion: this.reaccion, tr: this.tr, dr: this.dr };
+    let suelta = 0;
+    if (j.estado === 'colgado') { e.justo = balanceo(m, j.colg).justo; this.giro = 0; this.vGiro = 0; }
+    else if (j.estado === 'aire' && this.vGiro) { this.giro += this.vGiro * dt; if (Math.abs(this.giro) >= Math.PI * 2) { this.giro = 0; this.vGiro = 0; } }
+    else { this.giro = lerp(this.giro, 0, 1 - Math.exp(-20 * dt)); if (j.estado === 'suelo') { this.vGiro = 0; this.giro = 0; } }
+    e.giro = this.giro * 1;
+    this.jug.animar(dt, e);
+    this.dirX = lerp(this.dirX ?? 1, j.mira, 1 - Math.exp(-32 * dt));
+    const sx = Math.abs(this.dirX) < 0.72 ? 0.72 * j.mira : this.dirX;
+    this.jug.raiz.scale.set(sx, 1); this.jug.raiz.position.set(j.x, j.y + suelta);
+    this.jug.raiz.alpha = j.invul > 0 && !this.reaccion ? (Math.sin(t * 40) > 0 ? 1 : 0.45) : 1;
+    this.jug.cont.tint = j.efecto === 'resbala' ? 0xd2ffb8 : j.efecto === 'fuego' ? 0xffb090 : 0xffffff;
+    this.brillo.visible = j.luz > 0 || j.flota > 0; if (this.brillo.visible) { this.brillo.position.set(j.x, j.y - 55); this.brillo.scale.set(j.luz > 0 ? 4 : 1.6); this.brillo.alpha = 0.5; this.brillo.tint = j.luz > 0 ? 0xffb0e0 : 0xffc27a; }
+    if (j.rayo > 0) this.chispa('raya', j.x - j.mira * 30, j.y - 30 - Math.random() * 60, { color: 0xe8ff8a, rot: j.mira > 0 ? 0 : Math.PI, d: 0.3, e0: 2, e1: 0.5 });
+    if (j.efecto === 'resbala' && Math.random() < dt * 14) this.chispa('gota', j.x + (Math.random() - 0.5) * 40, j.y - Math.random() * 70, { color: 0xa6e07a, vy: 40, g: 500, d: 0.5, e0: 0.8 });
+    this.dibujarGuia(entrada);
+    // Chispas y letreros
+    for (let i = this.chispas.length - 1; i >= 0; i--) {
+      const p = this.chispas[i]; p.t += dt; const u = p.t / p.d;
+      if (u >= 1) { p.s.visible = false; this.pool.push(p.s); this.chispas.splice(i, 1); continue; }
+      p.vy += p.g * dt; if (p.roce) { p.vx *= 1 - p.roce * dt; p.vy *= 1 - p.roce * dt; } p.s.x += p.vx * dt; p.s.y += p.vy * dt; p.s.rotation += p.giro * dt;
+      p.s.scale.set(lerp(p.e0, p.e1, u)); p.s.alpha = p.a * Math.min(1, (1 - u) * 2.2);
+    }
+    for (let i = this.textos.length - 1; i >= 0; i--) {
+      const o = this.textos[i]; o.vida += dt; const u = o.vida / o.d;
+      if (u >= 1) { o.t.destroy(); this.textos.splice(i, 1); continue; }
+      const k = u < 0.18 ? 0.4 + (u / 0.18) * 0.85 : u < 0.3 ? 1.25 - ((u - 0.18) / 0.12) * 0.25 : 1; o.t.scale.set(k); o.t.rotation = o.rot * (1 - u); o.t.y = o.y - u * 46; o.t.alpha = Math.min(1, (1 - u) * 4);
+    }
+    if (this.flor && this.florece) { this.florece += dt; const u = Math.min(1, this.florece / 0.7), k = 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2); this.flor.scale.set(k * 5); this.flor.rotation = Math.sin(t) * 0.08; }
+    this.camara(dt);
+  }
+  dibujarColgantes(dt, t) {
+    const m = this.m, cam = this.cam, j = m.j, alto = this.vh / cam.z;
+    for (const o of this.colg) {
+      const c = o.c, cerca = Math.abs(c.y - cam.y) < alto * 0.5 + 260;
+      o.g.visible = o.r.malla.visible = o.h[0].visible = cerca; if (!cerca) continue;
+      const vaiven = Math.sin(t * 1.4 + o.f) * 3, tx = c.x + c.dx + (j.colg === c ? 0 : vaiven), ty = c.y + c.dy - 26, N = o.N, p = o.pts;
+      // La rama entera se dobla: más cuanto más cerca de la punta
+      const izq = o.x0 < tx, x0 = o.x0, y0 = o.y0, px = lerp(x0, c.x, 0.55), py = c.y - 26 - 14 + c.dy * 0.25;
+      for (let i = 0; i < N; i++) { const u = i / (N - 1), a = 1 - u, k = izq ? i : N - 1 - i; p[k * 2] = a * a * x0 + 2 * a * u * px + u * u * tx; p[k * 2 + 1] = a * a * y0 + 2 * a * u * py + u * u * ty; }
+      const base = Math.min(15, 7 + o.dist * 0.018), gr = (u) => { const v = izq ? u : 1 - u; return base * (1 - v * 0.72); }; o.r.poner(p, gr, gr);
+      const h = o.h[0], ku = 0.72, a = 1 - ku; h.position.set(a * a * x0 + 2 * a * ku * px + ku * ku * tx, a * a * y0 + 2 * a * ku * py + ku * ku * ty - 4); h.rotation = Math.sin(t * 1.6 + o.f) * 0.08 + c.dy * 0.002;
+      o.g.position.set(tx, ty); o.g.rotation = (j.colg === c ? -c.vx * 0.0009 : Math.sin(t * 1.9 + o.f) * 0.07 - c.vx * 0.002);
+      if (c.clase === 'fruta') {
+        const falta = c.tomado || c.suelta; o.s.visible = !falta; o.b.visible = falta; if (o.luz) { o.luz.visible = !falta; o.luz.scale.set(1.1 + Math.sin(t * 4) * 0.15); }
+        o.sal = lerp(o.sal, 1, 1 - Math.exp(-9 * dt)); const est = j.colg === c ? Math.max(-0.1, Math.min(0.2, c.vy * 0.0004)) : 0; o.s.scale.set((1 - est) * o.sal, (1 + est) * o.sal);
+        if (falta) { o.ap = Math.min(1, o.ap + dt * 5); o.b.scale.set(o.ap); o.b.tint = FRUTAS[c.fruta].cae ? 0xffd9a8 : FRUTAS[c.fruta].rayo ? 0xffff9a : 0xffffff; } else o.ap = 0;
+      } else this.gesto(o, c, j, t);
+    }
+  }
+  gesto(o, c, j, t) {
+    o.g.visible = !c.fuera || c.fuera < 0.001;
+    if (c.fuera > 0) { return; }
+    const dx = j.x - c.x, dy = j.y - 60 - c.y, d = Math.hypot(dx, dy), nervio = d < 260;
+    const cierra = Math.sin(t * 0.9 + o.f * 3) > (c.torpe ? 0.97 : 0.2) && !nervio;
+    o.pup.forEach((p, i) => { const [x, y] = o.ro.ojos[i]; p.position.set(x + (dx / (d + 1)) * 2.4 * o.ro.escala, y + (dy / (d + 1)) * 2.4 * o.ro.escala); p.visible = !cierra; });
+    o.ojos.forEach((p) => { p.scale.y = o.ro.escala * 1.15 * (cierra ? 0.15 : nervio ? 1.2 : 1); });
+    const boca = nervio ? 'boca_nervios' : 'boca_disimula'; if (o.nb !== boca) { o.nb = boca; const p = datos['frutas/frutas'].gestos[boca]; o.boca.texture = T['frutas/' + p.img]; o.boca.pivot.set(p.px, p.py); }
+    o.sud.visible = nervio; if (nervio) { const u = (t * 1.3) % 1; o.sud.y = o.ro.ojos[1][1] - 8 + u * 22; o.sud.alpha = 1 - u; o.g.rotation = Math.sin(t * 38) * 0.05; }
+  }
+  dibujarSueltas() {
+    const m = this.m, vivos = new Set();
+    const pon = (o, x, y, rot, esc) => { let s = this.sueltas.get(o); if (!s) { s = this.frutaSprite(o.fruta); this.cFrutas.addChild(s); const p = datos['frutas/frutas'].items[o.fruta]; s.pivot.set(p.w / 2, p.h / 2); this.sueltas.set(o, s); } vivos.add(o); s.position.set(x, y); s.rotation = rot; s.scale.set(esc); return s; };
+    for (const o of m.sueltas) { const s = pon(o, o.x, o.y - 24, o.vx * 0.01 + o.x * 0.02, 0.9); s.alpha = o.vida < 2 ? (Math.sin(this.t * 24) > 0 ? 1 : 0.35) : 1; }
+    for (const o of m.cocos) pon(o, o.x, o.y - 26, o.giro, 1).alpha = Math.min(1, o.vida * 3);
+    for (const o of this.volando || []) pon(o, o.x, o.y, o.rot, o.esc);
+    for (const [o, s] of this.sueltas) if (!vivos.has(o)) { s.destroy(); this.sueltas.delete(o); }
+  }
+  dibujarGuia(entrada) {
+    const g = this.guia, m = this.m, j = m.j; g.clear();
+    if (j.estado !== 'colgado' || this.sinGuia) return;
+    const s = salida(m, entrada || { x: 0 }), n = this.op.guiaLarga ? 15 : 8;
+    let vx = s.vx, vy = s.vy, x = j.x, y = j.y - F.manos;
+    if (s.rayo) { for (let i = 1; i < n; i++) { const u = i * 0.05; const px = x + vx * u, py = y + vy * u + (u > 0.26 ? 1250 * (u - 0.26) ** 2 : 0); g.circle(px, py, 7 - i * 0.3).fill({ color: 0xeaff9a, alpha: 0.9 - i * 0.04 }); } return; }
+    const p = trayecto(m, x, y, vx, vy, s.flota, n * 2, 0.028);
+    for (let i = 0; i < p.length; i += 4) g.circle(p[i], p[i + 1], (s.justo ? 8.5 : 6.5) - (i / p.length) * 4).fill({ color: s.justo ? 0xffe14d : 0xffffff, alpha: 0.95 - (i / p.length) * 0.6 }).stroke({ width: 2, color: 0x4a2618, alpha: 0.35 });
+  }
+  camara(dt, ya) {
+    const m = this.m, j = m.j, c = this.cam, n = m.nivel; c.z = lerp(c.z, c.tz, 1 - Math.exp(-(c.vel || 6) * dt));
+    const vw = this.vw / c.z, vh = this.vh / c.z;
+    const mx = j.x + j.mira * 50 + j.vx * 0.12, my = j.y - 90 - vh * 0.1 + Math.max(-40, Math.min(150, j.vy * 0.13));
+    c.x = ya ? mx : lerp(c.x, mx, 1 - Math.exp(-4.2 * dt)); c.y = ya ? my : lerp(c.y, my, 1 - Math.exp(-(j.vy > 500 ? 9 : 5) * dt));
+    const lim = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
+    c.x = lim(c.x, n.x0 - 40 + vw / 2, n.x1 + 40 - vw / 2);
+    const bajo = (this.piso = lerp(this.piso ?? 0, alturaEn(m.sup[0], Math.max(n.x0, Math.min(n.x1, c.x))) ?? 0, ya ? 1 : 0.1)) + 250 - vh / 2; c.y = Math.max(n.y0 - 260 + vh / 2, Math.min(bajo, c.y));
+    c.golpe = Math.max(0, c.golpe - dt * 3); const k = c.golpe * c.golpe * 14, sx = Math.sin(this.t * 71) * k, sy = Math.cos(this.t * 83) * k;
+    const e = this.esc * c.z;
+    this.mundo.scale.set(e); this.mundo.position.set(this.app.screen.width / 2 - (c.x + sx) * e, this.app.screen.height / 2 - (c.y + sy) * e);
+    for (const f of this.capasF) {
+      f.s.tilePosition.x = -c.x * f.factor;
+      if (f.n === 'cielo') f.s.y = Math.min(0, (this.vh - f.s.height) * Math.max(0, 1 + c.y / 2600));
+      else if (f.n === 'cerca_abajo') { f.s.scale.set(this.esc); f.s.width = this.vw * this.esc + 4; f.s.y = this.app.screen.height / 2 + (300 - 30 - c.y * 1.25 - this.vh * 0.02) * this.esc; f.s.visible = f.s.y < this.app.screen.height; }
+      else f.s.y = this.vh * f.y + (-c.y - 200) * f.factor * 1.1;
+    }
+  }
+  // De coordenadas del mundo a la pantalla (para botones y flechas)
+  aPantalla(x, y) { const e = this.esc * this.cam.z; return [this.app.screen.width / 2 + (x - this.cam.x) * e, this.app.screen.height / 2 + (y - this.cam.y) * e]; }
+  destruir() { this.raiz.destroy({ children: true }); }
+}

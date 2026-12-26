@@ -1,0 +1,77 @@
+{
+ "unidad": "1 = 1 px del juego; imagenes a 2x, cuarto a 1.5x",
+ "nota": "px,py: apoyo desde la esquina superior izquierda",
+ "piezas": {
+  "cuerpo_0": {
+   "img": "cuerpo_0.webp",
+   "w": 40.5,
+   "h": 74.5,
+   "px": 20,
+   "py": 79.5
+  },
+  "cuerpo_1": {
+   "img": "cuerpo_1.webp",
+   "w": 40.5,
+   "h": 74.5,
+   "px": 20,
+   "py": 79.5
+  },
+  "cuerpo_2": {
+   "img": "cuerpo_2.webp",
+   "w": 40.5,
+   "h": 74.5,
+   "px": 20,
+   "py": 79.5
+  },
+  "cuerpo_3": {
+   "img": "cuerpo_3.webp",
+   "w": 40.5,
+   "h": 74.5,
+   "px": 20,
+   "py": 79.5
+  },
+  "espejo": {
+   "img": "espejo.webp",
+   "w": 82,
+   "h": 137,
+   "px": 41,
+   "py": 132.5
+  },
+  "cubo": {
+   "img": "cubo.webp",
+   "w": 41.5,
+   "h": 49,
+   "px": 20.5,
+   "py": 45.5
+  },
+  "brocha": {
+   "img": "brocha.webp",
+   "w": 17.5,
+   "h": 45.5,
+   "px": 8.5,
+   "py": 23.5
+  },
+  "vela": {
+   "img": "vela.webp",
+   "w": 28.5,
+   "h": 27.5,
+   "px": 14,
+   "py": 22.5
+  },
+  "llama": {
+   "img": "llama.webp",
+   "w": 9,
+   "h": 13,
+   "px": 4.5,
+   "py": 12
+  },
+  "cuarto": {
+   "img": "cuarto.webp",
+   "w": 1024,
+   "h": 1024,
+   "px": 0,
+   "py": 0,
+   "suelo": 786.6666666666666
+  }
+ }
+}

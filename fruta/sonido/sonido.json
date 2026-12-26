@@ -1,0 +1,189 @@
+{
+ "musica": {
+  "arbol1": {
+   "archivo": "musica/arbol1.mp3",
+   "bpm": 130,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 66.7615
+  },
+  "arbol2": {
+   "archivo": "musica/arbol2.mp3",
+   "bpm": 100,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 57.9001
+  },
+  "mapa1": {
+   "archivo": "musica/mapa1.mp3",
+   "bpm": 136,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 63.83
+  },
+  "portada": {
+   "archivo": "musica/portada.mp3",
+   "bpm": 96,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 40.3
+  },
+  "persecucion": {
+   "archivo": "musica/persecucion.mp3",
+   "bpm": 166.67,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 69.4315
+  },
+  "club": {
+   "archivo": "musica/club.mp3",
+   "bpm": 112,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 51.7286
+  },
+  "sueno": {
+   "archivo": "musica/sueno.mp3",
+   "bpm": 124,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 46.7516
+  },
+  "victoria": {
+   "archivo": "musica/victoria.mp3",
+   "bpm": 132,
+   "duracion": 4.28
+  }
+ },
+ "efectos": {
+  "salto": {
+   "archivo": "efectos/salto.mp3",
+   "duracion": 0.2
+  },
+  "agarre": {
+   "archivo": "efectos/agarre.mp3",
+   "duracion": 0.21
+  },
+  "rama": {
+   "archivo": "efectos/rama.mp3",
+   "duracion": 0.41
+  },
+  "pluc1": {
+   "archivo": "efectos/pluc1.mp3",
+   "duracion": 0.3
+  },
+  "pluc2": {
+   "archivo": "efectos/pluc2.mp3",
+   "duracion": 0.29
+  },
+  "pluc3": {
+   "archivo": "efectos/pluc3.mp3",
+   "duracion": 0.31
+  },
+  "zas": {
+   "archivo": "efectos/zas.mp3",
+   "duracion": 1.27
+  },
+  "pasto": {
+   "archivo": "efectos/pasto.mp3",
+   "duracion": 0.28
+  },
+  "caer": {
+   "archivo": "efectos/caer.mp3",
+   "duracion": 0.73
+  },
+  "mordida": {
+   "archivo": "efectos/mordida.mp3",
+   "duracion": 0.25
+  },
+  "puaj": {
+   "archivo": "efectos/puaj.mp3",
+   "duracion": 0.73
+  },
+  "acido": {
+   "archivo": "efectos/acido.mp3",
+   "duracion": 1.28
+  },
+  "coco_golpe": {
+   "archivo": "efectos/coco_golpe.mp3",
+   "duracion": 0.28
+  },
+  "coco_rompe": {
+   "archivo": "efectos/coco_rompe.mp3",
+   "duracion": 0.34
+  },
+  "resbala": {
+   "archivo": "efectos/resbala.mp3",
+   "duracion": 0.58
+  },
+  "sudor": {
+   "archivo": "efectos/sudor.mp3",
+   "duracion": 0.35
+  },
+  "frutas_ruedan": {
+   "archivo": "efectos/frutas_ruedan.mp3",
+   "duracion": 0.78
+  },
+  "hoja": {
+   "archivo": "efectos/hoja.mp3",
+   "duracion": 1.41
+  },
+  "flor": {
+   "archivo": "efectos/flor.mp3",
+   "duracion": 2.25
+  },
+  "secreto": {
+   "archivo": "efectos/secreto.mp3",
+   "duracion": 2.35
+  },
+  "boton": {
+   "archivo": "efectos/boton.mp3",
+   "duracion": 0.15
+  },
+  "nota": {
+   "archivo": "efectos/nota.mp3",
+   "duracion": 0.73
+  },
+  "voz_coati_uy": {
+   "archivo": "efectos/voz_coati_uy.mp3",
+   "duracion": 0.37
+  },
+  "voz_coati_yupi": {
+   "archivo": "efectos/voz_coati_yupi.mp3",
+   "duracion": 0.61
+  },
+  "voz_coati_puaj": {
+   "archivo": "efectos/voz_coati_puaj.mp3",
+   "duracion": 0.57
+  },
+  "voz_capibara_uy": {
+   "archivo": "efectos/voz_capibara_uy.mp3",
+   "duracion": 0.37
+  },
+  "voz_capibara_yupi": {
+   "archivo": "efectos/voz_capibara_yupi.mp3",
+   "duracion": 0.61
+  },
+  "voz_capibara_puaj": {
+   "archivo": "efectos/voz_capibara_puaj.mp3",
+   "duracion": 0.57
+  },
+  "voz_rana_uy": {
+   "archivo": "efectos/voz_rana_uy.mp3",
+   "duracion": 0.37
+  },
+  "voz_rana_yupi": {
+   "archivo": "efectos/voz_rana_yupi.mp3",
+   "duracion": 0.61
+  },
+  "voz_rana_puaj": {
+   "archivo": "efectos/voz_rana_puaj.mp3",
+   "duracion": 0.57
+  },
+  "voz_jaguar_uy": {
+   "archivo": "efectos/voz_jaguar_uy.mp3",
+   "duracion": 0.37
+  },
+  "voz_jaguar_yupi": {
+   "archivo": "efectos/voz_jaguar_yupi.mp3",
+   "duracion": 0.61
+  },
+  "voz_jaguar_puaj": {
+   "archivo": "efectos/voz_jaguar_puaj.mp3",
+   "duracion": 0.57
+  }
+ }
+}

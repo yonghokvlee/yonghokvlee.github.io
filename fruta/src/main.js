@@ -1,0 +1,33 @@
+import 'pixi.js/unsafe-eval'; // sin eval: algunas páginas y aplicaciones lo prohíben
+import { Application } from 'pixi.js';
+import { cargarBase, datos } from './vista/cargar.js';
+import { Portada, Intro, Elegir } from './vista/portada.js';
+import { Control } from './control.js';
+import { Juego } from './juego.js';
+import { UI, prepararCabezas } from './ui.js';
+import { abrir, G, guardar } from './guardar.js';
+import { ponerIdioma, idiomaInicial, NOMBRE } from './textos.js';
+import { despertar, tocar, volumen, callar } from './sonido.js';
+
+document.title = NOMBRE;
+abrir(); ponerIdioma(G.idioma || idiomaInicial()); volumen.musica = G.op.musica; volumen.efectos = G.op.efectos;
+const app = new Application();
+await app.init({ resizeTo: window, antialias: true, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true, background: 0x2f9fb4, preference: 'webgl', powerPreference: 'high-performance' });
+document.querySelector('#lienzo').append(app.canvas);
+const control = new Control(document.querySelector('#toque')), ui = new UI(control), juego = new Juego(app, control, ui);
+let escena = null; const cambiar = (e) => { escena?.destruir(); escena = e; };
+addEventListener('pointerdown', despertar); addEventListener('keydown', despertar);
+document.addEventListener('visibilitychange', () => { callar(document.hidden); if (document.hidden) { guardar(); if (juego.escena && !juego.pausa && !juego.fin) ui.pausa(); } });
+await Promise.all([cargarBase(), prepararCabezas(datos), document.fonts.load('20px Titulo', 'aA¡'), document.fonts.load('700 20px Texto', 'aA')]);
+if (document.fonts) document.fonts.load('20px Titulo', '가').catch(() => {});
+
+const elegir = async () => { juego.cerrar(); const e = await Elegir.abrir(app, G.animal || 'coati'); cambiar(e); ui.hudEl.innerHTML = ''; tocar('portada');
+  ui.elegir(G.animal || 'coati', (a) => e.cambiar(a), (a) => { const nuevo = !G.niveles.r1a1?.hecho; G.animal = a; guardar(); ui.telon(async () => { cambiar(null); await juego.abrir(nuevo ? 'r1a1' : 'r1m'); }); }); };
+ui.alElegir = elegir;
+ui.alJugar = () => {
+  if (G.animal) return ui.telon(async () => { cambiar(null); await juego.abrir(G.niveles.r1a1?.hecho ? 'r1m' : 'r1a1'); });
+  ui.telon(async () => { let ido = false; const sigue = () => { if (ido) return; ido = true; ui.telon(elegir); }; const e = await Intro.abrir(app, sigue); cambiar(e); ui.poner('<button style="position:absolute;inset:0;width:100%" aria-label="Seguir"></button>').addEventListener('click', () => { if (e.t > 0.6) sigue(); }); });
+};
+cambiar(await Portada.abrir(app, G.animal || 'coati')); ui.portada(); tocar('portada');
+if (import.meta.env.DEV || location.hash === '#prueba') Object.assign(window, { app, juego, ui, G, control });
+document.body.dataset.listo = '1';

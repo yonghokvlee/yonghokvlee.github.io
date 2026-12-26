@@ -1,0 +1,25 @@
+<!doctype html><body style="margin:0;background:#8cc"><script type="module">
+import {blob,oval,ribbon,curve,trace,mix,TAU} from './base.js';
+import {gouache,mochi,lapiz} from './estilos.js';
+import {pinta,brush} from './tinta.js';
+import {F,C} from './coati.js';
+const cv=document.createElement('canvas');cv.width=2400;cv.height=700;document.body.append(cv);const g=cv.getContext('2d');
+g.lineCap=g.lineJoin='round';
+const bg=['#2f8f7f','#7fdcf0','#fbf3e2','#1f8a6d'];
+[gouache,mochi,lapiz,null].forEach((S,i)=>{
+ g.save();g.beginPath();g.rect(i*600,0,600,700);g.fillStyle=bg[i];g.fill();g.clip();g.translate(i*600+300,620);g.scale(1.35,1.35);
+ const P=(p,c,o={})=>{ if(!S) return pinta(g,p,c,o); S.shape(g,p,c,{fur:o.pelo,line:undefined}); for(const m of o.on||[]){g.save();trace(g,p);g.clip();S.shape(g,m.p,m.color,{line:0,flat:1,gloss:0,shade:S===lapiz?0:.4});g.restore()} };
+ const tail=ribbon(curve([[-40,-70],[-110,-60],[-160,-110],[-165,-190],[-140,-250]]),t=>24-8*t);
+ const rings=[.3,.5,.7,.9].map(t=>{const L=curve([[-40,-70],[-110,-60],[-160,-110],[-165,-190],[-140,-250]]);const q=L[Math.floor(t*(L.length-1))],r=L[Math.floor(t*(L.length-1))-2];const a=Math.atan2(q[1]-r[1],q[0]-r[0]);return{p:oval(q[0],q[1],10,30,a),color:C.oscuro}});
+ P(tail,C.piel,{on:rings});
+ P(F.orejaI,C.piel,{on:[{p:oval(-80,-350,20,24),color:C.rosa}]});P(F.orejaD,C.piel,{on:[{p:oval(48,-360,18,22),color:C.rosa}]});
+ for(const x of[-32,34]) P(blob([[x-22,-70],[x+22,-70],[x+26,-22],[x+40,-6],[x+30,2],[x-22,2],[x-28,-20]]),C.piel,{on:[{p:oval(x+8,2,44,22),color:C.oscuro}]});
+ P(F.cuerpo,C.piel,{pelo:5,on:[{p:F.panza,color:C.crema,fur:9}]});
+ for(const [x,a] of[[-54,.35],[58,-.35]]) P(blob([[x-15,-148],[x+15,-148],[x+20-a*30,-96],[x-a*60+12,-76],[x-a*60-14,-78],[x-20-a*20,-100]]),C.piel,{on:[{p:oval(x-a*50,-78,24,18),color:C.oscuro}]});
+ P(F.cabeza,C.piel,{pelo:7,on:[{p:F.hocico,color:C.crema,fur:9},{p:F.raya,color:C.oscuro,soft:1.5},{p:F.gafaN,color:C.crema,fur:7},{p:F.gafaL,color:C.crema,fur:5}]});
+ P(F.nariz,C.nariz);
+ const E=S||gouache;E.eye(g,16,-256,27,0,0);E.eye(g,100,-264,22,0,0);
+ E.line(g,curve([[176,-226],[150,-200],[112,-190],[78,-202]]),6);
+ g.restore();
+});
+document.title='ok'</script>
