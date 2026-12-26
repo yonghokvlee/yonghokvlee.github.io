@@ -1,66 +1,63 @@
 # Ficha de la tienda
 
-Nombre de trabajo, todavía sin decidir. No prometer que no habrá anuncios.
+El nombre en español todavía es provisional. El nombre en inglés se decidió el 25 de diciembre de 2026. No prometer que no habrá anuncios.
 
 ## Español
-**Nombre (30):** Lo de siempre: la tiendita
+**Nombre (30):** ¡A que sí cabe!
 
-**Descripción corta (80):** Atienda la tienda del barrio y apréndase lo que lleva cada vecino.
+**Descripción corta (80):** Meta todo el mandado en una sola bolsa. Empuje, pero que no se le reviente.
 
 **Descripción completa:**
-Suba la persiana: ya hay cola.
+Una sandía, un pan, una gallina y un taxi. ¿Cabe todo en una bolsa? A que sí.
 
-Doña Mirna lleva pan y café. Kevin, boquitas y agua. Al principio se lo piden todo. Después solo le dicen «Lo de siempre», y ahí se ve quién conoce a su gente.
+Eche las cosas, empújelas con la mano y amarre la bolsa antes de que truene. Si se anima, meta una más.
 
-• Se juega con un dedo, en turnos de un minuto.
-• Dieciséis vecinos, cada uno con sus gustos y sus historias.
-• ¿Se le olvidó un pedido? Toque el globo y se lo repiten.
-• El ritmo se acomoda al suyo.
-• La tienda sigue el calendario: Nochebuena, Semana Santa, el Día de la Madre.
-• Ponga otro estante, adopte un gato y múdese al lago, al puerto o al arco.
-• Marimba de fondo.
+• El vecino le encarga algo que tiene que llegar enterito.
+• Si nada se quiebra, le pagan el doble.
+• No junte el gato con el pescado: se lo come.
+• Hay días de viento, bolsas con agua y apagones.
+• Con lo que gana van saliendo cosas nuevas.
+• Se juega con un dedo.
 • Funciona sin internet.
 
 En español, inglés y coreano.
 
 ## English
-**Name (30):** The Usual: Corner Shop
+**Name (30):** I Bet It Fits!
 
-**Short description (80):** Run the neighborhood shop and learn what every customer always buys.
+**Short description (80):** Cram the whole grocery run into one bag. Push hard, but don't let it burst.
 
 **Full description:**
-Roll up the shutter. There's already a line.
+A watermelon, a loaf of bread, a chicken, and a taxi. One bag. I bet it fits.
 
-Doña Mirna gets bread and coffee. Kevin gets chips and a soda. At first they'll tell you everything. After a while they just say "The usual," and that's when you find out how well you know your neighbors.
+Drop things in, shove them down with your hand, and tie the bag before it bursts. Feeling lucky? Squeeze in one more.
 
-• One finger, one-minute shifts.
-• Sixteen neighbors, each with their own habits and stories.
-• Forgot an order? Tap the bubble and they'll tell you again.
-• The pace adjusts to yours.
-• The shop follows the real calendar: Christmas Eve, Holy Week, Mother's Day.
-• Add a shelf, adopt a cat, and move to the lake, the coast, or the street by the arch.
-• Marimba in the background.
+• Every customer has one thing that has to arrive in one piece.
+• Break nothing and you get paid double.
+• Keep the cat away from the fish. It will eat it.
+• Watch out for windy days, bags full of water, and power cuts.
+• The more you earn, the more new things show up.
+• You only need one finger.
 • Works offline.
 
 In Spanish, English, and Korean.
 
 ## 한국어
-**이름 (30):** 늘 먹던 걸로: 동네 가게
+**이름 (30):** 어떻게든 들어가요!
 
-**짧은 설명 (80):** 동네 가게를 맡아 단골마다 늘 사 가는 물건을 외워 보세요.
+**짧은 설명 (80):** 장 본 물건을 봉지 하나에 다 넣어 보세요. 꾹꾹 누르되, 터지면 안 돼요.
 
 **자세한 설명:**
-셔터를 올리면 벌써 손님이 줄을 서 있어요.
+수박, 빵, 닭, 그리고 택시. 봉지 하나에 다 들어갈까요? 어떻게든 들어가요.
 
-미르나 아주머니는 빵이랑 커피, 케빈은 과자랑 음료수. 처음엔 하나하나 말해 주지만, 얼굴이 익으면 "늘 먹던 걸로요" 한마디뿐이에요. 단골을 얼마나 잘 아는지는 그때 드러나죠.
+물건을 넣고 손으로 꾹꾹 누른 다음, 터지기 전에 묶으세요. 자신 있으면 하나 더 넣어 보고요.
 
-• 한 손가락으로, 한 판에 1분이면 돼요.
-• 이웃 열여섯 명의 취향과 이야기가 다 달라요.
-• 생각이 안 나면 말풍선을 누르세요. 다시 말해 줘요.
-• 손이 느려도 괜찮아요. 속도를 맞춰 드려요.
-• 크리스마스이브, 부활절 주간, 어머니날까지 진짜 달력을 따라가요.
-• 선반을 늘리고, 고양이를 들이고, 호숫가나 바닷가로 가게를 옮겨 보세요.
-• 마림바 음악이 흘러요.
+• 손님마다 꼭 멀쩡하게 가져가야 하는 물건이 있어요.
+• 하나도 안 깨뜨리면 두 배로 받아요.
+• 고양이와 생선은 떨어뜨려 놓으세요. 먹어 버려요.
+• 바람 부는 날, 물이 든 봉지, 정전도 있어요.
+• 돈을 벌수록 새로운 물건이 나와요.
+• 손가락 하나면 돼요.
 • 인터넷 없이도 할 수 있어요.
 
 스페인어, 영어, 한국어를 지원해요.
