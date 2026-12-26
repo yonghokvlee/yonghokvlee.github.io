@@ -40,7 +40,7 @@ main h2{padding:22px 20px 10px calc(var(--margen) + 14px);border-bottom:1px soli
 /* La inicial, con los colores del lapicero */
 .ini{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;font-stretch:90%;margin:0 auto;color:var(--c);background:var(--f)}
 .i0{--c:#1D4E9E;--f:#E3EBF8}.i1{--c:#1F6A4C;--f:#E0EFE8}.i2{--c:#6A3A93;--f:#EEE5F6}.i3{--c:#9A4A0B;--f:#FAEADB}.i4{--c:#0C6173;--f:#DDF0F3}
-.tira{position:relative;background:#fff}.tira.cobra{background:#FFF6D6;color:var(--tinta);border-color:#EBDDA5;padding-left:20px}.cobra svg{color:var(--verde2);margin:0 11px 0 0}.cobra span{flex:1}.cobra b{font-size:20px;color:var(--rojo)}.tira.mala{background:#FBE9E7;color:#8F1D15}
+.tira{position:relative;background:#fff}.tira.cobra{background:#fff;color:var(--verde2);padding-left:20px}.cobra svg{color:var(--verde2);margin:0 11px 0 0}.cobra span{flex:1}.cobra b{font-size:20px;color:var(--rojo)}.tira.mala{background:#FBE9E7;color:#8F1D15}
 /* El vale del talonario */
 .vale{position:relative;background:#fff;padding:20px 18px 18px;margin:12px 0;filter:drop-shadow(0 1px 1px rgba(23,40,32,.22)) drop-shadow(0 5px 12px rgba(23,40,32,.14));--p:radial-gradient(circle at 7px 0,transparent 4px,#000 4.500px) 0 0/14px 51% repeat-x,radial-gradient(circle at 7px 100%,transparent 4px,#000 4.500px) 0 100%/14px 51% repeat-x}
 .vale:before{content:"";position:absolute;inset:0;background:#fff;-webkit-mask:var(--p);mask:var(--p);z-index:0}.vale{background:none}.vale>*{position:relative;z-index:1}
@@ -147,7 +147,7 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:600;color:va
 :lang(ko){word-break:keep-all;overflow-wrap:anywhere}.p-ver .ops{background:#fff;margin-bottom:calc(-20px - var(--sab))}
 .p-varios .fijo{background:var(--suave)}.tresf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tresf button{padding:0 4px;background:#fff;font-size:16px}
 .sug{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;width:100%;min-height:56px;text-align:left;border-bottom:1px solid var(--raya);font-weight:500}.sug b{font-weight:600}
-.msj{resize:none}.ligas{display:flex;gap:18px}button.total{display:block;color:#fff;min-height:48px}.p-cual .libro{margin-top:14px}.p-cual .liga{margin-left:0;padding:0}.barra .mic{width:46%;min-width:0;padding:0 8px;white-space:nowrap}.barra input:focus+.mic{width:auto}.nuevo .barra .mic{width:100%}
+.msj{resize:none}.ligas{display:flex;gap:18px}button.total{display:block;color:#fff;min-height:48px}.p-cual .libro{margin-top:14px}.p-cual .liga{margin-left:0;padding:0}.barra .mic{width:46%;min-width:0;padding:0 8px;white-space:nowrap}.barra input:focus+.mic{width:auto}.nuevo .barra .mic,.nuevo .barra input:focus+.mic{width:100%}
 .mic svg{flex:none}.orden{display:flex;gap:4px;padding:0 6px 0 calc(var(--margen) + 4px);border-bottom:1px solid var(--raya)}.orden button{min-height:48px;padding:0 10px;color:var(--gris);font-size:15px;font-weight:500;white-space:nowrap}.orden .si{color:var(--verde2);font-weight:700;box-shadow:inset 0 -3px var(--verde2)}
 .cosas{margin:6px 0 4px}.cosas>div{display:grid;grid-template-columns:1fr 104px 48px;align-items:center;gap:6px;min-height:64px;border-bottom:1px solid var(--raya);font-weight:500}.cosas span{overflow-wrap:anywhere}.cosas small{color:var(--gris);font-size:15px}.cosas input{width:104px;height:52px;border:1px solid var(--borde);border-radius:8px;padding:0 12px;text-align:right;font-size:20px;font-weight:600;background:#fff}.cosas input.mal{border:2px solid var(--rojo)}.cosas .ct{grid-template-columns:1fr auto;padding-right:54px;border:0;font-weight:600}.cosas .ct b{font-size:30px}
 .lin .liga.otro{color:var(--gris);font-weight:500;margin-top:-12px}.lin .aviso{grid-column:1/-1;margin:0}
@@ -160,3 +160,5 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:600;color:va
 .nuevoN{position:relative;z-index:1;background:#fff;display:flex;align-items:center;gap:10px;width:calc(100% - 28px);margin:12px 14px;min-height:56px;padding:8px 16px;border:1px dashed var(--verde2);border-radius:8px;color:var(--verde2);font-weight:600;font-size:18px;text-align:left}
 .barra.busca .mic:not(.on):not(.pon){width:64px;padding:0}.barra.busca .mic:not(.on):not(.pon) span{display:none}
 .aquien{font-size:15px;font-weight:600;color:var(--gris);padding:14px 14px 6px calc(var(--margen) + 14px)}
+.vb{position:sticky;bottom:0;background:var(--suave);z-index:2}.pasa{white-space:nowrap}.p-cli .debe{display:flex;align-items:baseline;gap:10px}.p-cli .debe .lede{color:var(--gris);font-size:16px}
+.nuevo .barra:before{content:"";position:absolute;left:0;right:0;bottom:100%;height:36px;background:linear-gradient(rgba(238,242,239,0),var(--suave));pointer-events:none}

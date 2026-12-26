@@ -7,7 +7,22 @@ const pal = t => t && !t.num && /\p{L}/u.test(t.k);
 const SEPARA = new Set([',', '.', ';', ':', '\n', 'y', 'mas']);
 const UNO = new Set(['un', 'una', 'uno']);
 // Nombre de producto sin plural, para reconocer "agua" en "dos aguas"
-export const raiz = s => norm(s).split(' ').filter(w => !['un', 'una', 'de', 'el', 'la', 'los', 'las'].includes(w)).map(w => w.replace(/([rlndj])es$/, '$1').replace(/([aeiou])s$/, '$1')).join(' ');
+export const raiz = s => norm(s).split(' ').filter(w => !['un', 'una', 'de', 'el', 'la', 'los', 'las'].includes(w)).map(w => w.length < 4 ? w : w.replace(/([aeiou])s$/, '$1').replace(/e$/, '').replace(/z$/, 'c')).join(' ');
+// "2 jabones 3 cocas 1 aceite": cada número va con lo que sigue. Solo si todos calzan (3 con plural), y un precio al final es por todo
+export function separa(s) {
+  const T = partir(s), i0 = T.findIndex((t, i) => i && numero(T, i) && pal(T[numero(T, i).fin])); if (i0 < 0) return s;
+  const L = []; let i = i0;
+  while (i < T.length) {
+    if (SEPARA.has(T[i].k)) { i++; continue; }
+    const n = numero(T, i); if (!n || !Number.isInteger(n.v) || n.v < 1 || n.v > 30) return s;
+    if (!pal(T[n.fin])) { if (L.length > 1 && (!T[n.fin] || /^(q|quetzal|quetzales)$/.test(T[n.fin].k) && !T[n.fin + 1])) break; return s; }
+    const w = T[n.fin].k; if (n.v > 1 && !/s$/.test(w) && !['tortrix', 'lb'].includes(w)) return s;
+    let j = n.fin; while (j < T.length && pal(T[j]) && !SEPARA.has(T[j].k) && !numero(T, j)) { if (['a', 'por', 'cada', 'son', 'q', 'quetzales'].includes(T[j].k) || PAGO.has(T[j].k) || FIO.has(T[j].k)) return s; j++; }
+    if (T[j - 1].k === 'de') return s; L.push([i, j]); i = j;
+  }
+  if (L.length < 2) return s; const cola = T.slice(L.at(-1)[1]);
+  return [T.slice(0, i0).map(t => t.o).join(' '), ...L.map(([a, b]) => T.slice(a, b).filter(t => t.k !== 'y').map(t => t.o).join(' '))].join(', ') + (cola.length ? ' ' + cola.map(t => t.o).join(' ') : '');
+}
 
 // Lee "3 Cocas de a 12 y una docena de huevos a 18". Devuelve [{n, q, u, c, a}] o null si algo no calza.
 // a: el precio se dijo con "a" y sin "cada uno"; casi siempre es por unidad, pero se confirma.
@@ -48,7 +63,7 @@ export function cosas(T) {
     if (g) {
       i = g.fin; if (T[i]?.k === 'cada') { porUno = true; i++; if (pal(T[i]) && !SEPARA.has(T[i].k)) i++; }
       const varias = x.q > 1 && Number.isInteger(x.q);
-      if ((porUno || conA) && varias) { x.u = g.c; x.c = g.c * x.q; if (!porUno) x.a = true; } else x.c = g.c;
+      if ((porUno || conA) && varias) { x.u = g.c; x.c = g.c * x.q; if (!porUno) x.a = true; } else { x.c = g.c; if (varias && !g.moneda) x.j = g.c; }
       if (T[i] && !SEPARA.has(T[i].k) && !en(i) && !pal(T[i])) return null;
       // "llnva tres cervezas": un número pegado a otra palabra solo es precio si las dos cosas se conocen
       if (suelto && !g.moneda && !porUno && pal(T[i]) && !SEPARA.has(T[i].k) && !(x.n.split(' ').some(w => PRODUCTO.has(norm(w))) && PRODUCTO.has(T[i].k))) return null;
@@ -102,13 +117,14 @@ export function leer(texto, clientes, idioma = 'es', memoria = () => 0) {
   T.forEach((t, i) => { if (['la', 'el'].includes(t.k) && MEDIDA.has(T[i + 1]?.k) && num(T[i - 1]) && T.slice(0, i).some(x => x.k === 'a')) t.k = 'cada'; });
   const C = T.length ? cosas(T) : null; if (!C) return r;
   const con = C.filter(x => x.c), sin = C.filter(x => !x.c), texto2 = C.map(x => [x.dicho, x.n].filter(Boolean).join(' ')).join(', ');
-  const pone = L => L.map(({ n, q, u, c, a, m, dicho }) => ({ n: [dicho, n].filter(Boolean).join(' '), p: raiz(n), q, ...(u ? { u } : {}), c, ...(a ? { a } : {}), ...(m ? { m } : {}) }));
+  const pone = L => L.map(({ n, q, u, c, a, m, j, dicho }) => ({ n: [dicho, n].filter(Boolean).join(' '), p: raiz(n), q, ...(u ? { u } : {}), c, ...(a ? { a } : {}), ...(m ? { m } : {}), ...(j ? { j } : {}) }));
   if (!con.length) {
     if (r.centavos && r.duda) return r;
     // "dos aguas" sin precio: el dos no es dinero. Se propone el precio de la última vez.
-    const cuenta = C.every(x => !x.dicho || x.q < 1 || UNO.has(norm(x.dicho)) || (x.q <= 30 && /s$/.test(norm(x.n).split(' ')[0]))); if (!cuenta) return r;
+    const cuenta = C.every(x => !x.dicho || x.q <= 1 || UNO.has(norm(x.dicho)) || (x.q <= 30 && /s$/.test(norm(x.n).split(' ')[0]))); if (!cuenta) return r;
     for (const x of C) { const u = memoria(raiz(x.n)); if (u) { x.c = Math.round(u * x.q); if (x.q > 1) x.u = u; x.m = true; } }
     if (C.every(x => x.c)) return { ...r, centavos: C.reduce((a, x) => a + x.c, 0), concepto: texto2, items: pone(C), recordado: true, duda: false };
+    if (C.length > 1) return { ...r, centavos: C.reduce((a, x) => a + (x.c || 0), 0), concepto: texto2, items: pone(C.map(x => x.c ? x : { ...x, c: 0 })), recordado: C.some(x => x.m), falta: true, duda: false };
     return { ...r, centavos: 0, concepto: texto2, duda: false };
   }
   if (sin.length) {
@@ -119,9 +135,11 @@ export function leer(texto, clientes, idioma = 'es', memoria = () => 0) {
     // A una cosa no se le dijo precio y nunca se ha apuntado: se enseña vacía para que la persona lo ponga
     return { ...r, centavos: C.reduce((a, x) => a + (x.c || 0), 0), concepto: texto2, items: pone(C.map(x => x.c ? x : { ...x, c: 0 })), recordado: sin.some(x => x.m), falta: sin.some(x => !x.c), duda: false };
   }
-  const suma = C.reduce((a, x) => a + x.c, 0);
   for (const x of C) if (x.a && memoria(raiz(x.n)) === x.u) delete x.a;
-  if (C.length === 1 && !C[0].u) return suma === r.centavos ? { ...r, items: pone(C) } : r;
+  // "2 tortrix 1.50": ¿los dos o cada uno? El precio de la última vez lo dice; si no hay, se dejan las dos a la mano
+  for (const x of C) if (x.j) { const u = memoria(raiz(x.n)), lej = v => Math.abs(Math.log(v / u)); if (!u) continue; delete x.j; if (lej(x.c) < lej(x.c / x.q)) { x.u = x.c; x.c *= x.q; x.a = true; } }
+  const suma = C.reduce((a, x) => a + x.c, 0);
+  if (C.length === 1 && !C[0].u) return suma === r.centavos || C[0].j ? { ...r, items: pone(C) } : r;
   if (r.duda && suma !== r.centavos && !C.some(x => x.u)) return r;
   return { ...r, centavos: suma, concepto: texto2, items: pone(C), duda: C.some(x => x.a), porA: C.some(x => x.a) };
 }

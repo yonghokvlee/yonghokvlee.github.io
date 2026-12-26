@@ -209,6 +209,8 @@ function largoNombre(z, clientes) {
   const K = z.map(t => t.k);
   let mejorN = 0;
   for (const c of clientes) for (const nom of [c.nombre, ...(c.alias || [])]) { const m = nom.split(/\s+/).length; if (m > mejorN && m <= K.length && igual(nom, z.slice(0, m).map(t => t.piso ? t.o : t.k).join(' '))) mejorN = m; }
+  // "Juan Carlos Pérez" no es el Juan Carlos que ya está
+  if (mejorN > 1 && !TITULO.has(K[0]) && APELLIDO.has(K[mejorN]) && !PRODUCTO.has(K[mejorN])) return mejorN + 1;
   let i = TITULO.has(K[0]) ? 1 : 0;
   const corta = k => !k || PRODUCTO.has(k) || k in UNI || k in DEC || k in CEN || ARTICULO.has(k) || /^\d/.test(k);
   if (K[0] === 'la' || K[0] === 'el') { i = apodo(K, 0) || i; i = Math.max(seña(K, i, corta), pariente(K, 0, corta)); }

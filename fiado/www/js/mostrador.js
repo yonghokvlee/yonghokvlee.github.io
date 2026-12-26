@@ -2,7 +2,7 @@
 // se dice "ayer", se cuenta quién no pagó. Aquí se separa cada cosa y se marca lo que no quedó claro.
 // Nada de esto apunta solo: la app siempre enseña el vale y la persona lo confirma.
 import { entender, norm, partir, montos, numero, PRODUCTO, PAGO, FIO, TITULO } from './parse.js';
-import { leer, limpiar, raiz } from './vale.js';
+import { leer, limpiar, raiz, separa } from './vale.js';
 import { esIngles, deIngles, esCoreano } from './idiomas.js';
 
 export const NOMBRES = new Set('ana maria marta martha rosa carmen juana lucia luz vilma sandra wendy heidy aura elsa gloria irma blanca mirna yesenia karla carla ingrid floridalma candelaria petrona telma dora zoila olga silvia brenda mayra lupe lupita guadalupe claudia patricia paty sonia norma nora lidia lesbia leticia lety miriam ericka erika evelyn jessica yesica karina karen katy monica veronica vero gabriela gaby andrea sofia isabel chabela elena estela esther ester delia delmy dina doris edith elvira emilia flor francisca concepcion concha chonita josefa julia laura lorena magda magdalena marina marleny mercedes meches nancy natalia ofelia pamela paola paula petronila raquel rebeca reina ruth sara susana teresa tere tomasa valeria virginia yolanda yoli jose juan carlos luis pedro mynor byron otto selvin nery julio mario victor edgar hugo rolando chepe beto neto paco kevin brandon brayan bryan elmer wilson erick erik fredy rigoberto tomas cristian danilo marvin miguel manuel jorge francisco antonio alberto roberto ricardo raul oscar pablo ramon rafael ruben samuel santiago sergio walter william wilmer josue jonathan henry gerson gustavo felipe fernando esteban ernesto enrique edwin eduardo diego david daniel cesar arturo armando angel andres alex alejandro abel tino toño tono quique lencho moncho nando memo peter john mary john mike susan linda james robert michael'.split(' '));
@@ -29,7 +29,7 @@ export function pulir(s) {
   s = s.replace(I('B<(?:vino|pas[oó]) a (?:pagar|abonar|dejar|cancelar)(?:me|le)?>B'), 'pagó');
   s = s.replace(I('B<(?:vino|pas[oó]) (?:a )?(?:por|traer|llevar|comprar)>B'), 'llevó');
   { const m = I(`^((?:\\p{L}+[\\s,]+){0,3}?)mi (?:${PAR}|amig[oa]|cuate) (\\p{L}{3,})`).exec(s); if (m && !PRODUCTO.has(norm(m[2])) && !numero(partir(m[2]), 0) && !esPago(m[2]) && !esFio(m[2]) && !FIO.has(norm(m[2]))) s = m[1] + s.slice(m[0].length - m[2].length); }
-  s = sinDe(s.replace(I(`B<(?:la|el) (?=(?:${TIT})\\s+(?!del?\\s)\\p{L}{3})`), '').replace(I('B<a un[oa](?=[\\s,.]*$|\\s*,|\\s+y\\s|\\s+quetzal)'), 'a 1'));
+  s = separa(s); s = sinDe(s.replace(I(`B<(?:la|el) (?=(?:${TIT})\\s+(?!del?\\s)\\p{L}{3})`), '').replace(I('B<a un[oa](?=[\\s,.]*$|\\s*,|\\s+y\\s|\\s+quetzal)'), 'a 1'));
   return s.replace(/\bc\/\s?u\b/gi, 'cada uno').replace(/(?<!\p{L})(?:al?\s+)?(?:(?:tel[eé]?fono|tel|n[uú]mero|cel)\.?\s+)?(?<!\d)(?:\d{4}[- ]\d{4}|\d{8,})(?!\d)/giu, ' ')
     .replace(/(^|\s)\.(\d)/g, '$10.$2').replace(/(\d)\s*\+\s*(?=\d)/g, '$1 y ').replace(/(?<![\d.])(\d{1,3})[ .](\d{3})(?![\d.])/g, '$1$2')
     .replace(I(`B<(${DEC}) (${UNID})(?=[\\s,.]*$|\\s+quetzal|\\s+varas|\\s+pesos)`), '$1 y $2').replace(I(`B<veinte (${UNID})(?=[\\s,.]*$|\\s+quetzal)`), (_, u) => 20 + ({ un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9 })[u.toLowerCase()] + '')

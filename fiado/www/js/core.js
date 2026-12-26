@@ -104,11 +104,14 @@ export function telefono(s) { let n = String(s || '').replace(/\D/g, ''); if (n.
 export const enlace = (tel, txt) => `https://wa.me/${telefono(tel)}?text=${encodeURIComponent(txt)}`;
 // Cuaderno dañado: se rescata lo que sí se puede leer, en vez de no abrir.
 const buenosP = p => Object.fromEntries(Object.entries(p && typeof p === 'object' ? p : {}).filter(([, x]) => x && typeof x.n === 'string' && x.n && Number.isInteger(x.u) && x.u > 0 && Number.isFinite(x.t)));
+const ent = n => Number.isInteger(n) && n > 0;
+// Un precio dañado en una cosa no puede dañar lo que se apunte después
+function sanaItems(M) { for (const m of M) if (m.items) { if (!Array.isArray(m.items) || !m.items.length || !m.items.every(x => x && typeof x.n === 'string' && ent(x.c))) { delete m.items; continue; } for (const x of m.items) { if (!ent(x.u)) delete x.u; if (!(Number.isFinite(x.q) && x.q > 0)) x.q = 1; if (typeof x.p !== 'string') delete x.p; } } return M; }
 export function sanar(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.clientes) || !Array.isArray(d.movs)) return null;
   const clientes = d.clientes.filter(c => c && typeof c.id === 'string' && typeof c.nombre === 'string'), ids = new Set(clientes.map(c => c.id));
   const movs = d.movs.filter(m => m && ids.has(m.cid) && Number.isInteger(m.c) && m.c > 0 && ['fio', 'pago'].includes(m.tipo) && Number.isFinite(m.t));
-  for (const m of movs) if (m.items && !(Array.isArray(m.items) && m.items.every(x => x && typeof x.n === 'string' && Number.isFinite(x.c)))) delete m.items;
+  sanaItems(movs);
   const x = { ...nuevo(), ...d, clientes, movs, precios: buenosP(d.precios) }; for (const k of ['tienda', 'dueno']) if (typeof x[k] !== 'string') x[k] = ''; if (!['es', 'en', 'ko'].includes(x.idioma)) x.idioma = 'es';
   return { db: x, perdidos: d.clientes.length - clientes.length + d.movs.length - movs.length };
 }
@@ -119,7 +122,7 @@ export function rescatar(textos) {
 }
 export const ultimoFio = (db, cid) => movsDe(db, cid).filter(m => m.tipo === 'fio' && !m.inicial).at(-1);
 // Precio por unidad de la última vez que se fió ese producto
-export function precio(db, p) { const h = Object.hasOwn(db.precios || {}, p) && db.precios[p]; for (let i = db.movs.length - 1; i >= 0; i--) { const m = db.movs[i]; if (h && m.t < h.t) return h.u; if (m.anulado || !m.items) continue; const x = m.items.find(x => x.p === p && x.q > 0); if (x) return x.u || Math.round(x.c / x.q); } return h?.u || 0; }
+export function precio(db, p, llave = x => x) { const h = Object.hasOwn(db.precios || {}, p) && db.precios[p]; for (let i = db.movs.length - 1; i >= 0; i--) { const m = db.movs[i]; if (h && m.t < h.t) return h.u; if (m.anulado || !m.items) continue; const x = m.items.find(x => x.p && llave(x.p) === p && x.q > 0); if (x) return x.u || Math.round(x.c / x.q); } return h?.u || 0; }
 
 export function leerRespaldo(txt) {
   const d = JSON.parse(txt);
@@ -127,7 +130,7 @@ export function leerRespaldo(txt) {
   if (d.clientes.some(c => typeof c.id !== 'string' || typeof c.nombre !== 'string')) throw new Error('formato');
   const ids = new Set(d.clientes.map(c => c.id));
   if (d.movs.some(m => !ids.has(m.cid) || !Number.isInteger(m.c) || m.c <= 0 || !['fio', 'pago'].includes(m.tipo) || !Number.isFinite(m.t))) throw new Error('formato');
-  return { ...nuevo(), ...d, precios: buenosP(d.precios) };
+  sanaItems(d.movs); return { ...nuevo(), ...d, precios: buenosP(d.precios) };
 }
 
 // Lo más bonito que pasó hoy, siempre cierto: quién quedó en cero, si entró más de lo que se fió, o que nada quedó sin apuntar.
