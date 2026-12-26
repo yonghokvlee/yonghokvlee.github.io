@@ -11,10 +11,10 @@ export const SUBTEMA = new Map<string, string>();
 for (const i of ITEMS) { const s = subtemaDe(i); if (s !== undefined) { DE_SUBTEMA[i.m][i.t][s].push(i.id); SUBTEMA.set(i.id, `${i.m}-${i.t}-${s}`); } }
 /** Preguntas distintas que hay que acertar para dar por bueno un subtema. */
 const PIDE = 3;
-/** Lo que ya se contestó nunca vuelve a «Sin ver», aunque se haya fallado todo: se sentía como perder lo hecho. Practicado: tres distintas (o todas, si trae menos) y por lo menos tres de cada cuatro vistas, para que un tropiezo no borre lo ganado. */
+/** Lo que ya se contestó nunca vuelve a «Sin ver», aunque se haya fallado todo: se sentía como perder lo hecho. Practicado: tres distintas (o todas, si trae menos) y ninguna fallada pendiente. Con una pendiente decía «practicado» a quien acababa de fallar dos veces lo mismo. */
 export function estado(m: Memoria, ids: string[]): Estado {
   const v = ids.filter((id) => m[id]), salen = v.filter((id) => !m[id].e).length;
-  return !v.length ? 0 : salen >= Math.min(PIDE, ids.length) && salen >= 0.75 * v.length ? 2 : 1;
+  return !v.length ? 0 : salen >= Math.min(PIDE, ids.length) && salen === v.length ? 2 : 1;
 }
 export const estados = (m: Memoria, mat: Materia): Estado[][] => DE_SUBTEMA[mat].map((t) => t.map((ids) => estado(m, ids)));
 /** Todos los subtemas de las pruebas de la persona, en una sola tira. Sirve para comparar antes y después. */

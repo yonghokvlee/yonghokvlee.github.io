@@ -109,7 +109,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Primero paréntesis, después potencias y raíces, luego multiplicación y división, y al final suma y resta. Si empatan, de izquierda a derecha.', '2 + 3 × 4² = 2 + 3 × 16 = 50.'],
       ['Primo: mayor que 1 y solo se divide exacto entre 1 y él mismo. Es divisible entre 3 si sus cifras suman un múltiplo de 3; entre 9, si suman uno de 9. MCD: el mayor que divide a los dos. MCM: el primer múltiplo que comparten.', '17 es primo. 252 se divide entre 9, porque 2 + 5 + 2 = 9. De 12 y 18, el MCD es 6 y el MCM es 36.'],
       ['Para simplificar una raíz, sacá el cuadrado perfecto. Para ubicarla, buscá los cuadrados vecinos. En un exponente fraccionario, el de abajo es la raíz y el de arriba, la potencia.', '√12 = √4 × √3 = 2√3. √20 está entre √16 = 4 y √25 = 5. 27^(2/3): raíz cúbica de 27 es 3, y 3² = 9.'],
-      ['Para sumar o restar, los números de abajo (denominadores) deben ser iguales: buscá un múltiplo de los dos. Para multiplicar, arriba por arriba y abajo por abajo. Para dividir, volteá la segunda y multiplicá. Al final, simplificá.', '1/2 + 1/3 = 3/6 + 2/6 = 5/6. 2/3 × 3/4 = 6/12 = 1/2. 1/2 ÷ 1/4 = 1/2 × 4/1 = 2.'],
+      ['Para sumar o restar, los números de abajo (denominadores) deben ser iguales: buscá un múltiplo de los dos. Para multiplicar, arriba por arriba y abajo por abajo. Para dividir, volteá la segunda y multiplicá. Al final, simplificá.', '3/4 + 1/6 = 9/12 + 2/12 = 11/12. 5/8 ÷ 1/4 = 5/8 × 4/1 = 20/8 = 5/2.'],
     ],
     [
       ['Una razón compara dos cantidades dividiéndolas. Dos razones iguales forman una proporción, y al multiplicar en cruz dan lo mismo.', '2/3 = x/12: 3x = 24, así que x = 8.'],
@@ -126,7 +126,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     ],
     [
       ['Lo que hacés de un lado, hacelo del otro. Si hay paréntesis, repartí el número de afuera. Juntá las x de un lado y los números del otro. Al final, dividí entre el número que acompaña a la x.', '5x + 1 = 2x + 13: queda 3x = 12, así que x = 4. 4(x − 1) = 20: 4x − 4 = 20, 4x = 24 y x = 6. También sale dividiendo primero entre 4: x − 1 = 5.'],
-      ['Para ax² + bx + c = 0: x = (−b ± √(b² − 4ac)) ÷ (2a). Si b² − 4ac es positivo hay dos soluciones reales; si es 0, una; si es negativo, ninguna.', 'x² − 5x + 6 = 0 es (x − 2)(x − 3) = 0: x = 2 o x = 3.'],
+      ['Si no se puede factorizar ax² + bx + c = 0, se usa la fórmula. Lo de adentro de la raíz avisa: si b² − 4ac es positivo hay dos soluciones reales; si es 0, una; si es negativo, ninguna.', 'x² − 5x + 6 = 0 es (x − 2)(x − 3) = 0: x = 2 o x = 3.'],
       ['Se resuelve como una ecuación, pero al multiplicar o dividir entre un negativo se voltea el signo.', '−5x < 20: x > −4.'],
       ['Corchete [ ] incluye el extremo y paréntesis ( ) no. El infinito siempre va con paréntesis.', 'x ≥ 2 es [2, ∞). −1 < x ≤ 4 es (−1, 4].'],
       ['Despejar es dejar sola una letra. Deshacé las operaciones una por una, de afuera hacia adentro.', 'P = 2a + 2b: P − 2b = 2a, así que a = (P − 2b) ÷ 2.'],
@@ -136,13 +136,13 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     [
       ['Factorizar es escribir una suma como multiplicación. Primero sacá el factor común. Después probá: diferencia de cuadrados, a² − b² = (a + b)(a − b), o, en x² + bx + c, dos números que sumen b y multiplicados den c.', 'x² + 7x + 12: 3 + 4 = 7 y 3 × 4 = 12. Queda (x + 3)(x + 4).'],
       ['Entre un solo término, dividí cada parte y restá los exponentes. Entre x − a, el residuo es el valor del polinomio cuando x = a.', '(6x² + 9x) ÷ 3x = 2x + 3. x² + 3x + 1 entre x − 2: el residuo es 4 + 6 + 1 = 11.'],
-      ['Factorizá arriba y abajo y cancelá los factores que se repiten. Solo se cancelan factores, nunca pedazos de una suma.', '(x² − 16) ÷ (x + 4) = (x + 4)(x − 4) ÷ (x + 4) = x − 4, con x distinto de −4.'],
+      ['Factorizá arriba y abajo y cancelá los factores que se repiten. Solo se cancelan factores, nunca pedazos de una suma.', 'Aquí se cancela x + 4, que está arriba y abajo. Vale para toda x menos −4, que haría 0 el de abajo.'],
     ],
     [
       ['En una función, a cada x le toca una sola y. En la gráfica, cualquier línea vertical la corta una vez como máximo.', 'f(x) = 2x + 1: f(3) = 2 × 3 + 1 = 7.'],
       ['Dominio: las x que se pueden usar. Rango: las y que salen. No se divide entre 0 ni se saca raíz cuadrada de un negativo.', 'En 1/(x − 4), x no puede ser 4. En √(x − 1), x ≥ 1.'],
       ['y = mx + b: m es la pendiente y b es donde corta el eje y. La pendiente es lo que sube entre lo que avanza.', 'Por (2, 1) y (4, 11): m = (11 − 1) ÷ (4 − 2) = 5.'],
-      ['y = ax² + bx + c es una parábola. Abre hacia arriba si a es positivo y hacia abajo si es negativo. Su vértice está en x = −b ÷ (2a).', 'y = x² − 6x + 5: el vértice está en x = 6 ÷ 2 = 3.'],
+      ['y = ax² + bx + c es una parábola. Abre hacia arriba si a es positivo y hacia abajo si es negativo. Su vértice, el punto más bajo o más alto, sale con la fórmula.', 'y = x² − 6x + 5: el vértice está en x = 6 ÷ 2 = 3.'],
       ['Mirá qué le pasó a la curva. f(x) + 3 la sube 3. f(x − 3) la mueve 3 a la derecha.', 'y = x² − 4 es la parábola de siempre, 4 más abajo.'],
     ],
     [
@@ -178,7 +178,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     [
       ['Un escalar es solo un número con su unidad. Un vector tiene además dirección y sentido.', 'Escalares: masa, tiempo, temperatura, rapidez. Vectores: fuerza, velocidad, desplazamiento.'],
       ['Un vector se dibuja como flecha: el largo es la magnitud, la inclinación es la dirección y la punta es el sentido. Se usa una escala.', 'Con 1 cm = 10 N, una fuerza de 35 N mide 3.5 cm.'],
-      ['Con el ángulo medido desde el eje x: Aₓ = A cos θ y Aᵧ = A sen θ.', '10 N a 30°: Aᵧ = 10 × 0.5 = 5 N.'],
+      ['Con el ángulo medido desde el eje x: Ax = A cos θ y Ay = A sen θ.', '10 N a 30°: Ay = 10 × 0.5 = 5 N.'],
       ['Hacia el mismo lado se suman, en contra se restan y a 90° se usa Pitágoras. En general, se suman las x con las x y las y con las y.', '3 al este y 4 al norte: √(9 + 16) = 5.'],
       ['El producto punto da un número: A · B = AB cos θ, y es cero si forman 90°. El producto cruz da un vector perpendicular a los dos: su tamaño es AB sen θ, y es cero si son paralelos.', '(2, 3) · (4, 1) = 2 × 4 + 3 × 1 = 11.'],
     ],
@@ -186,7 +186,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Distancia es todo lo que caminaste. Desplazamiento es la línea recta de donde saliste a donde terminaste, con dirección.', 'Das una vuelta completa a una cancha de 400 m: distancia 400 m, desplazamiento 0.'],
       ['Rapidez media = distancia ÷ tiempo. Velocidad media = desplazamiento ÷ tiempo, y lleva dirección. Para pasar de km/h a m/s, dividí entre 3.6.', '72 km/h ÷ 3.6 = 20 m/s.'],
       ['Es la velocidad en un instante exacto, no el promedio del viaje. En la gráfica de posición y tiempo, es la pendiente en ese punto.', 'Vas a 60 km/h en promedio, pero al pasar el túmulo vas a 10: esa es la de ese instante.'],
-      ['Aceleración es cuánto cambia la velocidad cada segundo: a = (v − v₀) ÷ t. Si es constante: v² = v₀² + 2ad, y d = v₀t + ½at².', 'De 5 a 17 m/s en 4 s: 12 ÷ 4 = 3 m/s².'],
+      ['Aceleración es cuánto cambia la velocidad cada segundo. Si es constante sirven estas tres. La primera da la aceleración; la segunda, cuánto avanzó; la tercera se usa si no te dan el tiempo.', 'De 5 a 17 m/s en 4 s: 12 ÷ 4 = 3 m/s².'],
     ],
     [
       ['En posición y tiempo, la pendiente es la velocidad. En velocidad y tiempo, la pendiente es la aceleración y el área es el desplazamiento.', 'Una línea horizontal en posición y tiempo: está quieto. En velocidad y tiempo: va a velocidad constante.'],
@@ -202,7 +202,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Primera (inercia): sin fuerza neta, nada cambia su movimiento. Segunda: a más fuerza, más aceleración; a más masa, menos (F = ma). Tercera: cuando un cuerpo empuja a otro, el otro lo empuja igual y en contra.', 'Jalás rápido el mantel y los platos se quedan en su lugar: inercia.'],
       ['La fuerza neta es la suma de todas, y F = m · a. Si querés la aceleración, dividí la fuerza entre la masa.', '20 N empujan 5 kg y 5 N frenan: (20 − 5) ÷ 5 = 3 m/s².'],
       ['Masa es la cantidad de materia, en kg, y es igual en todas partes. Peso es la fuerza de la gravedad: P = m · g, en newtons.', '60 kg pesan unos 600 N aquí. En la Luna siguen siendo 60 kg, pero pesan la sexta parte.'],
-      ['Hay equilibrio cuando las fuerzas suman cero. El cuerpo está quieto o va en línea recta a velocidad constante.', 'Dos personas jalan una cuerda con 50 N cada una, en contra: suma cero y nadie se mueve.'],
+      ['Hay equilibrio cuando las fuerzas suman cero. El cuerpo está quieto o va en línea recta a velocidad constante.', 'Dos personas jalan una cuerda con 50 N cada una, en contra: suma cero, y la cuerda que estaba quieta sigue quieta.'],
       ['Internas son las que se hacen las partes de un sistema entre sí, y se cancelan. Solo una fuerza externa cambia el movimiento del sistema completo.', 'Jalarte el pelo no te levanta: es interna. Que otro te cargue, sí: es externa.'],
       ['Las dos fuerzas son iguales, contrarias y actúan sobre cuerpos distintos. Por eso no se cancelan.', 'El pie empuja el suelo hacia atrás; el suelo empuja el pie hacia adelante.'],
       ['Se dibuja solo el cuerpo, con todas las fuerzas que otros le hacen: peso hacia abajo, normal perpendicular a la superficie, fricción contra el deslizamiento y tensión a lo largo de la cuerda.', 'Un libro quieto en la mesa: peso abajo, normal arriba.'],
@@ -220,7 +220,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     ],
     [
       ['En el elástico se conservan la cantidad de movimiento y la energía cinética. Los cuerpos se separan sin quedar deformados.', 'Dos bolas iguales chocan de frente, una quieta: la que venía se para y la otra sale con su velocidad.'],
-      ['En el inelástico se conserva la cantidad de movimiento, pero parte de la energía cinética se va en calor y deformación. Si quedan pegados: v = (m₁v₁ + m₂v₂) ÷ (m₁ + m₂).', '2 kg a 6 m/s pega con 1 kg quieto: 12 ÷ 3 = 4 m/s.'],
+      ['En el inelástico se conserva la cantidad de movimiento, pero parte de la energía cinética se va en calor y deformación. Si quedan pegados, los dos llevan la misma velocidad: lo que traían entre la masa de los dos.', '2 kg a 6 m/s pega con 1 kg quieto: 12 ÷ 3 = 4 m/s.'],
       ['En fuerza y tiempo, el área es el impulso. En velocidad y tiempo, el choque es el cambio brusco; si después las dos líneas van juntas, quedaron pegados.', 'Un triángulo de 100 N y 0.2 s: ½ × 0.2 × 100 = 10 N·s.'],
     ],
   ],
@@ -253,7 +253,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Protón positivo y neutrón sin carga, en el núcleo. Electrón negativo, afuera. Z son los protones y A los protones más los neutrones.', 'Sodio, Z = 11 y A = 23: 23 − 11 = 12 neutrones.'],
       ['Isótopos: mismo elemento y mismos protones, con distinto número de neutrones.', 'Hidrógeno, deuterio y tritio: 1 protón los tres, con 0, 1 y 2 neutrones.'],
       ['Si un átomo pierde electrones queda positivo (catión). Si gana, queda negativo (anión). Los protones no cambian.', 'Ca²⁺ perdió 2 electrones: 20 − 2 = 18.'],
-      ['Los electrones llenan en este orden: 1s², 2s², 2p⁶, 3s², 3p⁶, 4s², 3d¹⁰. Los del último nivel son los de valencia.', 'Cloro (17): 1s² 2s² 2p⁶ 3s² 3p⁵. Tiene 7 de valencia.'],
+      ['Dice dónde están los electrones: en 3p⁵, nivel 3, zona p y 5 electrones. Se llenan en orden: 1s², 2s², 2p⁶, 3s², 3p⁶, 4s², 3d¹⁰. Los del último nivel son los de valencia: con ellos se une a otros.', 'Cloro (17): 1s² 2s² 2p⁶ 3s² 3p⁵. Tiene 7 de valencia.'],
       ['Los períodos son filas y los grupos, columnas. En un grupo se parecen porque tienen el mismo número de electrones de valencia. El radio crece hacia abajo y hacia la izquierda.', 'Grupo 1: alcalinos. Grupo 17: halógenos. Grupo 18: gases nobles.'],
     ],
     [
@@ -265,7 +265,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Síntesis: A + B → AB. Descomposición: AB → A + B. Sustitución: uno toma el lugar de otro. Doble sustitución: intercambian pareja. Combustión: con O₂, suelta calor; un hidrocarburo da CO₂ y agua.', 'Zn + 2HCl → ZnCl₂ + H₂ es sustitución: el zinc toma el lugar del hidrógeno.'],
     ],
     [
-      ['Un mol son 6.022 × 10²³ partículas de lo que sea. Masa molar: lo que pesa un mol, en gramos. Moles = gramos ÷ masa molar.', '2 mol de átomos: 2 × 6.022 × 10²³ = 1.2044 × 10²⁴.'],
+      ['Los átomos no se pueden contar uno por uno, así que se pesan. Un mol es una cantidad, como una docena, pero de 6.022 × 10²³ partículas. Masa molar es lo que pesa un mol. Moles = gramos ÷ masa molar.', 'Un mol de agua pesa 18 g. Si tenés 36 g, son 2 mol.'],
       ['El número pequeño cuenta el átomo que tiene antes. Si hay paréntesis, multiplica todo lo de adentro.', 'Ca(OH)₂: 1 Ca, 2 O y 2 H. Son 5 átomos.'],
       ['Sumá las masas de todos los átomos de la fórmula. Sale en g/mol.', 'CO₂: 12 + 2 × 16 = 44 g/mol.'],
       ['Masa del elemento en la fórmula ÷ masa molar × 100.', 'Hidrógeno en el agua: 2 ÷ 18 × 100 ≈ 11.1 %.'],

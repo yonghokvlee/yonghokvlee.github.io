@@ -96,7 +96,7 @@ const FIS: [number, ...Fila][] = [
   [5, 3, 'Un libro está quieto sobre una mesa. La reacción al peso del libro actúa sobre…', 'la Tierra', 'la mesa', 'el libro', 'el aire', 'La Tierra atrae al libro y el libro atrae a la Tierra.'],
   [5, 3, 'Vas subiendo en un elevador y empieza a frenar. Una balanza bajo tus pies marca…', 'menos que tu peso', 'más que tu peso', 'tu peso', 'cero', 'La aceleración es hacia abajo, así que el piso empuja menos.'],
   [5, 3, 'Una caja va por un piso plano a velocidad constante mientras la empujás en horizontal con 30 N. ¿Cuánto vale la fricción?', '30 N', '0 N', '15 N', 'Más de 30 N', 'Sin aceleración, las fuerzas se equilibran.'],
-  [5, 2, 'En la Luna, ¿qué cambia en un astronauta?', 'Su peso, no su masa', 'Su masa, no su peso', 'Los dos', 'Ninguno', 'La masa es la misma; la gravedad es menor.'],
+  [5, 2, 'En la Luna, ¿qué cambia en un astronauta?', 'Su peso, no su masa', 'Su masa, no su peso', 'Su peso y su masa', 'Ni su peso ni su masa', 'La masa es la misma; la gravedad es menor.'],
   [6, 2, 'Dos personas suben la misma carga a la misma altura, una más rápido. ¿Qué es distinto?', 'La potencia', 'El trabajo', 'La masa', 'La energía potencial', 'La potencia es trabajo entre tiempo.'],
   [7, 3, '¿Por qué duele menos caer si doblás las rodillas?', 'La fuerza se reparte en más tiempo', 'Se pierde masa', 'Baja la gravedad', 'Aumenta el impulso', 'Con el mismo impulso y más tiempo, la fuerza es menor.'],
   [7, 3, 'Un camión y una pelota tienen la misma cantidad de movimiento. ¿Cuál va más rápido?', 'La pelota', 'El camión', 'Van igual', 'Ninguno se mueve', 'Con menos masa hace falta más velocidad.'],

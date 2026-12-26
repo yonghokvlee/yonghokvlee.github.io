@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -32,6 +32,8 @@ export function Redondo({ d, onPress, nombre, testID, color }: { color?: string;
 }
 /** Curvas de nivel, como en el mapa de un sendero. */
 export const Curvas = () => <View pointerEvents="none" style={StyleSheet.absoluteFill}><Svg width="100%" height="100%" viewBox="0 0 360 240" preserveAspectRatio="xMaxYMin slice"><Path d={CURVAS} stroke="#1D535E" strokeWidth={1.1} fill="none" /></Svg></View>;
+/** Baja la pantalla tantos puntos. */
+export const Correr = createContext<(dy: number) => void>(() => {});
 /** Lo que el pie necesita saber de la pantalla: si ya se llegó abajo y cómo seguir bajando. */
 export type Rollo = { fin: boolean; bajar: () => void };
 export function Pantalla({ children, titulo, salir, pie, fondo = C.hoja, cabeza, vista, banda, tinte }: { /** Color del pie: verde o rojo cuando dice cómo le fue. */ tinte?: string; /** Franja oscura de lado a lado, para el resultado. */ banda?: ReactNode; children: ReactNode; titulo?: string; salir?: () => void; pie?: ReactNode | ((r: Rollo) => ReactNode); fondo?: string; cabeza?: ReactNode; vista?: string }) {
@@ -46,7 +48,7 @@ export function Pantalla({ children, titulo, salir, pie, fondo = C.hoja, cabeza,
       {salir ? <Redondo d={cabeza ? I.x : I.atras} onPress={salir} nombre={tr(cabeza ? 'Salir' : 'Regresar')} testID="atras" color={banda ? C.nube : C.tinta} /> : null}
       <View style={{ flex: 1 }}>{cabeza ?? (titulo ? <T accessibilityRole="header" style={{ fontFamily: F.g, fontSize: 24, lineHeight: 29, color: banda ? C.nube : C.tinta }}>{titulo}</T> : null)}</View>
     </View>
-    <ScrollView ref={rollo} scrollEventThrottle={48} onScroll={(x) => mide({ y: x.nativeEvent.contentOffset.y })} onContentSizeChange={(_, todo) => mide({ todo })} onLayout={(x) => { mide({ ve: x.nativeEvent.layout.height }); acomodar(); }} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: banda ? 0 : 8, paddingBottom: 24, alignItems: 'center' }}>{banda ? <View style={{ alignSelf: 'stretch', marginHorizontal: -20, paddingHorizontal: 20, paddingBottom: 22, marginBottom: 6, backgroundColor: C.noche, alignItems: 'center', overflow: 'hidden' }}><Curvas /><Entra style={e.ancho}>{banda}</Entra></View> : null}<Entra style={e.ancho} ms={banda ? 320 : 200}>{children}</Entra></ScrollView>
+    <ScrollView ref={rollo} scrollEventThrottle={48} onScroll={(x) => mide({ y: x.nativeEvent.contentOffset.y })} onContentSizeChange={(_, todo) => mide({ todo })} onLayout={(x) => { mide({ ve: x.nativeEvent.layout.height }); acomodar(); }} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: banda ? 0 : 8, paddingBottom: 24, alignItems: 'center' }}>{banda ? <View style={{ alignSelf: 'stretch', marginHorizontal: -20, paddingHorizontal: 20, paddingBottom: 22, marginBottom: 6, backgroundColor: C.noche, alignItems: 'center', overflow: 'hidden' }}><Curvas /><Entra style={e.ancho}>{banda}</Entra></View> : null}<Correr.Provider value={(dy) => { setTimeout(() => rollo.current?.scrollTo({ y: med.y + dy, animated: true }), 60); }}><Entra style={e.ancho} ms={banda ? 320 : 200}>{children}</Entra></Correr.Provider></ScrollView>
     {pie ? <View style={{ backgroundColor: tinte, borderTopWidth: 1, borderColor: sigue ? C.linea : 'transparent', paddingHorizontal: 20, paddingTop: 12, paddingBottom: Math.max(m.bottom, 12) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 8, opacity: typeof pie === 'function' && fin === null ? 0 : 1 }]}>{typeof pie === 'function' ? pie({ fin: !!fin, bajar: () => rollo.current?.scrollTo({ y: med.y + med.ve * 0.8, animated: true }) }) : pie}</View></View> : null}
   </View>;
 }

@@ -116,7 +116,7 @@ export const SEPTIMA: typeof SEXTA = [
     [3, 'Un cañón de 500 kg dispara una bala de 5 kg a 200 m/s. ¿Con qué rapidez retrocede?', '2 m/s', '20 m/s', '200 m/s', '0.5 m/s', '5 × 200 = 1,000, y 1,000 ÷ 500 = 2.'],
     [2, 'Antes de una explosión el objeto estaba quieto. Después, la cantidad de movimiento total de los pedazos es…', 'cero', 'la de los pedazos más grandes', 'la mayor posible', 'negativa', 'No actuó una fuerza externa, así que se conserva.']]],
   ['qui', 0, 0, [
-    [2, '¿Cuál pregunta es de química?', '¿Por qué el pan cambia al hornearse?', '¿A qué velocidad cae una piedra?', '¿Cuántos huesos tiene un gato?', '¿Por qué hay eclipses?', 'Al hornear se forman sustancias nuevas.'],
+    [2, '¿Cuál pregunta es de química?', '¿Por qué el pan cambia al hornearse?', '¿A qué velocidad cae una piedra?', '¿Cuántas especies de aves hay en Petén?', '¿Por qué hay eclipses?', 'Al hornear se forman sustancias nuevas.'],
     [2, 'Todo lo que tiene masa y ocupa un lugar es…', 'materia', 'energía', 'fuerza', 'calor', 'Es lo que estudia la química.']]],
   ['qui', 0, 1, [
     [2, 'Estudiar cómo el cuerpo saca energía de la glucosa es tema de…', 'la bioquímica', 'la química inorgánica', 'la mineralogía', 'la química analítica', 'Es la química de los seres vivos.'],

@@ -27,6 +27,7 @@ for ruta in ['barlow/400Regular/Barlow_400Regular', 'barlow/600SemiBold/Barlow_6
         nuevos[cod] = (p.glyph(), round(ancho))
     alto2 = caja(gs, cmap[0x2074]); cero = caja(gs, 'zero.numr'); sube = alto2[3] - caja(gs, 'four.numr')[3]
     copia(0x2011, cmap[0x2D], Transform(), gs[cmap[0x2D]].width)  # guion que no se corta: «-ecer» no debe quedar en dos renglones
+    trazo(0x200A, 0.07 * f['head'].unitsPerEm)  # respiro entre «)(»
     copia(0x2070, 'zero.numr', Transform().translate(0, sube), gs['zero.numr'].width)
     baja = -0.16 * f['head'].unitsPerEm - caja(gs, 'one.dnom')[1]
     for k, n in enumerate(NUM): copia(0x2080 + k, f'{n}.dnom', Transform().translate(0, baja), gs[f'{n}.dnom'].width)

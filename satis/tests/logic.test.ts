@@ -9,7 +9,8 @@ import { diasPara, marcarDia, numDia, SIN_RACHA, verRacha } from '../src/logic/d
 import { ITEMS, POR_ID } from '../src/data/banco.ts';
 import { CLAVES } from '../src/data/claves.ts';
 import { contar, DE_SUBTEMA, estado, SUBTEMA, tira } from '../src/logic/alcance.ts';
-import {CUANTAS, FOCO, primeroDe, REPASOS, aLaPrimera, clave, descansar, otraDeUbicar, practica, repasos, siguientes, type Hechos, type Paso} from '../src/logic/camino.ts';
+import { FORMULAS, partir } from '../src/data/formulas.ts';
+import {CUANTAS, FOCO, peorDe, primeroDe, REPASOS, aLaPrimera, clave, descansar, otraDeUbicar, practica, repasos, siguientes, type Hechos, type Paso} from '../src/logic/camino.ts';
 import { DETALLES } from '../src/data/detalles.ts';
 import { LECCIONES } from '../src/data/lecciones.ts';
 import { SUBTEMAS } from '../src/data/alcance.ts';
@@ -92,9 +93,9 @@ test('En una práctica no salen dos preguntas casi iguales si hay otras', () => 
 test('El mes de la prueba no se olvida cuando llega', () => {
   assert.equal(diasPara('2028-01', new Date(2028, 0, 5)), 0); assert.equal(diasPara('2028-01', new Date(2028, 1, 1)), null); assert.equal(diasPara('2028-01', new Date(2027, 11, 31)), 1);
 });
-test('Un tema va bien al acertar tres distintas; fallar dos lo regresa', () => {
+test('Un tema va bien al acertar tres distintas y no dejar ninguna fallada', () => {
   const ids = DE_SUBTEMA.len[0][0]; let m: Memoria = {}; assert.equal(estado(m, ids), 0); m = responder(m, ids[0], true, 0); assert.equal(estado(m, ids), 1); for (const id of ids) m = responder(m, id, true, 0); assert.equal(estado(m, ids), 2);
-  const a = tira(m, ['len']); m = responder(m, ids[0], false, 1); assert.equal(estado(m, ids), ids.length >= 4 ? 2 : 1, 'un tropiezo entre cuatro no borra lo ganado'); assert.equal(estado(responder({}, ids[0], false, 0), ids), 1, 'lo contestado ya no es «Sin ver»'); m = responder(m, ids[1], false, 1); assert.equal(estado(m, ids), 1); assert.equal(contar(a).bien, 1); assert.equal(aLaPrimera(m, ['len']).len.bien, ids.length, 'fallar después no cambia la primera vez');
+  const a = tira(m, ['len']); m = responder(m, ids[0], false, 1); assert.equal(estado(m, ids), 1, 'con una fallada pendiente no está practicado'); assert.equal(estado(responder({}, ids[0], false, 0), ids), 1, 'lo contestado ya no es «Sin ver»'); m = responder(m, ids[0], true, 3); assert.equal(estado(m, ids), 2, 'al acertarla otro día, vuelve'); assert.equal(contar(a).bien, 1); assert.equal(aLaPrimera(m, ['len']).len.bien, ids.length, 'fallar después no cambia la primera vez');
 });
 test('Practicando a diario se avanza: nunca sale dos veces el mismo tema el mismo día y se va abriendo la lista', () => {
   for (const [acierta, minimo] of [[0.9, 0.7], [0.6, 0.6]]) {
@@ -107,7 +108,7 @@ test('Practicando a diario se avanza: nunca sale dos veces el mismo tema el mism
 /** Cuatro días de alguien que lleva cuatro pruebas y ubicó una: qué temas le propone el botón y cuántas veces ve la misma pregunta. */
 const semana = (m: Materia, u: number, r: () => number, dias = 4) => {
   const sabe = (id: string) => r() < (POR_ID.get(id)!.m === m && POR_ID.get(id)!.t === u ? 0.3 : 0.7), mats: Materia[] = ['len', 'mat', 'fis', 'qui']; let [ids, mem] = ubicar(m, r, sabe); const temas: Paso[] = [], hechos: Hechos = {}, veces = new Map(ids.map((id) => [id, 1])), falladas = new Set(ids.filter((id) => !mem[id].p).map((id) => SUBTEMA.get(id)));
-  for (let d = 1; d <= dias; d++) { const [x] = siguientes(mem, mats, d, 3, hechos, d <= FOCO ? m : undefined), p = practica(mem, x, mats, d, r, hechos); temas.push(x); hechos[clave(x)] = d; for (const id of p.ids) { veces.set(id, (veces.get(id) ?? 0) + 1); mem = descansar(responder(mem, id, sabe(id), d), p.por[id], d); } }
+  for (let d = 1; d <= dias; d++) { const [x] = siguientes(mem, mats, d, 3, hechos, { m, n: FOCO + 1 - d }), p = practica(mem, x, mats, d, r, hechos); temas.push(x); hechos[clave(x)] = d; for (const id of p.ids) { veces.set(id, (veces.get(id) ?? 0) + 1); mem = descansar(responder(mem, id, sabe(id), d), p.por[id], d); } }
   return { temas, falladas, veces };
 };
 test('Lo que se encontró flojo se sigue enseñando, sin saltar a otra prueba, y las preguntas no se repiten a cada rato', () => {
@@ -146,9 +147,15 @@ test('La última cuenta la escoge la persona: tres opciones distintas y una sola
 test('Quien escoge una unidad empieza por lo que falló en ella, y después de ubicarse se queda en esa prueba', () => {
   const id = DE_SUBTEMA.mat[2][3][0], mem = responder({}, id, false, 1);
   assert.deepEqual(primeroDe(mem, 'mat', 2, {}), { m: 'mat', t: 2, s: 3 }); assert.equal(primeroDe({}, 'mat', 2, {}).s, 4, 'sin fallas, el orden para aprender');
-  for (const f of ['len', 'mat', 'fis'] as Materia[]) assert.equal(siguientes(mem, ['len', 'mat', 'fis'], 1, 3, {}, f)[0].m, f);
+  for (const f of ['len', 'mat', 'fis'] as Materia[]) assert.equal(siguientes(mem, ['len', 'mat', 'fis'], 1, 3, {}, { m: f, n: 2 })[0].m, f);
 });
 test('No se vuelve a preguntar lo que se acertó hoy mismo, si quedan otras tres', () => {
   const ids = DE_SUBTEMA.mat[2][7]; let mem: Memoria = {}; mem = responder(mem, ids[0], true, 5);
   assert.ok(!practica(mem, { m: 'mat', t: 2, s: 7 }, ['mat'], 5, conSemilla(1), {}).ids.includes(ids[0]));
 });
+test('Tras un simulacro se empieza por algo que se falló ahí, o por su base', () => {
+  const res = simulacro('fis', conSemilla(3)).map((id, i) => ({ id, bien: i % 3 !== 0 })); let mem: Memoria = {}; for (const x of res) mem = responder(mem, x.id, x.bien, 1);
+  const x = peorDe('fis', res)!, [va] = siguientes(mem, ['len', 'fis'], 1, 3, {}, { m: 'fis', n: 6, x }); assert.ok(res.some((y) => !y.bien && SUBTEMA.get(y.id) === clave(x))); assert.equal(clave(va.antes ?? va), clave(x));
+  assert.equal(peorDe('fis', res.map((y) => ({ ...y, bien: true }))), undefined);
+});
+test('Las fórmulas dibujadas son de un tema que existe y cierran sus llaves', () => { for (const [k, l] of Object.entries(FORMULAS)) { const [m, t, s] = k.split('-'); assert.ok(SUBTEMAS[m as Materia][+t][+s], k); for (const f of l) assert.ok(partir(f).length, f); } });

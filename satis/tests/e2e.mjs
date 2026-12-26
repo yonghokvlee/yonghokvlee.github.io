@@ -83,7 +83,7 @@ const toque = async (x) => { await id(x).click(); }, datos = () => p.evaluate(()
 const buenaDe = new Map(FIJAS.map((x) => [x.q + '|' + x.ok, x.ok]));
 // Contesta mirando las opciones: sabe la correcta de las fijas; en las de cálculo prueba la primera.
 const contestar = async (quiere = true) => {
-  const q = (await id('pregunta').innerText()).replace(/\u00a0/g, ' ').replace(/\u2011/g, '-').replace(/\u2060/g, ''), ops = (await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')))).map((s) => s.slice(3));
+  const q = (await id('pregunta').innerText()).replace(/\u00a0/g, ' ').replace(/\u2011/g, '-').replace(/[\u2060\u200a]/g, ''), ops = (await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')))).map((s) => s.slice(3));
   let k = ops.findIndex((o) => buenaDe.has(`${q}|${o}`)); if (!quiere && k >= 0) k = (k + 1) % 4; await toque(`op-${Math.max(0, k)}`); return k >= 0;
 };
 // Al contestar, la correcta tiene que quedar a la vista sin que la persona mueva la pantalla.
