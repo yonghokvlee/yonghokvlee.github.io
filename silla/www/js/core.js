@@ -57,7 +57,7 @@ export function buscar(s, q) {
 /** Quienes atienden. Con menos de dos, la agenda es de una sola persona y nada de esto se ve. */
 export const equipo = s => { const l = (s.eq || []).filter(q => !q.off); return l.length > 1 ? l : []; };
 /** Quienes hacen esos servicios. `no` guarda lo que cada persona no hace: un servicio nuevo lo hacen todas mientras no se diga. */
-export const hacen = (s, srv = []) => { const g = equipo(s), l = g.filter(q => !srv.some(i => q.no?.includes(i))); return l.length ? l : g; };
+export const hacen = (s, srv = []) => { const g = equipo(s), l = g.filter(q => !srv.some(i => q.no?.includes(i))); if (l.length) return l; const n = q => srv.filter(i => q.no?.includes(i)).length, m = Math.min(...g.map(n)); return g.filter(q => n(q) === m); }; // si nadie hace todo, quien haga más
 /** Columnas de un día: quienes atienden y quien ya no está pero dejó citas ese día. */
 export const columnas = (s, d) => { const g = equipo(s); if (!g.length) return g; const l = delDia(s, d); return (s.eq || []).filter(q => !q.off || l.some(c => c.eq === q.id)); };
 /** ¿Esta cita ocupa a `q`? Lo que no tiene persona (un bloqueo general) ocupa a todos. */
@@ -141,7 +141,7 @@ export function carriles(l) {
 /** Parte del horario ocupada, de 0 a 1. null si no se trabaja. */
 export function lleno(s, d) {
   const j = jornada(s, d); if (!j) return delDia(s, d).some(c => c.cli) ? 1 : null;
-  const g = equipo(s), uno = eq => 1 - libres(s, d, { min: 1, eq }).reduce((t, [a, b]) => t + b - a, 0) / (j[1] - j[0]);
+  const a = s.cfg.comida, com = a ? Math.max(0, Math.min(a[1], j[1]) - Math.max(a[0], j[0])) : 0, g = equipo(s), uno = eq => Math.max(0, 1 - com / (j[1] - j[0]) - libres(s, d, { min: 1, eq }).reduce((t, [a, b]) => t + b - a, 0) / (j[1] - j[0])) / Math.max(.01, 1 - com / (j[1] - j[0]));
   return g.length ? g.reduce((t, q) => t + uno(q.id), 0) / g.length : uno();
 }
 

@@ -4,8 +4,9 @@ appId: com.yonghokvlee.sillallena
 - extendedWaitUntil: {visible: "Español", timeout: 60000}
 - tapOn: "Español"
 - takeScreenshot: 0-presentacion
-- tapOn: "Empezar con mi salón"
+- tapOn: "Abrir mi salón"
 - takeScreenshot: 1-oficio
+- tapOn: "Uñas"
 - tapOn: "Abrir mi agenda"
 - tapOn: "Apuntar"
 - takeScreenshot: 2-horas

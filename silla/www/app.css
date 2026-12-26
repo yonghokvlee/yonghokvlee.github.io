@@ -460,3 +460,7 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 @media (max-height: 640px) { .h-espacios .guia ~ .cuerpo .chips, .h-espacios .guia ~ .cuerpo .tres { display: none; } }
 .gente li > input { flex: 1 1 calc(100% - 64px); min-width: 0; } .gente li > .ico { flex: none; } .h-espacios .chips.quienes { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--raya); }
 .pie > button:first-child b { white-space: normal; line-height: 1.2; }
+
+.hist b, .cierre strong, .datos b { white-space: nowrap; } .portada .pide1 { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; opacity: 1; color: inherit; }
+.rej .cita.fina { padding-inline: 5px 3px; } .rej .cita.fina b { overflow-wrap: normal; word-break: normal; font-size: 13px; }
+.h-espacios .chips > .liga { min-height: 44px; }

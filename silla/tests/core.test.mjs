@@ -78,7 +78,7 @@ test('dos personas atienden a la misma hora sin chocar', () => {
 });
 test('almuerzo y días cerrados: no se ofrecen, y una cita encima avisa', () => {
   const s = C.nuevo(), d = '2026-12-23'; s.cfg.comida = [780, 840]; assert.deepEqual(C.libres(s, d), [[540, 780], [840, 1080]]); assert.ok(!C.inicios(s, d, 60).some(h => h > 720 && h < 840));
-  assert.equal(C.choca(s, { id: 'q', d, h: 750, dur: 60 }).length, 1); assert.equal(C.choca(s, { id: 'q', d, h: 840, dur: 60 }).length, 0); assert.ok(C.lleno(s, d) > 0);
+  assert.equal(C.choca(s, { id: 'q', d, h: 750, dur: 60 }).length, 1); assert.equal(C.choca(s, { id: 'q', d, h: 840, dur: 60 }).length, 0); assert.equal(C.lleno(s, d), 0);
   s.cfg.no = [d]; assert.deepEqual(C.libres(s, d), []); assert.equal(C.lleno(s, d), null); assert.equal(C.diasConLugar(s, { d, h: 0 }, 60)[0][0], '2026-12-24'); assert.equal(C.choca(s, { id: 'q', d, h: 780, dur: 60 }).length, 0);
 });
 

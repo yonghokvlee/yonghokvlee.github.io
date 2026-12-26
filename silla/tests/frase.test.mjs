@@ -102,3 +102,9 @@ test('un encabezado con fecha que no se entiende detiene lo de abajo, no lo mand
   assert.deepEqual(V('2027년 1월 6일 (수) 예약 현황\n09:00 / 강지영 / 010-3150-8824\n10:00 윤미선', 'ko'), ['01-06', '01-06']);
   assert.deepEqual(V('Lo del salón nuevo miércoles 6 de enero turno largo\n9 Ana\n10 Eva', 'es'), ['dia', 'dia', 'dia']);
 });
+test('con ayudantes: quién atiende puede ir antes del servicio o al final, y lo que debe no se borra', () => {
+  const s = C.nuevo(); s.cfg.lang = 'es'; s.srv = [['mani', 'Manicure'], ['gel', 'Gel'], ['corte', 'Corte']].map(([k, n]) => ({ id: k, k, n, dur: 60, q: 0, vuelve: 21, col: 0 })); s.eq = [{ id: 'a', n: 'Marisol' }, { id: 'b', n: 'Yesenia' }, { id: 'c', n: 'Dulce' }];
+  const u = t => { const [r] = leeVarias(s, t, '2027-01-13', { d: '2027-01-12', h: 600 }); return [r.n, r.eq, r.q, r.nota, r.falta]; };
+  assert.deepEqual(u('9 Dulce manicure Ana Lucia'), ['Ana Lucia', 'c', 0, undefined, undefined]); assert.deepEqual(u('11 Nora gel 150 Yesenia'), ['Nora', 'b', 150, undefined, undefined]);
+  assert.deepEqual(u('3 Luz corte debe 50'), ['Luz', '', 0, 'Debe 50', undefined]); assert.equal(u('12 Brenda gel - canceló')[4], 'tacha');
+});

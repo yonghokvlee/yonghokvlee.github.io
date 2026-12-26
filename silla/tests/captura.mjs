@@ -7,7 +7,7 @@ const p = await cx.newPage(); p.on('pageerror', e => console.log('ERROR', e.mess
 await p.clock.install({ time: new Date(`${HOY}T${process.env.HORA || '11:20'}:00-06:00`) });
 let n = 0; const foto = async t => { await p.clock.runFor(700); await p.waitForTimeout(450); await p.screenshot({ path: `pruebas/${l}-${String(++n).padStart(2, '0')}-${t}.png`, animations: 'disabled' }); };
 await p.goto(sv.url); await p.waitForSelector('.portada'); await p.waitForTimeout(2200); await foto('oficio'); await p.click('[data-a=paso]'); await p.waitForTimeout(700); await p.screenshot({ path: `pruebas/${l}-01c-salon.png` });
-await p.click('[data-a=empezar]'); await foto('vacia');
+await p.click('[data-a=oficio][data-v=unas]'); await p.click('[data-a=empezar]'); await foto('vacia');
 await p.evaluate(t => { localStorage.setItem('silla-a', t); localStorage.removeItem('silla-b'); }, empaca(ejemplo(HOY, l), new Date().toISOString())); await p.reload(); await p.waitForSelector('.cita'); await foto('dia');
 await p.click('.libre:not(.ido)', { position: { x: 200, y: 12 } }); await foto('nueva'); await p.click('.sug >> nth=0'); await foto('nueva-lista'); await p.click('[data-a=suelta]'); await foto('nueva-hora'); await p.click('.cabeza [data-a=cerrar]');
 await p.click('.cita >> nth=2'); await foto('cita'); await p.click('.cabeza [data-a=cerrar]');
