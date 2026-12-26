@@ -192,5 +192,5 @@ details{border-top:1px solid var(--linea)}summary{min-height:48px;display:flex;a
 #cual{margin:0 0 -6px}#espero{display:grid;gap:8px;margin-top:10px}#espero h3{margin:6px 0 0;font-size:15px;font-weight:600;color:var(--suave)}#espero .hoja{margin:0}
 .sitios{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}.sitios li{border-top:1px solid var(--linea);padding:14px 0 4px;display:grid;gap:8px}.malas{display:flex;flex-wrap:wrap;gap:8px}.malas canvas{border:1px solid var(--linea);height:96px;width:auto}.malas:empty{display:none}.sitios p{margin:0}.listo .sitios .chapa{margin:0}.sitios .chapa{justify-self:start}
 .leer.espera canvas{max-height:22vh}
-#aviso.arriba{bottom:auto;top:66px}
+#aviso.arriba{bottom:auto;top:5px;z-index:30}
 .sitios .dos{display:flex;gap:22px}.sitios .dos .plano{width:auto;flex:none}
