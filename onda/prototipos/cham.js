@@ -27,5 +27,6 @@ export async function cham(E, t, G) {
   }
   E.a.onpointerdown = E.a.onpointermove = E.a.onpointerup = E.a.onpointercancel = null; E.gira(0); E.z.className = "z"; E.z.innerHTML = "";
   const k = mania(h); E.di((si > no ? t.gana : t.pierde)); E.pose(si > no ? "asusta" : "pillo"); if (t.h[k.k]) E.z.innerHTML = `<p class="dato">${t.h[k.k].replace("{a}", k.a).replace("{b}", k.b)}</p>`;
+  if (t.h[k.k]) G.yo = [{ i: 8, h: k.k, a: k.a, b: k.b }, ...G.yo.filter(y => y.h !== k.k)];
   return si > no;
 }

@@ -20,14 +20,14 @@ async function rata(E, n, L, X, r) {
   const N = 12, lugar = [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [5, 2], [5, 3], [4, 3], [3, 3], [2, 3], [1, 3], [1, 2]]; let q = entre(4, 9), k = 0, vuelta = 0, u = 0;
   mesa(E, 0, `<div class="pista">${lugar.map(([x, y]) => `<span style="grid-area:${y}/${x}"></span>`).join("")}<div class="corre">${cara(0)}</div></div>`); const s = E.z.querySelectorAll(".pista span"), c = E.z.querySelector(".corre"), va = i => { c.style.gridArea = `${lugar[i][1]}/${lugar[i][0]}`; }; s[q].innerHTML = QUESO; va(0); await pasa(E, 700);
   const R = await turno(E, 99, fin => {
-    A.onpointerdown = e => { if (e.target.closest("[data-casa]")) return; const ok = k === q || k === (q + 1) % N && performance.now() - u < 120; if (ok) va(q); fin(ok, { vuelta }); };
+    A.onpointerdown = e => { if (e.target.closest("[data-casa]")) return; const ok = k === q || k === (q + 1) % N && performance.now() - u < 120; if (ok) va(q); fin(ok, { vuelta, raro: Math.min((k - q + N) % N, (q - k + N) % N) > 1 }); };
     (async () => { const paso = [380, 300, 235][n] * r; while (A.dataset.ya) { await E.espera(E.lento ? k === q ? 7000 : 500 : paso); if (!A.dataset.ya) return; k = (k + 1) % N; u = performance.now(); if (!k) { vuelta++; if (vuelta > 2) return fin(false, { tarde: 1 }); if (n > 1) { s[q].innerHTML = ""; q = entre(3, 10); s[q].innerHTML = QUESO; } } va(k); sol(k === q); Son.tambor(k === q); } })().catch(() => {});
   }); s[q].classList.add(R.bien ? "bien" : "era"); R.ms = R.vuelta ? 9e3 : 1; return R;
 }
 /* 1 buey: piensa una palabra y dice en qué farol está, dos veces. Solo una palabra estaba en los dos. */
 async function buey(E, n, L, X, r) {
   const m = [2, 3, 4][n], l = revuelve(COSAS).slice(0, m * 3), S = l.slice(0, m), otras = revuelve(l.slice(m)), meta = S[0], pinta = (F, v) => mesa(E, 1, `<div class="fas">${F.map((x, i) => `<div class="fa f${i}${i === v ? " elegido" : " apaga"}"><i></i>${x.map(k => `<span data-k="${k}">${X[k][0]}</span>`).join("")}<i></i></div>`).join("")}</div>`, "alta");
-  const v1 = entre(0, 2), F1 = [otras.slice(0, m), otras.slice(m)]; F1.splice(v1, 0, revuelve(S)); pinta(F1, v1); E.di(L.primero); await pasa(E, [2600, 3300, 4200][n], r); if (E.lento) await E.espera(6000);
+  const v1 = entre(0, 2), F1 = [otras.slice(0, m), otras.slice(m)]; F1.splice(v1, 0, revuelve(S)); if (!n) { pinta(F1, -1); await pasa(E, 1500); } pinta(F1, v1); E.di(L.primero); await pasa(E, [2600, 3300, 4200][n], r); if (E.lento) await E.espera(6000);
   const resto = revuelve([...S.slice(1), ...otras.slice(m - 1)]), v2 = entre(0, 2), F2 = [resto.slice(0, m), resto.slice(m)]; F2.splice(v2, 0, revuelve([meta, ...otras.slice(0, m - 1)])); pinta(F2, v2); Son.aire(); E.di(L.luego); sol(`[data-k="${meta}"]`);
   let x; const R = await turno(E, [8, 8, 9][n] * r, fin => toca(E, ".elegido span", y => { x = y; fin(y.dataset.k === meta); })); x?.classList.add("tocada"); E.z.querySelector(`[data-k="${meta}"]`).classList.add("esa"); return R;
 }
@@ -47,7 +47,7 @@ async function conejo(E, n, L, X, r) {
 }
 /* 4 dragón: tocar números hasta llegar justo a la suma. */
 async function dragon(E, n, L, X, r) {
-  const N = [6, 8, 8][n], k = [2, 3, 3][n], l = revuelve(rango([1, 2, 4][n], [10, 11, 17][n])).slice(0, N), meta = l.slice(0, k).reduce((a, b) => a + b, 0), m = revuelve(l);
+  const N = [6, 8, 8][n], k = [2, 3, 3][n]; let l, meta; do { l = revuelve(rango([1, 2, 4][n], [10, 11, 17][n])).slice(0, N); meta = l.slice(0, k).reduce((a, b) => a + b, 0); } while (l.includes(meta)); const m = revuelve(l);
   mesa(E, 4, `<div class="suma"><b>0</b><span>/ ${meta}</span></div><div class="cuadro c${N}">${m.map(x => `<button data-v="${x}">${x}</button>`).join("")}</div>`); E.di(L.pide[4].replace("{n}", meta)); sol(l.slice(0, k).map(x => `[data-v="${x}"]`)); let s = 0; const b = E.z.querySelector(".suma b");
   return turno(E, [9, 11, 12][n] * r, fin => toca(E, ".cuadro button", x => { const el = x.classList.toggle("el"); s += el ? +x.dataset.v : -x.dataset.v; b.textContent = s; Son.tambor(el); if (s === meta) fin(true); else if (s > meta) { b.classList.add("mal"); E.di(L.pasaste); fin(false); } }));
 }
@@ -62,7 +62,7 @@ async function serpiente(E, n, L, X, r) {
 async function caballo(E, n, L, X, r) {
   const pasos = [], D = [[0, -1, 0], [0, 1, 180], [-1, 0, 270], [1, 0, 90]]; let p = entre(0, 8), u = null; const ini = p; while (pasos.length < [3, 4, 5][n]) { const d = azar(D), x = p % 3 + d[0], y = (p / 3 | 0) + d[1]; if (x < 0 || x > 2 || y < 0 || y > 2 || u && d[0] === -u[0] && d[1] === -u[1] && Math.random() < .8) continue; pasos.push(d); u = d; p = y * 3 + x; }
   const FL = g => `<svg viewBox="0 0 40 40" style="rotate:${g}deg" aria-hidden="true"><path fill="#F6C445" d="M20 2L38 20H27V38H13V20H2Z"/></svg>`; mesa(E, 6, `<div class="pasos2"></div><div class="patio sale">${rango(0, 9).map(i => `<span data-i="${i}">${i === ini ? cara(6) : ""}</span>`).join("")}</div>`); const s = E.z.querySelectorAll(".patio span"), t = E.z.querySelector(".pasos2"); E.di(L.pide[6]); await pasa(E, 1300); s[ini].innerHTML = ""; s[ini].classList.add("ini"); 
-  for (const d of pasos) { t.innerHTML = (n && !E.lento ? "" : t.innerHTML) + FL(d[2]); Son.tambor(true); await pasa(E, [750, 680, 580][n], r); if (n && !E.lento) { t.innerHTML = ""; await E.espera(90); } }
+  for (const d of pasos) { t.innerHTML = (n && !E.lento ? "" : t.innerHTML) + FL(d[2]); if (n) s[ini].classList.remove("ini"); Son.tambor(true); await pasa(E, [750, 680, 580][n], r); if (n && !E.lento) { t.innerHTML = ""; await E.espera(90); } }
   sol(`.patio [data-i="${p}"]`); let x; const R = await turno(E, 5 * r, fin => toca(E, ".patio span", y => { x = y; fin(+y.dataset.i === p); })); if (x && !R.bien) x.classList.add("mala"); s[p].innerHTML = cara(6); s[p].classList.add("aqui"); return R;
 }
 /* 7 cabra: la tinta manda, no la palabra. */
@@ -77,7 +77,7 @@ async function mono(E, n, L, X, r) {
   mesa(E, 8, `<div class="puntos">${sec.map(() => "<i></i>").join("")}</div>`, "baja"); E.pose(""); await E.espera(350); const e = E.a.querySelector("#e"), base = e.getBoundingClientRect(), cj = s => e.querySelector(s).getBoundingClientRect(), a = cj(".or.d"), b = cj(".or.i"), der = a.left > b.left ? a : b, iz = der === a ? b : a, k = cj(".cab"), T = Math.min(96, base.width * .25), cx = (iz.left + der.right) / 2, pos = [[iz.left + iz.width / 2, iz.top + iz.height / 2], [der.left + der.width / 2, der.top + der.height / 2], [cx, k.top + k.height * .2], [cx, k.top + k.height * .82]];
   e.querySelectorAll(".zona").forEach(x => x.remove()); e.insertAdjacentHTML("beforeend", pos.map(([x, y], i) => `<button class="zona" data-z="${i}" style="width:${T}px;height:${T}px;left:${x - base.left - T / 2}px;top:${y - base.top - T / 2}px"></button>`).join("")); const zs = e.querySelectorAll(".zona"), prende = i => { const z = zs[i]; z.classList.remove("on"); void z.offsetWidth; z.classList.add("on"); Son.nota(i); E.gira([-.6, .6, 0, 0][i]); };
   E.di(L.pide[8]); await pasa(E, 900); for (const i of sec) { prende(i); await pasa(E, [600, 500, 400][n], r); } E.gira(0); zs.forEach(z => z.classList.add("lista")); sol(sec.map(i => `[data-z="${i}"]`)); let j = 0; const p = E.z.querySelectorAll(".puntos i");
-  const R = await turno(E, [6, 7, 8][n] * r, fin => { A.onpointerdown = ev => { const z = ev.target.closest(".zona"); if (!z) return; const i = +z.dataset.z; prende(i); vib(12); if (i !== sec[j]) { p[j].classList.add("mal"); return fin(false); } p[j++].classList.add("on"); if (j === N) fin(true); }; }); E.gira(0); zs.forEach(z => z.remove()); return R;
+  const R = await turno(E, [6, 7, 8][n] * r, fin => { A.onpointerdown = ev => { const z = ev.target.closest(".zona"); if (!z) return; const i = +z.dataset.z; prende(i); vib(12); if (i !== sec[j]) { p[j].classList.add("mal"); return fin(false, { raro: j < 2 }); } p[j++].classList.add("on"); if (j === N) fin(true); }; }); E.gira(0); zs.forEach(z => z.remove()); return R;
 }
 /* 9 gallo: mantener el dedo y soltar solo con el canto de verdad. */
 async function gallo(E, n, L, X, r) {
@@ -95,7 +95,7 @@ async function perro(E, n, L, X, r) {
   const mide = e => { const x = e.clientX - b.left, y = e.clientY - b.top; return [x, y, Math.hypot(x - hx, y - hy)]; };
   const R = await turno(E, [9, 8, 7][n] * r, fin => {
     const mueve = e => { const [x, y, d] = mide(e), c = cal(d); if (u) largo += Math.hypot(x - u[0], y - u[1]); if (!u || Math.hypot(x - u[2], y - u[3]) > 17) { t.insertAdjacentHTML("beforeend", `<i class="huella h${c}" style="left:${x}px;top:${y}px"></i>`); u = [x, y, x, y]; } else { u[0] = x; u[1] = y; } if (c !== ult) { ult = c; E.di([L.frio, L.tibio, L.caliente, L.ahi][c]); Son.nota(c); E.pose(["td", "", "late", "late rie"][c]); } };
-    A.onpointerdown = e => { if (e.target.closest(".tierra")) { u = null; largo = 0; mueve(e); } }; A.onpointermove = e => { if (u) mueve(e); }; A.onpointerup = e => { if (!u) return; const [, , d] = mide(e); u = null; if (largo > 24 || d < R0) fin(d < R0 * 1.15); }; A.onpointercancel = () => { u = null; };
+    A.onpointerdown = e => { if (e.target.closest(".tierra")) { u = null; largo = 0; ult = -1; mueve(e); } }; A.onpointermove = e => { if (u) mueve(e); }; A.onpointerup = e => { if (!u) return; const [, , d] = mide(e); u = null; if (d < R0 * 1.15) fin(true); else if (n && largo > 24) fin(false); }; A.onpointercancel = () => { u = null; };
   }); t.insertAdjacentHTML("beforeend", `<span class="hueso" style="left:${hx}px;top:${hy}px">${HUESO}</span>`); return R;
 }
 /* 11 cerdo: entran monedas a la olla, salen otras. ¿Cuántas quedaron? */

@@ -17,10 +17,10 @@ const lados = i => [i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1, i - 3, i + 3].fi
 export function ruta() {
   for (;;) {
     const vivos = new Set(rango(0, 9)), plan = []; let en = new Set([0, 2, 4, 6, 8]);
-    for (let k = 0; k < 4 && vivos.size > 1; k++) {
+    for (let k = 0; k < 3 && vivos.size > 1; k++) {
       const n = azar(k ? [2, 3, 3, 4, 5] : [3, 4, 5]); for (let j = 0; j < n; j++) en = new Set([...en].flatMap(i => lados(i).filter(x => vivos.has(x))));
-      const sobra = revuelve([...vivos].filter(x => !en.has(x))); if (en.size === 1) { plan.push([n, sobra]); if (k > 1) return plan; break; }
-      const quita = []; for (const x of sobra) { if (quita.length === (k ? 2 : 3)) break; const resto = [...vivos].filter(y => y !== x), v = new Set([resto[0]]); for (let c = 0; c < 9; c++) [...v].forEach(i => lados(i).forEach(y => resto.includes(y) && v.add(y))); if (v.size === resto.length) { vivos.delete(x); quita.push(x); } } if (!quita.length) break; plan.push([n, quita]);
+      const sobra = revuelve([...vivos].filter(x => !en.has(x))); if (en.size === 1) { plan.push([n, sobra]); return plan; }
+      const quita = []; for (const x of sobra) { if (quita.length === [3, 3, 9][k]) break; const resto = [...vivos].filter(y => y !== x), v = new Set([resto[0]]); for (let c = 0; c < 9; c++) [...v].forEach(i => lados(i).forEach(y => resto.includes(y) && v.add(y))); if (v.size === resto.length) { vivos.delete(x); quita.push(x); } } if (!quita.length) break; plan.push([n, quita]);
     }
   }
 }
