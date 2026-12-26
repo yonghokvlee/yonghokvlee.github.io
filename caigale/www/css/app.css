@@ -210,3 +210,4 @@ summary{min-height:44px;cursor:pointer}details{margin-top:12px}
 @media(max-width:350px){.cuantos b{font-size:72px}.cuantos small b{font-size:inherit}.cosas .cont small{display:none}.que{overflow-wrap:normal}}
 .cuantos>b{flex:none}.gente li{align-items:stretch}.gente .ya{min-height:0}
 @media(max-width:345px){.dos.fh{grid-template-columns:1fr}}
+@media(max-height:620px){.burbujas{top:4%;gap:5px}}
