@@ -83,7 +83,7 @@ export function avisos(db, ahora = Date.now()) {
 const saludo = d => d.getHours() < 12 ? 'Buenos días' : d.getHours() < 19 ? 'Buenas tardes' : 'Buenas noches';
 // En el mensaje va el nombre, no el apodo del cuaderno: "Juan el del taller" -> "Juan"; "La de la esquina" -> sin nombre.
 export const trato = n => /^(?:(la|el)\s|(hij[oa]|espos[oa]|mam[aá]|pap[aá]|niet[oa]|herman[oa]|suegr[oa]|cuñad[oa]|sobrin[oa]|prim[oa]|vecin[oa]|muchach[oa]|yerno|nuera|se[ñn]ora)\s+del?\s)/i.test(n) ? '' : n.replace(/\s+(la|el)\s+.*$/i, '').trim();
-const firma = db => db.tienda ? `Le saludamos de ${db.tienda}.` : 'Le saludamos de la tienda.';
+const firma = db => db.tienda ? `Le saludamos de ${db.tienda}.` : 'Le escribo de la tienda.';
 // Tono según cuántas veces ya se le escribió desde su último pago.
 export function mensaje(db, c, cual, ahora = Date.now()) {
   const d = new Date(ahora), Q = dinero(saldo(db, c.id)), i = `${saludo(d)}${trato(c.nombre) ? ', ' + trato(c.nombre) : ''}. ${firma(db)}`;
@@ -124,7 +124,7 @@ export function rescatar(textos) {
 }
 export const ultimoFio = (db, cid) => movsDe(db, cid).filter(m => m.tipo === 'fio' && !m.inicial).at(-1);
 // Precio por unidad de la última vez que se fió ese producto
-export function precio(db, p, llave = x => x) { const h = Object.hasOwn(db.precios || {}, p) && db.precios[p]; for (let i = db.movs.length - 1; i >= 0; i--) { const m = db.movs[i]; if (h && m.t < h.t) return h.u; if (m.anulado || !m.items) continue; const x = m.items.find(x => x.p && llave(x.p) === p && x.q > 0); if (x) return x.u || Math.round(x.c / x.q); } return h?.u || 0; }
+export function precio(db, p, llave = x => x) { const h = Object.hasOwn(db.precios || {}, p) && db.precios[p]; for (let i = db.movs.length - 1; i >= 0; i--) { const m = db.movs[i]; if (h && m.t < h.t) return h.u; if (m.anulado || !m.items) continue; const x = m.items.find(x => !x.solo && x.p && llave(x.p) === p && x.q > 0); if (x) return x.u || Math.round(x.c / x.q); } return h?.u || 0; }
 
 export function leerRespaldo(txt) {
   const d = JSON.parse(txt);

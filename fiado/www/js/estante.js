@@ -6,7 +6,10 @@ const MEDIOS = /^(media|medio|half)\b/i;
 export const solo = n => n.replace(/^(?:un|una|a|an|1)\s+/i, '');
 // "chiles" es chile, "jabones" es jabón; lo que se conoce manda sobre la regla
 const singular = w => { const k = norm(w), a = w.slice(0, -1), b = w.slice(0, -2); if (!/^\p{L}{4,}$/u.test(w) || !/[aeiouáéíóú]s$/i.test(w) || /^(tres|arroz|seis|lunes|glass)$/i.test(w)) return w; if (!/es$/i.test(w)) return a; if (PRODUCTO.has(k.slice(0, -1))) return a; if (PRODUCTO.has(k.slice(0, -2))) return b; return /ces$/i.test(w) && !/(?:dul|on|en)ces$/i.test(w) ? w.slice(0, -3) + 'z' : /[aeiou][rlndj]es$/i.test(k) ? b : a; };
-export const uno = n => solo(n).replace(/^(\S+)/, w => singular(w).replace(/on$/i, v => /ones$/i.test(w) ? 'ón' : v));
+// "aguas puras", "panes franceses": lo que describe a la cosa va con ella, hasta el "de"
+const ADJ = /^(?:pur|frí|fresc|roj|blanc|negr|amarill|pequeñ|median|crud|entera?|cocid|tostad|molid|rellen|líquid|instantáne|higiénic|desechabl|grand|dulc|verd|chic|suelt|surtid|salad|congelad|integral|natural|francés|frances|inglés|ingles)(?:o|a|e|es|s|os|as)?$/i;
+const enCada = (n, f) => { const W = n.split(' '), c = W.findIndex((w, i) => i && !ADJ.test(w)); return W.map((w, i) => i && (c < 0 || i < c) ? f(w) : w).join(' '); };
+export const uno = n => enCada(solo(n), w => /franceses$|ingleses$/i.test(w) ? w.slice(0, -4) + 'és' : /[ln]es$/i.test(w) && !/bles$/i.test(w) ? w.slice(0, -2) : w.replace(/(?<=[aeo])s$/i, '')).replace(/^(\S+)/, w => singular(w).replace(/on$/i, v => /ones$/i.test(w) ? 'ón' : v));
 // La misma cosa se llama igual dicha en inglés o en español
 const EN = { breads: 'panes', milks: 'leches', egg: 'huevo', soaps: 'jabones', cheeses: 'quesos', coffees: 'cafés', cartons: 'cartones', pounds: 'libras', bread: 'pan', soda: 'agua', sodas: 'aguas', milk: 'leche', eggs: 'huevos', carton: 'cartón', pound: 'libra', beans: 'frijol', sugar: 'azúcar', rice: 'arroz', oil: 'aceite', juice: 'jugo', juices: 'jugos', soap: 'jabón', cheese: 'queso', beer: 'cerveza', beers: 'cervezas', coffee: 'café', salt: 'sal', of: 'de' };
 export const llaveDe = n => raiz(solo(n).replace(/^\d+\s+(?=\p{L}{3})/u, '').replace(/[a-z]+/gi, w => Object.hasOwn(EN, w.toLowerCase()) ? EN[w.toLowerCase()] : w));
@@ -15,13 +18,19 @@ const quita = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u' };
 export function varios(n, idioma) {
   if (!/^\p{L}{2}/u.test(n)) return n;
   if (idioma === 'en') return / of /.test(n) ? n.replace(/^(\S+)/, w => /s$/.test(w) ? w : w + 's') : /s$/.test(n) ? n : n + 's';
-  return n.replace(/^(\S+)/, w => /s$/i.test(w) ? w : /z$/i.test(w) ? w.slice(0, -1) + 'ces' : /[aeiouáéó]$/i.test(w) ? w + 's' : w.replace(/[áéíóú](?=[nrls]$)/i, v => quita[v.toLowerCase()] || v) + 'es');
+  n = enCada(n, w => /és$/i.test(w) ? w.slice(0, -2) + 'eses' : /[aeo]$/i.test(w) ? w + 's' : /l$/i.test(w) ? w + 'es' : w);
+  return n.replace(/^(\S+)/, w => /és$/i.test(w) ? w.slice(0, -2) + 'eses' : /s$/i.test(w) ? w : /z$/i.test(w) ? w.slice(0, -1) + 'ces' : /[aeiouáéó]$/i.test(w) ? w + 's' : w.replace(/[áéíóú](?=[nrls]$)/i, v => quita[v.toLowerCase()] || v) + 'es');
 }
 export function linea(x, k, idioma) {
   if (k === 1) return { n: x.n, q: 1, c: x.u, p: x.p };
   return { n: /[가-힣]/.test(x.n) ? `${x.n} ${k}개` : `${k} ${varios(x.n, idioma)}`, q: k, u: x.u, c: x.u * k, p: x.p };
 }
 const INICIO = { es: ['agua', 'pan', 'leche', 'cartón de huevos', 'libra de frijol', 'libra de azúcar', 'tortillas', 'recarga'], en: ['soda', 'bread', 'milk', 'carton of eggs', 'pound of beans', 'pound of sugar', 'tortillas', 'phone credit'], ko: ['음료수', '빵', '우유', '달걀 한 판', '콩 1파운드', '설탕 1파운드', '토르티야', '휴대폰 충전'] };
+// El papel que recibe el cliente va en español aunque la app esté en otro idioma
+export function alEs(x) {
+  for (const l of ['en', 'ko']) { const i = INICIO[l].findIndex(s => llaveDe(s) === (x.p || llaveDe(x.n)) || raiz(s) === raiz(uno(x.n.replace(/^\d+ |\s*\d+개$/g, '')))); if (i >= 0) return { ...x, n: x.q > 1 ? `${x.q} ${varios(INICIO.es[i], 'es')}` : INICIO.es[i] }; }
+  return x;
+}
 export function surtido(db, cid, n = 8) {
   const F = new Map(), V = new Map(), pon = (nom, u, q, m, p) => {
     const medio = MEDIOS.test(nom), k = medio ? 'm ' + raiz(nom) : llaveDe(p || nom); if (!k || !u || nom.length > 40) return;
@@ -31,14 +40,14 @@ export function surtido(db, cid, n = 8) {
   };
   for (const m of db.movs.slice(-2000)) {
     if (m.anulado || m.inicial || m.tipo !== 'fio') continue;
-    if (m.items) for (const x of m.items) if (x.valor) { const k = llaveDe(x.n), y = F.get(k); if (y) { y.v += m.cid === cid ? 12 : 1; if (m.cid === cid) y.mio++; } else V.set(k, { k, p: k, n: uno(x.n), u: 0, v: .4, mio: 0, t: m.t }); } else x.q > 0 && Number.isInteger(x.q) ? pon(x.n, x.u || Math.round(x.c / x.q), x.q, m, x.p) : pon(x.n, x.c, 1, m);
+    if (m.items) for (const x of m.items) if (x.valor || x.solo) { const k = llaveDe(x.n), y = F.get(k); if (y) { y.v += m.cid === cid ? 12 : 1; if (m.cid === cid) y.mio++; } else V.set(k, { k, p: k, n: uno(x.n), u: 0, v: .4, mio: 0, t: m.t }); } else x.q > 0 && Number.isInteger(x.q) ? pon(x.n, x.u || Math.round(x.c / x.q), x.q, m, x.p) : pon(x.n, x.c, 1, m);
     // Un monto con una sola cosa anotada; si se puso con "Solo el monto" no se sabe cuántas eran
     else if (m.nota && !m.suelto && !/[\d,]|\s(y|and)\s/.test(m.nota) && sinNum(m.nota).toLowerCase() === solo(m.nota).toLowerCase()) pon(m.nota, m.c, 1, m);
   }
   for (const [k, x] of Object.entries(db.precios || {})) { const y = F.get(k); if (y) { if (x.t > y.t) y.u = x.u; } else F.set(k, { k, p: k, n: x.n, u: x.u, v: .5, mio: 0, t: x.t }); }
   for (const [k, x] of V) if (!F.has(k)) F.set(k, x); // "15 de frijol": se sabe que lo vende, no a cómo
   const L = [...F.values()].sort((a, b) => b.v - a.v || b.t - a.t).slice(0, n);
-  if (L.length < 6) for (const s of INICIO[db.idioma] || INICIO.es) { const k = llaveDe(s); if (L.length < 6 && !F.has(k)) L.push({ k, p: k, n: s, u: 0, v: 0, mio: 0 }); }
+  const min = n > 20 ? n : n > 8 ? 8 : 6; if (L.length < min) for (const s of INICIO[db.idioma] || INICIO.es) { const k = llaveDe(s); if (L.length < min && !F.has(k)) L.push({ k, p: k, n: s, u: 0, v: 0, mio: 0 }); }
   return L;
 }
 export const nombreE = x => may(x.n);
