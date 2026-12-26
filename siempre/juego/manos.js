@@ -226,7 +226,7 @@ function vaciar(g, dt) {
   } else if (g.w.agua >= fin) q.baja += 70 * dt; // ya vacía, el plástico se pega
   while (q.baja > 20) {
     q.baja -= 20;
-    A.todos(0.985, A.sale() ? 0.94 : 1);
+    A.todos(0.99, A.sale() ? 0.95 : 1);
   }
   if (g.w.agua >= fin && lista(g)) {
     q.fin = A.sale() ? 0 : (q.fin || 0) + dt;
@@ -470,12 +470,13 @@ export function guia(g, T, { L, letra, baj }) {
     return;
   }
   const q = g.sa;
-  if (!q.dedo && !q.cae && q.n < (g.n < 8 ? 3 : 1)) {
+  if (!q.dedo && !q.cae && (q.n < (g.n < 8 ? 3 : 1) || (q.ocio = (q.ocio || 0) + 0.016) > 1.4)) {
     const t = (T * 0.7) % 1,
       k = t < 0.6 ? lim(t / 0.45, 0, 1) : Math.max(0, 1 - (t - 0.6) / 0.1);
     punto(BX + 70, mez(500, 390, k), 17);
     txt(L.suelta, BX, 640, 30, '#ffd23f');
   }
+  if (q.dedo || q.cae) q.ocio = 0;
   if (q.dedo && q.h > 6) {
     // la altura: verde acomoda, rojo quiebra
     const px = W - 26,

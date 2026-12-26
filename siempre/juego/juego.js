@@ -61,6 +61,8 @@ const L = {
     pincho: '¡Lo pinchó!',
     mitad: n => `¡Tronó! Cuentan ${n}`,
     total3: n => `Hoy: ${n} cosas`,
+    meta: n => `Meta: ${n}`,
+    logro: '¡Llegó a la meta!',
     mejor: n => `Su récord: ${n}`,
     gira: 'Tuérzala: haga círculos',
     suelta: 'Levántela y suéltela',
@@ -145,6 +147,8 @@ const L = {
     pincho: 'You poked it!',
     mitad: n => `It burst! ${n} still count`,
     total3: n => `Today: ${n} things`,
+    meta: n => `Goal: ${n}`,
+    logro: 'Goal reached!',
     mejor: n => `Your best: ${n}`,
     gira: 'Twist it: draw circles',
     suelta: 'Lift it, then let it drop',
@@ -231,6 +235,8 @@ const L = {
     pincho: '찔렀어요!',
     mitad: n => `터졌어요! ${n}개만 세요`,
     total3: n => `오늘 ${n}개`,
+    meta: n => `목표 ${n}개`,
+    logro: '목표를 넘었어요!',
     mejor: n => `최고 기록 ${n}개`,
     gira: '빙글빙글 돌려서 비틀어요',
     suelta: '들었다가 툭 놓으세요',
@@ -1734,7 +1740,7 @@ function simular(dt) {
       g.ata = lim(antes + (sale ? -dt * 0.35 : mano ? dt : -dt * 0.1), 0, ATAR);
       g.lista = !sale && !mano ? (g.lista || 0) + dt : 0;
       if (!sale && ((antes / ATAR) * 5) | 0 && (((antes / ATAR) * 5) | 0) < (((g.ata / ATAR) * 5) | 0)) S.nota(4 + (((g.ata / ATAR) * 5) | 0) * 2);
-      if (g.ata >= ATAR) cupo();
+      if (g.ata >= ATAR || (g.roto && !sale && !mano && g.tRoto > 1.4)) cupo(); // ya perdido lo pedido, no hay que seguir amarrando
     }
   }
   if (nivel && g.fase === 'mete' && !g.roto && !g.regreso && !m) {
@@ -2987,7 +2993,7 @@ function guia() {
   const al = (g.asoma || portada) && !faltan() && g.fase === 'mete' && !M.manda(g);
   if (al && !mano) {
     const b = tope(1);
-    if (b && (portada || (nivel < 3 && g.tAso > 0.7) || g.tAso > 5)) {
+    if (b && (portada || (nivel < 3 && g.tAso > 0.7) || g.tAso > 1.6)) {
       const y = b.y - 34 + 9 * Math.sin(T * 9);
       x.save();
       x.translate(b.x, y);
@@ -3035,7 +3041,7 @@ function guia() {
     txt(L.jala, BX, 676, 26);
   } else if (otra());
   else if (al && g.rasga.length > 1 && !mano) txt(L.suave, BX, 640, 34, '#ff8a6b');
-  else if (al && (nivel < 2 || g.pi) && !mano && (portada || g.tAso > 0.7)) {
+  else if (al && (nivel < 2 || g.pi || g.tAso > 3) && !mano && (portada || g.tAso > 0.7)) {
     txt(L.empuja, BX, 640, 36);
     if (nivel === 0) {
       const t = (T * 0.8) % 1;

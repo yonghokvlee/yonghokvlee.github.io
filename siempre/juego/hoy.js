@@ -1,6 +1,6 @@
 // La bolsa de hoy: una sola lista por día, igual para todos. Se vale aplastar; cuenta cuántas cosas caben antes de amarrar.
 import { S, W, x, I, lim, rebote, dib, txt, caja, boton, chispas, borde } from './lienzo.js';
-import { BOLSAS, DIAS, dia, bolsaDe, quedan, mejor, linda } from './diario.js';
+import { BOLSAS, DIAS, dia, bolsaDe, quedan, mejor, linda, cumplio } from './diario.js';
 export * from './diario.js';
 const BX = W / 2;
 let h = null;
@@ -67,7 +67,8 @@ export function cuadro(dt, T) {
       v = a[k],
       li = linda(v),
       px = 45 + i * 50;
-    bolsita(px, 133, 37, [0, 0, li?.[1]], k === d ? '#ffd23f' : v?.[0] ? '#7fdcf0' : '#6b5a80');
+    bolsita(px, 133, 37, [0, 0, li?.[1]], cumplio(a, k) ? '#ffb21e' : v?.[0] ? '#7fdcf0' : k === d ? '#ffd23f' : '#6b5a80');
+    if (cumplio(a, k)) txt('★', px + 15, 117, 19, '#ffd23f');
     txt(nombre(k), px, 95, 13, k === d ? '#ffd23f' : '#cbbfe0', { g: 0 });
     if (v?.[0]) txt('' + v[0], px, 167, 20, '#fff');
   }
@@ -85,12 +86,14 @@ export function cuadro(dt, T) {
   }
   const tot = hoy?.[0] || 0,
     re = mejor(a, d);
-  const lema = [usadas && L.total3(tot), res?.rec && re ? L.rec : re && L.mejor(re)].filter(Boolean).join('  ·  ');
+  const lema = [usadas && L.total3(tot), cumplio(a, d) ? L.logro : L.meta(b.tema.meta)].filter(Boolean).join('  ·  ');
   if (lema) txt(lema, BX, 374, 23, '#ffd23f', { e: res ? e(0.6) : 1 });
+  if (re && !(res?.trono && !q)) txt(res?.rec ? L.rec : L.mejor(re), BX, 399, 17, '#fff');
   if (res && !h.f && h.t > 0.5) {
     h.f = 1;
     S.moneda();
-    if (res.rec && re) {
+    const paso = cumplio(a, d) && tot - res.n < b.tema.meta;
+    if (paso || (res.rec && re)) {
       S.fiesta();
       chispas(BX, 380, 70, { v: 620, d: 1.4 });
     }
@@ -111,7 +114,7 @@ export function cuadro(dt, T) {
     x.restore();
   } else {
     // mañana: quién viene y con qué
-    if (res?.trono) txt(L.mitad(res.n), BX, 446, 24, '#ff8a6b');
+    if (res?.trono) txt(L.mitad(res.n), BX, 440, 24, '#ff8a6b');
     caja(30, 560, W - 60, 146, 24, '#fff6e4');
     txt(L.manana, 214, 592, 22, '#8a5fb0', { g: 0 });
     txt(h.man.tema.t[h.IDI], 222, 684, 27, '#2a1c3a', { g: 0 });
@@ -122,9 +125,24 @@ export function cuadro(dt, T) {
     dib(`g-${h.man.q}-feliz`, 78, 706, 104, { ay: 1 });
   }
   txt(L.fiestas, BX, 752, 23, '#fff');
+  if (h.ver) {
+    // la bolsa de cerca
+    h.ver.t += dt;
+    x.fillStyle = '#2a1c3ae8';
+    x.fillRect(-90, -120, 580, 1100);
+    const k = rebote(lim(h.ver.t / 0.25, 0, 1));
+    bolsita(BX, 400, 330 * k, [0, 0, h.ver.b[1]], '#1b86b8');
+    txt(`${h.ver.b[0]}`, BX, 640, 80 * k, '#ffd23f');
+  }
 }
 export const toca = (px, py) => {
   if (h.t < 0.5) return null;
+  if (h.ver) return ((h.ver = null), null);
+  const i = Math.round((px - 75) / 120),
+    hoy = h.a[h.d]?.[2]?.[i],
+    v = linda(h.a[h.d - DIAS + 1 + Math.round((px - 45) / 50)]),
+    b = py > 220 && py < 350 ? hoy : py > 80 && py < 185 ? v : null;
+  if (b?.[1]) return ((h.ver = { b, t: 0 }), null);
   if (py > 732) return 'sale';
   if (quedan(h.a, h.d) && Math.abs(py - 676) < 46 && Math.abs(px - BX) < 145) return 'juega';
   return null;

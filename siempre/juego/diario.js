@@ -7,13 +7,13 @@ export const dia = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOf
 const azar = s => () => (((s = Math.imul(s ^ (s >>> 15), 2246822519) + 1640531527) ^ (s >>> 13)) >>> 0) / 4294967296;
 // Cada día de la semana trae lo suyo.
 export const TEMAS = [
-  { t: { es: 'Puros gatos', en: 'Nothing but cats', ko: '고양이만 와요' }, l: ['gato', 'gato', 'gatoG', 'gato', 'gato', 'ovillo'] },
-  { t: { es: 'Todo chiquito', en: 'Everything tiny', ko: '다 조그매요' }, rara: 'mini', l: ['taxi', 'sandia', 'guitarra', 'moto', 'pinata', 'balon', 'radio', 'gato', 'pan', 'maceta', 'tortuga', 'pastel'] },
-  { t: { es: 'Pura comida', en: 'All food', ko: '먹을 것만 와요' }, l: ['sandia', 'huevos', 'pastel', 'leche', 'tomate', 'banano', 'pan', 'mazorca', 'chorizo', 'cereal', 'pez'] },
-  { t: { es: 'Pura bulla', en: 'Loud things only', ko: '시끄러운 것만 와요' }, l: ['radio', 'guitarra', 'campana', 'cohetes', 'moto', 'gallina', 'taxi', 'pato'] },
-  { t: { es: 'Todo gigante', en: 'Everything giant', ko: '다 커다래요' }, l: ['sandiaG', 'gatoG', 'pastelG', 'guitarraG', 'huevosG', 'lecheG'] },
-  { t: { es: 'Puros animales', en: 'All animals', ko: '동물만 와요' }, l: ['gallina', 'pato', 'tortuga', 'gato', 'pez', 'pecera'] },
-  { t: { es: 'Juguetes', en: 'Toy box', ko: '장난감만 와요' }, l: ['balon', 'trompo', 'taxi', 'ovillo', 'pinata', 'corazon', 'barrilete', 'moto', 'pato', 'cubeta'] },
+  { meta: 20, t: { es: 'Puros gatos', en: 'Nothing but cats', ko: '고양이만 와요' }, l: ['gato', 'gato', 'gatoG', 'gato', 'gato', 'ovillo'] },
+  { meta: 42, t: { es: 'Todo chiquito', en: 'Everything tiny', ko: '다 조그매요' }, rara: 'mini', l: ['taxi', 'sandia', 'guitarra', 'moto', 'pinata', 'balon', 'radio', 'gato', 'pan', 'maceta', 'tortuga', 'pastel'] },
+  { meta: 33, t: { es: 'Pura comida', en: 'All food', ko: '먹을 것만 와요' }, l: ['sandia', 'huevos', 'pastel', 'leche', 'tomate', 'banano', 'pan', 'mazorca', 'chorizo', 'cereal', 'pez'] },
+  { meta: 30, t: { es: 'Pura bulla', en: 'Loud things only', ko: '시끄러운 것만 와요' }, l: ['radio', 'guitarra', 'campana', 'cohetes', 'moto', 'gallina', 'taxi', 'pato'] },
+  { meta: 20, t: { es: 'Todo gigante', en: 'Everything giant', ko: '다 커다래요' }, l: ['sandiaG', 'gatoG', 'pastelG', 'guitarraG', 'huevosG', 'lecheG'] },
+  { meta: 24, t: { es: 'Puros animales', en: 'All animals', ko: '동물만 와요' }, l: ['gallina', 'pato', 'tortuga', 'gato', 'pez', 'pecera'] },
+  { meta: 33, t: { es: 'Juguetes', en: 'Toy box', ko: '장난감만 와요' }, l: ['balon', 'trompo', 'taxi', 'ovillo', 'pinata', 'corazon', 'barrilete', 'moto', 'pato', 'cubeta'] },
 ]; // prettier-ignore
 const MODOS = ['gira', '', 'pica', 'salta', 'tira'];
 // Lo que toca ese día: tres bolsas, cada una con su vecino y su manera de cerrarse. La primera cosa es la que se anuncia desde la víspera.
@@ -67,4 +67,5 @@ export function anotar(a, d, n, dibujo) {
   return n > 0 && v[0] > mejor(a, d);
 }
 export const mejor = (a, menos) => Math.max(0, ...Object.keys(a).map(k => (+k === menos ? 0 : a[k][0])));
+export const cumplio = (a, d) => (a[d]?.[0] || 0) >= TEMAS[d % 7].meta;
 export const linda = v => v?.[2]?.filter(b => b?.[1]).sort((p, q) => q[0] - p[0])[0]; // la bolsa más llena del día
