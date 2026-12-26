@@ -6,7 +6,7 @@ import * as F from './fotos.js';
 import { I } from './iconos.js';
 import { portada, trazo } from './portada.js';
 import { ejemplo } from './ejemplo.js';
-import { lee } from './frase.js';
+import { lee, leeVarias } from './frase.js';
 
 /* Esmaltes: [fondo, texto] */
 export const COLORES = [['#F2643F', '#1B181A'], ['#F1C3BC', '#1B181A'], ['#4B2A24', '#fff'], ['#DCC3AC', '#1B181A'], ['#26314F', '#fff'], ['#93AABA', '#1B181A'], ['#55603F', '#fff'], ['#DDA63A', '#1B181A']];
@@ -14,7 +14,7 @@ const MIT = 'Permission is hereby granted, free of charge, to any person obtaini
 // Los mismos esmaltes, aguados sobre blanco: así el nombre se lee siempre en tinta
 const TINTES = COLORES.map(([c]) => '#' + [1, 3, 5].map(i => Math.round(255 - (255 - parseInt(c.slice(i, i + 2), 16)) * .3).toString(16).padStart(2, '0')).join(''));
 const PX = 1.2, $ = q => document.querySelector(q);
-let recien = '', s, L = 'es', x = T.es, dia, vista = 'dia', hoja = null, aviso = null, filtro = '', relojAviso = 0;
+let recien = '', sinGuardar = false, roto = null, s, L = 'es', x = T.es, dia, vista = 'dia', hoja = null, aviso = null, filtro = '', relojAviso = 0;
 
 const e = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const sim = () => (C.PAISES[s.cfg.pais] || C.PAISES.GT)[0];
@@ -35,7 +35,8 @@ const cara = (c, ex = '', col) => { const h = C.historial(s, c.id).at(-1), k = c
 
 const marca = () => s.uid ||= Math.random().toString(36).slice(2, 10);
 async function guarda() {
-  marca();  try { await A.guarda(s); } catch { avisa(x.noGuarda, null, 9000); }
+  const antes = sinGuardar; marca(); try { await A.guarda(s); sinGuardar = false; } catch { sinGuardar = true; avisa(x.noGuarda, null, 9000); }
+  if (antes !== sinGuardar) { pinta(); if (antes) avisa(x.yaGuardo, null, 3000); }
   if (!s.cfg.demo) N.programa(s);
 }
 function idioma(l) { L = T[l] ? l : 'es'; x = T[L]; s.cfg.lang = L; document.documentElement.lang = L; }
@@ -55,6 +56,19 @@ function pintaPortada() {
     ${p === 0 ? `<button class="b" data-a="practica">${x.practicar}</button><button class="liga" data-a="paso">${x.alMio}</button>` : `<button class="b" data-a="empezar">${x.empezar}</button><div class="dosligas"><button class="liga" data-a="ejemplo">${x.ejemplo}</button><button class="liga" data-a="traer">${x.traerCopia}</button></div>`}</section>`;
 }
 const paso = n => { port.p = Math.max(0, Math.min(1, n)); pintaPortada(); $('.portada h1').focus({ preventScroll: true }); };
+
+/* ---------- Agenda dañada ---------- */
+// Nada se guarda ni se borra hasta que la persona escoge con qué seguir
+async function pintaRescate() {
+  vista = 'rescate'; const l = [roto.leido, ...(roto.copias ||= await A.copias())].filter(Boolean).sort((a, b) => (b.s.cit.length + b.s.cli.length) * (a.roto ? .95 : 1) - (a.s.cit.length + a.s.cli.length) * (b.roto ? .95 : 1)); roto.l = l;
+  const prox = o => o.s.cit.filter(c => c.cli && c.d >= C.ahora().d).length, cuando = o => { const f = new Date(o.cuando); return Number.isNaN(+f) ? '' : `${fCorta(L, C.ahora(f).d)}, ${fHora(L, C.ahora(f).h)}`; };
+  $('#app').innerHTML = `<section class="rescate"><nav>${idiomas()}</nav><h1 tabindex="-1">${x.rota}</h1><p>${l.length ? x.rotaHay : x.rotaNada}</p>
+    ${l.map((o, i) => `<button class="opcion ${i ? '' : 'primera'}" data-a="rescata" data-v="${i}"><b>${o.roto ? x.rotaLeido : x.rotaCopia}</b><span>${[cuando(o), x.citas(o.s.cit.filter(c => c.cli).length), x.clientes(o.s.cli.length)].filter(Boolean).join(' · ')}</span><span>${x.porVenir}: ${prox(o)}</span></button>`).join('')}
+    <button class="b" data-a="traer">${x.rotaOtra}</button><div class="dosligas"><button class="liga" data-a="reintenta">${x.rotaReintenta}</button>${roto.crudo.length ? `<button class="liga" data-a="mandaRoto">${x.rotaManda}</button>` : ''}</div>
+    <button class="liga ${roto.seguro ? 'rojo' : ''}" data-a="deCero">${roto.seguro ? x.rotaSeguro : x.rotaCero}</button></section>`;
+}
+/** Sigue con esta agenda. La que estaba se puede volver a poner. */
+function pone(o) { const r = s.rev || 0, g = s.sig; s = structuredClone(o); s.rev = Math.max(r, s.rev || 0); s.sig = Math.max(g, s.sig); delete s.cfg.demo; s.cfg.listo = true; idioma(s.cfg.lang || L); vista = 'dia'; guarda(); cierra(); ve(C.ahora().d); }
 
 /* ---------- La llamada de práctica ---------- */
 // En el salón de ejemplo: 1, una clienta pide cita y hay que apuntarla; 2, otra pregunta qué horas hay. 0: sin práctica.
@@ -94,11 +108,17 @@ function pintaDia() {
     <button class="ico" data-a="mes" aria-label="${x.mesTit}">${I.dia}</button></div>
     <nav class="semana">${semana.map(d => { const n = C.lleno(s, d); return `<button data-a="dia" data-d="${d}" class="${d === dia ? 'si' : ''} ${d === t.d ? 'es-hoy' : ''} ${n === null ? 'cerrado' : ''}" aria-label="${e(fLarga(L, d))}${n === null ? '' : ', ' + x.llena(Math.round(n * 100))}"${d === dia ? ' aria-current="date"' : ''}><small>${inicial(L, C.diaSem(d))}</small><b>${+d.slice(8)}</b>${mapa(d)}</button>`; }).join('')}</nav>
   </header>${deEjemplo()}
+  ${sinGuardar ? `<button class="tira mala" data-a="otraVez"><span>${x.sinGuardarse}</span><b>${x.reintentar}</b></button>` : ''}
   ${pide ? `<button class="tira" data-a="avisar" data-d="${man}"><span>${x.faltanAvisar(falta)}</span><b>${x.avisarles}</b></button>` : ''}
   ${s.cfg.no?.includes(dia) && l.length ? `<button class="tira" data-a="noDia" data-v="${dia}"><span>${dia === t.d ? x.cerrado : x.cerradoOtro}</span><b>${x.reabrir}</b></button>` : ''}
-  <section class="rueda" id="rueda">${estrena() ? `<div class="estrena"><h2>${x.vacia}</h2><p>${x.vaciaSub}</p><button class="brocha" data-a="nueva"><svg viewBox="0 0 250 58" preserveAspectRatio="none" aria-hidden="true">${trazo(244, 54, 5, '#F2643F')}</svg><b>${x.primera}</b></button><div class="dosligas"><button class="liga" data-a="practica">${x.practicar}</button><button class="liga" data-a="pasar">${x.pasar}</button></div></div>` : ''}${j || l.length ? tramo(l, j, t) : `<div class="vacio"><p>${dia === t.d ? x.cerrado : x.cerradoOtro}</p><button class="liga" data-a="nueva" data-d="${dia}">${x.abrirDia}</button>${s.cfg.no?.includes(dia) ? `<button class="liga" data-a="noDia" data-v="${dia}">${x.reabrir}</button>` : ''}</div>`}
-    <div class="pie">${citas.length ? `<button data-a="numeros"><span>${dia === t.d && citas.every(c => C.pasada(c, t)) ? `<b>${x.listoHoy}</b>` : ''}${x.citas(citas.length)}${total ? ' · ' + mon(total) : ''}</span><small>${sin && (total || dia <= t.d && citas.every(c => C.pasada(c, t))) ? x.sinPrecioN(sin) : `${x.semana}: ${x.llena(pctSemana(semana))}`}</small></button>` : ''}<button class="b chico" data-a="espacios">${I.wa}${x.mandarEspacios}</button></div>
+  <section class="rueda" id="rueda">${estrena() ? `<div class="estrena"><h2>${x.vacia}</h2><p>${x.vaciaSub}</p><button class="brocha" data-a="nueva"><svg viewBox="0 0 250 58" preserveAspectRatio="none" aria-hidden="true">${trazo(244, 54, 5, '#F2643F')}</svg><b>${x.primera}</b></button><div class="dosligas"><button class="liga" data-a="practica">${x.practicar}</button><button class="liga" data-a="pegar">${x.pasar}</button></div></div>` : ''}${j || l.length ? tramo(l, j, t) : `<div class="vacio"><p>${dia === t.d ? x.cerrado : x.cerradoOtro}</p><button class="liga" data-a="nueva" data-d="${dia}">${x.abrirDia}</button>${s.cfg.no?.includes(dia) ? `<button class="liga" data-a="noDia" data-v="${dia}">${x.reabrir}</button>` : ''}</div>`}
+    <div class="pie">${citas.length ? `<button data-a="numeros"><span>${dia === t.d && citas.every(c => C.pasada(c, t)) ? `<b>${x.listoHoy}</b>` : ''}${x.citas(citas.length)}${total ? ' · ' + mon(total) : ''}</span><small>${sin && (total || dia <= t.d && citas.every(c => C.pasada(c, t))) ? x.sinPrecioN(sin) : quedaLibre(t) || `${x.semana}: ${x.llena(pctSemana(semana))}`}</small></button>` : ''}<button class="b chico" data-a="espacios">${I.wa}${x.mandarEspacios}</button></div>
   </section>${nav()}`;
+}
+/** Lo que queda sin vender de este día, en tiempo y en dinero. Con equipo no se suma: cada silla es aparte. */
+function quedaLibre(t) {
+  if (dia < t.d || C.equipo(s).length) return ''; const l = C.libres(s, dia, { min: 30, desde: dia === t.d ? Math.ceil(t.h / 15) * 15 : 0 }), n = l.reduce((a, [i, f]) => a + f - i, 0), q = l.reduce((a, [i, f]) => a + C.cabe(s, f - i), 0);
+  return n ? `${fDur(L, n)} ${x.libre}${L === 'es' && n !== 60 ? 's' : ''}${q ? ` (${mon(q)})` : ''}` : '';
 }
 /** Agenda recién abierta, sin nada escrito: lo primero que se ve es qué hacer. */
 const estrena = () => !s.cit.length && !s.cli.length;
@@ -249,8 +269,12 @@ const H = {
     };
   },
 
+  pegar: h => ({
+    t: x.pasar, sub: x.pegarSub, c: `${pestanas('pegar')}<label class="campo"><span>${x.pegarAqui}</span><textarea id="pega" data-m="txt" rows="7" placeholder="${e(x.pegarEj)}" autocomplete="off" spellcheck="false">${e(h.txt)}</textarea></label><div id="pegadas">${pegadas(h)}</div>`,
+    p: piePegar(h),
+  }),
   pasar: h => ({
-    t: x.pasar, sub: x.pasarSub, c: `${campo(x.quien, entra('n', h.n, x.quienPh, 'id="pasa" autocomplete="off" autocapitalize="words"'))}${N.hayContactos ? `<button class="liga" data-a="contacto">${x.deContactos}</button>` : ''}
+    t: x.pasar, sub: x.pasarSub, c: `${pestanas('pasar')}${campo(x.quien, entra('n', h.n, x.quienPh, 'id="pasa" autocomplete="off" autocapitalize="words"'))}${N.hayContactos ? `<button class="liga" data-a="contacto">${x.deContactos}</button>` : ''}
     ${s.srv.filter(q => !q.off).length > 1 ? `<h3>${x.que}</h3><div class="chips">${s.srv.filter(q => !q.off).map(q => chip('pasaSrv', q.id, h.srv === q.id, una(q.col) + e(q.n))).join('')}</div>` : ''}
     <h3>${x.haceCuanto}</h3><div class="chips">${[1, 2, 3, 4, 5, 6].map(n => chip('pasaSem', n, h.sem === n, x.semanas(n))).join('')}</div>`,
     p: `${h.van ? `<p class="gris van" role="status">${x.pasadas(h.van)}</p>` : ''}<button class="b fuerte" data-a="pasaOk">${x.pasaOk}</button>`,
@@ -347,6 +371,21 @@ function sugeridos(h) {
   return `${l.length && (fr?.h == null || varias) ? `<div class="personas">${l.map(k => `<button data-a="elige" data-c="${k.id}">${cara(k)}<span><b>${e(k.n)}</b><small>${sv(k)}</small></span></button>`).join('')}</div>` : ''}${deUna(h) && l.length && !n ? `<p class="gris">${x.unToque}</p>` : ''}
   ${N.hayContactos && !n ? `<button class="liga" data-a="contacto">${x.deContactos}</button>` : ''}${n && fr?.h == null ? `${l.length ? '' : `<p class="gris">${e(x.nuevoCli(q))}</p>`}${campo(igual ? x.otraPersona : x.tel, entra('tel', h.tel || '', x.telPh, 'type="tel" inputmode="tel" autocomplete="off"'))}` : ''}`;
 }
+const pestanas = v => `<div class="tres pest">${[['pegar', x.citasT], ['pasar', x.clientela]].map(([k, n]) => `${chip('pesta', k, k === v, n)}`).join('')}</div>`;
+/** Lo pegado, ya entendido y por día, para revisarlo antes de guardar. */
+function revisa(h) {
+  const l = leeVarias(s, h.txt, dia < C.ahora().d ? C.ahora().d : dia, C.ahora()); const bien = l.filter(c => !c.falta).sort((a, b) => (a.d + C.hhmm(a.h)).localeCompare(b.d + C.hhmm(b.h)));
+  bien.forEach((c, i) => {
+    const k = parecidas(c.n, c.tel).find(q => C.normal(q.n) === C.normal(c.n)), sig = bien[i + 1]; c.dur ||= dur(c.srv) || (sig?.d === c.d && sig.h - c.h >= 15 ? Math.min(60, sig.h - c.h) : 60); c.q ||= costo(c.srv);
+    c.ya = s.cit.some(q => k && q.cli === k.id && q.d === c.d && q.h === c.h) || bien.slice(0, i).some(q => q.d === c.d && q.h === c.h && C.normal(q.n) === C.normal(c.n)); c.con = c.ya ? null : [...C.delDia(s, c.d), ...bien.slice(0, i).filter(q => q.d === c.d && !q.ya)].find(q => q.h < c.h + c.dur && q.h + q.dur > c.h);
+  });
+  return h.l = { bien, mal: l.filter(c => c.falta), van: bien.filter(c => !c.ya) };
+}
+function pegadas(h) {
+  const { bien, mal } = revisa(h); let d = '';
+  return `${mal.length ? `<ul class="nose">${mal.map(c => `<li><b>${e(c.txt)}</b><span>${c.falta === 'hora' ? x.pegaHora : c.falta === 'nombre' ? x.pegaNombre : x.pegaNada}</span></li>`).join('')}</ul>` : ''}${bien.map(c => `${c.d !== d ? `<h3>${e(fLarga(L, d = c.d))}</h3>` : ''}<div class="renglon ${c.ya ? 'ya' : ''}"><time>${fHora(L, c.h)}</time>${una(C.servicio(s, c.srv[0])?.col)}<b>${e(c.n)}</b><span>${e(c.ya ? x.pegaYa : c.con ? x.pegaCon(c.con.n || quien(c.con) || x.bloqueo) : nomSrv(s, c) || x.sinSrv)}</span></div>`).join('')}`;
+}
+const piePegar = h => h.l?.van.length ? `<button class="b fuerte" data-a="pegaOk">${x.pegaOk(h.l.van.length)}</button>` : `<p class="gris van">${x.pegaPie}</p>`;
 /** Quién de la clientela puede ser: con ese nombre, o cuyo nombre empieza así. Con otro teléfono, es otra persona. */
 function parecidas(n, tel) {
   const m = C.normal(n), l = m ? C.buscar(s, n).filter(k => (C.normal(k.n) + ' ').startsWith(m + ' ') && !(tel && k.tel && C.telWa(s, k.tel) !== C.telWa(s, tel))) : [], ig = l.filter(k => C.normal(k.n) === m); return ig.length ? ig : l;
@@ -368,9 +407,9 @@ function cuando1(h) {
 }
 
 let antesFoco = null;
-function abre(k, d = {}) { if (aviso) { $('#aviso').className = ''; aviso = null; } if (!hoja) antesFoco = document.activeElement; hoja = { k, ...d }; if (hoja.c?.id && !hoja.ini) hoja.ini = JSON.stringify(hoja.c); pintaHoja(true); }
+function abre(k, d = {}) { if (aviso) olvidaAviso(); if (!hoja) antesFoco = document.activeElement; hoja = { k, ...d }; if (hoja.c?.id && !hoja.ini) hoja.ini = JSON.stringify(hoja.c); pintaHoja(true); }
 let cerro = -1e4;
-function cierra() { if (!hoja) return; hoja = null; const v = $('#hoja .papel'); if (v) { v.parentElement.classList.add('baja'); v.style.transform = ''; setTimeout(() => { if (!hoja) { $('#hoja').innerHTML = ''; $('#hoja').className = ''; } }, 230); } document.body.classList.remove('con-hoja'); $('#app').inert = false; antesFoco?.isConnected && antesFoco.focus?.(); if (guia) pinta(); }
+function cierra() { if (!hoja) return; hoja = null; const v = $('#hoja .papel'); if (v) { v.parentElement.classList.add('baja'); v.style.transform = ''; setTimeout(() => { if (!hoja) { $('#hoja').innerHTML = ''; $('#hoja').className = ''; } }, 230); } document.body.classList.remove('con-hoja'); $('#app').inert = false; if (aviso) acomodaAviso(); antesFoco?.isConnected && antesFoco.focus?.(); if (guia) pinta(); }
 // Cerrar a medias una cita nueva no bota lo escrito: se puede seguir
 function deja() { const h = hoja; cierra(); if (h?.k === 'nueva' && (h.c.id ? JSON.stringify(h.c) !== h.ini : h.n || h.c.cli)) avisa(h.c.id ? x.sinCambio : x.sinGuardar, [x.seguir, () => { antesFoco = document.activeElement; hoja = h; pintaHoja(true); }], 8000); }
 function pintaHoja(nueva) {
@@ -380,17 +419,25 @@ function pintaHoja(nueva) {
     ${guia && hoja.k !== 'finGuia' ? guiaHTML() : ''}<div class="cuerpo">${r.c}${r.f ? `<div class="fin">${r.f}</div>` : ''}</div>${r.p ? `<div class="accion">${r.p}</div>` : ''}</div>`;
   document.body.classList.add('con-hoja'); $('#app').inert = true;
   if (nueva) $('#ht').focus({ preventScroll: true }); else { $('#hoja .cuerpo').scrollTop = y; const l = $('#hoja .dias'); if (dx && l) l.scrollLeft = dx; }
-  const si = $('#hoja .dias .si'); if (si && !dx) si.parentElement.scrollLeft = Math.max(0, si.offsetLeft - 100); senala(nueva);
+  const si = $('#hoja .dias .si'); if (si && !dx) si.parentElement.scrollLeft = Math.max(0, si.offsetLeft - 100); senala(nueva); if (aviso) acomodaAviso();
 }
 /** Aviso con uno o dos botones: [texto, acción]. Al abrir otra hoja se quita. */
 /** Un «Deshacer» de otra agenda no debe tocar esta. */
-function olvidaAviso() { aviso = null; $('#aviso').className = ''; }
+function olvidaAviso() { aviso = null; clearTimeout(relojAviso); $('#aviso').className = ''; acomodaAviso(); }
+/** Al cambiar de pantalla el aviso se va, menos si todavía sirve para deshacer. */
+const sueltaAviso = () => { if (aviso && !aviso.b.some(([n]) => n === x.deshacer)) olvidaAviso(); };
+/** El aviso nunca tapa un botón: se pone encima de la barra de abajo y lo demás se corre hacia arriba. */
+function acomodaAviso() {
+  const a = $('#aviso'), si = a.className === 'si', base = (hoja ? $('#hoja .accion') : $('.nav'))?.offsetHeight || 0;
+  a.style.bottom = base + 'px'; document.body.style.setProperty('--av', si ? a.offsetHeight + 'px' : '0px');
+}
 function avisa(t, bot, dura = 6000) {
   const b = !bot ? [] : typeof bot[0] === 'string' ? [bot] : bot.filter(Boolean); aviso = { b }; clearTimeout(relojAviso);
-  $('#aviso').innerHTML = `<div class="${b.length > 1 ? 'dos' : ''}"><span>${e(t)}</span>${b.length ? `<p>${b.map(([n], i) => `<button data-a="aviso" data-v="${i}">${e(n)}</button>`).join('')}</p>` : ''}</div>`; $('#aviso').className = 'si'; relojAviso = setTimeout(() => { $('#aviso').className = ''; aviso = null; }, dura);
+  $('#aviso').innerHTML = `<div class="${b.length > 1 ? 'dos' : ''}"><span>${e(t)}</span>${b.length ? `<p>${b.map(([n], i) => `<button data-a="aviso" data-v="${i}">${e(n)}</button>`).join('')}</p>` : ''}</div>`; $('#aviso').className = 'si'; relojAviso = setTimeout(olvidaAviso, dura); acomodaAviso();
+  if (recien && !hoja) document.querySelector(`[data-c="${recien}"]`)?.scrollIntoView({ block: 'nearest' });
 }
-const pinta = () => { if (vista === 'portada') return pintaPortada(); const y = $('#rueda')?.scrollTop; vista === 'dia' ? pintaDia() : vista === 'semana' ? pintaSemana() : pintaGente(); if (y != null && $('#rueda')) $('#rueda').scrollTop = y; if (!hoja) senala(); };
-function ve(d) { dia = d; vista = 'dia'; pintaDia(); alAhora(); senala(true); }
+const pinta = () => { if (vista === 'portada') return pintaPortada(); if (vista === 'rescate') return pintaRescate(); const y = $('#rueda')?.scrollTop; vista === 'dia' ? pintaDia() : vista === 'semana' ? pintaSemana() : pintaGente(); if (y != null && $('#rueda')) $('#rueda').scrollTop = y; if (!hoja) senala(); };
+function ve(d) { if (vista === 'rescate') return; dia = d; vista = 'dia'; pintaDia(); alAhora(); senala(true); }
 
 /* ---------- Acciones ---------- */
 const dur = l => l.reduce((t, i) => t + (C.servicio(s, i)?.dur || 0), 0), costo = l => l.reduce((t, i) => t + (C.servicio(s, i)?.q || 0), 0);
@@ -456,8 +503,8 @@ function finGuia() { guia = 0; cierra(); pinta(); abre('finGuia'); }
 const camb = (m, n) => C.mas(m + '-15', n * 30).slice(0, 7);
 
 const Q = {
-  dia: d => ve(d.d), irDia: d => { cierra(); ve(d.d); }, mes: () => abre('mes', { m: dia.slice(0, 7) }), mesA: d => { hoja.m = camb(hoja.m, +d.v); pintaHoja(); },
-  hoy: () => ve(C.ahora().d), clientela: () => { vista = 'gente'; filtro = ''; pintaGente(); }, agenda: () => ve(vista === 'dia' ? C.ahora().d : dia), semana: () => { vista = 'semana'; pintaSemana(); const a = document.querySelector('.sem .es-hoy'); if (a) $('#rueda').scrollTop = Math.max(0, a.offsetTop - $('#rueda').offsetTop - 8); }, semA: d => { dia = C.mas(dia, +d.v); pintaSemana(); }, semHoy: () => { dia = C.ahora().d; Q.semana(); },
+  dia: d => { sueltaAviso(); ve(d.d); }, irDia: d => { cierra(); ve(d.d); }, mes: () => abre('mes', { m: dia.slice(0, 7) }), mesA: d => { hoja.m = camb(hoja.m, +d.v); pintaHoja(); },
+  hoy: () => ve(C.ahora().d), clientela: () => { sueltaAviso(); vista = 'gente'; filtro = ''; pintaGente(); }, agenda: () => { sueltaAviso(); ve(vista === 'dia' ? C.ahora().d : dia); }, semana: () => { sueltaAviso(); vista = 'semana'; pintaSemana(); const a = document.querySelector('.sem .es-hoy'); if (a) $('#rueda').scrollTop = Math.max(0, a.offsetTop - $('#rueda').offsetTop - 8); }, semA: d => { dia = C.mas(dia, +d.v); pintaSemana(); }, semHoy: () => { dia = C.ahora().d; Q.semana(); },
   // El mismo texto que se publica en la web
   privacidad: async () => { const d = new DOMParser().parseFromString(await (await fetch('privacidad.html')).text(), 'text/html'), a = d.getElementById(L); a.querySelector('h1').remove(); abre('privacidad', { html: a.innerHTML }); },
   ajustes: () => abre('ajustes'), cerrar: deja, hoja: d => { if (d.v === 'numeros') return Q.numeros({ de: 'ajustes' }); if (d.v === 'avisos') revisaAvisos(); if (d.v === 'copia') A.miraCopia().then(() => hoja?.k === 'copia' && pintaHoja()); abre(d.v); },
@@ -512,6 +559,13 @@ const Q = {
   },
   espacios: () => { const q = s.srv.find(q => !q.off); abre('espacios', { desde: vista === 'gente' ? '' : dia, srv: s.cfg.ult && C.servicio(s, s.cfg.ult) ? s.cfg.ult : q?.id, dur: C.servicio(s, s.cfg.ult)?.dur || q?.dur || 60 }); }, soloDia: d => { hoja.solo = !!d.v; pintaHoja(); }, dur: d => { hoja.srv = d.v; hoja.dur = C.servicio(s, d.v).dur; s.cfg.ult = d.v; pintaHoja(); },
   persona: d => { const c = C.cliente(s, d.c); abre('persona', { id: c.id, p: c }); }, darCita: d => { abre('nueva', borrador({ cli: d.c, d: d.d })); },
+  pegar: () => abre('pegar', { txt: '' }), pesta: d => { if (d.v !== hoja.k) Q[d.v](); },
+  pegaOk: () => {
+    const antes = { cit: [...s.cit], cli: [...s.cli] }, l = hoja.l.van, eq = C.equipo(s);
+    for (const c of l) { const n = { id: '', d: c.d, h: c.h, dur: c.dur, cli: persona(c.n, c.tel).id, srv: c.srv, q: c.q, e: '', nota: '' }; if (c.eq || eq.length) n.eq = c.eq || C.quienPuede(s, n) || eq[0].id; C.guardaCita(s, n); }
+    const pri = (l.find(c => c.d >= C.ahora().d) || l[0]).d; guarda(); cierra(); N.toque(); ve(pri);
+    avisa(x.apuntadas(l.length), [x.deshacer, () => { s.cit = antes.cit; s.cli = antes.cli; guarda(); pinta(); }], 12000);
+  },
   pasar: () => abre('pasar', { n: '', tel: '', srv: s.srv.find(q => !q.off)?.id, sem: 3, van: 0 }), pasaSrv: d => { hoja.srv = d.v; pintaHoja(); }, pasaSem: d => { hoja.sem = +d.v; pintaHoja(); },
   pasaOk: () => {
     const h = hoja, n = h.n.trim(); if (!n) return $('#pasa').focus();
@@ -537,14 +591,17 @@ const Q = {
   lang: d => { const antes = T[L]; idioma(d.v); for (const q of s.srv) if (q.k && q.n === antes.srv[q.k]) q.n = x.srv[q.k]; if (s.cfg.listo) guarda(); pinta(); pintaHoja(); },
   oficio: d => { const v = port.v; port = { ...port, toco: true, v: !port.toco ? [d.v] : v.includes(d.v) ? (v.length > 1 ? v.filter(q => q !== d.v) : v) : [...v, d.v] }; pintaPortada(); $(`.oficios [data-v=${d.v}]`).focus({ preventScroll: true }); },
   paso: () => paso(port.p + 1),
+  otraVez: () => guarda(), reintenta: () => location.reload(), mandaRoto: () => A.mandaRoto(roto.crudo, x.rota),
+  rescata: d => { pone(roto.l[+d.v].s); avisa(x.rescatada, [x.rotaVer, () => { s.cfg.listo = false; vista = 'rescate'; pintaRescate(); }], 15000); },
+  deCero: () => { if (!roto.seguro) { roto.seguro = true; return pintaRescate(); } vista = 'portada'; pintaPortada(); },
   empezar: () => { for (const o of port.v) for (const [k, m, v, col] of C.OFICIOS[o]) if (!s.srv.some(q => q.n === x.srv[k])) s.srv.push({ id: C.id(s), k, n: x.srv[k], dur: m, vuelve: v, col, q: 0 }); s.cfg.listo = true; guarda(); ve(C.ahora().d); },
   practica: () => { Q.ejemplo(); guia = 1; ve(C.ahora().d); }, sinGuia: () => { guia = 0; pinta(); pintaHoja(); },
   ejemplo: () => { guia = 0; olvidaAviso(); const suya = s.cfg.listo && !s.cfg.demo && estrena() ? s : null; const n = s.cfg.negocio.trim(), g = s.sig, v = s.rev || 0; s = ejemplo(C.ahora().d, L, port.v[0]); if (n) s.cfg.negocio = n; s.sig = Math.max(s.sig, g); s.rev = v; s.cfg.demo = true; if (suya) s.suya = suya; guarda(); ve(C.ahora().d); },
   mio: () => { guia = 0; if (hoja) cierra(); olvidaAviso(); for (const c of s.cli) F.borraDe(de(c.id)); const g = s.sig, v = s.rev; if (s.suya) { s = { ...s.suya, sig: g, rev: v }; s.cfg.lang = L; guarda(); return ve(C.ahora().d); } const n = port.toco ? s.cfg.negocio : ''; s = C.nuevo(); s.sig = g; s.rev = v; s.cfg.lang = L; s.cfg.negocio = n; port.p = 1; guarda(); pintaPortada(); },
   traer: () => { const i = document.createElement('input'); i.type = 'file'; i.id = 'archivo'; i.hidden = true; document.body.append(i); i.onchange = async () => { const o = i.files[0] && C.abre(await i.files[0].text()); i.remove(); abre('copia', o ? { otra: o } : { err: x.copiaMala }); }; i.click(); },
-  cancelaCopia: () => s.cfg.listo ? abre('copia') : cierra(), usaCopia: () => { olvidaAviso(); const r = s.rev || 0; const g = s.sig; s = hoja.otra.s; s.rev = Math.max(r, s.rev || 0); s.sig = Math.max(g, s.sig); delete s.cfg.demo; s.cfg.listo = true; idioma(s.cfg.lang); guarda(); cierra(); ve(C.ahora().d); avisa(x.recuperada); },
+  cancelaCopia: () => s.cfg.listo ? abre('copia') : cierra(), usaCopia: () => { olvidaAviso(); const antes = s.cfg.listo && !s.cfg.demo && !estrena() ? structuredClone(s) : null; pone(hoja.otra.s); avisa(x.recuperada, antes && [x.deshacer, () => pone(antes)], 12000); },
   mandaCopia: async () => { if (await A.mandaCopia(s, x.copiaTexto)) { s.cfg.fuera = C.ahora().d; guarda(); hoja?.k === 'copia' && pintaHoja(); } },
-  aviso: d => { const f = aviso?.b[+d.v || 0]?.[1]; $('#aviso').className = ''; aviso = null; f?.(); },
+  aviso: d => { const f = aviso?.b[+d.v || 0]?.[1]; olvidaAviso(); f?.(); },
 };
 /** Hora escogida: si está libre, se cierra la tabla y sigue el nombre; al mover, queda movida de una vez. */
 function ponHora() { const h = hoja, mal = choques(h.c).length; h.err = ''; if (h.k === 'mover') return mal ? pintaHoja() : hazMueve(); h.fijo = true; pintaHoja(); if (h.fijo) $('#hoja .cuerpo').scrollTop = 0; }
@@ -563,6 +620,7 @@ document.addEventListener('input', ev => {
   if (i.dataset.eq) { if (i.value.trim()) { s.eq.find(q => q.id === i.dataset.eq).n = i.value.trim(); guarda(); pinta(); } return; }
   const m = i.dataset.m; if (m === 'letrero') { s.cfg.negocio = i.value; i.style = letra(i.value || x.letrero); return; } if (!m || !hoja) return;
   if (m === 'n') { hoja.n = i.value; if (!hoja.c) return; const id = hoja.c.cli; hoja.c.cli = ''; if (!hoja.c.id || id) { const v = JSON.stringify([hoja.c.d, hoja.c.h]); sigueFrase(hoja); if (JSON.stringify([hoja.c.d, hoja.c.h]) !== v) ponCuando(hoja); $('#sug').innerHTML = sugeridos(hoja); hoja.err = ''; $('.accion').innerHTML = pieNueva(hoja); if (guia) { $('#hoja .guia').outerHTML = guiaHTML(); senala(); } } return; }
+  if (m === 'txt' && hoja.k === 'pegar') { hoja.txt = i.value; $('#pegadas').innerHTML = pegadas(hoja); $('.accion').innerHTML = piePegar(hoja); return; }
   if (m === 'hora') { const h = C.deHhmm(i.value); if (h != null) { asienta(hoja); hoja.c.h = h; } return; }
   if (m.startsWith('c.')) asienta(hoja);
   if (m === 'noDia') { if (i.value && !s.cfg.no?.includes(i.value)) Q.noDia({ v: i.value }); return; }
@@ -629,21 +687,21 @@ const sueltaHoja = ev => {
 HJ.addEventListener('touchend', sueltaHoja); HJ.addEventListener('touchcancel', sueltaHoja);
 
 /* Deslizar cambia de día */
-let tx = null; document.addEventListener('touchstart', ev => { tx = !hoja && vista !== 'gente' && ev.touches.length === 1 ? [ev.touches[0].clientX, ev.touches[0].clientY, !!ev.target.closest('.semana')] : null; }, { passive: true });
+let tx = null; document.addEventListener('touchstart', ev => { tx = !hoja && vista !== 'gente' && vista !== 'rescate' && ev.touches.length === 1 ? [ev.touches[0].clientX, ev.touches[0].clientY, !!ev.target.closest('.semana')] : null; }, { passive: true });
 document.addEventListener('touchend', ev => { if (!tx) return; const dx = ev.changedTouches[0].clientX - tx[0], dy = ev.changedTouches[0].clientY - tx[1]; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) vista === 'portada' ? paso(port.p + (dx < 0 ? 1 : -1)) : vista === 'semana' ? Q.semA({ v: dx < 0 ? 7 : -7 }) : ve(C.mas(dia, (dx < 0 ? 1 : -1) * (tx[2] ? 7 : 1))); tx = null; }, { passive: true });
 
 let ultimo = '', salio = Date.now();
 setInterval(() => { const t = C.ahora(); if (hoja || vista !== 'dia') return; if (ultimo && ultimo !== t.d && dia === ultimo) dia = t.d; ultimo = t.d; pinta(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { salio = Date.now(); A.alSalir(); } else { const t = C.ahora().d; if (!hoja && vista !== 'portada' && ((ultimo && ultimo !== t) || Date.now() - salio > 12e5)) ve(t); ultimo = t; if (!s.cfg.demo) N.programa(s); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { salio = Date.now(); A.alSalir(); } else if (vista !== 'rescate') { const t = C.ahora().d; if (!hoja && vista !== 'portada' && ((ultimo && ultimo !== t) || Date.now() - salio > 12e5)) ve(t); ultimo = t; if (!s.cfg.demo) N.programa(s); } });
 
 (async () => {
-  const r = await A.carga(); s = r.s; const n = (navigator.language || 'es').slice(0, 2); idioma(s.cfg.lang || (T[n] ? n : 'es')); dia = ultimo = C.ahora().d; s.cfg.listo ? ve(dia) : pintaPortada();
+  const r = await A.carga(); s = r.s; const n = (navigator.language || 'es').slice(0, 2); idioma(s.cfg.lang || r.leido?.s.cfg.lang || r.lang || (T[n] ? n : 'es')); dia = ultimo = C.ahora().d; if (r.estado === 'danada') { roto = r; await pintaRescate(); } else s.cfg.listo ? ve(dia) : pintaPortada();
   if (r.estado === 'recuperada') avisa(x.recuperoSola, null, 9000);
   const App = globalThis.Capacitor?.isNativePlatform?.() && globalThis.Capacitor.registerPlugin('App');
-  App?.addListener('backButton', () => { if (hoja) { const a = H[hoja.k](hoja).atras; a ? Q.hoja({ v: a }) : cierra(); } else if (vista === 'portada') port.p ? paso(port.p - 1) : App.minimizeApp(); else if (vista !== 'dia') ve(dia); else if (dia !== C.ahora().d) ve(C.ahora().d); else App.minimizeApp(); });
-  N.alTocar(d => { cierra(); ve(d.dia || C.ahora().d); if (d.avisar) abre('avisar', { d: d.dia }); });
+  App?.addListener('backButton', () => { if (hoja) { const a = H[hoja.k](hoja).atras; a ? Q.hoja({ v: a }) : cierra(); } else if (vista === 'portada') port.p ? paso(port.p - 1) : App.minimizeApp(); else if (vista === 'rescate') App.minimizeApp(); else if (vista !== 'dia') ve(dia); else if (dia !== C.ahora().d) ve(C.ahora().d); else App.minimizeApp(); });
+  N.alTocar(d => { if (vista === 'rescate') return; cierra(); ve(d.dia || C.ahora().d); if (d.avisar) abre('avisar', { d: d.dia }); });
   // Otra pestaña guardó: seguir desde lo último para no pisarlo
-  addEventListener('storage', async ev => { if (!/^silla-[ab]$/.test(ev.key || '')) return; const o = await A.carga(); if ((o.s.rev || 0) <= (s.rev || 0)) return; s = o.s; if (hoja && !hoja.c) cierra(); idioma(s.cfg.lang || L); if (vista !== 'portada') pinta(); else if (s.cfg.listo) ve(C.ahora().d); });
-  A.miraCopia(); if (!s.cfg.demo) N.programa(s);
+  addEventListener('storage', async ev => { if (!/^silla-[ab]$/.test(ev.key || '')) return; const o = await A.carga(); if ((o.s.rev || 0) <= (s.rev || 0)) return; s = o.s; if (vista === 'rescate') vista = 'dia'; if (hoja && !hoja.c) cierra(); idioma(s.cfg.lang || L); if (vista !== 'portada') pinta(); else if (s.cfg.listo) ve(C.ahora().d); });
+  A.miraCopia(); if (!s.cfg.demo && vista !== 'rescate') N.programa(s);
   if (!A.enTelefono && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

@@ -10,3 +10,17 @@ test('una línea se entiende en los tres idiomas', () => { for (const [l, x] of 
 test('un nombre solo no se toma por otra cosa', () => { for (const n of ['Karla', 'Man', 'María del Mar', 'Ana López', '김서연', 'Karla 2', 'Karla 10', 'Julio', 'Abril López', '', '  ', '💅']) assert.equal(lee(salon('es'), n, t.d, t), null, n); });
 test('lo que no se entiende no se adivina', () => { for (const f of ['Karla ayer 3 gel', 'Luz miércoles 23 a las 8', 'Ana el 31 de febrero a las 3', 'Ana martes 24 a las 3', 'Rosa el próximo jueves 3', 'Doña Marta hoy 3 gel tía de Rosa', 'Karla jueves 3 gel 45', 'Karla jueves a las 12 de la noche', '김서연 목요일 밤 12시', 'Ana 22 de diciembre a las 3']) assert.ok(lee(salon('es'), f, t.d, t)?.duda, f); });
 test('precio, duración y quién atiende', () => { const s = salon('es'); s.eq = [{ id: 'a', n: 'Lola' }, { id: 'b', n: 'Mimi' }]; const r = lee(s, 'Doña Marta hoy 3 gel Q1,100.50 con Mimi 1 hora y media', t.d, t); assert.deepEqual([r.n, r.d, r.h, r.srv[0], r.q, r.eq, r.dur], ['Doña Marta', t.d, 900, 'gel', 1100.5, 'b', 90]); });
+
+import { leeVarias } from '../www/js/frase.js'; import { nuevo as vacia } from '../www/js/core.js';
+const LIBRO = (l = 'es') => { const s = vacia(); s.cfg.lang = l; s.srv = (l === 'ko' ? ['젤네일', '발 케어'] : ['Gel', 'Pedicure']).map((n, i) => ({ id: 's' + i, n, dur: 60, col: i, q: 0 })); return s; }, VA = (txt, l, h = 600) => leeVarias(LIBRO(l), txt, '2026-12-23', { d: '2026-12-23', h }).map(c => c.falta || `${c.d.slice(5)} ${c.h / 60} ${c.n} ${c.srv.join()} ${c.dur}`.trim());
+test('varias citas pegadas', () => {
+  // 23 de diciembre de 2026: miércoles
+  assert.deepEqual(VA('Lunes 28:\n9 Karla gel\n- 10:30 Andrea pedicure\n\nMartes\n3 pm Paola\n4-5:30 Doña Marta gel'), ['12-28 9 Karla s0 0', '12-28 10.5 Andrea s1 0', '12-29 15 Paola  0', '12-29 16 Doña Marta s0 90']);
+  assert.deepEqual(VA('Lunes\n9 Karla\nMiércoles\n9 Ana\nViernes\n2 Eva'), ['12-21 9 Karla  0', '12-23 9 Ana  0', '12-25 14 Eva  0']);
+  assert.deepEqual(VA('mañana: 9 Karla gel, 10:30 Andrea, 2 pm Paola'), ['12-24 9 Karla s0 0', '12-24 10.5 Andrea  0', '12-24 14 Paola  0']);
+  assert.deepEqual(VA('[23/12/26, 10:31:02] Lucy: viernes 3 pm Karla gel\n24/12/26, 9:05 - Lucy: sábado 10 Ana'), ['12-25 15 Karla s0 0', '12-26 10 Ana  0']);
+  assert.deepEqual(VA('Karla gel\n3 pm\nviernes 11 am Rosa 5555 1234'), ['hora', 'nombre', '12-25 11 Rosa  0']);
+  assert.deepEqual(VA('Monday 28\n9 Karla gel\n10:30am Andrea\n1 to 2:30 Bea', 'en'), ['12-28 9 Karla s0 0', '12-28 10.5 Andrea  0', '12-28 13 Bea  90']);
+  assert.deepEqual(VA('12월 28일 월요일\n9시 김서연 젤네일\n10시 반 최수민 발 케어\n화요일\n오후 3시 박지현', 'ko'), ['12-28 9 김서연 s0 0', '12-28 10.5 최수민 s1 0', '12-29 15 박지현  0']);
+  for (const q of ['', '\n\n', '((((', '9', 'lunes', 'a,b,c', '12/45', '99:99 x', '🙂 3']) VA(q);
+});

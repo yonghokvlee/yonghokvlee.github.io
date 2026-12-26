@@ -54,6 +54,17 @@ test('la copia del día sigue en el mismo archivo y nunca saca a los días anter
   const hay = ['silla-llena-2026-12-23.json', 'silla-llena-2026-12-24.json', `${n}.json`, `${n}-0480.json`, `${n}-0481.json`, 'otra cosa.json'];
   assert.deepEqual(C.copiasViejas(hay, 2), ['silla-llena-2026-12-23.json']); assert.deepEqual(C.copiasViejas(hay, 3), []);
 });
+test('de un archivo dañado se saca todo lo que quedó entero', () => {
+  const s = C.nuevo(); s.cfg.listo = true; s.cfg.negocio = 'Uñas "Lucy"'; s.srv.push({ id: C.id(s), n: 'Gel', dur: 60, col: 0, q: 100, vuelve: 21 });
+  for (let i = 0; i < 40; i++) { const c = C.ponCliente(s, `Persona {${i}} \\ "x"`); s.cit.push({ id: C.id(s), d: '2027-01-04', h: 600 + i, dur: 30, cli: c.id, srv: [s.srv[0].id], q: 0, e: '', nota: 'a "b" }' }); }
+  s.rev = 9; const t = C.empaca(s, '2027-01-03T10:00:00.000Z'); assert.equal(C.abre(t.slice(0, -40)), null);
+  for (let k = 0; k <= 60; k++) { // cortado en cualquier punto
+    const r = C.rescata(t.slice(0, Math.floor(t.length * k / 60))); if (k < 6) continue; if (!r) { assert.ok(k < 12, `nada en ${k}`); continue; }
+    assert.equal(r.s.cfg.negocio, 'Uñas "Lucy"'); assert.ok(r.s.cli.length + r.s.cit.length >= 80 * (k / 60) * .8 - 14, `${k}: ${r.s.cli.length}+${r.s.cit.length}`); for (const c of r.s.cit) assert.ok(C.cliente(r.s, c.cli)); assert.ok(!r.s.cli.some(c => c.id === C.id(r.s)));
+  }
+  const m = Math.floor(t.length * .6), r = C.rescata(t.slice(0, m) + '\u0000\u0000###' + t.slice(m + 60)); assert.ok(r.s.cit.length >= 36 && r.s.cli.length >= 38, `${r.s.cit.length} ${r.s.cli.length}`);
+  assert.equal(C.rescata(''), null); assert.equal(C.rescata('basura'), null); s.cfg.demo = true; assert.equal(C.rescata(C.empaca(s, '')), null);
+});
 test('una copia cortada o cambiada no se acepta', () => {
   const s = base(); pon(s, 'Ñandú', MIE, 600); const t = C.empaca(s, 'x'); assert.deepEqual(C.abre(t).s.cit, s.cit);
   for (const n of [0, 5, t.length >> 1, t.length - 1]) assert.equal(C.abre(t.slice(0, n)), null); assert.equal(C.abre(t.replace('150', '151')), null);

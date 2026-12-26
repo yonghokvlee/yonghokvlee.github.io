@@ -74,3 +74,33 @@ function analiza(s, texto, d, t) {
   if (H !== null && D === t.d && H < t.h - 5) { if (exacto) return duda; D = dia ? mas(D, 7) : mas(t.d, 1); }
   return D < t.d ? duda : { n, d: D, h: H, srv, tel, q: precio, dur, eq };
 }
+
+/* ---- Varias citas pegadas de un cuaderno o de WhatsApp ---- */
+const VIENE = /^\s*(?:\[[^\]]{6,30}\]\s*[^:]{1,40}:|\d{1,2}[/.]\d{1,2}[/.]\d{2,4},?\s+\d{1,2}:\d{2}[^-]{0,8}-\s*[^:]{1,40}:)\s*/, VINETA = /^\s*(?:[-–•*·✓✅]+|\d{1,2}[).](?=\s))\s*/;
+const RANGO = /^(\d{1,2})(?:[:.](\d{2}))?\s*(?:-|–|~|a|to)\s*(\d{1,2})(?:[:.](\d{2}))?(?=\s)(?!\s+de\s)/i;
+/**
+ * Una fila por cita, en el orden en que venían: { txt, d, h, n, srv, tel, q, dur } o { txt, falta: 'hora' | 'nombre' | 'nada' }.
+ * Una línea que solo dice un día («Lunes 28») vale para las que siguen. `d` es el día si no se dice ninguno.
+ */
+export function leeVarias(s, texto, d, t) {
+  const l = [], dias = []; let hoy = null;
+  const titulo = f => { if (!/\p{L}|\//u.test(f) || lee(s, f, d, t)?.h != null) return null; const r = lee(s, `${f} 10:00`, d, { d: t.d, h: 0 }); return r && !r.duda && !r.n && !r.srv.length && !r.tel ? r : null; };
+  const partes = texto.split(/\r?\n/).flatMap(q => { const w = q.replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(VIENE, '').replace(VINETA, '').trim(); return w.split(/[,;]\s*(?=\d{1,2}(?:[:.]\d\d)?\s*(?:[ap]\.?m\.?\s+)?(?!\s*(?:[ap]\.? ?m\b|de |y |h\b|hrs?\b|horas?\b|min))\s*\p{L}{2})/iu).reduce((a, z) => { if (a.length && !/\d/.test(a.at(-1))) a[a.length - 1] += ', ' + z; else a.push(z); return a; }, []); }).flatMap(q => { const k = /^([^:]{2,30}):\s+(?=\S)/.exec(q); return k && titulo(k[1]) ? [k[1], q.slice(k[0].length)] : [q]; }).map(q => q.trim()).filter(Boolean);
+  for (const txt of partes) {
+    const f = txt.replace(/\s*:$/, ''), tit = titulo(f);
+    if (tit) {
+      const suelto = !/\d/.test(f) && SEMANA.some(r => limpia(f).split(' ').some(w => r.test(w))); hoy = { d: tit.d, suelto };
+      // «Lunes, martes, miércoles» escritos a media semana: los que quedan antes de hoy ya pasaron
+      if (dias.length && hoy.d < dias.at(-1).d) for (const q of dias) if (q.suelto) q.d = mas(q.d, -7);
+      dias.push(hoy); continue;
+    }
+    let q = f, dur = 0; const g = RANGO.exec(q);
+    if (g) { const a = +g[1] * 60 + +(g[2] || 0), z = +g[3] * 60 + +(g[4] || 0), n = (z - a + 1440) % 720; if (n >= 10 && n <= 480 && +g[1] < 24 && +g[3] < 25) { dur = n; q = `${g[1]}:${g[2] || '00'}${q.slice(g[0].length)}`; } }
+    const D = hoy?.d || d, T = hoy ? { d: D < t.d ? D : t.d, h: 0 } : t; let r = lee(s, q, D, T);
+    if (!r) { const nums = q.match(/(?<![\d:./$])\b\d{1,2}\b(?![:./]?\d)/g) || []; if (nums.length === 1 && +nums[0] < 24) r = lee(s, q.replace(/(?<![\d:./$])\b(\d{1,2})\b(?![:./]?\d)/, '$1:00'), D, T); }
+    if (!r || r.h == null && !r.duda) l.push({ txt, falta: 'hora' }); else if (r.duda) l.push({ txt, falta: 'nada' }); else if (!r.n) l.push({ txt, falta: 'nombre' });
+    else l.push({ txt, ...r, dur: r.dur || dur, de: hoy && r.d === D ? hoy : null });
+  }
+  for (const c of l) if (c.de) { c.d = c.de.d; delete c.de; }
+  return l;
+}

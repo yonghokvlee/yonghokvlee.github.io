@@ -164,6 +164,32 @@ await Promise.all([
     assert.equal((await p.lee()).srv[0].q, 90); assert.match(await p.innerText('#aviso'), /^Apuntada: Zoila/); await p.click('[data-a=ajustes]'); await p.click('[data-v=numeros]'); assert.match(await p.innerText('.cuerpo'), /Por venir: 1 cita, Q90/); await p.click('.cabeza .ico >> nth=0'); await p.waitForSelector('.h-ajustes');
     await p.click('[data-v=horario]'); await p.fill('[data-j="1,1"]', '19:00'); await p.click('[data-a=todosDias]'); const h = (await p.lee()).cfg.horas; assert.ok(h.slice(1).every(q => q[1] === 1140)); assert.ok(!h[0]);
   }),
+  caso('agenda dañada: lo dice, no guarda nada hasta escoger, y se puede seguir con lo leído', async () => {
+    for (const l of ['es', 'ko']) {
+      const p = await abre({ l, h: 568, w: 320 }), n = (await p.lee()).cit.length; await p.evaluate(() => { const t = localStorage.getItem('silla-a') || localStorage.getItem('silla-b'); localStorage.setItem('silla-a', t.slice(0, -300)); localStorage.setItem('silla-b', t.slice(0, 900)); });
+      const roto = await p.evaluate(() => localStorage.getItem('silla-a')); await p.reload(); await p.waitForSelector('.rescate .opcion'); await p.click('[data-a=lang][data-v=en]'); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.clock.runFor(61000);
+      assert.match(await p.innerText('.rescate h1'), /won’t open/); assert.equal(await p.evaluate(() => localStorage.getItem('silla-a')), roto); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320);
+      await p.click('[data-a=deCero]'); assert.ok(await p.isVisible('.rescate')); await p.click('.opcion'); await p.waitForSelector('.dia'); assert.ok((await p.lee()).cit.length >= n - 4); await p.reload(); await p.waitForSelector('.dia');
+    }
+  }),
+  caso('el aviso no tapa ningún botón y se va al cambiar de pantalla', async () => {
+    for (const h of [568, 720]) {
+      const p = await abre({ h, w: 320 }); await p.click('footer [data-a=nueva]'); await p.click('.hr:not(.oc):not(.poco)'); await p.fill('#nom', 'Zoila'); await p.click('[data-a=guardar]'); await p.waitForSelector('#aviso.si'); await p.clock.runFor(700);
+      const r = async q => p.locator(q).first().boundingBox(), a = await r('#aviso'), m = await r('.pie [data-a=espacios]'), v = await r('.nav'); assert.ok(m.y + m.height <= a.y + 1, `${m.y + m.height} ${a.y}`); assert.ok(a.y + a.height <= v.y + 1);
+      const c = await r(`.cita[data-c="${(await p.lee()).cit.at(-1).id}"]`), pie = await r('.pie'); assert.ok(c.y + 24 < pie.y, `la cita nueva se ve ${c.y} ${pie.y}`); await p.click('.nav [data-a=clientela]'); assert.equal(await p.locator('#aviso.si').count(), 0);
+    }
+  }),
+  caso('si no se puede guardar, queda dicho en la pantalla hasta que se guarde', async () => {
+    const p = await abre(); await p.evaluate(() => { const v = Storage.prototype.setItem; window.dev = () => { Storage.prototype.setItem = v; }; Storage.prototype.setItem = () => { throw new DOMException('x', 'QuotaExceededError'); }; });
+    await p.click('footer [data-a=nueva]'); await p.click('.hr:not(.oc):not(.poco)'); await p.fill('#nom', 'Zoila'); await p.click('[data-a=guardar]'); await p.waitForSelector('.tira.mala'); await p.clock.runFor(20000); assert.ok(await p.isVisible('.tira.mala'));
+    await p.evaluate(() => window.dev()); await p.click('[data-a=otraVez]'); await p.waitForSelector('.tira.mala', { state: 'detached' }); assert.ok((await p.lee()).cli.some(c => c.n === 'Zoila'));
+  }),
+  caso('pasar el cuaderno: varias citas pegadas se revisan, se guardan juntas y se deshacen', async () => {
+    const p = await abre({ vacia: true, w: 320, h: 568 }); await p.click('[data-a=paso]'); await p.click('[data-a=empezar]'); await p.click('.estrena [data-a=pegar]'); await p.fill('#pega', 'Jueves\n9 Karla gel\n9:30 Andrea\nalgo raro 77\nviernes 3 pm <b>Eva</b>');
+    assert.equal(await p.locator('#pegadas .renglon').count(), 3); assert.equal(await p.locator('.nose li').count(), 1); assert.match(await p.innerText('#pegadas'), /Se cruza con|9:30/); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320); assert.equal((await p.lee()).cit.length, 0);
+    await p.click('[data-a=pegaOk]'); await p.waitForTimeout(80); let s = await p.lee(); assert.equal(s.cit.length, 3); assert.equal(s.cli.length, 3); assert.equal(s.cit[0].d, '2026-12-24'); assert.equal(s.cit[1].h, 570);
+    await p.click('#aviso [data-a=aviso]'); await p.waitForTimeout(80); s = await p.lee(); assert.equal(s.cit.length + s.cli.length, 0);
+  }),
   caso('un nombre con código se ve como texto', async () => { const p = await abre(); await p.click('footer [data-a=nueva]'); await p.fill('#nom', '<img src=x onerror=alert(1)>"\''); await p.click('[data-a=srv]'); await p.click('.hr:not(.oc):not(.poco) >> nth=0'); await p.click('[data-a=guardar]'); await p.waitForTimeout(80); assert.equal(await p.locator('.cita img').count(), 0); assert.equal((await p.lee()).cli.at(-1).n, '<img src=x onerror=alert(1)>"\''); }),
   caso('cambiar de idioma traduce los servicios de fábrica', async () => { const p = await abre(); await p.click('[data-a=ajustes]'); await p.click('[data-a=lang][data-v=ko]'); await p.waitForTimeout(50); assert.equal((await p.lee()).srv.find(q => q.k === 'mani').n, '손 케어'); assert.equal(await p.innerText('.cabeza h2'), '설정'); }),
   caso('al volver después de un rato se abre en hoy', async () => { const p = await abre(); await p.click('.semana button >> nth=4'); await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await p.clock.setSystemTime(new Date(HOY + 'T12:20:00-06:00')); await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: false }); document.dispatchEvent(new Event('visibilitychange')); }); assert.ok(await p.locator('.semana .es-hoy.si').count()); }),

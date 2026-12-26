@@ -275,6 +275,39 @@ export function abre(t) {
   } catch { return null; }
 }
 
+/** El trozo {...} completo que empieza en `i`, o '' si está cortado. */
+function trozo(t, i, tope = Infinity) {
+  let n = 0, txt = false;
+  for (let k = i; k < t.length && k - i < tope; k++) {
+    const c = t[k]; if (txt) { if (c === '\\') k++; else if (c === '"') txt = false; continue; }
+    if (c === '"') txt = true; else if (c === '{') n++; else if (c === '}' && !--n) return t.slice(i, k + 1);
+  }
+  return '';
+}
+/** De un archivo dañado, lo que todavía se puede leer: cada persona, servicio y cita que quedó entera. null si no hay nada. */
+export function rescata(t) {
+  const m = /"datos":"/.exec(t || ''); if (!m) return null;
+  let j = t.slice(m.index + m[0].length).replace(/"\}\s*$/, '').replace(/[\u0000-\u001f]/g, '');
+  try { j = JSON.parse(`"${j}"`); } catch { j = j.replace(/\\(?:u([\da-f]{4})|(.)|$)/gi, (q, u, c) => u ? String.fromCharCode(parseInt(u, 16)) : { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f' }[c] || c || ''); }
+  const b = nuevo(), s = { ...b }; let cfg = null;
+  try { const o = JSON.parse(j); if ([o.srv, o.cli, o.cit, o.cfg?.horas].every(Array.isArray)) Object.assign(s, o, { cfg: { ...b.cfg, ...o.cfg } }); else throw 0; } catch {
+    const va = { srv: [], cli: [], cit: [], eq: [], esp: [] }, visto = new Set();
+    for (let i = j.indexOf('{"'); i >= 0;) {
+      let o; const q = trozo(j, i, 3e4); try { o = q && JSON.parse(q); } catch { /* este se perdió */ }
+      const k = !o ? '' : Array.isArray(o.horas) ? 'cfg' : /^\d{4}-\d\d-\d\d$/.test(o.d) && o.id && Number.isFinite(o.h) && o.dur > 0 && Array.isArray(o.srv) ? 'cit' : typeof o.n === 'string' && o.id ? (o.dur > 0 ? 'srv' : 'tel' in o ? 'cli' : 'eq') : o.cli && !o.id ? 'esp' : '';
+      if (k === 'cfg') cfg = o; else if (k === 'esp') va.esp.push(o); else if (k && !visto.has(k + o.id)) { visto.add(k + o.id); va[k].push(o); }
+      i = j.indexOf('{"', k ? i + q.length : i + 2);
+    }
+    if (!va.cli.length && !va.cit.length) return null;
+    Object.assign(s, va, { cfg: { ...b.cfg, ...cfg } }); s.rev = +(/"rev":(\d+)/.exec(j)?.[1] || 0);
+    for (const q of va.cit) if (q.cli && !cliente(s, q.cli)) s.cli.push({ id: q.cli, n: '?', tel: '', nota: '' });
+    for (const q of va.srv) if (!Number.isInteger(q.col)) q.col = 0;
+  }
+  if (s.cfg.demo || !s.cli.length && !s.cit.length) return null;
+  s.sig = Math.max(s.sig || 1, 1, ...[...s.cit, ...s.cli, ...s.srv, ...s.eq].map(q => parseInt(String(q.id).slice(1), 36) + 1).filter(n => n < 1e9)); s.cfg.listo = true;
+  return { s, cuando: /"cuando":"(\d{4}-[^"]{5,30})"/.exec(t)?.[1] || '', roto: true };
+}
+
 /* ---- copias de cada día en Documentos ---- */
 const COPIA = /^silla-llena-(\d{4}-\d\d-\d\d)(?:-(\d{4}))?\.json$/;
 /** Dónde va la copia de hoy: sobre la última de hoy o, si Android no deja escribirla, en una nueva que quede después de esa. */
