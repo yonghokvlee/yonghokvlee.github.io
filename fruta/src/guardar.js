@@ -10,6 +10,7 @@ export function borrar() { const i = G.idioma, o = G.op; G = { ...vacio(), idiom
 export function anotar(id, r, animal) {
   const n = (G.niveles[id] ||= { mejores: [], hojas: [false, false, false] });
   const antes = n.mejores[0]?.p || 0, marca = { p: r.puntos, a: animal, s: Math.round(r.segundos) };
+  n.mejores = n.mejores.filter((q) => q.p !== marca.p || q.a !== animal); // un empate exacto no ocupa dos renglones
   n.mejores.push(marca); n.mejores.sort((a, b) => b.p - a.p); n.mejores = n.mejores.slice(0, 5);
   const nuevas = r.hojas.map((h, i) => h && !n.hojas[i]); n.hojas = n.hojas.map((h, i) => h || r.hojas[i]); n.hecho = true;
   guardar();

@@ -122,7 +122,7 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 
 /* Tercera vuelta: nada tapa la fruta */
 .cartel { top: auto; bottom: calc(var(--sb) + 2.5vh); }
-.placa { transition: opacity .2s; } .placa.tenue { opacity: .32; }
+.placa { transition: opacity .2s; } .placa.tenue { background: rgba(58, 28, 18, .2); } .placa.tenue > :not(.cors) { opacity: .4; }
 .pts small { font-size: .62em; opacity: .8; margin-left: 3px; color: var(--crema); -webkit-text-stroke: 0; }
 .placa:not(.zona) { min-width: 0; width: max-content; max-width: calc(100vw - 92px); } .arriba .bots { flex: none; } .cuenta small { flex: none; }
 .islas { overflow-y: auto; max-height: calc(100vh - 190px); } .fila .b { white-space: nowrap; }
@@ -213,3 +213,6 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .velo.baila { background: linear-gradient(transparent 30%, rgba(46, 22, 14, .55) 62%); align-items: end; } .velo.baila .res { margin-top: 0; animation: subeHoja .42s cubic-bezier(.2, 1.25, .4, 1) both; } .velo.baila .gana { display: none; } @keyframes subeHoja { from { transform: translateY(70%); opacity: 0; } }
 .sec.cima { position: fixed; top: calc(var(--st) + 14px); display: flex; align-items: center; gap: 14px; padding: 8px 22px 12px; } .sec.cima img { height: 48px; } .sec.cima .t { font-size: 25px; }
 .velo.baila .fila { flex-wrap: nowrap; } .velo.baila .fila .b { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; font-size: 22px; } .velo.baila .fila .b:last-child { flex-grow: 1.35; }
+.fin .combo, .fin .vaso { opacity: 0; transition: opacity .2s; } .velo.baila .tabla li.yo { opacity: 0; } .velo.baila .tabla.ya li.yo { opacity: 1; transition: opacity .25s; }
+.sube { transition: transform .25s, left .25s; } .sube.chica { left: 14px; transform: none; font-size: 0; gap: 0; padding: 5px; animation: none; } .sube.chica img { height: 40px; }
+.dedo { position: absolute; left: 0; top: 0; width: 0; height: 0; } .dedo svg { position: absolute; left: -20px; bottom: 0; width: 40px; fill: #ffd84a; stroke: var(--tinta, #3a1c12); stroke-width: 3.5; stroke-linejoin: round; animation: dedo .7s ease-in-out infinite alternate; } @keyframes dedo { to { transform: translateY(-14px); } }

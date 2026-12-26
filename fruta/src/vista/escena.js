@@ -22,6 +22,8 @@ function colorBajo(t) {
 }
 const mezcla = (a, b) => (((((a >> 16) & 255) * ((b >> 16) & 255)) / 255) << 16) | (((((a >> 8) & 255) * ((b >> 8) & 255)) / 255) << 8) | (((a & 255) * (b & 255)) / 255);
 
+// Cada región tiene sus colores de fiesta.
+const RAYOS = [[0xffe14d, 0xff8ac0, 0xff9a2e, 0xb6e34a], [0xfff4dc, 0x6fd8ff, 0xffe14d, 0x4a9ff0], [0x7ff0d8, 0xffffff, 0x3fb8e8, 0xffd84a], [0xff5ac8, 0x8a5aff, 0x4fd8ff, 0xffe14d], [0xb8ff8a, 0xfff08a, 0x4fd0a0, 0xffffff], [0xff7a3d, 0xffd84a, 0xff4a6a, 0xfff4dc], [0xffe14d, 0xff5a2a, 0xffffff, 0xc84aff], [0xffffff, 0xffa0d8, 0x9fe6ff, 0xffe14d]];
 export class Escena {
   constructor(app, mundo, op = {}) {
     this.app = app; this.m = mundo; this.op = op; this.t = 0; this.z = op.fondo || 1; this.ar = arbolDe(this.z) + '/';
@@ -293,7 +295,7 @@ export class Escena {
   // El frenesí: el cielo da vueltas de colores y el animal deja un rastro de jugo.
   fiesta(dt) {
     const f = this.m.frenesi > 0 || !!this.festeja, j = this.m.j; this.fA = lerp(this.fA || 0, this.festeja ? 0.85 : f ? Math.min(1, this.m.frenesi * 1.5) : 0, 1 - Math.exp(-(f ? 12 : 6) * dt)); if (this.fA < 0.02) { if (this.rayos) this.rayos.visible = false; return; }
-    if (!this.rayos) { const g = this.rayos = new Graphics(), N = 14; for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, b = a + Math.PI / N; g.poly([0, 0, Math.cos(a) * 1500, Math.sin(a) * 1500, Math.cos(b) * 1500, Math.sin(b) * 1500]).fill([0xffe14d, 0xff8ac0, 0xff9a2e, 0xb6e34a][i % 4]); } this.fondo.addChild(g); }
+    if (!this.rayos) { const g = this.rayos = new Graphics(), N = 14; for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, b = a + Math.PI / N; g.poly([0, 0, Math.cos(a) * 1500, Math.sin(a) * 1500, Math.cos(b) * 1500, Math.sin(b) * 1500]).fill(RAYOS[(this.m.nivel.region || 1) - 1][i % 4]); } this.fondo.addChild(g); }
     const [x, y] = this.aPantalla(j.x, j.y - 60), g = this.rayos; g.visible = true; g.alpha = this.fA * 0.34; g.rotation = this.t * 0.9; g.position.set(x / this.esc, y / this.esc);
     if (f && !this.festeja) { const C = [0xffe14d, 0xff8ac0, 0xffffff, 0xb6e34a, 0xff9a2e]; this.nCh = (this.nCh || 0) + 1; if (this.nCh % 2) this.chispa('estrella', j.x - j.vx * 0.06 + (Math.random() - 0.5) * 30, j.y - 40 - j.vy * 0.06, { color: C[Math.floor(Math.random() * 5)], vx: -j.vx * 0.12, vy: -j.vy * 0.12, d: 0.55, e0: 1.5, giro: 6 }); this.jug.cont.tint = 0xffffff; this.brillo.visible = true; this.brillo.position.set(j.x, j.y - 50); this.brillo.tint = 0xffffff; this.brillo.alpha = 0.95; this.brillo.scale.set(300 / this.brillo.texture.width); }
   }
