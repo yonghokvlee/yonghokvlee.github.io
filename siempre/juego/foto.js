@@ -101,6 +101,7 @@ function escena(dt) {
       e = rebote(lim(t / 0.3, 0, 1));
     if (como.m > 1)
       for (let i = 0; i < como.m; i++) dib(`f-m${['e0301c', 'ffffff', 'ffb21e'][i]}${i}`, px - 24 + i * 23, py - 28 - (i % 2) * 34 - sa, 30 * e);
+    if (como.s) for (let i = 0; i < 2; i++) dib(`f-mffffff${i}`, px - 14 + i * 26, py - 96 + i * 16 - sa, 26 * e);
     // se vino con el gato en la cabeza
     (como.h || []).forEach((h, i) => dib(C[h][0], px, py - 142 - i * 34 - sa + (1 - e) * 90, 62, { ay: 1, r: 0.06 * Math.sin(f.t * 3 + i) }));
   }

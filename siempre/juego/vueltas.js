@@ -18,7 +18,7 @@ export function lluvia(g, l) {
   g.dx = g.meta = 0;
 }
 export const enElCielo = g => (g.cielo ? g.cielo.l.length + g.cielo.cae.length : 0);
-const alcance = g => W / 2 - g.w.ancho * 0.62;
+const alcance = g => Math.max(56, W / 2 - g.w.ancho * 0.85);
 export function bajaDedo(g, px) {
   if (!enElCielo(g)) return false;
   g.lleva = { px, dx: g.meta };
@@ -52,9 +52,9 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto, suelta })
     if (c.t > 0 && c.l.length) {
       const k = c.l.shift(),
         r = Math.min(166, alcance(g) + g.w.ancho * 0.8);
-      if (Math.random() < 0.82) c.lado *= -1; // de un lado al otro: hay que mover la bolsa
+      if (Math.random() < 0.68) c.lado *= -1; // de un lado al otro: hay que mover la bolsa
       c.cae.push({ k, x: BX + c.lado * az(r * 0.6, r), y: -50, v: 0, t: 0, giro: az(-2, 2) });
-      c.t = -Math.max(0.95, 1.35 - g.n * 0.01);
+      c.t = -(Math.random() < 0.28 ? 0.7 : az(1.15, 1.7)); // sin compás fijo
       S.silbo?.();
     }
     for (const o of [...c.cae]) {
@@ -64,7 +64,7 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto, suelta })
       o.y += o.v * dt;
       const d = o.x - BX - g.dx;
       if (!o.no && o.y > g.boca - 30) {
-        if (Math.abs(d) < g.w.ancho + 4) {
+        if (Math.abs(d) < g.w.ancho + 14) {
           c.cae.splice(c.cae.indexOf(o), 1);
           echarDirecto({ k: o.k, lugar: 0, x: o.x, y: o.y, r: 0, s: 1 }, o.x - g.dx);
           S.nota(g.w.cs.length * 2);
@@ -96,11 +96,6 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto, suelta })
       q.bum = TAPA;
       S.reventar();
       temblar(5);
-      for (const [n, v] of [
-        [40, 420],
-        [26, 260],
-      ])
-        chispas(q.x, 110, n, { v, sube: 0, g: 260, d: 1.3, gota: 1, c: q.c || ['#ffd23f', '#ff4f8b', '#ffffff'] });
     }
     if (q.t > CICLO) {
       q.t = 0;
@@ -158,12 +153,51 @@ export function fondo(g, T, dt, pinta) {
     pinta();
     x.restore();
   } else pinta();
-  if (g.noche0 && !g.desperto) {
+  const q = g.cohetero;
+  if (q && g.rara === 'calla' && !g.desperto) {
+    if (q.t < SUBE) {
+      // sube detrás de las casas
+      const k = q.t / SUBE,
+        y = 420 - 330 * k * (2 - k);
+      for (let i = 0; i < 7; i++) {
+        x.fillStyle = `rgba(255,${210 - i * 14},110,${0.8 - i * 0.11})`;
+        x.beginPath();
+        x.arc(q.x + Math.sin(T * 30 + i) * 2, y + i * 11, 6 - i * 0.6, 0, 7);
+        x.fill();
+      }
+    } else if (q.t < SUBE + 1.5) {
+      const f = (q.t - SUBE) / 1.5,
+        co = q.c || ['#ffd23f', '#ff4f8b', '#ffffff'];
+      x.save();
+      x.globalAlpha = Math.max(0, 0.55 - f * 1.4);
+      x.fillStyle = co[0];
+      x.fillRect(-90, -200, 580, 1200);
+      x.lineCap = 'round';
+      for (let a = 0; a < 3; a++) {
+        const ra = (150 - a * 45) * (1 - (1 - Math.min(1, f * 1.6)) ** 3);
+        x.globalAlpha = 1 - f;
+        x.strokeStyle = co[a];
+        x.lineWidth = 7 - a;
+        x.beginPath();
+        for (let i = 0; i < 18 - a * 4; i++) {
+          const w = (i / (18 - a * 4)) * 6.283 + a * 0.2,
+            c = Math.cos(w),
+            s = Math.sin(w);
+          x.moveTo(q.x + c * ra * 0.72, 100 + s * ra * 0.72 + f * f * 40);
+          x.lineTo(q.x + c * ra, 100 + s * ra + f * f * 50);
+        }
+        x.stroke();
+      }
+      x.restore();
+    }
+  }
+  if (g.noche0 && !g.desperto && !q?.nada) {
     x.fillStyle = g.cohetero?.bum > 0.9 ? '#2a2f7a80' : '#141a4aa8';
     x.fillRect(-90, -200, 580, 1200);
   }
 }
-export function encima(g, T, { C, sil, brillo, L }) {
+// Lo que viene cayendo va delante de todo, para que se vea desde que asoma.
+export function cielo(g, { C, sil, brillo }) {
   const c = g.cielo;
   if (c)
     for (const o of c.cae) {
@@ -179,22 +213,11 @@ export function encima(g, T, { C, sil, brillo, L }) {
       if (o.k === g.jefe) brillo(o.x, y, 76);
       dib(C[o.k][0], o.x, y, s.w * 0.9, { r: o.giro * (asoma ? 0 : o.t - 0.45) });
     }
+}
+export function encima(g, T, { L }) {
   if (g.rara === 'calla' && g.fase === 'mete' && !g.desperto) {
     const q = g.cohetero,
       b = g.bulla || 0;
-    if (q && q.t < SUBE) {
-      const k = q.t / SUBE,
-        y = 640 - 530 * k;
-      x.strokeStyle = '#ffd23f';
-      x.lineWidth = 5;
-      x.lineCap = 'round';
-      x.beginPath();
-      x.moveTo(q.x, y);
-      x.lineTo(q.x + Math.sin(T * 40) * 3, y + 46);
-      x.stroke();
-      x.lineCap = 'butt';
-      chispas(q.x, y + 40, 1, { v: 60, d: 0.4, s: 0.9 });
-    }
     // quien duerme y cuánto falta para que despierte
     const col = b > 0.6 ? '#ff5a3a' : q?.bum > 0 ? '#4fd08a' : '#ffd23f';
     const y = 48 - (g.baj || 0);
@@ -202,7 +225,7 @@ export function encima(g, T, { C, sil, brillo, L }) {
     caja(W - 92, y + 8, 72, 14, 7, '#6b5a80');
     if (b > 0.03) caja(W - 92, y + 8, 72 * Math.max(0.18, Math.min(1, b)), 14, 7, col);
     txt(b > 0.6 ? '!' : 'Zzz', W - 114, y + 15, 18, b > 0.6 ? '#ff8a6b' : '#cfe0ff', { g: 0, r: Math.sin(T * 2) * 0.08 });
-    if (q?.bum > 0 && g.asoma && !g.letrero) txt(L.ya, BX, 584, 44, '#4fd08a', { e: 1 + 0.06 * Math.sin(T * 16) });
+    if (q?.bum > 0 && g.asoma && !g.letrero && g.n < 35) txt(L.ya, BX, 584, 44, '#4fd08a', { e: 1 + 0.06 * Math.sin(T * 16) });
   }
   if (g.rueda > 0.02) carro(g, T);
   const v = g.viaje;
