@@ -33,15 +33,17 @@ async function caballo(E, t) {
   }
   await E.redoble(); E.z.querySelector(".patio span:not(.ap)").classList.add("aqui"); E.pose("pillo rie"); Son.triunfo(true); E.di(t.fin); await E.espera(1500);
 }
-/* 5 serpiente: el sobre ya tiene el dibujo. Según lo que toque la persona, lo tocado se queda o se va. */
+/* 5 serpiente: tres papeles escritos antes de cada respuesta. Va una atrás: el primero ya decía la carta, porque las tres son la misma. */
 async function serpiente(E, t, G, X, S) {
-  const q = G.duda = ((G.duda ?? -1) + 1) % S.serpiente.length, [pregunta, res] = S.serpiente[q], l = [0, 1, 2, 3], meta = azar(l); let quedan = [...l];
-  E.z.classList.add("tela"); E.z.innerHTML = `${sobre(`<span class="dentro frase">${res[meta][0]}</span>`)}<div class="frases cuatro2">${l.map(n => `<button data-f="${n}">${res[n][0]}</button>`).join("")}</div>`; const caja = E.z.querySelector(".cuatro2"), b = n => caja.querySelector(`[data-f="${n}"]`), va = n => { b(n).classList.remove("el"); b(n).classList.add("fuera"); b(n).disabled = true; };
-  E.di(t.a); await E.espera(2300); E.di(`${pregunta} ${t.b}`); const dos = [];
-  while (dos.length < 2) { const x = await E.toca(caja, "button:not(.el)"); x.classList.add("el"); dos.push(+x.dataset.f); }
-  await E.espera(350); const queda = dos.includes(meta); E.di(queda ? t.quedan : t.fuera2); quedan = quedan.filter(n => dos.includes(n) === queda); l.filter(n => !quedan.includes(n)).forEach(va); caja.querySelectorAll(".el").forEach(x => x.classList.remove("el")); await E.espera(1500);
-  E.di(t.c); const x = +(await E.toca(caja, "button")).dataset.f; b(x).classList.add("el"); await E.espera(350); E.di(x === meta ? t.esa : t.fuera1); va(quedan.find(n => n !== meta)); b(meta).disabled = true; await E.espera(1600);
-  memo.serpiente = [queda, x === meta]; E.di(t.d); await E.botones([t.abrir]); await E.redoble(); E.z.querySelector(".sobre").classList.add("abre"); E.pose("pillo rie"); Son.triunfo(true); E.di(t.fin); await E.espera(1700); return { i: 5, q, p: meta };
+  const n = S.serpiente.length, qs = [1, 2].map(() => G.duda = ((G.duda ?? -1) + 1) % n), naipe = [azar(rango(1, 10)), azar(NOMBRES), azar(rango(0, 4))], dio = [];
+  E.z.className = "z tela"; E.z.innerHTML = `<div class="tres">${[0, 1, 2].map(() => sobre("")).join("")}</div><div class="hoja"></div>`; const so = E.z.querySelectorAll(".sobre"), hoja = E.z.querySelector(".hoja");
+  const escribe = async k => { hoja.innerHTML = ""; E.di(t.escribe[k]); E.pose("pillo"); E.gira(.4); await E.espera(900); so[k].classList.add("llega"); Son.papel(); E.gira(0); await E.espera(700); };
+  E.di(t.a); await E.espera(2600);
+  for (const [k, q] of qs.entries()) { await escribe(k); E.pose(""); E.di(S.serpiente[q][0]); hoja.innerHTML = `<div class="frases cuatro2">${S.serpiente[q][1].map((x, i) => `<button data-f="${i}">${x[0]}</button>`).join("")}</div>`; const x = await E.toca(hoja, "button"); x.classList.add("el"); dio.push(+x.dataset.f); await E.espera(650); }
+  await escribe(2); E.pose(""); E.di(t.carta); hoja.innerHTML = `<div class="naipes">${[0, 1, 2].map(() => `<button class="naipe"></button>`).join("")}</div>`; const y = await E.toca(hoja, "button"); y.classList.add("ve"); y.innerHTML = carta(naipe); hoja.querySelectorAll("button").forEach(b => (b.disabled = true)); await E.espera(1100);
+  memo.serpiente = naipe; E.di(t.d); await E.botones([t.abrir]); await E.redoble(); $("#e").classList.add("media"); E.z.innerHTML = `<div class="hojas"></div>`; const h = E.z.firstChild;
+  for (const [k, q] of qs.entries()) { h.insertAdjacentHTML("beforeend", `<p><small>${S.serpiente[q][0]}</small><b>${S.serpiente[q][1][dio[k]][0]}</b></p>`); Son.papel(); E.pose("pillo"); await E.espera(1100); }
+  h.insertAdjacentHTML("beforeend", `<p class="fg"><small>${t.tucarta}</small>${carta(naipe)}</p>`); E.pose("pillo rie"); Son.triunfo(true); E.di(t.fin); await E.botones([S.sigue]); $("#e").classList.remove("media"); return qs.map((q, k) => ({ i: 5, q, p: dio[k] }));
 }
 /* 1 buey: dieciocho palabras en tres faroles; cada respuesta deja 6, 2 y 1. */
 async function buey(E, t, G, X) {
@@ -112,6 +114,7 @@ export const PRUEBA = {
   0: () => `<div class="orden"><span>?</span><span>?</span><span>?</span>${[12, 11, 10, 9, 8, 7, 6].map(n => `<span class="on">${n}</span>`).join("")}<span>…</span></div>`,
   1: () => `<div class="orden gr3"><span>18</span><span>6</span><span>2</span><span class="on">1</span></div>`,
   2: () => memo.tigre ? `<div class="cartas mini">${memo.tigre[0].map(carta).join("")}</div><div class="cartas mini">${memo.tigre[1].map(carta).join("")}</div>` : "",
+  5: () => memo.serpiente ? `<div class="naipes ver">${carta(memo.serpiente).repeat(3)}</div>` : "",
   4: () => memo.dragon ? `<div class="sumas"><i></i>${memo.dragon[1].map(x => `<b>+${x}</b>`).join("")}${memo.dragon[0].map(a => `<b>${a}</b>${memo.dragon[1].map(b => `<span>${a + b}</span>`).join("")}`).join("")}</div>` : "",
   6: () => `<div class="patio mini">${rango(0, 9).map(i => `<span class="${i % 2 ? "az" : "ro"}"><i></i></span>`).join("")}</div>`,
   10: () => { const v = memo.perro; if (!v) return ""; const u = rango(0, 6).map(i => new Set(camino(v, i))); return `<div class="piedras mini">${v.map((n, i) => `<span class="${u.every(x => x.has(i)) ? "aqui" : u.some(x => x.has(i)) ? "ini" : ""}">${n}</span>`).join("")}</div>`; },

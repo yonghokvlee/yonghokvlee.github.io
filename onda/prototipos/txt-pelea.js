@@ -1,6 +1,7 @@
 // Palabras de la entrada, la pelea y la carrera, escritas aparte en cada idioma.
 export default {
   es: {
+    tmeta: "Aguantá {n} y {x} viene hoy mismo.", tcasi: "Te faltaron {n} para que viniera {x}.", tcasi1: "¡Te faltó uno para que viniera {x}!", tllega: "¡Lo lograste! Ya llegó {x}.", conoce: "Que pase {x}",
     cobro: ["Trato es trato…", "Adiviné. Ya sabés qué sigue.", "Vení, acercate un poquito…", "Esta va con cariño."],
     leo: "Yo sé en qué estás pensando.",
     siacierto: "Si acierto…",
@@ -29,6 +30,7 @@ export default {
     tsub: "Un reto tras otro, con los animales que ya venciste.",
   },
   en: {
+    tmeta: "Last {n} and {x} comes today.", tcasi: "{n} short. {x} was about to come.", tcasi1: "One short! {x} was at the door.", tllega: "You did it! Look who came: {x}.", conoce: "Meet {x}",
     cobro: ["A deal's a deal…", "I was right. You know what's next.", "Come a little closer…", "This one's with love."],
     leo: "I know what you're thinking.",
     siacierto: "If I'm right…",
@@ -48,7 +50,7 @@ export default {
     tmanda: "Send my score",
     treta: "I lasted {n} challenges against the animals in this game. Your turn.",
     ganaste: "You win!",
-    saco: "{x} knocked you out.",
+    saco: "Knocked out by {x}.",
     otra: ["Want to know how I did it?", "You're still thinking about it, aren't you?", "I wasn't even trying.", "So? How did I do it?"],
     perdiste: ["So close…", "I'll keep my secret a little longer."],
     toca: "My turn",
@@ -57,11 +59,12 @@ export default {
     tsub: "One challenge after another, with the animals you've beaten.",
   },
   ko: {
+    tmeta: "{n}번 버티면 {x}, 오늘 바로 와요.", tcasi: "{n}번만 더 버텼으면 만났을 텐데: {x}", tcasi1: "딱 한 번 모자랐어요! 문 앞까지 왔었는데: {x}", tllega: "해냈어요! 새로 온 동물: {x}", conoce: "{x} 만나기",
     cobro: ["약속은 약속이죠…", "맞혔으니까, 알죠?", "잠깐 가까이 와 봐요…", "살살 할게요."],
-    leo: "지금 무슨 생각 하는지 알아요.",
-    siacierto: "내가 맞히면…",
-    toma1: "한 대 맞는 거예요!",
-    aver: "그럼 읽어 봐",
+    leo: "지금 무슨 생각 하는지 맞혀 볼게요.",
+    siacierto: "맞히면…",
+    toma1: "뿅망치 한 대!",
+    aver: "어디 맞혀 봐",
     reta: "어떻게 알았게요? 이기면 알려 줄게요.",
     pelear: "나도 한 대 때릴래",
     verotra: "다시 보기",
@@ -76,8 +79,8 @@ export default {
     tmanda: "기록 보내기",
     treta: "동물들이랑 붙어서 {n}번 버텼어. 넌 몇 번?",
     ganaste: "이겼다!",
-    saco: "끝까지 갔는데 {x}한테 졌어요.",
-    otra: ["어떻게 알았는지 궁금해요?", "지금 계속 생각하고 있죠?", "이것도 대충 한 거예요.", "자, 어떻게 했게요?"],
+    saco: "{x}한테 졌어요.",
+    otra: ["어떻게 알았는지 궁금해요?", "아직도 어떻게 했나 생각 중이죠?", "이 정도는 몸풀기예요.", "자, 어떻게 했게요?"],
     perdiste: ["아깝다…", "비밀은 아직 안 알려 줄래요."],
     toca: "이제 내 차례",
     picado: "좋아요. 그래도 이건 못 이길걸요?",
