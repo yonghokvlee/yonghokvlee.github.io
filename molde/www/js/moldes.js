@@ -10,10 +10,12 @@ const MUJER = { pecho: [86, 92, 98, 106, 114], sobrePecho: [82, 87.5, 93, 100, 1
 const HOMBRE = { pecho: [90, 96, 104, 112, 120], cintura: [76, 82, 90, 99, 108], cadera: [90, 95, 101, 108, 115], espalda: [42, 44, 46, 48, 50], cuello: [37, 38.5, 40.5, 42.5, 44.5], tiro: [25, 25.5, 26.5, 27.5, 28.5], pierna: [97, 98, 100, 101, 102], rodilla: [55, 56, 57, 58, 58], torso: [68, 70, 72, 74, 76], brazo: [57, 58, 59, 60, 61] };
 export const TIPOS = ['nino', 'mujer', 'hombre'];
 export { TALLAS };
-// Medidas de partida: niños por estatura, adultos por talla.
+const ALTOS = ['pierna', 'rodilla', 'torso', 'brazo', 'talle']; // dependen de qué tan alta es la persona, no de qué tan gruesa
+// Medidas de partida: niños por estatura, adultos por talla. Un número en vez de talla es un punto entre dos tallas (0 = S, 1 = M…).
 export function cuerpo(tipo, v) {
   const r = {};
   if (tipo === 'nino') for (const k in NINO) r[k] = Math.round(interp(EST, NINO[k], v) * 2) / 2;
+  else if (typeof v === 'number') { const T = tipo === 'mujer' ? MUJER : HOMBRE; for (const k in T) { const x = ALTOS.includes(k) ? Math.min(4, Math.max(0, v)) : v, i = Math.min(3, Math.max(0, Math.floor(x))); r[k] = Math.round((T[k][i] + (T[k][i + 1] - T[k][i]) * (x - i)) * 2) / 2; } }
   else { const T = tipo === 'mujer' ? MUJER : HOMBRE, i = Math.max(0, TALLAS.indexOf(v)); for (const k in T) r[k] = T[k][i]; }
   r.panza = r.cadera; return r;
 }
@@ -538,6 +540,21 @@ export function medidasIniciales(prenda, tipo, v, op = {}) {
   }
   return r;
 }
+// Lo que nadie midió sigue a lo que sí se midió: con un pecho de 130, la espalda no se puede quedar en la de una M.
+const aContorno = ['pecho', 'sobrePecho', 'panza', 'cadera', 'cintura', 'cuello'], ABAJO = ['cadera', 'panza', 'cintura', 'tiro'];
+function enTabla(tipo, k, x) { // en qué punto de la tabla cae una medida: la talla (0 = S) o la estatura
+  const n = k === 'panza' ? 'cadera' : k, T = (tipo === 'nino' ? NINO : tipo === 'mujer' ? MUJER : HOMBRE)[n]; if (!T) return null;
+  let i = 0; while (i < T.length - 2 && x > T[i + 1]) i++; const u = i + (x - T[i]) / (T[i + 1] - T[i]);
+  return tipo === 'nino' ? Math.min(160, Math.max(80, 80 + u * 20)) : Math.min(9, Math.max(-1.5, u));
+}
+export function segunMedidas(prenda, tipo, v, o, m, medidas) {
+  const arriba = ['pecho', 'sobrePecho', 'cadera', 'panza', 'cintura'], abajo = ['cadera', 'panza', 'cintura', 'pecho'], donde = L => { const k = L.find(x => medidas.includes(x)); return k ? enTabla(tipo, k, m[k]) : null; };
+  const a = donde(arriba), b = donde(abajo); if (a == null) return { v, m: medidasIniciales(prenda, tipo, v, o) };
+  const base = medidasIniciales(prenda, tipo, v, o), A = medidasIniciales(prenda, tipo, a, o), B = medidasIniciales(prenda, tipo, b, o), r = {};
+  for (const k in base) { const z = ABAJO.includes(k) ? B[k] : A[k]; r[k] = Math.min(RANGO[k][1], Math.max(RANGO[k][0], tipo !== 'nino' || aContorno.includes(k) ? z : k === 'espalda' ? (z + base[k]) / 2 : base[k])); } // en los niños el largo lo da la estatura
+  return { v: tipo === 'nino' ? v : TALLAS[Math.min(4, Math.max(0, Math.round(DEL_TORSO(prenda) ? a : b)))], m: r };
+}
+const DEL_TORSO = p => TORSO.includes(p) || PRENDAS[p].medidas.includes('pecho');
 // Avisos cuando las medidas no cuadran entre sí (error al medir o al teclear).
 export function avisos(prenda, m, r) {
   const a = [];

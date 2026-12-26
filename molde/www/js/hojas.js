@@ -147,14 +147,14 @@ export function pdfPrueba(papel, T, letras, un = 'cm') {
 }
 export function partir(doc, s, t, ancho) { const r = []; let a = ''; for (const p of s.split(' ')) { const k = a ? a + ' ' + p : p; if (a && doc.ancho(k, t) > ancho) { r.push(a); a = p; } else a = k; } if (a) r.push(a); return r; }
 
-// La letra se achica lo necesario para que todo quepa
-function escribir(doc, g, bloques, y, A, numerados) {
-  const { D } = g, alto = z => bloques.reduce((h, [, ls]) => h + z * 2.7 + ls.reduce((q, x) => q + partir(doc, x, z, A - 5).length * z * 1.4, 0), 0), z = [4.6, 4.3, 4, 3.7, 3.4, 3.1, 2.8].find(z => y + alto(z) <= g.H - MARGEN) || 2.6;
+// La letra se achica hasta donde todavía se lee en la mesa (3.6 mm); si aun así no cabe, sigue en otra hoja
+function escribir(doc, g, bloques, y, A, numerados, otra) {
+  let { D } = g; const alto = z => bloques.reduce((h, [, ls]) => h + z * 2.7 + ls.reduce((q, x) => q + partir(doc, x, z, A - 5).length * z * 1.4, 0), 0), z = [4.6, 4.3, 4, 3.8, 3.6].find(z => y + alto(z) <= g.H - MARGEN) || 3.9, cabe = h => { if (y + h > g.H - MARGEN) { g = otra(g); D = g.D; y = MARGEN + 18; } };
   for (const [tit, ls] of bloques) {
-    D.texto(tit, MARGEN, y, z * 1.25, { negrita: true }); y += z * 1.7;
-    for (const x of ls) { if (!numerados) D.texto('-', MARGEN, y, z); for (const l of partir(doc, x, z, A - 5)) { D.texto(l, MARGEN + (numerados ? 0 : 4), y, z); y += z * 1.4; } if (numerados) y += z * 0.35; } y += z;
+    cabe(z * 5); D.texto(tit, MARGEN, y, z * 1.25, { negrita: true }); y += z * 1.7;
+    for (const x of ls) { cabe((partir(doc, x, z, A - 5).length - 1) * z * 1.4 + 2); if (!numerados) D.texto('-', MARGEN, y, z); for (const l of partir(doc, x, z, A - 5)) { D.texto(l, MARGEN + (numerados ? 0 : 4), y, z); y += z * 1.4; } if (numerados) y += z * 0.35; } y += z;
   }
-  return y;
+  return g;
 }
 // Las piezas sobre la tela doblada, a escala; el doblez va con línea gruesa y la orilla con rayitas
 function dibujarTela(D, E, x, y, k) {
@@ -164,9 +164,10 @@ function dibujarTela(D, E, x, y, k) {
 }
 // datos: {titulo, sub, info, bloques, tela}
 export function pdfMolde(r, papel, s, T, datos, letras) {
-  const doc = new PDF({ letras }), R = repartir(r.piezas, papel, s), n = R.hojas.length;
+  const doc = new PDF({ letras }), R = repartir(r.piezas, papel, s), n = R.hojas.length; let guia = 0;
   { // Portada: mapa, medidas y piezas que se cortan con regla
-    const g = nuevaPagina(doc, papel), D = g.D; let y = MARGEN + 9; const A = g.W - 2 * MARGEN;
+    let nG = 1; const otra = x => { cerrar(doc, x, []); const q = nuevaPagina(doc, papel); q.D.texto(`${datos.titulo} · ${++nG}`, MARGEN, MARGEN + 8, 6, { negrita: true }); return q; };
+    let g = nuevaPagina(doc, papel); const D = g.D; let y = MARGEN + 9; const A = g.W - 2 * MARGEN;
     D.texto(datos.titulo, MARGEN, y, 9, { negrita: true }); y += 8;
     for (const l of partir(doc, datos.sub, 4.2, A)) { D.texto(l, MARGEN, y, 4.2); y += 6; }
     if (n) {
@@ -182,15 +183,16 @@ export function pdfMolde(r, papel, s, T, datos, letras) {
       if (datos.tallas) { leyenda(D, datos.tallas, MARGEN, y, A); y += 12; }
     } else y += 5;
     // Primera hoja: medidas, armado y piezas de regla. Segunda: cómo va en la tela y los pasos, con letra que se lee en la mesa.
-    const sep = n && datos.tela ? datos.bloques.length - 2 : datos.bloques.length; y = escribir(doc, g, datos.bloques.slice(0, sep), y, A);
-    cerrar(doc, g, []);
+    const sep = n && datos.tela ? datos.bloques.length - 2 : datos.bloques.length; g = escribir(doc, g, datos.bloques.slice(0, sep), y, A, false, otra);
+    if (!(n && datos.tela)) cerrar(doc, g, []);
     if (n && datos.tela) {
-      const q = nuevaPagina(doc, papel), E = datos.tela, [an, ps] = datos.bloques.slice(sep); let y = MARGEN + 8; q.D.texto(`${datos.titulo} · 2`, MARGEN, y, 6, { negrita: true }); y += 6;
+      const q = otra(g), E = datos.tela, [an, ps] = datos.bloques.slice(sep), y = MARGEN + 14;
       const k = Math.min(A * 0.52 / E.W, 92 / E.H), ancho = E.W * k; dibujarTela(q.D, E, MARGEN + 2, y, k, T); const xt = MARGEN + ancho + 9; let yy = y + 4;
       q.D.texto(an[0], xt, yy, 5, { negrita: true }); yy += 7; for (const x of an[1]) { for (const l of partir(doc, x, 3.8, MARGEN + A - xt)) { q.D.texto(l, xt, yy, 3.8); yy += 5.1; } yy += 1.6; }
       E.ley.forEach((id, i) => { q.D.texto(`${i + 1}  ${T.pieza(id)}`, xt, yy, 3.8); yy += 5.1; });
-      escribir(doc, q, [[ps[0], ps[1].map((x, i) => `${i + 1}. ${x}`)]], Math.max(y + E.H * k, yy) + 9, A, true); cerrar(doc, q, []);
+      cerrar(doc, escribir(doc, q, [[ps[0], ps[1].map((x, i) => `${i + 1}. ${x}`)]], Math.max(y + E.H * k, yy) + 9, A, true, otra), []);
     }
+    guia = nG;
   }
   if (n) {
     const F = doc.dibujo(); R.lugares.forEach(l => dibujarPieza(F, l, T, datos, [R.tw, R.th], [r.piezas.indexOf(l.p) + 1, r.piezas.length]));
@@ -214,7 +216,7 @@ export function pdfMolde(r, papel, s, T, datos, letras) {
       cerrar(doc, g, [X]);
     });
   }
-  return { bytes: doc.salida(), hojas: n, total: n + (n && datos.tela ? 2 : 1), plan: R };
+  return { bytes: doc.salida(), hojas: n, guia, total: n + guia, plan: R };
 }
 // Pliego único a tamaño real, para plotter o centro de copiado
 export function pdfPliego(r, T, datos, letras, ancho = 900) {
