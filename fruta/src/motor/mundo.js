@@ -837,16 +837,16 @@ function moverLadrones(m, dt) {
     l.t -= dt; const ocupadas = m.ladrones.filter((q) => q !== l && q.est !== 'fuera').map((q) => q.c);
     const elegir = () => {
       let q = null, d = 1e9; const libres = l.saco.length < 4; for (const c of m.colg) {
-        if (c.clase !== 'fruta' || c.dorada || c.extra || c.suelta || c === j.colg || c === l.c || c.mov || ocupadas.includes(c) || (c.tomado ? libres && l.c : !libres)) continue;
+        if (c.clase !== 'fruta' || c.dorada || (c.extra && !m.nivel.sinfin) || c.suelta || c === j.colg || c === l.c || c.mov || ocupadas.includes(c) || (c.tomado ? libres && l.c : !libres)) continue;
         const e = Math.hypot(c.x - (l.c ? l.x : j.x), c.y - (l.c ? l.y : j.y)) + (Math.hypot(c.x - j.x, c.y - j.y) < 230 ? 900 : 0) + Math.abs(c.y - j.y) * 0.4; if (e < d) { d = e; q = c; }
       } return q;
     };
-    if (l.est === 'fuera') { if (l.t > 0 || (m.frutas < 2 && !l.siesta)) continue; const c = elegir(); if (!c) { l.t = 1; continue; } l.x = c.x < m.nivel.ancho / 2 ? -80 : m.nivel.ancho + 80; l.y = c.y - 250; l.c = c; l.est = 'vuela'; l.x0 = l.x; l.y0 = l.y; l.d = l.t = 1.3; ev(m, 'ladronEntra', { x: c.x, y: c.y }); continue; }
+    if (l.est === 'fuera') { if (l.t > 0 || (m.frutas + (m.comidas || 0) < 2 && !l.siesta)) continue; const c = elegir(); if (!c) { l.t = 1; continue; } l.x = c.x < m.nivel.ancho / 2 ? -80 : m.nivel.ancho + 80; l.y = c.y - 250; l.c = c; l.est = 'vuela'; l.x0 = l.x; l.y0 = l.y; l.d = l.t = 1.3; ev(m, 'ladronEntra', { x: c.x, y: c.y }); continue; }
     if (l.est === 'cae') { l.vy += 1900 * dt; l.y += l.vy * dt; l.x += l.vx * dt; if (l.t <= 0) { l.est = 'fuera'; l.t = l.siesta ? 1e9 : Math.max(4, 8 - z * 0.4); l.c = null; } continue; }
     if (l.est === 'vuela') { const u = Math.min(1, 1 - l.t / l.d); l.x = l.x0 + (l.c.x - l.x0) * u; l.y = l.y0 + (l.c.y - l.y0) * u - Math.sin(u * Math.PI) * 170; if (u >= 1) { l.est = 'cuelga'; l.t = l.d = Math.max(1.7, 3 - z * 0.14); } }
     else { l.x = l.c.x; l.y = l.c.y; if (l.t <= 0) {
       if (!l.c.tomado && !l.c.suelta && j.colg !== l.c && l.saco.length < 4) { l.c.tomado = l.c.robada = true; l.saco.push(l.c); ev(m, 'robo', { c: l.c, n: l.saco.length, x: l.x, y: l.y }); }
-      const quedan = m.colg.some((c) => c.clase === 'fruta' && !c.extra && !c.tomado); const c = quedan ? elegir() : null; if (c) { l.x0 = l.x; l.y0 = l.y; l.c = c; l.est = 'vuela'; l.d = l.t = 0.5 + Math.min(0.9, Math.hypot(c.x - l.x, c.y - l.y) / 900); } else { l.t = 1; l.cansado = true; } } }
+      const quedan = m.colg.some((c) => c.clase === 'fruta' && (!c.extra || m.nivel.sinfin) && !c.tomado); const c = quedan ? elegir() : null; if (c) { l.x0 = l.x; l.y0 = l.y; l.c = c; l.est = 'vuela'; l.d = l.t = 0.5 + Math.min(0.9, Math.hypot(c.x - l.x, c.y - l.y) / 900); } else { l.t = 1; l.cansado = true; } } }
     if (Math.abs(l.x - j.x) < 74 && Math.abs(l.y + 40 - (j.y - 62)) < 104 && l.y > j.y - 1200) {
       const n = l.saco.length; for (const c of l.saco) { c.robada = false; m.frutas++; m.turno++; } l.saco = []; l.est = 'cae'; l.t = 1.6; l.vy = -760; l.vx = (l.x < j.x ? -1 : 1) * 260; l.cansado = false; m.ultimaFruta = m.t;
       m.puntos += 300 + n * 500; m.combo += 1 + n; m.comboMax = Math.max(m.comboMax, m.combo); m.tCombo = 0; m.atrapados = (m.atrapados || 0) + 1; sumarJugo(m, 0.2 + n * 0.05);

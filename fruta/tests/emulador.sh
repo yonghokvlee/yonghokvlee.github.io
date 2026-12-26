@@ -49,4 +49,8 @@ adb shell dumpsys webviewupdate | grep -i "current webview" || true
 adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am start -n $A/.MainActivity; sleep 3; foto vuelve
 adb shell input keyevent KEYCODE_BACK; sleep 2; foto atras; adb shell dumpsys activity activities | grep ResumedActivity | grep -q $A || { echo "ATRÁS CERRÓ EL JUEGO"; adb logcat -d | grep -iE "capacitor|chromium|ActivityTaskManager.*plucoco" | tail -40; exit 1; }
 adb logcat -d > pruebas-android/log.txt; if grep -E "chromium.*(Uncaught|ERROR:CONSOLE)" pruebas-android/log.txt; then exit 1; fi
-! adb logcat -d -b events | grep -E "am_anr|am_crash" | grep $A
+# Si se congeló, el registro dice quién: el juego, el dibujo del emulador o el sistema.
+if adb logcat -d -b events | grep -E "am_anr|am_crash" | grep $A; then
+  grep -iE "context.?lost|GL_OUT_OF_MEMORY|gpu process|render ?thread|Davey|skipped [0-9]+ frames|lowmemorykiller|tombstone|Fatal signal|SwiftShader|emuglGL|chromium" pruebas-android/log.txt | tail -40 | cut -c1-240
+  adb shell uptime || true; exit 1
+fi

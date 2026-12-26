@@ -8,9 +8,9 @@ export const ENCARGOS = {
   cebolla: [{ meta: ['sube', 4], raro: 'lluvia', platos: ['cascara'] }, { meta: ['sube', 3], limpio: 1, platos: ['doble', 'calma'] }, { meta: ['sube', 5], raro: 'prisa', platos: ['susto', 'cohete'] }],
   remolacha: [{ meta: ['sube', 4], raro: 'noche' }, { meta: ['racha', 10], platos: ['mano', 'doble'] }, { meta: ['sube', 5], raro: 'ladron', oscuro: 1, platos: ['doble'] }],
   berenjena: [{ meta: ['sube', 4], sombra: 3 }, { meta: ['zas', 25], platos: ['susto'] }, { meta: ['sube', 5], sombra: 2.6, oscuro: 1, platos: ['brinco'] }],
-  chile: [{ meta: ['frenesi', 4], platos: ['vaso', 'vaso', 'fiesta'] }, { meta: ['sube', 6], platos: ['rebote', 'doble', 'cohete'], duro: 5 }, { meta: ['sube', 3], cor: 1, platos: ['oro', 'cascara', 'furia'] }],
+  chile: [{ meta: ['frenesi', 4], platos: ['vaso', 'vaso', 'fiesta'] }, { meta: ['sube', 6], platos: ['rebote', 'doble', 'cohete'], duro: 5 }, { meta: ['sube', 5], cor: 1, platos: ['oro', 'cascara', 'furia'] }],
   zanahoria: [{ meta: ['atrapa', 4], ladron: 2, platos: ['brinco'] }, { meta: ['oro', 10], raro: 'pepinos', platos: ['doble'] }, { meta: ['sube', 6], duro: 9, platos: ['calma', 'cohete'] }],
-  repollo: [{ meta: ['fruta', 80], platos: ['mano', 'mano', 'iman', 'iman'] }, { meta: ['jefes', 3], jefes: [2, 4, 6], cor: 5 }, { meta: ['sube', 10], duro: 2, cor: 5, platos: ['doble', 'iman', 'calma'] }],
+  repollo: [{ meta: ['fruta', 55], platos: ['mano', 'mano', 'iman', 'iman'] }, { meta: ['jefes', 3], jefes: [2, 4, 6], cor: 5 }, { meta: ['sube', 10], duro: 2, cor: 5, platos: ['doble', 'iman', 'calma'] }],
 };
 export const encargo = (c) => (c?.enc ? ENCARGOS[c.enc[0]][c.enc[1]] : null);
 // Cuánto lleva: lo de los pisos anteriores más lo del piso en curso.

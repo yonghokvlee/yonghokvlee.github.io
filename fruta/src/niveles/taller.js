@@ -32,6 +32,8 @@ export function nivel(d) {
   for (const [x, h, tipo, op] of d.doradas || []) n.colgantes.push({ clase: 'fruta', fruta: tipo || B, x, y: y(h), dorada: true, extra: true, ...op });
   for (const [tipo, x, h, op] of d.verduras || []) n.colgantes.push({ clase: 'verdura', verdura: tipo, x, y: y(h), ...op });
   for (const [x, h, w, a, op] of d.bloques || []) n.bloques.push({ tipo: 'bloque', x, y: y(h), w, h: a, ...op });
+  // Nadie empieza debajo de una tabla: se corre hacia la orilla para que el primer salto suba libre.
+  if (n.tipo === 'arbol' && (d.bloques || []).some(([x, h, w, a]) => (w === 60 || w === 300) && h - a < 400 && x - 50 < n.inicio[0] && x + w + 50 > n.inicio[0])) n.inicio[0] = n.inicio[0] > d.ancho / 2 ? d.ancho - 150 : 150;
   for (const z of d.zonas || []) n.zonas.push({ ...z, y: y(z.h1), h: z.h1 - z.h0 });
   for (const [tipo, sup, a, b, v] of d.andantes || []) n.andantes.push({ tipo, sup, a, b, v: v || 70, x: (a + b) / 2, y: 0 });
   for (const [x, h, destino, op] of d.puertas || []) n.puertas.push({ x, y: y(h), destino, ...op });
