@@ -70,7 +70,7 @@ export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, corregi
 /** La respuesta buena como sale en el examen, en español, y debajo la traducción. */
 export function Respuesta({ it, i, t = 17, c = C.tinta }: { it: Item; i: Idioma; t?: number; c?: string }) { const es = correcta(it, 'es'), otra = correcta(it, i); return <View><Tx t={t} p="g" c={c} style={{ lineHeight: t * 1.32 }}>{es}</Tx>{otra !== es && <Tx t={t - 2} p="m" c={c} style={{ lineHeight: (t - 2) * 1.35 }}>{otra}</Tx>}</View>; }
 /** Lo que la persona escogió, en palabras. */
-export const elegida = (it: Item, d: Dicho, i: Idioma): string | null => (it.f === 'texto' ? it.txt[i][1][d as number] : it.f === 'senal' ? (typeof d === 'number' ? MANDA[it.senal][i][d] : senal(d as string).n[i]) : it.f === 'velo' ? `${d} km/h` : null);
+export const elegida = (it: Item, d: Dicho, i: Idioma): string | null => (it.f === 'texto' ? it.txt[i][1][d as number] ?? null : it.f === 'senal' ? (typeof d === 'number' ? MANDA[it.senal]?.[i][d] ?? null : senal(d as string)?.n[i] ?? null) : it.f === 'velo' ? `${d} km/h` : null);
 /** La explicación que sale al contestar. */
 export const porque = (it: Item, i: Idioma): string => it.f === 'texto' ? it.txt[i][2] : it.f === 'senal' ? senal(it.senal).h[i] : it.f === 'cruce' ? it.c[i][1] : it.f === 'velo' ? it.v[i][1] : it.k[i][1];
 /** La respuesta correcta en pocas palabras. */
