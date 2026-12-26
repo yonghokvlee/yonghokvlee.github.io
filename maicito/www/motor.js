@@ -27,13 +27,13 @@ export class Cantador {
   }
   poner(estado) { this.estado = estado; this.guardar(this.foto()); this.cambio(this); }
   clips(n = this.actual) { return JUEGOS[this.juego].clips(n, this.dichos); }
-  /** Empieza o sigue. Si la última carta quedó a medias, la repite antes de avanzar. */
+  /** Empieza o sigue. Si la última carta quedó a medias, la repite antes de avanzar; antes de la primera no hay nada que repetir. */
   async seguir() {
     if (this.estado === "cantando" || this.estado === "fin") return;
     const t = ++this.turno; this.estado = "cantando";
     if (this.i < 0) await this.voz.decir([JUEGOS[this.juego].inicio]);
     while (t === this.turno) {
-      if (this.oida) { if (this.i >= this.total - 1) { this.poner("fin"); this.voz.decir([JUEGOS[this.juego].fin]); return; } this.i++; this.oida = false; }
+      if (this.oida || this.i < 0) { if (this.i >= this.total - 1) { this.poner("fin"); this.voz.decir([JUEGOS[this.juego].fin]); return; } this.i++; this.oida = false; }
       this.poner("cantando");
       if (!await this.decirActual(t)) return;
       this.oida = true; this.guardar(this.foto());
