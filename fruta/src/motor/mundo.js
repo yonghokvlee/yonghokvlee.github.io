@@ -258,8 +258,8 @@ function perderFrutas(m, n) {
   m.combo = 0;
 }
 
-// Al principio un tropiezo cuesta una fruta; más adelante, hasta tres.
-const pierde = (m) => m.nivel.pierde ?? (m.nivel.region === 1 ? 1 : m.nivel.region < 5 ? 2 : 3);
+// Al principio un tropiezo cuesta una fruta; más adelante, dos.
+const pierde = (m) => m.nivel.pierde ?? (m.nivel.region === 1 ? 1 : 2);
 
 function morderVerdura(m, c) {
   const j = m.j, v = VERDURAS[c.verdura];
@@ -277,12 +277,12 @@ function morderVerdura(m, c) {
   if (seg === 3) ev(m, 'secreto', { cual: c.verdura });
 }
 
-function golpear(m, x) {
+function golpear(m, x, n = pierde(m)) {
   const j = m.j;
   if (j.invul > 0 || j.viaje) return;
   if (j.colg) soltarColgante(m);
   j.invul = 1.3; j.estado = 'aire'; j.vy = -620; j.vx = (j.x < x ? -1 : 1) * 330; j.tAire = 9; j.flota = 0; j.rayo = 0;
-  perderFrutas(m, pierde(m));
+  perderFrutas(m, n);
   ev(m, 'golpe', { x: j.x, y: j.y - 40 });
 }
 
@@ -628,7 +628,7 @@ export function paso(m, e, dt = DT) {
     }
   }
   for (const z of m.zonas) {
-    if (z.tipo === 'espina' && j.invul <= 0 && Math.abs(j.x - z.x - z.w / 2) < z.w / 2 + 14 && j.y > z.y && j.y - 70 < z.y + z.h) golpear(m, z.x + z.w / 2);
+    if (z.tipo === 'espina' && j.invul <= 0 && Math.abs(j.x - z.x - z.w / 2) < z.w / 2 + 14 && j.y > z.y && j.y - 70 < z.y + z.h) golpear(m, z.x + z.w / 2, 1); // la espina cuesta una sola fruta
   }
 
   if (j.estado === 'suelo') {
