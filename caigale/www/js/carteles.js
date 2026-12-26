@@ -37,6 +37,10 @@
       if (ctx.measureText(p).width <= ancho || !act) act = p; else { lin.push(act); act = pal[i]; }
     }
     if (act) lin.push(act);
+    /* Dos líneas parejas: "María Fernanda / de los Ángeles", no "… de los / Ángeles". */
+    if (lin.length === 2) {
+      var mejor = 1e9; for (i = 1; i < pal.length; i++) { var u = pal.slice(0, i).join(' '), v = pal.slice(i).join(' '), an = Math.max(ctx.measureText(u).width, ctx.measureText(v).width) + (/^(de|del|la|las|los|el|y|the|of|&)$/i.test(pal[i - 1]) ? ancho * .3 : 0); if (an < mejor) { mejor = an; lin = [u, v]; } }
+    }
     for (i = 0; i < lin.length; i++) if (ctx.measureText(lin[i]).width > ancho * 1.002) return null;
     return lin.length <= max ? lin : null;
   }
@@ -69,9 +73,10 @@
 
   /* Fecha, hora y lugar: siempre legibles, siempre en el mismo orden. */
   function datos(ctx, d, o) {
-    var y = o.y;
-    y = texto(ctx, d.cuando, { x: o.x, y: y, ancho: o.ancho, tam: o.tam || 54, min: 30, letra: o.letra || L.texto, estilo: o.fuerte || '700', color: o.color, al: o.al, inter: 1.15 });
-    y = texto(ctx, d.lugar, { x: o.x, y: y + 12, ancho: o.ancho, tam: (o.tam || 54) * .74, min: 26, letra: o.letra2 || L.texto, estilo: o.suave || '500', color: o.color, al: o.al, inter: 1.2, parte: .9 });
+    var y = o.y, tm = d.misa ? 44 : o.tam || 54;
+    if (d.misa) y = texto(ctx, d.misa, { x: o.x, y: y - 8, ancho: o.ancho, tam: 36, min: 24, letra: o.letra2 || L.texto, estilo: o.suave || '500', color: o.color, al: o.al, inter: 1.2, parte: .1 }) + 4;
+    y = texto(ctx, d.cuando, { x: o.x, y: y, ancho: o.ancho, tam: tm, min: 30, letra: o.letra || L.texto, estilo: o.fuerte || '700', color: o.color, al: o.al, inter: 1.15 });
+    y = texto(ctx, d.lugar, { x: o.x, y: y + (d.misa ? 6 : 12), ancho: o.ancho, tam: tm * .74, min: 26, letra: o.letra2 || L.texto, estilo: o.suave || '500', color: o.color, al: o.al, inter: 1.2, parte: .9 });
     return y;
   }
 
@@ -400,20 +405,21 @@
       ctx.fillStyle = c[1]; ctx.fillRect(0, 0, W, corte);
       for (var fi = -1; fi < 13; fi++) for (var co = -1; co < 8; co++) {
         var ax = co * 180 + (fi % 2 ? 90 : 0), ay = fi * 78;
-        [90, 68, 46, 24].forEach(function (ra, k) { ctx.fillStyle = k % 2 ? c[1] : mezcla(c[1], c[0], .16); ctx.beginPath(); ctx.arc(ax, ay, ra, 0, TAU); ctx.fill(); });
+        [90, 68, 46, 24].forEach(function (ra, k) { ctx.fillStyle = k % 2 ? c[1] : mezcla(c[1], c[0], .08); ctx.beginPath(); ctx.arc(ax, ay, ra, 0, TAU); ctx.fill(); });
       }
       ctx.restore();
       if (d.pideFoto) {
         ctx.fillStyle = c[0]; ctx.beginPath(); ctx.arc(W / 2, 360, 190, 0, TAU); ctx.fill(); ctx.strokeStyle = ctx.fillStyle = c[2]; ctx.lineWidth = 14; ctx.lineJoin = 'round';
         ctx.strokeRect(W / 2 - 84, 290, 168, 112); ctx.beginPath(); ctx.moveTo(W / 2 - 40, 290); ctx.lineTo(W / 2 - 24, 262); ctx.lineTo(W / 2 + 24, 262); ctx.lineTo(W / 2 + 40, 290); ctx.stroke(); ctx.beginPath(); ctx.arc(W / 2, 346, 32, 0, TAU); ctx.stroke();
         texto(ctx, d.pideFoto, { x: W / 2, y: 430, ancho: 270, tam: 42, letra: L.texto, estilo: '700', color: c[2] });
-      } else if (d.grande || d.edad) {
+      } else if (d.grande || d.edad || d.nombre) {
         ctx.fillStyle = c[0]; ctx.beginPath(); ctx.arc(W / 2, 370, 250, 0, TAU); ctx.fill();
-        texto(ctx, d.grande || d.edad, { x: W / 2, y: 384, ancla: 'medio', ancho: 370, tam: 330, min: 120, letra: L.fina, estilo: '600', color: c[2] });
+        texto(ctx, d.grande || d.edad || d.nombre.charAt(0).toUpperCase(), { x: W / 2, y: 384, ancla: 'medio', ancho: 370, tam: 330, min: 120, letra: L.fina, estilo: '600', color: c[2] });
       }
     }
     var y = texto(ctx, d.arriba, { x: W / 2, y: 846, ancho: 760, tam: 42, letra: L.texto, estilo: '600', color: c[2], inter: 1.2, parte: .95 });
-    y = texto(ctx, d.nombre, { x: W / 2, y: y + 6, ancho: 980, alto: 190, tam: 170, min: 54, letra: L.fina, estilo: 'italic 500', color: c[2], inter: 1 });
+    y = texto(ctx, d.nombre, { x: W / 2, y: y + 6, ancho: 980, alto: d.edadTxt ? 140 : 190, tam: d.edadTxt ? 140 : 170, min: 54, letra: L.fina, estilo: 'italic 500', color: c[2], inter: 1 });
+    if (d.edadTxt) y = texto(ctx, d.edadTxt, { x: W / 2, y: y + 14, ancho: 900, tam: 46, letra: L.fina, estilo: '600', color: c[2] });
     datos(ctx, d, { x: W / 2, y: Math.max(y + 24, 1130), ancho: 960, color: c[2], tam: 50 });
   }
 
@@ -448,9 +454,9 @@
 
   /* 11. Cancha y pelota. Los parches salen de un icosaedro, para que la pelota sea de verdad. */
   function futbol(ctx, d, c) {
-    var i, j; for (i = 0; i < 9; i++) { ctx.fillStyle = i % 2 ? c[0] : c[1]; ctx.fillRect(0, i * 150, W, 150); }
-    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(W / 2, 372, 330, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, 372); ctx.lineTo(W, 372); ctx.stroke();
-    var cx = W / 2, cy = 372, R = 236, f = (1 + Math.sqrt(5)) / 2, V = [];
+    var i, j; if (c[4]) for (i = 0; i < 9; i++) { ctx.fillStyle = i % 2 ? c[0] : c[1]; ctx.fillRect(i * 120, 0, 120, H); } else for (i = 0; i < 9; i++) { ctx.fillStyle = i % 2 ? c[0] : c[1]; ctx.fillRect(0, i * 150, W, 150); }
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(W / 2, 330, 278, 0, TAU); if (!c[4]) { ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, 330); ctx.lineTo(W, 330); ctx.stroke(); }
+    var cx = W / 2, cy = 330, R = 204, f = (1 + Math.sqrt(5)) / 2, V = [];
     [[0, 1, f], [0, -1, f], [0, 1, -f], [0, -1, -f]].forEach(function (v) { V.push(v, [v[1], v[2], v[0]], [v[2], v[0], v[1]]); });
     var le = Math.sqrt(1 + f * f), ax = .42, ay = .5;
     V = V.map(function (v) { var x = v[0] / le, y = v[1] / le, z = v[2] / le, y1 = y * Math.cos(ax) - z * Math.sin(ax), z1 = y * Math.sin(ax) + z * Math.cos(ax); return [x * Math.cos(ay) + z1 * Math.sin(ay), y1, -x * Math.sin(ay) + z1 * Math.cos(ay)]; });
@@ -469,8 +475,8 @@
       ctx.fillStyle = '#22262d'; ctx.beginPath(); pe.forEach(function (q, k) { var z = pe[(k + 1) % pe.length].p; for (j = 0; j <= 5; j++) { var p = uni(q.p, z, j / 5); if (p[2] < 0) { var l = Math.hypot(p[0], p[1]) || 1; p = [p[0] / l * 1.02, p[1] / l * 1.02, 0]; } ctx.lineTo.apply(ctx, X(p)); } }); ctx.closePath(); ctx.fill();
     });
     var g = ctx.createRadialGradient(cx - 80, cy - 100, 40, cx, cy, R * 1.08); g.addColorStop(0, 'rgba(255,255,255,.28)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(10,25,40,.42)'); ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R); ctx.restore();
-    var y = texto(ctx, d.arriba, { x: cx, y: 736, ancho: 900, tam: 46, letra: L.texto, estilo: '600', color: '#ffffff', inter: 1.2 });
-    y = texto(ctx, d.nombre, { x: cx, y: y + 8, ancho: 980, alto: 250, tam: 200, min: 54, letra: L.gorda, color: '#ffffff', sombra: c[2], inter: .98 });
+    var y = texto(ctx, d.arriba, { x: cx, y: 652, ancho: 900, tam: 46, letra: L.texto, estilo: '600', color: '#ffffff', inter: 1.2 });
+    y = texto(ctx, d.nombre, { x: cx, y: y + 8, ancho: 980, alto: 260, tam: 220, min: 54, letra: L.gorda, color: '#ffffff', sombra: c[2], inter: .98 });
     if (d.edadTxt) texto(ctx, d.edadTxt, { x: cx, y: y + 26, ancho: 900, tam: 62, letra: L.gorda, color: c[3] });
     ctx.fillStyle = c[2]; ctx.fillRect(0, 1108, W, H - 1108); datos(ctx, d, { x: cx, y: 1144, ancho: 960, color: '#ffffff', tam: 56 });
   }
@@ -504,14 +510,14 @@
     function palma(x, y, l, a, n) { for (var k = 0; k < n; k++) hoja(ctx, x, y, l * (.8 + .2 * Math.sin(k * 2.1)), a + (k - (n - 1) / 2) * .42, k % 2 ? c[7] : mezcla(c[7], '#ffffff', .14), 'rgba(255,255,255,.12)'); }
     palma(-10, 760, 250, -.75, 5); palma(1090, 770, 230, -2.45, 5);
     var y = texto(ctx, d.arriba, { x: W / 2, y: 758, ancho: 800, tam: 44, letra: L.texto, estilo: '600', color: c[8], inter: 1.2 });
-    y = texto(ctx, d.nombre, { x: W / 2, y: y + 8, ancho: 980, alto: 240, tam: 196, min: 54, letra: L.gorda, color: c[8], inter: .98 });
-    if (d.edadTxt) texto(ctx, d.edadTxt, { x: W / 2, y: y + 24, ancho: 900, tam: 60, letra: L.gorda, color: c[9] });
+    y = texto(ctx, d.nombre, { x: W / 2, y: y + 8, ancho: 980, alto: d.edadTxt ? 200 : 240, tam: 176, min: 54, letra: L.gorda, color: c[8], inter: .98 });
+    if (d.edadTxt) texto(ctx, d.edadTxt, { x: W / 2, y: y + 18, ancho: 900, tam: 54, letra: L.gorda, color: c[9] });
     datos(ctx, d, { x: W / 2, y: 1132, ancho: 960, color: c[8], tam: 56 });
   }
 
   var D = {
     numero: { f: numero, col: [
-      ['#ff5a36', '#8f1436', '#ffd23f', '#fff4d6', '#2fb8ac', '#ffffff'],
+      ['#d93b16', '#7d1030', '#ffd23f', '#fff4d6', '#2fb8ac', '#ffffff'],
       ['#1f6fe0', '#0c2c70', '#ff8fb8', '#ffffff', '#ffd23f', '#ffffff'],
       ['#ffc928', '#5a1a63', '#ff5fa2', '#ffffff', '#2aa86f', '#5a1a63', 1]] },
     picado: { f: picado, col: [
@@ -541,7 +547,7 @@
       ['#f9cfd3', '#fde8ea', '#ffffff', '#c93f63', '#7dbf9f', '#e9f7ef', '#ffc65c', '#4b1f33', '#c98f4e']] },
     foto: { f: foto, col: [['#5a1430', '#f0b8a6', '#fff3ea'], ['#f7ede2', '#c98a5e', '#3a231a'], ['#113a3c', '#e7c078', '#fdf6e9']] },
     trigo: { f: trigo, col: [['#fbf6ea', '#b98a35', '#4a3514', '#ffffff'], ['#e9f1f7', '#5c86ad', '#1c3853', '#ffffff'], ['#17382f', '#d9b566', '#fbf3df', '#fbf3df']] },
-    futbol: { f: futbol, col: [['#2f9e4f', '#2a9148', '#0e3d22', '#ffe14d'], ['#2b7fd0', '#2775c2', '#0f2f5c', '#ffd23f'], ['#d8433a', '#cb3b33', '#4d0f12', '#ffe14d']] },
+    futbol: { f: futbol, col: [['#23803f', '#1e7338', '#0e3d22', '#ffe14d'], ['#2368b4', '#17508f', '#0c2748', '#ffd23f', 1], ['#c7322b', '#9c1f22', '#430c10', '#ffe14d', 1]] },
     dino: { f: dino, col: [
       ['#ffe0b0', '#ffb23e', '#e0834f', '#2f7f5f', '#7ac04c', '#4f9a35', '#e2412f', '#1f5c45', '#ffffff', '#ffd76b'],
       ['#bfe6ee', '#ffd95a', '#7fb1bf', '#3a5fa8', '#ff9a52', '#e2702c', '#e23d62', '#263f7a', '#ffffff', '#ffd95a'],

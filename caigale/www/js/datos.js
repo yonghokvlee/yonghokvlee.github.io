@@ -51,11 +51,22 @@
   }
   /* "Rosa" y "Tía Rosa": todas las palabras de uno están en el otro. */
   function parecido(a, b) { a = llanoN(a).split(' '); b = llanoN(b).split(' '); if (a.length > b.length) { var c = a; a = b; b = c; } return !!a[0] && a.every(function (w) { return b.indexOf(w) >= 0; }); }
-  function anota(f, r) {
-    var p = quien(f, r); if (p && r.enlace !== undefined && r.g && p.g === r.g && r.ts && p.ts && r.ts < p.ts) return null;
+  /* ¿Podría ser alguien que ya contestó? "Glenda Pérez" y "Glenda". Se pregunta, no se adivina. */
+  function posible(f, r) { if (!llanoN(r.n) || quien(f, r)) return null; return f.inv.filter(function (i) { return parecido(i.n, r.n) && !(i.g && r.g); })[0] || null; }
+  /* Fecha del mensaje copiado. El teléfono puede ponerla día/mes o mes/día: se toma la que no quede en el futuro. */
+  function cuando(h) {
+    var q = String(h || '').split('.').filter(Boolean).map(Number), y = new Date().getFullYear(), t; if (q.length < 4) return 0;
+    var con = q.length > 4 && !(q[2] < 24 && q[3] > 23 && q.length === 5 && q[4] < 60 && q[3] < 60 && q[2] !== y % 100), a = con ? (q[2] < 100 ? 2000 + q[2] : q[2]) : y, hh = con ? q[3] : q[2], mi = con ? q[4] : q[3];
+    t = [[q[1], q[0]], [q[0], q[1]]].filter(function (x) { return x[0] <= 12 && x[1] <= 31; }).map(function (x) { return +new Date(a, x[0] - 1, x[1], hh, mi); }).filter(function (x) { return x < Date.now() + 864e5; });
+    return t.length ? Math.max.apply(null, t) : 0;
+  }
+  function vieja(f, r) { if (!f.cambio) return false; if (r.v) return r.v !== Enlace.version(f); var c = f.cambioTs, x = cuando(r.h); return !!(c && x && x + 432e5 < c || c && x && x + 6e4 < c && new Date(x).toDateString() !== new Date(c).toDateString()); }
+  function firma(r) { return r.h ? Leer.llano(r.n0 == null ? r.n : r.n0) + '|' + r.h + '|' + r.dice : ''; }
+  function anota(f, r, p) {
+    p = p || quien(f, r); if (p && r.enlace !== undefined && r.g && p.g === r.g && r.ts && p.ts && r.ts < p.ts) return null;
     if (!p) { p = { id: Enlace.id(6) }; f.inv.push(p); }
-    if (r.g) p.g = r.g; if (!p.n || r.n.length >= p.n.length) p.n = r.n; p.r = r.r; p.a = r.r === 'no' ? 0 : r.a; p.k = r.r === 'no' ? 0 : r.k; p.t = r.r === 'no' ? [] : (r.t || []).slice(); p.nota = r.nota || ''; if (r.ts) p.ts = r.ts; delete p.viejo;
+    if (r.g) p.g = r.g; if (!p.n || r.n.length >= p.n.length) p.n = r.n; p.r = r.r; p.a = r.r === 'no' ? 0 : r.a; p.k = r.r === 'no' ? 0 : r.k; p.t = r.r === 'no' ? [] : (r.t || []).slice(); p.nota = r.nota || ''; if (r.ts) p.ts = r.ts; if (vieja(f, r) && r.r !== 'no') p.viejo = true; else delete p.viejo; delete p.man;
     return p;
   }
-  raiz.Datos = { todo: todo, guarda: guarda, foto: foto, mia: mia, una: una, cuenta: cuenta, cosas: cosas, pone_al_dia: pone_al_dia, borrador: borrador, parecido: parecido, quien: quien, anota: anota, igual: igual };
+  raiz.Datos = { todo: todo, guarda: guarda, foto: foto, mia: mia, una: una, cuenta: cuenta, cosas: cosas, pone_al_dia: pone_al_dia, borrador: borrador, parecido: parecido, quien: quien, anota: anota, posible: posible, firma: firma, igual: igual };
 })(window);
