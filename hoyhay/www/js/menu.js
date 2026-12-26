@@ -15,6 +15,7 @@ export const tiene = (casa, ing) => casa.includes(ing) || casa.includes(IGUAL[in
 export const faltan = (id, casa) => PLATOS[id].i.map((x) => x[0]).filter((x) => !tiene(casa, x) && !DE_CAJON.includes(x));
 export const usados = (id, casa) => PLATOS[id].i.map((x) => x[0]).filter((x) => tiene(casa, x));
 
+// `vistos` va del más viejo al más nuevo: cuanto más reciente, menos se repite.
 // Platos ordenados del mejor al peor para una comida de un día.
 // Si alguien dijo qué tiene, en el almuerzo también vale un plato de cena: mejor eso que mandar a comprar.
 export function ordenar({ fecha, comida, casa = [], quitados = [], gustan = [], recientes = [], vistos = [], ayer = null, rapido = false }) {
@@ -35,7 +36,7 @@ export function ordenar({ fecha, comida, casa = [], quitados = [], gustan = [], 
         n = n * .4 + u.reduce((s, x) => s + (FUERTE.has(x) ? 3 : 1.2), 0) - (PLATOS[id].c.includes(comida) ? 0 : 1.5) - faltan(id, casa).reduce((s, x) => s + (FUERTE.has(x) ? 4 : .8), 0);
       }
       if (recientes.includes(id)) n -= casa.length ? 9 : 5;
-      else if (vistos.includes(id)) n -= casa.length ? 5 : 2.5;
+      else if (vistos.includes(id)) n -= Math.max(0, 9 - 1.4 * (vistos.length - 1 - vistos.lastIndexOf(id))) * (casa.length ? 1 : .5);
       return [id, n];
     })
     .sort((a, b) => b[1] - a[1]).map((x) => x[0]);

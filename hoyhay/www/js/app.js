@@ -25,9 +25,9 @@ function momento() {
   const h = ahora().getHours();
   return { comida: h < 8 ? 'd' : h < 14 || h >= 20 ? 'a' : 'n', manana: h >= 20, cuando: clave(ahora()) + (h < 8 ? 'd' : h < 14 ? 'a' : h < 20 ? 'n' : 'm') };
 }
-const V = { tab: 'hoy', ...momento(), i: 0, otras: 0, mas: false, rapido: false, plato: null, elegir: null, pasos: [], tengo: [], cierre: '' };
+const V = { tab: 'hoy', ...momento(), i: 0, otras: 0, mas: false, rapido: false, plato: null, elegir: null, pasos: [], tengo: [], cierre: '', toco: false };
 // Si el teléfono recarga la página a media receta, se vuelve a la misma receta con lo ya marcado.
-try { const g = JSON.parse(sessionStorage.getItem(LLAVE)); if (g?.cuando === V.cuando && PLATOS[g.plato]) Object.assign(V, g); } catch { /* sin sesión previa */ }
+try { const g = JSON.parse(sessionStorage.getItem(LLAVE)); if (g?.cuando === V.cuando && (!g.plato || PLATOS[g.plato])) Object.assign(V, g); } catch { /* sin sesión previa */ }
 
 const dia = () => sumar(ahora(), V.manana ? 1 : 0);
 const ing = (x, varios = true) => ING[x][N() * 2 + (N() < 2 && varios ? 1 : 0)];
@@ -35,21 +35,26 @@ const suelto = (id) => (x) => { const [, q, u] = PLATOS[id].i.find((y) => y[0] =
 const juntar = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + t().y + l.at(-1));
 const recientes = () => S.hechos.filter((h) => h.d >= clave(sumar(ahora(), -7))).map((h) => h.id);
 
-// Lo primero que se le mostró en los últimos tres días, para no repetir la misma idea.
+// Lo primero que se le mostró para esa comida en los últimos días, para no repetir la misma idea.
 function vistos(d) {
-  const lim = clave(sumar(ahora(), -3));
-  return Object.entries(S.vistos).filter(([k]) => k.slice(0, 10) >= lim && k !== d + V.comida).map((x) => x[1]);
+  const lim = clave(sumar(ahora(), -6));
+  return Object.entries(S.vistos).filter(([k]) => k.slice(0, 10) >= lim && k.slice(0, 10) < d && k.at(-1) === V.comida).sort().map((x) => x[1]);
 }
 function opciones() {
   const f = dia(), d = clave(f);
   const r = ordenar({ fecha: f, comida: V.comida, casa: S.casa, quitados: S.quitados, gustan: S.gustan, recientes: recientes(), vistos: vistos(d), ayer: S.plan[clave(sumar(f, -1))], rapido: V.rapido });
+  // Si ya hizo la lista de la semana, hoy toca lo planeado, hasta que diga otra cosa.
+  if (V.comida === 'a' && !V.rapido && !V.toco && (!S.casa.length || planeado(d))) { const p = laSemana()[d] || S.plan[d]; if (p) return [p, ...r.filter((x) => x !== p)]; }
   if (S.casa.length && !usados(r[0], S.casa).length) return [];
-  if (V.comida === 'a' && !S.casa.length && !V.rapido) { const p = laSemana()[d]; return [p, ...r.filter((x) => x !== p)]; }
   return r;
 }
+// Después de las 2 de la tarde el almuerzo de hoy ya pasó: la semana empieza mañana.
+const inicio = () => sumar(ahora(), ahora().getHours() >= 14 ? 1 : 0);
+const planeado = (d) => S.pedidos.some((p) => !p.plato && p.d === d);
 function laSemana() {
-  const r = semana({ desde: ahora(), plan: S.plan, quitados: S.quitados, gustan: S.gustan, recientes: recientes() });
-  S.plan = r; guardar(); return r;
+  const r = semana({ desde: inicio(), plan: S.plan, quitados: S.quitados, gustan: S.gustan, recientes: recientes() });
+  const ayer = clave(sumar(ahora(), -1));
+  S.plan = { ...Object.fromEntries(Object.entries(S.plan).filter(([d]) => d >= ayer)), ...r }; guardar(); return r;
 }
 
 // 0.5 → ½, 1.25 → 1¼
@@ -67,21 +72,26 @@ const foto = (id, clase = '') => `<img class="${clase}" src="fotos/${id}.jpg" al
 // cuando cambian la semana o las personas. Un pedido sin plato es "lo que toque ese día".
 const suPlato = (p) => p.plato || S.plan[p.d];
 function laLista() {
-  const hoy = clave(ahora()), viejo = clave(sumar(ahora(), -3)), m = new Map();
-  S.pedidos = S.pedidos.filter((p) => (p.plato ? p.d >= viejo : p.d >= hoy));
+  const desde = clave(inicio()), viejo = clave(sumar(ahora(), -3)), m = new Map();
+  S.pedidos = S.pedidos.filter((p) => (p.plato ? p.d >= viejo : p.d >= desde));
   for (const p of S.pedidos) {
     const id = suPlato(p);
     for (const [x, q, u] of PLATOS[id]?.i || []) {
-      const marca = `${p.d}/${id}/${x}`, c = S.comprado.find((y) => y[0] === marca);
-      if (p.fuera.includes(x) || c?.[1] === 2) continue;
-      const k = `${x}${c ? '/ok' : ''}`, y = m.get(k) || { clave: k, id: x, q: 0, u, ok: !!c, marcas: [] };
-      y.q += cantidad(x, q, u, S.gente); y.marcas.push(marca); m.set(k, y);
+      const marca = `${p.d}/${id}/${x}`, c = S.comprado.find((y) => y[0] === marca), total = cantidad(x, q, u, S.gente);
+      const poner = (modo, n) => {
+        const k = x + modo, y = m.get(k) || { clave: k, id: x, q: 0, u, ok: modo === '/ok', fuera: modo === '/casa', marcas: [] };
+        y.q += n; y.marcas.push(marca); m.set(k, y);
+      };
+      if (p.fuera.includes(x)) { poner('/casa', total); continue; }
+      const comprado = c ? cantidad(x, q, u, c[2]) : 0; // se compró para c[2] personas; si ahora son más, falta el resto
+      if (c?.[1] === 1) poner('/ok', comprado);
+      if (total > comprado) poner('', total - comprado);
     }
   }
   return [...m.values(), ...S.otros.map((o, k) => ({ clave: `otro/${k}`, txt: o.txt, ok: o.ok, otro: k }))];
 }
 const pedido = (id) => S.pedidos.find((p) => suPlato(p) === id);
-const cuantasFaltan = () => laLista().filter((x) => !x.ok).length;
+const cuantasFaltan = () => laLista().filter((x) => !x.ok && !x.fuera).length;
 function nav() {
   const n = cuantasFaltan();
   return `<nav>${[['hoy', 'cooking-pot', t().hoyTab], ['semana', 'calendar-blank', t().semana], ['lista', 'basket', t().lista]].map(([k, i, x]) =>
@@ -91,10 +101,11 @@ function nav() {
 function hoy(entra) {
   const l = opciones(), id = l[V.i % (l.length || 1)];
   V.hoy = id;
-  const fichas = V.mas ? CASA : CASA.slice(0, 6);
+  const fichas = V.mas ? CASA : CASA.slice(0, innerHeight < 640 ? 6 : 7);
   for (const x of S.casa) if (!fichas.includes(x)) fichas.push(x);
   let frase = '';
-  if (id && S.casa.length) {
+  if (id && !V.i && !V.toco && !V.rapido && V.comida === 'a' && planeado(clave(dia())) && id === S.plan[clave(dia())]) frase = `<b>${t().planeado}</b>`;
+  else if (id && S.casa.length) {
     const f = faltan(id, S.casa).map(suelto(id)), u = usados(id, S.casa).map(suelto(id));
     frase = f.length ? `${u.length ? t().tenes(juntar(u)) : ''} <b>${t().falta(juntar(f), f.length > 1 || f[0].endsWith('s'))}</b>` : `<b>${t().completo}</b>`;
   } else if (id) frase = t().lleva(juntar(PLATOS[id].i.map((x) => x[0]).filter((x) => !DE_CAJON.includes(x)).slice(0, 5).map(suelto(id))));
@@ -102,10 +113,10 @@ function hoy(entra) {
   return `<div class="vista"><div class="foto" ${id ? 'data-a="ver"' : ''}>${id ? foto(id, entra ? 'entra' : '') : ''}
     <div class="sobre"><div class="comidas" role="group">${['d', 'a', 'n'].map((c) => `<button data-a="comida" data-v="${c}" aria-pressed="${V.comida === c}">${t().comida[c]}</button>`).join('')}</div>
     <button class="redondo" data-a="todos" aria-label="${t().todos}">${ico('squares-four')}</button></div></div>
-    <div class="dice" aria-live="polite"><div class="hoyhay">${V.manana ? t().manana : t().hoy}${id ? `<span>${t().min(PLATOS[id].t)}</span>` : ''}</div>
+    <div class="dice" aria-live="polite"><div class="hoyhay"><b>${V.manana ? t().manana : t().hoy}</b>${id ? `<span>${t().min(PLATOS[id].t)}</span>` : ''}<button class="ficha rapido" data-a="rapido" aria-pressed="${V.rapido}">${ico('clock')}${t().rapido}</button></div>
     <h1>${id ? nombre(id) : '…'}</h1><p class="lleva">${id ? frase : t().nada}</p></div>
     ${V.otras >= 3 && id ? `<div class="grupo"><button data-a="todos">${t().todos}</button><button data-a="grupo">${t().grupo}</button></div>` : ''}
-    <div class="casa"><h2>${t().casa}</h2><div class="fichas"><button class="ficha rapido" data-a="rapido" aria-pressed="${V.rapido}">${ico('clock')}${t().rapido}</button>${fichas.map((x) => `<button class="ficha" data-a="casa" data-v="${x}" aria-pressed="${S.casa.includes(x)}">${ing(x)}</button>`).join('')}
+    <div class="casa"><h2>${t().casa}</h2><div class="fichas">${fichas.map((x) => `<button class="ficha" data-a="casa" data-v="${x}" aria-pressed="${S.casa.includes(x)}">${ing(x)}</button>`).join('')}
     <button class="ficha mas" data-a="mas">${V.mas ? t().menos : t().mas}</button></div></div>
     <div class="botones"><button class="boton suave" data-a="otra">${t().otra}</button><button class="boton fuerte" data-a="elegir" ${id ? '' : 'disabled'}>${t().cocinar}</button></div></div>${nav()}`;
 }
@@ -118,11 +129,12 @@ function verPlato() {
   return `<div class="vista plato"><div class="foto">${foto(id)}<div class="sobre"><button class="redondo" data-a="atras" aria-label="${t().atras}">${ico('arrow-left')}</button></div></div>
     <div class="cuerpo"><h1>${nombre(id)}</h1>
     <div class="gente"><span>${t().min(p.t)}</span><button data-a="gente" data-v="-1" aria-label="−1">${ico('minus')}</button><b>${t().personas(S.gente)}</b><button data-a="gente" data-v="1" aria-label="+1">${ico('plus')}</button></div>
+    <button class="enlace" data-a="aPasos">${t().aPasos}</button>
     <h3>${t().ingredientes}</h3><p class="nota">${t().marca}</p>
     ${p.i.map(([x, q, u]) => { const n = cantidad(x, q, u, S.gente); return `<button class="cosa" data-a="tengo" data-v="${x}" aria-pressed="${V.tengo.includes(x)}"><span>${ing(x, n > 1 || !!u)}</span><em>${medir(x, n, u)}</em></button>`; }).join('')}
     <p class="nota" style="margin-top:10px">${t().siempre}</p>
     ${enLista || falta.length ? (enLista ? `<button class="boton quieto" data-a="tab" data-v="lista">${ico('check')}${t().enlista}</button>` : `<button class="boton quieto" data-a="alista">${ico('basket')}${t().alista(falta.length)}</button>`) : ''}
-    <h3>${t().pasos}</h3><p class="nota">${t().tocaPaso}</p>
+    <h3 id="pasos">${t().pasos}</h3><p class="nota">${t().tocaPaso}</p>
     <ol>${p.p.map((x, k) => `<li><button data-a="paso" data-v="${k}" aria-pressed="${V.pasos.includes(k)}">${x[N()]}</button></li>`).join('')}</ol>
     ${V.cierre === 'gusto' ? `<div class="gusto"><b>${t().gusto}</b><button class="boton si" data-a="gusto" data-v="1">${t().si}</button><button class="boton" data-a="gusto" data-v="0">${t().no}</button></div>` : `<button class="boton fuerte" data-a="listo">${t().listo}</button>`}
     <p class="credito">${t().foto}: ${credito(c)}</p></div></div>`;
@@ -159,11 +171,12 @@ function verLista() {
   const fila = (x) => `<button class="cosa" data-a="compra" data-v="${x.clave}" aria-pressed="${!!x.ok}"><span>${esc(renglon(x)[0])}</span><em>${renglon(x)[1]}</em></button>`;
   const agregar = `<form class="agrega"><input name="x" maxlength="40" placeholder="${t().agregar}" aria-label="${t().agregar}" autocomplete="off" enterkeyhint="done" value="${esc(V.escrito || '')}"><button aria-label="${t().agregar}">${ico('plus')}</button></form>`;
   if (!l.length) return `<div class="vista"><div class="vacio"><h1>${t().vacia}</h1><p>${t().vaciaTxt}</p><button class="boton fuerte" data-a="tab" data-v="semana">${t().irSemana}</button>${agregar}</div></div>${nav()}`;
-  const orden = (a, b) => !!a.ok - !!b.ok, otros = l.filter((x) => x.txt);
-  return `<div class="vista"><div class="pagina lista"><h1>${t().tLista}</h1><p class="nota">${t().personas(S.gente)}</p>${['m', 'c', 't'].map((g) => { const k = l.filter((x) => x.id && ING[x.id][5] === g).sort(orden); return k.length ? `<h3>${t().donde[g]}</h3>${k.map(fila).join('')}` : ''; }).join('')}
+  const orden = (a, b) => !!a.ok - !!b.ok, otros = l.filter((x) => x.txt), casa = l.filter((x) => x.fuera);
+  return `<div class="vista"><div class="pagina lista"><h1>${t().tLista}</h1><p class="nota">${t().personas(S.gente)}</p>${['m', 'c', 't'].map((g) => { const k = l.filter((x) => x.id && !x.fuera && ING[x.id][5] === g).sort(orden); return k.length ? `<h3>${t().donde[g]}</h3>${k.map(fila).join('')}` : ''; }).join('')}
     ${otros.length ? `<h3>${t().otros}</h3>${otros.map(fila).join('')}` : ''}${agregar}
+    ${casa.length ? `<p class="nota tenia">${t().yaTenes}</p><div class="fichas">${casa.map((x) => `<button class="ficha" data-a="faltaba" data-v="${x.id}">${renglon(x).filter(Boolean).join(' ')}</button>`).join('')}</div>` : ''}
     ${l.some((x) => x.ok) ? `<button class="enlace" data-a="limpiar">${t().borrar}</button>` : ''}</div></div>
-    <div class="pie"><button class="boton fuerte" data-a="mandar" ${l.every((x) => x.ok) ? 'disabled' : ''}>${ico('whatsapp-logo')}${t().mandar}</button></div>${nav()}`;
+    <div class="pie"><button class="boton fuerte" data-a="mandar" ${l.every((x) => x.ok || x.fuera) ? 'disabled' : ''}>${ico('whatsapp-logo')}${t().mandar}</button></div>${nav()}`;
 }
 
 function verAjustes() {
@@ -197,20 +210,22 @@ async function despierto() {
 }
 
 let nuevo = 0; // cuándo apareció la pantalla actual, para ignorar el segundo toque de un doble toque
+const enCasa = () => Object.keys(ING).filter((x) => tiene(S.casa, x));
 function whatsapp(texto) { window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener'); }
 function abrir(id) { const p = pedido(id); Object.assign(V, { plato: id, pasos: [], cierre: '', tengo: PLATOS[id].i.map((x) => x[0]).filter((x) => (p ? p.fuera.includes(x) : tiene(S.casa, x))) }); history.pushState({}, ''); pintar({ arriba: true }); }
 const alternar = (l, x) => { const k = l.indexOf(x); if (k < 0) l.push(x); else l.splice(k, 1); };
 
 const A = {
-  tab(v) { Object.assign(V, { tab: v, plato: null, elegir: null }); pintar({ arriba: true }); },
+  tab(v) { if (V.tab === 'hoy' && !V.plato && !V.elegir && v !== 'hoy') history.pushState({}, ''); Object.assign(V, { tab: v, plato: null, elegir: null }); pintar({ arriba: true }); },
   comida(v) { Object.assign(V, { comida: v, i: 0, otras: 0, mas: false }); pintar({ entra: true }); },
-  casa(v) { const antes = V.hoy; alternar(S.casa, v); Object.assign(V, { i: 0, otras: 0 }); guardar(); pintar({ entra: opciones()[0] !== antes }); },
+  casa(v) { const antes = V.hoy; alternar(S.casa, v); Object.assign(V, { i: 0, otras: 0, toco: true }); guardar(); pintar({ entra: opciones()[0] !== antes }); },
   rapido() { const antes = V.hoy; Object.assign(V, { rapido: !V.rapido, i: 0, otras: 0 }); pintar({ entra: opciones()[0] !== antes }); },
   todos() { V.elegir = 'todos'; history.pushState({}, ''); pintar({ arriba: true }); },
   mas() { V.mas = !V.mas; pintar(); },
   otra() { V.i++; V.otras++; pintar({ entra: true }); },
   ver() { abrir(V.hoy); },
-  elegir() { if (V.comida === 'a') { S.plan[clave(dia())] = V.hoy; guardar(); } abrir(V.hoy); },
+  elegir() { abrir(V.hoy); },
+  aPasos() { document.getElementById('pasos').scrollIntoView({ behavior: 'smooth' }); },
   abrir,
   atras() { history.back(); },
   ajustes() { V.antes = V.tab; V.tab = 'ajustes'; history.pushState({}, ''); pintar({ arriba: true }); },
@@ -220,18 +235,23 @@ const A = {
   tengo(v) { alternar(V.tengo, v); const p = pedido(V.plato); if (p) { p.fuera = [...V.tengo]; guardar(); } pintar(); },
   alista() { S.pedidos.push({ d: clave(dia()), plato: V.plato, fuera: [...V.tengo] }); guardar(); pintar(); },
   paso(v) { alternar(V.pasos, Number(v)); pintar(); },
-  listo() { S.hechos = [...S.hechos.slice(-60), { d: clave(ahora()), id: V.plato }]; V.cierre = 'gusto'; guardar(); pintar(); },
+  listo() { if (V.comida === 'a' && V.tab === 'hoy' && !V.manana) S.plan[clave(ahora())] = V.plato; S.hechos = [...S.hechos.slice(-60), { d: clave(ahora()), id: V.plato }]; V.cierre = 'gusto'; guardar(); pintar(); },
   gusto(v) {
     const id = V.plato;
     if (v === '1') { if (!S.gustan.includes(id)) S.gustan.push(id); } else { S.quitados.push(id); S.gustan = S.gustan.filter((x) => x !== id); }
     Object.assign(V, { i: 0, otras: 0 }); guardar(); history.back();
   },
   cambiar(d) { V.elegir = d; history.pushState({}, ''); pintar({ arriba: true }); },
-  poner(id) { S.plan[V.elegir] = id; guardar(); history.back(); },
+  poner(id) {
+    S.plan[V.elegir] = id;
+    const p = S.pedidos.find((x) => !x.plato && x.d === V.elegir);
+    if (p) p.fuera = enCasa();
+    guardar(); history.back();
+  },
   listaSemana() {
     for (const d of Object.keys(laSemana())) if (!S.pedidos.some((p) => !p.plato && p.d === d)) {
       S.pedidos = S.pedidos.filter((p) => !(p.plato === S.plan[d] && p.d === d));
-      S.pedidos.push({ d, fuera: Object.keys(ING).filter((x) => tiene(S.casa, x)) });
+      S.pedidos.push({ d, fuera: enCasa() });
     }
     guardar(); A.tab('lista');
   },
@@ -239,12 +259,13 @@ const A = {
     const x = laLista().find((y) => y.clave === v);
     if (x.txt) S.otros[x.otro].ok = !x.ok;
     else if (x.ok) S.comprado = S.comprado.filter((y) => !x.marcas.includes(y[0]));
-    else S.comprado = [...S.comprado.slice(-300), ...x.marcas.map((m) => [m, 1])];
+    else S.comprado = [...S.comprado.filter((y) => !x.marcas.includes(y[0])).slice(-300), ...x.marcas.map((m) => [m, 1, S.gente])];
     guardar(); pintar();
   },
-  limpiar() { S.otros = S.otros.filter((x) => !x.ok); S.comprado = S.comprado.map((x) => [x[0], 2]); guardar(); pintar(); },
+  faltaba(v) { for (const p of S.pedidos) p.fuera = p.fuera.filter((x) => x !== v); guardar(); pintar(); },
+  limpiar() { S.otros = S.otros.filter((x) => !x.ok); S.comprado = S.comprado.map((x) => [x[0], 2, x[2]]); guardar(); pintar(); },
   mandar() {
-    const l = laLista().filter((x) => !x.ok), linea = (x) => `- ${renglon(x).filter(Boolean).join(': ')}`;
+    const l = laLista().filter((x) => !x.ok && !x.fuera), linea = (x) => `- ${renglon(x).filter(Boolean).join(': ')}`;
     whatsapp([`*${t().paraMandar}*`, ...['m', 'c', 't'].flatMap((g) => { const k = l.filter((x) => x.id && ING[x.id][5] === g); return k.length ? ['', `*${t().donde[g]}*`, ...k.map(linea)] : []; }), ...(l.some((x) => !x.id) ? ['', ...l.filter((x) => !x.id).map(linea)] : [])].join('\n'));
   },
   grupo() { const l = opciones(); whatsapp([`*${t().votoIni}*`, ...[0, 1, 2].map((k) => `${k + 1}. ${nombre(l[(V.i + k) % l.length])}`), t().votoFin].join('\n')); },
@@ -258,7 +279,7 @@ app.addEventListener('click', (e) => {
 app.addEventListener('submit', (e) => {
   e.preventDefault();
   const c = e.target.x, x = c.value.trim();
-  if (x && !S.otros.some((y) => y.txt === x)) { S.otros.push({ txt: x }); guardar(); }
+  if (x && !S.otros.some((y) => y.txt.toLowerCase() === x.toLowerCase())) { S.otros.push({ txt: x }); guardar(); }
   c.value = ''; c.focus(); pintar();
 });
 window.addEventListener('popstate', () => {
@@ -271,7 +292,7 @@ window.addEventListener('popstate', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   const m = momento();
-  if (m.cuando !== V.cuando) { Object.assign(V, m, { i: 0, otras: 0 }); pintar(); } else despierto();
+  if (m.cuando !== V.cuando) { Object.assign(V, m, { i: 0, otras: 0, toco: false }); pintar(); } else despierto();
 });
 
 // Deslizar la foto hacia la izquierda también trae otra idea.

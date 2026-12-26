@@ -50,7 +50,7 @@ export const ING = {
 };
 
 // Si alguien dice que tiene la de la derecha, también le sirve para la de la izquierda.
-export const IGUAL = { pechuga: 'pollo', hueso: 'res', bistec: 'res', falda: 'res', fideo: 'espagueti', tostada: 'tortilla' };
+export const IGUAL = { pechuga: 'pollo', hueso: 'res', bistec: 'res', falda: 'res', fideo: 'espagueti' };
 
 // Lo que casi toda cocina ya tiene: no se cuenta como que falta, pero sí va en la receta.
 export const DE_CAJON = ['cebolla', 'ajo'];

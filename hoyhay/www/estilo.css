@@ -27,7 +27,7 @@ svg{width:24px;height:24px;fill:currentColor;flex:none;display:block}
 .comidas [aria-pressed=true]{background:var(--tinta);color:#fff}
 .redondo{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center}
 .dice{padding:14px 18px 0}
-.hoyhay{display:flex;justify-content:space-between;align-items:baseline;color:var(--hoja);font-weight:700;font-size:20px}
+.hoyhay{white-space:nowrap;display:flex;gap:10px;align-items:center;margin-bottom:2px;color:var(--hoja);font-weight:700;font-size:20px}
 .hoyhay span{color:var(--gris);font-size:17px}
 h1{font:900 40px/1 Overlock,Gothic,sans-serif;letter-spacing:-.01em;text-wrap:balance}
 html[lang=ko] h1{font-size:30px;line-height:1.15}
@@ -41,7 +41,7 @@ html[lang=ko] .casa h2{font-size:16px}
 html[lang=ko] .ficha{font-size:15px;padding:0 12px}
 .ficha::first-letter{text-transform:uppercase}
 .ficha[aria-pressed=true]{background:var(--claro);border-color:var(--hoja);color:#30480a}
-.ficha.mas{border-style:dashed;color:var(--gris)}
+.ficha.mas{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding:0 8px}
 .botones{display:flex;gap:10px;padding:14px 18px 12px}
 .boton{height:56px;border-radius:14px;font-weight:900;font-size:20px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap}
 html[lang=ko] .boton{font-size:17px}
@@ -51,7 +51,8 @@ html[lang=ko] .boton{font-size:17px}
 .boton:active{transform:translateY(1px)}
 .grupo{display:flex;gap:22px;padding:2px 18px 0}
 .grupo button{color:var(--hoja);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
-.ficha.rapido{display:flex;align-items:center;gap:6px}.ficha svg{width:19px;height:19px}
+.ficha.rapido{display:flex;align-items:center;gap:6px;margin-left:auto;color:var(--tinta);height:38px}
+.tenia{margin:26px 0 8px}.lista .fichas{padding:0}.ficha svg{width:19px;height:19px}
 
 /* pestañas */
 nav{display:flex;border-top:1px solid var(--raya);padding-bottom:var(--abajo);background:#fff}
@@ -129,6 +130,7 @@ ol [aria-pressed=true]::before{color:#b9bfa8}
   .foto,.foto:has(+.dice){min-height:120px}
   h1{font-size:31px} html[lang=ko] h1{font-size:24px}
   .dice{padding-top:9px}.lleva{font-size:16px;margin-top:3px;line-height:1.25;min-height:2.5em}
+  .grupo{gap:16px;font-size:16px;white-space:nowrap}.grupo button{padding:2px 0}.ficha.rapido{height:34px}
   .hoyhay{font-size:17px}.hoyhay span{font-size:16px}
   .casa{padding-top:6px}.casa h2{font-size:16px;padding-bottom:5px}
   .ficha{height:36px;padding:0 11px;font-size:16px}.fichas{gap:6px}
