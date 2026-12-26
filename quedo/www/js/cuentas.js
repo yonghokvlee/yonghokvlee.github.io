@@ -153,7 +153,7 @@ export function novedad(S, f) {
 // Esta semana frente a la pasada, contando solo hasta el mismo día para que sea parejo
 export function contraPasada(S, ini, hasta) {
   const corte = mas(ini, 6) < hasta ? mas(ini, 6) : hasta, L = todos(S), t = (a, b) => juntar(L.filter(d => d.f >= a && d.f <= b)), v = t(mas(ini, -7), mas(corte, -7)), w = t(ini, corte);
-  return v.n >= 2 && w.n ? w.neto - v.neto : null;
+  return v.n >= 2 && w.n ? w.neto + w.fijo - v.neto - v.fijo : null; // sin la cuota: si la agregó a media semana, no es que haya ganado menos
 }
 
 // ---- mes ----
@@ -161,7 +161,7 @@ export const delMes = (S, m, hasta = '9') => todos(S).filter(d => d.f.startsWith
 // El mes cerrado carga la cuota entera, aunque haya trabajado pocos días: es lo que de verdad pagó. El primer mes, solo desde que empezó a apuntar
 export function totalMes(S, m, hoy) {
   const L = delMes(S, m), j = juntar(L), q = L.at(-1)?.cuota ?? (L.some(d => d.fijo) ? S.fijo : 0); if (!q) return { ...j, ajuste: 0, cuota: 0 };
-  const N = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), p = S.dias[0].f.startsWith(m) ? +S.dias[0].f.slice(8) : 1, cuota = Math.round(q * (N - p + 1) / N); if (hoy.startsWith(m)) return { ...j, ajuste: 0, cuota };
+  const N = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), p = S.dias[0].f.startsWith(m) ? +S.dias[0].f.slice(8) : 1, cuota = Math.round(q * (N - p + 1) / N); if (hoy.startsWith(m) && j.fijo <= cuota) return { ...j, ajuste: 0, cuota };
   const a = Math.round(cuota - j.fijo); return { ...j, fijo: j.fijo + a, costo: j.costo + a, neto: j.neto - a, ajuste: a, cuota };
 }
 // Los gastos redondeados de modo que lo que hizo menos los gastos dé exactamente lo que quedó

@@ -6,6 +6,9 @@ const D = {
   masSemC: ['{q} más que la semana anterior', '{q} more than the week before', '한 주 전보다 {q} 많아요'],
   menosSemC: ['{q} menos que la semana anterior', '{q} less than the week before', '한 주 전보다 {q} 적어요'],
   semVa: ['Esta semana le van quedando', 'You’ve kept this week', '이번 주에 남은 돈'],
+  porDiaM: [': unos {q} por día en {n}', ': about {q} a day over {n}', ' ({n} 더 일하면 하루 {q}쯤)'],
+  metaSi: ['Llegó a su meta de {m}.', 'You hit your {m} goal.', '목표 {m}을 채웠어요.'],
+  metaNo: ['Le faltaron {q} para su meta de {m}.', 'You were {q} short of your {m} goal.', '목표 {m}에서 {q} 모자랐어요.'],
   semFue: ['La semana pasada le quedaron', 'You kept last week', '지난주에 남은 돈'],
   sigueMas: ['{a} sigue ganando más: {q} por hora, contra {r} {b}.', '{a} still pays more: {q} an hour versus {r} {b}.', '{a}에 더 남는 건 여전해요: 시간당 {q}, {b}에는 {r}.'],
   sigueIgual: ['{a} y {b} le queda casi lo mismo por hora.', '{a} and {b} pay about the same per hour.', '{a}, {b} 모두 시간당 남는 돈은 비슷해요.'],
@@ -117,7 +120,7 @@ const D = {
   fr_mE: ['en la mañana', 'in the morning', '아침'], fr_dE: ['al mediodía', 'at midday', '점심'], fr_tE: ['en la tarde', 'in the afternoon', '오후'], fr_nE: ['en la noche', 'at night', '밤'],
   fr_mH: ['a la mañana', 'morning ones', '아침'], fr_dH: ['al mediodía', 'midday ones', '점심'], fr_tH: ['a la tarde', 'afternoon ones', '오후'], fr_nH: ['a la noche', 'night ones', '밤'],
   
-  plan: ['Arme su mejor semana', 'Plan your best week', '더 버는 한 주 짜 보기'], planT: ['Su semana', 'Your week', '한 주 계획'], quedarian: ['A la semana le quedarían', 'You’d keep each week', '한 주에 남을 돈'], planA: ['Lo que suele dejar una hora. Con ~, casi no ha trabajado ese día: sale de otros días. Los cambios llevan borde.', 'What an hour usually pays you. ~ means you’ve hardly worked that day, so it’s from other days. Changes get an outline.', '보통 한 시간에 남는 돈이에요. ~는 그 요일 기록이 적어 다른 요일로 짐작한 값이고, 바뀐 칸에는 테두리가 있어요.'],
+  plan: ['Arme su mejor semana', 'Plan your best week', '더 버는 한 주 짜 보기'], planT: ['Su semana', 'Your week', '한 주 계획'], quedarian: ['A la semana le quedarían', 'You’d keep each week', '한 주에 남을 돈'], planA: ['Lo que suele dejar una hora. Con ~, hay pocas veces apuntadas en ese día: sale de días parecidos. Los cambios llevan borde.', 'What an hour usually pays you. ~ means few entries for that day, so it’s from similar days. Changes get an outline.', '보통 한 시간에 남는 돈이에요. ~는 그 요일 기록이 적어 다른 요일로 짐작한 값이고, 바뀐 칸에는 테두리가 있어요.'],
   planYa: ['Del {a} al {b}. Toque un horario y vea qué cambia.', 'From {a} to {b}. Tap a time and see what changes.', '{a}부터 {b}까지예요. 시간대를 눌러 바꿔 보세요.'], planIgual: ['Queda igual: con lo apuntado no hay un cambio mejor.', 'No change: nothing you’ve logged beats this.', '지금과 같아요. 적은 기록으로는 더 나은 방법이 없어요.'], planMas: ['{q} más que esos 7 días ({h})', '{q} more than those 7 days ({h})', '지난 7일보다 {q} 더 남아요 ({h})'], planMenos: ['{q} menos que esos 7 días ({h})', '{q} less than those 7 days ({h})', '지난 7일보다 {q} 덜 남아요 ({h})'],
   planMejor: ['Cambiar a lo que más deja', 'Switch to what pays most', '더 많이 남게 바꾸기'], planUsual: ['Volver a mis últimos 7 días', 'Back to my last 7 days', '지난 7일로 되돌리기'], planNo: ['Falta trabajar más veces {a} para calcularlo.', 'Work {a} a few more times to get a number.', '{a}에 몇 번 더 일해야 계산할 수 있어요.'],
   fr_m: ['Mañana', 'Morning', '아침'], fr_d: ['Mediodía', 'Midday', '점심'], fr_t: ['Tarde', 'Afternoon', '오후'], fr_n: ['Noche', 'Night', '밤'],
