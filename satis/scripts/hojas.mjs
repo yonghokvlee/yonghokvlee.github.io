@@ -6,6 +6,7 @@ import { POR_ID } from '../src/data/banco.ts';
 import { DETALLES } from '../src/data/detalles.ts';
 import { LECCIONES } from '../src/data/lecciones.ts';
 import { DE_SUBTEMA } from '../src/logic/alcance.ts';
+import { diceFigura } from '../src/logic/figuras.ts';
 import { conSemilla, mezclar } from '../src/logic/azar.ts';
 const [dir, sola] = process.argv.slice(2), r = conSemilla(271);
 mkdirSync(dir, { recursive: true });
@@ -18,7 +19,7 @@ for (const m of Object.keys(SUBTEMAS)) {
     for (const id of DE_SUBTEMA[m][t][s]) {
       const f = POR_ID.get(id).fija; if (!f) continue;
       const op = mezclar([f.ok, ...f.no], r);
-      hoja += `${++n}. ${f.l ? `[LECTURA: ${f.l}] ` : ''}${f.q}\n   ${op.map((x, i) => `${'abcd'[i]}) ${x}`).join('  ')}\n`;
+      hoja += `${++n}. ${f.l ? `[LECTURA: ${f.l}] ` : ''}${f.f ? `[FIGURA: ${diceFigura(f.f)}] ` : ''}${f.q}\n   ${op.map((x, i) => `${'abcd'[i]}) ${x}`).join('  ')}\n`;
       clave += `${n} ${'abcd'[op.indexOf(f.ok)]} ${id}\n`;
     }
   }));

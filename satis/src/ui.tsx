@@ -62,8 +62,19 @@ export function Ficha({ texto, activa, onPress, testID }: { texto: string; activ
 export function Barra({ v, casi = 0, color = C.maiz, alto = 8 }: { v: number; /** Lo visto que todavía no se practicó bien: el mismo color, más claro. */ casi?: number; color?: string; alto?: number }) {
   return <View style={{ height: alto, borderRadius: alto, backgroundColor: C.linea, overflow: 'hidden' }}>{casi > v ? <View style={{ position: 'absolute', height: alto, borderRadius: alto, opacity: 0.4, width: `${Math.max(3, Math.min(100, casi * 100))}%`, backgroundColor: color }} /> : null}<View style={{ height: alto, borderRadius: alto, width: `${Math.max(v > 0 ? 3 : 0, Math.min(100, v * 100))}%`, backgroundColor: color }} /></View>;
 }
+/** En el navegador, el botón de regresar sacaba de la app a media práctica. Una entrada de más en el historial lo recibe, y aquí hace lo mismo que la flecha. */
+const pila: { current: () => void }[] = [];
+let oye = false;
+const guardia = () => { try { if (!(history.state as { satis?: 1 } | null)?.satis) history.pushState({ satis: 1 }, ''); } catch { /* sin historial, la flecha de la pantalla sigue sirviendo */ } };
+function atrasWeb(ref: { current: () => void }) {
+  if (Platform.OS !== 'web') return;
+  if (!oye) { oye = true; addEventListener('popstate', () => { const x = pila.at(-1); if (!x) return; guardia(); x.current(); }); }
+  pila.push(ref); guardia();
+  return () => { pila.splice(pila.indexOf(ref), 1); };
+}
 export function useAtras(fn: () => void) {
   const ref = useRef(fn); ref.current = fn;
+  useEffect(() => atrasWeb(ref), []);
   useEffect(() => { const s = BackHandler.addEventListener('hardwareBackPress', () => { ref.current(); return true; }); return () => s.remove(); }, []);
 }
 export const e = StyleSheet.create({

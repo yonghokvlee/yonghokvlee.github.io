@@ -68,7 +68,7 @@ export const LENGUAJE: Fila[][] = [
     [1, '¿Cuál oración tiene bien la concordancia?', 'La gente llegó temprano', 'La gente llegaron temprano', 'Las gente llegó temprano', 'La gente llegaron tempranos', '«Gente» es singular, por eso el verbo va en singular.'],
     [3, 'La palabra «paraguas» se formó por…', 'composición', 'derivación', 'parasíntesis', 'abreviación', 'Une dos palabras: para + aguas.'],
     [2, 'La palabra «panadero» se formó por…', 'derivación', 'composición', 'acronimia', 'onomatopeya', 'A la raíz «pan» se le agregó un sufijo.'],
-    [2, '«No te quedés en la puerta, pasá ___.»', 'adelante', 'delante', 'delante de', 'adelante de', '«Adelante» indica movimiento; «delante» indica lugar: está delante de mí.'],
+    [2, '«No te quedés en la puerta, pasá ___.»', 'adelante', 'delante', 'delante de', 'adelante de', 'Con movimiento va «adelante»: pasá adelante. Para lugar se usa «delante»; en América también se oye «adelante».'],
     [2, '«Vino» (la bebida) y «vino» (de venir) son palabras…', 'homónimas', 'sinónimas', 'antónimas', 'parónimas', 'Se escriben igual pero significan cosas distintas.'],
     [3, '«Actitud» y «aptitud» son palabras…', 'parónimas', 'homónimas', 'sinónimas', 'antónimas', 'Las parónimas se parecen en sonido o escritura, pero no son iguales.'],
   ],

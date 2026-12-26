@@ -23,7 +23,7 @@ export const BIOLOGIA: Fila[][] = [
   [ // Virus y célula
     [1, '¿Qué organelo produce la mayor parte del ATP?', 'La mitocondria', 'El ribosoma', 'El lisosoma', 'La vacuola', 'En la mitocondria ocurre la respiración celular.'],
     [1, '¿Qué organelo fabrica proteínas?', 'El ribosoma', 'La mitocondria', 'El cloroplasto', 'El lisosoma', 'El ribosoma une aminoácidos según el ARN mensajero.'],
-    [1, '¿Qué tiene la célula eucariota que NO tiene la procariota?', 'Núcleo definido', 'Membrana', 'Citoplasma', 'ADN', 'La procariota tiene ADN, pero disperso en el citoplasma.'],
+    [1, '¿Qué tiene la célula eucariota que NO tiene la procariota?', 'Núcleo definido', 'Membrana', 'Citoplasma', 'ADN', 'La procariota tiene ADN, pero en una zona sin membrana, el nucleoide.'],
     [1, '¿Dónde ocurre la fotosíntesis?', 'En el cloroplasto', 'En la mitocondria', 'En el núcleo', 'En el ribosoma', 'La clorofila del cloroplasto capta la luz.'],
     [2, '¿Qué produce la fotosíntesis?', 'Glucosa y oxígeno', 'Dióxido de carbono y agua', 'ATP y nitrógeno', 'Almidón y dióxido de carbono', 'Usa CO₂, agua y luz para formar glucosa y liberar O₂.'],
     [2, 'El paso de agua a través de una membrana semipermeable se llama…', 'ósmosis', 'fagocitosis', 'exocitosis', 'transporte activo', 'La ósmosis no gasta energía.'],
@@ -57,7 +57,7 @@ export const BIOLOGIA: Fila[][] = [
     [2, '¿Qué tipo de músculo mueve los huesos a voluntad?', 'Esquelético', 'Liso', 'Cardíaco', 'Visceral', 'El liso y el cardíaco trabajan sin que lo decidamos.'],
   ],
   [ // Vida saludable
-    [1, '¿Qué alimento aporta sobre todo proteínas?', 'El frijol', 'El azúcar', 'El aceite', 'La lechuga', 'Frijol con tortilla completa los aminoácidos esenciales.'],
+    [1, '¿Cuál de estos alimentos te da más proteína?', 'El frijol', 'El azúcar', 'El aceite', 'La lechuga', 'Frijol con tortilla completa los aminoácidos esenciales.'],
     [1, 'La falta de vitamina C causa…', 'escorbuto', 'raquitismo', 'bocio', 'anemia falciforme', 'Sin vitamina C sangran las encías: es el escorbuto. El raquitismo es por falta de vitamina D y el bocio, por falta de yodo.'],
     [2, 'La falta de hierro suele causar…', 'anemia', 'escorbuto', 'diabetes', 'bocio', 'El hierro forma parte de la hemoglobina.'],
     [2, '¿Qué células ataca el VIH?', 'Los linfocitos T CD4', 'Los glóbulos rojos', 'Las neuronas', 'Las plaquetas', 'Al debilitar las defensas, puede llevar al sida.'],
@@ -92,7 +92,7 @@ export const BIOLOGIA: Fila[][] = [
     [1, '¿Cuál es un factor abiótico?', 'La temperatura', 'Un hongo', 'Una bacteria', 'Un árbol', 'Abiótico quiere decir sin vida.'],
     [1, 'En una cadena alimenticia, las plantas son…', 'productores', 'consumidores primarios', 'descomponedores', 'depredadores', 'Producen su alimento con la luz del sol.'],
     [1, 'Hierba → conejo → coyote. ¿Qué es el conejo?', 'Consumidor primario', 'Productor', 'Consumidor secundario', 'Descomponedor', 'Come directamente al productor.'],
-    [2, 'La abeja obtiene néctar y la flor es polinizada. Esa relación es…', 'mutualismo', 'parasitismo', 'comensalismo', 'depredación', 'Las dos especies ganan.'],
+    [2, 'Un murciélago come el fruto y riega las semillas del árbol. Esa relación es…', 'mutualismo', 'parasitismo', 'comensalismo', 'depredación', 'Las dos especies ganan.'],
     [2, 'Una garrapata en un perro es ejemplo de…', 'parasitismo', 'mutualismo', 'comensalismo', 'competencia', 'Una gana y la otra se perjudica.'],
     [2, 'El conjunto de individuos de la misma especie en un lugar es una…', 'población', 'comunidad', 'biósfera', 'cadena', 'La comunidad reúne varias poblaciones distintas.'],
     [2, '¿Qué gas aumenta más el efecto invernadero por quemar combustibles?', 'Dióxido de carbono', 'Oxígeno', 'Nitrógeno', 'Helio', 'El CO₂ retiene calor en la atmósfera.'],

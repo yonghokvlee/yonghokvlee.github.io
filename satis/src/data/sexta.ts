@@ -125,7 +125,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
     [3, '¿Cuántos pares de electrones sin compartir tiene el oxígeno en el agua?', '2', '1', '3', '4', 'De sus 6 electrones usa 2 en los enlaces. Quedan 4: dos pares.']]],
   ['qui', 4, 3, [[2, 'En una fila (período) de la tabla periódica, la electronegatividad aumenta…', 'hacia la derecha', 'hacia la izquierda', 'solo en los metales', 'al azar', 'Sube hacia el flúor. Los gases nobles casi no forman enlaces.']]],
   ['qui', 5, 1, [[2, 'En la fórmula Al₂(SO₄)₃, ¿cuántos átomos de oxígeno hay?', '12', '4', '7', '3', 'El 3 de afuera multiplica todo el paréntesis: 4 × 3 = 12.']]],
-  ['qui', 5, 2, [[2, 'La masa molar de una sustancia se expresa en…', 'g/mol', 'mol/g', 'g/mL', 'mol/L', 'Dice cuántos gramos pesa un mol.']]],
+  ['qui', 5, 2, [[2, 'La masa molar de una sustancia se expresa en…', 'g/mol', 'mol/g', 'g/mL', 'mol/L', 'Dice cuántos gramos tiene un mol.']]],
   ['qui', 5, 3, [
     [1, 'La composición porcentual de un compuesto indica…', 'el porcentaje en masa de cada elemento', 'la temperatura a la que hierve', 'la cantidad de enlaces', 'el porcentaje de pureza del agua', 'Los porcentajes de todos los elementos suman 100 %.'],
     [2, 'El CO₂ tiene masa molar 44 g/mol (C = 12, O = 16). ¿Qué porcentaje de su masa es oxígeno?', '72.7 %', '27.3 %', '36.4 %', '66.7 %', 'Son 32 g de oxígeno de cada 44: 32 ÷ 44 = 0.727.'],
@@ -137,7 +137,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
   ['qui', 6, 1, [[3, 'En el sistema clásico, ¿cómo se llama FeCl₃?', 'Cloruro férrico', 'Cloruro ferroso', 'Clorato férrico', 'Tricloruro de fósforo', 'El hierro usa aquí su valencia mayor, +3: terminación -ico.']]],
   ['qui', 6, 2, [
     [1, 'En el sistema estequiométrico, ¿cómo se llama CO?', 'Monóxido de carbono', 'Dióxido de carbono', 'Óxido carbónico', 'Carburo de oxígeno', 'Mono quiere decir uno: un átomo de oxígeno.'],
-    [2, 'En el sistema estequiométrico, ¿cómo se llama N₂O₅?', 'Pentóxido de dinitrógeno', 'Dióxido de nitrógeno', 'Pentanitruro de oxígeno', 'Óxido de nitrógeno (II)', 'Di son dos nitrógenos y penta, cinco oxígenos.'],
+    [2, 'En el sistema estequiométrico, ¿cómo se llama N₂O₅?', 'Pentaóxido de dinitrógeno', 'Dióxido de nitrógeno', 'Pentanitruro de oxígeno', 'Óxido de nitrógeno (II)', 'Di son dos nitrógenos y penta, cinco oxígenos. En muchos libros lo vas a ver como «pentóxido».'],
     [3, '¿Cuál es la fórmula del trióxido de dihierro?', 'Fe₂O₃', 'Fe₃O₂', 'FeO₃', 'Fe₃O₄', 'Tri son tres oxígenos y di son dos hierros.']]],
   ['qui', 6, 7, [
     [1, 'Un hidruro metálico está formado por hidrógeno y…', 'un metal', 'oxígeno', 'un gas noble', 'agua', 'Un ejemplo es el hidruro de sodio, NaH.'],
@@ -152,7 +152,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
   ['mat', 0, 3, [
     [1, 'En números romanos, ¿cuánto vale XL?', '40', '60', '90', '15', 'X antes de L se resta: 50 − 10 = 40.'],
     [2, '¿Qué base usaba el sistema de numeración de Babilonia?', '60', '10', '20', '2', 'Por eso una hora tiene 60 minutos.'],
-    [3, '¿Cuánto vale MCMXCIV en números romanos?', '1994', '2016', '1996', '2194', 'M = 1000, CM = 900, XC = 90, IV = 4.']]],
+    [3, '¿Qué número es MCMXCIV?', '1994', '2016', '1996', '2194', 'M = 1000, CM = 900, XC = 90, IV = 4.']]],
   ['mat', 1, 4, [
     [2, 'Una proposición compuesta que a veces es verdadera y a veces falsa es una…', 'contingencia', 'tautología', 'contradicción', 'premisa', 'Depende del valor de sus partes.'],
     [3, '¿Cuál es una contingencia?', 'p ∧ q', 'p ∨ ¬p', 'p ∧ ¬p', 'p → p', 'p ∧ q cambia según p y q. Las otras dan siempre lo mismo.'],

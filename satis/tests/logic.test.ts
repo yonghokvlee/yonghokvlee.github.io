@@ -6,7 +6,11 @@ import { conSemilla } from '../src/logic/azar.ts';
 import { proximos } from '../src/logic/avisos.ts';
 import { anotarCorte, MAX_DIA, tocaCorte } from '../src/logic/cortes.ts';
 import { diasPara, marcarDia, numDia, SIN_RACHA, verRacha } from '../src/logic/dias.ts';
-import { ITEMS, POR_ID } from '../src/data/banco.ts';
+import { readFileSync } from 'node:fs';
+import { abrir, FIJAS, ITEMS, POR_ID } from '../src/data/banco.ts';
+import { NOTAS } from '../src/data/notas.ts';
+import { diceFigura } from '../src/logic/figuras.ts';
+import { cuentaDe, porque } from '../src/logic/porque.ts';
 import { CLAVES } from '../src/data/claves.ts';
 import { contar, DE_SUBTEMA, estado, SUBTEMA, tira } from '../src/logic/alcance.ts';
 import { FORMULAS, partir } from '../src/data/formulas.ts';
@@ -76,8 +80,8 @@ test('La ubicación trae 12 de una sola prueba, sin repetir tema ni unidad segui
   for (const m of TODAS) for (let k = 0; k < 40; k++) { const r = conSemilla(k), [l] = ubicar(m, r, () => r() < 0.6); assert.equal(l.length, CUANTAS); assert.ok(l.every((id) => id.startsWith(m))); assert.equal(new Set(l.map((id) => SUBTEMA.get(id))).size, CUANTAS); assert.ok(l.every((id, i) => !i || POR_ID.get(id)!.t !== POR_ID.get(l[i - 1])!.t)); }
 });
 test('La ubicación encuentra la unidad floja mucho más seguido que al azar', () => {
-  // Quien acierta 3 de cada 10 en una unidad y 3 de cada 4 en las demás. Antes: 39 de 100 en Lenguaje sola y 5 de 100 con cuatro pruebas.
-  for (const m of TODAS) { const r = conSemilla(9), n = MATERIAS[m].pesos.length, N = 300; let primero = 0, entre3 = 0; for (let k = 0; k < N; k++) { const u = Math.floor(r() * n), [, mem] = ubicar(m, r, (id) => r() < (POR_ID.get(id)!.t === u ? 0.3 : 0.75)), l = siguientes(mem, [m], 0); const de = (x: (typeof l)[number]) => (x.antes ?? x).t; /* La base de un tema fallado cuenta para la unidad de ese tema: la pantalla dice «va antes de…». */ primero += +(de(l[0]) === u); entre3 += +l.some((x) => de(x) === u); } console.log(`# ${m}: la floja sale primera ${Math.round(primero / N * 100)} de 100 y entre las tres ${Math.round(entre3 / N * 100)}; al azar, ${Math.round(100 / n)}`); assert.ok(primero / N >= 0.33 && primero / N > 3 / n, `${m} ${primero / N}`); assert.ok(entre3 / N >= 0.5, `${m} ${entre3 / N}`); }
+  // La unidad floja se sortea por lo que pesa: no encontrar «Matemática maya» cuesta menos que no encontrar las ecuaciones. Quien acierta 3 de cada 10 en una unidad y 3 de cada 4 en las demás. Antes: 39 de 100 en Lenguaje sola y 5 de 100 con cuatro pruebas.
+  for (const m of TODAS) { const r = conSemilla(9), n = MATERIAS[m].pesos.length, N = 300; let primero = 0, entre3 = 0; for (let k = 0; k < N; k++) { let u = 0; for (let z = r() * MATERIAS[m].pesos.reduce((a, b) => a + b, 0); (z -= MATERIAS[m].pesos[u]) > 0; ) u++; const [, mem] = ubicar(m, r, (id) => r() < (POR_ID.get(id)!.t === u ? 0.3 : 0.75)), l = siguientes(mem, [m], 0); const de = (x: (typeof l)[number]) => (x.antes ?? x).t; /* La base de un tema fallado cuenta para la unidad de ese tema: la pantalla dice «va antes de…». */ primero += +(de(l[0]) === u); entre3 += +l.some((x) => de(x) === u); } console.log(`# ${m}: la floja sale primera ${Math.round(primero / N * 100)} de 100 y entre las tres ${Math.round(entre3 / N * 100)}; al azar, ${Math.round(100 / n)}`); assert.ok(primero / N >= 0.33 && primero / N > 3 / n, `${m} ${primero / N}`); assert.ok(entre3 / N >= 0.5, `${m} ${entre3 / N}`); }
 });
 test('La práctica empieza con lo del tema escogido y guarda preguntas para otro día; los repasos van al final y son pocos', () => {
   let m: Memoria = {}; for (const x of TODAS) [, m] = ubicar(x, conSemilla(1), () => false, m);
@@ -164,3 +168,15 @@ test('Tras un simulacro se empieza por algo que se falló ahí, o por su base', 
   assert.equal(peorDe('fis', res.map((y) => ({ ...y, bien: true }))), undefined);
 });
 test('Las fórmulas dibujadas son de un tema que existe y cierran sus llaves', () => { for (const [k, l] of Object.entries(FORMULAS)) { const [m, t, s] = k.split('-'); assert.ok(SUBTEMAS[m as Materia][+t][+s], k); for (const f of l) assert.ok(partir(f).length, f); } });
+
+test('las notas de por qué no era corresponden a su pregunta y cada figura se puede dibujar y leer', () => {
+  const ids = new Map(FIJAS.map((p) => [p.id, p]));
+  for (const [id, n] of NOTAS) { assert.ok(ids.has(id), `nota de una pregunta que ya no está: ${id}`); assert.equal(n.length, ids.get(id)!.no.length, id); }
+  const figura = readFileSync(new URL('../src/Figura.tsx', import.meta.url), 'utf8');
+  for (const p of [...FIJAS, ...ITEMS.filter((i) => i.calc).map((i) => abrir(i.id, 5))]) if (p.f) { const [tipo] = p.f.split(' '); assert.ok(new RegExp(`\\b${tipo}\\b`).test(figura), `figura sin dibujo: ${p.f}`); assert.ok(diceFigura(p.f).length > 8, `figura sin texto: ${p.f}`); }
+});
+test('la cuenta que explica un resultado equivocado es cierta y nunca da la correcta', () => {
+  assert.equal(cuentaDe('Los catetos miden 8 y 15. ¿Cuánto mide la hipotenusa?', '17', '23'), 'Ese resultado sale de sumar 8 + 15.');
+  assert.equal(cuentaDe('¿Cuánto es 2 y 2?', '3', '4'), '');
+  for (const i of ITEMS) { const p = abrir(i.id, 9); assert.equal(porque(p, p.ok), ''); for (const o of p.no) assert.ok(porque(p, o).length < 110, `${i.id}: ${porque(p, o)}`); }
+});

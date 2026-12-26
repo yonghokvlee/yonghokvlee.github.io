@@ -12,7 +12,7 @@ import { useDatos, type EnCurso } from './src/guardado.ts';
 import { idiomaDelTelefono, ponerIdioma, tr } from './src/idioma.ts';
 import { conSemilla } from './src/logic/azar.ts';
 import { anotarCorte, tocaCorte } from './src/logic/cortes.ts';
-import { marcarDia, numDia, verRacha } from './src/logic/dias.ts';
+import { diasPara, marcarDia, numDia, verRacha } from './src/logic/dias.ts';
 import { contar, tira } from './src/logic/alcance.ts';
 import { clave, descansar, FOCO, otraDeUbicar, practica, repasos, siguientes, peorDe } from './src/logic/camino.ts';
 import { deTema, existe, POR_TEMA, responder } from './src/logic/repaso.ts';
@@ -54,7 +54,9 @@ export default function App() {
     if (c && (c.dia === hoy || c.diag) && c.ids.every(existe) && c.fallas.every(existe) && (c.i < c.ids.length || c.fallas.length)) { falladas.current = c.fallas.map((id) => ({ id, s: c.semilla + c.ids.indexOf(id) })); setDonde('subida'); return; }
     poner({ ...repasos(datos.mem, datos.mats, hoy, conSemilla(semilla), datos.hechos), propias: 0 }, semilla);
   };
-  const practicar = (x: Tema) => { const semilla = Date.now() % 1e6, { s } = x; if (s === undefined) { const ids = deTema(datos.mem, x.m, x.t, dia, conSemilla(semilla)); poner({ ids, propias: ids.length }, semilla); } else { const y = { ...x, s }; poner({ ...practica(datos.mem, y, datos.mats, dia, conSemilla(semilla), datos.hechos), tema: y }, semilla); } };
+  const enPausa = datos.curso && !datos.curso.diag && datos.curso.dia === dia && datos.curso.i > 0 ? datos.curso.tema : undefined;
+  /** Si es el tema que dejó a medias, sigue donde iba en vez de empezar de cero. */
+  const practicar = (x: Tema) => { const semilla = Date.now() % 1e6, { s } = x; if (s !== undefined && enPausa && clave(enPausa) === clave({ ...x, s })) { seguir(); return; } if (s === undefined) { const ids = deTema(datos.mem, x.m, x.t, dia, conSemilla(semilla)); poner({ ids, propias: ids.length }, semilla); } else { const y = { ...x, s }; poner({ ...practica(datos.mem, y, datos.mats, dia, conSemilla(semilla), datos.hechos), tema: y }, semilla); } };
   const ir = (x: Ir) => (x === 'subida' ? seguir() : setDonde(x));
   const terminar = (c: NonNullable<EnCurso>) => {
     const hoy = numDia(new Date()), racha = marcarDia(datos.racha, hoy);
@@ -68,10 +70,10 @@ export default function App() {
   return <SafeAreaProvider initialMetrics={initialWindowMetrics}><StatusBar style={!datos.mats.length || donde === 'inicio' || donde === 'fin' || donde === 'tema' ? 'light' : 'dark'} />
     {!datos.mats.length ? <Bienvenida vista={datos.presentada} verla={() => cambiar({ presentada: true })} idioma={idioma} ponerIdioma={(i) => cambiar({ idioma: i })} empezar={(carrera, mats, m) => { cambiar({ carrera, mats }); ubicar(m); }} />
       : donde === 'subida' && datos.curso ? <Subida curso={datos.curso} otra={() => otraDeUbicar(datos.mem, datos.curso!.diag!, datos.curso!.ids, Math.random)} guardar={(curso) => cambiar({ curso })} responde={(id, bien) => { if (!bien) falladas.current = [...falladas.current, { id, s: datos.curso!.semilla + datos.curso!.i }]; contesta(id, bien); }} salir={inicio} terminar={terminar} />
-      : donde === 'fin' && fin ? <Resumen curso={fin.curso} otra={verTema} mal={fin.mal} datos={datos} sigue={siguientes(datos.mem, fin.curso.diag ? [fin.curso.diag] : datos.mats, dia, 3, datos.hechos, datos.foco)} aviso={HAY_AVISOS && !datos.avisos && !datos.preguntoAvisos ? () => { void avisos(true); } : null} listo={() => { void cortar(); }} empezar={(x) => { void cortar().then(() => verTema(x)); }}
+      : donde === 'fin' && fin ? <Resumen curso={fin.curso} otra={verTema} mal={fin.mal} datos={datos} sigue={siguientes(datos.mem, fin.curso.diag ? [fin.curso.diag] : datos.mats, dia, 3, datos.hechos, datos.foco, diasPara(datos.prueba, new Date()))} aviso={HAY_AVISOS && !datos.avisos && !datos.preguntoAvisos ? () => { void avisos(true); } : null} listo={() => { void cortar(); }} empezar={(x) => { void cortar().then(() => verTema(x)); }}
           compartir={() => compartir((({ bien, medias, total }) => tr('Ya empecé {a} de los {b} temas de mi prueba para la U, con Satis. Días seguidos: {r}.', { a: bien + medias, b: total, r: datos.racha.racha }))(contar(tira(datos.mem, datos.mats))))} />
-      : donde === 'simulacro' ? <Simulacro {...p} dia={dia} de={prueba} guardar={(simu) => cambiar({ simu })} tema={verTema} acabar={() => { void cortar(); }} fin={(m, n, res, sim) => cambiar((d) => ({ racha: marcarDia(d.racha, numDia(new Date())), foco: { m, n: FOCO, x: peorDe(m, res) }, simu: null, sims: { ...d.sims, [m]: sim }, notas: [...d.notas, { m, n, dia }].slice(-60), mem: res.reduce((a, x) => responder(a, x.id, x.bien, dia), d.mem) }))} />
-      : donde === 'tema' ? <PantallaTema key={`${tema.m}${tema.t}${tema.s}`} x={tema} leida={tema.s !== undefined && datos.hechos[clave({ ...tema, s: tema.s })] !== undefined} salir={inicio} cuantas={tema.s === undefined ? [POR_TEMA, 0] : (({ ids, propias }) => [propias, ids.length - propias] as [number, number])(practica(datos.mem, { ...tema, s: tema.s }, datos.mats, dia, conSemilla(1), datos.hechos))} practicar={() => practicar(tema)} /> : donde === 'ajustes' ? <Ajustes {...p} cambiar={cambiar} idioma={idioma} avisos={(v) => { void avisos(v); }} />
+      : donde === 'simulacro' ? <Simulacro {...p} dia={dia} probar={(ids) => poner({ ids, propias: 0 }, Date.now() % 1e6)} de={prueba} guardar={(simu) => cambiar({ simu })} tema={verTema} acabar={() => { void cortar(); }} fin={(m, n, res, sim) => cambiar((d) => ({ racha: marcarDia(d.racha, numDia(new Date())), foco: { m, n: FOCO, x: peorDe(m, res) }, simu: null, sims: { ...d.sims, [m]: sim }, notas: [...d.notas, { m, n, dia }].slice(-60), mem: res.reduce((a, x) => responder(a, x.id, x.bien, dia), d.mem) }))} />
+      : donde === 'tema' ? <PantallaTema key={`${tema.m}${tema.t}${tema.s}`} x={tema} pausa={enPausa} leida={tema.s !== undefined && datos.hechos[clave({ ...tema, s: tema.s })] !== undefined} salir={inicio} cuantas={tema.s === undefined ? [POR_TEMA, 0] : (({ ids, propias }) => [propias, ids.length - propias] as [number, number])(practica(datos.mem, { ...tema, s: tema.s }, datos.mats, dia, conSemilla(1), datos.hechos))} practicar={() => practicar(tema)} /> : donde === 'ajustes' ? <Ajustes {...p} cambiar={cambiar} idioma={idioma} avisos={(v) => { void avisos(v); }} />
       : <Inicio key={dia} datos={datos} dia={dia} ir={ir} ubicar={ubicar} simulacro={(m) => { setPrueba(m); setDonde('simulacro'); }} abrirTema={verTema} lista={lista} ponerMes={(prueba) => cambiar({ prueba })} />}
   </SafeAreaProvider>;
 }

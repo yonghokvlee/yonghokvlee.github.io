@@ -6,7 +6,7 @@ export const SEPTIMA: typeof SEXTA = [
     [2, 'Ningún reptil tiene plumas. La iguana es un reptil. ¿Qué se concluye solo con esas dos afirmaciones?', 'La iguana no tiene plumas', 'La iguana no es un ave', 'Algún reptil tiene plumas', 'Las aves no son reptiles', 'Lo que vale para todos los reptiles vale para la iguana.']]],
   ['len', 2, 1, [
     [2, '¿Cuál oración usa bien los dos puntos?', 'Traé tres cosas: lápiz, borrador y regla.', 'Traé: tres cosas lápiz, borrador y regla.', 'Traé tres: cosas, lápiz, borrador y regla.', 'Traé tres cosas lápiz: borrador y regla.', 'Los dos puntos van justo antes de la lista que anuncian.'],
-    [3, '¿Qué signo falta en los dos espacios? «Vinieron Ana, la doctora ___ Luis, el chofer ___ y Eva, la maestra».', 'Punto y coma', 'Dos puntos', 'Punto', 'Signo de interrogación', 'Cada parte ya trae una coma: el punto y coma las separa sin confundirlas.']]],
+    [3, '¿Qué signo falta en el espacio? «Vinieron Ana, la doctora ___ Luis, el chofer, y Eva, la maestra».', 'Punto y coma', 'Dos puntos', 'Punto', 'Signo de interrogación', 'Cada parte ya trae una coma: el punto y coma las separa sin confundirlas.']]],
   ['len', 0, 5, [
     [2, '«Según el INE, tres de cada diez hogares cocinan con leña.» ¿En qué parte del discurso va ese dato?', 'En el desarrollo', 'En el saludo', 'En la despedida', 'En el título', 'Las pruebas y los datos van en el desarrollo.'],
     [2, 'Un orador empieza con una pregunta al público. ¿Qué busca?', 'Ganar la atención', 'Resumir sus pruebas', 'Cerrar el tema', 'Citar sus fuentes', 'Es un recurso típico de la introducción.']]],
@@ -39,7 +39,7 @@ export const SEPTIMA: typeof SEXTA = [
     [2, '¿Cuál es una contradicción?', '«Es par y no es par»', '«Es par o es impar»', '«Es par y mayor que 4»', '«Si es par, es par»', 'Las dos partes nunca se cumplen juntas.']]],
   ['mat', 2, 1, [
     [3, '¿Cuánto es (1 + 2i)(1 − 2i)?', '5', '−3', '1 − 4i', '5i', '1 − (2i)² = 1 − (−4) = 5.'],
-    [2, '¿Cuánto es √−25?', '5i', '−5', '5', '−5i²', '√−25 = √25 × √−1 = 5i.']]],
+    [2, '¿Cuánto es √−25?', '5i', '−5', '5', '25i', '√−25 = √25 × √−1 = 5i.']]],
   ['mat', 3, 0, [
     [3, 'En una clase hay 3 mujeres por cada 2 hombres. Si son 35 personas, ¿cuántas mujeres hay?', '21', '14', '15', '7', '35 ÷ 5 = 7 por parte, y 3 × 7 = 21.']]],
   ['mat', 3, 3, [
@@ -163,7 +163,7 @@ export const SEPTIMA: typeof SEXTA = [
     [2, '¿Qué dice el 2 de CO₂?', 'Que hay dos átomos de oxígeno', 'Que hay dos moléculas', 'Que hay dos átomos de carbono', 'Que la carga es 2', 'El subíndice cuenta el átomo que tiene antes.']]],
   ['qui', 5, 2, [
     [3, '¿Cuál es la masa molar de Ca(OH)₂? (Ca = 40, O = 16, H = 1)', '74 g/mol', '57 g/mol', '58 g/mol', '73 g/mol', '40 + 2 × (16 + 1) = 74.'],
-    [2, '¿Cuál pesa más por mol? (H = 1, C = 12, N = 14, O = 16)', 'CO₂', 'H₂O', 'NH₃', 'CH₄', '44 contra 18, 17 y 16.']]],
+    [2, '¿Cuál tiene mayor masa molar? (H = 1, C = 12, N = 14, O = 16)', 'CO₂', 'H₂O', 'NH₃', 'CH₄', '44 contra 18, 17 y 16.']]],
   ['qui', 5, 4, [
     [3, 'Un compuesto tiene 2 mol de N y 5 mol de O. ¿Cuál es su fórmula empírica?', 'N₂O₅', 'NO₂', 'NO', 'N₅O₂', '2 y 5 no se pueden simplificar más.'],
     [3, 'Fórmula empírica CH₂ y masa molar 42 g/mol (CH₂ pesa 14). ¿Cuál es la molecular?', 'C₃H₆', 'C₂H₄', 'C₆H₃', 'CH₂', '42 ÷ 14 = 3, y todo se multiplica por 3.']]],
@@ -175,7 +175,7 @@ export const SEPTIMA: typeof SEXTA = [
     [3, '¿Qué se forma con Na₂O y agua?', 'NaOH', 'NaH', 'HNO₃', 'Na₂CO₃', 'Óxido básico más agua da un hidróxido.']]],
   ['qui', 6, 6, [
     [3, '¿Cuál es la fórmula del hidróxido de hierro (III)?', 'Fe(OH)₃', 'Fe₃OH', 'FeOH₃', 'Fe(OH)₂', 'Fe³⁺ necesita tres OH⁻, y van entre paréntesis.'],
-    [2, '¿Qué ion tienen todos los hidróxidos?', 'OH⁻', 'H⁺', 'O²⁻', 'Na⁺', 'El grupo hidroxilo tiene carga −1.']]],
+    [2, '¿Qué ion tienen todos los hidróxidos?', 'OH⁻', 'H⁺', 'O²⁻', 'Na⁺', 'El ion hidróxido, OH⁻, tiene carga −1.']]],
   ['qui', 7, 0, [
     [2, 'En 3Fe + 4H₂O → Fe₃O₄ + 4H₂, ¿cuáles son los productos?', 'Fe₃O₄ y H₂', 'Fe y H₂O', 'Fe y H₂', 'H₂O y Fe₃O₄', 'Los productos son lo que se forma: van a la derecha de la flecha.'],
     [2, '¿Qué indica (ac) en una ecuación?', 'Que está disuelto en agua', 'Que es un ácido', 'Que es un gas', 'Que hay que calentar', '(ac) es acuoso: disuelto en agua. No tiene que ver con ácido.']]],
@@ -197,7 +197,7 @@ export const SEPTIMA: typeof SEXTA = [
     [2, '¿Dónde guardan glucógeno los animales?', 'En el hígado y los músculos', 'En los huesos', 'En la piel', 'En los pulmones', 'Es su reserva de glucosa.'],
     [2, '¿Qué carbohidrato forma la pared de las células vegetales?', 'La celulosa', 'El almidón', 'El glucógeno', 'La sacarosa', 'Da estructura; el almidón es reserva.']]],
   ['bio', 1, 3, [
-    [2, '¿Por qué las aves acuáticas no se mojan las plumas?', 'Las cubre un aceite que repele el agua', 'Sus plumas son de sal', 'Su cuerpo está muy caliente', 'Sus plumas absorben el agua', 'Los lípidos no se mezclan con el agua.'],
+    [2, '¿Por qué las aves acuáticas no se mojan las plumas?', 'Las cubre un aceite que repele el agua', 'Sus plumas son de sal', 'Su cuerpo está muy caliente', 'Sus plumas absorben el agua', 'El aceite repele el agua. La forma de la pluma, que atrapa aire, también ayuda.'],
     [2, 'Una grasa sólida a temperatura ambiente casi siempre es…', 'saturada', 'insaturada', 'un azúcar', 'una proteína', 'Casi todos los aceites vegetales, líquidos, son insaturados.']]],
   ['bio', 1, 4, [
     [2, '¿Cómo se llama el enlace que une a los aminoácidos?', 'Peptídico', 'Iónico', 'Metálico', 'De hidrógeno', 'Se forma al soltar una molécula de agua.'],
@@ -246,7 +246,7 @@ export const SEPTIMA: typeof SEXTA = [
     [2, 'En un ciclo de 28 días, la ovulación ocurre cerca del día…', '14', '1', '28', '21', 'Es más o menos a la mitad del ciclo.']]],
   ['bio', 5, 2, [
     [2, '¿Cuál enfermedad NO se contagia?', 'La diabetes', 'La gripe', 'La tuberculosis', 'La varicela', 'No la causa un microbio.'],
-    [2, '¿Qué medida evita mejor el dengue?', 'Tapar o vaciar el agua estancada', 'Tomar antibióticos', 'Usar mascarilla', 'Evitar los abrazos', 'El mosquito pone sus huevos en agua estancada.']]],
+    [2, '¿Qué medida evita mejor el dengue?', 'Tapar o vaciar el agua estancada', 'Tomar antibióticos', 'Usar mascarilla', 'Evitar los abrazos', 'El mosquito pega sus huevos en la pared de pilas y botes con agua. Sin agua no nacen.']]],
   ['bio', 5, 3, [
     [2, '¿Cuál es la diferencia entre VIH y sida?', 'El VIH es el virus y el sida, la etapa avanzada', 'Son dos virus distintos', 'El sida es el virus y el VIH, la vacuna', 'No hay diferencia', 'Con tratamiento, muchas personas con VIH nunca llegan al sida.'],
     [2, '¿Por cuál de estas vías se puede transmitir el VIH?', 'De madre a hijo en el embarazo', 'Por picadura de mosquito', 'Por usar el mismo vaso', 'Por darse la mano', 'También pasa por sangre y por relaciones sexuales.']]],
@@ -285,7 +285,7 @@ export const SEPTIMA: typeof SEXTA = [
     [2, 'Dos especies de pájaros buscan los mismos huecos para anidar. ¿Qué relación es?', 'Competencia', 'Mutualismo', 'Comensalismo', 'Parasitismo', 'Las dos quieren algo que no alcanza.']]],
   ['bio', 8, 9, [
     [2, '¿Qué gases del humo forman la lluvia ácida?', 'Óxidos de azufre y de nitrógeno', 'Oxígeno y helio', 'Nitrógeno y argón', 'Hidrógeno y neón', 'Con el agua del aire dan ácidos.'],
-    [3, 'Muchas algas mueren en un lago con abono de más. ¿Por qué mueren también los peces?', 'Las bacterias que las descomponen gastan el oxígeno', 'Las algas se comen a los peces', 'El agua se congela', 'El abono sube la temperatura', 'Es la eutrofización.']]],
+    [3, 'Muchas algas mueren en un lago con abono de más. ¿Por qué mueren también los peces?', 'Las bacterias que las descomponen gastan el oxígeno', 'Las algas se comen a los peces', 'El agua se congela', 'El abono sube la temperatura', 'Es un efecto de la eutrofización, el exceso de nutrientes.']]],
   ['bio', 8, 10, [
     [2, 'Un bosque es renovable si…', 'se corta menos de lo que vuelve a crecer', 'se corta todo de una vez', 'nadie entra nunca', 'se cambia por casas', 'Se agota si se usa más rápido de lo que se repone.'],
     [2, 'Usás un frasco de vidrio para guardar frijol. ¿Qué estás haciendo?', 'Reusar', 'Reciclar', 'Extraer', 'Contaminar', 'Reciclar sería fundirlo para hacer otro.']]],

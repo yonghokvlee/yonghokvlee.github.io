@@ -1,8 +1,9 @@
 import { SEXTA } from './sexta.ts';
 import { SEPTIMA } from './septima.ts';
+import { NOVENA } from './novena.ts';
 import { OCTAVA } from './octava.ts';
 import type { Materia } from './tipos.ts';
-/** Subtemas de las guías del SUN (Lenguaje, Matemática, Química y Biología 2025; Física 2020), en el orden de `temas`. La división en subtemas es nuestra. */
+/** Subtemas de las guías del SUN 2025, en el orden de `temas`. La división en subtemas es nuestra. */
 export const SUBTEMAS: Record<Materia, string[][]> = {
   len: [
     ['Elementos y ruido', 'Funciones del lenguaje', 'Silogismos', 'Falacias', 'Vicios de dicción', 'Partes del discurso'],
@@ -13,17 +14,17 @@ export const SUBTEMAS: Record<Materia, string[][]> = {
     ['Datos que dice el texto', 'Idea principal', 'Secuencia', 'Causa y efecto', 'Comparación', 'Inferir', 'Símil, metáfora y personificación', 'Géneros literarios', 'Literatura guatemalteca', 'Literatura hispanoamericana', 'Analogías', 'Intención, narrador y tipo de texto', 'Hechos, opiniones y argumentos', 'Significado por el contexto', 'Figuras de sonido y de orden', 'Ironía, paradoja y metonimia'],
   ],
   mat: [
-    ['Numeración maya', 'Sistema vigesimal', 'Calendarios mayas', 'Otras culturas'],
+    ['Numeración maya', 'Sistema vigesimal', 'Calendarios mayas', 'Otras culturas', 'Sumar y restar en maya'],
     ['Proposiciones', 'Tablas de verdad', 'Conectivos y negaciones', 'Tautología y contradicción', 'Contingencia'],
     ['Clases de números', 'Complejos', 'Sucesiones', 'Diagramas de Venn', 'Orden de operaciones', 'Divisibilidad, MCD y MCM', 'Raíces y exponentes', 'Fracciones'],
     ['Razones y proporciones', 'Porcentajes', 'Variación directa e inversa', 'Sistema métrico', 'Sistema inglés'],
     ['Polinomios', 'Productos notables', 'Binomio de Newton', 'Triángulo de Pascal'],
     ['Primer grado', 'Segundo grado', 'Inecuaciones', 'Intervalos', 'Despejar fórmulas', 'Problemas con ecuaciones', 'Valor absoluto'],
     ['Casos de factorización', 'División de polinomios', 'Fracciones algebraicas'],
-    ['Qué es una función', 'Dominio y rango', 'Función lineal', 'Función cuadrática', 'Gráficas'],
-    ['Rectas y elementos', 'Polígonos', 'Ángulos', 'Círculo y π', 'Sólidos'],
+    ['Qué es una función', 'Dominio y rango', 'Función lineal', 'Función cuadrática', 'Gráficas', 'Función inversa'],
+    ['Rectas y elementos', 'Polígonos', 'Ángulos', 'Círculo y π', 'Sólidos', 'Ángulos en el círculo'],
     ['Semejanza', 'Congruencia', 'Pitágoras', 'Razones trigonométricas', 'Ley de senos y cosenos'],
-    ['Recolección de datos', 'Media, mediana y moda', 'Gráficas', 'Espacio muestral', 'Probabilidad', 'Permutaciones', 'Combinaciones'],
+    ['Recolección de datos', 'Media, mediana y moda', 'Gráficas', 'Espacio muestral', 'Probabilidad', 'Permutaciones', 'Combinaciones', 'Datos agrupados'],
   ],
   fis: [
     ['Cifras significativas', 'Operar con cifras', 'Notación científica'],
@@ -42,16 +43,16 @@ export const SUBTEMAS: Record<Materia, string[][]> = {
     ['Propiedades físicas y químicas', 'Intensivas y extensivas', 'Cambios', 'Átomos y moléculas', 'Elementos y compuestos', 'Mezclas', 'Estados'],
     ['Modelos atómicos', 'Partículas', 'Isótopos', 'Iones', 'Configuración electrónica', 'Tabla periódica'],
     ['Números cuánticos', 'Estructuras de Lewis', 'Regla del octeto', 'Electronegatividad', 'Tipos de enlace', 'Tipos de reacción'],
-    ['Mol y Avogadro', 'Fórmulas', 'Masa molar', 'Composición porcentual', 'Fórmula empírica'],
-    ['Números de oxidación', 'Sistema clásico', 'Sistema estequiométrico', 'Sistema stock', 'Óxidos', 'Ácidos', 'Hidróxidos', 'Hidruros'],
-    ['Partes de la ecuación', 'Balanceo', 'Cálculos con ecuaciones', 'Arrhenius y Brønsted', 'Ácidos de Lewis'],
+    ['Mol y Avogadro', 'Fórmulas', 'Masa molar', 'Composición porcentual', 'Fórmula empírica', 'Leyes de la masa'],
+    ['Números de oxidación', 'Sistema clásico', 'Sistema estequiométrico', 'Sistema stock', 'Óxidos', 'Ácidos', 'Hidróxidos', 'Hidruros', 'Sales'],
+    ['Partes de la ecuación', 'Balanceo', 'Cálculos con ecuaciones', 'Arrhenius y Brønsted', 'Ácidos de Lewis', 'Calor y rapidez'],
   ],
   bio: [
     ['Qué estudia la biología', 'Ciencias y ramas', 'Pasos del método'],
     ['Niveles de organización', 'Metabolismo', 'Carbohidratos', 'Lípidos', 'Proteínas', 'Ácidos nucleicos'],
     ['Qué es un virus', 'Ciclos de los virus', 'Teoría celular', 'Procariota y eucariota', 'Transporte celular', 'Respiración celular', 'Fotosíntesis', 'Mitosis y meiosis'],
     ['Rasgos de los seres vivos', 'Tejidos', 'Dominios y reinos', 'Plantas', 'Animales', 'Ciclos de vida'],
-    ['Digestivo', 'Respiratorio', 'Circulatorio', 'Urinario', 'Óseo', 'Muscular', 'Nervioso', 'Endocrino', 'Reproductor'],
+    ['Digestivo', 'Respiratorio', 'Circulatorio', 'Urinario', 'Óseo', 'Muscular', 'Nervioso', 'Endocrino', 'Reproductor', 'Los sentidos', 'Gametos y ciclo menstrual'],
     ['Etapas de la vida', 'Nutrición', 'Enfermedades comunes', 'ITS y VIH', 'Vacunas', 'Planificación familiar', 'Sustancias dañinas'],
     ['Términos básicos', 'Estructura del ADN', 'Replicación', 'Expresión génica', 'Mutaciones', 'Herencia y Mendel', 'Genoma humano', 'Ingeniería genética'],
     ['Origen de la vida', 'Teorías de las especies', 'Evidencias', 'Adaptación', 'Extinción', 'Selección'],
@@ -60,13 +61,13 @@ export const SUBTEMAS: Record<Materia, string[][]> = {
 };
 /** Preguntas de cada subtema, separados por «|» en el mismo orden. Las de `sexta.ts` ya traen el suyo; las que faltan aquí no caen en ningún subtema de la guía. */
 const LLAVES: Record<string, string> = {
-  'len-0': '1qpzyld 13zcnr1 wk6qot 71h8nl kmrq96 vr4kgb|eqceug 18uclfw 1j8muhw f6y9q 19vbyx5 17g0rj5 3xsqcl 1ela4et|1c5ricw 1pqslyt|imrcq7 xn1guy 185ac79 1oaajws 1dbtcoh 1lcuegy 1tug9f0 eo1uas|1h14kcf 1ueg2zv s76rmi cfvqwx|h3w0ke',
+  'len-0': '1qpzyld 13zcnr1 wk6qot 71h8nl kmrq96 vr4kgb|eqceug 18uclfw 1j8muhw f6y9q 19vbyx5 17g0rj5 3xsqcl 1ela4et|1c5ricw 1pqslyt|imrcq7 xn1guy 185ac79 1oaajws 1dbtcoh 1lcuegy 1tug9f0 eo1uas|1h14kcf 4x11mc s76rmi cfvqwx|h3w0ke',
   'len-1': '1ukq41w 1s9wqk7 u941kw|1w67ao7 1mgs5sm 1irgxib 1aheenn|dxec5q 1d1g2ld|7i8vso 1kn8njj 1ceudbn|abz8j4 hq6f7y fo2o3w|qt5f8i dyxobs 1w5601o 1ag1u8p|1ioema9 1t51vca 1kgbcg4 1rjlluf|1eh89mf 130cccs 1wvsu09 1obr497',
   'len-2': '1vcv7xy 5ok5s4 j6c6ca whmxo6 s8djt4 1d7ylhi 5cmo5a|8euz2s evncxq fxnl53|1tbxf5u 1eov5kj 8rxsnv 11txwjs kkn3s0 koqhgr 12r7cwq sir7hp nmishj i7zt3b 1lioeto 19es3ur 1i51ive bgeyn3 xavh08 15g3d2q o0ij39 1ss4xfu 16snsd0 ge2q8f 1nvsqsp vkc4ur mv1uzv 1ojr8fh x4pd40 q1ll2z d9kl2n|c369eu emhbv1 1gjybqv s0ub1k 15otq9h 9fol4l i1a6sg|1mw2f4k iny6vi o2k79 10ztroq|uhy6xk 19sahtn|1smme9b|||11xf2lb 1simvgo 1p00xqg 1qwh7zh 1wbkg2y n0onez xh4y2c tjs63d d1yk5e 186l3g5 1p582ik ni2n13 13uhqd9 syaqx6 16d11sr|ids941 ileucb hqrafj 1l0zpyv 1d59n3o 1w3r9k5 1skfedu p97b49 145lscq 48dllv 1ookxum|p560w2 1n5goov 6c52cq 22rdl5 1xrx1q6 b06tkf|zk2arl 1xqvgis 1gz3bus 1y535xc 15ousx6 tnlb6b',
   'len-3': '87qsnz 1l5lyk 9fca9b d80sgj 1yavbjl 6fbszn 9vqd7p gor1kc 1qs8986 13xfxh2 9qttz4|yqpxzt 8ute7o yocwg3 wovyd o2izaj|19o10bs aic31x 13pavbm|jrqc2z 6k4yzs 8aznd7 1es45w6|cif4jy 1j0lz45 143inwn||8kmbvw 19g818t|kltt7k 1efcke3 cey3bt bqqnwj 1e1u1ux 183p66a 10jfduo 1w044te 1jh67et ste9f7 1po0j3a r5zs6s k12jyn qapffc hndwvl 6kn1p0 3u3m7n 1v4elku vgbx1u 5yxk62 ia29pl 1otkq7h q83gms 13pwe8x 1y6ylcf 8plbw0 1yrgi3o 1uf8ztz 85hu1b 1ex7w7g 141lvx9 1diag46 1fs93n5 19p2lkb 1msj89c rzyimz 1ubgl0m 1tggiq2 1ou1my 70dq31 12cg59c qibtbk 1hc3yrr 1p5a380 iqf1h6 1xj95v0 18pd2s1 fq5tl8 rd09yt yb0mow r31hik 1wcm2vb 1yzqm8d d94hrc 1pjx8ds 43i0x0 1d7n73h 1n08xbb 2ghn1o 1sz5u4x z1uzkm ynlreg iaa6u1 7daf5o fguesv 1zj276 1rhs8zq 14kgzii cdscdv|1ap9ee8 100zf3x 1etg6k9 3yvli7 1f9m0c5 8rxkwg zmfed3 19kh2o5 1bk0xbx 24pya4 x9jh8h||19u6krq 10o1qd4 11uaxp2 1wuba4d 1ptmmhd 178slgv 2xcoqh fz7va1 8wnfbm jwuyyl wvx6pt q4d7jg 262rd2 1y9nm1a ajbbwc 1xlm0qy f4cru0 wt7ski|1kcx6pe 1njwshg 5m27co 1pdlxbc|1imvqun 17f96wi 19ji0ju|z9buuw 1q3ab7j 1sj8qq7 3g2mdu 1p59jk4',
   'len-4': '|1jxcoeo dqvf0d 1cnoatj pnp5bm 3yr75p ggbiix|1r4ab1j odazdu 1secnxd|us3m62 181ibf2 1yd5y22 tky9ys 1j6t918 pngbqm||rsql87 1829ks3|14x4zoa awo0y3 1ifw7f1|10nme7v w6s9fx 1wfs5qf 9k7qe2|10yuze1 1ghh|stwjqm t0gt0f tith44|1rxz3hu n4cp1i i1zh49 s1d44t h064r0 1kfgwhn 1pmzcx5 1eapxo6 17fmmsf',
   'len-5': 'j2n4y9 ho4vxa 1uhrr57 2g1ltf i4u7ze sxvetd kaxct4 1xihbl8 1hl9j1r 19l2wvg 1ffq1c4|1xf4ldz n39gw6 1hnk0xb g2ys80 dqbb4t 9e4pw7 tfygby 1974gvi 1xhs3l1 6272h1 13kfah1|1mo42yk|10653nj 1vhzge6 7kf500 qyjvqc 1wvetu1 1hkmyas 1yro2nz 1tovg5t 1x4j4s1 60o0va x93nka 1qv1lfk ovn19k|1d6ve8j c4jjou 13kt00c bdmvy5 hjezfx 9j8zwb|3z09zg 13q2scb wthf5q 1xfuku2 1xr6xo3 u66iuk 8sli3k 93oo50 1oq2suu 14vr9gf djt8vg 15s6b38 1tmdim3|xzuppx dojnd3 pli37r 3of926 3m59r4 jq5wko z618bh 1g7wz0z 168fore|rrllg4 18toawi|12kh47e 18krnsz 1bc1nhr||9hc32o 12e1k4p 1444anm 8ow5ji se44u8 16yxpdn tc5kau 105lso8|hbbcr3 14wqon9 tk0jda ksbro4 1duz7ov pcq7w7 ko2nfq hl915j 1vg796b 2i2h65 1yq1l44|1qvxjn 1u9l774 1jh1yde 1k22ift 4gjpwg 1mhpqqo 12snsxr 1fa71mr 15ve805 1go4zji|x12dda 9ktyd8 1lffk28 gshlyb 1al0t94 1cav0h6|6s3dn5 11j53gt 1oe60fc zg2ehg 3ivabq ghfe7o rr5jc4|16rihye 1snqlmn f56p66 wdlyrg iczmv7 103dge2',
-  'mat-0': '171rl9l 3gh3px 3abfg3 15olr8n hdo4nj c1|fpr1dp zel3z9 qx9sqr 1cey6v5 c2 c3 c4 c5 c6|a7vkc8 1xvx0fb|',
+  'mat-0': '171rl9l 3gh3px 3abfg3 15olr8n hdo4nj c1|fpr1dp 1iy5twn qx9sqr 1cey6v5 c2 c3 c4 c5 c6|a7vkc8 1xvx0fb|',
   'mat-1': '1m23an4 f4au9y 1jb979x 1ehv4yf 1a4sytg|1b2ckce 1pmwj7h jfeuvu 13undae tb4upy ia6xw1 1tlvsvy|jwtckw 1j6a39q 1kzkcc0 lbwdum 1u4e139 12hvjiu|1m5hwkt 7ek9ic|',
   'mat-2': '132cz7z 6ocam4 1ofajk9|qce0po 27j8w4|17e8b6y c4 c7|e1 e2|s84hok 1pd8u0f c1 c6 c8 c9|zgtodv pghy9 c2 c3|1actq96 6oun3n e3|n9k7po c5 e4 e5 e6',
   'mat-3': 'c6 e1 e2|p55a0i 2t862y i35d0q c1 c2 c5 c7 c8 c9|drqjjp 9idluw sj3h8r c3 c4 d1|e3 e4 e5|e6',
@@ -93,18 +94,18 @@ const LLAVES: Record<string, string> = {
   'qui-4': '||pf5c1f 1mh3oe6|1ibvpde|19y0bu8 16ogegn l5cv57|7rccsb 1jg7g92',
   'qui-5': '1h2pqvj c2 c3 d1|c4|c1||1c4szk5 iu95uv',
   'qui-6': '|1ecsxz3||n1 n2 n11|n9 n12|n5 n6 n7|n3 n4|',
-  'qui-7': '1b4l562|wbu7od b0 b1 b2 b3 b4 b5 b6 b7|c1 e1 e2|1wtq5py 1av4crk 17y8gpf e3|e4',
+  'qui-7': '1b4l562|wbu7od b0 b1 b2 b3 b4 b5 b6 b7|c1 e1 e2|1wtq5py 1av4crk 11lemgn e3|e4',
   'bio-0': 'i9hon3|3uuhs1 kzoncp|1hik7i5 1l6k1jl vvi4wl hhyi6u',
   'bio-1': 'pn3xm8|kns8c7 1dsqji7|tlh5qd|1hcr676|ys6b5c 11oavpm|pjw0dg',
   'bio-2': '1s8a43p|46j0j6||k3eya1 1276gvg|1rp2nxx 1xnemh8|1k101r4|j82tbg 11y1xmz|19h03ze 19del4i',
   'bio-3': 'oz7me1 6mbsa6 8w6ahb|1h06v9k|jyiqk0 ztso1p iefo86 s9av87|1hm9lbw||',
   'bio-4': 'bq61hh 1hdxbsz|ishlje |yy8jfx 105brkk 14qfo0x 16qr3fi|16h3cfx||1cm4jek|1hkzi9f|trfp4y|1davij9',
-  'bio-5': '|c2ztxh 7arbzm 17x3vdo|qtpiwg 1jdgje9 |1nrx0es 192b8hu|11km1bo||',
+  'bio-5': '|1ta39uv 7arbzm 17x3vdo|qtpiwg 1jdgje9 |1nrx0es 192b8hu|11km1bo||',
   'bio-6': '3ybfp0 1qop397|vz4g0e||1rn6eid e5lqqf||slsvm5 y5n63d 1s1nba4 szj3iu 1b8ezmd||',
   'bio-7': 'ockz65 12kyop3|vbifld yy0om2|x8g0h3 1s768ff|||lrsg8q 1wap9o2',
-  'bio-8': 'bnrovs|nclvd9||||1oj11et l5q8n1 nc1v79|uoi7p0 jg73ft||n80lg1 |eesxca|mv9ha3',
+  'bio-8': 'bnrovs|nclvd9||||1oj11et l5q8n1 nc1v79|9iwco1 jg73ft||n80lg1 |eesxca|mv9ha3',
 };
-const NUEVAS = new Map<string, number>([...SEXTA, ...SEPTIMA, ...OCTAVA].flatMap(([m, t, s, fs]) => fs.map((f) => [`${m}-${t}-${f[1]}${f[2]}`, s] as const)));
+const NUEVAS = new Map<string, number>([...SEXTA, ...SEPTIMA, ...OCTAVA, ...NOVENA].flatMap(([m, t, s, fs]) => fs.map((f) => [`${m}-${t}-${f[1]}${f[2]}`, s] as const)));
 const VIEJAS = new Map<string, number>(Object.entries(LLAVES).flatMap(([k, v]) => v.split('|').flatMap((l, s) => l.split(' ').filter(Boolean).map((x) => [`${k}-${x}`, s] as const))));
 /** El subtema de una pregunta, o undefined si no es de la guía. */
 export const subtemaDe = (i: { id: string; m: Materia; t: number; fija?: { q: string; ok: string } }) => VIEJAS.get(i.id) ?? (i.fija && NUEVAS.get(`${i.m}-${i.t}-${i.fija.q}${i.fija.ok}`));

@@ -15,6 +15,8 @@ const nums = (s) => (normal(s).replace(/[A-Za-z]₂|H₂O/g, ' ').match(/(?<![\d
 const num = (o) => { const t = normal(o); if (/×/.test(t)) return evaluar(t.replace(/[a-z].*$/i, '')); const f = t.match(/^(-?\d+)\/(\d+)$/); return f ? f[1] / f[2] : Number((t.match(/-?\d+(?:\.\d+)?/) ?? [NaN])[0]); };
 const casi = (a, b) => Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(b));
 const PRUEBAS = [-7.3, -2, 0.41, 1.7, 5, 11.9];
+/** El número maya está en el dibujo y no en el texto: se lee nivel por nivel. */
+const MAYA = (_, f) => { const v = f.split(' ').slice(1).reduce((a, x) => a * 20 + +x, 0); return (o) => casi(num(o), v); };
 const N = (f) => (q) => { const v = f(nums(q), q); return (o) => casi(num(o), v); };
 const EXPR = (corta) => (q) => { const e = corta(normal(q)); return (o) => PRUEBAS.every((x) => casi(evaluar(o, x), evaluar(e, x))); };
 const RAIZ = (de) => (q) => { const [a, b] = de(normal(q)); return (o) => casi(evaluar(a, num(o)), evaluar(b, num(o))); };
@@ -83,8 +85,8 @@ export const REGLAS = {
   // Ácido de Lewis: el ion positivo o el compuesto de boro; las bases del banco tienen par libre.
   'qui-7-e4': (q) => { const [, x, y] = q.match(/entre (\S+) y (\S+),/), es = (f) => /⁺$|^B/.test(f); return (o) => (es(x) !== es(y)) && o === (es(x) ? x : y); },
   'qui-7-e2': N((_, q) => (Number(q.match(/de (\d+) g/)[1]) / 16) * 44),
-  'mat-0-c1': N(([b, p]) => 5 * b + p), 'mat-0-c2': N(([a, b]) => 20 * a + b), 'mat-0-c3': (q) => { const v = nums(q)[0]; return (o) => parseInt(o, 2) === v; },
-  'mat-0-c4': N(([a, b, c]) => 400 * a + 20 * b + c), 'mat-0-c5': N((_, q) => parseInt(q.match(/[01]{2,}/)[0], 2)),
+  'mat-0-c1': MAYA, 'mat-0-c2': MAYA, 'mat-0-c3': (q) => { const v = nums(q)[0]; return (o) => parseInt(o, 2) === v; },
+  'mat-0-c4': MAYA, 'mat-0-c5': N((_, q) => parseInt(q.match(/[01]{2,}/)[0], 2)),
   'mat-2-c1': N((_, q) => evaluar(q.match(/es (.*)\?/)[1])), 'mat-2-c2': N(([a, b]) => mcd(a, b)), 'mat-2-c3': N(([a, b]) => { let m = a; while (m % b) m += a; return m; }),
   'mat-2-c4': N((v) => { let t = v[0]; for (let i = 1; i < v.at(-1); i++) t += v[1] - v[0]; return t; }), 'mat-2-c5': N((_, q) => evaluar(q.match(/es (.*)\?/)[1])),
   'mat-2-c6': N((_, q) => evaluar(q.match(/es (.*)\?/)[1])), 'mat-2-c7': N((v) => { let t = v[0]; for (let i = 1; i < v.at(-1); i++) t *= v[1] / v[0]; return t; }), 'mat-2-c8': N((_, q) => evaluar(q.match(/es (.*)\?/)[1])),
@@ -140,7 +142,7 @@ export function recalcular(veces = 400) {
     if (!regla) { mal.push(`${id}: sin segundo cálculo`); continue; }
     for (let s = 0; s < veces; s++) {
       const p = abrir(id, s);
-      try { const vale = regla(p.q), si = p.op.filter(vale); if (si.length !== 1 || si[0] !== p.ok) { mal.push(`${id} #${s}: ${p.q} banco=${p.ok} segundo=${JSON.stringify(si)} de ${JSON.stringify(p.op)}`); break; } }
+      try { const vale = regla(p.q, p.f), si = p.op.filter(vale); if (si.length !== 1 || si[0] !== p.ok) { mal.push(`${id} #${s}: ${p.q} banco=${p.ok} segundo=${JSON.stringify(si)} de ${JSON.stringify(p.op)}`); break; } }
       catch (e) { mal.push(`${id} #${s}: ${p.q} ${e.message}`); break; }
     }
   }

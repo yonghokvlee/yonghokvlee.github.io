@@ -31,7 +31,7 @@ export const QUIMICA: Fila[][] = [
     [2, '¿Quién descubrió el núcleo con una lámina de oro?', 'Rutherford', 'Thomson', 'Dalton', 'Bohr', 'Vio que algunas partículas alfa rebotaban.'],
     [2, '¿Qué modelo propuso que los electrones giran en niveles de energía?', 'El de Bohr', 'El de Dalton', 'El de Thomson', 'El de Demócrito', 'Bohr puso los electrones en órbitas con energía fija: saltan de una a otra, pero no se quedan en medio.'],
     [1, '¿Cómo se llaman las columnas de la tabla periódica?', 'Grupos', 'Períodos', 'Bloques', 'Niveles', 'Los grupos van de arriba abajo y sus elementos se parecen. Las filas son los períodos.'],
-    [2, '¿A qué grupo pertenecen el helio, el neón y el argón?', 'Gases nobles', 'Halógenos', 'Alcalinos', 'Metales de transición', 'Son muy estables porque tienen llena su última capa.'],
+    [2, '¿A qué grupo pertenecen el helio, el neón y el argón?', 'Gases nobles', 'Halógenos', 'Alcalinos', 'Metales de transición', 'Son muy estables: el helio tiene 2 electrones en su última capa, y el neón y el argón, 8.'],
     [3, '¿Cuál es la configuración electrónica del oxígeno (Z = 8)?', '1s² 2s² 2p⁴', '1s² 2s² 2p⁶', '1s² 2s⁴ 2p²', '1s² 2s² 3s⁴', 'Los exponentes deben sumar 8: 2 + 2 + 4.'],
   ],
   [ // Enlace químico
@@ -58,7 +58,7 @@ export const QUIMICA: Fila[][] = [
     [1, 'Una sustancia con pH 2 es…', 'ácida', 'básica', 'neutra', 'salina', 'Menor que 7 es ácida; mayor que 7, básica.'],
     [2, 'Según Arrhenius, un ácido en agua libera iones…', 'H⁺', 'OH⁻', 'Na⁺', 'Cl⁻', 'Un ácido suelta H⁺: HCl → H⁺ + Cl⁻. Las bases liberan OH⁻.'],
     [2, 'Según Brønsted-Lowry, una base es una especie que…', 'acepta protones', 'dona protones', 'dona electrones siempre', 'libera oxígeno', 'El ácido dona el protón (H⁺) y la base lo acepta.'],
-    [2, 'Un ácido más una base produce…', 'sal y agua', 'oxígeno e hidrógeno', 'solo agua', 'un metal', 'Es una neutralización: HCl + NaOH → NaCl + H₂O.'],
+    [2, 'Un ácido más un hidróxido produce…', 'sal y agua', 'oxígeno e hidrógeno', 'solo agua', 'un metal', 'Es una neutralización: HCl + NaOH → NaCl + H₂O.'],
   ],
 ];
 /** Tablas de las que salen preguntas. */

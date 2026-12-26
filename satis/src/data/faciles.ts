@@ -32,7 +32,7 @@ export const FACILES: [Materia, number, ...Fila][] = [
   // Ronda 18: para que la primera subida empiece ganando en cualquier prueba.
   ['len', 0, 1, 'Ana le escribe un mensaje a Luis. ¿Quién es el emisor?', 'Ana', 'Luis', 'El mensaje', 'El teléfono', 'Emisor es quien manda el mensaje.'],
   ['len', 2, 1, '¿Con qué letra empieza el nombre de un país?', 'Con mayúscula', 'Con minúscula', 'Con tilde', 'Con comillas', 'Los nombres propios llevan mayúscula: Guatemala.'],
-  ['len', 3, 1, '¿Cuál de estas palabras es un sustantivo?', 'mesa', 'correr', 'azul', 'rápido', 'El sustantivo nombra cosas, personas y lugares.'],
+  ['len', 3, 1, '¿Cuál de estas palabras es un sustantivo?', 'mesa', 'corrió', 'feliz', 'rápidamente', 'El sustantivo nombra cosas, personas y lugares.'],
   ['len', 4, 1, '¿Qué signos encierran una pregunta?', '¿ ?', '¡ !', '« »', '( )', 'En español la pregunta se abre y se cierra: ¿Cómo estás?'],
   ['bio', 3, 1, '¿Cuál de estos es un ser vivo?', 'Un pino', 'Una piedra', 'El agua', 'Una silla', 'El pino nace, crece y se reproduce.'],
   ['bio', 4, 1, '¿Qué órgano bombea la sangre?', 'El corazón', 'El estómago', 'El pulmón', 'El riñón', 'El corazón late para moverla por todo el cuerpo.'],

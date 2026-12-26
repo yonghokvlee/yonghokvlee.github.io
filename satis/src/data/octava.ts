@@ -117,7 +117,7 @@ export const OCTAVA: typeof SEXTA = [
     [2, '¿Cuál es un método anticonceptivo definitivo?', 'La ligadura de trompas', 'El condón', 'La píldora', 'La inyección mensual', 'Los otros tres dejan de actuar cuando se dejan de usar.'],
     [2, 'El condón evita el embarazo porque…', 'no deja pasar los espermatozoides', 'detiene la ovulación', 'cambia las hormonas', 'cierra las trompas', 'Es un método de barrera.']]],
   ['bio', 5, 6, [
-    [2, 'Alguien quiere dejar de fumar, pero sin cigarro siente ansiedad y temblores. Eso es…', 'dependencia', 'inmunidad', 'homeostasis', 'alergia', 'El cuerpo ya se acostumbró a la nicotina.'],
+    [2, 'Alguien quiere dejar de fumar, pero sin cigarro siente ansiedad y mal humor. Eso muestra que tiene…', 'dependencia', 'inmunidad', 'homeostasis', 'alergia', 'Ese malestar es la abstinencia, y aparece porque su cuerpo depende de la nicotina.'],
     [2, '¿Por qué es peligroso manejar después de tomar alcohol?', 'Los reflejos se vuelven lentos', 'La vista mejora demasiado', 'El cuerpo deja de sudar', 'La sangre se queda sin glóbulos', 'El alcohol frena el sistema nervioso.']]],
   ['bio', 6, 0, [
     [2, 'Una planta Aa y otra AA se ven iguales. ¿Qué comparten?', 'El fenotipo', 'El genotipo', 'Los dos alelos', 'El alelo recesivo', 'Se ven igual, aunque sus alelos sean distintos.'],
@@ -245,7 +245,7 @@ export const OCTAVA: typeof SEXTA = [
     [2, 'En una estructura de Lewis, dos líneas entre dos átomos son…', 'un enlace doble', 'dos pares libres', 'un enlace iónico', 'dos electrones', 'Cada línea es un par compartido: son 4 electrones.']]],
   ['qui', 4, 2, [
     [2, 'El calcio tiene 2 electrones de valencia. ¿Qué ion forma?', 'Ca²⁺', 'Ca⁺', 'Ca²⁻', 'Ca⁶⁻', 'Le es más fácil perder 2 que ganar 6.'],
-    [2, '¿Por qué el neón casi no reacciona?', 'Ya tiene 8 electrones en su última capa', 'No tiene electrones', 'Es un metal', 'Le falta un electrón', 'Los gases nobles ya tienen la capa llena.']]],
+    [2, '¿Por qué el neón casi no reacciona?', 'Ya tiene 8 electrones en su última capa', 'No tiene electrones', 'Es un metal', 'Le falta un electrón', 'Con 8 ya no necesita ganar ni perder electrones.']]],
   ['qui', 4, 3, [
     [2, 'En el enlace O–H, ¿qué átomo jala más los electrones?', 'El oxígeno', 'El hidrógeno', 'Los dos igual', 'Ninguno', 'El oxígeno es el segundo más electronegativo.'],
     [3, 'Al bajar por un grupo, del flúor al yodo, la electronegatividad…', 'disminuye', 'aumenta', 'no cambia', 'se vuelve negativa', 'El átomo es más grande y jala menos los electrones del enlace.']]],
@@ -312,7 +312,7 @@ export const OCTAVA: typeof SEXTA = [
     [2, '¿Cuántos días hay en 3 meses de 20 días del Haab’?', '60', '39', '90', '65', 'Son 3 veces 20 días.'],
     [3, 'Hoy es un día del Cholq’ij con número 13. ¿Qué número lleva mañana?', '1', '14', '0', '20', 'Los números van del 1 al 13 y vuelven a empezar.']]],
   ['mat', 0, 3, [
-    [2, '¿Cuánto vale CDL en números romanos?', '450', '650', '550', '350', 'CD es 500 − 100 = 400, y L es 50.'],
+    [2, '¿Qué número es CDL?', '450', '650', '550', '350', 'CD es 500 − 100 = 400, y L es 50.'],
     [3, '¿Cuánto vale el binario 1011 en base 10?', '11', '1,011', '13', '7', '8 + 0 + 2 + 1.']]],
   ['mat', 1, 3, [
     [2, '«Hoy es lunes o hoy no es lunes.» ¿Qué es esa proposición?', 'Una tautología', 'Una contradicción', 'Una contingencia', 'Una pregunta', 'Es verdadera cualquier día.'],

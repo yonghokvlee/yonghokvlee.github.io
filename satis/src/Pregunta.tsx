@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { abrir, type Vista } from './data/banco.ts';
+import { Figura } from './Figura.tsx';
 import { MATERIAS } from './data/materias.ts';
 import { tr } from './idioma.ts';
 import { Entra } from './movimiento.tsx';
@@ -16,6 +17,7 @@ export function Hoja({ p, elegida, onElegir, muda, sello, soloTema }: { /** Arri
     <T style={{ fontFamily: F.m, fontSize: 16, lineHeight: 21, color: C.gris }}>{sello ? `${sello} · ` : ''}{soloTema ? tr(MATERIAS[p.m].temas[p.t]) : `${tr(MATERIAS[p.m].nombre)}${muda ? '' : `: ${tr(MATERIAS[p.m].temas[p.t])}`}`}</T>
     {p.l ? <View style={{ marginTop: 10, paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: C.linea }}><T style={{ fontSize: 18, lineHeight: 26 }}>{p.l}</T></View> : null}
     <T testID="pregunta" accessibilityRole="header" style={{ fontFamily: F.m, fontSize: larga || p.l ? 20 : 24, lineHeight: larga || p.l ? 27 : 31, marginTop: 8, marginBottom: 14 }}>{junta(p.q)}</T>
+    {p.f ? <Figura f={p.f} /> : null}
     <View style={{ borderTopWidth: 1, borderColor: C.linea, marginHorizontal: -20 }}>{p.op.map((o, i) => {
       const buena = listo && o === p.ok, mala = listo && i === elegida && o !== p.ok, puesta = i === elegida, chica = listo && !buena && !puesta; // Ya contestada, las otras dos se encogen para que quepa la explicación.
       return <Pressable key={o} testID={`op-${i}`} accessibilityRole="button" accessibilityLabel={`${LETRAS[i]}: ${o}${buena ? `. ${tr('Correcta')}` : mala ? `. ${tr('Incorrecta')}` : ''}`} accessibilityState={{ selected: puesta, disabled: listo }} disabled={listo} onPress={() => onElegir(i)}
