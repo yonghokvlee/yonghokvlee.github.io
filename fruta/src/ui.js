@@ -116,6 +116,8 @@ export class UI {
   guias(jg, dt, ent) {
     const m = jg.m, j = m.j, id = m.nivel.id, g = L.guia, V = G.vistos; jg.tGuia += dt;
     if (jg.fin || jg.cara?.cont.visible || this.tCartel > 0) return this.decir('');
+    if (!V.aleteo && j.estado === 'aire' && j.vy > 620 && !m.solo && !m.nivel.viaje && !m.adios && !m.salva && hecho('r1a1')) this.tAle = 1.4;
+    if (m.adios || j.aleteo) { if (j.aleteo) V.aleteo = 1; this.tAle = 0; } if (this.tAle > 0) { this.tAle -= dt; return this.decir(L.x.otraEnAire); }
     if (this.zEl && !V.zumo && (this.tVaso = (this.tVaso || 0) + dt) < 3.5) return this.decir(L.x.tocaVaso);
     if (id === 'r1a1' && !V.guia) {
       if (j.estado === 'colgado' && !j.colg.tomado) { if (m.frutas < 2) return this.decir(g.suelta, 'd'); if (m.frutas >= 6 && !V.inclina && j.tColg > 1.4) { return this.decir(g.inclina, 'i'); } return this.decir(''); }

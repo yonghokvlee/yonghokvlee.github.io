@@ -262,7 +262,7 @@ function terminar(m) { if (m.terminado) return; m.terminado = true; m.tFin = m.t
 function cosechar(m, c, justo) {
   const f = FRUTAS[c.fruta], punto = m.frenesi > 0 ? 'lista' : madurez(m, c);
   c.tomado = true; m.tropiezos = Math.max(0, (m.tropiezos || 0) - 0.5);
-  m.combo++; m.comboMax = Math.max(m.comboMax, m.combo); m.tCombo = 0;
+  m.combo++; m.comboMax = Math.max(m.comboMax, m.combo); m.tCombo = 0; if (m.marea?.v && m.combo > 2) m.marea.y += Math.min(m.combo, 12) * 3;
   m.ultimaFruta = m.t;
   if (m.frenesi > 0) { m.serie++; alarga(m, m.serie < 6 ? 0.25 : 0.05); } else { m.cadenaZas = justo ? m.cadenaZas + 1 : 0; sumarJugo(m, c.dorada ? 0.2 : justo ? 0.17 : 0.04); }
   const pts = c.dorada ? 1000 : punto === 'pasada' ? 20 : f.puntos * Math.min(m.combo, 10) * (justo ? 2 : 1) * (punto === 'lista' ? 2 : 1);
@@ -514,7 +514,11 @@ function moverJugador(m, e, dt) {
     j.sup = null; ev(m, 'salto', { x: j.x, y: j.y });
   } else if (j.tMemoria < F.memoria && j.doble && j.estado === 'aire') {
     j.vy = -880; j.doble = false; j.tMemoria = 9; ev(m, 'doble', { x: j.x, y: j.y });
+  } else if (m.toque && j.estado === 'aire' && !j.aleteo && j.vy > 60 && j.tMemoria < F.memoria) {
+    // El aletazo: uno por vuelo y solo cayendo. Fallar una fruta deja de costar el viaje hasta el suelo.
+    j.aleteo = true; j.vy = -700; if (e.x) j.vx = hacia(j.vx, e.x * F.correr * 1.15, 380); j.tMemoria = 9; ev(m, 'aleteo', { x: j.x, y: j.y });
   }
+  if (j.estado !== 'aire') j.aleteo = false;
   if (j.saltando && dentro.length && dentro.some((z) => z.tipo === 'agua' && j.x > z.x && j.x < z.x + z.w && j.y - 40 > z.y && j.y - 40 < z.y + z.h)) j.saltando = false; // en el agua un toque es una brazada entera
   if (j.saltando && !e.salto && j.vy < -200) { j.vy *= F.corte; j.saltando = false; }
   if (j.vy >= 0) j.saltando = false;
@@ -740,7 +744,9 @@ export function paso(m, e, dt = DT) {
   if (j.estela > 0) j.estela -= dt;
   if (j.tEfecto > 0) { j.tEfecto -= dt; if (j.tEfecto <= 0) { ev(m, 'finEfecto', { efecto: j.efecto }); j.efecto = null; } }
 
-  if (m.fallo && m.cor === 0) e = { x: 0, salto: false }; // sin corazones ya no responde
+  if (m.fallo && m.cor === 0) { // sin corazones se despide: un brinco y para abajo, por delante de todo
+    if (!m.adios) { m.adios = 1; if (j.colg) soltarColgante(m); j.viaje = null; j.estado = 'aire'; j.sup = null; j.vy = -1050; j.vx = 0; j.invul = 0; } j.vy += F.g * 0.8 * dt; j.y += j.vy * dt; return;
+  }
   if (m.salva) salvar(m, dt);
   moverJugador(m, e, dt);
   moverColgantes(m, dt);
@@ -848,7 +854,7 @@ function moverSombra(m, dt) {
 function moverMarea(m, dt) {
   const q = m.marea, j = m.j; q.t += dt; if (q.t < 0 || m.terminado) return;
   // Si se queda muy atrás, aprieta; si alcanza, afloja: siempre se siente cerca.
-  const falta = q.y - j.y, v = q.v * (falta > 900 ? 2.2 : falta < 260 ? 0.75 : 1) * (m.hab.calma || 1);
+  const falta = q.y - j.y, v = q.v * (falta > 900 ? 2.2 : falta < 260 ? 0.75 : 1) * (m.hab.calma || 1) * (q.v ? Math.min(3.4, 1 + Math.max(0, m.t - m.ultimaFruta - 7) * 0.25) : 1); // quien se queda parado la oye venir
   if (q.sigue && m.refugio && q.y > m.refugio[1] + q.sigue) q.y = Math.max(m.refugio[1] + q.sigue, q.y - 700 * dt); // las nubes suben con uno: una caída nunca llega hasta el suelo
   if (q.freno > 0) q.freno -= dt; else q.y = Math.max(q.tope ?? m.nivel.y0, q.y - v * dt);
   if (m.salva && j.y > q.y + 60) { m.salva = null; m.fallo = true; ev(m, 'falla', {}); return; }

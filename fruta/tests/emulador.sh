@@ -10,7 +10,8 @@ toca() { adb shell input tap $(( $1 * W / 100 )) $(( $2 * H / 100 )); }
 for k in 1 2 3; do
   adb shell am start -W -n $A/.MainActivity | grep -E "Status|TotalTime"; sleep 10
   adb shell dumpsys activity activities | grep ResumedActivity | grep -q $A || { echo "SE CERRÓ $k"; adb logcat -d | grep -E "FATAL|AndroidRuntime|$A" | tail -40; exit 1; }
-  foto "abre-$k"; if [ $k -lt 3 ]; then adb shell am force-stop $A; sleep 1; fi
+  # El emulador puede tardar más de 10 s en pintar la portada: se espera hasta 40 s más a que deje de estar en blanco.
+  for q in $(seq 10); do foto "abre-$k"; [ "$(stat -c %s "pruebas-android/abre-$k.png")" -gt 100000 ] && break; sleep 4; done; if [ $k -lt 3 ]; then adb shell am force-stop $A; sleep 1; fi
 done
 cat > /tmp/naranja.py <<'P'
 # Busca el botón naranja: el centro de los píxeles naranjas de la mitad de abajo.

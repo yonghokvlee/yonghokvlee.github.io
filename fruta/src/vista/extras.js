@@ -59,6 +59,9 @@ export class Extras {
     else if (z === 6) for (const q of MUSICOS) this.jefe.push(new Vecino(id, { sin: sin(q, MUSICOS) }));
     else this.jefe.push(new Vecino(id));
     for (const v of this.jefe) { e.cJug.addChildAt(v.raiz, 0); }
+    // La flecha sale solo cuando se le puede caer encima; el halo lo despega de un fondo oscuro.
+    if (z === 4) { this.halo = new Sprite(T.brillo || e.brillo.texture); this.halo.anchor.set(0.5); this.halo.tint = 0xffe2b0; this.halo.scale.set(520 / this.halo.texture.width); e.cJug.addChildAt(this.halo, 0); }
+    this.flecha = new Graphics().poly([-17, -40, 17, -40, 17, -12, 36, -12, 0, 26, -36, -12, -17, -12]).fill(0xffd83a).stroke({ width: 8, color: 0x4a2618, join: 'round' }); e.cFrente.addChild(this.flecha);
   }
   // ---- cada cuadro ----
   dibujar(dt) {
@@ -101,6 +104,7 @@ export class Extras {
   }
   moverJefe(dt, t) {
     const { e, m } = this, q = m.jefe, z = m.nivel.region, vs = this.jefe, vivo = Math.max(0, q.vidas), esc = q.esc || 1.5;
+    this.flecha.visible = !q.oculto && q.vidas > 0 && !(q.guardia > 0) && !(q.golpe > 0); this.flecha.position.set(q.x, q.y - q.alto - 62 + S(t * 7) * 12); if (this.halo) { this.halo.position.set(q.x, q.y - q.alto * 0.5); this.halo.alpha = q.vidas > 0 ? 0.5 : 0; }
     vs.forEach((v, i) => {
       const juntos = vs.length > 1, mio = !juntos || i === Math.min(2, Math.floor((q.vidas0 - vivo) / 2)); v.raiz.visible = !(juntos && i < Math.floor((q.vidas0 - vivo) / 2)) && !(q.vidas <= 0 && q.golpe <= 0.2);
       const x = mio ? q.x : q.cx + (i - 1) * 300, y = mio ? q.y : (alturaEn(m.sup[0], q.cx + (i - 1) * 300) ?? q.cy);

@@ -35,15 +35,21 @@ const PRIMEROS = ['doble', 'iman', 'cadena', 'rebote', 'sombrilla', 'fiesta', 'b
 // Cosas raras que pueden pasar en un piso. El quinto de cada cinco es un descanso: nada sube y todo se come.
 export const RAROS = ['noche', 'prisa', 'lluvia', 'ladron', 'pepinos'];
 export const esDescanso = (p) => p % 5 === 0;
-export const velocidad = (p) => Math.min(240, 24 + p * 4 + Math.max(0, p - 8) * 9);
+export const velocidad = (p) => Math.min(300, 18 + p * 4.5 + Math.max(0, p - 7) * 10);
 
 export const nueva = (zonas, semilla) => ({ piso: 1, cor: CORAZONES, tope: CORAZONES, platos: [], frutas: 0, puntos: 0, zonas, s: semilla >>> 0, usados: [] });
+// Quien ya llegó lejos arranca a media altura, con un plato por cada dos pisos que se salta.
+export function empezar(zonas, semilla, mejor, abiertos) {
+  const c = nueva(zonas, semilla), p = Math.min(16, Math.floor(mejor / 2)); if (p < 3) return preparar(c);
+  c.desde = c.piso = p + 1 - (esDescanso(p + 1) ? 1 : 0); for (let i = 0; i < Math.floor(p / 2); i++) { const l = ofrecer(c, abiertos); comer(c, l[Math.floor(dado(c) * l.length)]); } return preparar(c);
+}
 export function dado(c) { c.s = (Math.imul(c.s, 1664525) + 1013904223) >>> 0; return c.s / 4294967296; }
 
 // Decide el piso que viene: región (cambia cada dos pisos), cuál de los comprobados, espejo o no, y si trae sorpresa.
 export function preparar(c) {
   const p = c.piso, z = c.zonas[Math.floor((p - 1) / 2) % c.zonas.length], n = Math.min(PISOS, 1 + Math.floor((p - 1) * 0.7));
   const l = []; for (let k = Math.max(1, n - 3); k <= Math.max(n, 3); k++) for (const e of 'tu') { const id = `${e}${z}n${k}`; if (!c.usados.includes(id.slice(1))) l.push(id); }
+  if (p < 6) { const b = l.filter((k) => nivelDe(k).alto < 2500); if (b.length) l.splice(0, 99, ...b); } // los pisos largos esperan a que uno agarre ritmo
   const id = l.length ? l[Math.floor(dado(c) * l.length)] : `t${z}n${n}`; c.usados.push(id.slice(1)); if (c.usados.length > 16) c.usados.shift();
   c.id = id; c.raro = esDescanso(p) ? 'descanso' : p > 3 && dado(c) < 0.55 ? RAROS[Math.floor(dado(c) * RAROS.length)] : null; return c;
 }
@@ -58,7 +64,7 @@ export function comer(c, k) { c.platos.push(k); if (k === 'corazon') { c.tope = 
 
 export function mundoDe(c, animal) {
   const base = nivelDe(c.id), n = { ...base, sinfin: c.piso, ambiente: { ...base.ambiente } }, raro = c.raro;
-  n.marea = raro === 'descanso' ? undefined : { ...base.marea, espera: Math.max(2.5, 8 - c.piso), v: velocidad(c.piso) * (raro === 'prisa' ? 1.35 : 1) };
+  n.marea = raro === 'descanso' ? undefined : { ...base.marea, espera: Math.max(2.5, 10 - c.piso * 1.5), v: velocidad(c.piso) * (raro === 'prisa' ? 1.35 : 1) };
   if (raro === 'noche') n.ambiente.oscuro = 340; if (raro === 'lluvia') n.ambiente.lluvia = 1; if (raro === 'ladron') n.ladron = 1;
   if (raro === 'descanso') { n.colgantes = n.colgantes.filter((q) => q.clase !== 'verdura'); n.andantes = []; }
   if (raro === 'pepinos') n.colgantes = n.colgantes.map((q, i) => (q.clase === 'verdura' || q.dorada || i % 5 ? q : { ...q, dorada: true, extra: true })); // algunos se volvieron dorados

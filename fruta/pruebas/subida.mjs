@@ -17,12 +17,13 @@ if (process.send) {
       if (!m.terminado) { if (m.cor > 0) fin = 'atasco ' + c.id; break; }
       sumar(c, m); c.piso++; preparar(c); const l = ofrecer(c, Object.keys(PODERES).filter((k) => INICIALES.includes(k) || q % 2)); comer(c, l[Math.floor(az() * l.length)]);
     }
-    process.send({ q, n: p.n, piso: c.piso, t: Math.round(t), fin, f: c.frutas, muere });
+    process.send({ q, n: p.n, piso: c.piso, t: Math.round(t), fin, f: c.frutas, muere, donde: c.id + (c.raro ? ':' + c.raro : '') });
   });
 } else {
   const N = +(process.argv[2] || 1), cola = GENTE.flatMap((_, q) => Array.from({ length: N }, (_, k) => ({ q, k }))), R = [];
   for (let i = 0; i < 4; i++) { const h = fork(fileURLToPath(import.meta.url), process.argv.slice(2)), sigue = () => (cola.length ? h.send(cola.shift()) : h.kill()); h.on('message', (r) => { R.push(r); if (R.length % 12 === 0) ver(); sigue(); }); sigue(); }
   const ver = () => { const med = (l) => l.sort((a, b) => a - b)[Math.floor(l.length / 2)], P = R.map((r) => r.piso); console.log(`pisos: mediana ${med([...P])}, mejor ${Math.max(...P)}, uno o dos ${P.filter((x) => x < 3).length}/${P.length}, minutos ${(med(R.map((r) => r.t)) / 60).toFixed(1)}`);
     const T = {}; for (const r of R) (T[r.n.split(' ·')[0]] ||= []).push(r.piso); for (const [k, v] of Object.entries(T)) console.log(' ', k.padEnd(24), v.join(' ')); console.log('  atascos:', R.filter((r) => r.fin !== 'corazones').map((r) => r.fin).join(', ') || 'ninguno');
+    const D = {}; for (const r of R) if (r.piso < 26) D[r.donde] = (D[r.donde] || 0) + 1; console.log('  dónde:', Object.entries(D).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', '));
     const M = {}; for (const r of R) for (const [k, v] of Object.entries(r.muere)) M[k] = (M[k] || 0) + v; console.log('  por qué se pierde y qué se gana:', JSON.stringify(M)); };
 }

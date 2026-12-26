@@ -110,6 +110,7 @@ export class Juego {
       while (this.resto >= DT) { this.resto -= DT; if (!m.rescate) this.pideTuca = 0; if (m.jugo < 1) this.pideJugo = 0; paso(m, this.cinta ? this.cinta.shift() || { x: 0, salto: false } : ent); for (const v of m.eventos) { this.vig.suceso(v); this.suceso(v); } m.eventos.length = 0; if (!this.escena || this.m !== m) return; }
       this.vig.cuadro(dt); this.sonar(dt); if (m.nivel.tipo !== 'mapa') G.seg += dt;
     }
+    if (this.cita && dt) { this.cita.t -= dtReal; if (this.cita.t <= 0) { const c = this.cita; this.cita = null; if (c.m === m) { c.f(); if (!this.escena) return; } } }
     if (this.fin && !this.pausa) { this.fin += dtReal; if (this.fin > 2.6 && !this.mostro) { this.mostro = true; this.terminar(); if (!this.escena) return; } }
     if (m.j.viaje?.tuca && dt) this.escena.giro = 0;
     else if (m.j.viaje && dt) { this.escena.giro += dt * 13 * m.j.mira; this.escena.chispa('estrella', m.j.x + (Math.random() - 0.5) * 40, m.j.y - 40, { color: [0xffa0c0, 0xffe14d, 0xffffff][Math.floor(Math.random() * 3)], d: 0.6, e0: 1.1, vy: 60 }); }
@@ -128,6 +129,8 @@ export class Juego {
     let v = 0, a = 0; for (const z of m.zonas) { const d = Math.max(0, z.x - j.x, j.x - z.x - z.w) + Math.max(0, z.y - j.y, j.y - z.y - z.h); if (z.tipo === 'viento') v = Math.max(v, 1 - d / 320); if (z.tipo === 'agua' || z.tipo === 'rio') a = Math.max(a, 1 - d / 320); }
     lazo('viento', Math.max(0, v) * 0.35 + (n.viaje?.modo === 'vuela' ? 0.25 : 0)); lazo('lava', m.marea?.tipo === 'lava' ? Math.max(0, 1 - (m.marea.y - j.y) / 900) * 0.6 : 0); if (a > 0.3 && Math.random() < 0.012) son('agua', { v: a * 0.12 });
   }
+  // Algo que pasa dentro de un rato del juego, no del reloj de la pared: en pausa espera.
+  luego(t, f) { this.cita = { t, f, m: this.m }; }
   camaraLenta(k, t) { this.lento = k; this.tLento = t; }
   moverGente(dt) {
     const m = this.m, j = m.j, e = this.escena;
@@ -152,6 +155,7 @@ export class Juego {
     const e = this.escena, m = this.m, j = m.j, animal = m.animal;
     switch (v.tipo) {
       case 'salto': son('salto', { v: 0.6 }); e.estallido('humo', v.x, v.y, 5, 90, { color: 0xf6e7c8, d: 0.35, e0: 0.5, e1: 1, a: 0.7, dir: -1.57, abre: 3 }); break;
+      case 'aleteo': son('viaje_salto', { v: 0.6, tono: 7 }); e.estallido('hojita', v.x, v.y - 10, 6, 220, { color: 0xffffff, d: 0.4, dir: 1.57, abre: 1.6 }); e.jug.pose.ey = 1.2; e.jug.pose.ex = 0.86; break;
       case 'doble': son('salto', { v: 0.7, tono: 5 }); e.estallido('estrella', v.x, v.y - 10, 7, 200, { color: 0xffe14d, d: 0.4 }); break;
       case 'aterriza': { const k = Math.min(1, v.vy / 1100); if (k > 0.2) { son('pasto', { v: 0.25 + k * 0.5 }); e.estallido('humo', v.x, v.y, 4 + k * 8, 160 * k + 40, { color: 0xf6e7c8, d: 0.4, e0: 0.5, e1: 1.1, a: 0.7, dir: -1.57, abre: 3.6 }); e.jug.pose.ey = 1 - k * 0.42; e.jug.pose.ex = 1 + k * 0.36; if (v.s.tipo === 'rama') { son('rama', { v: 0.35 }); e.estallido('hojita', v.x, v.y + 10, 5, 160, { color: 0x7ccb4a, g: 500, d: 0.9 }); } } break; }
       case 'agarre': son('agarre', { v: 0.7 }); son('rama', { v: 0.3, varia: 0.12 }); e.estallido('hojita', v.c.x, v.c.y - 30, 6, 190, { color: 0x7ccb4a, g: 420, d: 0.9, roce: 1 }); e.reaccion = null; break;
@@ -205,9 +209,9 @@ export class Juego {
       case 'cascara': son('coco_rompe', { v: 0.8 }); e.estallido('punto', v.x, v.y, 16, 420, { color: 0xffe14d, g: 900, d: 0.7 }); break;
       case 'cadena': e.cam.golpe = 0.5; for (let i = 1; i < 9; i++) e.chispa('estrella', v.x + (v.x1 - v.x) * i / 9, v.y + (v.y1 - v.y) * i / 9, { color: 0xffe14d, d: 0.35 + i * 0.03, e0: 1.1, e1: 0.2 }); break;
       case 'iman': son('agarre', { v: 0.3, tono: 7 }); break;
-      case 'falla': if (this.corrida) { const c = this.corrida; son(`voz_${animal}_uy`, { v: 1 }); tocar(null); this.camaraLenta(0.25, 0.9); setTimeout(() => { if (this.m === m) final(this.ui, c, m); }, 1300); break; }
+      case 'falla': if (this.corrida) { const c = this.corrida; son(`voz_${animal}_uy`, { v: 1 }); tocar(null); this.camaraLenta(0.25, 0.9); this.luego(1.2, () => final(this.ui, c, m)); break; }
         G.fallos = [m.nivel.id, (G.fallos?.[0] === m.nivel.id ? G.fallos[1] : 0) + 1]; guardar(); if (m.cor === 0) this.camaraLenta(0.3, 0.5);
-        son(`voz_${animal}_uy`, { v: 0.9 }); if (m.cor !== 0) this.ui.cartel(L.x.seAcabo[m.nivel.ladoB] || L.x.otraVez, '', 1.2); setTimeout(() => { if (this.m === m && !this.pausa) perdida(this.ui, m, () => this.abrir(m.nivel.id)); }, 900); break;
+        son(`voz_${animal}_uy`, { v: 0.9 }); if (m.cor !== 0) this.ui.cartel(L.x.seAcabo[m.nivel.ladoB] || L.x.otraVez, '', 1.2); this.luego(1.1, () => perdida(this.ui, m, () => this.abrir(m.nivel.id))); break;
       case 'marea': son(m.marea.tipo === 'lava' ? 'jefe_golpe' : 'agua', { v: 0.8 }); son(`voz_${animal}_uy`, { v: 0.9 }); e.reaccionar('golpe', 0.9); e.cam.golpe = 1; e.estallido(m.marea.tipo === 'agua' ? 'gota' : 'humo', v.x, v.y, 18, 420, { color: { agua: 0xbfeaff, lava: 0xffb04a, niebla: 0xf4ffff }[m.marea.tipo], g: 700, d: 0.8, dir: -1.57, abre: 2.2 }); break;
       case 'nada': son('burbuja', { v: 0.6 }); e.estallido('zonas/burbuja.webp', v.x, v.y - 40, 4, 120, { d: 0.7, e0: 0.4, e1: 0.8, a: 0.8 }); break;
       case 'jefeListo': son('hoja', { v: 0.8 }); e.letrero(L.x.ahora, v.x, v.y - 60, { tam: 46, color: 0xb8ffb0, d: 1.1 }); break;

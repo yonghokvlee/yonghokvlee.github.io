@@ -235,6 +235,7 @@ export class Escena {
     const sx = Math.abs(this.dirX) < 0.72 ? 0.72 * j.mira : this.dirX;
     this.jug.raiz.scale.set(sx, 1); this.jug.raiz.position.set(j.x, j.y + suelta);
     if (this.ex.asiento) { const [ax, ay] = this.ex.asiento, c = Math.cos(this.ex.inc), n = Math.sin(this.ex.inc); this.jug.raiz.position.set(j.x + ax * c - ay * n, j.y + ax * n + ay * c + 8); this.jug.raiz.rotation = this.ex.inc; }
+    if (this.m.adios) { this.giroF = (this.giroF || 0) + dt * 7; this.jug.raiz.rotation = this.giroF * j.mira; const p = this.jug.raiz.parent; if (p !== this.cFrente) this.cFrente.addChild(this.jug.raiz); }
     this.jug.raiz.alpha = j.invul > 0 && !this.reaccion ? (Math.sin(t * 40) > 0 ? 1 : 0.45) : 1;
     this.jug.cont.tint = j.efecto === 'resbala' ? 0xd2ffb8 : j.efecto === 'fuego' ? 0xffb090 : 0xffffff;
     this.brillo.visible = j.luz > 0 || j.flota > 0; if (this.brillo.visible) { this.brillo.position.set(j.x, j.y - 55); this.brillo.scale.set(j.luz > 0 ? 4 : 1.6); this.brillo.alpha = 0.5; this.brillo.tint = j.luz > 0 ? 0xffb0e0 : 0xffc27a; }

@@ -159,6 +159,7 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
         if (q) { x = Math.abs(q.x - j.x) > 25 ? Math.sign(q.x - j.x) : 0; salto = (m.t % 0.5) < 0.1 && q.y < j.y - 60; }
         else if (z) { if (tOrilla < m.t - 3) { tOrilla = m.t; let px = null, pd = 1e9; for (const c of m.colg) if (meta.has('c' + c.i)) { const e = Math.abs(c.y - j.y + 200) + Math.abs(c.x - j.x) * 0.3; if (e < pd) { pd = e; px = c.x; } } if (px === null && dists) for (const [k, v] of dists) { const p = k[0] === 'c' ? m.colg[+k.slice(1)] : null, u = p ? null : /^[sb](\d+):(-?\d+)/.exec(k), q = p || (u && k[0] === 's' && m.sup[+u[1]]?.p ? { x: +u[2] * 120, y: m.sup[+u[1]].p[0][1] } : null); if (q && q.y > j.y - 480 && q.y < j.y + 40 && (q.x < z.x || q.x > z.x + z.w) && v < pd) { pd = v; px = q.x; } } orilla = px !== null && azar() < 0.75 ? Math.sign(px - j.x) || 1 : azar() < 0.5 ? -1 : 1; } const alto = z.tipo !== 'agua' || j.y < z.y + 110; x = alto ? orilla : 0; salto = (m.t % 0.34) < 0.1; }
       }
+      if (!m.salva && !x && !salto && !j.aleteo && j.vy > 420 && azar() < 0.12 * (1 - error * 2) && !m.sup.some((s) => { const y = s.p && Math.abs((s.p[0][0] + s.p.at(-1)[0]) / 2 - j.x) < Math.abs(s.p.at(-1)[0] - s.p[0][0]) / 2 ? s.p[0][1] : null; return y !== null && y > j.y && y < j.y + 320; })) salto = true;
       correr({ x, salto }, DT * 4); if (j.estado !== 'aire') tFlota = m.t; continue;
     }
     tFlota = m.t;
