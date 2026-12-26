@@ -12,7 +12,10 @@ if (paso === 'apuntar') {
   const s = await S(); assert.equal(s.dias[0].ent, 380); assert.equal(s.dias[0].km, 90); assert.equal(s.dias[0].fr.n.min, 120); assert.equal(s.fijo, 90); assert.equal((await nat()).dias.length, 1);
 } else if (paso === 'volver') { // al abrir otra vez, el día sigue ahí y se puede corregir
   assert.equal((await S()).dias[0].ent, 380); await toca('apuntar'); await toca('rato', 'd');
-} else if (paso === 'atras') { assert.equal(await js("!!document.querySelector('.hoja')"), false, 'atrás debe salir de la hoja'); assert.equal(await js('document.visibilityState'), 'visible'); assert.equal((await S()).dias[0].ent, 380); await toca('minimo'); await toca('volver'); }
+} else if (paso === 'atras') { assert.equal(await js("!!document.querySelector('.hoja')"), false, 'atrás debe salir de la hoja'); assert.equal(await js('document.visibilityState'), 'visible'); assert.equal((await S()).dias[0].ent, 380); await toca('ajustes'); await toca('volver'); }
+else if (paso === 'danar') { await js("(async()=>{const P=Capacitor.Plugins.Preferences,x=localStorage.mequedo.slice(0,150);localStorage.mequedo=x;await P.set({key:'mequedo',value:x})})()"); }
+else if (paso === 'salvado') { // con el registro cortado a la mitad, vuelve el de antes, lo dice y aparta lo dañado
+  assert.equal(await js("!!document.querySelector('.danado [data-a=verdias]')"), true, 'no dijo que se dañó'); const s = await S(); assert.equal(s.dias.length, 1); assert.equal(s.dias[0].ent, 380); assert.equal((await nat()).dias.length, 1); assert.equal((await js("Capacitor.Plugins.Preferences.get({key:'mequedo.roto'}).then(r=>r.value)")).length, 150); await toca('verdias'); await toca('tab', 'hoy'); }
 else { const n = (await S()).dias.length; assert.ok(n);
   await toca('ajustes'); await toca('todo'); await toca('siborrar'); await zz(800); assert.equal((await nat()).dias.length, 0, 'borrar todo no llegó al teléfono');
   await js("document.querySelector('#aviso button').click()"); await zz(800); assert.equal((await nat()).dias.length, n); await toca('ajustes'); await toca('hoja'); }

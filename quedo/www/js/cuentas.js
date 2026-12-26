@@ -106,7 +106,7 @@ export function mejorDia(S) {
   return L.length >= 3 && L[0].hora > L.at(-1).hora * 1.1 ? { mejor: L[0], peor: L.at(-1) } : null;
 }
 // Lo que deja una hora según el día de la semana (0 = domingo). Es lo que sí se puede comparar cuando solo se sabe el total del día
-export const porDia = S => { const L = todos(S).filter(d => d.min).slice(-84); return Array.from({ length: 7 }, (_, dia) => { const X = L.filter(d => aFecha(d.f).getDay() === dia); return { dia, n: X.length, hora: X.length ? juntar(X).hora : undefined }; }); };
+export const porDia = S => { const L = todos(S).filter(d => d.min).slice(-84); return Array.from({ length: 7 }, (_, dia) => { const X = L.filter(d => aFecha(d.f).getDay() === dia); return { dia, n: X.length, hora: X.length > 1 ? juntar(X).hora : undefined }; }); };
 export const horaFin = S => { const L = S.dias.slice(-10).map(d => d.fin).sort((a, b) => a - b); return L.length ? L[L.length >> 1] : null; };
 
 // Una copia dañada o de otra app no debe borrar nada
@@ -166,7 +166,7 @@ export function contraMes(S, m, hoy) {
 export const GALON = ['GTQ', 'HNL', 'USD', 'COP', 'PEN', 'DOP'];
 // Gasto de gasolina por km en los últimos 30 días de trabajo, y en los 30 de antes
 export function rinde(S) {
-  const L = todos(S).filter(d => d.km > 0), g = X => { const r = juntar(X); return X.length >= 5 && r.gas > 0 ? r.gas / r.km : 0; }, xkm = g(L.slice(-30)), antes = L.length >= 45 ? g(L.slice(-60, -30)) : 0;
+  const L = todos(S).filter(d => d.km > 0), g = Y => { const X = Y.filter(d => d.gas > 0), r = juntar(X); return X.length >= 5 && r.gas > 0 ? r.gas / r.km : 0; }, xkm = g(L.slice(-30)), antes = L.length >= 45 ? g(L.slice(-60, -30)) : 0;
   return xkm ? { xkm, cambio: antes ? xkm / antes - 1 : null, rinde: S.litro ? S.litro / xkm : 0 } : null;
 }
 
@@ -184,7 +184,7 @@ export const porRato = (S, hasta) => { const L = conRatos(S, hasta), v = porHora
 export function mapa(S) { const L = conRatos(S), v = porHoraMoto(L); return Array.from({ length: 7 }, (_, w) => { const X = L.filter(d => aFecha(d.f).getDay() === w); return FR.map(k => medir(X, k, v)); }); }
 // El total del día menos lo ya apuntado. Si entre medias trabajó otro horario, lo que queda se reparte por horas y se marca
 export const LARGO = { m: 6, d: 4, t: 3, n: 4 };
-export function repartir(F, k, medio) { const z = F[k], h = medio.reduce((a, q) => a + LARGO[q] * 60, 0), r = { ...F }; let queda = z.e; for (const q of medio) { const e = Math.round(z.e * LARGO[q] * 60 / (h + z.min)); r[q] = { e, min: LARGO[q] * 60, x: 1 }; queda -= e; } r[k] = { e: Math.round(queda * 100) / 100, min: z.min, x: 1 }; return r; }
+export function repartir(F, k, medio, min) { const z = F[k], L = medio.reduce((a, q) => a + LARGO[q], 0), h = min || L * 60, de = q => Math.round(h * LARGO[q] / L), r = { ...F }; let queda = z.e; for (const q of medio) { const e = Math.round(z.e * de(q) / (h + z.min)); r[q] = { e, min: de(q), x: 1 }; queda -= e; } r[k] = { e: Math.round(queda * 100) / 100, min: z.min, x: 1 }; return r; }
 // Un día contra lo de antes: lo de hoy si trabajó ese rato; si no, lo que ha dejado otras veces
 export function ratos(S, f) {
   const P = porRato(S, f), L = conRatos(S, f), d = L.find(x => x.f === f), v = porHoraMoto(L); if (!d) return P;
@@ -235,9 +235,11 @@ export function planMejor(S, sel) {
 }
 
 // ---- desde cuánto conviene un pedido ----
+// Antes de tres días, o sin ninguna gasolina apuntada, el número saldría de un supuesto: no se enseña
+export const hayMinimo = S => S.dias.length >= 3 && S.dias.some(d => d.ech);
 // Un pedido conviene si deja por minuto al menos lo que ya deja una hora de ese rato, después de la gasolina y el desgaste de esos km.
 // Minutos supuestos: 12 de recoger y entregar, y 3 por km. Sin k, el promedio de todas sus horas.
 export function minimo(S, k) {
   const L = todos(S).filter(d => d.min && !d.sup).slice(-30), r = juntar(L), hora = k ? porRato(S).find(x => x.k === k).hora : r.min && (r.ent - r.gas - r.moto) / (r.min / 60); if (!r.km || !(hora > 0)) return null;
-  const base = { hora, km: (r.gas + r.moto) / r.km }, f = q => { const min = 12 + 3 * q; return { min, q: Math.ceil(hora * min / 60 + base.km * q) }; }; f.base = base; return f;
+  const cg = juntar(L.filter(d => d.gas > 0)), base = { hora, km: r.moto / r.km + (cg.km ? cg.gas / cg.km : 0) }, f = q => { const min = 12 + 3 * q; return { min, q: Math.ceil(hora * min / 60 + base.km * q) }; }; f.base = base; return f;
 }

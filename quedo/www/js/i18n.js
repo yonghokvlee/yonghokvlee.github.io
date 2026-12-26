@@ -1,4 +1,9 @@
 const D = {
+  porRatoSG: ['Cada hora, ya sin desgaste. Falta la gasolina', 'What each hour pays, after bike wear but before gas', '정비비를 뺀 한 시간 수입. 기름값은 빼기 전'],
+  corrigeT: ['Cambiar lo de hoy', 'Update today', '오늘 기록 고치기'],
+  deLosQ: ['{q} para {n}', '{q} over {n}', '{n}치 {q} 중'],
+  qHorasM: ['¿Cuántas horas trabajó {a}?', 'How many hours did you work {a}?', '{a}에는 몇 시간 일하셨어요?'],
+  sinGasC: [', sin contar gasolina', ', before gas', ', 기름값 빼기 전'],
   minKmSup: ['Los km son supuestos; póngalos en La moto.', 'The distance is a guess. Set it under Bike.', '거리는 짐작한 값이에요. 오토바이 화면에서 바꿀 수 있어요.'],
   minSinGas: ['Todavía falta la gasolina: solo está el desgaste.', 'Gas isn’t in yet: this is only wear.', '아직 기름값은 빠져 있고 정비비만 들어 있어요.'],
   mezclado: ['Lo que quedó junto no se compara. Apunte lo que lleva al terminar cada horario.', 'Hours saved together aren’t compared. Log your running total after each stretch.', '합쳐서 적은 시간대는 비교하지 않아요. 끝날 때마다 한 번씩 적어 보세요.'],
@@ -42,7 +47,7 @@ const D = {
   deGasMas: ['Se le suman {q} que quedaban de antes.', 'Plus {q} left over from before.', '전에 넣고 남은 {q}도 더했어요.'],
   reves: ['Los {d} apuntados van al revés, pero son pocos.', 'Your logged {d} point the other way, but there are few.', '적어 두신 {d}만 보면 반대지만 아직 며칠 안 돼요.'],
   delDia: ['del día', 'daily', '하루'],
-  sinGas: ['Falta la gasolina: se descuenta cuando apunte la que eche.', 'Gas isn’t in yet: it comes off once you log a fill-up.', '기름값은 아직 빠지지 않았어요. 넣은 날 적으면 계산돼요.'],
+ 
   noSeKm: ['No sé', 'Not sure', '잘 모르겠어요'],
   qKmA: ['Más o menos. Solo se pregunta hoy: es para calcular el desgaste de la moto.', 'Roughly. We only ask today, to work out bike wear.', '대략이면 돼요. 정비비 계산에 필요해서 오늘 한 번만 여쭤봐요.'],
   ayer: ['¿Trabajó ayer {d}?', 'Did you work yesterday, {d}?', '어제 {d}에도 일하셨어요?'],
@@ -51,7 +56,7 @@ const D = {
   cuandoA: ['Ponga cuántos km lleva desde el último cambio y le decimos cuándo le toca.', 'Enter the km since the last change and we’ll tell you when it’s due.', '마지막 교체 후 달린 거리를 적으면 언제 갈아야 하는지 알려 드려요.'],
   cuandoFue: ['Poner cuándo lo cambió', 'Add when you last changed it', '마지막 교체 시점 적기'],
   vaciaYa: ['Todavía no apunta nada esta semana.', 'Nothing logged yet this week.', '이번 주에는 아직 적은 기록이 없어요.'],
-  porRatoSG: ['Lo que deja cada hora. Falta la gasolina: se descuenta cuando apunte la que eche.', 'What each hour pays. Gas isn’t in yet: it comes off once you log a fill-up.', '한 시간에 남는 돈. 기름값은 넣은 날 적으면 빠져요.'],
+ 
   parejoH: ['sus horarios le dejaron casi lo mismo por hora', 'your hours all paid about the same', '일한 시간대마다 비슷하게 남았어요'],
   igualSiempre: ['{a} le quedó casi lo mismo que las otras {n} veces.', '{a}, about the same as the other {n} times.', '{a}에는 지난 {n}번과 비슷하게 남았어요.'],
   mucho: ['Esa cantidad es muy grande. Revísela.', 'That number looks too big. Check it.', '숫자가 너무 커요. 다시 확인해 주세요.'],
@@ -126,7 +131,7 @@ const D = {
   borrarTodo: ['Borrar todo', 'Delete everything', '모든 기록 지우기'], borrarTodoQ: ['¿Seguro que quiere borrar todo?', 'Delete everything?', '정말 모두 지울까요?'],
   borrarTodoA: ['Se borran sus {n} apuntados, la meta, la cuota y los datos de la moto. Si guardó una copia aparte, esa no se borra.', 'This deletes your {n} of records, your goal, loan and bike details. Any backup you saved elsewhere stays.', '{n} 동안의 기록과 목표, 할부, 오토바이 정보가 모두 지워져요. 따로 저장한 백업 파일은 지워지지 않아요.'],
   siBorrar: ['Sí, borrar todo', 'Yes, delete everything', '모두 지우기'], noBorrar: ['No, mejor no', 'No, keep it', '취소'], todoBorrado: ['Se borró todo', 'Everything deleted', '모두 지웠어요'],
-  corregir: ['Corregir este día', 'Edit this day', '이날 기록 고치기'], otraSalida: ['Trabajé otro rato', 'I worked some more', '오늘 더 일했어요'],
+  corregir: ['Corregir este día', 'Edit this day', '이날 기록 고치기'], otraSalida: ['Apuntar más de hoy', 'Log more for today', '오늘 번 돈 더 적기'],
   borrar: ['Borrar este día', 'Delete this day', '이날 지우기'], borrado: ['Se borró el día', 'Day deleted', '지웠어요'], deshacer: ['Deshacer', 'Undo', '되돌리기'], atras: ['Atrás', 'Back', '뒤로'],
   sem0: ['Esta semana', 'This week', '이번 주'], sem1: ['La semana pasada', 'Last week', '지난주'], semDe: ['Semana del {d}', 'Week of {d}', '{d}부터 한 주'], dias1: ['1 día', '1 day', '1일'], diasN: ['{n} días', '{n} days', '{n}일'], horasN: ['{n} h', '{n} h', '{n}시간'],
   vacia: ['No apuntó nada esta semana.', 'Nothing logged this week.', '이 주에는 적은 기록이 없어요.'],
