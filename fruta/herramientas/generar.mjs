@@ -25,7 +25,7 @@ export function hacer(z, i, semilla) {
   if (modo === 'ritmo') n.ritmo = { 6: 0.9524, 7: 1.44, 8: 1.3793 }[z];
   if (modo === 'vivo') { n.frutas.forEach((f, k) => { if (k % 3 === 2 && !f[3]) f[3] = { alt: [f[1] > n.ancho / 2 ? -90 : 90, 60] }; }); n.ramas.forEach((r, k) => { if (k % 2 === 0) r[4] = { ...r[4], alt: [r[0] > n.ancho / 2 ? -190 : 190, 0] }; }); }
   if (modo === 'vuelos') { n.vuelos = 99; n.verduras = n.verduras.slice(0, 1); n.doradas = []; }
-  if (ex.reto) n.reto = 1; if (ex.grande) n.grande = 1;
+  if (ex.reto) n.reto = 1; if (ex.grande) { n.grande = 1; n.modo = 'altura'; n.objetivo = 'cima'; extra(); n.marea = { v: 0, espera: 0, tipo: 'niebla', h0: -900, sigue: 700 }; n.resorte = null; } // el árbol más alto se gana llegando arriba
   const fr = n.frutas.length; n.meta = Math.round((fr * 620 + 2000) * (1 + z * 0.04) / 500) * 500; n.musica = Z.musica || undefined; return n;
 }
 const redondo = (v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : Array.isArray(v) ? v.map(redondo) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, q]) => [k, redondo(q)])) : v);

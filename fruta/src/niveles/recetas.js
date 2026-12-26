@@ -19,7 +19,7 @@ export const PROPIAS = {
 };
 export function salasDe(z, i) {
   const [modo, base, , , , ex = {}] = RECETAS[z][i], P = PROPIAS[z], r = [...base];
-  const meta = ex.grande ? (z > 4 ? 10 : 13) : { normal: 6, marea: 8, carrera: 6, suelo: 6, bajada: 7, noche: 6, impostor: 6, vigia: 4, ritmo: 6, vivo: 5, cajas: 5, orden: 3, pedido: 3, vuelos: 2 }[modo] + (z > 3 && !['vuelos', 'pedido', 'orden'].includes(modo) ? 1 : 0);
+  const meta = ex.grande ? (z > 4 ? 12 : 13) : { normal: 6, marea: 8, carrera: 6, suelo: 6, bajada: 7, noche: 6, impostor: 6, vigia: 4, ritmo: 6, vivo: 5, cajas: 5, orden: 3, pedido: 3, vuelos: 2 }[modo] + (z > 3 && !['vuelos', 'pedido', 'orden'].includes(modo) ? 1 : 0);
   if (!ex.corto) for (let k = 0; r.length < meta; k++) { const q = modo === 'cajas' && k % 2 === 1 ? 'cajas' : P[(i * 3 + k * 2) % P.length]; if (q !== r.at(-1)) r.push(q); else r.push(P[(i * 3 + k * 2 + 1) % P.length]); }
   return r;
 }

@@ -119,12 +119,12 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
   const m = crearMundo(nivel, animal), j = m.j;
   const cinta = [], historia = [], visitas = new Map();
   grafos ||= [alcance(nivel, 'coati', false), alcance(nivel, 'coati', true)];
-  let dists = null, antes = -1;
+  let dists = null, antes = -1, nada = 25;
   const n0 = { renacen: nivel.colgantes.some((c) => c.renace) || nivel.pedido };
   const copia = () => { const c = structuredClone({ ...m, nivel: null, eventos: [] }); c.nivel = nivel; return c; };
   const valor = (r, mm) => {
-    if (!r) return -700;
-    const k = nodoDe(mm), dist = dists.get(k) ?? 25;
+    if (!r) return -nada * 22 - 200;
+    const k = nodoDe(mm), dist = dists.get(k) ?? nada;
     let v = -dist * 22 - (visitas.get(k) || 0) * 7;
     v -= (mm.puaj - m.puaj) * 60 + (m.frutas > mm.frutas ? 40 : 0);
     v += (mm.frutas - m.frutas) * 50;
@@ -136,7 +136,7 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
   const yaMira = () => m.vigia && (m.vigia.t % m.vigia.per) > m.vigia.per - m.vigia.abre - 1.1;
   while (!m.terminado && m.t < tope && m.t - tAvance < atasco) {
     if (j.estado !== 'aire' && yaMira() && !j.viaje) { correr({ x: 0, salto: false }, DT * 4); continue; }
-    if (j.estado === 'suelo' && j.sup.tipo === 'suelo' && m.resorte && azar() > 0.1) {
+    if (j.estado === 'suelo' && j.sup.tipo === 'suelo' && m.resorte && azar() > 0.1 && !(!nivel.objetivo && !m.maxOrden && m.colg.some((c) => c.clase === 'fruta' && !c.extra && !c.tomado && !c.dorada && c.y > j.y - 800) && azar() < 0.85)) {
       // Quien se cae usa la flor para volver arriba
       for (let i = 0; i < 1500 && !j.viaje && j.estado === 'suelo'; i++) correr({ x: yaMira() ? 0 : Math.sign(nivel.resorte[0] - j.x), salto: false }, DT);
       if (j.viaje) while (j.viaje && !m.terminado) correr({ x: 0, salto: false }, DT);
@@ -148,28 +148,28 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
       if (m.zonas.length && enZona(m, ['agua', 'burbuja', 'viento'])) {
         // Solo cuenta la fruta que está dentro; si no queda, nada o vuela hacia la orilla más cercana al siguiente destino.
         const z = m.zonas.find((k) => ['agua', 'burbuja', 'viento'].includes(k.tipo) && j.x >= k.x && j.x <= k.x + k.w && j.y - 40 >= k.y - 160 && j.y - 60 <= k.y + k.h), meta = new Set(metasDe(m, grafos));
-        let q = null, d = 1e9; if (z) for (const c of m.colg) if (meta.has('c' + c.i) && c.x > z.x - 60 && c.x < z.x + z.w + 60 && c.y > z.y - 130 && c.y < z.y + z.h) { const e = Math.hypot(c.x - j.x, (c.y - j.y + 112) * (c.y > j.y ? 2 : 1)); if (e < d) { d = e; q = c; } }
+        let q = null, d = 1e9; if (z) for (const c of m.colg) if (meta.has('c' + c.i) && (z.tipo === 'agua' || c.y < j.y + 60) && c.x > z.x - 60 && c.x < z.x + z.w + 60 && c.y > z.y - 130 && c.y < z.y + z.h) { const e = Math.hypot(c.x - j.x, (c.y - j.y + 112) * (c.y > j.y ? 2 : 1)); if (e < d) { d = e; q = c; } }
         if (q) { x = Math.abs(q.x - j.x) > 25 ? Math.sign(q.x - j.x) : 0; salto = (m.t % 0.5) < 0.1 && q.y < j.y - 60; }
-        else if (z) { if (tOrilla < m.t - 3) { tOrilla = m.t; let px = null, pd = 1e9; for (const c of m.colg) if (meta.has('c' + c.i)) { const e = Math.abs(c.y - j.y + 200) + Math.abs(c.x - j.x) * 0.3; if (e < pd) { pd = e; px = c.x; } } orilla = px !== null && azar() < 0.75 ? Math.sign(px - j.x) || 1 : azar() < 0.5 ? -1 : 1; } const alto = z.tipo !== 'agua' || j.y < z.y + 110; x = alto ? orilla : 0; salto = (m.t % 0.34) < 0.1; }
+        else if (z) { if (tOrilla < m.t - 3) { tOrilla = m.t; let px = null, pd = 1e9; for (const c of m.colg) if (meta.has('c' + c.i)) { const e = Math.abs(c.y - j.y + 200) + Math.abs(c.x - j.x) * 0.3; if (e < pd) { pd = e; px = c.x; } } if (px === null && dists) for (const [k, v] of dists) { const p = k[0] === 'c' ? m.colg[+k.slice(1)] : null, u = p ? null : /^[sb](\d+):(-?\d+)/.exec(k), q = p || (u && k[0] === 's' && m.sup[+u[1]]?.p ? { x: +u[2] * 120, y: m.sup[+u[1]].p[0][1] } : null); if (q && q.y > j.y - 480 && q.y < j.y + 40 && (q.x < z.x || q.x > z.x + z.w) && v < pd) { pd = v; px = q.x; } } orilla = px !== null && azar() < 0.75 ? Math.sign(px - j.x) || 1 : azar() < 0.5 ? -1 : 1; } const alto = z.tipo !== 'agua' || j.y < z.y + 110; x = alto ? orilla : 0; salto = (m.t % 0.34) < 0.1; }
       }
       correr({ x, salto }, DT * 4); continue;
     }
     const cuelga = j.estado === 'colgado';
     { const k = nodoDe(m); visitas.set(k, (visitas.get(k) || 0) + 1); }
     const seña = m.frutas * 1000 + m.pedido * 50 + m.bloques.filter((b) => b.roto).length + (m.ultima ? 7 : 0) + m.doradas * 0.1 + (n0.renacen ? m.colg.filter((c) => c.tomado).length * 0.001 : 0);
-    if (antes !== seña) { antes = seña; const av = m.frutas + m.pedido * 3 + m.bloques.filter((b) => b.roto).length * 3 + (nivel.objetivo === 'cima' ? -(m.cima?.p[0][1] ?? 0) / 300 : 0); if (av > tope0 + 0.5) { tope0 = av; tAvance = m.t; } visitas.clear(); dists = distancias(grafos, metasDe(m, grafos)); }
+    if (antes !== seña) { antes = seña; const av = m.frutas + m.pedido * 3 + m.bloques.filter((b) => b.roto).length * 3 + (nivel.objetivo === 'cima' ? -(m.cima?.p[0][1] ?? 0) / 300 : 0); if (av > tope0 + 0.5) { tope0 = av; tAvance = m.t; } visitas.clear(); dists = distancias(grafos, metasDe(m, grafos)); nada = Math.max(25, ...dists.values()) + 6; }
     let mejor = null;
-    const ops = cuelga ? TIROS.filter(() => azar() < 0.6) : [...SALTOS, ...[0.08, 0.3, 0.8, 1.6].flatMap((t) => [{ camina: 1, t }, { camina: -1, t }])];
+    const ops = cuelga ? TIROS.filter(() => azar() < 0.6) : [...SALTOS, ...(nivel.mueve ? [0.5, 1, 1.6, 2.3].flatMap((espera) => SALTOS.filter((q) => !q.carrera && q.largo > 0.2).map((q) => ({ ...q, espera }))) : []), ...[0.08, 0.3, 0.8, 1.6].flatMap((t) => [{ camina: 1, t }, { camina: -1, t }])];
     for (const o of ops) {
       const c = copia(); let r;
       if (o.camina) { for (let i = 0; i < o.t / DT && c.j.estado !== 'colgado'; i++) paso(c, { x: o.camina, salto: false }); for (let i = 0; i < 200 && c.j.estado === 'aire'; i++) paso(c, { x: 0, salto: false }); r = c.j.estado === 'colgado' ? { colg: c.j.colg.i } : { sup: c.j.sup }; }
-      else r = cuelga ? tirar(c, o) : saltar(c, o);
-      const v = valor(r, c) + azar() * (3 + Math.max(0, (visitas.get(nodoDe(m)) || 0) - 2) * 14) - (o.camina ? o.t * 3 : 0) - (o.justo ? 1 : 0);
+      else { if (o.espera) for (let i = 0; i < o.espera / DT; i++) { paso(c, { x: 0, salto: false }); limpia(c); } r = cuelga ? tirar(c, o) : c.j.estado === 'suelo' ? saltar(c, o) : null; }
+      const v = valor(r, c) + azar() * (3 + Math.max(0, (visitas.get(nodoDe(m)) || 0) - 2) * 14) - (o.camina ? o.t * 3 : 0) - (o.justo ? 1 : 0) - (o.espera || 0) * 3;
       if (!mejor || v > mejor.v) mejor = { v, o, meta: r && r.colg, d: dists.get(nodoDe(c)) };
     }
     // Si ningún salto acerca a la meta, camina hasta quedar debajo de la rama que sí.
-    if (!cuelga && (mejor.d ?? 99) >= (dists.get(nodoDe(m)) ?? 25)) {
-      const aqui = dists.get(nodoDe(m)) ?? 25; let mx = null, md = 1e9;
+    if (!cuelga && (mejor.d ?? 99) >= (dists.get(nodoDe(m)) ?? nada)) {
+      const aqui = dists.get(nodoDe(m)) ?? nada; let mx = null, md = 1e9;
       for (const c of m.colg) { const d = Math.abs(c.x - j.x); if (c.clase === 'fruta' && (dists.get('c' + c.i) ?? 99) < aqui && c.y > j.y - 340 && c.y < j.y + 60 && d < md) { md = d; mx = c.x; } }
       if (mx !== null && md > 25 && azar() > 0.15) { correr({ x: Math.sign(mx - j.x), salto: false }, Math.min(0.5, md / 400)); continue; }
     }
@@ -193,7 +193,7 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
         if (volo && j.estado !== 'aire' && volo > 0.05) break;
       }
     } else {
-      correr({ x: 0, salto: false }, demora * azar());
+      correr({ x: 0, salto: false }, o.espera ? o.espera + (azar() - 0.5) * error : demora * azar());
       for (let t = 0; t < 2.6 && !m.terminado; t += DT) {
         correr({ x: meta && t > o.carrera + 0.25 ? guiar(o.x) : o.x, salto: t >= o.carrera && t < o.carrera + o.largo }, DT);
         if (j.estado === 'colgado' || (t > o.carrera + 0.1 && j.estado === 'suelo')) break;

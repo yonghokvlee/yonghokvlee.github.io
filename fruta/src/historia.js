@@ -27,7 +27,7 @@ const es = {
   },
   reglas: {
     normal: '', cajas: 'Botá cocos para romper todas las cajas', marea: '¡Viene subiendo! Llegá hasta arriba', pedido: 'Cortá la fruta en el orden del pedido', orden: 'Solo madura una a la vez: buscá la que brilla', vuelos: (n) => `Tenés ${n} vuelos para toda la fruta`,
-    carrera: '¡Pelá el árbol antes que tu rival!', suelo: 'No toqués el fondo', bajada: 'Bajá planeando: dejá el dedo puesto', noche: 'Está oscuro: la pitaya alumbra', impostor: 'Hay más verduras que nunca. Mirá bien antes de colgarte', vigia: 'Cuando te miren, colgate y quieto', ritmo: 'Soltate cuando suene el tambor', vivo: 'Con cada fruta, el árbol se mueve',
+    carrera: '¡Pelá el árbol antes que tu rival!', suelo: 'No toqués el fondo', bajada: 'Bajá planeando: dejá el dedo puesto', noche: 'Está oscuro: la pitaya alumbra', impostor: 'Hay más verduras que nunca. Mirá bien antes de colgarte', vigia: 'Cuando te miren, colgate y quieto', ritmo: 'Soltate cuando suene el tambor', vivo: 'Con cada fruta, el árbol se mueve', altura: 'El más alto de la zona. Llegá arriba con toda la fruta que podás',
     jefe: 'Cuando se calme, ¡caele encima!', jefeCoco: 'Tirale cocos encima', fuga: '¡Atrapalos!', viajeSalta: 'Tocá para saltar', viajeVuela: 'Tocá para volar', reto: 'Reto',
   },
   puaj: { cebolla: ['«Snif… no es por vos.»', '«¡Ya me hiciste llorar!»', '«Nadie me había mordido dos veces…»'], remolacha: ['«¡Mi mejor suéter!»', '«Eso no sale con agua.»', '«Bueno, te queda lindo el morado.»'], berenjena: ['«No me viste.»', '«Sigo sin estar aquí.»', '«…Está bien, me viste.»'], chile: ['«¡Te lo advertí!»', '«¿Repetís? ¡Valiente!»', '«Vos y yo somos picantes.»'], zanahoria: ['«Dicen que soy buena para la vista. ¿Entonces?»', '«¡Oiga, tengo turno!»', '«Ya, llevame.»'], repollo: ['«¡Me faltan cuarenta capas!»', '«Treinta y nueve.»', '«Treinta y ocho… me caés bien.»'] },
@@ -72,7 +72,7 @@ const en = {
   },
   reglas: {
     normal: '', cajas: 'Drop coconuts to smash every crate', marea: 'It’s rising! Get to the top', pedido: 'Pick the fruit in the order they ask', orden: 'Only one ripens at a time. Find the glowing one', vuelos: (n) => `${n} leaps for all the fruit`,
-    carrera: 'Pick the tree clean before your rival!', suelo: 'Don’t touch the bottom', bajada: 'Glide down: keep your finger pressed', noche: 'It’s dark. Dragon fruit glows', impostor: 'More veggies than ever. Look before you hang', vigia: 'When they look, hang on and freeze', ritmo: 'Let go on the drum', vivo: 'Every pick moves the tree',
+    carrera: 'Pick the tree clean before your rival!', suelo: 'Don’t touch the bottom', bajada: 'Glide down: keep your finger pressed', noche: 'It’s dark. Dragon fruit glows', impostor: 'More veggies than ever. Look before you hang', vigia: 'When they look, hang on and freeze', ritmo: 'Let go on the drum', vivo: 'Every pick moves the tree', altura: 'The tallest one around. Reach the top with all the fruit you can',
     jefe: 'Land on top once it calms down', jefeCoco: 'Drop coconuts on it', fuga: 'Catch them!', viajeSalta: 'Tap to jump', viajeVuela: 'Tap to fly', reto: 'Challenge',
   },
   puaj: { cebolla: ['“Sniff… it’s not you.”', '“Now you’ve done it.”', '“Nobody ever bit me twice…”'], remolacha: ['“My best sweater!”', '“That won’t wash out.”', '“Purple does suit you.”'], berenjena: ['“You didn’t see me.”', '“Still not here.”', '“…Fine. You saw me.”'], chile: ['“I warned you!”', '“Seconds? Brave!”', '“You and me, we’re spicy.”'], zanahoria: ['“I’m good for your eyes. So how’d you miss?”', '“Hey, I’m on shift!”', '“Okay, okay. Take me.”'], repollo: ['“Forty layers to go!”', '“Thirty-nine.”', '“Thirty-eight… I like you.”'] },
@@ -117,7 +117,7 @@ const ko = {
   },
   reglas: {
     normal: '', cajas: '코코넛을 떨어뜨려 상자를 모두 깨요', marea: '차오르기 전에 꼭대기까지!', pedido: '주문한 순서대로 따요', orden: '하나씩만 익어요. 빛나는 걸 찾아요', vuelos: (n) => `${n}번만 날아서 다 따요`,
-    carrera: '상대보다 먼저 다 따요!', suelo: '바닥에 닿으면 안 돼요', bajada: '꾹 누르고 있으면 둥둥 떠요', noche: '깜깜해요. 용과를 먹으면 환해져요', impostor: '채소가 잔뜩 숨었어요. 잘 보고 매달려요', vigia: '쳐다볼 땐 매달려서 꼼짝 말기', ritmo: '북소리에 맞춰 놓아요', vivo: '하나 딸 때마다 나무가 움직여요',
+    carrera: '상대보다 먼저 다 따요!', suelo: '바닥에 닿으면 안 돼요', bajada: '꾹 누르고 있으면 둥둥 떠요', noche: '깜깜해요. 용과를 먹으면 환해져요', impostor: '채소가 잔뜩 숨었어요. 잘 보고 매달려요', vigia: '쳐다볼 땐 매달려서 꼼짝 말기', ritmo: '북소리에 맞춰 놓아요', vivo: '하나 딸 때마다 나무가 움직여요', altura: '이 동네에서 가장 높은 나무예요. 딸 수 있는 만큼 따며 꼭대기까지!',
     jefe: '화가 풀리면 위에서 밟아요', jefeCoco: '코코넛을 위에서 떨어뜨려요', fuga: '잡아라!', viajeSalta: '누르면 뛰어요', viajeVuela: '누르면 날아올라요', reto: '도전',
   },
   puaj: { cebolla: ['“훌쩍… 너 때문에 우는 거 아니야.”', '“너 때문에 우는 거 맞아!”', '“두 번이나 물어 준 건 네가 처음이야…”'], remolacha: ['“내가 아끼는 스웨터인데!”', '“그거 물로 안 지워져.”', '“보라색 잘 어울리네, 뭐.”'], berenjena: ['“넌 날 못 봤어.”', '“지금도 여기 없는데.”', '“…그래, 봤구나.”'], chile: ['“내가 말했지!”', '“또? 용감한데!”', '“우리 좀 화끈하다.”'], zanahoria: ['“눈에 좋다는 날 왜 못 알아봐?”', '“저기요, 근무 중이거든요!”', '“알았어, 데려가.”'], repollo: ['“아직 마흔 겹 남았어!”', '“서른아홉.”', '“서른여덟… 너 마음에 든다.”'] },

@@ -659,6 +659,7 @@ function moverMarea(m, dt) {
   const q = m.marea, j = m.j; q.t += dt; if (q.t < 0 || m.terminado) return;
   // Si se queda muy atrás, aprieta; si alcanza, afloja: siempre se siente cerca.
   const falta = q.y - j.y, v = q.v * (falta > 900 ? 2.2 : falta < 260 ? 0.75 : 1);
+  if (q.sigue && m.refugio && q.y > m.refugio[1] + q.sigue) q.y = Math.max(m.refugio[1] + q.sigue, q.y - 700 * dt); // las nubes suben con uno: una caída nunca llega hasta el suelo
   if (q.freno > 0) q.freno -= dt; else q.y = Math.max(q.tope ?? m.nivel.y0, q.y - v * dt);
   if (j.y > q.y + 14 && j.invul <= 0 && !j.viaje) {
     if (j.colg) soltarColgante(m); j.estado = 'aire'; j.sup = null; j.vx = 0; j.tAire = 9; j.rayo = 0; j.flota = 0; j.invul = 0.9; q.y += q.v ? 90 : 0; q.freno = 1.3;
