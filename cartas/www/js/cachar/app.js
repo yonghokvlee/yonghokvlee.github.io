@@ -1,5 +1,6 @@
 import { gente as dibuja, TIPOS } from './animales.js'; import { ROPAS } from './cara.js'; import * as tel from '../telefono.js';
-import { T, POR } from './textos.js';
+import { T, POR } from './textos.js'; import { TIPOS_X } from './tipos.js';
+for (const l in T) Object.assign(T[l], TIPOS_X[l]);
 const $ = document.getElementById('app'), q = s => $.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const mem = { lee: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
 let L = mem.lee('id') || mem.lee('cartas')?.idioma || ({ ko: 'ko', en: 'en' }[navigator.language.slice(0, 2)] || 'es'), X = T[L];
@@ -52,19 +53,28 @@ const deHoy = () => { const h = new Date(); return Math.floor(Date.UTC(h.getFull
 let casa = false;
 async function inicio() {
   if (location.hash) history.replaceState(history.state, '', location.pathname);
-  const ya = presos(), soplo = mem.lee('soplo'), hoy = soplo ? soplo.i : deHoy(), curso = mem.lee('curso');
-  pinta(`<div class="top"><span class="idi">${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([k, n]) => `<button data-l="${k}" aria-pressed="${k === L}">${n}</button>`).join('')}</span></div><div class="por"><h1>${X.marca}</h1><p>${X.lema}</p></div><button class="mues hoy" aria-label="${esc(X.hoyEs + ': ' + X.c[hoy][0])}"></button>${ya.length ? `<div class="pres"><b>${X.lista}</b><div class="fila">${ya.map((d, i) => `<button class="mini" data-p="${i}" style="--m:${COL[color(d)]}"><i>${gente(d.d, rostro(d), CAJA.cara)}</i>${esc(d.n)}</button>`).join('')}</div></div>` : ''}<div class="pie">${curso ? `<button class="bt cu2">${esc(f(X.sigueCon, curso.d))}</button>` : ''}<button class="bt em ${curso ? 'cl' : ''}">${X.empezar}</button><div class="${SOLA ? 'par' : ''}"><button class="bt cl yo">${X.yo}</button>${SOLA ? `<a class="bt tx mas" href="tests.html">${X.mas}</a>` : ''}</div></div>`); casa = true;
+  const ya = presos(), soplo = mem.lee('soplo'), hoy = soplo ? soplo.i : deHoy(), curso = mem.lee('curso'), alb = album();
+  pinta(`<div class="top"><span class="idi">${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([k, n]) => `<button data-l="${k}" aria-pressed="${k === L}">${n}</button>`).join('')}</span></div><div class="casa"><div class="por"><h1>${X.marca}</h1><p>${X.lema}</p></div><div class="ej"><button class="mues hoy" aria-label="${esc(X.hoyEs + ': ' + X.c[hoy][0])}"><span>${X.mira}</span></button><ol>${X.pasos.map(t => `<li>${t}</li>`).join('')}</ol></div>${curso ? `<button class="bt cu2">${esc(f(X.sigueCon, curso.d))}</button>` : ''}<button class="bt em ${curso ? 'cl' : ''}">${dosLineas([X.empezar, X.empezarSub])}</button><h2>${X.elige}</h2><div class="temas">${X.temas.map((t, c) => `<button data-c="${c}" style="--m:${COL[c]}"><i>${gente(...CARTEL[c], CAJA.cara)}</i><b>${t}</b><small>${X.temaEj[c]}</small></button>`).join('')}</div>${ya.length ? `<h2>${X.lista}</h2><div class="fila">${ya.map((d, i) => `<button class="mini" data-p="${i}" style="--m:${COL[color(d)]}"><i>${gente(d.d, rostro(d), CAJA.cara)}</i>${esc(d.n)}</button>`).join('')}</div>` : ''}<button class="bt cl yo">${dosLineas([X.yo, X.yoSub])}</button>${ya.length ? `<button class="bt cl alb">${dosLineas([X.album, X.de(Object.keys(alb).length, X.c.length)])}</button>` : ''}${SOLA ? `<a class="bt tx mas" href="tests.html">${X.mas}</a>` : ''}</div>`); casa = true;
   $.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { L = b.dataset.l; X = T[L]; mem.pon('id', L); son.tic(); inicio(); });
-  $.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { son.tic(); resultado(ya[+b.dataset.p], false); }); q('.em').onclick = () => { son.tic(); arma(); }; q('.hoy').onclick = () => { son.tic(); if (soplo) mem.pon('soplo', null); arma({ primero: hoy, n: soplo?.n, dibujo: soplo?.d }); }; if (curso) q('.cu2').onclick = () => { son.tic(); curso.d.g = []; curso.d.d = cabe(curso.d.d); caza(curso.d, null, curso); }; q('.yo').onclick = () => { son.tic(); arma({ yo: 1, n: quienSoy() }); };
-  const m = q('.mues'), c = await foto({ n: soplo?.n || X.quienEs, d: soplo ? cabe(soplo.d) : [hoy * 7 % TIPOS.length, 0, hoy * 3 % ROPAS.length, hoy % 6], g: [hoy], t: hoy, p: 0, dia: soplo ? X.soploEs : X.hoyEs }); m.append(c);
+  $.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { son.tic(); resultado(ya[+b.dataset.p], false); }); q('.em').onclick = () => { son.tic(); arma(); }; if (ya.length) q('.alb').onclick = () => { son.tic(); verAlbum(); }; $.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { son.tic(); arma({ tema: +b.dataset.c }); }); q('.hoy').onclick = () => { son.tic(); if (soplo) mem.pon('soplo', null); arma({ primero: hoy, n: soplo?.n, dibujo: soplo?.d }); }; if (curso) q('.cu2').onclick = () => { son.tic(); curso.d.g = []; curso.d.d = cabe(curso.d.d); caza(curso.d, null, curso); }; q('.yo').onclick = () => { son.tic(); arma({ yo: 1, n: quienSoy() }); };
+  const m = q('.mues'), c = await foto({ n: soplo?.n || X.quienEs, d: soplo ? cabe(soplo.d) : [hoy * 7 % TIPOS.length, 0, hoy * 3 % ROPAS.length, hoy % 6], g: [hoy], t: hoy, p: 0, dia: soplo ? X.soploEs : X.hoyEs }); m.prepend(c);
 }
-function arma({ yo = 0, n: previo = '', primero, dibujo } = {}) {
+// Los apodos que ya salieron: { número de la maña: nombre de quien la tenía }.
+const album = () => mem.lee('album') || Object.fromEntries(presos().flatMap(d => d.g.filter(i => i !== PROPIA).map(i => [i, d.n]))), lleva = (alb, c) => [Object.keys(alb).filter(i => clase(+i) === c).length, X.c.length / 4];
+// La cara de cada tema en la portada: [personaje, gesto].
+const CARTEL = [[[6, 0, 1, 1], 'Tired'], [[1, 5, 0, 0], 'Blank'], [[11, 0, 3, 5], 'Cheeky'], [[7, 0, 5, 2], 'ConcernedFear']];
+function verAlbum() {
+  const alb = album();
+  pinta(`<div class="top"><h2>${X.album}</h2><button class="in">${X.inicio}</button></div><div class="casa"><p>${X.albumP}</p>${X.temas.map((t, c) => `<section style="--m:${COL[c]}"><h3>${t}<small>${X.de(...lleva(alb, c))}</small></h3><ul>${X.c.map((x, i) => clase(i) === c && alb[i] ? `<li><b>${esc(x[2])}</b>${esc(alb[i])}</li>` : '').join('')}</ul><div class="fal" aria-hidden="true">${'<i>?</i>'.repeat(lleva(alb, c)[1] - lleva(alb, c)[0])}</div><button class="bt cl" data-c="${c}">${X.probar}</button></section>`).join('')}</div>`);
+  q('.in').onclick = () => { son.tic(); inicio(); }; $.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { son.tic(); arma({ tema: +b.dataset.c }); });
+}
+function arma({ yo = 0, n: previo = '', primero, dibujo, tema } = {}) {
   const d = dibujo ? cabe(dibujo) : [0, 0, 2, 3].map((k, i) => i === 1 ? 0 : Math.floor(Math.random() * PARTES[i].length)), pista = yo ? X.nombreYo : X.nombre; let tab = 0;
-  pinta(`<div class="top"><h2>${yo ? X.quienYo : X.quien}</h2><button class="in">${X.inicio}</button></div><div class="cam"><div class="fig"></div><label class="pla"><input maxlength="22" autocomplete="off" aria-label="${pista}" placeholder="${pista}" value="${esc(previo)}"></label></div><div class="arma"><p>${yo ? X.parecidoYo : X.parecido}</p><div class="tabs" role="tablist">${X.tabs.map((t, i) => `<button role="tab" data-t="${i}">${t}</button>`).join('')}</div><div class="tira"></div><div class="pie"><button class="bt ok">${yo ? X.listoYo : X.listo}</button></div></div>`);
+  pinta(`<div class="top"><h2>${tema != null ? `<small>${X.temas[tema]}</small>` : ''}${yo ? X.quienYo : X.quien}</h2><button class="in">${X.inicio}</button></div><div class="cam"><div class="fig"></div><label class="pla"><input maxlength="22" autocomplete="off" aria-label="${pista}" placeholder="${pista}" value="${esc(previo)}"></label></div><div class="arma"><p>${yo ? X.parecidoYo : X.parecido}</p><div class="tabs" role="tablist">${X.tabs.map((t, i) => `<button role="tab" data-t="${i}">${t}</button>`).join('')}</div><div class="tira"></div><div class="pie"><button class="bt ok">${yo ? X.listoYo : X.listo}</button></div></div>`);
   const fig = () => { q('.fig').innerHTML = gente(d, 'Suspicious'); }, tira = () => { $.querySelectorAll('.tabs button').forEach((b, i) => b.setAttribute('aria-selected', i === tab)); const t = q('.tira'); t.innerHTML = PARTES[tab].map((n, i) => `<button class="cu" data-i="${i}" aria-label="${tab === 2 ? X.tabs[2] + ' ' + (i + 1) : n || X.sin}" aria-pressed="${d[tab] === i}">${tab === 2 ? `<i style="background:${n}"></i>` : n ? gente(d.map((x, j) => j === tab ? i : x), 'Calm', tab === 3 ? CAJA.ropa : CAJA.cara) : X.sin}</button>`).join(''); t.scrollLeft = 0; t.querySelectorAll('button').forEach(b => b.onclick = () => { d[tab] = +b.dataset.i; son.tic(); fig(); t.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); repite(q('.fig'), 'brinca'); }); };
   fig(); tira(); $.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = +b.dataset.t; son.tic(); tira(); }); q('.in').onclick = inicio;
   const inp = q('input'), ancho = () => { inp.style.fontSize = inp.value.length > 7 ? `${Math.max(.6, 7.5 / inp.value.length)}em` : ''; }; inp.oninput = () => { ancho(); if (inp.value.trim()) q('.pla').classList.remove('mal'); }; ancho(); inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
-  q('.ok').onclick = () => { const n = inp.value.trim(); if (!n) { inp.focus(); inp.placeholder = X.falta; q('.pla').classList.add('mal'); repite(q('.pla'), 'susto'); return; } son.tic(); if (yo) mem.pon('yo', n); caza({ n, d, g: [], ...(yo && { yo }) }, primero); };
+  q('.ok').onclick = () => { const n = inp.value.trim(); if (!n) { inp.focus(); inp.placeholder = X.falta; q('.pla').classList.add('mal'); repite(q('.pla'), 'susto'); return; } son.tic(); if (yo) mem.pon('yo', n); caza({ n, d, g: [], ...(yo && { yo }), ...(tema != null && { m: tema }) }, primero); };
 }
 // Escenario común: la persona arriba y una frase abajo con dos respuestas. "otro": quien contesta es la persona que cachó.
 // Un botón de respuesta: arriba lo que se contesta, abajo lo que pasa si se toca.
@@ -77,13 +87,13 @@ async function escenas(d, lista, { si, no, preg, cara, alSi, alNo, feliz, sello,
   for (const [k, i] of lista.entries()) {
     if (k < desde0) continue;
     await sigue();
-    $.style.setProperty('--c', COL[clase(i)]); q('.caso').innerHTML = `<h2>${esc(cosa(d, i)[cara])}</h2><p class="preg">${esc(preg)}</p>`; fig.innerHTML = gente(d.d, QUIETO[k % 4]); pasos[k].className = 'va';
-    await espera(k ? 320 : 0); await sigue(); const v = await new Promise(r => { q('.b0').onclick = () => r(0); q('.b1').onclick = () => r(1); }); q('.b0').onclick = q('.b1').onclick = null;
+    $.style.setProperty('--c', COL[clase(i)]); q('.dos').classList.remove('ya'); q('.caso').innerHTML = `<h2>${esc(cosa(d, i)[cara])}</h2><p class="preg">${esc(preg)}</p>`; fig.innerHTML = gente(d.d, QUIETO[k % 4]); pasos[k].className = 'va';
+    await espera(k ? 320 : 0); await sigue(); const v = await new Promise(r => { q('.b0').onclick = () => r(0); q('.b1').onclick = () => r(1); }); q('.b0').onclick = q('.b1').onclick = null; q('.dos').classList.add('ya');
     const b = document.createElement('div'); b.className = 'dice' + (otro ? ' otro' : ''); pasos[k].className = v ? 'si' : 'no';
     if (v) { dichos.push(i); son.sello(); if (sello) { const s = document.createElement('div'); s.className = 'sel'; s.textContent = sello; cam.append(s); } } else son.pasa();
     fig.innerHTML = gente(d.d, al(feliz(v) ? ALIVIO : SUSTO)); repite(fig, v ? 'susto' : 'brinca'); await espera(v && sello ? 430 : 120); await sigue(); q('.sel')?.remove(); b.innerHTML = esc(v ? alSi(i) : alNo(k)); cam.append(b);
     // Un toque adelanta la respuesta, pero nunca contesta la siguiente.
-    await new Promise(r => { const fin = () => { clearTimeout(t); $.removeEventListener('click', salta, true); r(); }, t = setTimeout(fin, 900 + b.textContent.length * 45), desde = Date.now(), salta = e => { if (e.target.matches('.sal')) return; e.stopPropagation(); if (Date.now() - desde > 450) fin(); }; $.addEventListener('click', salta, true); }); b.remove(); fig.className = 'fig';
+    await new Promise(r => { const fin = () => { clearTimeout(t); $.removeEventListener('click', salta, true); r(); }, t = setTimeout(fin, 600 + b.textContent.length * 34), desde = Date.now(), salta = e => { if (e.target.matches('.sal')) return; e.stopPropagation(); if (Date.now() - desde > 450) fin(); }; $.addEventListener('click', salta, true); }); b.remove(); fig.className = 'fig';
     if (giro && k === giro.k) { await sigue(); await GIROS[dichos.length ? giro.t : 'fuga']({ d, cam, fig, dichos, pasos, lista, sigue, o: giro.o }); }
     guarda?.(k + 1, dichos);
   }
@@ -93,7 +103,7 @@ async function escenas(d, lista, { si, no, preg, cara, alSi, alNo, feliz, sello,
 const siguienteGiro = d => { const o = presos().find(x => !x.yo && x.n !== d.n), [i] = saca('giros', 4, 1), t = ['contra', 'soborno', 'fuga', 'soplo'][mem.lee('giros').length === 1 && !o ? 0 : i]; return { t: t === 'soplo' && !o ? 'contra' : t, o, k: 2 + Math.floor(Math.random() * 4) }; };
 const globo = async (cam, t) => { const b = document.createElement('div'); b.className = 'dice'; b.textContent = t; cam.append(b); await espera(1300 + t.length * 30); b.remove(); };
 async function plantea({ d, cam, fig, sigue }, [t, si, no, trasSi, trasNo], cara, [subSi, subNo], extra) {
-  const b0 = q('.b0'), b1 = q('.b1'), antes = [b0.innerHTML, b1.innerHTML]; cam.classList.add('giro'); son.pasa(); fig.innerHTML = gente(d.d, cara); repite(fig, 'brinca'); q('.caso').innerHTML = `${extra ? `<small>${esc(extra)}</small>` : ''}<h2>${esc(t)}</h2>`; b0.innerHTML = dosLineas([no, subNo], d); b1.innerHTML = dosLineas([si, subSi], d); $.querySelector('.dos').classList.add('largo');
+  q('.dos').classList.remove('ya'); const b0 = q('.b0'), b1 = q('.b1'), antes = [b0.innerHTML, b1.innerHTML]; cam.classList.add('giro'); son.pasa(); fig.innerHTML = gente(d.d, cara); repite(fig, 'brinca'); q('.caso').innerHTML = `${extra ? `<small>${esc(extra)}</small>` : ''}<h2>${esc(t)}</h2>`; b0.innerHTML = dosLineas([no, subNo], d); b1.innerHTML = dosLineas([si, subSi], d); $.querySelector('.dos').classList.add('largo');
   await espera(420); await sigue(); const v = await new Promise(r => { b0.onclick = () => r(0); b1.onclick = () => r(1); }); b0.onclick = b1.onclick = null; v ? son.sello() : son.tic();
   fig.innerHTML = gente(d.d, v ? 'SmileLol' : 'Contempt'); repite(fig, 'brinca'); await globo(cam, v ? trasSi : trasNo); await sigue(); cam.classList.remove('giro'); [b0.innerHTML, b1.innerHTML] = antes; $.querySelector('.dos').classList.remove('largo'); return v;
 }
@@ -113,9 +123,9 @@ const GIROS = {
 // Saca n de una lista sin repetir hasta que hayan salido todas.
 function saca(clave, total, n, menos = []) { let v = (mem.lee(clave) || []).filter(i => i < total); const libres = () => baraja([...Array(total).keys()].filter(i => !v.includes(i) && !menos.includes(i))); let l = libres().slice(0, n); if (l.length < n) { v = l; l = [...l, ...libres()].slice(0, n); } mem.pon(clave, [...v, ...l]); return l; }
 // Primero salen las que nunca han salido: con ocho por persona, no se repite nada hasta la novena.
-function reparte(primero, clave) { let v = mem.lee(clave) || []; const o = baraja([0, 1, 2, 3].flatMap(c => { const de = v => baraja([...X.c.keys()].filter(i => clase(i) === c && !v.includes(i))); let l = de(v).slice(0, 2); if (l.length < 2) { v = v.filter(i => clase(i) !== c); l = de(v).slice(0, 2); } return l; })); if (primero != null) { const j = o.indexOf(primero); o.splice(j < 0 ? o.findIndex(i => clase(i) === clase(primero)) : j, 1); o.unshift(primero); } mem.pon(clave, [...new Set([...v, ...o])]); return o; }
+function reparte(primero, clave, tema) { let v = mem.lee(clave) || []; const cu = tema == null ? 2 : POR, o = baraja((tema == null ? [0, 1, 2, 3] : [tema]).flatMap(c => { const de = v => baraja([...X.c.keys()].filter(i => clase(i) === c && !v.includes(i))); let l = de(v).slice(0, cu); if (l.length < cu) { v = v.filter(i => clase(i) !== c || l.includes(i)); l = [...l, ...de(v).slice(0, cu - l.length)]; } return l; })); if (primero != null) { const j = o.indexOf(primero); o.splice(j < 0 ? o.findIndex(i => clase(i) === clase(primero)) : j, 1); o.unshift(primero); } mem.pon(clave, [...new Set([...v, ...o])]); return o; }
 async function caza(d, primero, curso) {
-  const yo = d.yo, sal = saca('salvas', X.salva.length, POR).map(i => X.salva[i]), lista = curso?.lista || reparte(primero, yo ? 'vistasYo' : 'vistas'), giro = curso ? curso.giro : yo ? null : siguienteGiro(d), guarda = (k, dichos) => mem.pon('curso', { d, lista, giro, k, dichos }); if (!curso) guarda(0, []);
+  const yo = d.yo, sal = saca('salvas', X.salva.length, POR).map(i => X.salva[i]), lista = curso?.lista || reparte(primero, yo ? 'vistasYo' : 'vistas', d.m), giro = curso ? curso.giro : yo ? null : siguienteGiro(d), guarda = (k, dichos) => mem.pon('curso', { d, lista, giro, k, dichos }); if (!curso) guarda(0, []);
   d.g = await escenas(d, lista, { giro, curso, guarda, si: yo ? X.soyYo : X.hace, no: yo ? X.noSoyYo : X.nohace, preg: yo ? X.pregYo : f(X.preg, d), cara: yo ? 3 : 0, alSi: i => X.c[i][1], alNo: k => yo ? X.niegoYo[k % 4] : sal[k], feliz: v => !v, sello: yo ? X.sello : X.si });
   if (!d.g.length) { d.t = 0; return resultado(d, true); }
   d.t = await escoge(yo ? X.peorYo : X.peor, d.g.map(i => [i, X.c[i][yo ? 3 : 0]]), { d, propia: 1, sub: X.peorSub }); if (d.t === PROPIA) d.g.push(PROPIA);
@@ -125,13 +135,22 @@ async function caza(d, primero, curso) {
     if (suya != null) mem.pon('penas', [...mem.lee('penas'), suya]);
     d.b = await escoge(X.bueno, de(X.amor, 'amor', 3), { d, c, cara: 'Cute', sub: X.buenoSub });
   }
-  mem.pon('presos', [d, ...presos()].slice(0, 30)); resultado(d, true);
+  mem.pon('album', album()); mem.pon('presos', [d, ...presos()].slice(0, 30)); resultado(d, true);
 }
 const escoge = (t, o, { d, c = 0, cara, propia, sub }) => new Promise(r => {
   pinta(`${cara ? `<div class="cam"><div class="fig">${gente(d.d, cara)}</div><div class="pla">${esc(d.n)}</div><button class="sal">${X.inicio}</button></div>` : `<div class="top"><span></span><button class="sal">${X.inicio}</button></div>`}<div class="esc ${cara ? 'baja' : ''}"><h2>${t}</h2><p class="sub">${sub}</p>${o.map(([i, x]) => `<button class="op" data-i="${i}">${esc(x)}</button>`).join('')}${propia ? `<form class="op prp"><label>${X.propia}<input maxlength="50" autocomplete="off" placeholder="${X.propiaPh}"></label><button class="bt" hidden>${X.seguir}</button></form>` : ''}</div>`, c);
   q('.sal').onclick = inicio; $.querySelectorAll('button.op').forEach(b => b.onclick = () => { son.sello(); r(+b.dataset.i); });
   if (propia) { const i = q('.prp input'); i.oninput = () => { q('.prp .bt').hidden = !i.value.trim(); q('.prp').scrollIntoView({ block: 'end' }); }; q('.prp').onsubmit = e => { e.preventDefault(); if (!i.value.trim()) return; d.x = i.value.trim(); son.sello(); r(PROPIA); }; }
 });
+// Qué tipo es: manda el tema con más mañas (en empate, el de la peor) y cuántas fueron.
+function tipo(d) {
+  const g = d.g.filter(i => i !== PROPIA), por = [0, 1, 2, 3].map(c => g.filter(i => clase(i) === c).length), max = Math.max(...por), c = por[clase(d.t)] === max ? clase(d.t) : por.indexOf(max);
+  return { c, por, t: X.tipos[c][g.length > 6 ? 2 : g.length > 3 ? 1 : 0][d.t % 2] };
+}
+const ficha = d => {
+  const { c, por, t } = tipo(d), temas = d.m == null ? [0, 1, 2, 3] : [d.m], de = d.m == null ? 2 : POR;
+  return `<div class="ti" style="--m:${COL[c]}">${d.m == null ? `<small>${X.masDe}: ${X.temas[c]}</small>` : ''}<h2>${t[0]}</h2><p>${t[1]}</p></div><div class="bar">${temas.map(k => `<div style="--m:${COL[k]}"><b>${X.temas[k]}</b><i style="--n:${de}"><u style="width:${por[k] / de * 100}%"></u></i><small>${X.de(por[k], de)}</small></div>`).join('')}</div><dl>${d.t === PROPIA ? '' : `<dt>${X.truco}</dt><dd>${X.trucos[d.t]}</dd>`}<dt>${X.choque}</dt><dd>${X.choques[c]}</dd></dl><h3>${X.todas}</h3><ul class="cos">${d.g.map(i => i === PROPIA ? `<li><b>${esc(d.x)}</b></li>` : `<li><b>${esc(X.c[i][2])}</b>${esc(X.c[i][0])}</li>`).join('')}</ul>`;
+};
 const bonito = (d, mio) => d.b == null ? '' : `<p class="am"><small>${mio ? X.dije : X.dijo}</small>${X.amor[d.b]}</p>`;
 const tambien = (d, t) => d.y == null ? '' : `<p class="tb"><b>${esc(t)}:</b> ${esc(X.c[d.y][0])}</p>`;
 // Todo cabe en el enlace: no hay servidor. En la versión de prueba dentro de Claude no se pone, porque nadie más podría abrirlo.
@@ -145,11 +164,11 @@ function abre() {
   } catch { return null; }
 }
 async function resultado(d, nuevo) {
-  if (nuevo) mem.pon('curso', null);
+  let nuevos = 0; if (nuevo) { mem.pon('curso', null); const alb = album(); for (const i of d.g) if (i !== PROPIA && !alb[i]) { alb[i] = d.n; nuevos++; } mem.pon('album', alb); }
   const c = await foto(d), hay = d.g.length, img = c.toDataURL('image/jpeg', .9);
-  pinta(`<div class="res ${hay ? '' : 'solo'}"><div class="top"><span></span><button class="in">${X.inicio}</button></div><div class="afi"><img alt="${esc(d.n)}: ${esc(hay ? cosa(d, d.t)[2] : X.limpio)}" src="${img}"></div>${hay ? `<div class="txt">${d.yo ? `<small>${X.espalda}</small>` : ''}<p>${esc(cosa(d, d.t)[4])}</p>${bonito(d, true)}${tambien(d, f(X.yoTambien, d))}</div>` : ''}</div><div class="pie bl"><button class="bt ma">${esc(d.yo ? X.mandarYo : f(X.mandar, d))}</button>${d.yo || !hay ? `<button class="bt tx em">${X.empezar}</button>` : `<button class="bt tx ve">${esc(f(X.ver, d))}</button>`}</div>`, color(d));
+  pinta(`<div class="res ${hay ? '' : 'solo'}"><div class="top"><span></span><button class="in">${X.inicio}</button></div><div class="afi"><img alt="${esc(d.n)}: ${esc(hay ? cosa(d, d.t)[2] : X.limpio)}" src="${img}"></div>${hay ? `<div class="txt">${d.yo ? `<small>${X.espalda}</small>` : ''}<p>${esc(cosa(d, d.t)[4])}</p>${ficha(d)}${bonito(d, true)}${tambien(d, f(X.yoTambien, d))}${nuevos ? `<button class="bt cl alb">${X.nuevos(nuevos)}</button>` : ''}</div>` : ''}</div><div class="pie bl"><button class="bt ma">${esc(d.yo ? X.mandarYo : f(X.mandar, d))}</button>${d.yo || !hay ? `<button class="bt tx em">${X.empezar}</button>` : `<button class="bt tx ve">${esc(f(X.ver, d))}</button>`}</div>`, color(d));
   if (nuevo) { son.foto(); const x = document.createElement('div'); x.className = 'flash'; $.append(x); setTimeout(() => x.remove(), 600); }
-  q('.in').onclick = inicio; const ve = q('.ve'); if (ve) ve.onclick = () => { son.tic(); recibe(d); }; const em = q('.em'); if (em) em.onclick = () => { son.tic(); arma(); };
+  q('.in').onclick = inicio; const al2 = q('.alb'); if (al2) al2.onclick = () => { son.tic(); verAlbum(); }; const ve = q('.ve'); if (ve) ve.onclick = () => { son.tic(); recibe(d); }; const em = q('.em'); if (em) em.onclick = () => { son.tic(); arma(); };
   const frase = i => { if (i === PROPIA) return `“${d.x}”`; const x = cosa(d, i)[3]; return x[0].toUpperCase() + x.slice(1); };
   q('.ma').onclick = () => { son.tic(); manda(() => d.yo && hay ? f(X.msjYo, { a: cosa(d, d.t)[2] }) : hay ? f(X.msj, { n: d.n, y: frase(d.t), p: X.penas[d.p].replace(/^./, c => c.toLowerCase()) }) : d.yo ? X.msjYoLimpio : f(X.msjLimpio, d), img, !d.yo, hay ? d : null); };
 }
