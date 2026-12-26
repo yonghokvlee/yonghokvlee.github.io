@@ -268,9 +268,10 @@ function cosechar(m, c, justo) {
   const pts = c.dorada ? 1000 : punto === 'pasada' ? 20 : f.puntos * Math.min(m.combo, 10) * (justo ? 2 : 1) * (punto === 'lista' ? 2 : 1);
   m.puntos += pts;
   if (c.dorada) m.doradas++;
+  if (m.salva && ++m.salva.n <= 3) ev(m, 'salva', { n: m.salva.n, x: c.x, y: c.y });
   if (m.cor !== undefined) {
-    m.comidas = (m.comidas || 0) + 1; if (++m.cuentaCor >= m.paga) { m.cuentaCor = 0; if (m.cor < m.corTope) cura(m, c.x, c.y); }
-    if (c.dorada && m.hab.oro && m.cor < m.corTope) cura(m, c.x, c.y);
+    m.comidas = (m.comidas || 0) + 1; if (!m.salva && ++m.cuentaCor >= m.paga) { m.cuentaCor = 0; if (m.cor < m.corTope) cura(m, c.x, c.y); }
+    if (c.dorada && m.hab.oro && !m.salva && m.cor < m.corTope) cura(m, c.x, c.y);
   }
   if (!c.extra) { if (m.torre) m.torre.push(c); else m.frutas++; m.turno++; }
   if (c.orden) { m.orden = Math.max(m.orden, c.orden); }
@@ -351,9 +352,17 @@ function morderVerdura(m, c) {
 
 // En el árbol sin fin los tropiezos cuestan un corazón, no fruta. La cáscara aguanta el primero de cada piso.
 function duele(m) {
-  if (m.cor === undefined || m.terminado) return;
+  m.golpes = (m.golpes || 0) + 1;
+  if (m.cor === undefined || m.terminado || m.fallo || m.salva) return;
   if (m.cascaras > 0) { m.cascaras--; ev(m, 'cascara', { x: m.j.x, y: m.j.y - 60 }); return; }
-  m.cor = Math.max(0, m.cor - 1); ev(m, 'corazon', { n: -1, x: m.j.x, y: m.j.y - 60 }); if (!m.cor && !m.fallo) { m.fallo = true; ev(m, 'falla', {}); }
+  m.cor = Math.max(0, m.cor - 1); ev(m, 'corazon', { n: -1, x: m.j.x, y: m.j.y - 60 }); if (m.cor) return;
+  // El último salto, una vez por árbol: sale disparado hacia arriba entre una lluvia de fruta, y tres frutas antes de pisar le devuelven un corazón.
+  if (m.yaSalvo || !['arbol', 'jefe'].includes(m.nivel.tipo)) { m.fallo = true; ev(m, 'falla', {}); } else { m.yaSalvo = true; m.salva = { n: 0, t: 0 }; ev(m, 'ultimoSalto', { x: m.j.x, y: m.j.y }); }
+}
+function salvar(m, dt) {
+  const q = m.salva, j = m.j; if (!q.t) { if (j.colg) soltarColgante(m); j.viaje = null; j.estado = 'aire'; j.sup = null; j.vy = -1500; j.vx *= 0.4; j.tAire = 9; j.efecto = null; j.tEfecto = 0; j.flota = 0; for (let i = 0; i < 9; i++) m.sueltas.push({ c: null, fruta: ['banana', 'mango', 'coco'][i % 3], x: j.x + (i % 2 ? 1 : -1) * (40 + i * 30), y: j.y - 230 - i * 62, vx: 0, vy: -420, vida: 6, espera: 0, leve: true }); }
+  q.t += dt; j.invul = 0.4; if (j.vy > 380) j.vy = 380; if (m.terminado) { m.salva = null; m.cor = 1; return; }
+  if (q.n >= 3) { m.salva = null; j.invul = 1.5; cura(m, j.x, j.y - 80); ev(m, 'salvado', { x: j.x, y: j.y - 80 }); } else if (q.t > 0.3 && (j.estado === 'suelo' || q.t > 12)) { m.salva = null; m.fallo = true; ev(m, 'falla', {}); }
 }
 function cura(m, x, y) { m.curas = (m.curas || 0) + 1; m.cor = Math.min(m.corTope, m.cor + 1); ev(m, 'corazon', { n: 1, x, y }); }
 
@@ -436,7 +445,7 @@ function moverJugador(m, e, dt) {
   if (n.viaje) { if (m.terminado) { j.x += j.vx * dt; return; } moverCarro(m, e, dt); return; }
   if (j.viaje) { viajar(m, dt); return; }
   // Quedan pocas y llevan rato sin caer: Tuca se ofrece a llevar hasta la que falta, para no recorrer todo el árbol otra vez.
-  if (!m.rescate && j.estado === 'suelo' && m.t - m.ultimaFruta > 15 && m.t > (m.tBusca || 0) && !m.terminado && !m.ultima && n.tipo === 'arbol' && (n.objetivo || 'todas') === 'todas' && !n.vuelos) {
+  if (!m.rescate && j.estado === 'suelo' && m.t - m.ultimaFruta > 24 && m.t > (m.tBusca || 0) && !m.terminado && !m.ultima && n.tipo === 'arbol' && (n.objetivo || 'todas') === 'todas' && !n.vuelos) {
     m.tBusca = m.t + 1; const f = m.colg.filter((c) => c.clase === 'fruta' && !c.extra && !c.dorada && !c.tomado && (!m.maxOrden || c === turno(m))).sort((a, b) => Math.abs(a.y - j.y) - Math.abs(b.y - j.y));
     if (f.length && (m.maxOrden || f.length <= 4) && Math.hypot(f[0].x - j.x, f[0].y - j.y) > 380) { m.rescate = { x: f[0].x, y: f[0].y + F.manos - 70, t: 9, fruta: f[0].fruta }; m.tBusca = m.t + 20; }
   }
@@ -634,10 +643,10 @@ function moverSueltas(m, dt) {
     return false;
   };
   for (const o of m.sueltas) {
-    o.vida -= dt; o.espera -= dt; o.vy += 2000 * dt; o.x += o.vx * dt; o.y += o.vy * dt;
+    o.vida -= dt; o.espera -= dt; o.vy = o.leve ? Math.min(230, o.vy + 700 * dt) : o.vy + 2000 * dt; o.x += o.vx * dt; o.y += o.vy * dt;
     if (piso(o, dt)) { o.vy = -Math.abs(o.vy) * 0.5; if (o.vy > -90) o.vy = 0; o.vx *= 0.85; }
-    if (o.espera <= 0 && Math.abs(o.x - j.x) < 46 && Math.abs(o.y - 20 - (j.y - 40)) < 66) {
-      o.vida = -1; o.listo = true; if (o.c) { o.c.suelta = false; if (m.torre) m.torre.push(o.c); else m.frutas++; } else m.puntos += 60; ev(m, 'recoge', { fruta: o.fruta, x: o.x, y: o.y });
+    if (o.espera <= 0 && Math.abs(o.x - j.x) < (o.leve ? 70 : 46) && Math.abs(o.y - 20 - (j.y - 40)) < 66) {
+      o.vida = -1; o.listo = true; if (o.c) { o.c.suelta = false; if (m.torre) m.torre.push(o.c); else m.frutas++; } else { m.puntos += 60; if (m.salva && ++m.salva.n <= 3) ev(m, 'salva', { n: m.salva.n, x: o.x, y: o.y }); } ev(m, 'recoge', { fruta: o.fruta, x: o.x, y: o.y });
     } else if (o.vida <= 0) {
       o.listo = true;
       if (o.c) {
@@ -731,6 +740,8 @@ export function paso(m, e, dt = DT) {
   if (j.estela > 0) j.estela -= dt;
   if (j.tEfecto > 0) { j.tEfecto -= dt; if (j.tEfecto <= 0) { ev(m, 'finEfecto', { efecto: j.efecto }); j.efecto = null; } }
 
+  if (m.fallo && m.cor === 0) e = { x: 0, salto: false }; // sin corazones ya no responde
+  if (m.salva) salvar(m, dt);
   moverJugador(m, e, dt);
   moverColgantes(m, dt);
   moverSueltas(m, dt);
@@ -840,8 +851,9 @@ function moverMarea(m, dt) {
   const falta = q.y - j.y, v = q.v * (falta > 900 ? 2.2 : falta < 260 ? 0.75 : 1) * (m.hab.calma || 1);
   if (q.sigue && m.refugio && q.y > m.refugio[1] + q.sigue) q.y = Math.max(m.refugio[1] + q.sigue, q.y - 700 * dt); // las nubes suben con uno: una caída nunca llega hasta el suelo
   if (q.freno > 0) q.freno -= dt; else q.y = Math.max(q.tope ?? m.nivel.y0, q.y - v * dt);
+  if (m.salva && j.y > q.y + 60) { m.salva = null; m.fallo = true; ev(m, 'falla', {}); return; }
   if (j.y > q.y + 14 && j.invul <= 0 && !j.viaje) {
-    if (j.colg) soltarColgante(m); j.estado = 'aire'; j.sup = null; j.vx = 0; j.tAire = 9; j.rayo = 0; j.flota = 0; j.invul = 0.9; q.y += q.v ? (m.cor === undefined ? 90 : 340) : 0; q.freno = m.cor === undefined ? 1.3 : 2.2;
+    if (j.colg) soltarColgante(m); j.estado = 'aire'; j.sup = null; j.vx = 0; j.tAire = 9; j.rayo = 0; j.flota = 0; j.invul = 0.9; q.y += q.v ? (m.cor === undefined ? 90 : 300) : 0; q.freno = m.cor === undefined ? 1.3 : 3;
     // Sale disparado hacia la rama seca más cercana: el susto cuesta tiempo, no el árbol.
     let mejor = null, d = 1e9; for (const s of m.sup) { if (s.tipo !== 'rama' || s.quiebra || s.meta) continue; const x = (s.p[0][0] + s.p.at(-1)[0]) / 2, y = alturaEn(s, x), e = Math.abs(x - j.x) * 0.5 + (q.y - y); if (y < q.y - 90 && e < d) { d = e; mejor = [x, y]; } }
     if (m.refugio && (!q.v || m.refugio[1] < q.y - 60)) mejor = m.refugio; // vuelve a la última rama pisada: mojarse nunca adelanta

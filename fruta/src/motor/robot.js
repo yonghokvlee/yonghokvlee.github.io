@@ -136,7 +136,7 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
   let tAvance = 0, tope0 = -1, tOrilla = -9, orilla = 1;
   // Ante un guardia, una persona no se lanza si ya casi abre los ojos.
   let tFlota = 0; const yaMira = () => m.vigia && (m.vigia.t % m.vigia.per) > m.vigia.per - m.vigia.abre - 1.1;
-  while (!m.terminado && m.cor !== 0 && m.t < tope && m.t - tAvance < atasco) {
+  while (!m.terminado && !(m.fallo && m.cor === 0) && m.t < tope && m.t - tAvance < atasco) {
     if (j.estado !== 'aire' && yaMira() && !j.viaje) { correr({ x: 0, salto: false }, DT * 4); continue; }
     if (m.jugo >= 1 && !(m.frenesi > 0) && !m.ultima && j.estado !== 'aire' && !j.viaje && !yaMira() && azar() < 0.35) { correr({ x: 0, salto: false, rescate: 2 }, DT); continue; }
     if (m.rescate?.fruta && j.estado === 'suelo' && azar() < 0.3) { correr({ x: 0, salto: false, rescate: 1 }, DT); while (j.viaje && !m.terminado) correr({ x: 0, salto: false }, DT); continue; }
@@ -150,6 +150,7 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
     if (j.estado === 'aire' || (j.estado === 'suelo' && m.zonas.length && enZona(m, ['agua']))) {
       // Flotando en agua, burbujas o viento: va hacia la fruta que falta y sale por un lado si ya no hay.
       let x = 0, salto = false;
+      if (m.salva && m.salva.t > demora * 0.5) { let d = 1e9, q = null; for (const o of m.sueltas) { const e = Math.abs(o.x - j.x) + Math.abs(o.y - j.y) * 0.4; if (o.leve && e < d) { d = e; q = o; } } if (q && Math.abs(q.x - j.x) > 20) x = azar() < 0.9 - error ? Math.sign(q.x - j.x) : 0; }
       if (m.zonas.length && enZona(m, ['agua', 'burbuja', 'viento'])) {
         // Solo cuenta la fruta que está dentro; si no queda, nada o vuela hacia la orilla más cercana al siguiente destino.
         const z = m.zonas.find((k) => ['agua', 'burbuja', 'viento'].includes(k.tipo) && j.x >= k.x && j.x <= k.x + k.w && j.y - 40 >= k.y - 160 && j.y - 60 <= k.y + k.h), meta = new Set(metasDe(m, grafos));

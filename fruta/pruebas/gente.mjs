@@ -11,7 +11,7 @@ if (process.send) {
     const n = nivelDe(id), g = [alcance(n, 'coati', false), alcance(n, 'coati', true)], r = [];
     for (const q of quienes) { const p = GENTE[q], az = azar(q * 91 + id.length * 7 + 3); let k, t = 0, muere = 0;
       // Sin corazones se empieza de nuevo, y desde la segunda vez con uno más, hasta que se acaba la paciencia.
-      do { const m = crearMundo(n, p.animal); if (m.cor) m.cor = m.corTope = Math.min(6, m.cor + Math.max(0, muere - 1)); k = jugar(n, { ...p, azar: az, tope: p.paciencia * 1.6 - t, atasco: Math.max(60, p.paciencia * 0.45), grafos: g, mundo: m }).m; t += k.t; if (k.cor === 0) muere++; } while (k.cor === 0 && t < p.paciencia);
+      do { const m = crearMundo(n, p.animal); if (m.cor) m.cor = m.corTope = Math.min(6, m.cor + Math.max(0, muere - 1)); k = jugar(n, { ...p, azar: az, tope: p.paciencia * 1.6 - t, atasco: Math.max(60, p.paciencia * 0.45), grafos: g, mundo: m }).m; t += k.t; if (k.fallo && k.cor === 0) muere++; } while (k.fallo && k.cor === 0 && t < p.paciencia);
       r.push({ q, t: Math.round(t), muere, ok: !!k.terminado, hojas: k.terminado ? resultado(k).hojas.filter(Boolean).length : 0, puntos: k.terminado ? resultado(k).puntos : 0, vuelos: k.vuelos, faltan: k.total - k.frutas, puaj: k.puaj }); }
     process.send({ id, modo: n.modo || 'normal', r });
   });

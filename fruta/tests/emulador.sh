@@ -36,7 +36,8 @@ print(X // c, Y // c) if c > 40 else print(0, 0)
 P
 # Espera a que aparezca un botón naranja y lo toca (el emulador es mucho más lento que un teléfono).
 naranja() { for q in $(seq 12); do foto "$1" >/dev/null; B=$(python3 /tmp/naranja.py "pruebas-android/$1.png"); [ "$B" != "0 0" ] && break; sleep 4; done; echo "$1: botón $B"; [ "$B" != "0 0" ]; adb shell input tap $B; }
-naranja portada; sleep 14; foto intro; toca 50 50; sleep 6; naranja elegir; sleep 25; foto arbol
+# La cortina entre escenas es de un solo color: se espera a que termine de abrirse (hasta 30 s más) antes de juzgar la foto.
+naranja portada; sleep 14; for q in $(seq 10); do foto intro; [ "$(stat -c %s pruebas-android/intro.png)" -gt 100000 ] && break; sleep 3; done; toca 50 50; sleep 6; naranja elegir; sleep 25; foto arbol
 # Mano derecha: saltar y soltar, unas cuantas veces.
 adb shell dumpsys gfxinfo $A reset >/dev/null || true
 for v in 1 2 3 4 5 6; do toca 80 70; sleep 1; toca 80 70; sleep 1; done; foto juega

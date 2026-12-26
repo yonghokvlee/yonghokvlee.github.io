@@ -27,7 +27,7 @@ Fonts
 ﻿Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
 Copyright 2021 The Dongle Project Authors (https://github.com/yangheeryu/Dongle) 
 Copyright 2018 The Jua Project Authors
-Copyright (c) 2011, Rodrigo Fuenzalida (www.rfuenzalida.com|hello@rfuenzalida.com),
+Copyright (c) 2011, Rodrigo Fuenzalida (www.rfuenzalida.com|hello@rfuenzalida.com), with Reserved Font Name Titan.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

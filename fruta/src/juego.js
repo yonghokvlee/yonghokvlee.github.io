@@ -12,7 +12,7 @@ import { son, nota, tocar, agachar, acelerar, compas, lazo, sinLazos } from './s
 import { G, guardar } from './guardar.js';
 import { L, nombreNivel } from './textos.js';
 import { mundoDe } from './sinfin.js';
-import { letrero, descanso, final, cuida, piso as nombrePiso } from './ui_sinfin.js';
+import { letrero, descanso, final, cuida, perdida, salvado as nombreSalvado, piso as nombrePiso } from './ui_sinfin.js';
 
 const OSCURO = 0x4a2618;
 
@@ -199,12 +199,15 @@ export class Juego {
       case 'pedidoSi': son('pedido_si', { v: 0.8 }); this.ui.pedido(m, 1); break;
       case 'pedidoNo': son('pedido_no', { v: 0.6 }); this.ui.pedido(m, -1); break;
       case 'corazon': if (v.n > 0) { son('pedido_si', { v: 0.8 }); e.letrero('♥', v.x, v.y - 60, { tam: 60, color: 0xff6a7a, d: 1.1 }); } else { e.letrero('−♥', v.x, v.y - 70, { tam: 54, color: 0xff6a7a, d: 1 }); this.camaraLenta(0.35, 0.3); if (!G.vistos.cor && !this.corrida && m.cor) { G.vistos.cor = 1; this.ui.nota(cuida()); } } break;
+      case 'ultimoSalto': son('secreto', { v: 0.9, tono: -5 }); son(`voz_${animal}_uy`, { v: 0.9 }); this.camaraLenta(0.3, 1.1); e.cam.golpe = 1; e.cam.tz = 0.86; e.cam.vel = 5; e.estallido('estrella', v.x, v.y - 40, 22, 620, { color: 0xff6a7a, d: 0.9, roce: 1.4 }); break;
+      case 'salva': son('zas', { v: 0.8, tono: v.n * 3 }); this.camaraLenta(0.45, 0.25); break;
+      case 'salvado': son('flor', { v: 1 }); son(`voz_${animal}_yupi`, { v: 1, espera: 0.1 }); e.cam.tz = 1; e.letrero(nombreSalvado(), v.x, v.y - 90, { tam: 62, color: 0xffe14d, d: 1.4 }); e.estallido('estrella', v.x, v.y, 34, 700, { color: 0xffe14d, d: 1, roce: 1.4 }); break;
       case 'cascara': son('coco_rompe', { v: 0.8 }); e.estallido('punto', v.x, v.y, 16, 420, { color: 0xffe14d, g: 900, d: 0.7 }); break;
       case 'cadena': e.cam.golpe = 0.5; for (let i = 1; i < 9; i++) e.chispa('estrella', v.x + (v.x1 - v.x) * i / 9, v.y + (v.y1 - v.y) * i / 9, { color: 0xffe14d, d: 0.35 + i * 0.03, e0: 1.1, e1: 0.2 }); break;
       case 'iman': son('agarre', { v: 0.3, tono: 7 }); break;
       case 'falla': if (this.corrida) { const c = this.corrida; son(`voz_${animal}_uy`, { v: 1 }); tocar(null); this.camaraLenta(0.25, 0.9); setTimeout(() => { if (this.m === m) final(this.ui, c, m); }, 1300); break; }
         G.fallos = [m.nivel.id, (G.fallos?.[0] === m.nivel.id ? G.fallos[1] : 0) + 1]; guardar(); if (m.cor === 0) this.camaraLenta(0.3, 0.5);
-        son(`voz_${animal}_uy`, { v: 0.9 }); this.ui.cartel(L.x.seAcabo[m.nivel.ladoB] || L.x.otraVez, '', 1.4); setTimeout(() => { if (this.m === m && !this.pausa) this.ui.telon(() => this.abrir(m.nivel.id)); }, 700); break;
+        son(`voz_${animal}_uy`, { v: 0.9 }); if (m.cor !== 0) this.ui.cartel(L.x.seAcabo[m.nivel.ladoB] || L.x.otraVez, '', 1.2); setTimeout(() => { if (this.m === m && !this.pausa) perdida(this.ui, m, () => this.abrir(m.nivel.id)); }, 900); break;
       case 'marea': son(m.marea.tipo === 'lava' ? 'jefe_golpe' : 'agua', { v: 0.8 }); son(`voz_${animal}_uy`, { v: 0.9 }); e.reaccionar('golpe', 0.9); e.cam.golpe = 1; e.estallido(m.marea.tipo === 'agua' ? 'gota' : 'humo', v.x, v.y, 18, 420, { color: { agua: 0xbfeaff, lava: 0xffb04a, niebla: 0xf4ffff }[m.marea.tipo], g: 700, d: 0.8, dir: -1.57, abre: 2.2 }); break;
       case 'nada': son('burbuja', { v: 0.6 }); e.estallido('zonas/burbuja.webp', v.x, v.y - 40, 4, 120, { d: 0.7, e0: 0.4, e1: 0.8, a: 0.8 }); break;
       case 'jefeListo': son('hoja', { v: 0.8 }); e.letrero(L.x.ahora, v.x, v.y - 60, { tam: 46, color: 0xb8ffb0, d: 1.1 }); break;
