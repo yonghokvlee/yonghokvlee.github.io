@@ -11,10 +11,12 @@ const mitad = l => `<section class="mitad l${l}" data-l="${l}" aria-label="${X.T
 const mesa = centro => X.pintar(`<div class="mesa2">${mitad(1)}<div class="medianera">${centro}</div>${mitad(0)}</div>`);
 const equis = (a = "dejarGestos") => X.barra("equis", a, X.T.cerrar);
 
-/** Antes de empezar, el mismo teléfono enseña dónde se sienta cada lado: no hace falta leer reglas. */
+/** La primera vez, las reglas son esta tira y nada más: se repite sola de cara a los dos lados mientras se acomodan. */
+const nueva = () => !(S().gan[0] + S().gan[1]), tira = () => `<div class="reglas">${["_actua1", "_adivina", "_toca"].map((id, i) => `<figure style="--i:${i}"><div>${X.img(id, false)}${i ? "" : X.img("_actua2", false)}</div><figcaption>${X.T.pasos[i]}</figcaption></figure>`).join("")}</div>`;
+/** Antes de empezar, el teléfono en medio enseña dónde se sienta cada lado. */
 export function iniciar(x) {
-  X = x; parar(); escampa(); X.vista("gestos"); X.quitarHoja(); N.despierta(true); G = nuevo(Math.random, sale); const T = X.T, l = G.act; mesa(`<p>${T.gesComo}</p>${equis()}`);
-  tapa(l, `${ficha(l)}<b>${T.equipos[l]}</b><small>${T.aquiEmpiezan}</small><button class="btn" data-a="verGestos">${T.tomarlo}</button>`, "toca"); tapa(1 - l, `${ficha(1 - l)}<b>${T.equipos[1 - l]}</b><small>${T.aquiBuscan}</small>`, "toca");
+  X = x; parar(); escampa(); X.vista("gestos"); X.quitarHoja(); N.despierta(true); G = nuevo(Math.random, sale, nueva()); const T = X.T, l = G.act; mesa(`<p>${T.gesComo}</p>${equis()}`); const cl = nueva() ? "toca llena" : "toca", lugar = (q, x) => (nueva() ? `<div class="quien">${ficha(q)}<b>${T.equipos[q]}</b></div>${tira()}` : `${ficha(q)}<b>${T.equipos[q]}</b>`) + (x ? `<small>${x}</small>` : "");
+  tapa(l, `${lugar(l, nueva() ? T.aquiEmpiezan : T.empiezan)}<button class="btn" data-a="verGestos">${T.tomarlo}</button>`, cl); tapa(1 - l, lugar(1 - l, nueva() ? T.aquiBuscan : ""), cl);
 }
 export function parar() { turno++; listo = false; clearInterval(reloj); V.callar(); M.parar(); }
 /** Pantalla secreta: las dos cartas llegan boca abajo; quien actúa se aparta, las voltea y escoge una. */
@@ -22,14 +24,14 @@ let volteada = 0, espera = 0;
 export function ver() {
   parar(); escampa(); const T = X.T, par = dos(G), l = G.act; M.golpe("carta");
   const mio = G.de.some(d => d != null) ? `<div class="mio"><div class="tab">${G.ord[l].map(k => `<i class="fi${osc(G.car[k])}${G.de[k] != null ? " puesta e" + G.de[k] : par.includes(k) ? " cual" : ""}" style="--papel:${PAPEL[G.car[k]]}">${X.img(G.car[k])}${G.de[k] != null ? ficha(G.de[k]) : ""}</i>`).join("")}</div></div>` : ""; // cuál le sirve a su línea
-  X.pintar(`${equis("salirGestos")}<div class="medio secreta tapada a${G.act}" data-a="voltear"><h2>${T.apartese}</h2><div class="par">${par.map(k => { const id = G.car[k]; return `<button class="carta${osc(id)}" data-a="actuar" data-v="${k}" style="--papel:${PAPEL[id]}"><div class="fig">${X.img(id, false)}</div><div class="nom">${solo(id)}</div></button>`; }).join("")}</div>${mio}<p>${T.sinHablar}</p></div><div class="pie"><button class="btn grande" data-a="voltear">${T.verMias}</button></div>`);
+  X.pintar(`${equis("salirGestos")}<div class="medio secreta tapada a${G.act}" data-a="voltear"><h2>${T.apartese}</h2><div class="par">${par.map(k => { const id = G.car[k]; return `<button class="carta${osc(id)}" data-a="actuar" data-v="${k}" style="--papel:${PAPEL[id]}"><div class="fig">${X.img(id, false)}</div><div class="nom">${solo(id)}</div></button>`; }).join("")}</div>${mio}<p>${T.sinTocar}</p></div><div class="pie"><button class="btn grande" data-a="voltear">${T.verMias}</button></div>`);
 }
 export function voltear() { const e = $(".tapada"); if (!e) return; e.classList.remove("tapada"); delete e.dataset.a; $(".pie").style.visibility = "hidden"; e.querySelector("h2").textContent = X.T.escojaGes; volteada = performance.now(); M.golpe("carta"); }
 /** Ya escogió: deja el teléfono en medio y a los tres segundos corre el tiempo para los dos lados. */
 export async function actuar(k) {
   if (!G || G.k != null || performance.now() - volteada < 600) return; G.k = k; // el dedo que volteó no escoge
   const t = ++turno, T = X.T; await V.despertar(); if (t !== turno) return;
-  mesa(`<div class="pon"><b class="tres">4</b><span>${T.enLaMesa}</span></div>`); $(".mesa2").classList.add("quieta"); for (const l of [0, 1]) tapa(l, `${ficha(l)}<b>${T.equipos[l]}</b><small>${l === G.act ? T.sinTocar : T.unToque}</small>`, "lado");
+  mesa(`<div class="pon"><b class="tres">4</b><span>${T.enLaMesa}</span></div>`); $(".mesa2").classList.add("quieta"); for (const l of [0, 1]) tapa(l, `${ficha(l)}<b>${T.equipos[l]}</b>${l === G.act ? `<small>${T.sinTocar}</small>` : ""}`, "lado");
   for (const n of [4, 3, 2, 1]) { const e = $(".tres"); e.textContent = n; e.animate([{ transform: "scale(1.6)" }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,1.7,.4,1)" }); M.nota(60 + (4 - n) * 4, 1); await dormir(900); if (t !== turno) return; }
   $(".mesa2").classList.remove("quieta"); tapa(G.act, ""); espera = VENTAJA; aguarda(); $(".medianera").innerHTML = `<div class="tiempo"><i></i><b>${TURNO}</b></div>${equis("salirGestos")}`; M.nota(79, 1.2); N.vibra(); listo = true; quedan = TURNO * 1000; if (X.S.musica !== false) M.empezar();
   let antes = performance.now(), ult = TURNO; clearInterval(reloj); reloj = setInterval(() => {
@@ -62,9 +64,9 @@ export async function tocar(l, p) {
   await destapa(r.k, l, t); if (t !== turno) return; tapa(0, ""); tapa(1, ""); if (r.gana) return gana(l, r, t); siguiente();
 }
 async function gana(l, r, t) {
-  const T = X.T; G.fin = true; for (const p of r.linea || []) { $(`.mitad.l${l} [data-p="${p}"]`).classList.add("lin"); M.nota(76 + r.linea.indexOf(p) * 4, 1.2); await dormir(190); if (t !== turno) return; }
+  const T = X.T; G.fin = true; const suyas = r.linea ? r.linea.map(p => G.ord[l][p]) : [...G.de.keys()].filter(k => G.de[k] === l); for (const p of r.linea || []) { $(`.mitad.l${l} [data-p="${p}"]`).classList.add("lin"); M.nota(76 + r.linea.indexOf(p) * 4, 1.2); await dormir(190); if (t !== turno) return; }
   S().gan[l]++; sale = 1 - l; for (const [k, d] of G.de.entries()) if (d != null) { const n = POR[G.car[k]].n; X.S.album[n] = (X.S.album[n] || 0) + 1; } J.anotarDia(X.S, J.dia()); X.guardar(); const g = document.createElement("div"); g.className = "gritar" + (l ? " alla" : ""); g.innerHTML = "<span>¡Lotería!</span>"; app.append(g); setTimeout(() => g.remove(), 1900); V.decir(["loteria"]); M.golpe("gana"); lluvia(); N.vibra(true);
-  await dormir(1500); if (t !== turno) return; for (const x of [0, 1]) tapa(x, `<b>${x === l ? T.ganaEq : T.revancha}</b><span class="marcador">${ficha(x)}<em>${S().gan[x]}</em><em>${S().gan[1 - x]}</em>${ficha(1 - x)}</span>`, x === l ? "si" : "");
+  await dormir(1500); if (t !== turno) return; for (const x of [0, 1]) tapa(x, `${x === l ? `<div class="trio">${suyas.map(k => `<i class="fi${osc(G.car[k])}" style="--papel:${PAPEL[G.car[k]]}">${X.img(G.car[k])}${ficha(l)}</i>`).join("")}</div>` : ""}<b>${x === l ? T.ganaEq : T.revancha}</b><span class="marcador">${ficha(x)}<em>${S().gan[x]}</em><em>${S().gan[1 - x]}</em>${ficha(1 - x)}</span>`, x === l ? "si" : "");
   $(".medianera").innerHTML = `<button class="btn b2" data-a="finGestos">${T.inicio}</button><button class="btn" data-a="otraGestos">${T.otraGes}</button>`;
 }
 // Dos manos a la vez: el clic solo cuenta el primer dedo, por eso se escucha cada dedo que baja.

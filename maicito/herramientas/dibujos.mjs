@@ -77,6 +77,16 @@ const F = {
   arpa: [PAPEL.salvia, rep(7, i => ln(`M${34 + i * 7} ${22 + [0, 4, 7, 8, 6, 2, -3][i]}V${84 - i * 9.4}`, M, 1.8)) + p("M22 90Q18 88 20 82L74 12L82 18L32 90Z", O) + p("M24 88V14Q24 8 30 10Q48 30 76 8Q86 4 86 14Q84 22 76 22Q50 40 32 26V84Z", Y) + r(16, 87, 34, 8, M) + c(82, 13, 5, R)],
   rana: [PAPEL.maiz, p("M26 62C8 62 4 82 14 92H36ZM74 62C92 62 96 82 86 92H64Z", G) + p("M22 60C22 40 34 32 50 32C66 32 78 40 78 60C78 82 66 90 50 90C34 90 22 82 22 60Z", J) + p("M36 68Q50 62 64 68Q64 88 50 88Q36 88 36 68Z", C, 1.8) + c(32, 28, 11, J) + c(68, 28, 11, J) + c(32, 27, 6, W, 2) + c(68, 27, 6, W, 2) + o(33, 27, 3) + o(67, 27, 3) + ln("M30 50Q50 64 70 50", K, 3) + p("M30 92L24 98M36 92V99M42 92L46 98M70 92L76 98M64 92V99M58 92L54 98", "none", 4) + o(26, 56, 2.4, G) + o(74, 56, 2.4, G)],
 };
+// Láminas de cómo se juega: la abuela hace de gallo (dos posturas, para que aletee), su lado adivina y una mano toca la carta.
+const manga = d => ln(d, K, 18) + ln(d, R, 12.6), puno = (x, y) => c(x, y, 6, S, 2.4);
+const abuela = (brazos, lineas) => p("M22 101Q22 74 38 68H62Q78 74 78 101Z", R) + p("M35 101V80Q50 86 65 80V101Z", C, 2.2) + brazos + cuello() + c(50, 13, 10, H) + e(50, 40, 22, 23, H) + cara(50, 44, S, "M-4 9Q0 6 4 9") + p("M34 40Q36 24 50 24Q64 24 66 40Q58 32 50 32Q42 32 34 40Z", H) + c(43.5, 43, 6, "none", 2) + c(56.5, 43, 6, "none", 2) + ln("M49.5 43H50.5", K, 2) + o(38, 51, 2.6, P) + o(62, 51, 2.6, P) + lineas;
+const cabeza = (x, y, pelo, ropa, t = S) => g(`translate(${x} ${y})`, p("M-24 60V34Q-22 22 -8 20H8Q22 22 24 34V60Z", ropa), r(-6, 12, 12, 12, t), e(0, 0, 15, 17, t), pelo, o(-5, -2), o(6, -2), p("M-6 5Q1 3 8 5Q7 14 1 14Q-5 14 -6 5Z", R, 1.8));
+Object.assign(F, {
+  _actua1: [PAPEL.arena, abuela(manga("M31 76L9 56L25 62") + manga("M69 76L91 56L75 62") + puno(27, 65) + puno(73, 65), ln("M4 40Q8 34 14 32M96 40Q92 34 86 32", B, 2.6))],
+  _actua2: [PAPEL.arena, abuela(manga("M31 76L10 91L27 84") + manga("M69 76L90 91L73 84") + puno(29, 82) + puno(71, 82), ln("M3 74Q3 80 5 84M97 74Q97 80 95 84", B, 2.6))],
+  _adivina: [PAPEL.cielo, cabeza(29, 60, p("M-16 -4Q-16 -20 0 -20Q16 -20 16 -4Q8 -11 0 -10Q-8 -11 -16 -4Z", N) + p("M-15 2Q-22 10 -17 22Q-12 14 -12 7ZM15 2Q22 10 17 22Q12 14 12 7Z", N), G) + cabeza(73, 64, p("M-15 -5Q-13 -19 1 -19Q14 -19 15 -5L24 -4Q24 -8 14 -9Q0 -13 -15 -5Z", B), Y) + p("M22 3H78Q84 3 84 9V29Q84 35 78 35H60L52 43L49 35H22Q16 35 16 29V9Q16 3 22 3Z", W) + g("translate(33 3) scale(.34)", F.gallo[1])],
+  _toca: [PAPEL.maiz, g("rotate(-5 46 40)", r(14, 1, 62, 74, PAPEL.salvia, 4), g("translate(17 6) scale(.56)", F.gallo[1])) + g("translate(0 4)", p("M52 101V84L41 73Q37 68 41 65Q45 62 50 66L57 72V42Q57 36 62.5 36Q68 36 68 42V60Q69 57 74 58Q78 59 78 64Q80 61 84 63Q88 65 88 70V84Q88 92 84 101Z", S), ln("M68 60V70M78 64V72", K, 2)) + ln("M84 38L91 33M86 48H94", R, 3.4)],
+});
 export const FONDO = Object.fromEntries(Object.entries(F).map(([k, v]) => [k, v[0]]));
 /** Dos planchas: la de color va sin contorno negro; la completa sirve para sacar la plancha negra. */
 export const planchas = id => { const a = F[id][1]; return { fondo: F[id][0], color: a.replaceAll(`stroke="${K}"`, 'stroke="none"'), todo: a }; };

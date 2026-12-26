@@ -37,8 +37,9 @@ test("la privacidad está completa en los tres idiomas y dice lo que hace la app
 });
 test("gestos: los dos lados tienen las mismas nueve cartas, siempre hay carta que escoger y toda partida la gana alguien", () => {
   const rnd = J.semilla("gestos"), ids = new Set(CARTAS.map(c => c.id)), F = Object.values(GE.FAMILIAS).flat(); let turnos = 0, lineas = 0; assert.ok(F.every(x => ids.has(x)) && new Set(F).size === F.length && Object.values(GE.FAMILIAS).every(f => f.length >= 3));
+  assert.ok(GE.FACILES.length > 9 && GE.FACILES.every(x => F.includes(x)));
   for (let q = 0; q < 600; q++) {
-    const G = GE.nuevo(rnd); assert.equal(new Set(G.car).size, 9); for (const o of G.ord) assert.deepEqual([...o].sort(), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    const primera = q % 3 === 0, G = GE.nuevo(rnd, 0, primera); if (primera) assert.ok(G.car.every(x => GE.FACILES.includes(x))); assert.equal(new Set(G.car).size, 9); for (const o of G.ord) assert.deepEqual([...o].sort(), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
     for (let n = 1; ; n++) {
       assert.ok(n < 10); const o = GE.dos(G, rnd); assert.ok(o.length && new Set(o).size === o.length && o.every(k => G.de[k] == null)); G.k = o[Math.floor(rnd() * o.length)]; const l = rnd() < .5 ? 0 : 1, p = G.ord[l].indexOf(G.k), antes = G.de.join();
       const mal = rnd() < .5; if (mal) assert.deepEqual(GE.toca(G, 1 - l, (G.ord[1 - l].indexOf(G.k) + 1) % 9), { bien: false, nadie: false }); assert.equal(G.de.join(), antes); const de = G.act, r = GE.toca(G, l, p); GE.pasa(G); assert.equal(G.act, 1 - de); assert.ok(r.bien && G.de[r.k] === l); if (r.gana) { turnos += n; if (r.linea) lineas++; break; }

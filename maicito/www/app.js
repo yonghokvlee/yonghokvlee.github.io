@@ -63,7 +63,7 @@ const porId = id => CARTAS.find(c => c.id === id);
 const lenguas = () => `<div class="idiomas" role="group" aria-label="${T.idioma}">${IDIOMAS.map(([l, n]) => `<button data-a="idioma" data-v="${l}" aria-pressed="${S.idioma === l}">${n}</button>`).join("")}</div>`;
 function intro() {
   vista = "intro"; quitarHoja();
-  pintar(`<div class="marca sola"><b>Maicito</b>${lenguas()}</div><div class="medio"><div class="abanico" aria-hidden="true">${["sol", "sirena", "luna"].map(id => carta(porId(id))).join("")}</div><h2>${T.introTit}</h2><p>${T.introSub}</p></div><div class="pie"><button class="btn grande" data-a="gestos">${T.probar}</button><button class="liga" data-a="saltar">${T.saltar}</button></div>`);
+  pintar(`<div class="marca sola"><b>Maicito</b>${lenguas()}</div><div class="medio"><div class="abuela" aria-hidden="true">${img("_actua1", false)}${img("_actua2", false)}</div><h2>${T.introTit}</h2><p>${T.introSub}</p></div><div class="pie"><button class="btn grande" data-a="gestos">${T.probar}</button><button class="liga" data-a="saltar">${T.saltar}</button></div>`);
 }
 const PRUEBA = { carton: ["pera", "rana", "arpa", "sol", "sirena", "luna", "rosa", "gallo", "tambor"], sale: ["sol", "corona", "sirena", "luna"] }; // la corona no está en el cartón: también hay que aprender a esperar
 let P = null;
