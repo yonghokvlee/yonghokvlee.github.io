@@ -249,7 +249,7 @@ export class Escena {
     for (let i = this.textos.length - 1; i >= 0; i--) {
       const o = this.textos[i]; o.vida += dt; const u = o.vida / o.d;
       if (u >= 1) { o.t.destroy(); this.textos.splice(i, 1); continue; }
-      const k = u < 0.18 ? 0.4 + (u / 0.18) * 0.85 : u < 0.3 ? 1.25 - ((u - 0.18) / 0.12) * 0.25 : 1; o.t.scale.set(k * o.s0); o.t.rotation = o.rot * (1 - u); o.t.y = o.y - u * 46; o.t.alpha = Math.min(1, (1 - u) * 4);
+      const k = u < 0.18 ? 0.4 + (u / 0.18) * 0.85 : u < 0.3 ? 1.25 - ((u - 0.18) / 0.12) * 0.25 : 1; o.t.scale.set(k * o.s0); o.t.rotation = o.rot * (1 - u); o.t.y = o.y - u * 46; { const lado = this.vw / this.cam.z / 2 - o.t.width / 2 - 14; if (lado > 0) o.t.x = Math.max(this.cam.x - lado, Math.min(this.cam.x + lado, o.t.x)); } // la cámara se mueve: que no se corte o.t.alpha = Math.min(1, (1 - u) * 4);
     }
     this.ex.dibujar(dt);
     if (this.flor && this.florece) { this.florece += dt; const u = Math.min(1, this.florece / 0.7), k = 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2); this.flor.scale.set(k * 5); this.flor.rotation = Math.sin(t) * 0.08; }

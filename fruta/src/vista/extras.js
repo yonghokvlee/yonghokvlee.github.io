@@ -123,7 +123,7 @@ export class Extras {
   }
   dibujarNoche(t) {
     const { e, m } = this, w = e.app.screen.width, h = e.app.screen.height, R = m.nivel.ambiente.oscuro * (m.j.luz > 0 ? 1.8 : 1) * (1 + S(t * 3) * 0.02); this.r = lerp(this.r || R, R, 0.08);
-    this.oscF.clear().rect(0, 0, w, h).fill({ color: 0x140b2c, alpha: 0.9 }); const puntos = [[m.j.x, m.j.y - 55, this.r, 1], ...m.luces.map((l) => [l.x, l.y, 230, Math.min(1, l.t)])]; let i = 0;
+    this.oscF.clear().rect(0, 0, w, h).fill({ color: 0x1a1140, alpha: 0.8 }); const puntos = [[m.j.x, m.j.y - 55, this.r, 1], ...m.luces.map((l) => [l.x, l.y, 230, Math.min(1, l.t)])]; let i = 0;
     for (const c of m.colg) if (c.fruta === 'pitaya' && !c.tomado) puntos.push([c.x, c.y + 10, 110, 0.8]); for (const c of m.colg) if (c.dorada && !c.tomado) puntos.push([c.x, c.y + 10, 90, 0.7]);
     const cerca = m.colg.filter((c) => c.clase === 'fruta' && !c.tomado && !c.dorada && c.fruta !== 'pitaya' && Math.hypot(c.x - m.j.x, c.y - m.j.y) < 760).sort((a, b) => Math.hypot(a.x - m.j.x, a.y - m.j.y) - Math.hypot(b.x - m.j.x, b.y - m.j.y)).slice(0, 4); for (const c of cerca) puntos.push([c.x, c.y + 12, 80, 0.5]); // las cuatro más cercanas se insinúan
     if (m.jefe && !m.jefe.oculto) puntos.push([m.jefe.x, m.jefe.y - m.jefe.alto * 0.5, 190, 0.85]);

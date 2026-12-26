@@ -100,10 +100,10 @@ export class Juego {
     const m = this.m; let dt = this.pausa ? 0 : dtReal;
     if (this.tLento > 0) { this.tLento -= dtReal; dt *= this.lento; }
     if (this.congela > 0) { this.congela -= dtReal; dt = 0; }
-    const ent = this.control.leer(); if (this.fin) { ent.x = 0; ent.salto = false; } if (this.pideTuca) { ent.rescate = 1; this.pideTuca = 0; }
+    const ent = this.control.leer(); if (this.fin) { ent.x = 0; ent.salto = false; } if (this.pideTuca) ent.rescate = 1;
     if (dt) {
       this.resto += dt;
-      while (this.resto >= DT) { this.resto -= DT; paso(m, this.cinta ? this.cinta.shift() || { x: 0, salto: false } : ent); for (const v of m.eventos) { this.vig.suceso(v); this.suceso(v); } m.eventos.length = 0; if (!this.escena || this.m !== m) return; }
+      while (this.resto >= DT) { this.resto -= DT; this.pideTuca = 0; paso(m, this.cinta ? this.cinta.shift() || { x: 0, salto: false } : ent); for (const v of m.eventos) { this.vig.suceso(v); this.suceso(v); } m.eventos.length = 0; if (!this.escena || this.m !== m) return; }
       this.vig.cuadro(dt); this.sonar(dt); if (m.nivel.tipo !== 'mapa') G.seg += dt;
     }
     if (this.fin && !this.pausa) { this.fin += dtReal; if (this.fin > 2.6 && !this.mostro) { this.mostro = true; this.terminar(); if (!this.escena) return; } }
@@ -184,6 +184,7 @@ export class Juego {
       case 'falla': son(`voz_${animal}_uy`, { v: 0.9 }); this.ui.cartel(L.x.seAcabo[m.nivel.ladoB] || L.x.otraVez, '', 1.4); setTimeout(() => { if (this.m === m && !this.pausa) this.ui.telon(() => this.abrir(m.nivel.id)); }, 1100); break;
       case 'marea': son(m.marea.tipo === 'lava' ? 'jefe_golpe' : 'agua', { v: 0.8 }); son(`voz_${animal}_uy`, { v: 0.9 }); e.reaccionar('golpe', 0.9); e.cam.golpe = 1; e.estallido(m.marea.tipo === 'agua' ? 'gota' : 'humo', v.x, v.y, 18, 420, { color: { agua: 0xbfeaff, lava: 0xffb04a, niebla: 0xf4ffff }[m.marea.tipo], g: 700, d: 0.8, dir: -1.57, abre: 2.2 }); break;
       case 'nada': son('burbuja', { v: 0.6 }); e.estallido('zonas/burbuja.webp', v.x, v.y - 40, 4, 120, { d: 0.7, e0: 0.4, e1: 0.8, a: 0.8 }); break;
+      case 'jefeListo': son('hoja', { v: 0.8 }); e.letrero(L.x.ahora, v.x, v.y - 60, { tam: 46, color: 0xb8ffb0, d: 1.1 }); break;
       case 'vigiaMira': son('sudor', { v: 0.9, tono: -5 }); this.ui.cartel(L.x.vigiaYa, '', 0.9); break;
       case 'vigiaDuerme': son('boton', { v: 0.4, tono: 5 }); break;
       case 'pillado': this.ui.cartel(v.suave ? L.x.avisado : L.x.cachado, '', v.suave ? 1.6 : 1); break;

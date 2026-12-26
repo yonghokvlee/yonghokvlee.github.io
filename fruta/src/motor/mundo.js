@@ -720,7 +720,7 @@ const RUTAS = {
   fijo: (q) => [q.cx, q.cy],
 };
 function moverJefe(m, dt) {
-  const q = m.jefe, j = m.j; const u0 = 1 - q.vidas / q.vidas0; if (q.guardia > 0) q.guardia -= dt; q.t += dt * (1 + u0 * 0.45 + (q.guardia > 0 ? 0.35 : 0)); if (q.golpe > 0) q.golpe -= dt;
+  const q = m.jefe, j = m.j; const u0 = 1 - q.vidas / q.vidas0; if (q.guardia > 0) { q.guardia -= dt; if (q.guardia <= 0 && q.vidas > 0) ev(m, 'jefeListo', { x: q.x, y: q.y - q.alto }); } q.t += dt * (1 + u0 * 0.45 + (q.guardia > 0 ? 0.35 : 0)); if (q.golpe > 0) q.golpe -= dt;
   const [x, y] = RUTAS[q.ruta || 'flota'](q, q.t); q.vx = (x - q.x) / dt || 0;
   if (q.ruta === 'salta') { q.oculto = q.t % 2.6 < 0.5 || q.t % 2.6 > 2.3; q.x = x; q.y = y; } else { q.x += (x - q.x) * Math.min(1, dt * 6); q.y += (y - q.y) * Math.min(1, dt * 6); }
   q.tiro -= dt;
@@ -756,7 +756,7 @@ export function resultado(m) {
   const n = m.nivel;
   const tiempo = Math.max(0, Math.round((n.tiempo - m.tFin) * 20));
   const limpio = m.puaj === 0 ? 1000 : 0;
-  const puntos = m.puntos + tiempo + limpio, comidas = n.viaje ? m.colg.filter((c) => c.clase === 'fruta' && c.tomado && !c.perdida && !c.dorada).length : 0, pide = n.viaje ? Math.ceil(m.colg.filter((c) => c.clase === 'fruta' && !c.dorada).length * 0.6) : 0; // en los viajes la primera hoja se gana comiendo
+  const puntos = m.puntos + tiempo + limpio, comidas = n.viaje ? m.colg.filter((c) => c.clase === 'fruta' && c.tomado && !c.perdida && !c.dorada).length : 0, pide = n.viaje ? Math.ceil(m.colg.filter((c) => c.clase === 'fruta' && !c.dorada).length * (n.viaje.modo === 'vuela' ? 0.45 : 0.72)) : 0; // en los viajes la primera hoja se gana comiendo
   return { puntos, base: m.puntos, tiempo, limpio, comboMax: m.comboMax, zas: m.zas, segundos: m.tFin, puaj: m.puaj,
     doradas: m.doradas, casi: m.casi, pide, hojas: [comidas >= pide, m.totalDoradas ? m.doradas >= m.totalDoradas : m.puaj === 0, puntos >= n.meta] };
 }

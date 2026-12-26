@@ -44,7 +44,7 @@ export function viaje(z) {
     x += 780 + az() * 220; k++;
   }
   const suelo = modo === 'salta' ? [[0, 0], [largo, 0]] : [[0, -30], [largo, -30]];
-  return nivel({ id: `r${z}v`, region: z + 1, tipo: 'viaje', ancho: largo, alto: 1000, inicio: [160, modo === 'salta' ? 10 : 420], meta: Math.round(frutas.length * 5.5) * 100, tiempo: 60, musica: 'viaje', resorte: null, troncos: [], suelo, viaje: { en, modo, v: 330 }, zonas: ['balsa', 'canoa'].includes(en) ? [{ tipo: 'rio', x: -700, h0: -400, h1: 14, w: largo + 1400 }] : [],
+  return nivel({ id: `r${z}v`, region: z + 1, tipo: 'viaje', ancho: largo, alto: 1000, inicio: [160, modo === 'salta' ? 10 : 420], meta: modo === 'vuela' ? 40000 : 15000, tiempo: 60, musica: 'viaje', resorte: null, troncos: [], suelo, viaje: { en, modo, v: 330 }, zonas: ['balsa', 'canoa'].includes(en) ? [{ tipo: 'rio', x: -700, h0: -400, h1: 14, w: largo + 1400 }] : [],
     frutas: frutas.map(([t, a, h]) => [t, a, h, { extra: true }]), verduras, doradas });
 }
 
