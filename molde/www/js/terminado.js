@@ -56,7 +56,7 @@ function filas(prenda, r, m) {
 
 // Lo que se siente al probar la tela barata y qué medida del molde lo corrige: [medida, señal, cuánto se propone en cm]
 const SENALES = [['pecho', 1, 2], ['pecho', -1, 2], ['espalda', -1, 1], ['espalda', 1, 1], ['cuello', 1, 1], ['cuello', -1, 1], ['altoBusto', 1, 1], ['altoBusto', -1, 1], ['panza', 1, 2], ['cintura', 1, 2], ['cintura', -1, 2], ['cadera', 1, 2], ['cadera', -1, 2], ['tiro', 1, 1], ['tiro', -1, 1], ['talle', 1, 1], ['talle', -1, 1], ['manga', 1, 1], ['manga', -1, 1], ['largo', 1, 2], ['largo', -1, 2]];
-export const senales = (prenda, o) => { const M = medidasDe(prenda, o); return SENALES.filter(([k]) => M.includes(k)); };
+export const senales = (prenda, o, tipo) => { const M = medidasDe(prenda, o, tipo); return SENALES.filter(([k]) => M.includes(k)); };
 
 // Qué piezas cambiaron y hay que volver a cortar
 export function cambiadas(a, b) {

@@ -251,7 +251,7 @@ function construir(prenda, r, m, o, tipo, v) {
       const bb = F.marcas.find(k => k.baja); if (bb) { const pol = bb.p, [[x0, y], [x1]] = pol; for (const s of [1, -1]) { parche(L, S, pol, false, s); cintaEn(L, S, [...pol, pol[0]], false, s, { m: 1, w: 1.6, fuera: 4.4 }); cintaEn(L, S, [[x0, y + 24], [x1, y + 24]], false, s, { puntada: 1, w: 1.6, fuera: 4.6 }); } }
     }
     if (prenda === 'blusa') { const [a, p] = P('delantero').marcas[0].p; for (const s of [1, -1]) cintaEn(L, S, [[a[0] - 8, a[1]], p], false, s, { m: 1, w: 1 }); }
-    if (['basico', 'jumper', 'vestidoRecto'].includes(prenda)) for (const [id, at] of [['delantero', false], ['trasero', true]]) for (const { p: [a, z, b] } of P(id).marcas.filter(k => k.t === 'pinza')) for (const s of [1, -1]) cintaEn(L, S, [[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], z], at, s, { m: 1, w: 1.8 });
+    if (['basico', 'jumper', 'vestidoRecto', 'camisaVestir'].includes(prenda)) for (const [id, at] of [['delantero', false], ['trasero', true]]) for (const { p: [a, z, b] } of P(id).marcas.filter(k => k.t === 'pinza')) for (const s of [1, -1]) cintaEn(L, S, [[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], z], at, s, { m: 1, w: 1.8 });
     if (prenda === 'filipina') {
       const F = P('delantero'), esc = lado(F, 'escote'); for (const s of [1, -1]) { cintaEn(L, S, esc.map(([x, y]) => [x + 1, y + 2]), false, s, { m: 1, w: 2.2 }); cintaEn(L, S, esc.map(([x, y], i) => [x + 5, y + 11 + (i ? 0 : 3)]), false, s, { puntada: 1, w: 1.6 }); }
       tiraCuelloAtras(P, S, L);

@@ -23,7 +23,7 @@ test('la tela encogida deja la pieza en su medida', () => cada((g, tipo, v) => {
 }));
 test('lo que no se midió sigue a lo que sí', () => {
   for (const g of ORDEN) for (const tipo of PRENDAS[g].tipos) for (const v of tipo === 'nino' ? [80, 100, 140] : TALLAS) { // las medidas típicas de una talla devuelven esa talla
-    const m = medidasIniciales(g, tipo, v), k = ['pecho', 'cadera'].find(x => PRENDAS[g].medidas.includes(x)), z = segunMedidas(g, tipo, v, {}, m, [k]); assert.equal(z.v, v, `${g} ${tipo} ${v}`); for (const x in m) assert.ok(Math.abs(z.m[x] - m[x]) <= 1, `${g} ${tipo} ${v} ${x} ${z.m[x]} ${m[x]}`);
+    const m = medidasIniciales(g, tipo, v), k = ['pecho', 'cadera'].find(x => x in medidasIniciales(g, tipo, v)), z = segunMedidas(g, tipo, v, {}, m, [k]); assert.equal(z.v, v, `${g} ${tipo} ${v}`); for (const x in m) assert.ok(Math.abs(z.m[x] - m[x]) <= 1, `${g} ${tipo} ${v} ${x} ${z.m[x]} ${m[x]}`);
   }
   for (let p = 78; p <= 150; p += 3) { const z = segunMedidas('blusa', 'mujer', 'M', {}, { ...medidasIniciales('blusa', 'mujer', 'M'), pecho: p }, ['pecho']); crear('blusa', { ...z.m, pecho: p }, {}, { tipo: 'mujer', v: z.v }); }
 });

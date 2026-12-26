@@ -16,7 +16,7 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
   // borde derecho de una pieza sobre el doblez, de arriba a abajo
   const borde = (p, ns) => ns.flatMap(n => de(p, n));
   if (TORSO.includes(prenda)) {
-    const f = P('delantero'), mg = P('manga'), esc = de(f, 'escote').filter(q => q[0] >= 0), sisa = de(f, 'sisa'), z = ['blusa', 'basico', 'vestidoRecto'].includes(prenda) ? P('trasero') : f, cos = de(z, 'costado'), bajo = z.lados.find(l => l.n === 'ruedo' || l.n === 'cintura').p.map(q => [Math.max(0, q[0]), q[1]]);
+    const f = P('delantero'), mg = P('manga'), esc = de(f, 'escote').filter(q => q[0] >= 0), z = f.lados.some(l => l.n === 'pinza') ? P('trasero') : f, sisa = de(z, 'sisa'), cos = de(z, 'costado'), bajo = z.lados.find(l => l.n === 'ruedo' || l.n === 'cintura').p.map(q => [Math.max(0, q[0]), q[1]]);
     if (mg) {
       const cab = de(mg, 'sisa'), T = cab[cab.length - 1], Sh = sisa[0], U = sisa[sisa.length - 1], [wb, lar] = de(mg, 'ruedo')[0], largaM = lar > T[1] * 2.6;
       // la manga cae desde la punta del hombro: el doblez queda afuera y la costura, detrás del cuerpo
