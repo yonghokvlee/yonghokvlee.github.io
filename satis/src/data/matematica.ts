@@ -37,7 +37,6 @@ export const MATEMATICA: Fila[][] = [
   ],
   [ // Factorización
     [1, 'Factorizá x² + 5x.', 'x(x + 5)', '5(x + 1)', 'x(x + 5x)', '(x + 5)²', 'El factor común es x.'],
-    [2, 'Factorizá x² + 6x + 9.', '(x + 3)²', '(x + 9)(x + 1)', '(x − 3)²', '(x + 3)(x − 3)', 'Es un trinomio cuadrado perfecto.'],
     [3, 'Simplificá (x² − 4)/(x − 2), con x ≠ 2.', 'x + 2', 'x − 2', 'x² − 2', '2x', 'x² − 4 = (x + 2)(x − 2) y se cancela x − 2.'],
   ],
   [ // Funciones
@@ -54,7 +53,6 @@ export const MATEMATICA: Fila[][] = [
   [ // Triángulos
     [1, 'Un triángulo con sus tres lados iguales es…', 'equilátero', 'isósceles', 'escaleno', 'rectángulo', 'Sus tres ángulos miden 60°.'],
     [2, 'En un triángulo rectángulo, el seno de un ángulo es…', 'opuesto / hipotenusa', 'adyacente / hipotenusa', 'opuesto / adyacente', 'hipotenusa / opuesto', 'SOH: seno = opuesto / hipotenusa.'],
-    [2, '¿Cuánto vale sen 30°?', '1/2', '√3/2', '1', '√2/2', 'En el triángulo de 30° y 60°, el cateto opuesto a 30° es la mitad de la hipotenusa. √3/2 es el seno de 60°.'],
     [3, 'Conocés dos lados y el ángulo entre ellos. ¿Qué usás para el tercer lado?', 'La ley de cosenos', 'La ley de senos', 'Solo Pitágoras', 'La fórmula de Herón', 'c² = a² + b² − 2ab·cos C.'],
   ],
   [ // Estadística y probabilidad

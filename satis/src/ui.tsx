@@ -7,13 +7,14 @@ import { I } from './iconos.ts';
 import { idiomaActual, tr } from './idioma.ts';
 import { Entra } from './movimiento.tsx';
 import { C, F } from './tema.ts';
+import { junta } from './texto.ts';
 
 const COREANO = Platform.OS === 'web' ? ({ wordBreak: 'keep-all', overflowWrap: 'break-word' } as unknown as TextStyle) : null;
 /** Barlow no trae hangul y el teléfono lo pintaba siempre delgado: en coreano se usa la letra del sistema con su grosor real. */
 const GROSOR: Record<string, TextStyle['fontWeight']> = { [F.t]: '400', [F.m]: '600', [F.g]: '700' };
 export function T({ children, style, ...r }: { children: ReactNode; style?: StyleProp<TextStyle>; accessibilityRole?: 'header'; accessibilityLiveRegion?: 'polite'; testID?: string }) {
-  const f = StyleSheet.flatten([e.t, COREANO, style]) as TextStyle;
-  return <Text maxFontSizeMultiplier={1.4} {...r} style={idiomaActual() === 'ko' ? [f, { fontFamily: undefined, fontWeight: GROSOR[f.fontFamily ?? F.t] }] : f}>{children}</Text>;
+  const f = StyleSheet.flatten([e.t, COREANO, style]) as TextStyle, texto = typeof children === 'string' ? junta(children) : children;
+  return <Text maxFontSizeMultiplier={1.4} {...r} style={idiomaActual() === 'ko' ? [f, { fontFamily: undefined, fontWeight: GROSOR[f.fontFamily ?? F.t] }] : f}>{texto}</Text>;
 }
 export const H = ({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) => <T accessibilityRole="header" style={[e.h, style]}>{children}</T>;
 export function Boton({ texto, detalle, onPress, tono = 'lava', testID, style, color }: { color?: string; texto: string; detalle?: string; onPress: () => void; tono?: 'lava' | 'claro' | 'texto'; testID?: string; style?: StyleProp<ViewStyle> }) {

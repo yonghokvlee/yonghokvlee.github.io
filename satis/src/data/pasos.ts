@@ -1,4 +1,5 @@
 import { num } from './calculo.ts';
+import { PASOS_FIJOS } from './pasosFijos.ts';
 /** Dibujos que acompañan un paso. Todos se hacen con los números de la pregunta. */
 export type Dibujo =
   | { k: 'barra'; p: [number, string][]; on?: number[]; total?: string }
@@ -12,6 +13,8 @@ export type Dibujo =
   | { k: 'angulo'; g: [string, string, string] };
 /** e: la cuenta de ese paso; t: por qué se hace. */
 export type Paso = { e: string; t: string; d?: Dibujo };
+/** Seno, coseno y tangente de los ángulos que hay que saberse. */
+const EXACTO: Record<number, string>[] = [{ 30: '1/2', 45: '√2/2', 60: '√3/2' }, { 30: '√3/2', 45: '√2/2', 60: '1/2' }, { 30: '√3/3', 45: '1', 60: '√3' }];
 type V = Record<string, number>;
 const P: Record<string, (v: V) => Paso[]> = {};
 const p = (id: string, f: (v: V) => Paso[]) => { P[id] = (v) => f(v).map((x) => ({ ...x, e: x.e.replace(/(^|[=(] ?)-(?=\d)/g, '$1−') })); };
@@ -94,6 +97,9 @@ p('mat-9-c1', ({ a, b }) => { const h = Math.hypot(a, b); return [s(`${a}² + ${
 p('mat-9-c2', ({ a, h }) => { const b = Math.sqrt(h * h - a * a); return [s(`${h}² − ${a}² = ${h * h - a * a}`, 'Ya se tiene la hipotenusa, así que se resta.', { k: 'tri', a: `${a}`, b: '?', h: `${h}`, on: 'b' }), s(`${b} × ${b} = ${b * b}`, `El cateto mide ${b}.`)]; });
 p('mat-9-c3', ({ a, b, k }) => [s(`${a * k} ÷ ${a} = ${k}`, 'Cuántas veces más grande es el segundo.', { k: 'cajas', c: [[`${a}`, `${a * k}`], [`${b}`, '?']] }), s(`${b} × ${k} = ${b * k}`, 'Todos los lados crecen igual.')]);
 p('mat-9-c4', ({ a }) => [s('180 − 90 = 90', 'Se quita el ángulo recto. Queda esto para los otros dos.', { k: 'angulo', g: ['90°', `${a}°`, '?'] }), s(`90 − ${a} = ${90 - a}`, 'Se quita el que ya se sabe.')]);
+p('mat-6-c7', ({ a, menos }) => { const g = menos ? '−' : '+'; return [s(`${a} × ${a} = ${a * a}`, `El primero es x por x y el último es ${a} por ${a}: los dos son cuadrados.`), s(`2 × ${a} = ${2 * a}`, `El doble de ${a} es el número del medio: por eso es un cuadrado perfecto.`, { k: 'rect', a: `x ${g} ${a}`, b: `x ${g} ${a}` }), s(`(x ${g} ${a})²`, `Lleva el signo del término del medio: ${menos ? 'menos' : 'más'}.`)]; });
+p('mat-9-c8', ({ f, g }) => { const n = ['sen', 'cos', 'tan'][f], [o, a, h] = g === 45 ? ['1', '1', '√2'] : g === 30 ? ['1', '√3', '2'] : ['√3', '1', '2'], [x, y] = f === 0 ? [o, h] : f === 1 ? [a, h] : [o, a];
+  return [s(g === 45 ? 'Lados 1, 1 y √2' : 'Lados 1, √3 y 2', g === 45 ? 'Medio cuadrado de lado 1: los dos catetos son iguales.' : 'Medio triángulo equilátero de lado 2: frente a 30° queda el 1 y frente a 60°, el √3.', { k: 'tri', a: o, b: a, h }), s(`${n} = ${['opuesto', 'adyacente', 'opuesto'][f]} ÷ ${['hipotenusa', 'hipotenusa', 'adyacente'][f]}`, `Para ${g}°, ${f === 1 ? `el adyacente mide ${a}` : `el opuesto mide ${o}`} y ${f === 2 ? `el adyacente, ${a}` : `la hipotenusa, ${h}`}.`), s(`${n} ${g}° = ${EXACTO[f][g]}`, x === '1' && y.startsWith('√') ? `Es 1/${y}. Se multiplica arriba y abajo por ${y} para quitar la raíz de abajo.` : `Es ${x} entre ${y}.`)]; });
 p('mat-9-c5', ({ h }) => [s('sen 30° = 1/2', 'El seno compara el cateto opuesto con la hipotenusa. En 30°, es la mitad.', { k: 'tri', a: '?', b: '', h: `${h} cm`, on: 'a' }), s(`${h} ÷ 2 = ${h / 2}`, 'La mitad de la hipotenusa.')]);
 p('mat-9-c6', ({ s: l, a, S }) => [s(`${S} ÷ ${num(a)} = ${num(S / a)}`, 'El sol pega con el mismo ángulo. Se ve cuántas veces es más larga la sombra.', { k: 'cajas', c: [[`${l} m`, `sombra ${num(a)} m`], ['?', `sombra ${S} m`]] }), s(`${l} × ${num(S / a)} = ${num((l * S) / a)}`, 'El edificio también es esas veces más alto.')]);
 p('mat-9-c7', ({ a, h }) => { const b = Math.sqrt(h * h - a * a); return [s(`${h}² − ${a}² = ${num(h * h - a * a)}`, 'El cable es la hipotenusa; la torre y el suelo son los catetos.', { k: 'tri', a: '?', b: `${a} m`, h: `${h} m`, on: 'a' }), s(`${b} × ${b} = ${num(b * b)}`, `La torre mide ${b} m.`)]; });
@@ -158,4 +164,4 @@ p('qui-5-c3', ({ g, m }) => [s(`${num(g)} ÷ ${m} = ${g / m}`, `Cada mol pesa ${
 p('qui-5-d1', ({ g }) => { const n = g / 2; return [s(`${g} ÷ 2 = ${n}`, 'De gramos a moles: el H₂ pesa 2 g por mol.', { k: 'cajas', c: [[`${g} g`, 'H₂'], ['mol', 'H₂'], ['mol', 'H₂O'], ['?', 'g de H₂O']], op: '→' }), s('2H₂ → 2H₂O', `Por cada mol de H₂ sale uno de agua: ${n} mol.`), s('2 × 1 + 16 = 18', 'Lo que pesa un mol de agua.'), s(`${n} × 18 = ${n * 18}`, 'De moles a gramos.')]; });
 p('qui-7-c1', ({ n }) => [s('1 O₂ → 2 H₂O', 'Los coeficientes dicen en qué proporción van.', { k: 'cajas', c: [[`${n}`, 'mol de O₂'], ['×2', ''], ['?', 'mol de agua']], op: '→' }), s(`${n} × 2 = ${2 * n}`, 'Sale el doble de agua que de oxígeno.')]);
 export const tienePasos = (id: string) => id in P;
-export const pasosDe = (id: string, v: Record<string, number> | undefined): Paso[] => (v && P[id] ? P[id](v) : []);
+export const pasosDe = (id: string, v: Record<string, number> | undefined): Paso[] => (v && P[id] ? P[id](v) : PASOS_FIJOS.get(id) ?? []);

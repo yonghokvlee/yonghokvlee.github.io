@@ -1,6 +1,7 @@
 import { num } from '../data/calculo.ts';
 import { GLOSARIO, norma } from '../data/glosario.ts';
 import { NOTAS } from '../data/notas.ts';
+import type { Vista } from '../data/banco.ts';
 import type { Pregunta } from '../data/tipos.ts';
 
 const NUMERO = /^[Q−-]?\s?([\d,]*\.?\d+)([^\d]*)$/;
@@ -18,10 +19,16 @@ export function cuentaDe(q: string, ok: string, o: string): string {
   if (!l.length && n.length === 3) va(n[0] + n[1] + n[2], `sumar ${n.map(num).join(' + ')}`);
   return l.length === 1 ? `Ese resultado sale de ${l[0]}.` : '';
 }
+/** Errores con nombre en las preguntas de números que cambian: adivinar la cuenta decía «sale de 3 × 5» cuando era la parte de la otra persona. */
+const DE_CUENTA: Record<string, (v: Record<string, number>, o: number) => string> = {
+  'mat-3-c6': ({ a, b, u }, o) => (o === a * u ? 'Eso le toca a quien lleva menos.' : o === u ? 'Eso vale una sola parte.' : o === (u * (a + b)) / 2 ? 'Eso sería repartir en partes iguales.' : ''),
+  'mat-3-c9': ({ c1, i, a }, o) => (o === (c1 * i) / 100 ? 'Ese es el interés de un solo año.' : o === c1 + (c1 * i * a) / 100 ? 'Eso es todo lo que te devuelven: lo prestado más el interés.' : ''),
+};
 /** Qué tenía de malo la opción escogida, o vacío si no hay nada cierto que decir. */
 export function porque(p: Pregunta, o: string): string {
   const k = p.no.indexOf(o); if (k < 0) return '';
   const nota = NOTAS.get(p.id)?.[k]; if (nota) return `${nota}.`.replace(/([.?!])\.$/, '$1');
+  const suya = DE_CUENTA[p.id]?.((p as Vista).v ?? {}, valor(o)); if (suya) return suya;
   const que = GLOSARIO[p.m].get(norma(o)); if (que) { const t = o.replace(/\.$/, '').replace(/^((En|De|en|de) )?((El|La|Los|Las|Un|Una|el|la|los|las|un|una) )?(de )?/, ''); return `${/^[a-z] /.test(t) ? t : t[0].toUpperCase() + t.slice(1)}: ${que.replace(/^(es|son) /, '')}.`; }
   // En estas dos, la cuenta coincide por casualidad.
   return p.id === 'fis-5-d1' || p.id === 'mat-2-c9' ? '' : cuentaDe(p.q, p.ok, o);

@@ -14,10 +14,12 @@ import { cuentaDe, porque } from '../src/logic/porque.ts';
 import { CLAVES } from '../src/data/claves.ts';
 import { contar, DE_SUBTEMA, estado, SUBTEMA, tira } from '../src/logic/alcance.ts';
 import { FORMULAS, partir } from '../src/data/formulas.ts';
-import {CUANTAS, FOCO, peorDe, primeroDe, REPASOS, aLaPrimera, clave, descansar, otraDeUbicar, practica, repasos, siguientes, type Hechos, type Paso, type Sugerido} from '../src/logic/camino.ts';
+import { baseDe, costo,CUANTAS, FOCO, peorDe, primeroDe, REPASOS, aLaPrimera, clave, descansar, otraDeUbicar, practica, repasos, siguientes, type Hechos, type Paso, type Sugerido} from '../src/logic/camino.ts';
 import { DETALLES } from '../src/data/detalles.ts';
 import { LECCIONES } from '../src/data/lecciones.ts';
 import { SUBTEMAS } from '../src/data/alcance.ts';
+import { PASOS_FIJOS } from '../src/data/pasosFijos.ts';
+import { junta } from '../src/texto.ts';
 import { RESUELTOS } from '../src/data/resueltos.ts';
 import { CARRERAS, MATERIAS } from '../src/data/materias.ts';
 import { deTema, type Memoria, parecidas, responder, simulacro } from '../src/logic/repaso.ts';
@@ -128,7 +130,7 @@ test('Un repaso pregunta otra cosa del mismo tema cuando la hay', () => {
 test('Los repasos solo preguntan de temas que ya leyó, y lo fallado va con su base primero', () => {
   let m: Memoria = {}; for (const x of TODAS) [, m] = ubicar(x, conSemilla(3), () => false, m);
   assert.equal(practica(m, { m: 'len', t: 0, s: 0 }, TODAS, 5, conSemilla(1), {}).ids.length, practica(m, { m: 'len', t: 0, s: 0 }, TODAS, 5, conSemilla(1), {}).propias);
-  const caja = DE_SUBTEMA.fis[5][3][0], [x] = siguientes(responder({}, caja, false, 0), ['fis'], 1); assert.deepEqual([x.t, x.s, x.antes?.s], [5, 0, 3]);
+  const caja = DE_SUBTEMA.fis[5][3][0], [x] = siguientes(responder({}, caja, false, 0), ['fis'], 1); assert.equal(clave(x), 'fis-1-0'); assert.deepEqual(baseDe(responder({}, caja, false, 0), { m: 'fis', t: 5, s: 3 }, {}), { m: 'fis', t: 1, s: 0 }, 'antes de las leyes de Newton van los vectores y el movimiento');
   const l = siguientes(responder({}, caja, false, 0), ['fis', 'len'], 1); assert.deepEqual([...new Set(l.map((y) => y.m))].sort(), ['fis', 'len'], 'siempre hay una de otra prueba');
 });
 test('Las cuentas de los problemas resueltos salen', () => {
@@ -186,4 +188,23 @@ test('concentrarse en una prueba no deja a otra sin tocar', () => {
     const hechos: Hechos = {}, ultimo: Record<string, number> = {};
     for (let d = 1; d <= 40; d++) { const [x] = siguientes({}, mats, d, 3, hechos, { m, n: 6 }); hechos[clave(x)] = d; ultimo[x.m] = d; if (d > 8) for (const y of mats) assert.ok(d - (ultimo[y] ?? 0) <= 12, `${mats} con ${m}: ${y} lleva ${d - (ultimo[y] ?? 0)} días sin salir`); }
   }
+});
+
+test('Cada paso a paso fijo es de una pregunta que existe, sus cuentas salen y termina en la respuesta', () => {
+  const vale = (x: string): number | null => { const s = x.replace(/,(?=\d{3})/g, '').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/√(\d+)/g, 'Math.sqrt($1)').replace(/([\d.)])²/g, '$1**2').trim(); return /^[-\d.+*/() Mathsqr]+$/.test(s) ? Number(new Function(`return ${s}`)()) : null; };
+  let cuentas = 0; const limpia = (x: string) => x.replace(/[^\p{L}\d√²³⁰-⁹₀-₉+−/().,<>≥]/gu, '');
+  for (const [id, l] of PASOS_FIJOS) {
+    assert.ok(POR_ID.has(id), `ya no está: ${id}`); assert.ok(l.length > 1 && l.every((p) => p.e && p.t), id); const p = abrir(id, 1), fin = l.at(-1)!;
+    for (const { e } of l) { const c = /^([−(]?[\d√(][^=]*) = (−?[\d.,]+(?:\/\d+)?)(?: \D*)?$/.exec(e); if (!c || /[a-z¹³⁰-⁹]/.test(c[1])) continue; const a = vale(c[1]), b = vale(c[2]); if (a === null || b === null) continue; cuentas++; assert.ok(Math.abs(a - b) < 1e-3, `${id}: ${e}`); }
+    assert.ok(limpia(`${fin.e} ${fin.t}`).includes(limpia(p.ok)) || limpia(p.ok).split('y').every((x) => limpia(fin.e).includes(x)), `${id}: «${fin.e}» no termina en «${p.ok}»`);
+  }
+  assert.ok(cuentas > 90, `${cuentas}`);
+});
+test('Lo que costó se vuelve a ofrecer a los dos días, no antes', () => {
+  const ids = DE_SUBTEMA.mat[6][3]; let mem: Memoria = {}; for (const id of ids.slice(0, 3)) mem = responder(mem, id, false, 5);
+  assert.equal(costo(mem, ['mat'], { 'mat-6-3': 5 }, 6), undefined); assert.equal(costo(mem, ['mat'], { 'mat-6-3': 5 }, 7)?.s, 3); assert.equal(costo(mem, ['mat'], {}, 9), undefined);
+});
+test('Una cuenta corta no se parte entre dos renglones', () => {
+  for (const x of ['−1 ≤ x < 5', 'a² + b² = c²', 'sen 30° = 0.5', '5 + 5 + 3 = 13']) assert.ok(!junta(x).includes(' '), x);
+  assert.ok(junta('CH₄ + 2O₂ → CO₂ + 2H₂O').split(' ').length === 2); assert.equal(junta('El 5 está en los dos.'), 'El 5 está en los dos.');
 });

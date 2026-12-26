@@ -155,7 +155,7 @@ await paso('otras', async () => {
   await toque('materia-len'); await id('sub-len-2-0').waitFor(); await revisar('20-lista'); await toque('sub-len-2-0'); await id('idea').waitFor(); await toque('atras'); await id('ajustes').waitFor(); await toque('ajustes'); await revisar('21-ajustes'); await toque('mes-2027-05'); await toque('mat-bio'); await toque('atras'); await id('subida').waitFor(); await revisar('22-inicio-prueba'); exige('D5', (await datos()).mats.length === 5, 'no guardó las pruebas');
   // Después de varios días sin practicar, la racha se corta y saluda.
   const faltan = await p.evaluate(() => globalThis.sinTraducir ?? []); exige('D3', !faltan.length, `sin traducir: ${faltan}`);
-  await p.clock.setSystemTime(new Date('2027-02-20T08:00:00-06:00')); await p.reload(); await id('subida').waitFor(); await p.waitForTimeout(100); exige('D5', /^0/.test((await id('racha').innerText()).trim()) && await id('saludo').count() === 1, 'volver después de días no saluda'); await revisar('23-inicio-vuelve');
+  await p.clock.setSystemTime(new Date('2027-02-20T08:00:00-06:00')); await p.reload(); await id('subida').waitFor(); await p.waitForTimeout(100); exige('D5', /^(Has estudiado \d+|\d+ days? of|공부한 날 \d+)/.test((await id('racha').innerText()).trim()) && await id('saludo').count() === 1, 'volver después de días no saluda'); await revisar('23-inicio-vuelve');
   await p.evaluate(() => localStorage.setItem('satis:v1', '{"mats":["len","zzz"],"mem":{"a":5},"racha":7,"curso":{"ids":3}}')); await p.reload(); await id('subida').waitFor(); await toque('subida'); await id('pregunta').or(id('idea')).first().waitFor();
 });
 // Con movimiento encendido, lo que entra aparece de a poco.

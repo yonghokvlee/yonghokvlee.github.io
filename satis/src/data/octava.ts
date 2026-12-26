@@ -325,7 +325,7 @@ export const OCTAVA: typeof SEXTA = [
     [3, '√16 es un número…', 'racional', 'irracional', 'imaginario', 'negativo', '√16 = 4, que es 4/1.']]],
   ['mat', 2, 1, [
     [2, '¿Cuánto es (6 + 5i) − (2 + 3i)?', '4 + 2i', '4 + 8i', '8 + 2i', '8 + 8i', 'Se restan reales con reales e imaginarias con imaginarias.'],
-    [3, '¿Cuánto vale i⁴?', '1', '−1', 'i', '−i', 'i⁴ = i² · i² = (−1)(−1).']]],
+    [3, '¿Cuánto vale i⁴?', '1', '−1', 'i', '−i', 'i⁴ = i² · i² = (−1)(−1) = 1.']]],
   ['mat', 4, 2, [
     [2, '¿Cuántos términos tiene el desarrollo de (x + y)⁸?', '9', '8', '16', '7', 'Salen n + 1.'],
     [3, 'En (a + b)⁴, ¿qué exponente tiene b en el término que lleva a¹?', '3', '1', '4', '2', 'Los exponentes suman 4 en cada término.']]],

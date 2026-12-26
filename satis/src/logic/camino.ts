@@ -22,7 +22,7 @@ const ANTES: Record<string, number[]> = { 'qui-5': [1, 2, 0, 3, 4], 'qui-1': [2,
 const AL_FINAL = new Set('mat-0-3 mat-0-2 mat-1-4 mat-2-1 mat-4-3 mat-4-2 mat-3-4 mat-6-4 mat-7-5 mat-8-5 mat-10-0 mat-10-7 fis-1-4 fis-3-3 fis-8-2 qui-0-2 qui-0-3 qui-4-0 qui-5-5 qui-6-7 qui-7-4 qui-7-5 bio-0-1 bio-3-1 bio-3-5 bio-4-9 bio-6-6 bio-6-7 bio-8-2 bio-8-10 len-1-6 len-2-6 len-2-7 len-4-8 len-4-9 len-5-14'.split(' '));
 /** Lo que hay que saber antes de cada tema. Si falló uno y no ha visto su base, primero va la base: a quien no entendía los moles le tocaban los números cuánticos antes que las partículas del átomo. `*` es el resto de la unidad. */
 const PRE: Record<string, string> = Object.fromEntries(`
-fis-5-* fis-5-0; fis-6-0 fis-5-0 fis-1-2; fis-6-3 fis-6-1 fis-6-2; fis-7-* fis-7-0; fis-8-* fis-7-0; fis-2-2 fis-2-3; fis-2-3 fis-2-1; fis-3-0 fis-2-3; fis-3-1 fis-2-3; fis-3-2 fis-4-0; fis-4-0 fis-2-3; fis-1-1 fis-1-0; fis-1-2 fis-1-1; fis-1-3 fis-1-1; fis-1-4 fis-1-2 fis-1-3
+fis-5-* fis-5-0; fis-5-0 fis-1-0 fis-2-3; fis-6-0 fis-5-0 fis-1-2; fis-6-3 fis-6-1 fis-6-2; fis-7-* fis-7-0; fis-8-* fis-7-0; fis-2-2 fis-2-3; fis-2-3 fis-2-1; fis-3-0 fis-2-3; fis-3-1 fis-2-3; fis-3-2 fis-4-0; fis-4-0 fis-2-3; fis-1-1 fis-1-0; fis-1-2 fis-1-1; fis-1-3 fis-1-1; fis-1-4 fis-1-2 fis-1-3
 qui-3-2 qui-3-1; qui-3-3 qui-3-1; qui-3-4 qui-3-1; qui-4-* qui-4-2; qui-4-2 qui-3-4 qui-3-5; qui-6-0 qui-3-3 qui-5-1; qui-4-0 qui-3-4; qui-5-2 qui-5-1; qui-5-0 qui-5-2; qui-5-3 qui-5-2; qui-5-4 qui-5-0; qui-6-1 qui-6-0; qui-6-3 qui-6-0; qui-7-1 qui-7-0; qui-7-2 qui-5-0 qui-7-1; qui-7-4 qui-7-3
 mat-0-1 mat-0-0; mat-2-7 mat-2-4; mat-4-0 mat-2-4; mat-5-0 mat-2-4 mat-2-7; mat-7-2 mat-5-0; mat-1-1 mat-1-2; mat-1-2 mat-1-0; mat-1-3 mat-1-1; mat-1-4 mat-1-1; mat-4-1 mat-4-0; mat-4-2 mat-4-3; mat-5-1 mat-6-3; mat-6-3 mat-6-0; mat-6-4 mat-6-0; mat-5-2 mat-5-0; mat-5-5 mat-5-0; mat-6-0 mat-4-1; mat-6-1 mat-4-0; mat-6-2 mat-6-0; mat-7-1 mat-7-0; mat-7-2 mat-7-0; mat-7-3 mat-7-0; mat-7-4 mat-7-0; mat-9-3 mat-9-2; mat-3-0 mat-2-7; mat-9-4 mat-9-3; mat-10-4 mat-10-3; mat-10-6 mat-10-5
 bio-2-1 bio-2-0; bio-6-2 bio-6-1; bio-6-3 bio-6-1; bio-6-4 bio-6-1; bio-6-5 bio-6-0; bio-8-8 bio-8-5
@@ -58,8 +58,8 @@ export function flojas(mem: Memoria, m: Materia): number[] {
 }
 /** Desde qué sospecha una unidad se toma desde el principio. */
 const FLOJA = 0.6;
-/** Con menos de la mitad acertada a la primera, a la prueba entera le falta base: ahí también se va en orden, desde lo primero. */
-const enCero = (mem: Memoria, m: Materia) => { const { bien, n } = aLaPrimera(mem, [m])[m]; return n >= 6 && bien < n / 2; };
+/** Con menos de la mitad acertada a la primera, o si todavía no se sabe nada de ella, a la prueba entera le falta base: ahí también se va en orden, desde lo primero. */
+const enCero = (mem: Memoria, m: Materia) => { const { bien, n } = aLaPrimera(mem, [m])[m]; return n < 6 || bien < n / 2; };
 /** La base más honda que todavía no sabe. En una unidad floja solo cuenta haberla leído: una acertada de cuatro opciones pudo ser suerte, y se llegaba al producto punto sin haber visto los vectores. */
 export function baseDe(mem: Memoria, x: Paso, hechos: Hechos): Paso | undefined {
   let falta: Paso | undefined, ks = previos(clave(x)); const sospecha = flojas(mem, x.m), cero = enCero(mem, x.m);
@@ -122,6 +122,10 @@ export function siguientes(mem: Memoria, mats: Materia[], hoy: number, cuantos =
   // La última sugerencia es de otra prueba: se insiste en la floja, pero las demás también piden 61.
   const sale = l.slice(0, cuantos), ajena = l.find((x) => x.m !== sale[0].m); if (ajena && cuantos > 1 && sale.every((x) => x.m === sale[0].m)) sale[sale.length - 1] = ajena;
   return sale.map(({ v: _, ...x }) => x);
+}
+/** Lo que ya leyó y más le costó: al menos dos falladas sin resolver y dos días de descanso. Volvía solo en los repasos, y a quien sacó 2 de 5 nadie le ofrecía leerlo otra vez. */
+export function costo(mem: Memoria, mats: Materia[], hechos: Hechos, hoy: number): (Paso & { mal: number }) | undefined {
+  return mats.flatMap((m) => DE_SUBTEMA[m].flatMap((ss, t) => ss.map((ids, s) => ({ m, t, s, mal: ids.filter((id) => mem[id]?.e).length })))).filter((x) => x.mal > 1 && hoy - (hechos[clave(x)] ?? hoy) >= 2).sort((a, b) => b.mal - a.mal || hechos[clave(a)] - hechos[clave(b)])[0];
 }
 /** Hasta cuántos repasos acompañan a un tema. Con más, lo que se escogió quedaba enterrado. */
 export const REPASOS = 3;

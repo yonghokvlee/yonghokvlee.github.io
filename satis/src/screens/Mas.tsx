@@ -28,7 +28,7 @@ export function Renglon({ id, nombre, v, color, dato, tocar }: { id: string; nom
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}><T style={{ flex: 1, fontSize: 17, lineHeight: 23 }}>{nombre}</T>{dato ? <T style={{ fontFamily: F.m, fontSize: 17 }}>{dato}</T> : null}<Icono d={I.sigue} color={C.gris} tam={16} /></View><Barra v={v} color={color} /></Pressable>;
 }
 /** Un subtema: la idea, un ejemplo y sus preguntas. Desde el simulacro se abre la unidad completa. */
-const partes = (x: string) => junta(x).split(/(?<=[.?!]»?) (?=[A-ZÁÉÍÓÚÑ«¿∧∨¬→√|]|[a-z] [∧∨→↔])/);
+const partes = (x: string) => junta(x).split(/(?<=[.?!…]»?) (?=[A-ZÁÉÍÓÚÑ«¿∧∨¬→√|]|[a-z] [∧∨→↔])/);
 /** Una frase por renglón y, si empieza diciendo de qué habla, esa parte en negrita: un párrafo corrido no se podía repasar de un vistazo. */
 const Frases = ({ texto, id }: { texto: string; id?: string }) => <View testID={id} style={{ marginTop: 6, gap: 9 }}>{partes(texto).map((f, k) => { const c = /^([^:.?]{2,46}): (.+)$/s.exec(f); return <T key={k} style={{ fontSize: 20, lineHeight: 27 }}>{c ? <><T style={{ fontSize: 20, lineHeight: 27, fontFamily: F.m }}>{`${c[1]}: `}</T>{c[2]}</> : f}</T>; })}</View>;
 /** Qué quiere decir cada letra de la fórmula, antes de usarla. */
@@ -59,7 +59,7 @@ export function Ajustes({ datos, cambiar, idioma, salir, avisos }: { datos: Dato
     {HAY_AVISOS ? <><S>{tr('Recordatorio diario, 7 p. m.')}</S><View style={e.filas}><Ficha testID="aviso-si" texto={tr('Sí')} activa={datos.avisos} onPress={() => avisos(true)} /><Ficha testID="aviso-no" texto={tr('No')} activa={!datos.avisos} onPress={() => avisos(false)} /></View></> : null}
     <S>{tr('Sonido')}</S><View style={e.filas}><Ficha testID="sonido-si" texto={tr('Sí')} activa={datos.sonido} onPress={() => cambiar({ sonido: true })} /><Ficha testID="sonido-no" texto={tr('No')} activa={!datos.sonido} onPress={() => cambiar({ sonido: false })} /></View>
     <S>{tr('Sobre Satis')}</S>
-    <T>{tr('Satis es una app independiente. No es de la USAC ni del SUN, y no garantiza ningún resultado. Las {n} preguntas son originales y siguen los temas de las guías que publica el SUN.', { n: ITEMS.length })}</T>
+    <T>{tr('Satis es una app independiente. No es de la USAC ni del SUN, y no garantiza ningún resultado. Las {n} preguntas son originales y siguen los temas de las guías que publica el SUN.', { n: ITEMS.length.toLocaleString('en-US') })}</T>
     <T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 10 }}>{tr('Íconos: Phosphor Icons, © 2023, licencia MIT. Letra: Barlow, licencia OFL. Curvas de nivel: d3-contour, licencia ISC.')}</T>
     <Boton testID="sun" tono="claro" style={{ marginTop: 12 }} texto={tr('Ir a la página oficial del SUN')} onPress={() => { Linking.openURL('https://sun.usac.edu.gt').catch(() => {}); }} /><Boton testID="reportar" tono="texto" style={{ marginTop: 6 }} texto={tr('Reportar un error en una pregunta')} onPress={() => { Linking.openURL('https://github.com/yonghokvlee/yonghokvlee.github.io/issues').catch(() => {}); }} />
   </Pantalla>;

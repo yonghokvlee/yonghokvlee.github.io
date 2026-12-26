@@ -26,7 +26,7 @@ export const FISICA: Fila[][] = [
   [ // Caída libre
     [1, 'En un tubo sin aire soltás a la vez una pluma y una piedra. ¿Cuál llega primero?', 'Llegan al mismo tiempo', 'La piedra', 'La pluma', 'Depende de su tamaño', 'Sin aire, todo cae con la misma aceleración.'],
     [2, 'Lanzás una pelota hacia arriba. En el punto más alto, su aceleración es…', '9.8 m/s² hacia abajo', 'cero', '9.8 m/s² hacia arriba', 'igual a su velocidad', 'La velocidad es cero ahí, pero la gravedad nunca se apaga.'],
-    [2, 'Sin aire, una pelota lanzada hacia arriba a 12 m/s vuelve a tu mano a…', '12 m/s', '6 m/s', '24 m/s', '0 m/s', 'El movimiento es simétrico: regresa con la misma rapidez.'],
+    [2, 'Lanzás una pelota hacia arriba a 12 m/s. Sin aire, ¿con qué rapidez vuelve a tu mano?', '12 m/s', '6 m/s', '24 m/s', '0 m/s', 'El movimiento es simétrico: regresa con la misma rapidez.'],
   ],
   [ // Leyes de Newton
     [1, 'Vas en la camioneta, frena de golpe y te vas hacia adelante. ¿Qué lo explica?', 'La inercia', 'La fricción', 'La acción y reacción', 'La gravedad', 'Primera ley: tu cuerpo tiende a seguir en movimiento.'],

@@ -215,7 +215,6 @@ len-2-1nvsqsp Esdrújula
 bio-6-3ybfp0 Fenotipo
 len-4-181ibf2 El_nudo
 len-3-19p2lkb heterogéneo
-mat-9-1nh158 1
 len-4-n4cp1i sin_embargo
 len-5-qyjvqc Para_cuidar_su_cola
 len-0-1oaajws Apelación_a_la_autoridad
@@ -223,7 +222,6 @@ len-0-13zcnr1 La_audiencia_que_escucha
 bio-5-17x3vdo anemia
 len-0-eqceug Emotiva
 len-5-1hnk0xb El_saber_que_da_la_experiencia
-mat-6-wx109e (x_+_3)²
 bio-2-j82tbg En_el_cloroplasto
 mat-3-p55a0i 25_%
 mat-7-1pcb5g0 y_≥_0
@@ -404,7 +402,6 @@ len-1-1t51vca La_sintaxis
 len-5-3m59r4 símil
 len-4-awo0y3 Textual_o_de_cita
 len-0-cfvqwx Anfibología
-mat-9-1b3z5r8 1/2
 bio-1-pn3xm8 Célula,_tejido,_órgano,_sistema
 bio-1-1opojqa Carbono,_hidrógeno,_oxígeno_y_nitrógeno
 len-2-evncxq Ana_vení_a_comer
@@ -477,7 +474,6 @@ bio-6-1qop397 heterocigoto
 len-3-q4d7jg entre
 len-2-1l0zpyv Hacer
 len-2-i7zt3b Aguda
-mat-6-1hc1tj9 (x_−_5)²
 len-5-2g1ltf A_quien_no_puede_ir_el_jueves
 mat-4-1lfd94x x²_+_2xy_+_y²
 len-2-emhbv1 Dijo_que_sí_iría
@@ -550,7 +546,6 @@ len-5-1oq2suu de_búsqueda
 mat-2-27j8w4 3_+_2i
 len-3-3g2mdu llover
 len-3-1yzqm8d pasajero
-mat-9-lxg3f2 1/2
 len-3-1xj95v0 que_prueba_algo
 mat-7-tqokjy 2
 len-1-1eh89mf 4
@@ -1636,3 +1631,4 @@ len-5-9fbs7v Para_no_exagerar_su_propia_conclusión
 len-5-16qpxy9 Que_está_en_el_grano,_pero_cuesta_aprovecharla
 mat-6-wulr40 (x_+_3)(y_+_2)
 mat-6-1ob6oir (x_−_2)(x²_+_2x_+_4)
+fis-4-14gjw74 12_m/s

@@ -91,7 +91,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     [
       ['El punto vale 1, la barra vale 5 y la concha vale 0. Se suma lo que hay en cada nivel, que nunca pasa de 19.', 'Dos barras y tres puntos: 5 + 5 + 3 = 13.'],
       ['Los mayas contaban de 20 en 20. De abajo hacia arriba, los niveles valen 1, 20, 400 y 8,000.', 'Un punto arriba y una barra abajo: 1 × 20 + 5 = 25. Los niveles se cuentan desde abajo.'],
-      ['El calendario sagrado (Cholq’ij) tiene 260 días: 13 números por 20 nombres. El solar (Haab’) tiene 365: 18 meses de 20 días y 5 más, el Wayeb.', '18 × 20 + 5 = 365.'],
+      ['Cholq’ij, el sagrado: 260 días, que son 13 números por 20 nombres. Haab’, el solar: 365 días, que son 18 meses de 20 y 5 más, el Wayeb.', '18 × 20 + 5 = 365.'],
       ['Los romanos suman y restan letras: una menor antes de una mayor se resta. Babilonia contaba de 60 en 60 y Egipto de 10 en 10. El binario usa solo 0 y 1.', 'XL es 50 − 10 = 40. Los 60 minutos de la hora vienen de Babilonia.'],
       ['Sumá nivel por nivel, desde abajo. Cinco puntos se cambian por una barra. Si un nivel llega a 20, dejá lo que sobra y subí un punto. Al restar, un punto que baja vale 20.', '15 + 8 = 23: abajo quedan 3 puntos y sube un punto al segundo nivel.'],
     ],
@@ -260,7 +260,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Isótopos: mismo elemento y mismos protones, con distinto número de neutrones.', 'Hidrógeno, deuterio y tritio: 1 protón los tres, con 0, 1 y 2 neutrones.'],
       ['Si un átomo pierde electrones queda positivo (catión). Si gana, queda negativo (anión). Los protones no cambian.', 'Ca²⁺ perdió 2 electrones: 20 − 2 = 18.'],
       ['Dice dónde están los electrones: en 3p⁵, nivel 3, zona p y 5 electrones. Se llenan en orden: 1s², 2s², 2p⁶, 3s², 3p⁶, 4s², 3d¹⁰. En los grupos principales, los del último nivel son los de valencia: con ellos se une a otros.', 'Cloro (17): 1s² 2s² 2p⁶ 3s² 3p⁵. Tiene 7 de valencia.'],
-      ['Los períodos son filas y los grupos, columnas. En un grupo se parecen porque tienen el mismo número de electrones de valencia. El radio crece hacia abajo y hacia la izquierda.', 'Grupo 1: alcalinos. Grupo 17: halógenos. Grupo 18: gases nobles.'],
+      ['Los períodos son filas y los grupos, columnas. Los elementos de un grupo se parecen porque tienen el mismo número de electrones de valencia. El radio crece hacia abajo y hacia la izquierda.', 'Grupo 1: alcalinos. Grupo 17: halógenos. Grupo 18: gases nobles.'],
     ],
     [
       ['n es el nivel, l la forma del orbital (0 = s, 1 = p, 2 = d, 3 = f), ml la orientación y ms el espín o giro (+½ o −½). l va de 0 a n − 1.', 'Un electrón en 3p: n = 3 y l = 1.'],
