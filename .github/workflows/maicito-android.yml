@@ -3,7 +3,7 @@ name: maicito-android
 on:
   push:
     branches: ["claude/project-thread-r00shn"]
-    paths: ["maicito/www/**", "maicito/android-extra/**", "maicito/package*.json", "maicito/capacitor.config.json", "maicito/tests/emulador.*", "maicito/tests/firme.sh", ".github/workflows/maicito-android.yml"]
+    paths: ["maicito/www/**", "maicito/android-extra/**", "maicito/scripts/**", "maicito/package*.json", "maicito/capacitor.config.json", "maicito/tests/emulador.*", "maicito/tests/firme.sh", ".github/workflows/maicito-android.yml"]
   workflow_dispatch:
 permissions:
   contents: read
