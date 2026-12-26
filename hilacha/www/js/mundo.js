@@ -75,10 +75,14 @@ export function tejido(g, id, x, y, t, av) {
   if (av > 0) { if (av < 1) { g.beginPath(); orilla(av).forEach(([u, v], i) => g[i ? 'lineTo' : 'moveTo'](u * m, v * m)); g.clip(); } g.drawImage(b, 0, 0, m, m); } g.restore();
 }
 const CRUDO = { cielo: '#EFE6D2', lejos: '#DCCFB2', cerca: '#E8DCC2' };
+/** Una capa de tejido de punto liso con su sombra. */
+function lamina(g, W, H, col, traza) {
+  const t = dibujo('suelo'); g.save(); g.beginPath(); traza(); g.closePath(); g.shadowColor = 'rgba(12,16,34,.28)'; g.shadowBlur = 12; g.shadowOffsetY = -2; g.fillStyle = col; g.fill(); g.shadowColor = 'transparent'; g.clip(); if (t?.naturalWidth) { const q = g.createPattern(t, 'repeat'); q.setTransform(new DOMMatrix().scale(0.5)); g.globalAlpha = 0.62; g.fillStyle = q; g.fillRect(0, 0, W, H); } g.restore();
+}
 /** El fondo tejido de un lugar, su camino de hilo y la sombra de cada cosa. */
 export function pintarLugar(g, c, W, H, niv, crudo = niv < c.ini) {
-  const e = ESCENA[c.id], p = crudo ? CRUDO : e, u = W / 100, v = H / 140, t = dibujo('suelo'), L = cosasDe(c), m = Math.min(u, v);
-  const capa = (col, traza) => { g.save(); g.beginPath(); traza(); g.closePath(); g.shadowColor = 'rgba(12,16,34,.28)'; g.shadowBlur = 12; g.shadowOffsetY = -2; g.fillStyle = col; g.fill(); g.shadowColor = 'transparent'; g.clip(); if (t?.naturalWidth) { const q = g.createPattern(t, 'repeat'); q.setTransform(new DOMMatrix().scale(0.5)); g.globalAlpha = 0.62; g.fillStyle = q; g.fillRect(0, 0, W, H); } g.restore(); };
+  const e = ESCENA[c.id], p = crudo ? CRUDO : e, u = W / 100, v = H / 140, L = cosasDe(c), m = Math.min(u, v);
+  const capa = (col, traza) => lamina(g, W, H, col, traza);
   capa(p.cielo, () => g.rect(0, 0, W, H));
   if (e.alto < 140) {
     capa(p.lejos, () => { g.moveTo(0, e.alto * v); g.bezierCurveTo(W * 0.25, (e.alto - 9) * v, W * 0.4, (e.alto + 5) * v, W * 0.62, (e.alto - 1) * v); g.bezierCurveTo(W * 0.8, (e.alto - 7) * v, W * 0.9, (e.alto - 2) * v, W, (e.alto + 1) * v); g.lineTo(W, H); g.lineTo(0, H); });
@@ -98,3 +102,34 @@ function senda(c) {
 }
 /** El botón de cada cosa va al pie, del lado del centro. */
 export const nudoDe = (q) => [q.x + (q.x < 50 ? 1 : -1) * q.t * 0.3, q.y + 3];
+
+/* ---------- Portada: el lugar que se está tiñendo, visto de frente ---------- */
+const PUEBLO = { cielo: '#58B7E6', lejos: '#4F9E5B', cerca: '#7CC267' };
+const EN_CIELO = new Set(['nube', 'sol', 'luna', 'estrella', 'globo', 'aerostatico', 'barrilete', 'cometa', 'planeta', 'cohete', 'copo', 'banderines', 'luces']);
+/** Lugares de la postal: x, pie (0 el piso, 1 arriba) y tamaño, del más importante al menos. */
+const SITIOS = [[0.17, 0.05, 0.36], [0.84, 0.07, 0.33], [0.13, 0.36, 0.25], [0.88, 0.37, 0.25], [0.36, 0.5, 0.19], [0.65, 0.51, 0.19]], AIRE = [[0.15, 0.74, 0.19], [0.86, 0.76, 0.2], [0.5, 0.82, 0.13]];
+/** La aldea de la primera vez, completa: [dibujo, x, pie, tamaño]. */
+const ALDEA = [['sol', 0.87, 0.74, 0.2], ['nube', 0.13, 0.8, 0.19], ['volcan', 0.24, 0.5, 0.42], ['volcan', 0.7, 0.5, 0.32], ['casa', 0.86, 0.35, 0.3], ['arbol', 0.1, 0.33, 0.27], ['oveja', 0.17, 0.12, 0.27], ['conejo', 0.83, 0.05, 0.31]];
+export const DE_PORTADA = [...new Set(ALDEA.map((q) => q[0]))];
+/** Lo que va en la postal y con cuánto color: en `niv` niveles, o la aldea entera si `av` viene dado. */
+export function postalDe(niv, av = null, vecino = false) {
+  if (av !== null) return { fondo: av ? PUEBLO : CRUDO, cosas: ALDEA.map(([id, x, y, t]) => ({ id, x, y, t, av })) };
+  const c = capDe(niv), L = cosasDe(c), k = L.findIndex((q) => niv < q.fin), orden = [L[k], ...L.slice(0, k).reverse(), ...L.slice(k + 1)], libres = SITIOS.filter((_, i) => i !== 1 || !vecino), aire = AIRE.slice(), cosas = [];
+  for (const q of orden) { const s = (EN_CIELO.has(q.id) ? aire : libres).shift(); if (s) cosas.push({ id: q.id, x: s[0], y: s[1], t: s[2], av: color(q, niv), actual: q === L[k] }); }
+  return { fondo: ESCENA[c.id], cosas: cosas.sort((a, b) => b.y - a.y) };
+}
+/** Pinta la postal de W x B; el horizonte queda a 0.5 de la altura h que hay sobre el piso. */
+export function pintarPostal(g, W, B, h, { fondo: p, cosas }) {
+  const hz = B - h * 0.5, m = Math.min(W, h * 1.05);
+  lamina(g, W, B, p.cielo, () => g.rect(0, 0, W, B));
+  const suelo = () => {
+    lamina(g, W, B, p.lejos, () => { g.moveTo(0, hz); g.bezierCurveTo(W * 0.3, hz - h * 0.05, W * 0.6, hz + h * 0.05, W, hz - h * 0.02); g.lineTo(W, B); g.lineTo(0, B); });
+    lamina(g, W, B, p.cerca, () => { g.moveTo(0, B - h * 0.24); g.bezierCurveTo(W * 0.35, B - h * 0.32, W * 0.7, B - h * 0.2, W, B - h * 0.28); g.lineTo(W, B); g.lineTo(0, B); });
+  };
+  let hecho = false; for (const q of cosas) {
+    if (!hecho && q.y < 0.5) { suelo(); hecho = true; } const t = q.t * m, x = q.x * W, y = B - q.y * h;
+    if (q.y < 0.6 && q.id !== 'volcan') { g.fillStyle = 'rgba(12,16,34,.2)'; g.beginPath(); g.ellipse(x, y - 2, t * 0.42, t * 0.065, 0, 0, 7); g.fill(); }
+    tejido(g, q.id, x, y - t * 0.47, t, q.av);
+  }
+  if (!hecho) suelo();
+}

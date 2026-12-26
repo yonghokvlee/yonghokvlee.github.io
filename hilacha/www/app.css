@@ -121,9 +121,17 @@ a.op{color:inherit;text-decoration:none}
 .vive{position:absolute;z-index:3}.vive img{width:100%;height:100%;filter:drop-shadow(0 3px 2px rgba(12,16,34,.3))}
 .album.gente img{width:100%;max-width:96px}.album.gente .lejos img{opacity:.6}
 .fila[hidden]{display:none!important}.visita img,.focos b img{border-radius:50%;background:#3d6fb3}.visita img{margin:0}.focos b img{margin:0}
-@media(max-height:620px){.gana p{white-space:normal}.manana{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px auto 0;padding:8px 16px 8px 8px;width:fit-content;max-width:100%;text-align:left;font-weight:700;font-size:18px;line-height:1.2;color:var(--crudo);background:rgba(8,18,42,.32);border-radius:14px}.manana i{position:relative;flex:none;width:78px;height:78px}.manana img{position:absolute;inset:0;width:100%;height:100%}.manana .sueno{opacity:.28;animation:suena 2.6s ease-in-out infinite}.manana small{margin-top:3px;text-wrap:balance}
-@media(max-height:620px){.fondo.tarda .visita{min-height:42px;padding:2px 14px 2px 8px!important;font-size:15px}.fondo.tarda .visita img{width:34px;height:34px}.fondo.tarda .visita small{font-size:12px}}
+@media(max-height:620px){.gana p{white-space:normal}.manana{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px auto 0;padding:8px 16px 8px 8px;width:fit-content;max-width:100%;text-align:left;font-weight:700;font-size:18px;line-height:1.2;color:var(--crudo);background:rgba(8,18,42,.32);border-radius:14px}.manana i{position:relative;flex:none;width:78px;height:78px}.manana img{position:absolute;inset:0;width:100%;height:100%}.manana .sueno{opacity:.28;animation:suena 2.6s ease-in-out infinite}.manana small{margin-top:3px;text-wrap:balance}}
+@media(max-height:620px){.gana~.fondo .visita{min-height:42px;padding:2px 14px 2px 8px!important;font-size:15px}.gana~.fondo .visita img{width:34px;height:34px}.gana~.fondo .visita small{font-size:12px}}
 @media(max-height:620px){.fondo .manana{margin:0 auto;padding:2px 14px 2px 4px}.fondo .manana i{width:46px;height:46px}.fondo .manana small{display:none}.gana .manana small{font-size:13px}}
 @media(max-height:620px){.gana .manana{margin-top:2px;padding:1px 12px 1px 4px}.gana .manana i{width:46px;height:46px}.gana .manana small{margin-top:0}}
 .manana i{width:92px;height:92px}.manana .sueno{opacity:.5}.manana i .sueno{animation-name:suena2}@keyframes suena2{50%{opacity:.95}}.visita{max-width:300px}.visita small{text-wrap:balance}
 @media(max-height:620px){.fondo .manana i{width:46px;height:46px}.gana .manana i{width:46px;height:46px}}
+
+.cuento{animation:sube .5s 2.7s both;max-width:420px}.ya .cuento{animation:none}.erase{position:absolute;left:20px;right:20px;top:32%;font-size:24px;line-height:1.2;text-wrap:balance;animation:erase 2.6s both;pointer-events:none}.ya .erase{display:none}@keyframes erase{0%,100%{opacity:0}18%,82%{opacity:1}}@media (prefers-reduced-motion:reduce){.erase{display:none}}.cuento h1{font-size:25px;line-height:1.2;text-wrap:balance}.cuento p{font-size:17px;margin:4px 0 14px;text-wrap:balance}
+#ti{min-width:230px;min-height:60px;font-size:23px;background:#ffc93c;box-shadow:0 4px 0 #b77a12,0 8px 16px rgba(5,11,26,.45)}
+.primero .lado,.primero .derecha{visibility:hidden}
+@media(max-height:620px){.cuento h1{font-size:21px}.cuento p{font-size:15px;margin-bottom:8px}#ti{min-height:50px;font-size:20px}}
+.portada .ico{width:44px;height:44px;margin:4px;border-radius:50%;background:rgba(19,33,59,.62);color:#fff}.portada #idi{border-radius:22px}
+@media(max-height:620px){.gana~.fondo{bottom:calc(var(--sb) + 12px)}.gana~.fondo #sig{min-height:48px}}
+.hoja .pie p{text-wrap:balance}
