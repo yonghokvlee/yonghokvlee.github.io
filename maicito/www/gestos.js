@@ -9,6 +9,7 @@ const FRIJOL = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M28 14C48
 const ficha = l => l ? `<i class="fic fri">${FRIJOL}</i>` : '<i class="fic mai"></i>', S = () => X.S.gestos ||= { gan: [0, 0] };
 const mitad = l => `<section class="mitad l${l}" data-l="${l}" aria-label="${X.T.equipos[l]}"><div class="tab ges">${G.ord[l].map((k, p) => { const f = G.car[k], d = G.de[k]; return `<button class="fi${osc(f)}${d != null ? " puesta e" + d : ""}" data-p="${p}" style="--papel:${PAPEL[f]}" aria-label="${POR[f].nombre}">${X.img(f)}${d != null ? ficha(d) : ""}</button>`; }).join("")}</div><div class="tapa" hidden></div></section>`;
 const mesa = centro => X.pintar(`<div class="mesa2">${mitad(1)}<div class="medianera">${centro}</div>${mitad(0)}</div>`);
+const marcas = x => `<span class="marcador">${ficha(x)}<em>${S().gan[x]}</em><em>${S().gan[1 - x]}</em>${ficha(1 - x)}</span>`;
 const FILA = `<span class="forma" aria-hidden="true">${[..."000111000"].map(x => `<i${x > 0 ? ' class="x"' : ""}></i>`).join("")}</span>`;
 const equis = (a = "dejarGestos") => X.barra("equis", a, X.T.cerrar);
 
@@ -16,7 +17,7 @@ const equis = (a = "dejarGestos") => X.barra("equis", a, X.T.cerrar);
 const nueva = () => !(S().gan[0] + S().gan[1]), tira = () => `<div class="reglas">${["_actua1", "_toca", "_roban"].map((id, i) => `<figure style="--i:${i}"><div>${X.img(id, false)}${i ? "" : X.img("_actua2", false)}</div><figcaption>${X.T.pasos[i]}</figcaption></figure>`).join("")}</div>`;
 /** Antes de empezar, el teléfono en medio enseña dónde se sienta cada lado. */
 export function iniciar(x) {
-  X = x; parar(); escampa(); X.vista("gestos"); X.quitarHoja(); X.S.modo = "gestos"; N.despierta(true); G = nuevo(Math.random, sale, nueva()); const T = X.T, l = G.act; mesa(`<p class="alla">${T.gesComo}</p>${FILA}<p>${T.gesComo}</p>${equis()}`); const cl = "toca llena", lugar = (q, x) => (nueva() ? `<div class="quien">${ficha(q)}<b>${T.equipos[q]}</b></div>${tira()}` : `${ficha(q)}<b>${T.equipos[q]}</b>`) + (x ? `<small>${x}</small>` : "");
+  X = x; parar(); escampa(); X.vista("gestos"); X.quitarHoja(); X.S.modo = "gestos"; N.despierta(true); G = nuevo(Math.random, sale, nueva()); const T = X.T, l = G.act; mesa(`<p class="alla">${T.gesComo}</p>${FILA}<p>${T.gesComo}</p>${equis()}`); const cl = "toca llena", lugar = (q, x) => (nueva() ? `<div class="quien">${ficha(q)}<b>${T.equipos[q]}</b></div>${tira()}` : `<b>${T.equipos[q]}</b>${marcas(q)}`) + (x ? `<small>${x}</small>` : "");
   tapa(l, `${lugar(l, nueva() ? T.aquiEmpiezan : T.empiezan)}<button class="btn" data-a="verGestos">${T.tomarlo}</button>`, cl); tapa(1 - l, lugar(1 - l, nueva() ? T.aquiBuscan : ""), cl);
 }
 export function parar() { turno++; listo = false; clearInterval(reloj); V.callar(); M.parar(); }
@@ -34,7 +35,7 @@ export async function actuar(k) {
   const t = ++turno, T = X.T; await V.despertar(); if (t !== turno) return;
   mesa(`<div class="pon"><b class="tres">3</b><span>${T.enLaMesa}</span></div>`); $(".mesa2").classList.add("quieta"); for (const l of [0, 1]) tapa(l, `${ficha(l)}<b>${T.equipos[l]}</b>${l === G.act ? `<small>${T.sinTocar}</small>` : ""}`, "lado");
   for (const n of [3, 2, 1]) { const e = $(".tres"); e.textContent = n; e.animate([{ transform: "scale(1.6)" }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,1.7,.4,1)" }); M.nota(64 + (3 - n) * 4, 1); await dormir(900); if (t !== turno) return; }
-  $(".mesa2").classList.remove("quieta"); tapa(G.act, ""); espera = VENTAJA; aguarda(); $(".medianera").innerHTML = `<div class="tiempo"><i></i><b>${TURNO}</b></div>${equis("salirGestos")}`; M.nota(79, 1.2); N.vibra(); listo = true; quedan = TURNO * 1000; if (X.S.musica !== false) M.empezar();
+  $(".mesa2").classList.remove("quieta"); tapa(G.act, ""); espera = VENTAJA; $(".medianera").innerHTML = `<div class="tiempo"><i></i><b>${TURNO}</b></div>${equis("salirGestos")}`; aguarda(); M.nota(79, 1.2); N.vibra(); listo = true; quedan = TURNO * 1000; if (X.S.musica !== false) M.empezar();
   let antes = performance.now(), ult = TURNO; clearInterval(reloj); reloj = setInterval(() => {
     const a = performance.now(); if (!document.hidden && !document.querySelector(".velo")) quedan -= Math.min(400, a - antes); antes = a; if (t !== turno) return clearInterval(reloj);
     const s = Math.max(0, Math.ceil(quedan / 1000)), e = $(".tiempo"); e.querySelector("i").style.transform = `scaleX(${Math.max(0, quedan / TURNO / 1000)})`;
@@ -42,8 +43,10 @@ export async function actuar(k) {
   }, 100);
 }
 const tapa = (l, html, cl = "") => { const e = $(`.mitad.l${l} .tapa`); e.className = "tapa " + cl; e.innerHTML = html; e.hidden = !html; };
-/** El lado que no actúa ve su cartón, pero no puede tocarlo hasta que se acabe la ventaja. */
-const aguarda = () => { tapa(1 - G.act, espera ? `<small>${X.T.robenla} <b>${espera}</b></small>` : "", "robo"); if (!espera) { M.nota(67, 1); N.vibra(); const e = $(`.mitad.l${1 - G.act}`), t = turno; if (G.fuera[G.act]) return; e.dataset.x = X.T.roben; e.classList.add("roben"); dormir(1600).then(() => t === turno && e.classList.remove("roben")); } };
+/** Un aviso en la barra del tiempo, de cara al lado l: así nunca tapa una carta. */
+const avisa = (l, x, ms) => { const e = $(".tiempo"); if (!e) return; e.dataset.x = x; e.className = `tiempo avisa a${l}`; clearTimeout(quita); quita = setTimeout(() => { e.className = "tiempo"; }, ms); }; let quita = 0;
+/** El lado que no actúa ve su cartón a media luz y no puede tocarlo hasta que se acabe la ventaja. */
+const aguarda = () => { const o = 1 - G.act, e = $(".tiempo"); tapa(o, espera ? "<i></i>" : "", "robo"); if (e && espera) { e.dataset.x = X.T.robenla; e.className = `tiempo falta a${o}`; } if (!espera && !G.fuera[G.act]) { M.nota(67, 1); N.vibra(); avisa(o, X.T.roben, 1600); } };
 /** Le toca actuar al otro lado: el botón queda viendo hacia ellos. */
 const siguiente = () => { pasa(G); const l = G.act; $(".medianera").innerHTML = equis("salirGestos"); tapa(l, `${ficha(l)}<b>${X.T.lesToca}</b><small>${X.T.otraPersona}</small><button class="btn" data-a="verGestos">${X.T.tomarlo}</button>`, "toca"); tapa(1 - l, ""); };
 const nadie = async (t, x) => { listo = false; clearInterval(reloj); M.parar(); V.efecto("pierde"); for (const l of [0, 1]) tapa(l, `<b>${x}</b>`, "fue"); await destapa(G.k, null, t); if (t === turno) siguiente(); };
@@ -58,7 +61,7 @@ const tarde = t => listo && nadie(t, X.T.seAcabo);
 export async function tocar(l, p) {
   if (!listo || espera && l !== G.act || G.fuera[l] || document.querySelector(".velo") || G.de[G.ord[l][p]] != null) return; const e = $(`.mitad.l${l} [data-p="${p}"]`), t = turno, T = X.T, r = toca(G, l, p);
   if (!r.bien) { // un solo toque por carta: ese lado se queda viendo y el otro puede tomarse su tiempo
-    V.efecto("no"); N.vibra(false); e.classList.add("mal"); tapa(l, `<b>${T.noEra}</b><small>${T.quedaViendo}</small>`, "no"); quedan = Math.min(quedan, APURO * 1000); if (espera) { espera = 0; aguarda(); } if (!r.nadie) { const x = $(".tiempo"); x.classList.add("avisa", "a" + (1 - l)); x.dataset.x = T.soloUstedes(APURO); dormir(2600).then(() => x.classList.remove("avisa")); } // en la barra, de cara a quienes quedan: sin tapar el cartón
+    V.efecto("no"); N.vibra(false); e.classList.add("mal"); tapa(l, `<b>${T.noEra}</b><small>${T.quedaViendo}</small>`, "no"); quedan = Math.min(quedan, APURO * 1000); if (espera) { espera = 0; aguarda(); } if (!r.nadie) { avisa(1 - l, T.soloUstedes(APURO), 2600); }
     if (r.nadie) { listo = false; clearInterval(reloj); await dormir(700); if (t === turno) nadie(t, T.deNadie); } return;
   }
   listo = false; clearInterval(reloj); M.parar(); M.nota(76, 1.2); M.nota(81, 1.2); N.vibra(true); e.classList.add("bien"); tapa(l, `${ficha(l)}<b>${T.esa}</b>`, "si fue"); tapa(1 - l, `<b>${T.ganaron}</b>`, "fue");
@@ -67,7 +70,7 @@ export async function tocar(l, p) {
 async function gana(l, r, t) {
   const T = X.T; G.fin = true; const suyas = r.linea ? r.linea.map(p => G.ord[l][p]) : [...G.de.keys()].filter(k => G.de[k] === l); for (const p of r.linea || []) { $(`.mitad.l${l} [data-p="${p}"]`).classList.add("lin"); M.nota(76 + r.linea.indexOf(p) * 4, 1.2); await dormir(190); if (t !== turno) return; }
   S().gan[l]++; sale = 1 - l; for (const [k, d] of G.de.entries()) if (d != null) { const n = POR[G.car[k]].n; X.S.album[n] = (X.S.album[n] || 0) + 1; } J.anotarDia(X.S, J.dia()); X.guardar(); const g = document.createElement("div"); g.className = "gritar" + (l ? " alla" : ""); g.innerHTML = "<span>¡Lotería!</span>"; app.append(g); setTimeout(() => g.remove(), 1900); V.decir(["loteria"]); M.golpe("gana"); lluvia(); N.vibra(true);
-  await dormir(1500); if (t !== turno) return; for (const x of [0, 1]) tapa(x, `${x === l ? `<div class="trio">${suyas.map(k => `<i class="fi${osc(G.car[k])}" style="--papel:${PAPEL[G.car[k]]}">${X.img(G.car[k])}${ficha(l)}</i>`).join("")}</div>` : ""}<b>${x === l ? T.ganaEq : T.revancha}</b>${x === l ? `<small>${r.linea ? T.porLinea : T.porCinco}</small>` : ""}<span class="marcador">${ficha(x)}<em>${S().gan[x]}</em><em>${S().gan[1 - x]}</em>${ficha(1 - x)}</span>`, x === l ? "si" : "");
+  await dormir(1500); if (t !== turno) return; for (const x of [0, 1]) tapa(x, `<div class="trio">${suyas.map(k => `<i class="fi${osc(G.car[k])}" style="--papel:${PAPEL[G.car[k]]}">${X.img(G.car[k])}${ficha(l)}</i>`).join("")}</div><b>${x === l ? T.ganaEq : T.revancha}</b><small>${x === l ? "" : T.equipos[l] + ": "}${r.linea ? T.porLinea : T.porCinco}</small>${marcas(x)}`, x === l ? "si" : "");
   $(".medianera").innerHTML = `<button class="btn b2" data-a="finGestos">${T.inicio}</button><button class="btn" data-a="otraGestos">${T.otraGes}</button>`;
 }
 // Dos manos a la vez: el clic solo cuenta el primer dedo, por eso se escucha cada dedo que baja.
