@@ -30,24 +30,16 @@ async function jugar(p, semilla) {
       if (J.fin) break; if (n.hilos.every((h) => J.jal.includes(h.id))) { pasa(66); continue; }
       if (J.atascado) { atascos++; if (atascos > p.aguante) { M.porque = 'harto en ' + (J.idx + 1); break; } pasa(p.ms * 1.6); if (ult && r() < 0.8) malos.add(ult); while (J.atascado) pasa(100); rec++; continue; }
       const jal = J.jal, oc = N.ocupados(n, jal), pos = N.reposo(n, jal);
-      let elige = null; const pend = n.hilos.filter((h) => oc.includes(h.color) && !jal.includes(h.id));
+      // Lee cuántos hilos saldrían con cada uno (a veces mal), junta los que se traban y deja para el final el grande. No repite lo que ya le salió mal.
+      const est = [...jal].sort((x, y) => x - y).join() + '|'; let elige = null;
       if (J.idx === 0 && !jal.length) elige = n.hilos.find((h) => N.traba(n, h, pos))?.id ?? 0; // sigue el aro
-      else if (pend.length && r() < 0.93) elige = pend[Math.floor(r() * pend.length)].id;
+      else if (J.sugerido !== null) elige = J.sugerido;
       else {
-        // Planea: cuántos colores alcanza a terminar si abre cada uno, mirando `mira` pasos. Lee mal algunos cruces.
-        const ab = n.colores.filter((c) => !n.hilos.some((h) => h.color === c && jal.includes(h.id)));
-        if (!ab.length) { elige = pend[0]?.id ?? null; if (elige === null) break; }
-        else {
-          const val = (abiertos, d) => { const j = n.hilos.filter((h) => abiertos.includes(h.color)).map((h) => h.id), q = N.reposo(n, j), fin = abiertos.filter((c) => N.listo(n, q, c)).length, ocu = abiertos.length - fin;
-            let v = fin + 0.4 * abiertos.reduce((s, c) => { const hs = n.hilos.filter((h) => h.color === c); return s + hs.reduce((x, h) => x + q[h.id], 0) / hs.reduce((x, h) => x + h.largo, 0); }, 0); if (ocu >= n.carretes) v -= 3;
-            else if (d > 1) v = Math.max(v, ...n.colores.filter((c) => !abiertos.includes(c)).map((c) => val([...abiertos, c], d - 1))); return v; };
-          if (J.sugerido !== null) { elige = J.sugerido; } else {
-          const ya = n.colores.filter((c) => !ab.includes(c)); const pts = ab.map((c) => ({ c, v: p.mira === 0 ? r() * 0.8 + val([...ya, c], 1) * 0.35 : val([...ya, c], p.mira) + (r() < p.ve ? 0 : (r() - 0.5) * 2.4) })).sort((x, y) => y.v - x.v); const clave = (c) => [...ya].join() + '>' + c; const sinMalos = pts.filter((q) => !malos.has(clave(q.c))); if (sinMalos.length) pts.splice(0, pts.length, ...sinMalos); // recuerda lo que ya falló
-          const e = J.est.ver(J.est.mascara(jal)); decide++; if (e.gana && e.sig.length < ab.length && !e.sig.includes(n.colores.indexOf(pts[0].c))) errados++;
-          pasa(p.ms * (0.5 + 0.12 * n.hilos.length * (0.4 + 0.3 * p.mira)));
-          const hs = n.hilos.filter((h) => h.color === pts[0].c); elige = hs[Math.floor(r() * hs.length)].id; if (e.gana && !e.sig.includes(n.colores.indexOf(pts[0].c)) || !ult) ult = clave(pts[0].c);
-          }
-        }
+        const w = J.hecho ? {} : N.valores(n, J.est, jal), ks = Object.keys(w).map(Number).filter((k) => !malos.has(est + k)); if (J.hecho) { pasa(200); continue; }
+        if (!ks.length) { document.getElementById('pis')?.click(); pasa(p.ms * 2); if (J.sugerido === null) { atascos++; if (atascos > p.aguante) { M.porque = 'harto en ' + (J.idx + 1); break; } H.deshacer(); } continue; }
+        const lee = ks.map((k) => ({ k, w: r() < p.ve ? w[k] : Math.floor(r() * 4) })), gran = lee.find((x) => x.w >= J.meta), z = lee.filter((x) => !x.w), c = z.length ? z : [...lee].sort((x, y) => x.w - y.w).slice(0, 1);
+        elige = (gran || c[Math.floor(r() * c.length)]).k; decide++; pasa(p.ms * (0.4 + 0.05 * n.hilos.length)); malos.add(est + elige);
+        if (!J.vale[elige] && J.vale[elige] !== 0) errados++;
       }
       // Toca un punto visible del hilo, con el pulso de cada quien.
       const h = n.hilos[elige], s = pos[elige] + 4 + r() * (h.largo - pos[elige] - 8), [x, y] = H.aPantalla(elige, s), antes = jal.length;
@@ -58,7 +50,7 @@ async function jugar(p, semilla) {
     ganas += nuevo('prenda ' + J.prenda.id, 0.7) + (J.gata ? nuevo('gata dormida', 2) || 0.25 : 0) + (n.nivel.p?.length ? nuevo('alfiler', 2) || 0.2 : 0) + (J.oro !== null ? (nuevo('estrellas', 2) || 0.3) + (J.oroOk ? 0.5 : 0) : 0) + (M.habiaOculto ? nuevo('color escondido', 2) || 0.3 : 0) + (cad > 2 ? 0.35 : 0) + nuevo(n.hilos.length + ' hilos', 0.4) - atascos * 0.8 + 0.12;
     pasa(2200 + p.ms); const sig = document.getElementById('sig'); if (!sig) { M.porque = 'sin botón'; break; } const lok = document.getElementById('lok'); if (lok && r() < 0.45) { lok.click(); await cede(); continue; }
     if (H.D.finCap !== null) ganas += nuevo('capítulo ' + H.D.finCap, 3); if (H.D.regalo >= 3) { regalos++; ganas += nuevo('regalo ' + regalos, 0) + Math.max(0.5, 1.6 * 0.9 ** regalos); }
-    sig.click(); for (let k = 0; k < 6 && document.getElementById('sig2'); k++) { pasa(1500 + p.ms); document.getElementById('sig2').click(); } await cede();
+    sig.click(); for (let k = 0; k < 6 && document.getElementById('sig2'); k++) { pasa(1500 + p.ms); document.getElementById('sig2').click(); } await cede(); for (let k = 0; k < 60 && H.J === J; k++) { await new Promise((q) => setTimeout(q, 40)); pasa(400); (document.getElementById('sig2') || document.getElementById('sig') || document.querySelector('.hoja .x, #cierra'))?.click(); }
   }
   M.total = reloj; void maxEspera; void espera; return M;
 }

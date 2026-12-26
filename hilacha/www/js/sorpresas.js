@@ -10,7 +10,7 @@ const azar = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 /** Hilos que empiezan sin enseñar su color. Solo los que tienen algo encima: así siempre se pueden destapar. */
 export function ocultosDe(n, i) {
   if (i < 17 || i % 5 !== 2) return [];
-  const az = azar(i * 7919 + 11), ab = [...new Set(n.nivel.x.filter((x) => x[0] !== x[2]).map((x) => x[2]))], tantos = i < 60 ? 1 : i < 140 ? 2 : 3;
+  const az = azar(i * 7919 + 11), ab = [...new Set(n.nivel.x.filter((x) => x[0] !== x[2]).map((x) => x[2]))].filter((k) => n.hilos[k].color < 9 && n.par[k] === undefined && k !== n.extra), tantos = i < 60 ? 1 : i < 140 ? 2 : 3;
   for (let k = ab.length - 1; k > 0; k--) { const j = Math.floor(az() * (k + 1)); [ab[k], ab[j]] = [ab[j], ab[k]]; }
   return ab.slice(0, tantos);
 }
@@ -20,7 +20,7 @@ export function doradoDe(n, i, est = estudiar(n)) {
   if (i < 12 || i % 5 !== 3) return null;
   let jal = [], bueno = null; for (let k = 0; k < n.hilos.length; k++) {
     const q = pista(n, est, jal); if (q === null) return null; jal = [...jal, q];
-    if (reposo(n, jal)[q] >= n.hilos[q].largo && n.nivel.x.some((x) => x[2] === q && x[0] !== q)) bueno = q;
+    if (n.hilos[q].color < 9 && q !== n.extra && reposo(n, jal)[q] >= n.hilos[q].largo && n.nivel.x.some((x) => x[2] === q && x[0] !== q)) bueno = q;
   }
   return bueno;
 }

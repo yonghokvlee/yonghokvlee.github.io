@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
-import { hacer } from '../www/js/generador.js';
+import { hacer } from './generador.js';
 
 if (!isMainThread) for (const [c, i] of workerData) { const t = Date.now(); parentPort.postMessage([c, i, hacer(c, i), Date.now() - t]); }
 else if (process.argv[1].endsWith('genera.mjs')) {

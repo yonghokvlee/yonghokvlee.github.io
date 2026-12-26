@@ -10,6 +10,8 @@ export const TONOS = [
   { base: '#FF7A17', claro: '#FFBE85', oscuro: '#963C00' }, // naranja
   { base: '#9C6BE6', claro: '#D2B6FF', oscuro: '#4E2894' }, // morado
   { base: '#93A0B5', claro: '#D5DCE8', oscuro: '#4C586D' }, // color escondido
+  { base: '#C77DFF', claro: '#FFFFFF', oscuro: '#5B2A86', paso: 3, franjas: [0, 6, 1, 3, 5, 7] }, // arcoíris
+  { base: '#35CFC6', claro: '#D9FFFB', oscuro: '#0B6E70', paso: 5, franjas: [10, 2] }, // el del globo
 ];
 export const tono = (c) => TONOS[c];
 export const GROSOR = 19;
@@ -46,6 +48,11 @@ function puntos(g, pts, a, b, w) {
 /** Un tramo de hilo entre las muestras a y b. */
 export function hebra(g, pts, a, b, t, w = GROSOR, { sombra = [1.5, 3], tope = 'round', brillo = 0, alfa = 0.4 } = {}) {
   if (b - a < 0.05) return;
+  if (t.franjas) { // rayado: cada `paso` muestras cambia de color
+    const z = t.paso;
+    if (sombra) { g.save(); g.lineCap = tope; g.lineJoin = 'round'; g.translate(...sombra); camino(g, pts, a, b); g.strokeStyle = `rgba(75,40,95,${alfa * 0.8})`; g.lineWidth = w + 1; g.stroke(); g.restore(); }
+    for (let k = Math.floor(a / z); k * z < b; k++) { const c = TONOS[t.franjas[k % t.franjas.length]]; hebra(g, pts, Math.max(a, k * z), Math.min(b, k * z + z + 0.2), { ...c, franjas: null }, w, { sombra: null, brillo, tope: k * z <= a || k * z + z >= b ? tope : 'butt' }); } return;
+  }
   g.lineJoin = 'round'; g.lineCap = tope;
   if (sombra) { g.save(); g.translate(...sombra); camino(g, pts, a, b); g.strokeStyle = `rgba(75,40,95,${alfa * 0.8})`; g.lineWidth = w + 1; g.stroke(); g.restore(); }
   camino(g, pts, a, b);
@@ -54,7 +61,7 @@ export function hebra(g, pts, a, b, t, w = GROSOR, { sombra = [1.5, 3], tope = '
   if (brillo > 0) { camino(g, pts, a, b); g.globalAlpha = brillo; g.strokeStyle = '#fff'; g.lineWidth = w + 1; g.stroke(); g.globalAlpha = 1; }
 }
 
-const HOYOS = [[[-1, -1], [1, -1], [1, 1], [-1, 1]], [[-1, 0], [1, 0]], [[0, -1.15], [1, 0.7], [-1, 0.7]], [[0, 0]], [[0, -1.2], [1.2, 0], [0, 1.2], [-1.2, 0], [0, 0]], [[0, -1], [0, 1]], [[-1.2, 0], [0, 0], [1.2, 0]], [[-1, -1], [1, 1]], [[-1, 0], [1, 0]]];
+const HOYOS = [[[-1, -1], [1, -1], [1, 1], [-1, 1]], [[-1, 0], [1, 0]], [[0, -1.15], [1, 0.7], [-1, 0.7]], [[0, 0]], [[0, -1.2], [1.2, 0], [0, 1.2], [-1.2, 0], [0, 0]], [[0, -1], [0, 1]], [[-1.2, 0], [0, 0], [1.2, 0]], [[-1, -1], [1, 1]], [[-1, 0], [1, 0]], [[0, 0]], [[0, 0]]];
 /** Botón: cada color tiene su propio patrón de hoyos, para no depender solo del color. */
 export function boton(g, x, y, r, c) {
   const t = tono(c);
@@ -88,6 +95,19 @@ export function pespunte(g, x0, y0, x1, y1, w = 2.4) {
   g.save(); g.lineCap = 'round'; g.setLineDash([8, 6]);
   g.strokeStyle = 'rgba(75,40,95,.5)'; g.lineWidth = w; g.beginPath(); g.moveTo(x0 + 0.5, y0 + 1.6); g.lineTo(x1 + 0.5, y1 + 1.6); g.stroke();
   g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore();
+}
+/** Cinta con moño que amarra dos puntas. */
+export function lazo(g, p, q, e = 1) {
+  const r = Math.atan2(q[1] - p[1], q[0] - p[0]), giro = Math.abs(r) > Math.PI / 2 ? r + Math.PI : r;
+  g.save(); g.lineCap = g.lineJoin = 'round'; for (const [c, w, d] of [['rgba(75,40,95,.25)', 7, 3], ['#b3306a', 7, 0], ['#ff8fb4', 4.4, 0]]) { g.strokeStyle = c; g.lineWidth = w * e; g.beginPath(); g.moveTo(p[0], p[1] + d); g.lineTo(q[0], q[1] + d); g.stroke(); }
+  g.translate((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); g.rotate(giro); g.scale(e, e); g.lineWidth = 2; g.strokeStyle = '#b3306a'; g.fillStyle = '#ff8fb4';
+  for (const l of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(l * 6, -15, l * 20, -14, l * 19, 0); g.bezierCurveTo(l * 20, 13, l * 6, 13, 0, 0); g.fill(); g.stroke(); } g.beginPath(); g.arc(0, 0, 5.5, 0, 7); g.fill(); g.stroke(); g.restore();
+}
+/** Pinza de madera que muerde el hilo en `p`, atravesada a su dirección `a`. */
+export function pinza(g, p, a, e = 1) {
+  g.save(); g.translate(p[0], p[1]); g.rotate(a); g.scale(e, e); g.lineJoin = 'round'; g.lineWidth = 1.6; g.strokeStyle = '#7a4a1e';
+  for (const x of [-3.6, 3.6]) { g.fillStyle = 'rgba(75,40,95,.25)'; g.beginPath(); g.roundRect(x - 2.4, -14, 6.8, 34, 3); g.fill(); g.fillStyle = x < 0 ? '#f3c98b' : '#e5b06a'; g.beginPath(); g.roundRect(x - 3.4, -17, 6.8, 34, 3); g.fill(); g.stroke(); }
+  g.strokeStyle = '#8b93a3'; g.lineWidth = 3; g.beginPath(); g.moveTo(-7, -5); g.lineTo(7, -5); g.stroke(); g.restore();
 }
 /** Orilla de encaje: ondas blancas con su ojal, que asoman `alto` por encima de `y` (o por debajo si es negativo). */
 export function encaje(g, x0, x1, y, alto = 11) {

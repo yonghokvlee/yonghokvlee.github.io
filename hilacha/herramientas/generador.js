@@ -1,12 +1,12 @@
 // Inventa nudos y solo entrega los que el estudio exacto puede resolver sin ayudas.
 // Lo usan la herramienta que hace la campaña y la app, para los nudos sin fin.
-import { ANCHO, ALTO, PASO, curva, preparar, estudiar, reposo, tope, valores } from './nucleo.js';
+import { ANCHO, ALTO, PASO, curva, preparar, estudiar, reposo, tope, valores } from '../www/js/nucleo.js';
 
 const GROSOR = 13;
 export function azar(sem) { let a = sem >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 /** Un hilo: caminata suave con vueltas amplias que no se sale de la tela. */
-function trazo(r, largo) {
+export function trazo(r, largo) {
   const M = 24, cx = ANCHO / 2, cy = ALTO / 2;
   let x = M + r() * (ANCHO - 2 * M), y = M + r() * (ALTO - 2 * M);
   let rumbo = Math.atan2(cy - y, cx - x) + (r() - 0.5) * 2.4, giro = 0, meta = 0;
@@ -27,9 +27,9 @@ function trazo(r, largo) {
   return q.map(Math.round);
 }
 
-const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+export const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
 /** Cruces entre dos curvas, o null si se leen mal (rozan, cruzan de lado o muy juntos). */
-function cruces(A, B, mismo) {
+export function cruces(A, B, mismo) {
   const sal = [];
   for (let i = 0; i < A.length - 1; i++) for (let j = mismo ? i + 6 : 0; j < B.length - 1; j++) {
     if (d2(A[i], B[j]) > 80) continue;
@@ -48,7 +48,7 @@ function cruces(A, B, mismo) {
   return sal;
 }
 
-function geometria(r, n, lmin, lmax, largo = 0) {
+export function geometria(r, n, lmin, lmax, largo = 0) {
   const hs = [], xs = [];
   for (let intento = 0; hs.length < n && intento < n * 260 + (largo ? 1500 : 0); intento++) {
     const gran = largo && hs.length === 0; // el hilo gigante va primero y los demás se enredan en él
@@ -81,7 +81,7 @@ function geometria(r, n, lmin, lmax, largo = 0) {
   return hs.length === n ? { hs, xs } : null;
 }
 
-function armar(g, col, sobre, k) {
+export function armar(g, col, sobre, k) {
   return { k, t: g.hs.map((h, i) => [col[i], h.q]), x: g.xs.map((c, i) => (c.a === c.b || sobre[i] ? [c.a, Math.round(c.sa), c.b, Math.round(c.sb)] : [c.b, Math.round(c.sb), c.a, Math.round(c.sa)])) };
 }
 
