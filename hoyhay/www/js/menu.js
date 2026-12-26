@@ -1,61 +1,61 @@
 // Decide qué se come. Sin pantalla: solo reglas, para poder probarlas solas.
 import { PLATOS } from './platos.js';
-import { IGUAL, DE_CAJON } from './ingredientes.js';
-
-const FUERTE = new Set(['pollo', 'pechuga', 'res', 'hueso', 'bistec', 'molida', 'chorizo', 'mojarra', 'huevo', 'frijol', 'lentejas', 'espagueti', 'platano', 'guicoyito']);
-
-// Lo que casi siempre se consigue en la tienda de la esquina, a diferencia de la carne.
-const BARATO = new Set(['huevo', 'frijol']);
-// Los platos más de aquí salen un poco más seguido.
-const CHAPIN = new Set(['hilachas', 'jocon', 'enchiladas', 'caldo_res', 'chiles_rellenos', 'carne_asada', 'chapin']);
+import { IGUAL } from './ingredientes.js';
 
 export const clave = (f) => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
 export const sumar = (f, n) => new Date(f.getFullYear(), f.getMonth(), f.getDate() + n, 12);
 const azar = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
 
 export const tiene = (casa, ing) => casa.includes(ing) || casa.includes(IGUAL[ing]);
-export const faltan = (id, casa) => PLATOS[id].i.map((x) => x[0]).filter((x) => !tiene(casa, x) && !DE_CAJON.includes(x));
-export const usados = (id, casa) => PLATOS[id].i.map((x) => x[0]).filter((x) => tiene(casa, x));
 
-// `vistos` va del más viejo al más nuevo: cuanto más reciente, menos se repite.
-// Platos ordenados del mejor al peor para una comida de un día.
-// Si alguien dijo qué tiene, en el almuerzo también vale un plato de cena: mejor eso que mandar a comprar.
-export function ordenar({ fecha, comida, casa = [], quitados = [], gustan = [], recientes = [], vistos = [], ayer = null, rapido = false }) {
-  const dia = clave(fecha), finde = [0, 6].includes(fecha.getDay());
-  const caben = Object.keys(PLATOS).filter((id) => (PLATOS[id].c.includes(comida) || (casa.length && comida === 'a')) && (!rapido || PLATOS[id].t <= 30));
-  const quedan = caben.filter((id) => !quitados.includes(id));
-  return (quedan.length ? quedan : caben) // aunque hayan quitado todo, algo hay que comer
-    .map((id) => {
-      const p = PLATOS[id];
-      let n = azar(dia + comida + id) * 2;
-      if (ayer && PLATOS[ayer]?.g === p.g) n -= 1.5;
-      if (gustan.includes(id)) n += .7;
-      if (CHAPIN.has(id)) n += .5;
-      if (p.t > 60 && !finde) n -= 1.2;
-      if (casa.length) {
-        const u = usados(id, casa);
-        if (!u.length) return [id, n - 100 - (recientes.includes(id) ? 9 : 0)]; // al final, para que "Otra idea" no se acabe
-        n = n * .4 + u.reduce((s, x) => s + (FUERTE.has(x) ? 3 : 1.2), 0) - (PLATOS[id].c.includes(comida) ? 0 : 1.5) - faltan(id, casa).reduce((s, x) => s + (BARATO.has(x) ? 2 : FUERTE.has(x) ? 4 : 1.1), 0);
-      }
-      if (recientes.includes(id)) n -= casa.length ? 9 : 5;
-      else if (vistos.includes(id)) n -= Math.max(0, 9 - 1.4 * (vistos.length - 1 - vistos.lastIndexOf(id))) * (casa.length ? 1 : .5);
-      return [id, n];
-    })
-    .sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+// De un día a otro cansa repetir pollo; res y molida también se parecen.
+const PARECE = { molida: 'res', chorizo: 'cerdo', huevo: 'huevo', legumbre: 'frijol' };
+const distancia = (a, b) => Math.round(Math.abs(new Date(a + 'T12:00') - new Date(b + 'T12:00')) / 864e5);
+
+// Cuántos días hace (antes de esa fecha) que no se come. null = no está anotado.
+export function hace(id, d, diario) {
+  const l = Object.keys(diario).filter((x) => x < d && diario[x] === id).sort();
+  return l.length ? distancia(l.at(-1), d) : null;
 }
 
-// Siete almuerzos seguidos sin repetir plato ni ingrediente fuerte dos días seguidos.
-export function semana({ desde, plan = {}, quitados = [], gustan = [], recientes = [] }) {
-  const r = {}; let ayer = null; const ya = [...recientes];
-  for (let k = 0; k < 7; k++) {
-    const f = sumar(desde, k), d = clave(f);
-    r[d] = PLATOS[plan[d]] ? plan[d] : ordenar({ fecha: f, comida: 'a', quitados, gustan, recientes: [...ya, ...Object.values(plan)], ayer })[0];
-    ayer = r[d]; ya.push(r[d]);
-  }
+// Sus propias comidas, de la que más toca a la que menos. `diario` es { fecha: plato }, pasado y futuro.
+export function rotar({ fecha, comidas, diario, g = null }) {
+  const d = clave(fecha), sem = fecha.getDay(), finde = sem === 0 || sem === 6, cerca = Object.entries(diario).filter(([x]) => x !== d);
+  return comidas.filter((id) => PLATOS[id] && (!g || PLATOS[id].g === g || PARECE[PLATOS[id].g] === g)).map((id) => {
+    const p = PLATOS[id];
+    const veces = cerca.filter((x) => x[1] === id).map((x) => distancia(x[0], d));
+    const lejos = Math.min(24, ...veces); // lo no anotado cuenta como "hace rato"
+    let n = lejos / 6 + azar(d + id) * 1.3 - (lejos < 5 ? (5 - lejos) * 2 : 0);
+    for (const [x, otro] of cerca) {
+      const k = distancia(x, d), q = PLATOS[otro]?.g;
+      if (k > 2 || !q || q === 'otro') continue;
+      if (q === p.g) n -= k === 1 ? 3 : 1; else if ((PARECE[q] || q) === (PARECE[p.g] || p.g)) n -= k === 1 ? 1.5 : .4;
+    }
+    if (p.t > 60 && !finde) n -= 1;
+    if (p.g === 'fuera') n -= finde ? .5 : 2.5;
+    if (p.dias) n += p.dias.includes(sem) ? (lejos >= 6 ? 5 : 0) : -4;
+    return [id, n];
+  }).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+}
+
+// Tres para escoger: la que más toca, otra de distinta cosa y una que no hacen en su casa.
+export function tres({ fecha, comidas, nuevas, diario, g, ya = [] }) {
+  const suyas = rotar({ fecha, comidas, diario, g }), quedan = suyas.filter((x) => !ya.includes(x)), otras = rotar({ fecha, comidas: nuevas, diario, g }).filter((x) => !ya.includes(x));
+  const uno = quedan[0], dos = quedan.find((x) => x !== uno && (g || PLATOS[x].g !== PLATOS[uno].g)) || quedan[1];
+  const l = [uno, dos].filter(Boolean);
+  l.push(...otras.filter((x) => g || !l.some((y) => PLATOS[y].g === PLATOS[x].g)).slice(0, 3 - l.length));
+  if (l.length < 3) l.push(...[...quedan, ...otras].filter((x) => !l.includes(x)).slice(0, 3 - l.length));
+  return l;
+}
+
+// Siete días: lo que ya decidieron se respeta y lo demás se propone.
+export function semana({ desde, comidas, diario }) {
+  const r = {}, todo = { ...diario };
+  for (let k = 0; k < 7; k++) { const f = sumar(desde, k), d = clave(f); r[d] = PLATOS[todo[d]] ? todo[d] : rotar({ fecha: f, comidas, diario: todo })[0]; todo[d] = r[d]; }
   return r;
 }
 
-const ENTERO = new Set(['huevo', 'chorizo', 'mojarra', 'tortilla', 'tostada', 'platano']);
+const ENTERO = new Set(['huevo', 'chorizo', 'mojarra', 'tortilla', 'tostada', 'platano', 'atun', 'panfr', 'panham', 'pache', 'tamal']);
 export const cantidad = (id, q, medida, gente) => {
   const x = q * gente / 4;
   if (medida === 'lb' || medida === 't') return Math.max(.25, Math.round(x * 4) / 4);

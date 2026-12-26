@@ -46,6 +46,15 @@ export const ING = {
   lechuga: ['lechuga', 'lechugas', 'lettuce', 'lettuces', '상추', 'm'],
   aguacate: ['aguacate', 'aguacates', 'avocado', 'avocados', '아보카도', 'm'],
   limon: ['limón', 'limones', 'lime', 'limes', '라임', 'm'],
+  pepitoria: ['pepitoria', 'pepitoria', 'pumpkin seeds', 'pumpkin seeds', '호박씨', 'm'],
+  ajonjoli: ['ajonjolí', 'ajonjolí', 'sesame seeds', 'sesame seeds', '참깨', 'm'],
+  cerdo: ['chuleta de cerdo', 'chuletas de cerdo', 'pork chop', 'pork chops', '돼지갈비', 'c'],
+  filete: ['filete de pescado', 'filetes de pescado', 'fish fillet', 'fish fillets', '생선살', 'c'],
+  atun: ['lata de atún', 'latas de atún', 'can of tuna', 'cans of tuna', '참치캔', 't'],
+  panfr: ['pan francés', 'panes franceses', 'bread roll', 'bread rolls', '바게트빵', 't'],
+  panham: ['pan de hamburguesa', 'panes de hamburguesa', 'burger bun', 'burger buns', '햄버거빵', 't'],
+  pache: ['pache', 'paches', 'pache', 'paches', '파체', 't'],
+  tamal: ['tamal', 'tamales', 'tamal', 'tamales', '타말', 't'],
   platano: ['plátano maduro', 'plátanos maduros', 'ripe plantain', 'ripe plantains', '익은 플라타노', 'm'],
 };
 

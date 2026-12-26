@@ -138,3 +138,64 @@ ol [aria-pressed=true]::before{color:#b9bfa8}
   nav button{height:50px}
 }
 @media (prefers-reduced-motion:reduce){.foto img.entra{animation:none}}
+
+/* escoger, tres opciones, ayer */
+.cabeza{padding:calc(16px + var(--arriba)) 18px 12px;gap:12px;align-items:flex-start}
+.cabeza h1{font-size:34px}html[lang=ko] .cabeza h1{font-size:26px}
+.cabeza p{color:var(--gris);margin-top:5px}
+.cabeza .redondo,.arribaq .redondo{background:var(--claro);flex:none}
+.opciones{flex:1;min-height:330px;display:flex;flex-direction:column;gap:3px}
+.opcion{display:flex;align-items:center;text-align:left;gap:14px}
+.opciones .opcion{flex:1;min-height:100px;background:#f5f6ee;align-items:stretch;padding-right:16px;overflow:hidden}
+.opciones .opcion>:first-child{width:46%;flex:none;height:100%;object-fit:cover}
+.opciones .opcion img{position:static}
+.opciones .opcion>span{align-self:center}
+.opcion strong{display:block;font-weight:900;font-size:25px;line-height:1.04;text-wrap:balance}
+html[lang=ko] .opcion strong{font-size:19px;line-height:1.2}
+.opcion small{display:block;color:var(--gris);font-size:16px;margin-top:5px;line-height:1.2}
+html[lang=ko] .opcion small{font-size:14px}
+.opcion:active{background:var(--claro)}
+.tira{display:flex;align-items:center;gap:7px;overflow-x:auto;padding:12px 18px 0;flex:none;scrollbar-width:none}
+.tira b{white-space:nowrap;margin-right:3px}
+.botones .suave{flex:1;padding:0 10px}
+.ayer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;border-top:1px solid var(--raya);min-height:52px;flex:none}
+.ayer>button:last-child:not(.ficha){color:var(--hoja);font-weight:700;white-space:nowrap;min-height:44px}
+.ayer.pregunta{flex-wrap:wrap;justify-content:flex-start;background:var(--claro)}
+.ayer.pregunta p{flex-basis:100%;font-weight:700}.ayer.pregunta .ficha{background:#fff}
+.sigue .opcion>:first-child{width:64px;height:56px;border-radius:8px;object-fit:cover;flex:none}
+.sigue .opcion strong{font-size:20px}html[lang=ko] .sigue .opcion strong{font-size:16px}.sigue .opcion small{margin:0}
+.pista{padding:0 18px 12px;font-size:16px}
+.enlace.verde{display:flex;align-items:center;gap:7px;color:var(--hoja);font-weight:700;padding:10px 0 2px}
+.sinfoto{background:var(--hoja);color:#fff;display:flex;align-items:flex-end;padding:9px;overflow:hidden}
+.sinfoto b{font-weight:900;line-height:1.02;font-size:19px;overflow-wrap:anywhere}
+.foto .sinfoto{position:absolute;inset:0;padding:18px}.foto .sinfoto b,.opciones .sinfoto b,.dia .sinfoto b,.sigue .sinfoto b{display:none}
+.dia .sinfoto{width:74px;height:74px;border-radius:10px;flex:none}
+.platos .sinfoto{aspect-ratio:1.15;border-radius:10px;margin-bottom:6px;width:100%}
+.de-res,.de-molida{background:#8f3a22}.de-pollo,.de-huevo{background:#b86a14}.de-frijol{background:#3a2a2c}.de-pescado{background:#2c6273}.de-cerdo{background:#a34a4e}.de-maiz{background:#7b6318}.de-fuera,.de-otro,.de-pasta{background:#565d48}
+.escoger{padding-bottom:16px}.escoger h1{margin-bottom:6px}.escoger .fichas{padding:0}
+.platos.tresc{grid-template-columns:repeat(3,1fr);gap:12px 8px;margin-top:14px}
+.platos.tresc strong{font-size:16px;line-height:1.1}html[lang=ko] .platos.tresc strong{font-size:14px}
+.platos.tresc button{position:relative}
+.platos.tresc img,.platos.tresc .sinfoto{aspect-ratio:1;margin-bottom:5px}
+.platos.tresc .sinfoto b{font-size:16px}
+.platos.tresc [aria-pressed=true] img{outline:4px solid var(--hoja);outline-offset:-4px}
+.platos.tresc [aria-pressed=true]::after{content:"";position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--hoja) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%23fff'%3E%3Cpath d='M232 80 104 208 32 136l20-20 52 52L212 60z'/%3E%3C/svg%3E") center/20px no-repeat}
+.platos.cuatro{grid-template-columns:repeat(4,1fr);gap:8px 6px}
+.platos.cuatro img,.platos.cuatro .sinfoto{aspect-ratio:1;margin-bottom:2px}.platos.cuatro .sinfoto{padding:5px}.platos.cuatro .sinfoto b{font-size:13px}
+.platos.cuatro small{font-size:14px}
+.boton.ancho{flex:1}
+label.enlace{cursor:pointer}
+@media (max-height:640px){.cabeza{padding:10px 18px 8px}.cabeza h1{font-size:28px}.cabeza p{font-size:16px;margin-top:2px}.opciones{min-height:264px}.opciones .opcion{min-height:86px}.opcion strong{font-size:21px}.tira{padding-top:8px}.boton.suave svg{display:none}}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sinfoto svg{display:none}
+.opciones .sinfoto,.dia .sinfoto,.sigue .sinfoto{align-items:center;justify-content:center}
+.opciones .sinfoto svg,.dia .sinfoto svg,.sigue .sinfoto svg{display:block;opacity:.75;width:34px;height:34px}
+.vista>.foto .sinfoto b{display:block;font-size:52px;line-height:.98;text-wrap:balance}
+html[lang=ko] .vista>.foto .sinfoto b{font-size:36px;line-height:1.15}
+.plato .foto .sinfoto b{display:none!important}.plato .foto:has(.sinfoto){height:84px}
+.platos button,.opcion{padding:0}
+.opciones .opcion{padding-right:14px}
+.vista>.foto:has(.sinfoto){flex:0 0 36vh}
+.dice+.botones{margin-top:auto}
+.platos.tresc .sinfoto b{hyphens:auto}
+@media (max-width:350px){.cabeza h1{font-size:25px}html[lang=ko] .cabeza h1{font-size:22px}.opciones .opcion{min-height:92px}.opciones .opcion>:first-child{width:40%}.opciones .opcion strong{font-size:20px}html[lang=ko] .opciones .opcion strong{font-size:16px}.opciones{min-height:285px}.platos.tresc .sinfoto{padding:6px}.platos.tresc .sinfoto b{font-size:14px}}
