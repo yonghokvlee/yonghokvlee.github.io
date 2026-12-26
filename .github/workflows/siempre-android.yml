@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        emu: [{ api: 34, gpu: swangle_indirect }, { api: 30, gpu: swiftshader_indirect }]
+        emu: [{ api: 35, gpu: swangle_indirect }, { api: 34, gpu: swangle_indirect }, { api: 30, gpu: swiftshader_indirect }]
     defaults:
       run:
         working-directory: siempre
