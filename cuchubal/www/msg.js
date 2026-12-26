@@ -1,13 +1,14 @@
 // Los textos que salen por WhatsApp. Dicen siempre lo mismo que la pantalla: quién puso, quién falta y qué se debe.
-import { due, lack, put, debts, person, receiver, turnDate, pot, money, finished, daysLeft, owedTo, account, received, shorts, toHand, gave, covered, pendingList, seats, tally, gone, fee } from "./logic.js";
-export const day = (g, i, t, o = { day: "numeric", month: "short" }) => turnDate(g, i).toLocaleDateString(t.loc, o);
+import { DAY, due, lack, put, debts, person, receiver, turnDate, pot, money, finished, daysLeft, owedTo, account, received, shorts, toHand, gave, covered, pendingList, seats, tally, gone, fee, overdue } from "./logic.js";
+/** Con año cuando falta o pasó casi un año: en un cuchubal largo, "31 dic" puede ser dos fechas. */
+export const day = (g, i, t, o) => { const d = turnDate(g, i); return d.toLocaleDateString(t.loc, o || { day: "numeric", month: "short", ...(Math.abs(d - Date.now()) > 330 * DAY ? { year: "numeric" } : {}) }).replace(/ de (?=20\d\d$)/, " "); };
 export const join = (a, t) => (a.length > 1 ? a.slice(0, -1).join(", ") + t.and + a.at(-1) : a[0] || "");
-/** Ya es momento de decir quién falta: antes, una cuota sin poner no es noticia. */
-export const near = g => !finished(g) && daysLeft(g) <= 3;
-/** Se dice quién falta desde el primer pago de este turno. Lo que alguien adelantó cuando le tocaba a otro no cuenta: con el turno recién empezado, decir que faltan todos ofende. */
-export const pending = g => { if (finished(g)) return false; const abre = g.out[g.round - 1]?.at || 0; return daysLeft(g) < 0 || g.pays.some(p => p.r === g.round && !p.off && (p.by || p.at) > abre); };
+/** Ya es momento de decir quién falta: antes, una cuota sin poner no es noticia y ver el nombre de uno ahí ofende. */
+export const near = g => !finished(g) && daysLeft(g) <= { s: 4, q: 7, m: 10 }[g.freq];
+/** Se dice quién falta cuando ya se acerca la fecha y alguien ya puso, o si la fecha ya pasó. */
+export const pending = g => !finished(g) && (daysLeft(g) < 0 || (near(g) && received(g) > 0));
 /** "debe Q500 del 15 dic", con la fecha del turno que quedó sin pagar. */
-export const debtText = (g, d, t) => t.owesOn(money(d.a), d.rounds[0].r < (g.from || 0) ? "" : day(g, d.rounds[0].r, t), d.rounds.length > 1);
+export const debtText = (g, d, t) => (d.rounds.some(x => overdue(g, x.r)) ? t.owesOn : t.lackOn)(money(d.a), d.rounds[0].r < (g.from || 0) ? "" : day(g, d.rounds[0].r, t), d.rounds.length > 1);
 const corta = (at, t) => new Date(at).toLocaleDateString(t.loc, { day: "numeric", month: "short" }), si = n => (n ? money(n) : "");
 /** "se le descontó su cuota de Q250", o nada si no hubo descuento. */
 export const neto = (o, t) => (o.own || o.net ? `, ${t.netOf(si(o.own), si(o.net))}` : "");
@@ -23,8 +24,8 @@ export const drawText = (g, t) => (g.draw.moved ? t.drawnMoved : t.drawn)(new Da
 /** Los avisos que el grupo todavía no ha visto. Quien pagó algo que debía de antes también sale: si no, la lista solo diría que le falta. */
 export const news = (g, names, t) => [...(g.changes || []).filter(c => names || !c.p).map(c => c.s), ...(names ? atrasados(g, t) : [])];
 function atrasados(g, t) {
-  const m = new Map(); for (const p of g.pays) if (p.r < g.round && !p.off && !p.pub && !p.own && p.net === undefined && (p.by || p.at) > (g.out[p.r]?.at || 0)) m.set(p.id, (m.get(p.id) || 0) + p.a);
-  return [...m].map(([id, a]) => t.pagoViejo(person(g, id).name, money(a)));
+  const m = new Map(), dia = new Map(); for (const p of g.pays) if (p.r < g.round && !p.off && !p.pub && !p.own && p.net === undefined && (p.by || p.at) > (g.out[p.r]?.at || 0)) { m.set(p.id, (m.get(p.id) || 0) + p.a); dia.set(p.id, p.r < (g.from || 0) || (dia.has(p.id) && dia.get(p.id) !== p.r) ? -1 : p.r); }
+  return [...m].map(([id, a]) => t.pagoViejo(person(g, id).name, money(a), dia.get(id) < 0 ? "" : day(g, dia.get(id), t)));
 }
 /** El nombre en la lista. Si alguien recibió y después otra persona siguió poniendo en su lugar, salen los dos. */
 export const nombre = (s, t) => (s.p === s.q ? s.p.name : t.sigue(s.p.name, s.q.name));
@@ -33,7 +34,7 @@ export const idos = (g, t) => { const l = gone(g); return l.length ? [t.idos(l.m
 /** Cambios en el grupo: la cuota, quién entró y quién tomó el lugar de quién. */
 export function hechoText(g, h, t) {
   const d = h.r >= 0 && h.r < g.turns.length ? day(g, h.r, t) : "", n = i => person(g, i)?.name || "";
-  return h.c === "cuota" ? (d ? t.hCuota(money(h.a), d) : t.hMal(money(h.a))) : h.c === "alta" ? t.hAlta(n(h.id), day(g, g.turns.lastIndexOf(h.id), t)) : h.c === "relevo" ? t.hRelevo(n(h.de), n(h.id), d) : t.hBaja(h.n);
+  return h.c === "cuota" ? (d ? t.hCuota(money(h.a), d) : t.hMal(money(h.a))) : h.c === "alta" ? t.hAlta(n(h.id), day(g, g.turns.lastIndexOf(h.id), t), h.n, money(h.a)) : h.c === "relevo" ? t.hRelevo(n(h.de), n(h.id), d) : t.hBaja(h.n);
 }
 
 /** La lista para el grupo. Tiene la forma que la gente ya usa, y si se pierde el teléfono se puede volver a pegar en la app. */
@@ -59,11 +60,11 @@ export function sheetText(g, t, names = true) {
 /** Lo que acompaña a la imagen: corto, porque la imagen ya trae la lista. */
 export function caption(g, t, names = false) {
   const old = debts(g), falta = pending(g) ? pendingList(g).map(p => p.name + (put(g, p.id) ? ` ${money(lack(g, p.id))}` : "")) : [];
-  const L = [`*${g.name}*`, finished(g) ? t.end : `${t.getsLine(receiver(g).name, money(pot(g)), day(g, g.round, t))}. ${t.dueBy(money(fee(g)))}.`, ...news(g, names, t), ...shortLines(g, t)];
+  const L = [`*${g.name}*`, finished(g) ? t.end : `${t.getsLine(receiver(g).name, money(pot(g)), day(g, g.round, t))}. ${t.dueBy(money(fee(g)), day(g, g.round, t))}.`, ...news(g, names, t), ...shortLines(g, t)];
   if (names && falta.length) L.push(`${t.faltan(falta.join(", "))}.`);
   if (g.draw && !g.round && !finished(g)) L.push(drawText(g, t));
   if (!names && old.length) L.push(`${t.oldTotal(money(old.reduce((s, d) => s + d.a, 0)))}.`);
-  if (names && old.length) L.push(`${t.deben(old.map(d => `${d.p.name} ${money(d.a)}`).join(", "))}.`);
+  if (names) for (const [k, l] of [[t.deben, old.filter(d => d.rounds.some(x => overdue(g, x.r)))], [t.porPonerDe, old.filter(d => !d.rounds.some(x => overdue(g, x.r)))]]) if (l.length) L.push(`${k(l.map(d => `${d.p.name} ${money(d.a)}`).join(", "))}.`);
   if (g.how) L.push(`${t.payTo}: ${g.how}`);
   return L.join("\n");
 }

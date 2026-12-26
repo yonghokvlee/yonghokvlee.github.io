@@ -1,5 +1,5 @@
 // La hoja del cuchubal: una sola imagen con todo lo que el grupo pregunta. A quién le toca, cuándo recibe cada quien, quién puso y quién falta.
-import { debts, receiver, pot, money, finished, received, daysLeft, shorts, seats, tally, fee } from "./logic.js";
+import { debts, receiver, pot, money, finished, received, daysLeft, shorts, seats, tally, fee, overdue } from "./logic.js";
 import { pending, news, drawText, debtText, shortLines, day, nombre as rotulo, idos } from "./msg.js";
 const C = { ink: "#221A1D", soft: "#6B5E62", line: "#E3DADD", grana: "#7A1730", pale: "#F7EEF0", off: "#E3DADD", ok: "#1E6B45", due: "#9A4A00" };
 const F = "'Alegreya Sans','Noto Sans KR','Noto Sans',system-ui,sans-serif", W = 1080, P = 64;
@@ -15,7 +15,7 @@ export function drawCard(cv, g, t, { names = true } = {}) {
   const wrap = (s, z, max, w = 500) => { font(z, w); const out = [""]; for (const w of s.split(" ")) { const k = out.at(-1) ? out.at(-1) + " " + w : w; if (c.measureText(k).width > max && out.at(-1)) out.push(w); else out[out.length - 1] = k; } return out.slice(0, 4); };
   /** Un nombre largo va en dos renglones, no en letra pequeña. */
   const nombre = (s, x, y, z, max, w, debe) => { font(z, w); if (c.measureText(s).width <= max) return txt(s, x, y - (debe ? 16 : 0), z, C.ink, w, max); const k = 42; font(k, w); const [a, ...q] = wrap(s, k, max, w); if (debe) return txt(s, x, y - 16, z, C.ink, w, max, "left", 36); txt(a, x, y - 24, k, C.ink, w, max); if (q.length) txt(q.join(" "), x, y + 18, k, C.ink, w, max); };
-  const lines = foot.flatMap(s => wrap(s, 46, W - 2 * P)), HEAD = some ? 400 : 312, TOP = HEAD + 84, H = Math.max(860, TOP + rows * rh + 40 + lines.length * 58 + 110); cv.height = H;
+  const lines = foot.flatMap(s => wrap(s, 46, W - 2 * P)), HEAD = some ? 400 : 312, QUE = end ? 0 : 76, TOP = HEAD + QUE + 84, H = Math.max(860, TOP + rows * rh + 40 + lines.length * 58 + 110); cv.height = H;
   c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.textBaseline = "alphabetic";
 
   // Encabezado
@@ -31,22 +31,23 @@ export function drawCard(cv, g, t, { names = true } = {}) {
 
   // La lista
   const gap = 40, cw = (W - 2 * P - gap * (cols - 1)) / cols, one = cols === 1, z = one ? 54 : cols === 2 ? 40 : 30, SW = 230, DX = SW + 20;
-  for (let k = 0; k < cols; k++) if (one) { txt(t.colGets, P + cw - (some || soon ? DX : 0), HEAD + 56, 38, C.soft, 500, 240, "right"); if (some || soon) txt(t.cuota, P + cw, HEAD + 56, 38, C.soft, 500, SW, "right", 24); }
-  if (!one) txt(t.fechaCol, P, HEAD + 56, 36, C.soft);
+  for (let k = 0; k < cols; k++) if (one) { txt(t.colGets, P + cw - (some || soon ? DX : 0), HEAD + QUE + 56, 38, C.soft, 500, 240, "right"); if (some || soon) txt(t.cuota, P + cw, HEAD + QUE + 56, 38, C.soft, 500, SW, "right", 24); }
+  if (!end) txt(t.dueBy(money(fee(g)), day(g, g.round, t)), P, HEAD + 68, 50, C.ink, 800, W - 2 * P, "left", 36);
+  if (!one) txt(t.fechaCol, P, HEAD + QUE + 56, 36, C.soft);
   for (const s of seats(g)) {
-    const { i, q, first, falta, parte, varios, ok: puso } = s, quien = rotulo(s, t), X = P + Math.floor(i / rows) * (cw + gap), Y = TOP + (i % rows) * rh, b = Y + rh * .64;
-    const d = names && first && old.find(x => x.p === q), corto = shorts(g).find(h => h.r === i), dice = falta && names && soon;
+    const { i, q, first, falta, parte, ok: puso } = s, quien = rotulo(s, t), X = P + Math.floor(i / rows) * (cw + gap), Y = TOP + (i % rows) * rh, b = Y + rh * .64;
+    const d = names && first && old.find(x => x.p === q), mora = d && d.rounds.some(x => overdue(g, x.r)), corto = shorts(g).find(h => h.r === i), dice = falta && names && soon;
     if (i === g.round) { c.fillStyle = C.pale; c.fillRect(X - 20, Y, cw + 40, rh); }
     txt(String(i + 1), X, b, z, C.grana, 800); const x = X + z * 1.4;
     if (one) {
       const dx = some || soon ? DX : 0, nameMax = cw - dx - 185 - z * 1.4; nombre(quien, x, b, z, nameMax, i === g.round ? 800 : 500, !!(d || corto));
-      if (d) txt(debtText(g, d, t), x, b + 28, 40, C.due, 800, nameMax + 170, "left", 32); else if (corto) txt(t.porRecibir(money(corto.a)), x, b + 28, 40, C.ink, 500, nameMax, "left", 32);
+      if (d) txt(debtText(g, d, t), x, b + 28, 40, mora ? C.due : C.soft, mora ? 800 : 500, nameMax + 170, "left", 32); else if (corto) txt(t.porRecibir(money(corto.a)), x, b + 28, 40, C.ink, 500, nameMax, "left", 32);
       txt(day(g, i, t), X + cw - dx, b - (d ? 16 : 0), 46, i < g.round ? C.soft : C.ink, 500, 175, "right", 34);
-      if (puso) tick(c, X + cw - 50, b - 17, 46, C.ok); else if (dice) txt(parte || varios ? t.missing(money(falta)) : t.solo, X + cw, b, 46, late ? C.due : C.soft, late ? 800 : 500, SW, "right", 34); else if (names && parte) txt(t.putP(money(parte)), X + cw, b, 44, C.soft, 500, SW, "right", 34);
+      if (puso) tick(c, X + cw - 50, b - 17, 46, C.ok); else if (dice) txt(parte ? t.missing(money(falta)) : t.solo, X + cw, b, 46, late ? C.due : C.soft, late ? 800 : 500, SW, "right", 34); else if (names && parte) txt(t.putP(money(parte)), X + cw, b, 44, C.soft, 500, SW, "right", 34);
     } else {
-      const st = d ? t.debeC(money(d.a + (dice || daysLeft(g) <= 0 ? falta : 0))) : dice ? (parte || varios ? t.missing(money(falta)) : t.solo) : names && parte ? t.putP(money(parte)) : "", dt = day(g, i, t), z2 = z * .86;
+      const st = d ? (mora ? t.debeC : t.missing)(money(d.a + (late ? falta : 0))) : dice ? (parte ? t.missing(money(falta)) : t.solo) : names && parte ? t.putP(money(parte)) : "", dt = day(g, i, t), z2 = z * .86;
       txt(quien, x, b - 14, z, C.ink, i === g.round ? 800 : 500, cw - z * 1.4 - (puso ? 44 : 0), "left", z * .75); if (puso) tick(c, X + cw - 34, b - 20, 30, C.ok);
-      const dw = txt(dt, x, b + 21, z2, C.soft, 500, cw * .4, "left", z * .7); if (st) txt(st, X + cw, b + 21, z2, d || late ? C.due : C.soft, d || late ? 800 : 500, cw - z * 1.4 - dw - 14, "right", z * .65);
+      const dw = txt(dt, x, b + 21, z2, C.soft, 500, cw * .4, "left", z * .7); if (st) txt(st, X + cw, b + 21, z2, mora || late ? C.due : C.soft, mora || late ? 800 : 500, cw - z * 1.4 - dw - 14, "right", z * .65);
     }
     c.fillStyle = C.line; c.fillRect(X, Y + rh - 2, cw, 2);
   }

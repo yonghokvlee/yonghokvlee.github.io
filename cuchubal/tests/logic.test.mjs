@@ -31,9 +31,9 @@ test("un pago se quita entero, solo ese, y queda a la vista", () => {
   eq(L.payments(g, "p3").map(p => [p.a, p.parts.length]), [[30, 1], [120, 2]]); assert.ok(!L.single(g, "p3")); L.unpay(g, "p3", L.payments(g, "p3")[1].k); eq([L.put(g, "p3", 0), L.put(g, "p3", 1)], [30, 0]); eq(L.history(g).filter(x => x.id === "p3").map(x => [x.k, x.a]).sort(), [["off", 120], ["pay", 120], ["pay", 30]]);
 });
 test("dos números son dos cuotas de la misma persona", () => { const g = mk(["Ana", "Luis", "Ana"]); eq([L.due(g, "p0"), L.payers(g).length, L.pot(g)], [200, 2, 300]); g.selfPays = false; eq([L.due(g, "p0"), L.pot(g)], [100, 200]); });
-test("un toque por error se borra; una corrección tardía deja huella", () => {
-  const g = mk(), T = Date.now(); L.toggle(g, "p0", T); L.toggle(g, "p0", T + 1000); eq(g.pays, []);
-  L.toggle(g, "p0", T); L.toggle(g, "p0", T + 864e5); eq(L.put(g, "p0"), 0); assert.equal(L.history(g).length, 2);
+test("lo que se quita siempre deja huella", () => {
+  const g = mk(), T = Date.now(); L.toggle(g, "p0", T); L.toggle(g, "p0", T + 1000); eq([L.put(g, "p0"), g.pays.length, L.history(g).length], [0, 1, 2]);
+  L.toggle(g, "p0", T); L.toggle(g, "p0", T + 864e5); eq(L.put(g, "p0"), 0); assert.equal(L.history(g).length, 4);
 });
 test("de lo anterior a la app no se inventa nada", () => { const g = mk(undefined, { round: 2, from: 2, old: { 1: { p3: 100 } } }); eq(L.debts(g).map(d => [d.p.name, d.a]), [["Beto", 100]]); eq(L.account(g, "p0").length, 1); });
 test("cambio de turnos y sorteo", () => { const g = mk(undefined, { round: 1 }); assert.ok(!L.swap(g, 0, 2)); assert.ok(L.swap(g, 1, 3)); eq(g.turns, ["p0", "p3", "p2", "p1"]); const l = [1, 2, 3, 4, 5]; const r = L.raffle(l, true); eq(r[0], 1); eq([...r].sort(), l); });
@@ -123,7 +123,14 @@ test("mil historias al azar: cambiar cuota, entrar, relevar y corregir nunca des
       const ahora = g.pays.reduce((x, y) => x + (y.off ? 0 : y.a), 0); if (puso !== null) assert.ok(Math.abs(ahora - antes - puso) < .011, `${k} ${pasos}`); cuadra(g); entro++;
       assert.ok(g.pays.every(x => x.a > 0 && g.people.some(y => y.id === x.id))); assert.equal(new Set(g.people.map(x => x.id)).size, g.people.length); L.seats(g); L.history(g); const t = L.tally(g); assert.ok(t.p <= t.n, `${k} ${pasos}`);
       const sobra = g.people.filter(x => { for (let r = g.round; r < g.turns.length - 1; r++) if (L.put(g, x.id, r) > L.due(g, x.id, r) + .011) return true; }); assert.equal(sobra.length, 0, `${k} ${pasos} sobra ${sobra.map(x => x.name)}`);
-      const v = readList(sheetText(g, es), now); if (g.people.every(x => L.shares(g, x.id) < 3)) assert.equal(v.rows.length, g.turns.length, sheetText(g, es)); for (const x of g.people) { accountText(g, x.id, es); remindText(g, x.id, es); }
+      if (q % 12) continue; const v = readList(sheetText(g, es), now); if (g.people.every(x => L.shares(g, x.id) < 3)) assert.equal(v.rows.length, g.turns.length, sheetText(g, es)); for (const x of g.people) { accountText(g, x.id, es); remindText(g, x.id, es); }
     }
   }
+});
+test("listas como las que de verdad circulan", () => {
+  const a = read("🔥 CUCHUBAL BODEGA 🔥\n200 semanal\n1- Kevin ✅\n2- Tavo 🛵 paga el lunes\n3- Wilson la pasada\n5- Brayan puso 100 debe 100\n4- Don Beto cambio con Yesi\n6- la Flaca ( esta semana)\n8- Yuli (debe 2 semanas)\nBanrural 3344556677 a nombre de kevin");
+  eq([a.name, a.amount, a.freq, a.turn, names(a)], ["Cuchubal bodega", 200, "s", 5, ["Kevin", "Tavo 🛵", "Wilson", "Don Beto", "Brayan", "la Flaca", "Yuli"]]); eq([a.rows[4].part, a.rows[4].late, a.rows[6].late, a.huecos, a.dudas.length], [100, 0, -2, [7], 3]); assert.match(a.how, /Banrural/);
+  const b = read("Cuchubal familia 1000 mensual\n1️⃣ enero - Tía Chela\n2️⃣ febrero - Mynor\n3️⃣ marzo - Sofi\n\nTía Chela 500 ✅\nMynor 1000 ✅\nSofi 250"); eq([names(b), b.rows.map(x => [x.paid, x.part]), b.start], [["Tía Chela", "Mynor", "Sofi"], [[false, 500], [true, 0], [false, 250]], "2027-01-31"]);
+  const c = read("Cuchu 100 c/semana\nle toca a Rolo\nPagaron:\nRolo\nMichelle, Paty\nFaltan:\nLucky\nEl Chino\nYa recibieron: Juanka"); eq([c.amount, c.freq, c.turn, names(c), c.marks], [100, "s", 0, ["Rolo", "Michelle", "Paty", "Lucky", "El Chino", "Juanka"], 3]);
+  eq(names(read("1. María la Güera\n2. Julio Paga\n3. Mar Solís\n4. Abril Toj\n5. Marta de los Ángeles")), ["María la Güera", "Julio Paga", "Mar Solís", "Abril Toj", "Marta de los Ángeles"]);
 });

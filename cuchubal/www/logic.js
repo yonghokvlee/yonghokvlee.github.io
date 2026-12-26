@@ -81,6 +81,8 @@ export const owedTo = (g, r) => (r < (g.from || 0) ? undefined : covered(g, r) >
 export const moved = (g, antes) => g.turns.flatMap((id, i) => (antes[i] === id ? [] : [i]));
 /** Lo que quien organiza puso de su bolsa en un turno y todavía no recupera. */
 export const covered = (g, r) => Math.max(0, (g.out[r]?.a || 0) - received(g, r));
+/** Ya pasó la fecha del turno r. Entregar antes de la fecha no vuelve deudor a quien todavía está a tiempo. */
+export const overdue = (g, r) => r < (g.from || 0) || daysLeft(g, new Date(), r) < 0;
 /** Lo que a cada quien le falta recibir de su turno. */
 export const shorts = g => { const out = []; for (let r = g.from || 0; r < Math.min(g.round, g.turns.length); r++) { const a = r2(pot(g, r) - (g.out[r]?.a || 0)); if (a > .001) out.push({ r, a, p: receiver(g, r) }); } return out; };
 /** Dinero que ya llegó de un turno cerrado y todavía no se le entrega a quien lo recibía. */
@@ -101,15 +103,14 @@ export function inHand(g) {
   for (let r = g.from || 0; r < g.turns.length; r++) { const a = r2(received(g, r) - (g.out[r]?.a || 0)); if (a) l.push({ k: r >= g.round ? "turno" : a > 0 ? "entregar" : "suyo", r, a }); }
   const suma = f => r2(l.filter(f).reduce((s, x) => s + x.a, 0)); return { a: suma(x => x.a > 0), mio: Math.abs(suma(x => x.a < 0)), l };
 }
-/** Marca o desmarca la cuota de este turno. Un toque por error, corregido en el momento, no deja huella; una corrección tardía, sí. */
+/** Marca o desmarca la cuota de este turno. Lo que se quita siempre queda a la vista en los movimientos. */
 export function toggle(g, id, now = Date.now()) {
   if (finished(g)) return; const a = lack(g, id);
   if (a) return void add(g, id, [{ r: g.round, a }], { at: now });
-  const p = single(g, id) && mine(g, id, g.round)[0]; if (!p) return;
-  if (fresh(p, now)) g.pays = g.pays.filter(x => x !== p); else p.off = now;
+  const p = single(g, id) && mine(g, id, g.round)[0]; if (p) p.off = now;
 }
 /** Recién anotado y todavía no visto por el grupo. */
-export const fresh = (p, now = Date.now()) => !p.pub && (p.by || p.at) > now - 2 * 60e3;
+export const fresh = (p, now = Date.now()) => !p.pub && !p.by && !p.note && (p.by || p.at) > now - 2 * 60e3;
 export const tapped = (g, id) => mine(g, id, g.round)[0];
 /** Quita un pago entero, con todas sus partes. Siempre queda a la vista en los movimientos. */
 export function unpay(g, id, k, now = Date.now()) { for (const p of g.pays) if (p.k === k && p.id === id && !p.off) p.off = now; }
@@ -170,13 +171,13 @@ function acomoda(g, id) {
     for (const p of vivos(g, id, r).reverse()) { if (sobra <= 0) break; let q = r + 1; while (q < g.turns.length - 1 && !due(g, id, q)) q++; const a = Math.min(sobra, p.a); if (a === p.a) p.r = q; else { p.a = r2(p.a - a); g.pays.push({ ...p, r: q, a }); } sobra = r2(sobra - a); }
   }
 }
-/** Cambia la cuota. cual: "mal" si se escribió mal (vale desde el principio y quien estaba al día sigue al día), "este" o "sigue" si el grupo la cambió. */
+/** Cambia la cuota. cual: "mal" si se escribió mal (vale desde el principio; quien se marcó con el círculo puso la cuota correcta, y lo que se escribió con su cantidad no se toca), "este" o "sigue" si el grupo la cambió. */
 export function setFee(g, a, cual) {
   const v = fee(g); if (!(a > 0) || (a === v && a === g.amount)) return false;
   if (cual === "mal") {
     const d = []; for (let r = g.from || 0; r < g.turns.length; r++) for (const p of g.people) { const n = due(g, p.id, r); if (n && !lack(g, p.id, r)) d.push([p.id, r]); }
     g.amount = a; g.antes = [];
-    for (const [id, r] of d) { const x = r2(due(g, id, r) - put(g, id, r)), l = vivos(g, id, r), p = l.at(-1); if (p && p.a + x > 0) p.a = r2(p.a + x); }
+    for (const [id, r] of d) { const x = r2(due(g, id, r) - put(g, id, r)), l = vivos(g, id, r).filter(y => !y.by && !y.note), p = l.at(-1); if (p && p.a + x > 0) p.a = r2(p.a + x); }
   } else {
     const r = g.round + (cual === "sigue" ? 1 : 0); g.antes = (g.antes || []).filter(x => x.hasta < r); if (r > (g.from || 0)) g.antes.push({ hasta: r, a: v }); g.amount = a;
   }
@@ -189,7 +190,7 @@ export function join(g, name, alDia) {
   const p = nuevo(g, name), f = g.from || 0; g.turns.push(p.id);
   if (!alDia) p.desde = g.round; else if (f) (g.old[f - 1] ??= {})[p.id] = r2(fee(g, f) * f);
   for (const x of g.people) acomoda(g, x.id);
-  hecho(g, { c: "alta", id: p.id, r: g.round, ...(alDia ? { d: 1 } : {}) }); return p;
+  hecho(g, { c: "alta", id: p.id, n: g.turns.length, a: pot(g), r: g.round, ...(alDia ? { d: 1 } : {}) }); return p;
 }
 /** Lo que alguien nuevo tendría que poner por los turnos que ya pasaron. */
 export const catchUp = g => { let a = 0; for (let r = 0; r < g.round; r++) a += fee(g, Math.max(r, g.from || 0)); return r2(a); };
@@ -209,13 +210,13 @@ export function leave(g, id) {
   if (!canLeave(g, id)) return false; hecho(g, { c: "baja", n: person(g, id).name, r: g.round });
   g.turns = g.turns.filter(x => x !== id); g.people = g.people.filter(p => p.id !== id); g.swaps = (g.swaps || []).filter(s => s.a !== id && s.b !== id); g.hechos = g.hechos.filter(h => h.id !== id && h.de !== id); return true;
 }
-/** Los renglones de la lista. p: de quién es el turno; q: quién pone por él ahora; first: primer renglón de q; ok: la cuota de ese renglón ya está; dice: el renglón donde va lo que a q le falta. */
+/** Los renglones de la lista. p: de quién es el turno; q: quién pone por él ahora; first: primer renglón de q; ok: la cuota de ese renglón ya está; parte y falta: lo que lleva y lo que le falta a ese renglón. */
 export function seats(g) {
   const end = finished(g), r = Math.min(g.round, g.turns.length - 1), v = new Map();
   return g.turns.map((id, i) => {
     const q = holder(g, i, r), first = !v.has(q), x = v.get(q) || { k: 0, dicho: 0, llenos: end ? 0 : Math.floor((put(g, q) + .001) / fee(g)), falta: end ? 0 : lack(g, q) }; v.set(q, x);
-    const pone = !end && (g.selfPays || i !== r) && due(g, q) > 0, ok = pone && (x.k++ < x.llenos || !x.falta), dice = pone && !ok && !x.dicho; if (dice) x.dicho = 1;
-    return { i, p: person(g, id), q: person(g, q), first, ok, falta: dice ? x.falta : 0, parte: dice ? r2(put(g, q) - x.llenos * fee(g)) : 0, varios: shares(g, q, r) > 1 };
+    const pone = !end && (g.selfPays || i !== r) && due(g, q) > 0, ok = pone && (x.k++ < x.llenos || !x.falta), dice = pone && !ok, parte = dice && !x.dicho ? r2(put(g, q) - x.llenos * fee(g)) : 0; if (dice) x.dicho = 1;
+    return { i, p: person(g, id), q: person(g, q), first, ok, falta: dice ? r2(fee(g) - parte) : 0, parte };
   });
 }
 /** Los que ya no están y todavía deben de cuando estaban. */
@@ -264,7 +265,7 @@ export function cleanBackup(x) {
     for (const [r, o] of Object.entries(g.out || {})) if (+r >= 0 && +r < round && o?.a >= 0) res[+r] = { a: Number(o.a), at: Number(o.at) || 0, ...(o.net > 0 ? { net: Number(o.net) } : {}), ...(o.mine > 0 ? { mine: Number(o.mine) } : {}), ...(o.own > 0 ? { own: Number(o.own) } : {}), ...(Array.isArray(o.more) ? { more: o.more.filter(m => m?.a > 0).map(m => ({ a: Number(m.a), at: Number(m.at) || 0 })) } : {}) };
     const pays = (Array.isArray(g.pays) ? g.pays : []).filter(p => ids.has(p?.id) && p.r >= 0 && p.r < n && p.a > 0).map((p, i) => ({ r: Math.floor(p.r), id: ids.get(p.id), a: Number(p.a), at: Number(p.at) || 0, k: Math.floor(p.k) || 1e6 + i, ...(p.pub ? { pub: 1 } : {}), ...(p.off > 0 ? { off: Number(p.off) } : {}), ...(p.note ? { note: str(p.note, 60) } : {}), ...(p.own ? { own: 1 } : {}), ...(p.net >= 0 ? { net: Number(p.net) } : {}), ...(p.by > 0 ? { by: Number(p.by) } : {}), ...(p.de ? { de: str(p.de, 60) } : {}) }));
     const lista = v => (Array.isArray(v) ? v : []).filter(x => x && typeof x === "object"), num = v => Number(v) || 0;
-    out.push({ id: newId(), name: str(g.name, 60) || "Cuchubal", amount: Number(g.amount), freq: g.freq, start: g.start, ...(g.day >= 1 && g.day <= 31 ? { day: Math.floor(g.day) } : {}), selfPays: !!g.selfPays, people, turns, round, from, old, pays, out: res, how: str(g.how, 120), changes: [], rem: {}, sent: 1, ...(["es", "en", "ko"].includes(g.lang) ? { lang: g.lang } : {}), ...(lista(g.antes).length ? { antes: lista(g.antes).filter(w => w.hasta > 0 && w.a > 0).map(w => ({ hasta: Math.floor(w.hasta), a: num(w.a) })) } : {}), ...(lista(g.relevos).length ? { relevos: lista(g.relevos).filter(w => ids.has(w.de) && ids.has(w.a)).map(w => ({ r: int(w.r, 0, n), de: ids.get(w.de), a: ids.get(w.a), at: num(w.at) })) } : {}), ...(lista(g.hechos).length ? { hechos: lista(g.hechos).filter(w => (w.c === "cuota" && w.a > 0) || (w.c === "alta" && ids.has(w.id)) || (w.c === "relevo" && ids.has(w.id) && ids.has(w.de)) || (w.c === "baja" && w.n)).map(w => ({ at: num(w.at), c: w.c, r: int(w.r, -1, n), ...(w.c === "cuota" ? { de: num(w.de), a: num(w.a) } : w.c === "baja" ? { n: str(w.n, 60) } : { id: ids.get(w.id), ...(w.de ? { de: ids.get(w.de) } : {}), ...(w.d ? { d: 1 } : {}) }) })) } : {}), swaps: (Array.isArray(g.swaps) ? g.swaps : []).filter(w => ids.has(w?.a) && ids.has(w.b) && turns[w.r] && turns[w.q]).map(w => ({ at: Number(w.at) || 0, a: ids.get(w.a), r: Math.floor(w.r), b: ids.get(w.b), q: Math.floor(w.q) })), ...(g.draw?.at > 0 ? { draw: { at: Number(g.draw.at), n: int(g.draw.n, 1, 99), moved: !!g.draw.moved } } : {}) });
+    out.push({ id: newId(), name: str(g.name, 60) || "Cuchubal", amount: Number(g.amount), freq: g.freq, start: g.start, ...(g.day >= 1 && g.day <= 31 ? { day: Math.floor(g.day) } : {}), selfPays: !!g.selfPays, people, turns, round, from, old, pays, out: res, how: str(g.how, 120), changes: [], rem: {}, sent: 1, ...(["es", "en", "ko"].includes(g.lang) ? { lang: g.lang } : {}), ...(lista(g.antes).length ? { antes: lista(g.antes).filter(w => w.hasta > 0 && w.a > 0).map(w => ({ hasta: Math.floor(w.hasta), a: num(w.a) })) } : {}), ...(lista(g.relevos).length ? { relevos: lista(g.relevos).filter(w => ids.has(w.de) && ids.has(w.a)).map(w => ({ r: int(w.r, 0, n), de: ids.get(w.de), a: ids.get(w.a), at: num(w.at) })) } : {}), ...(lista(g.hechos).length ? { hechos: lista(g.hechos).filter(w => (w.c === "cuota" && w.a > 0) || (w.c === "alta" && ids.has(w.id)) || (w.c === "relevo" && ids.has(w.id) && ids.has(w.de)) || (w.c === "baja" && w.n)).map(w => ({ at: num(w.at), c: w.c, r: int(w.r, -1, n), ...(w.c === "cuota" ? { de: num(w.de), a: num(w.a) } : w.c === "baja" ? { n: str(w.n, 60) } : { id: ids.get(w.id), ...(w.c === "alta" ? { n: int(w.n, 0, 60), a: num(w.a) } : {}), ...(w.de ? { de: ids.get(w.de) } : {}), ...(w.d ? { d: 1 } : {}) }) })) } : {}), swaps: (Array.isArray(g.swaps) ? g.swaps : []).filter(w => ids.has(w?.a) && ids.has(w.b) && turns[w.r] && turns[w.q]).map(w => ({ at: Number(w.at) || 0, a: ids.get(w.a), r: Math.floor(w.r), b: ids.get(w.b), q: Math.floor(w.q) })), ...(g.draw?.at > 0 ? { draw: { at: Number(g.draw.at), n: int(g.draw.n, 1, 99), moved: !!g.draw.moved } } : {}) });
   }
   return out;
 }

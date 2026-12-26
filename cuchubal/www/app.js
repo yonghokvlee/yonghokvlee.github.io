@@ -169,7 +169,7 @@ const unico = n => { let k = 1, x = n; while (S.groups.some(g => g.name === x)) 
 const blank = () => ({ text: "", self: true, name: "", freq: "q", amount: 0, keep: false, avisos: [] });
 function understand(text) {
   const r = readList(text), n = r.rows.length, d = draft, now = new Date();
-  Object.assign(d, { text, rows: r.rows, skipped: r.skipped, mismos: r.mismos, avisos: [r.orden && t.ordenN, r.repetido && t.repe(r.repetido), r.huecos.length && t.hueco(r.huecos.join(", ")), ...r.dudas.map(x => t.duda(x.slice(0, 50)))].filter(Boolean), name: r.name || d.name || "", amount: r.amount || d.amount, freq: r.freq || d.freq || "q", draws: Math.max(d.draws || 0, d.draw?.n || 0), draw: d.draw ? { ...d.draw, moved: d.draw.moved || r.rows.map(x => x.name).join() !== d.rows?.map(x => x.name).join() } : null, known: d.known || r.turn !== null, tocado: 0, sel: undefined, falta: 0, chips: !r.amount });
+  Object.assign(d, { text, rows: r.rows, skipped: r.skipped, mismos: r.mismos, avisos: [r.orden && t.ordenN, r.repetido && t.repe(r.repetido), r.huecos.length && t.hueco(r.huecos.join(", ")), ...r.dudas.map(x => t.duda(x.slice(0, 50)))].filter(Boolean), name: r.name || d.name || "", amount: r.amount || (!d.rows || d.rows.some(x => r.rows.some(y => same(x, y))) ? d.amount : 0), how: d.how || r.how, freq: r.freq || d.freq || "q", draws: Math.max(d.draws || 0, d.draw?.n || 0), draw: d.draw ? { ...d.draw, moved: d.draw.moved || r.rows.map(x => x.name).join() !== d.rows?.map(x => x.name).join() } : null, known: d.known || r.turn !== null, tocado: 0, sel: undefined, falta: 0, chips: !r.amount });
   const g = { start: r.start || L.isoDate(now), freq: d.freq, day: r.start && L.parseDate(r.start).getDate() }, ticks = d.rows.map(x => x.paid), pre = ticks.lastIndexOf(true) + 1;
   d.k = r.turn !== null && r.turn < n ? r.turn : r.start ? turnToday(g, n, now) : 0; d.ask = r.turn === null && r.marks > 0 && r.marks < n;
   const prefix = pre > 0 && ticks.slice(0, pre).every(Boolean); d.marks = d.ask && prefix && (d.k === pre || (!d.k && !r.start && pre > 1)) ? "got" : "paid"; d.pre = pre;
@@ -184,8 +184,8 @@ function build(d) {
   const now = Date.now(); for (const p of people) {
     const id = p.id, rs = d.rows.filter(x => same(x, p)), toca = g.amount * rs.length, poner = a => a > 0 && L.add(g, id, [{ r: k, a: Math.min(a, L.lack(g, id)) }], { at: now });
     const late = rs.reduce((s, r) => s + (r.late > 0 ? r.late : -r.late * toca), 0); if (late && k) { let i = k - 1; while (i > 0 && turns[i] === id) i--; (g.old[i] ??= {})[id] = late; } // nadie se debe a sí mismo
-    const falta = L.lack(g, id), marcas = rs.filter(r => r.paid).length, r = rs.find(r => r.part || r.short > 0), ya = d.marks === "paid" ? marcas * g.amount : 0; if (!falta) continue;
-    if (r?.part) poner(ya + (r.part > 0 ? r.part : (falta - ya) / 2)); else if (r && r.short < falta) poner(falta - r.short); else if (ya) poner(marcas === rs.length ? falta : ya);
+    const falta = L.lack(g, id), marcas = rs.filter(r => r.paid).length, c = g.amount, todo = rs.find(r => r.short > c); if (!falta) continue;
+    poner(marcas === rs.length && d.marks === "paid" ? falta : todo ? falta - todo.short : rs.reduce((s, r) => s + (r.paid ? (d.marks === "paid" ? c : 0) : r.part ? (r.part > 0 ? r.part : c / 2) : r.short > 0 ? c - r.short : 0), 0));
   }
   return g;
 }
@@ -243,10 +243,13 @@ function avisar(g, r, more = 0) { const antes = (g.changes ??= []).findIndex(c =
 /** Si el grupo ya vio la lista, el próximo mensaje dice qué cambió. */
 const hecho = g => { for (const c of g.changes || []) if (c.r !== undefined) c.s = receiptText(g, c.r, tg(g)); if (!g.sent) return; const h = g.hechos.at(-1), k = h.c === "cuota" ? "cuota" : ""; if (k) g.changes = (g.changes || []).filter(c => c.k !== k); (g.changes ??= []).push({ ...(k ? { k } : {}), s: hechoText(g, h, tg(g)) }); };
 /** Escribir otro nombre puede ser una corrección o una persona nueva. Si la cuenta ya empezó y los nombres no se parecen, se pregunta: cambiarlo sin más le pondría a quien entra los pagos de quien se fue. */
+const letras = (a, b) => { let v = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const w = [i]; for (let j = 1; j <= b.length; j++) w[j] = Math.min(v[j] + 1, w[j - 1] + 1, v[j - 1] + (a[i - 1] !== b[j - 1])); v = w; } return v.at(-1); };
+/** "Ana" y "Ana Pérez", o "Brallan" y "Brayan", son la misma persona mejor escrita. "Rosa" y "Rosalba", no. */
+const parecidos = (a, b) => { const f = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\d]+/gu, " ").trim().toLowerCase(), x = f(a), y = f(b); return (" " + x + " ").includes(" " + y + " ") || (" " + y + " ").includes(" " + x + " ") || letras(x, y) <= (Math.min(x.length, y.length) > 5 ? 2 : 1); };
 async function nombrar(g, id, v) {
-  const p = L.person(g, id), a = p.name, f = s => s.normalize("NFD").replace(/[^\p{L}\d]/gu, "").toLowerCase(), x = f(a), y = f(v); if (v === a) return;
+  const p = L.person(g, id), a = p.name; if (v === a) return;
   const ya = L.later(g, id); if (ya) { show(true); return toast(t.relevoLista(L.person(g, ya.de).name, L.person(g, ya.a).name)); }
-  if (L.started(g) && !L.finished(g) && !x.includes(y) && !y.includes(x) && x.slice(0, 3) !== y.slice(0, 3)) {
+  if (L.started(g) && !L.finished(g) && !parecidos(a, v)) {
     const r = await modal(`<p>${esc(t.relevoQ(a, v))}</p><div class="hint">${esc(t.relevoHint(a))}</div><button type="button" class="go" value="1">${esc(t.relevoSi(v))}</button><button type="button" class="alt" value="0">${t.relevoNo}</button><button type="button" class="link" value="">${t.cancel}</button>`);
     if (!r) return show(true); if (r === "1") { view = { ...view, p: "group" }; return change(g, () => { L.replace(g, id, v); hecho(g); }, t.relevoLista(a, v)); }
   }
@@ -299,8 +302,8 @@ const acts = {
   async unpay(k) { const g = grp(), x = L.payments(g, view.m).find(y => y.k === +k); if (await ask(t.offQ(L.money(x.a), stamp(x.at), L.person(g, view.m).name), t.undoPay, "danger")) change(g, () => { L.unpay(g, view.m, +k); corregir(g, L.person(g, view.m), x.parts); }, t.offed(L.money(x.a))); },
   async cuota() {
     const g = grp(), solo = g.round === (g.from || 0), ops = [solo && ["mal", t.cMal], ["este", t.cEste(day(g, g.round, t))], g.round + 1 < g.turns.length && ["sigue", t.cSigue(day(g, g.round + 1, t))]].filter(Boolean); let cual = ops[0][0];
-    const a = await modal(`<p>${t.cuotaQ}</p><span class="box q"><i>Q</i><input inputmode="decimal" value="${plain(g.amount)}" aria-label="${t.cuotaQ}"></span><div class="chips col">${ops.map(([k, l], i) => `<button type="button" data-v="${k}" aria-pressed="${!i}">${l}</button>`).join("")}</div>${g.round ? `<div class="hint">${t.cuotaHint}</div>` : ""}<button type="button" class="go yes">${t.cuotaOk}</button><button type="button" class="link" value="">${t.cancel}</button>`, (d, end) => {
-      const i = d.querySelector("input"), bs = [...d.querySelectorAll("[data-v]")]; bs.forEach(b => { b.onclick = () => { cual = b.dataset.v; bs.forEach(x => x.setAttribute("aria-pressed", x === b)); }; });
+    const a = await modal(`<p>${t.cuotaQ}</p><span class="box q"><i>Q</i><input inputmode="decimal" value="${plain(g.amount)}" aria-label="${t.cuotaQ}"></span><div class="chips col">${ops.map(([k, l], i) => `<button type="button" data-v="${k}" aria-pressed="${!i}">${l}</button>`).join("")}</div><div class="hint mal">${solo ? t.malHint : t.cuotaHint}</div><button type="button" class="go yes">${t.cuotaOk}</button><button type="button" class="link" value="">${t.cancel}</button>`, (d, end) => {
+      const i = d.querySelector("input"), bs = [...d.querySelectorAll("[data-v]")]; bs.forEach(b => { b.onclick = () => { cual = b.dataset.v; d.querySelector(".mal").textContent = cual === "mal" ? t.malHint : g.round ? t.cuotaHint : ""; bs.forEach(x => x.setAttribute("aria-pressed", x === b)); }; });
       d.querySelector(".yes").onclick = () => { const v = L.toNumber(i.value); if (v) end(v); else i.focus(); };
     });
     if (a) change(g, () => { if (L.setFee(g, a, cual)) hecho(g); }, cual === "sigue" ? t.prox(L.money(a), day(g, g.round + 1, t)) : t.cuotaLista(L.money(a)));
@@ -308,7 +311,7 @@ const acts = {
   async alta() {
     const g = grp(), debe = L.catchUp(g), fin = structuredClone(g); fin.turns.push(fin.turns[0]); let dia = debe > 0;
     if (g.turns.length >= 60) return toast(t.max);
-    const n = await modal(`<p>${t.altaQ}</p><input maxlength="60" placeholder="${t.fname}" aria-label="${t.fname}" autocomplete="off" autocapitalize="words">${debe ? `<div class="chips col">${[[1, t.alDia(L.money(debe))], ["", t.desdeHoy]].map(([k, l], i) => `<button type="button" data-v="${k}" aria-pressed="${!i}">${l}</button>`).join("")}</div>` : ""}<div class="hint">${t.altaHint(day(fin, g.turns.length, t))}</div><button type="button" class="go yes">${t.altaOk}</button><button type="button" class="link" value="">${t.cancel}</button>`, (d, end) => {
+    const n = await modal(`<p>${t.altaQ}</p><input maxlength="60" placeholder="${t.fname}" aria-label="${t.fname}" autocomplete="off" autocapitalize="words">${debe ? `<div class="chips col">${[[1, t.alDia(L.money(debe))], ["", t.desdeHoy]].map(([k, l], i) => `<button type="button" data-v="${k}" aria-pressed="${!i}">${l}</button>`).join("")}</div>` : ""}<div class="hint">${t.altaHint(day(fin, g.turns.length, t), fin.turns.length, L.money(L.pot(fin)))}</div><button type="button" class="go yes">${t.altaOk}</button><button type="button" class="link" value="">${t.cancel}</button>`, (d, end) => {
       const i = d.querySelector("input"), bs = [...d.querySelectorAll("[data-v]")]; bs.forEach(b => { b.onclick = () => { dia = !!b.dataset.v; bs.forEach(x => x.setAttribute("aria-pressed", x === b)); }; });
       d.querySelector(".yes").onclick = () => { const v = i.value.replace(/\s+/g, " ").trim(); if (v) end(v); else i.focus(); };
     });
@@ -378,7 +381,7 @@ document.addEventListener("change", e => {
   if (k) draft.tocado = 1; if (k === "k") { draft.k = +v; draft.sel = undefined; show(true); } if (k === "first" && v) { draft.first = v; show(true); } if (k === "self" || k === "keep") { draft[k] = el.checked; show(true); }
   if (c === "how") { g.how = v; save(); vista(g); } if (c === "names") { S.names = el.checked; save(); show(true); } if (c === "alarm") setAlarm(el.checked);
   if (c === "gname") { if (v) { g.name = v; save(); } else el.value = g.name; }
-  if (c === "mphone") { L.person(g, view.m).phone = v.replace(/\D/g, ""); save(); } if (c === "mold") { L.setOld(g, view.m, L.toNumber(v)); save(); luego(); } if (c === "yo") { for (const p of g.people) delete p.yo; if (el.checked) L.person(g, view.m).yo = 1; save(); show(true); } if (c === "mname") { if (v) nombrar(g, view.m, v); else el.value = L.person(g, view.m).name; }
+  if (c === "mphone") { L.person(g, view.m).phone = v.replace(/\D/g, ""); save(); } if (c === "mold") { const ya = L.payments(g, view.m).filter(x => !x.off).flatMap(x => x.parts).filter(x => x.r < g.from).reduce((s, x) => s + x.a, 0); L.setOld(g, view.m, L.toNumber(v)); save(); if (ya > L.toNumber(v)) { show(true); toast(t.viejoPago(L.money(ya))); } else luego(); } if (c === "yo") { for (const p of g.people) delete p.yo; if (el.checked) L.person(g, view.m).yo = 1; save(); show(true); } if (c === "mname") { if (v) nombrar(g, view.m, v); else el.value = L.person(g, view.m).name; }
 });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset?.n) { e.preventDefault(); e.target.blur(); } });
 addEventListener("popstate", () => {
