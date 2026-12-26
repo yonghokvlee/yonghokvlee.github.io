@@ -27,7 +27,7 @@ import { PideLicencia, Portada } from './src/pantallas/Portada.tsx';
 import { Privacidad } from './src/pantallas/Privacidad.tsx';
 import { Vuelta } from './src/pantallas/Vuelta.tsx';
 SplashScreen.preventAutoHideAsync().catch(() => {});
-type Donde = { p: 'inicio' | 'temas' | 'mas' | 'examen' | 'licencia' | 'ajustes' | 'privacidad' | 'licencias' | 'portada' } | { p: 'fuentes'; de: 'mas' | 'ajustes' } | { p: 'vuelta'; /** viene de las tarjetas */ tras?: true; items: Item[]; hoja?: HojaLista; k: number } | { p: 'memorizar'; items: Item[]; van: Item[]; hoja?: HojaLista; k: number } | { p: 'leer'; h: HojaLista; de: 'inicio' | 'temas' } | { p: 'guantera'; hoja: Parte; de: 'inicio' | 'mas' };
+type Donde = { p: 'temas'; vengo?: string } | { p: 'inicio' | 'mas' | 'examen' | 'licencia' | 'ajustes' | 'privacidad' | 'licencias' | 'portada' } | { p: 'fuentes'; de: 'mas' | 'ajustes' } | { p: 'vuelta'; /** viene de las tarjetas */ tras?: true; items: Item[]; hoja?: HojaLista; k: number } | { p: 'memorizar'; items: Item[]; van: Item[]; hoja?: HojaLista; k: number } | { p: 'leer'; h: HojaLista; de: 'inicio' | 'temas' } | { p: 'guantera'; hoja: Parte; de: 'inicio' | 'mas' };
 
 /** Las tarjetas que tocan: lo flojo de lo ya visto. Si no hay, las del tema a medias; y si el tema no se ha leído, primero se lee. */
 function fichas(e: Estado, hoy: number, primera?: Item): Donde {
@@ -54,7 +54,7 @@ function Adentro() {
   // Tocar un aviso abre las tarjetas con esa pregunta de primera.
   const dato = useRef(e); dato.current = e; const lista = !!e;
   useEffect(() => (lista ? alTocarAviso((id) => { const x = dato.current!, q = item(id); if (q) setD(fichas(x, numDia(new Date()), q)); }) : undefined), [lista]);
-  const atras = useCallback(() => { if (d.p === 'guantera') { if (d.hoja === 'guantera' || d.hoja === 'fecha' || d.hoja === 'pasos') setD({ p: d.de }); else setD({ p: 'guantera', hoja: 'guantera', de: 'mas' }); } else if (d.p === 'leer' || d.p === 'fuentes') setD({ p: d.de }); else if (d.p === 'privacidad' || d.p === 'licencias' || d.p === 'portada') setD({ p: 'ajustes' }); else inicio(); }, [d, inicio]);
+  const atras = useCallback(() => { if (d.p === 'guantera') { if (d.hoja === 'guantera' || d.hoja === 'fecha' || d.hoja === 'pasos') setD({ p: d.de }); else setD({ p: 'guantera', hoja: 'guantera', de: 'mas' }); } else if (d.p === 'leer') setD(d.de === 'temas' ? { p: 'temas', vengo: d.h.id } : { p: 'inicio' }); else if (d.p === 'fuentes') setD({ p: d.de }); else if (d.p === 'privacidad' || d.p === 'licencias' || d.p === 'portada') setD({ p: 'ajustes' }); else inicio(); }, [d, inicio]);
   // En el navegador, el botón de atrás hace lo mismo que en el teléfono.
   const vuelve = useRef(atras); vuelve.current = atras; const adentro = d.p !== 'inicio';
   // Se registra una sola vez: si se registrara de nuevo en cada cambio, quedaría encima de las pantallas que atienden el botón ellas mismas (las tarjetas de un tema).
@@ -73,7 +73,7 @@ function Adentro() {
       <View style={{ width: w, flex: 1, paddingTop: lleno ? 0 : m.top, paddingBottom: m.bottom }}>
         {d.p === 'inicio' && (nuevo ? <Portada e={e} w={w} h={h} arriba={m.top} alEmpezar={() => setD({ p: 'licencia' })} alIdioma={(idioma) => cambiar((x) => ({ ...x, idioma }))} />
           : <Inicio e={e} w={w} h={h} arriba={m.top} prende={prende} hoy={hoy} paso={paso} seguir={seguir} memorizar={() => setD(fichas(e, hoy))} ir={ir} />)}
-        {d.p === 'temas' && <Temas e={e} hoy={hoy} paso={paso} abrir={(x) => setD({ p: 'leer', h: x, de: 'temas' })} ir={ir} alSalir={inicio} />}
+        {d.p === 'temas' && <Temas vengo={d.vengo} e={e} hoy={hoy} paso={paso} abrir={(x) => setD({ p: 'leer', h: x, de: 'temas' })} ir={ir} alSalir={inicio} />}
         {d.p === 'mas' && <Mas e={e} hoy={hoy} ir={ir} alSalir={inicio} />}
         {d.p === 'fuentes' && <Fuentes i={e.idioma} alSalir={atras} />}
         {d.p === 'leer' && <Leer key={d.h.id} e={e} h={d.h} w={w} alto={alto} alSalir={atras} contestar={(items) => setD({ p: 'vuelta', items, hoja: d.h, k: Date.now() })} memorizar={(items, van) => setD({ p: 'memorizar', items, van, hoja: d.h, k: Date.now() })} />}
