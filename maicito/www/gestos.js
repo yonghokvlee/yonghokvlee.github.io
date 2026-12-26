@@ -16,7 +16,7 @@ const equis = (a = "dejarGestos") => X.barra("equis", a, X.T.cerrar);
 const nueva = () => !(S().gan[0] + S().gan[1]), tira = () => `<div class="reglas">${["_actua1", "_toca", "_roban"].map((id, i) => `<figure style="--i:${i}"><div>${X.img(id, false)}${i ? "" : X.img("_actua2", false)}</div><figcaption>${X.T.pasos[i]}</figcaption></figure>`).join("")}</div>`;
 /** Antes de empezar, el teléfono en medio enseña dónde se sienta cada lado. */
 export function iniciar(x) {
-  X = x; parar(); escampa(); X.vista("gestos"); X.quitarHoja(); N.despierta(true); G = nuevo(Math.random, sale, nueva()); const T = X.T, l = G.act; mesa(`<p class="alla">${T.gesComo}</p>${FILA}<p>${T.gesComo}</p>${equis()}`); const cl = "toca llena", lugar = (q, x) => (nueva() ? `<div class="quien">${ficha(q)}<b>${T.equipos[q]}</b></div>${tira()}` : `${ficha(q)}<b>${T.equipos[q]}</b>`) + (x ? `<small>${x}</small>` : "");
+  X = x; parar(); escampa(); X.vista("gestos"); X.quitarHoja(); X.S.modo = "gestos"; N.despierta(true); G = nuevo(Math.random, sale, nueva()); const T = X.T, l = G.act; mesa(`<p class="alla">${T.gesComo}</p>${FILA}<p>${T.gesComo}</p>${equis()}`); const cl = "toca llena", lugar = (q, x) => (nueva() ? `<div class="quien">${ficha(q)}<b>${T.equipos[q]}</b></div>${tira()}` : `${ficha(q)}<b>${T.equipos[q]}</b>`) + (x ? `<small>${x}</small>` : "");
   tapa(l, `${lugar(l, nueva() ? T.aquiEmpiezan : T.empiezan)}<button class="btn" data-a="verGestos">${T.tomarlo}</button>`, cl); tapa(1 - l, lugar(1 - l, nueva() ? T.aquiBuscan : ""), cl);
 }
 export function parar() { turno++; listo = false; clearInterval(reloj); V.callar(); M.parar(); }

@@ -50,11 +50,11 @@ function inicio() {
   vista = "inicio"; N.despierta(false); V.callar(); escampa();
   const c = S.canto;
   const pend = c && c.i >= 0 && c.estado !== "fin" && Date.now() - c.t < 6 * 36e5;
-  const uno = `<button class="btn b2" data-a="gestos">${T.gestos}<small>${T.gestosSub}</small></button>`.replace("btn b2", pend ? "btn b2" : "btn grande"), grupo = `<button class="btn b2" data-a="cantar">${T.cantar}${pend ? "" : `<small>${T.cantarSub}</small>`}</button>`;
+  const uno = `<button class="btn b2" data-a="gestos">${T.gestos}<small>${T.gestosSub}</small></button>`.replace("btn b2", pend || S.modo === "canto" ? "btn b2" : "btn grande"), grupo = `<button class="btn ${!pend && S.modo === "canto" ? "grande" : "b2"}" data-a="cantar">${T.cantar}${pend ? "" : `<small>${T.cantarSub}</small>`}</button>`;
   pintar(`<div class="casa"><div class="marca"><b>Maicito</b>${lenguas()}<button class="ico" data-a="ajustes" aria-label="${T.ajustes}">${I.ajuste}</button></div>
   <div class="letrero"><h1>¡Lotería!</h1><p>${T.lema}</p></div>
   <button class="mesa" id="mesa" data-a="muestra" aria-label="${T.muestra}"></button>
-  ${pend ? `<button class="btn grande" data-a="retomar">${I.sigue}${T.seguirPartida(c.i + 1, c.mazo.length)}</button><div class="fila">${uno}${grupo}</div>` : uno + grupo}
+  ${pend ? `<button class="btn grande" data-a="retomar">${I.sigue}${T.seguirPartida(c.i + 1, c.mazo.length, c.juego === "loteria" ? "" : "Bingo")}</button><div class="fila">${uno}${grupo}</div>` : S.modo === "canto" ? grupo + uno : uno + grupo}
   <div class="fila ligas"><button class="liga" data-a="bingo">${T.bingoNum}</button><button class="liga" data-a="cartones">${T.cartones}</button><button class="liga" data-a="album">${T.album} ${Object.keys(S.album).length}/54</button></div></div>`);
   repartirInicio();
 }
@@ -96,18 +96,20 @@ const ajusteVoz = () => `<div class="seg" role="group" aria-label="${T.ritmo}">$
 const FIGS = ["linea", "esquinas", "equis", "lleno"], TORNEO = 3, figura = () => FIGS[(S.fig || 0) % FIGS.length], otraFigura = () => { S.fig = ((S.fig || 0) + 1) % FIGS.length; guardar(); };
 function antes() { // antes de empezar
   ultima = 0; const n = [75, 90];
-  pintar(`${barra("atras", "inicio", T.atras)}<div class="medio"><div class="abanico" aria-hidden="true">${esLoteria() ? ["sol", "gallo", "luna"].map(id => carta(CARTAS.find(c => c.id === id))).join("") : (K.total === 75 ? ["B 7", "N 34", "O 71"] : ["7", "34", "88"]).map(x => `<b>${x}</b>`).join("")}</div><h2>${esLoteria() ? T.listoTit : T.listoB}</h2><p>${T.listoSub}</p><div class="fila ligas"><button class="liga" data-a="cartones">${T.sinCartones}</button>${VOCES && esLoteria() ? `<button class="liga" data-a="voces">${T.vozTit}</button>` : ""}</div></div><div class="pie">${esLoteria() ? `<button class="figura" data-a="otraFigura">${forma(figura())}<span><small>${T.seGana}</small>${T.formas[figura()]}</span><em>${T.cambiar1}</em></button>` : `<div class="seg">${n.map(x => `<button data-a="bolas" data-v="b${x}" aria-pressed="${K.total === x}">${T.bolas(x)}</button>`).join("")}</div>`}${ajusteVoz()}<button class="btn" data-a="empezar">${T.empezar}</button></div>`);
+  pintar(`${barra("atras", "inicio", T.atras)}<div class="medio"><div class="abanico" aria-hidden="true">${esLoteria() ? ["sol", "gallo", "luna"].map(id => carta(CARTAS.find(c => c.id === id))).join("") : (K.total === 75 ? ["B 7", "N 34", "O 71"] : ["7", "34", "88"]).map(x => `<b>${x}</b>`).join("")}</div><h2>${S.puntosDia === hoy() && Object.keys(S.puntos).length ? T.limpien : esLoteria() ? T.listoTit : T.listoB}</h2><p>${T.listoSub}</p><div class="fila ligas"><button class="liga" data-a="cartones">${T.sinCartones}</button>${VOCES && esLoteria() ? `<button class="liga" data-a="voces">${T.vozTit}</button>` : ""}</div></div><div class="pie">${esLoteria() ? `<button class="figura" data-a="otraFigura">${forma(figura())}<span><small>${T.seGana}</small>${T.formas[figura()]}</span><em>${T.cambiar1}</em></button>` : `<div class="seg">${n.map(x => `<button data-a="bolas" data-v="b${x}" aria-pressed="${K.total === x}">${T.bolas(x)}</button>`).join("")}</div>`}${ajusteVoz()}<button class="btn" data-a="empezar">${T.empezar}</button></div>`);
 }
+/** Arriba: por dónde va y con qué se gana; en pausa, que se note de lejos. */
+const titulo = () => K.estado === "fin" && K.i + 1 === K.total ? (esLoteria() ? T.finTit : T.finB) : K.estado === "pausa" ? `<mark>${T.enPausa}</mark>` : T.de(K.i + 1, K.total) + (esLoteria() ? `<small>${T.formas[figura()]}</small>` : "");
 function canto() {
-  vista = "canto"; const n = K.actual, fin = K.estado === "fin", lot = esLoteria(), c = lot ? POR_N[n] : null;
+  vista = "canto"; const n = K.actual, lot = esLoteria(), c = lot ? POR_N[n] : null;
   if (!n) return antes();
   if (K.estado === "sinsonido") { ultima = 0; return pintar(`${barra("equis", "cerrarCanto", T.cerrar)}<div class="medio"><h2>${T.sinTit}</h2><p>${T.sinSub}</p></div><div class="pie"><button class="btn" data-a="empezar">${T.sinBtn}</button></div>`); }
-  if (ultima === n && app.querySelector("#mandos")) { document.getElementById("mandos").innerHTML = mandos(); return; } // misma carta: no repetir la animación
-  ultima = n; const antesDe = K.cantadas.slice(-6, -1).reverse();
-  pintar(`${barra("equis", "cerrarCanto", T.cerrar, fin ? (lot ? T.finTit : T.finB) : T.de(K.i + 1, K.total), lot ? `<span class="nada centro" role="img" aria-label="${T.formas[figura()]}">${forma(figura())}</span>` : undefined)}<div class="canto">
+  if (ultima === n && app.querySelector("#mandos")) { app.querySelector(".barra .t").innerHTML = titulo(); document.getElementById("mandos").innerHTML = mandos(); return; } // misma carta: no repetir la animación
+  ultima = n; const antesDe = K.cantadas.slice(-5, -1).reverse();
+  pintar(`${barra("equis", "cerrarCanto", T.cerrar, titulo(), lot ? `<span class="nada centro" role="img" aria-label="${T.formas[figura()]}">${forma(figura())}</span>` : undefined)}<div class="canto">
   ${lot ? carta(c) : `<div class="carta bola" style="--papel:var(--hueso)">${K.total === 75 ? `<span class="l">${letra(n)}</span>` : ""}<span class="n">${n}</span></div>`}
   ${lot ? `<p class="dic">${tra(c) || (K.dichos ? c.dicho : "")}</p>` : ""}
-  ${lot ? `<button class="tira" data-a="vistas" aria-label="${T.salieron(K.i + 1)}">${antesDe.map(m => `<span>${img(POR_N[m].id)}</span>`).join("")}${K.i > 5 ? `<em>+${K.i - 5}</em>` : ""}</button>` : tablero()}<div id="mandos" style="display:contents">${mandos()}</div></div>`, c?.id ?? colorBola(n));
+  ${lot ? `<button class="tira" data-a="vistas" aria-label="${T.salieron(K.i + 1)}">${antesDe.map(m => `<span ${papel(POR_N[m].id)}>${img(POR_N[m].id)}<small${osc(POR_N[m].id) ? ' style="color:var(--hueso)"' : ""}>${corto(POR_N[m])}</small></span>`).join("")}${K.i > 4 ? `<em>+${K.i - 4}</em>` : ""}</button>` : tablero()}<div id="mandos" style="display:contents">${mandos()}</div></div>`, c?.id ?? colorBola(n));
   V.adelantar([K.mazo[K.i + 1], K.mazo[K.i + 2]].filter(Boolean).flatMap(m => K.clips(m)));
 }
 /** Bingo: el tablero completo, siempre a la vista, como en los salones. */
@@ -123,10 +125,10 @@ let firme = 0; // hasta cuándo ignorar toques: si un vecino gana justo cuando u
 function hoja(html, espera = 0) { quitarHoja(); firme = performance.now() + espera; const v = document.createElement("div"); v.className = "velo"; v.innerHTML = `<div class="hoja" role="dialog" aria-modal="true">${html}</div>`; document.body.append(v); v.querySelector("h2")?.setAttribute("tabindex", "-1"); v.querySelector("h2")?.focus({ preventScroll: true }); }
 const quitarHoja = () => document.querySelector(".velo")?.remove();
 function revisar() {
-  K.pausar(); const salio = new Set(K.cantadas), lot = esLoteria(), b75 = K.juego === "b75";
+  K.pausar(); const lot = esLoteria(), b75 = K.juego === "b75", num = n => `<button data-a="marca">${n}</button>`, suben = [...K.cantadas].sort((a, b) => a - b); // solo las que ya salieron: lo que falte aquí, falta
   const celdas = lot ? [...K.cantadas].reverse().map(n => POR_N[n]).map(c => `<button data-a="marca" ${papel(c.id)} aria-label="${c.nombre}">${img(c.id)}<span${osc(c.id) ? ' style="color:var(--hueso)"' : ""}>${corto(c)}</span></button>`)
-    : Array.from({ length: K.total }, (_, i) => b75 ? (i % 5) * 15 + Math.floor(i / 5) + 1 : i + 1).map(n => `<button data-a="marca" class="${salio.has(n) ? "" : "no"}">${n}</button>`); // el de 75 va por columnas B I N G O
-  hoja(`<h2>${T.revisar}</h2><p>${lot ? T.revisarSub : T.tocar}</p><div class="rev${lot ? "" : " nums " + K.juego}">${celdas.join("")}</div><div class="fila">${K.estado === "fin" ? "" : `<button class="btn b2" data-a="falsa">${T.falsa}</button>`}<button class="btn" data-a="gano">${T.gano}</button></div>`);
+    : b75 ? [..."BINGO"].map((l, i) => `<div class="col"><b>${l}</b>${suben.filter(n => Math.floor((n - 1) / 15) === i).map(num).join("")}</div>`) : suben.map(num);
+  hoja(`<h2>${T.revisar}</h2><p>${lot ? T.revisarSub : T.tocar}</p><div class="rev${lot ? (celdas.length < 13 ? " pocas" : "") : " nums " + K.juego}">${celdas.join("")}</div><div class="fila">${K.estado === "fin" ? "" : `<button class="btn b2" data-a="falsa">${T.falsa}</button>`}<button class="btn" data-a="gano">${T.gano}</button></div>`);
 }
 function ganador() {
   if (S.puntosDia !== hoy()) { S.puntos = {}; S.puntosDia = hoy(); }
@@ -138,9 +140,11 @@ async function desempate(nuevo) {
   if (nuevo || !D.length) D = barajar(Array.from({ length: K.total }, (_, i) => i + 1)); const n = D.pop(), c = esLoteria() ? POR_N[n] : null; await V.despertar();
   hoja(`<h2>${T.empateTit}</h2><div class="uno">${c ? carta(c) : `<div class="carta bola" style="--papel:var(--maiz)"><span class="n">${n}</span></div>`}</div><button class="btn" data-a="otroEmpate">${T.otraCarta}</button><button class="btn b2" data-a="volverGanador">${T.listo}</button>`); V.decir(["m" + n]);
 }
-const punto = n => { n = n.trim(); if (!n) return; S.puntos[n] = (S.puntos[n] || 0) + 1; if (S.puntos[n] >= TORNEO) return torneo(n); guardar(); marcador(); };
+let ultPunto = ""; // por si se anotó a quien no era
+const corrige = () => { if (--S.puntos[ultPunto] < 1) delete S.puntos[ultPunto]; ultPunto = ""; guardar(); ganador(); };
+const punto = n => { n = n.trim(); if (!n) return; ultPunto = n; S.puntos[n] = (S.puntos[n] || 0) + 1; if (S.puntos[n] >= TORNEO) return torneo(n); guardar(); marcador(); };
 const granos = p => `<span class="van">${Array.from({ length: TORNEO }, (_, i) => `<i class="maiz${i < p ? "" : " no"}"></i>`).join("")}</span>`, pieGanador = () => `<div class="fila"><button class="btn b2" data-a="terminar">${T.salir}</button><button class="btn" data-a="otraCanto">${T.otraPartida}</button></div>`;
-function marcador() { const g = Object.entries(S.puntos).sort((a, b) => b[1] - a[1]); hoja(`<h2>${T.marcador}</h2><p>${T.hastaTres}</p><div class="puestos">${g.map(([n, p]) => `<div><b>${esc(n)}</b>${granos(p)}</div>`).join("")}</div>${pieGanador()}`); }
+function marcador() { const g = Object.entries(S.puntos).sort((a, b) => b[1] - a[1]); hoja(`<h2>${T.marcador}</h2><p>${T.hastaTres}</p><div class="puestos">${g.map(([n, p]) => `<div><b>${esc(n)}</b>${granos(p)}</div>`).join("")}</div>${ultPunto ? `<button class="liga" style="align-self:flex-start;padding-left:0" data-a="corrige">${T.corrige}</button>` : ""}${pieGanador()}`); }
 function torneo(n) { S.puntos = {}; const k = S.premioFam = ((S.premioFam ?? Math.floor(Math.random() * T.premiosFam.length)) + 1) % T.premiosFam.length; guardar(); V.efecto("gana"); lluvia(); N.vibra(true); hoja(`<h2>${T.ganoTorneo(esc(n))}</h2><div class="granos">${'<i class="maiz"></i>'.repeat(TORNEO)}</div><p class="deben">${T.premiosFam[k]}</p>${pieGanador()}`); }
 
 /* ---------- La voz de la familia ---------- */
@@ -212,7 +216,7 @@ async function privacidad() { // el mismo archivo sirve como página pública pa
 
 /* ---------- Toques ---------- */
 const oir = async n => { await V.despertar(); return V.decir(["n" + n, "d" + n]); };
-const irCanto = async juego => { await V.despertar(); K.nueva(juego); K.estado = "lista"; vista = "canto"; ultima = 0; canto(); V.adelantar([JUEGOS[juego].inicio, ...K.mazo.slice(0, 2).flatMap(n => K.clips(n))]); };
+const irCanto = async juego => { S.modo = "canto"; guardar(); await V.despertar(); K.nueva(juego); K.estado = "lista"; vista = "canto"; ultima = 0; canto(); V.adelantar([JUEGOS[juego].inicio, ...K.mazo.slice(0, 2).flatMap(n => K.clips(n))]); };
 const A = {
   inicio, ajustes: () => ajustes(), privacidad, como: () => practica(), practica, prueba: e => prueba(+e.dataset.v, e), gritaPrueba, familiaYa: () => { quitarHoja(); escampa(); irCanto("loteria"); }, saltar: () => { P = null; quitarHoja(); S.visto = true; guardar(); inicio(); }, album, cartones: () => cartones(true), volverCartones: () => cartones(false), cerrarHoja: quitarHoja, muestra, oir: e => oir(+e.dataset.v),
   cantar: () => irCanto("loteria"), bingo: () => irCanto(S.bolas || "b75"), bolas: e => { S.bolas = e.dataset.v; guardar(); K.nueva(S.bolas); antes(); },
@@ -221,11 +225,11 @@ const A = {
   pausa: () => K.pausar(), repetir: async () => { await V.despertar(); K.repetir(); },
   ritmo: e => K.ajustar({ ritmo: e.dataset.v }), dichos: () => { K.ajustar({ dichos: !K.dichos }); const d = app.querySelector(".dic"); if (d && S.idioma === "es") d.textContent = K.dichos ? POR_N[K.actual].dicho : ""; },
   sigue: () => K.siguiente(), empate: () => desempate(true), otroEmpate: () => desempate(), volverGanador: ganador,
-  loteria: revisar, vistas, falsa: () => { quitarHoja(); K.seguir(); }, marca: e => { if (e.classList.contains("no")) { avisar(T.todavia); V.efecto("no"); } else { e.classList.toggle("ok"); V.efecto("maiz"); } },
-  gano: () => { V.efecto("gana"); lluvia(); N.vibra(true); K.poner("fin"); ganador(); }, punto: e => punto(e.dataset.v),
+  loteria: revisar, vistas, falsa: () => { quitarHoja(); K.seguir(); }, marca: e => { e.classList.toggle("ok"); V.efecto("maiz"); },
+  gano: () => { V.efecto("gana"); lluvia(); N.vibra(true); K.poner("fin"); ganador(); }, punto: e => punto(e.dataset.v), corrige,
   otraFigura: () => { otraFigura(); antes(); }, voces: () => voces(), salirVoces: () => { Voz.parar(); G = null; V.callar(); irCanto("loteria"); }, vozAnt: () => voces((G.n + 52) % 54 + 1), vozSig: () => voces(G.n % 54 + 1), vozLibre: () => { V.callar(); Voz.propias.size === 54 ? A.salirVoces() : voces(porGrabar(G.n % 54 + 1)); }, oye: async () => { const s = S.voz; Voz.encender(true); V.olvidar(G.n); await V.decir(["n" + G.n]); Voz.encender(s !== false); V.olvidar(G.n); }, graba,
   vozUsa: e => { S.voz = S.voz === false; Voz.encender(S.voz); for (let n = 1; n < 55; n++) V.olvidar(n); e.setAttribute("aria-checked", S.voz); guardar(); }, vozBorrar: () => hoja(`<h2>${T.vozSeguro}</h2><div class="fila"><button class="btn b2" data-a="siVozBorrar">${T.si}</button><button class="btn" data-a="cerrarHoja">${T.no}</button></div>`), siVozBorrar: async () => { await Voz.borrarTodo(); for (let n = 1; n < 55; n++) V.olvidar(n); voces(); },
-  otraCanto: async () => { quitarHoja(); otraFigura(); await alTerminar(); K.nueva(); ultima = 0; canto(); N.despierta(true); K.seguir(); }, terminar: async () => { quitarHoja(); await alTerminar(); K.nueva(); S.canto = null; guardar(); inicio(); },
+  otraCanto: async () => { quitarHoja(); otraFigura(); await alTerminar(); K.nueva(); K.estado = "lista"; escampa(); canto(); }, terminar: async () => { quitarHoja(); await alTerminar(); K.nueva(); S.canto = null; guardar(); inicio(); },
   cerrarCanto: () => { K.pausar(); inicio(); },
   gestos: () => { S.visto = true; guardar(); V.despertar(); Ges.iniciar(presta()); }, verGestos: () => Ges.ver(), voltear: () => Ges.voltear(), salirGestos: () => hoja(`<h2>${T.salirGes}</h2><div class="fila"><button class="btn b2" data-a="dejarGestos">${T.siSalir}</button><button class="btn" data-a="cerrarHoja">${T.seguirGes}</button></div>`), actuar: e => Ges.actuar(+e.dataset.v), dejarGestos: () => { Ges.parar(); quitarHoja(); inicio(); }, finGestos: async () => { await alTerminar(); inicio(); }, otraGestos: async () => { await alTerminar(); Ges.iniciar(presta()); },
   tam: e => { C = { c: repartirCarton(+e.dataset.v) }; cartones(false); }, otroCarton: () => cartones(true), usar, mandar: () => hoja(`<h2>${T.mandar}</h2><button class="btn" data-a="mandar1">${T.uno}</button><button class="btn" data-a="mandarPdf">${T.ocho}</button><button class="btn b2" data-a="cerrarHoja">${T.atras}</button>`), mandar1: async () => { await N.compartir((await lienzo(C.c)).toDataURL("image/png"), "carton-maicito.png", T.mandarTxt); quitarHoja(); },
