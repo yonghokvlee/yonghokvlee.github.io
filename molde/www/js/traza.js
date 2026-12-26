@@ -21,7 +21,7 @@ export function separar(v, sep, min, max) {
 }
 
 // `txt(mm)`: medida escrita; `mar`: marcas de adentro del paso, ya con letra; `W`, `H`: tamaño en pantalla del dibujo
-export function dibujo(p, S, i, { txt, mar = [], marcas = '', ancho = 340, alto = 400, pie = '' }) {
+export function dibujo(p, S, i, { txt, mar = [], marcas = '', ancho = 340, alto = 400, pie = '', callado = false }) {
   const q = puntos(p), n1 = x => +x.toFixed(1), C = p.corte.map(z => [z[0] - q.x0, z[1] - q.y0]), donde = a => C.findIndex(z => Math.hypot(z[0] - a.x, z[1] - a.y) < 0.01), xy = a => [a.x, a.y], caja = i < 0, fin = i >= S.length, s = S[i], nuevos = caja ? [] : fin ? mar : s.ids.filter(z => z !== S[0].de || i === 0 && z === s.de).map(z => ({ x: q.pts[z].x, y: q.pts[z].y, l: z + 1 }));
   if (s && i === 0) nuevos.unshift({ x: q.pts[s.de].x, y: q.pts[s.de].y, l: s.de + 1 });
   // se acerca a la esquina de partida cuando lo que se dibuja es chico
@@ -39,7 +39,8 @@ export function dibujo(p, S, i, { txt, mar = [], marcas = '', ancho = 340, alto 
     if (s) g += `<path class="ta" d="M${linea(s)}"/>`;
     const xs = nuevos.map(a => a.x), ys = nuevos.map(a => a.y), dx = Math.max(...xs) - Math.min(...xs), dy = Math.max(...ys) - Math.min(...ys), filas = nuevos.length < 2 || dy > dx * 0.55;
     g += `<circle class="to" r="${n1(f * 0.3)}"/>`; let r = '';
-    if (nuevos.length && filas) { const Y = separar(ys, f * 1.22, -f * 0.6, vy + f * 0.6);
+    if (callado) { const mx = (Math.max(...xs) + Math.min(...xs)) / 2, my = (Math.max(...ys) + Math.min(...ys)) / 2; for (const a of nuevos) r += rot(a.x + (a.x < mx ? -1 : 1) * f * 0.75, a.y + (a.y < my ? -1 : 1) * f * 0.45, a.l, 'tn'); } // muchas marcas juntas: los números van escritos abajo
+    else if (nuevos.length && filas) { const Y = separar(ys, f * 1.22, -f * 0.6, vy + f * 0.6);
       nuevos.forEach((a, k) => { const y = Y[k], corto = a.x < f * 5.2, xl = corto ? a.x + f * 1.7 : a.x * 0.5; g += `<path class="tl" d="M0 ${n1(a.y)}H${n1(a.x)}M${n1(-f * 0.3)} ${n1(y)}L0 ${n1(a.y)}"/>`; r += `${a.y > 0.5 ? rot(-f * 0.45, y, `↓ ${txt(a.y)}`, 'tm', 'end') : ''}${a.x > 0.5 ? rot(xl, y, `→ ${txt(a.x)}`, 'tm pl0', corto ? 'start' : 'middle') : ''}${rot(a.x + f * 0.5, y, a.l, 'tn', 'start')}`; });
     } else if (nuevos.length) { const X = separar(xs, f * 3.1, f * 0.4, VX + f * 0.6);
       nuevos.forEach((a, k) => { const x = X[k], corto = a.y < f * 2.6; g += `<path class="tl" d="M${n1(a.x)} 0V${n1(a.y)}M${n1(x)} ${n1(-f * 0.55)}L${n1(a.x)} 0"/>`; r += `${a.x > 0.5 ? rot(x, -f * 1.15, `→ ${txt(a.x)}`) : ''}${a.y <= 0.5 ? '' : corto ? rot(x, a.y + f * 2.1, `↓ ${txt(a.y)}`, 'tm pl0') : rot(x, a.y * 0.55, `↓ ${txt(a.y)}`, 'tm pl0')}${rot(x, a.y + f * 0.95, a.l, 'tn')}`; });

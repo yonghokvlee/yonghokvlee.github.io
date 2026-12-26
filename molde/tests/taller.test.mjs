@@ -58,9 +58,18 @@ test('la tela: están todas las piezas, sin encimarse ni salirse', () => {
     for (const f of z.franjas) for (const [i, a] of f.L.entries()) {
       assert.ok(a.x >= -0.1 && a.x + a.w <= z.medio + 0.1 && a.y >= -0.1 && a.y + a.h <= f.h + 0.1, `${g} ${v} ${a.id} se sale`);
       if (a.dob) assert.ok(a.lado === 'd' ? f.dos && Math.abs(a.x + a.w - z.medio) < 0.1 : a.x < 0.1, `${g} ${v} ${a.id} no toca el doblez`);
-      for (const b of f.L.slice(i + 1)) assert.ok(a.x + a.w <= b.x + 0.1 || b.x + b.w <= a.x + 0.1 || a.y + a.h <= b.y + 0.1 || b.y + b.h <= a.y + 0.1, `${g} ${v} ${a.id} sobre ${b.id}`);
+      for (const b of f.L.slice(i + 1)) if (!(a.par && b.par)) assert.ok(a.x + a.w <= b.x + 0.1 || b.x + b.w <= a.x + 0.1 || a.y + a.h <= b.y + 0.1 || b.y + b.h <= a.y + 0.1, `${g} ${v} ${a.id} sobre ${b.id}`);
     }
   }
+});
+test('las dos piernas encajadas no se tocan, y nunca piden más tela que antes', () => {
+  const dentro = (q, P) => { let s = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > q[1]) !== (P[j][1] > q[1]) && q[0] < (P[j][0] - P[i][0]) * (q[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) s = !s; return s; }; let n = 0;
+  for (const g of ORDEN) for (const tipo of PRENDAS[g].tipos) for (const v of tipo === 'nino' ? [90, 120, 150] : TALLAS) for (const a of [1500, 1100]) {
+    const z = tela(deTalla(g, tipo, v), a); for (const f of z.franjas) { const L = f.L.filter(i => i.par); if (!L.length) continue; n++; assert.equal(L.length, 2);
+      const [A, B] = L.map(i => i.p.corte.map(([x, y]) => [i.x + (i.fx ? i.w - x + i.p.caja.x0 : x - i.p.caja.x0), i.y + (i.fy ? i.h - y + i.p.caja.y0 : y - i.p.caja.y0)])), fino = P => P.flatMap((q, k) => { const r = P[(k + 1) % P.length]; return Array.from({ length: 12 }, (_, j) => [q[0] + (r[0] - q[0]) * j / 12, q[1] + (r[1] - q[1]) * j / 12]); });
+      for (const [X, Y] of [[A, B], [B, A]]) { const fx = fino(X), fy = fino(Y); assert.ok(!fx.some(q => dentro(q, Y)), `${g} ${tipo} ${v} encima`); assert.ok(Math.min(...fx.map(q => Math.min(...fy.map(w => Math.hypot(q[0] - w[0], q[1] - w[1]))))) > 2.5, `${g} ${tipo} ${v} pegadas`); } }
+  }
+  assert.ok(n > 5); assert.ok(tela(deTalla('pantalon', 'mujer', 'M')).largo <= 1300);
 });
 test('paletones: la unión de los paños cae escondida', () => {
   for (const v of [80, 110, 150]) { const r = deTalla('paletones', 'nino', v), q = r.rects[0], { paso, vis } = r.pal; let x = 0; for (const w of q.panos.slice(0, -1)) { x += w - 20; const d = x % paso; assert.ok(d > vis + 5 && d < paso - 5, `${v} ${d} ${vis} ${paso}`); assert.ok(w <= 1480); } assert.ok(Math.abs(q.panos.reduce((s, w) => s + w - 20, 20) - q.w) < 0.1); }

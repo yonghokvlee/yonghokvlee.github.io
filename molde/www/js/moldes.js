@@ -717,10 +717,33 @@ export const chocan = (m, medidas) => PAREJAS.filter(([a, b, x, y]) => medidas.i
 export function tela(r, ancho = 1500) {
   const tr = r.piezas.filter(p => p.traves && p.caja.h <= ancho), q = tr.length ? { ...r, piezas: r.piezas.filter(p => !tr.includes(p)) } : r;
   // El bies sale de los sobrantes: en dos o tres tiras unidas si así se ahorra tela de verdad
-  const bies = q.rects.some(x => x.nota === 'bies'); let z = null;
-  for (const tiras of bies ? [1, 2, 3] : [1]) for (const suelta of [false, true]) for (const orilla of [10, 0]) for (const [ap, bo] of [[12, true], [12, false], [0, true], [0, false]]) { APARTE = ap; AL_BORDE = bo; const a = acomodar(q, ancho, suelta, tiras, orilla); if (!z || (a.cabe && (!z.cabe || a.largo < z.largo - (tiras > z.tiras || ap < z.ap ? 60 : 0) - (!orilla && !z.justo ? 200 : 0)))) z = { ...a, tiras, ap, justo: !orilla }; } // las orillas tejidas no se usan, salvo que ahorre mucho: entonces se avisa
+  const bies = q.rects.some(x => x.nota === 'bies'), prueba = ({ gem, atr } = {}) => {
+    let z = null; for (const tiras of bies ? [1, 2, 3] : [1]) for (const suelta of [false, true]) for (const orilla of [10, 0]) for (const [ap, bo] of [[12, true], [12, false], [0, true], [0, false]]) { APARTE = ap; AL_BORDE = bo; const a = acomodar(q, ancho, suelta, tiras, orilla, gem, atr); if (!z || (a.cabe && (!z.cabe || a.largo < z.largo - (tiras > z.tiras || ap < z.ap ? 60 : 0) - (!orilla && !z.justo ? 200 : 0)))) z = { ...a, tiras, ap, justo: !orilla }; } // las orillas tejidas no se usan, salvo que ahorre mucho: entonces se avisa
+    return z;
+  };
+  // Dos piernas que no caben por milímetros se encajan una en otra, y una pretina larga que se marca con regla puede ir atravesada: solo si ahorra de verdad
+  let z = prueba(); const gem = z.cabe ? gemelas(q, ancho / 2 - 10) || gemelas(q, ancho / 2) : null, atr = z.cabe && q.rects.some(x => x.id === 'pretina' && x.w > 720 && x.w <= ancho - 20);
+  for (const op of [gem && { gem }, atr && { atr }, gem && atr && { gem, atr }]) if (op) { const a = prueba(op); if (a.cabe && a.largo <= z.largo - (op.gem?.giro ? 200 : 150)) z = { ...a, giro: !!op.gem?.giro, pretinaTraves: !!op.atr }; }
   const l = tr.reduce((x, p) => x + 2 * p.caja.w * p.copias, 0);
   return { ...z, ancho, orden: [...new Set([...enPapel(r).map(p => p.id), ...r.rects.map(p => p.id)])], largo: z.largo + Math.ceil(l * 1.02 / 50) * 50, traves: tr.map(p => ({ p, l: 2 * p.caja.w })) };
+}
+// Encaja las dos piezas más grandes que no van al doblez siguiendo su contorno: tal cual, en espejo (la tela va doble, da igual) o con una de cabeza
+const PASO = 5;
+function perfil(c, w, h, fx, fy) { // por franjas de 5 mm: hasta dónde llega la pieza a la izquierda y a la derecha
+  const n = Math.ceil(h / PASO), P = Array.from({ length: n }, () => [Infinity, -Infinity]), C = c.map(([x, y]) => [fx ? w - x : x, fy ? h - y : y]);
+  C.forEach((a, i) => { const b = C[(i + 1) % C.length], [p, q] = a[1] < b[1] ? [a, b] : [b, a]; for (let k = Math.max(0, Math.floor(p[1] / PASO) - 1); k <= Math.min(n - 1, Math.floor(q[1] / PASO) + 1); k++) for (const y of [k * PASO, (k + 1) * PASO]) { const t = Math.max(0, Math.min(1, (y - p[1]) / (q[1] - p[1] || 1))), x = p[0] + (q[0] - p[0]) * t; P[k][0] = Math.min(P[k][0], x); P[k][1] = Math.max(P[k][1], x); } });
+  return P;
+}
+function gemelas(r, medio) {
+  const [a, b] = r.piezas.filter(p => !p.doblez && !deForro(p) && p.copias === 2).sort((x, y) => y.caja.w * y.caja.h - x.caja.w * x.caja.h); if (!b || a.caja.w + b.caja.w + 17 <= medio || a.caja.w > medio || b.caja.h < a.caja.h * 0.6) return null;
+  const de = (p, fx, fy) => perfil(p.corte.map(([x, y]) => [x - p.caja.x0, y - p.caja.y0]), p.caja.w, p.caja.h, fx, fy); let m = null;
+  for (const ax of [false, true]) { const A = de(a, ax, false); for (const bx of [false, true]) for (const by of [false, true]) {
+    const B = de(b, bx, by); for (let d = -120; d <= 120; d += 4) { // cuántas franjas baja la segunda
+      let s = 0; for (let k = 0; k < B.length; k++) { const z = A[k + d]; if (z) s = Math.max(s, z[1] - B[k][0]); } s += PASO;
+      const w = Math.max(a.caja.w, s + b.caja.w), y = d * PASO, h = Math.max(a.caja.h, y + b.caja.h) - Math.min(0, y), v = h + (by ? 200 : 0); if (w > medio || (m && v >= m.v)) continue;
+      m = { v, w, h, giro: by, par: [{ p: a, x: 0, y: Math.max(0, -y), fx: ax, fy: false }, { p: b, x: s, y: Math.max(0, y), fx: bx, fy: by }] };
+    } } }
+  return m;
 }
 // Todo lo que lleva el dibujo de las piezas sobre la tela, en mm: lo usan la pantalla y el PDF
 export function dibujoTela(z) {
@@ -734,7 +757,7 @@ export function dibujoTela(z) {
     const a = y0 + f.y, b = a + f.h, v = (x, t) => lin.push({ t, p: [[x, a], [x, b]] });
     for (const i of f.L) {
       let q = i.sesgo ? (s => { const c = s.h / Math.SQRT2, d = s.w / Math.SQRT2; return [[0, d], [d, 0], [c + d, c], [c, c + d]]; })(i.sesgo) : i.p ? i.p.corte.map(([x, y]) => [x - i.p.caja.x0, y - i.p.caja.y0]) : [[0, 0], [i.w, 0], [i.w, i.h], [0, i.h]];
-      if (i.lado === 'd') q = q.map(([x, y]) => [i.w - x, y]);
+      if (i.lado === 'd' || i.fx) q = q.map(([x, y]) => [i.w - x, y]); if (i.fy) q = q.map(([x, y]) => [x, i.h - y]);
       lin.push({ t: 'pieza', p: q.map(([x, y]) => [x + i.x, y + a + i.y]) }); num.push({ x: i.x + i.w * 0.42, y: a + i.y + i.h * 0.55, n: n(i.id, i), f: i.w < 60 ? 26 : Math.min(34, i.h * 0.9), fuera: i.w < 40 ? i.x + i.w + 18 : 0 });
     }
     // la línea gruesa va solo donde una pieza cae al doblez; donde no, el doblez es una línea fina y ahí sí se corta
@@ -743,14 +766,16 @@ export function dibujoTela(z) {
   }
   const ys = lin.flatMap(l => l.p.map(q => q[1])); return { W: medio, H: Math.max(0, ...ys), lin, num, ley: ley.sort((a, b) => a.n - b.n), otras: z.orden.map((id, i) => ({ id, n: i + 1 })).filter(x => !ley.some(l => l.id === x.id)), cotas: new Set(cotas.map(q => q.v)).size > 1 ? cotas : [] };
 }
-function acomodar(r, ancho, tiraSuelta, tiras = 1, orilla = 0) {
+function acomodar(r, ancho, tiraSuelta, tiras = 1, orilla = 0, gem = null, atr = false) {
   const medio = ancho / 2 - orilla, cen = medio / 2, G = 5, todo = []; let cabe = true;
   const pon = (x, veces, dob) => { if (x.w > medio) cabe = false; for (let i = 0; i < veces; i++) todo.push({ ...x, dob }); };
-  for (const p of r.piezas) if (!deForro(p)) pon({ p, id: p.id, w: p.caja.w, h: p.caja.h }, p.doblez ? p.copias : Math.ceil(p.copias / 2), p.doblez);
+  if (gem) pon({ id: 'par', w: gem.w, h: gem.h, par: gem.par }, 1, false);
+  for (const p of r.piezas) if (!deForro(p) && !gem?.par.some(x => x.p === p)) pon({ p, id: p.id, w: p.caja.w, h: p.caja.h }, p.doblez ? p.copias : Math.ceil(p.copias / 2), p.doblez);
   for (const q of r.rects) {
     if (deForro(q) || q.aparte) continue; const hilo = hiloRect(q), [w, h] = hilo === 'largo' ? [q.h, q.w] : [q.w, q.h];
     if (q.panos) for (const x of q.panos) pon({ id: q.id, w: x / 2, h }, 1, true);
     else if (hilo === 'sesgo') { const w1 = tiras > 1 ? q.w / tiras + 2 * MC : q.w, l = (w1 + q.h) / Math.SQRT2; pon({ id: q.id, w: l, h: l, sesgo: { w: w1, h: q.h } }, Math.ceil(q.copias * tiras / 2), false); }
+    else if (atr && q.id === 'pretina') pon({ id: q.id, w: q.w / 2, h: q.h }, q.copias, true);
     else if (q.copias % 2 === 0 && w <= medio) pon({ id: q.id, w, h }, q.copias / 2, false);
     else if (q.copias % 2 && (w <= 200 || EN_HOJA.includes(q.id))) pon({ id: q.id, w, h, una: true }, q.copias, false); // chica: se corta entera, en una sola capa
     else if (hilo === 'largo' && q.copias === 1 && tiraSuelta) pon({ id: q.id, w, h }, 1, false); // sale una de más, pero cabe junto a otra pieza
@@ -762,7 +787,9 @@ function acomodar(r, ancho, tiraSuelta, tiras = 1, orilla = 0) {
   for (const orden of [(a, b) => b.h - a.h, (a, b) => b.dob - a.dob || b.h - a.h, (a, b) => b.w * b.h - a.w * a.h]) for (const pares of [true, false]) for (const ancha of [false, true]) { const f = franjasDe(todo.map(x => ({ ...x })).sort(orden), pares, medio, cen, G, ancha); if (!mejor || f.y < mejor.y - 1) mejor = f; }
   let s = 7; const azar = () => (s = s * 16807 % 2147483647) / 2147483647; // después, otros órdenes al azar (siempre los mismos): solo se cambia si ahorra de verdad
   for (let i = 0; i < (todo.length > 6 ? 110 : 40); i++) { const f = franjasDe(todo.map(x => ({ ...x, k: x.h * (0.5 + azar()) })).sort((a, b) => b.k - a.k), i % 4 > 0, medio, cen, G, i % 2 > 0, i % 3 ? 1.06 : 1.3); if (f.y < mejor.y - 20) mejor = f; }
-  unDoblez(mejor.fil, medio); return { largo: Math.ceil(mejor.y * 1.05 / 50) * 50, cabe, franjas: mejor.fil, medio };
+  unDoblez(mejor.fil, medio);
+  for (const f of mejor.fil) f.L = f.L.flatMap(i => i.par ? i.par.map(z => ({ p: z.p, id: z.p.id, w: z.p.caja.w, h: z.p.caja.h, dob: false, lado: 'i', x: i.x + (i.lado === 'd' ? i.w - z.x - z.p.caja.w : z.x), y: i.y + z.y, fx: z.fx !== (i.lado === 'd'), fy: z.fy, par: true })) : [i]);
+  return { largo: Math.ceil(mejor.y * 1.05 / 50) * 50, cabe, franjas: mejor.fil, medio };
 }
 // Si todas las franjas pueden doblarse a la misma distancia, se doblan igual: así la tela se dobla una sola vez
 function unDoblez(fil, medio) {

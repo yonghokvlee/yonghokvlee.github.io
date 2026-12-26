@@ -85,7 +85,7 @@ function dibujarPieza(D, l, T, datos, cel, cual) {
   const fle = (a, b) => { const an = Math.atan2(b[1] - a[1], b[0] - a[0]); for (const k of [2.7, -2.7]) D.linea([b, [b[0] + 5 * Math.cos(an + k), b[1] + 5 * Math.sin(an + k)]], { g: 0.5 }); };
   const dichas = []; if (p.capas) p.capas.forEach((c, i) => {
     D.linea(M(c.corte), { g: 0.8, tr: TRAZOS[i], cerrar: true });
-    const e = c.corte.reduce((a, q) => q[0] * 0.6 + q[1] > a[0] * 0.6 + a[1] ? q : a), z = mv([e[0] - 14, e[1] - 2.5]), y = z[1]; let x = z[0]; while (dichas.some(d => Math.hypot(d[0] - x, d[1] - y) < 8)) x -= 8; dichas.push([x, y]); D.texto(c.talla, x, y, 4.5, { negrita: true, centro: true });
+    const e = c.corte.reduce((a, q) => q[0] * 0.6 + q[1] > a[0] * 0.6 + a[1] ? q : a), z = mv([e[0] - 14, e[1] - 2.5]), y = z[1]; let x = z[0]; while (dichas.some(d => Math.hypot(d[0] - x, d[1] - y) < 8)) x -= 8; dichas.push([x, y]); D.texto(c.talla, x, y, 5.5, { negrita: true, centro: true });
   });
   else { D.linea(M(p.corte), { g: 0.9, cerrar: true }); for (const c of p.sinCoser ? [] : lineaDeCoser(p)) D.linea(M(c.p), c.dobla ? { g: 0.4, tr: [0.8, 1.8] } : { g: 0.35, tr: [4, 2.5], gris: 0.35, cerrar: c.cerrada }); }
   for (const k of p.capas ? p.capas.flatMap((c, i) => c.marcas.map(k => ({ ...k, i }))) : p.marcas) {
