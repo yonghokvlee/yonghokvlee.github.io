@@ -3,7 +3,7 @@ import { MATERIAS } from '../data/materias.ts';
 import type { Materia } from '../data/tipos.ts';
 import { DE_SUBTEMA, estado, SUBTEMA, type Estado } from './alcance.ts';
 import { mezclar, type Azar } from './azar.ts';
-import { deTema, ESPERA, parecidas, type Memoria } from './repaso.ts';
+import { deTema, POR_TEMA, ESPERA, parecidas, type Memoria } from './repaso.ts';
 
 /** Un subtema de la guía. */
 export type Paso = { m: Materia; t: number; s: number };
@@ -136,7 +136,9 @@ export const descansar = (mem: Memoria, id: string | undefined, hoy: number): Me
 export function practica(mem: Memoria, x: Paso, mats: Materia[], hoy: number, r: Azar, hechos: Hechos): { ids: string[]; propias: number; por: Record<string, string> } {
   // Lo que acertó hoy mismo, al ubicarse o en un simulacro, ya se vio: preguntarlo otra vez a los minutos no enseña nada.
   const todas = DE_SUBTEMA[x.m][x.t][x.s], quedan = todas.filter((id) => !(mem[id] && !mem[id].e && visto(mem[id]) === hoy));
-  const suyas = deTema(mem, x.m, x.t, hoy, r, quedan.length >= 3 ? quedan : todas);
+  // Guarda dos sin mostrar para los repasos: si el primer día salen todas, después solo se puede preguntar lo mismo. Con números que cambian no hace falta.
+  const cuantas = todas.some(cambia) ? POR_TEMA : Math.max(3, Math.min(POR_TEMA, todas.length - 2));
+  const suyas = deTema(mem, x.m, x.t, hoy, r, quedan.length >= 3 ? quedan : todas, cuantas);
   const rep = cambiados(mem, toca(mem, mats, hoy, r, hechos).filter((id) => SUBTEMA.get(id) !== clave(x)).sort((a, b) => otra(a, x.m) - otra(b, x.m)), REPASOS, hoy, suyas);
   return { ids: [...suyas, ...rep.ids], propias: suyas.length, por: rep.por };
 }
