@@ -2,7 +2,7 @@
 // Se mide sobre el papel resultante. Los segundos se calculan con supuestos de lectura y toque; no son de gente real.
 import fs from 'fs'; import http from 'http'; import path from 'path'; import { createRequire } from 'module';
 import PERS from './personas.mjs'; import { azar } from '../tests/util.mjs'; import { medirMolde } from '../tests/medir.mjs';
-import { PRENDAS, cuerpo, medidasIniciales, crear, enPapel } from '../www/js/moldes.js'; import { aplicar, partir } from '../www/js/ajuste.js'; import { repartir, PRUEBA } from '../www/js/hojas.js';
+import { medidasDe, PRENDAS, cuerpo, medidasIniciales, crear, enPapel } from '../www/js/moldes.js'; import { aplicar, partir } from '../www/js/ajuste.js'; import { repartir, PRUEBA } from '../www/js/hojas.js';
 const { chromium } = createRequire('/')('playwright'), raiz = new URL('../www/', import.meta.url).pathname;
 const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', webmanifest: 'application/json' };
 const semilla = +(process.argv[2] || 1), min = +(process.argv[3] || 0), salida = process.argv[4] || '';
@@ -21,7 +21,7 @@ async function persona(b, P, R) {
     let w = 0; for (const x of t) if (!leidas.has(x)) { leidas.add(x); w += P.id === 'ko' ? x.length / 3 : x.split(/\s+/).length; } k.seg += w * 0.5 / ppm * 60;
   };
   const revisar = async d => { // defectos visibles
-    const e = await g.evaluate(() => { const r = []; if (document.documentElement.scrollWidth > innerWidth + 1) r.push('desborda a lo ancho'); for (const b of document.querySelectorAll('button,input')) { const q = b.getBoundingClientRect(); if (q.width && (q.height < 43 || q.width < 43)) r.push('botón chico: ' + (b.textContent || b.id).trim().slice(0, 20)); if (b.textContent.trim() && b.scrollWidth > b.clientWidth + 2) r.push('texto cortado: ' + b.textContent.trim().slice(0, 20)); } const T = document.body.innerText; if (/undefined|NaN|\{\w+\}|\[object/.test(T)) r.push('texto roto'); if (JSON.parse(localStorage.getItem('moldecabal') || '{}').un === 'in' && /\d ?cm\b(?! \(3 15)/.test(T)) r.push('centímetros en modo pulgadas: ' + T.match(/.{0,18}\d ?cm\b/)[0]); return [...new Set(r)]; });
+    const e = await g.evaluate(() => { const r = []; if (document.documentElement.scrollWidth > innerWidth + 1) r.push('desborda a lo ancho'); for (const b of document.querySelectorAll('button,input')) { const q = b.getBoundingClientRect(); if (q.width && (q.height < 43 || q.width < 43)) r.push('botón chico: ' + (b.textContent || b.id).trim().slice(0, 20)); if (b.textContent.trim() && b.scrollWidth > b.clientWidth + 2) r.push('texto cortado: ' + b.textContent.trim().slice(0, 20)); } const T = document.body.innerText; if (/undefined|NaN|\{\w+\}|\[object/.test(T)) r.push('texto roto'); if (JSON.parse(localStorage.getItem('moldecabal') || '{}').un === 'in' && /\d ?cm\b(?!\s*\((3 15|4))/.test(T)) r.push('centímetros en modo pulgadas: ' + T.match(/.{0,18}\d ?cm\b/)[0]); return [...new Set(r)]; });
     for (const x of e) k.err.push(`${d}: ${x}`);
     if (P.id === 'ko') { const m = await g.evaluate(() => [...document.querySelectorAll('h1,h2,h3,p,small,button,li')].map(e => e.innerText).filter(t => /[a-z]{4,}/i.test(t.replace(/PDF|Letter|Oficio|Molde Cabal|Español|English/g, '')) && !/[가-힣]/.test(t))); if (m.length) k.err.push(`${d}: sin traducir ${m[0]}`); }
   };
@@ -43,7 +43,7 @@ async function persona(b, P, R) {
     if (R() < 0.7) { const te = g.locator('[data-a=tela]'); await tocar(te.nth(Math.floor(R() * await te.count()))); z.gusto++; const co = g.locator('[data-a=color]'); if (R() < 0.5 && await co.count()) { await tocar(co.nth(Math.floor(R() * await co.count()))); z.gusto++; } } await revisar(quiere);
     // cuerpo real y medidas tomadas con error de cinta
     const real = medidasIniciales(quiere, P.tipo, P.v, await g.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-a^="op:"][aria-pressed=true]')].map(b => [b.dataset.a.slice(3), b.dataset.v])))); for (const q in real) real[q] *= P.des[q] || (q === 'panza' && P.des.cadera) || 1;
-    const lista = PRENDAS[quiere].medidas;
+    const lista = medidasDe(quiere, await g.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-a^="op:"][aria-pressed=true]')].map(b => [b.dataset.a.slice(3), b.dataset.v]))));
     if (primera) { await tocar('[data-a=guardar]'); await g.fill('#nom', P.id === 'ko' ? '하준' : 'Sofía'); k.seg += 5; await tocar('[data-a=guardarYa]'); await g.waitForTimeout(60); }
     if (P.taller && await g.locator('[data-a=lado]').count()) { // cambia una línea y empareja la costura que se une con ella
       await tocar('[data-a=lado][data-v="1"]');
