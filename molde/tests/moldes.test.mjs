@@ -90,7 +90,7 @@ export function revisar(g, m, o, ctx, r = crear(g, m, o, ctx)) {
   if (g === 'circular') { const C = r.piezas[0]; cerca(4 * lado(C, 'cintura'), r.base, 3, id + ' cintura'); assert.ok(r.base > e10('cadera')); }
   // la costura del tiro no puede ser más corta que el cuerpo (cintura a cintura, estimado con tiro y cadera)
   if (g === 'pantalon' && ctx.tipo !== 'nino') { const T = r.piezas.reduce((x, p) => x + lado(p, 'tiro'), 0); assert.ok(T >= (2 * e10('tiro') + 0.2 * e10('cadera')) * 0.99, `${id} tiro corto ${T.toFixed(0)}`); }
-  if (g === 'paletones') { const p = r.pal; cerca(p.n * p.paso + 2 * r.mc, r.rects[0].w, 0.1, id); cerca(p.n * p.visC, e10('cintura') + 20, 0.1, id); assert.ok(p.F >= e10('cadera') + 39); }
+  if (g === 'paletones') { const p = r.pal; cerca(p.n * p.paso + 2 * p.orilla, r.rects[0].w, 0.1, id); cerca(p.n * p.visC, e10('cintura') + 20, 0.1, id); assert.ok(p.F >= e10('cadera') + 39); }
   if (g === 'faldaElastico') assert.ok(2 * (r.rects[0].w - 2 * r.mc) >= e10('cadera') * 1.2, id);
   const L = tela(r).largo; assert.ok(L > 0 && L < 9000, id + ' tela ' + L);
 }
