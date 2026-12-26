@@ -21,7 +21,7 @@ export const SEPTIMA: typeof SEXTA = [
     [2, '¿Cuál NO sirve como tesis?', 'Guatemala tiene 22 departamentos', 'El uniforme escolar debería ser opcional', 'Hay que limitar los plásticos de un solo uso', 'La tarea excesiva daña el aprendizaje', 'Es un dato que nadie discute.']]],
   ['len', 4, 8, [
     [2, 'Querés mostrar en qué se parecen y en qué cambian dos novelas. ¿Qué organizador conviene?', 'Un diagrama de Venn', 'Una línea de tiempo', 'Un índice', 'Una ficha bibliográfica', 'Lo común va en el cruce y lo distinto, afuera.'],
-    [2, '¿Qué organizador usa llaves para ir de lo general a lo particular?', 'El cuadro sinóptico', 'La línea de tiempo', 'El diagrama de Venn', 'El mapa conceptual', 'El mapa conceptual usa palabras de enlace, no llaves.']]],
+    [2, '¿Qué organizador usa llaves para ir de lo general a lo particular?', 'El cuadro sinóptico', 'La línea de tiempo', 'El diagrama de Venn', 'El mapa conceptual', 'En el cuadro sinóptico cada llave abre un tema en sus partes. El mapa conceptual usa palabras de enlace.']]],
   ['len', 5, 2, [
     [3, '«Antes de entregar el examen, Rosa revisó las respuestas que había marcado.» ¿Qué hizo primero?', 'Marcó las respuestas', 'Revisó las respuestas', 'Entregó el examen', 'Salió del aula', '«Había marcado» dice que eso ya estaba hecho.'],
     [2, '«Comió después de hacer la tarea, pero la tarea la empezó al volver de la tienda.» ¿Cuál es el orden?', 'Tienda, tarea, comida', 'Comida, tarea, tienda', 'Tarea, tienda, comida', 'Tienda, comida, tarea', 'Volvió de la tienda, hizo la tarea y luego comió.']]],
@@ -122,8 +122,8 @@ export const SEPTIMA: typeof SEXTA = [
     [2, '¿Qué número es 3.05 × 10³?', '3,050', '305', '30,500', '0.00305', 'El punto se corre tres lugares a la derecha.'],
     [3, '¿Cuánto es (9 × 10⁶) ÷ (3 × 10²)?', '3 × 10⁴', '3 × 10³', '6 × 10⁴', '3 × 10⁸', 'Los exponentes se restan: 6 − 2 = 4.']]],
   ['qui', 1, 4, [
-    [2, '¿Qué instrumento mide el volumen de un líquido?', 'La probeta', 'La balanza', 'El termómetro', 'El cronómetro', 'La balanza mide masa.'],
-    [2, '¿Cuál es la unidad de cantidad de sustancia en el SI?', 'El mol', 'El gramo', 'El litro', 'El kelvin', 'El gramo mide masa y el litro, volumen.']]],
+    [2, '¿Qué instrumento mide el volumen de un líquido?', 'La probeta', 'La balanza', 'El termómetro', 'El cronómetro', 'La probeta es un tubo con marcas en mililitros. La balanza mide masa.'],
+    [2, '¿Cuál es la unidad de cantidad de sustancia en el SI?', 'El mol', 'El gramo', 'El litro', 'El kelvin', 'El mol cuenta partículas: 6.022 × 10²³ de ellas. El gramo mide masa y el litro, volumen.']]],
   ['qui', 1, 5, [
     [3, '¿Cuántos m/s son 90 km/h?', '25', '324', '9', '15', '90,000 m ÷ 3,600 s = 25.'],
     [3, 'Un remedio trae 250 mg por tableta. ¿Cuántos gramos hay en 8 tabletas?', '2 g', '20 g', '0.2 g', '2,000 g', '8 × 250 = 2,000 mg = 2 g.']]],
@@ -138,7 +138,7 @@ export const SEPTIMA: typeof SEXTA = [
     [3, 'El aire limpio y seco es…', 'una mezcla homogénea', 'un compuesto', 'un elemento', 'una mezcla heterogénea', 'Son varios gases y no se distinguen a simple vista.']]],
   ['qui', 2, 6, [
     [2, '¿En qué estado las partículas están más separadas?', 'Gas', 'Sólido', 'Líquido', 'En todos igual', 'Por eso un gas llena todo el recipiente.'],
-    [2, '¿Qué estado no tiene ni forma ni volumen fijos?', 'El gaseoso', 'El líquido', 'El sólido', 'Ninguno', 'El líquido sí tiene volumen fijo.']]],
+    [2, '¿Qué estado no tiene ni forma ni volumen fijos?', 'El gaseoso', 'El líquido', 'El sólido', 'Ninguno', 'Un gas se expande hasta llenar todo el recipiente. El líquido sí tiene volumen fijo.']]],
   ['qui', 3, 0, [
     [2, '¿Qué modelo imaginó el átomo como una esfera sólida que no se divide?', 'El de Dalton', 'El de Thomson', 'El de Bohr', 'El de Rutherford', 'Fue antes de conocer los electrones.'],
     [3, '¿Cuál es el orden correcto en el tiempo?', 'Dalton, Thomson, Rutherford, Bohr', 'Thomson, Dalton, Bohr, Rutherford', 'Bohr, Dalton, Thomson, Rutherford', 'Dalton, Rutherford, Thomson, Bohr', 'Esfera, electrones, núcleo y niveles de energía.']]],
@@ -188,7 +188,7 @@ export const SEPTIMA: typeof SEXTA = [
     [2, '¿Cuál tema NO es de biología?', 'Cómo se forma un volcán', 'Cómo crece un hongo', 'Cómo se defiende una planta', 'Cómo duerme un murciélago', 'Los volcanes son tema de la geología.'],
     [2, 'Estudiar por qué dos pájaros cantan distinto es biología porque trata de…', 'cómo se comportan los seres vivos', 'cómo viaja el sonido', 'cómo se mide el tiempo', 'cómo cambia el clima', 'La conducta también es parte de la biología.']]],
   ['bio', 0, 1, [
-    [2, 'Alguien cuenta los insectos de un cafetal. ¿Qué rama es?', 'La entomología', 'La ornitología', 'La micología', 'La histología', 'La ornitología estudia aves.'],
+    [2, 'Alguien cuenta los insectos de un cafetal. ¿Qué rama es?', 'La entomología', 'La ornitología', 'La micología', 'La histología', 'La entomología estudia los insectos. La ornitología estudia las aves.'],
     [2, '¿Qué rama explica por qué los hijos se parecen a sus padres?', 'La genética', 'La ecología', 'La citología', 'La botánica', 'Es la ciencia de la herencia.']]],
   ['bio', 1, 0, [
     [2, '¿Cuál es un órgano?', 'El estómago', 'La sangre', 'La neurona', 'La glucosa', 'La sangre es tejido, la neurona es célula y la glucosa, molécula.'],
@@ -206,7 +206,7 @@ export const SEPTIMA: typeof SEXTA = [
     [2, '¿Cómo se llama el enlace que une a los aminoácidos?', 'Peptídico', 'Iónico', 'Metálico', 'De hidrógeno', 'Se forma al soltar una molécula de agua.'],
     [3, 'Al cocer un huevo la clara se pone blanca. ¿Qué pasó con sus proteínas?', 'Perdieron su forma', 'Se volvieron grasa', 'Se volvieron azúcar', 'Se evaporaron', 'El calor las desnaturaliza.']]],
   ['bio', 1, 5, [
-    [2, '¿Cuáles son las partes de un nucleótido?', 'Azúcar, fosfato y base', 'Azúcar, grasa y base', 'Aminoácido y fosfato', 'Glicerol y ácidos grasos', 'Glicerol y ácidos grasos forman grasas.'],
+    [2, '¿Cuáles son las partes de un nucleótido?', 'Azúcar, fosfato y base', 'Azúcar, grasa y base', 'Aminoácido y fosfato', 'Glicerol y ácidos grasos', 'Cada nucleótido lleva un azúcar, un fosfato y una base, como A o T. Glicerol y ácidos grasos forman grasas.'],
     [2, 'Una cadena de ácido nucleico tiene uracilo. ¿Qué es?', 'ARN', 'ADN', 'Una proteína', 'Un lípido', 'El ADN lleva timina en su lugar.']]],
   ['bio', 2, 0, [
     [2, '¿Por qué un antibiótico no cura la gripe?', 'La gripe la causa un virus', 'La gripe la causa un hongo', 'El antibiótico es muy lento', 'La gripe no es una enfermedad', 'Los antibióticos atacan bacterias.'],
@@ -222,28 +222,28 @@ export const SEPTIMA: typeof SEXTA = [
     [2, 'En una carrera muy dura, al músculo le falta oxígeno. ¿Qué hace?', 'Fermentación', 'Fotosíntesis', 'Mitosis', 'Ósmosis', 'Da menos ATP y produce ácido láctico.']]],
   ['bio', 2, 6, [
     [2, '¿Qué gas toma la planta para hacer glucosa?', 'Dióxido de carbono', 'Oxígeno', 'Nitrógeno', 'Metano', 'Lo toma del aire por los estomas.'],
-    [3, '¿Dónde ocurre el ciclo de Calvin?', 'En el estroma', 'En los tilacoides', 'En la mitocondria', 'En el núcleo', 'En los tilacoides ocurre la fase luminosa.']]],
+    [3, '¿Dónde ocurre el ciclo de Calvin?', 'En el estroma', 'En los tilacoides', 'En la mitocondria', 'En el núcleo', 'El ciclo de Calvin arma azúcares en el estroma, el líquido del cloroplasto. En los tilacoides ocurre la fase luminosa.']]],
   ['bio', 2, 7, [
     [3, 'Una célula con 8 cromosomas hace meiosis. ¿Cuántas células salen y con cuántos cromosomas?', '4 células con 4', '2 células con 8', '4 células con 8', '2 células con 4', 'La meiosis da cuatro, con la mitad.'],
     [2, '¿En qué fase los cromosomas se alinean en el centro?', 'Metafase', 'Profase', 'Anafase', 'Telofase', 'En la anafase ya se separan.']]],
   ['bio', 3, 1, [
-    [2, '¿Qué tejido vegetal reparte los azúcares?', 'El floema', 'El xilema', 'El epitelial', 'El óseo', 'El xilema sube agua.'],
+    [2, '¿Qué tejido vegetal reparte los azúcares?', 'El floema', 'El xilema', 'El epitelial', 'El óseo', 'El floema lleva lo que hacen las hojas, los azúcares, a toda la planta. El xilema sube agua.'],
     [2, '¿Qué tipo de tejido es la sangre?', 'Conectivo', 'Muscular', 'Nervioso', 'Epitelial', 'Une y lleva sustancias por todo el cuerpo.']]],
   ['bio', 4, 0, [
-    [2, '¿Qué se absorbe sobre todo en el intestino grueso?', 'Agua', 'Proteínas', 'Grasas', 'Oxígeno', 'Los nutrientes se absorben antes, en el delgado.'],
-    [2, '¿Por dónde pasa la comida entre la faringe y el estómago?', 'Por el esófago', 'Por la tráquea', 'Por el uréter', 'Por el colon', 'La tráquea lleva aire.']]],
+    [2, '¿Qué se absorbe sobre todo en el intestino grueso?', 'Agua', 'Proteínas', 'Grasas', 'Oxígeno', 'El intestino grueso recupera el agua de lo que queda. Los nutrientes se absorben antes, en el delgado.'],
+    [2, '¿Por dónde pasa la comida entre la faringe y el estómago?', 'Por el esófago', 'Por la tráquea', 'Por el uréter', 'Por el colon', 'El esófago es el tubo que empuja la comida hasta el estómago. La tráquea lleva aire.']]],
   ['bio', 4, 3, [
     [2, '¿Cuál es el camino de la orina?', 'Riñón, uréter, vejiga, uretra', 'Riñón, uretra, vejiga, uréter', 'Vejiga, uréter, riñón, uretra', 'Riñón, vejiga, uréter, uretra', 'Los uréteres van antes de la vejiga.'],
     [3, '¿Cuál NO debería aparecer en la orina de una persona sana?', 'Glucosa', 'Urea', 'Agua', 'Sales', 'El riñón la regresa a la sangre; si aparece, puede ser señal de diabetes.']]],
   ['bio', 4, 5, [
-    [2, '¿Qué músculo es involuntario y estriado?', 'El cardíaco', 'El bíceps', 'El del estómago', 'El del muslo', 'El del estómago es liso.'],
+    [2, '¿Qué músculo es involuntario y estriado?', 'El cardíaco', 'El bíceps', 'El del estómago', 'El del muslo', 'El corazón tiene estrías y late sin que lo mandés. El del estómago es liso y el bíceps es voluntario.'],
     [2, 'Al estirar el brazo que tenías doblado, ¿qué músculo se contrae?', 'El tríceps', 'El bíceps', 'Los dos igual', 'El deltoides', 'Trabaja al revés que el bíceps.']]],
   ['bio', 4, 6, [
-    [2, '¿Qué partes forman el sistema nervioso central?', 'El encéfalo y la médula espinal', 'Los nervios y los músculos', 'El encéfalo y los nervios', 'La médula ósea y el cerebro', 'Los nervios son del periférico.'],
-    [2, 'Una lesión en el bulbo raquídeo es muy grave porque controla…', 'la respiración y el latido', 'el equilibrio', 'la memoria', 'el habla', 'El equilibrio es del cerebelo.']]],
+    [2, '¿Qué partes forman el sistema nervioso central?', 'El encéfalo y la médula espinal', 'Los nervios y los músculos', 'El encéfalo y los nervios', 'La médula ósea y el cerebro', 'Central es lo que está protegido por el cráneo y la columna. Los nervios son del periférico.'],
+    [2, 'Una lesión en el bulbo raquídeo es muy grave porque controla…', 'la respiración y el latido', 'el equilibrio', 'la memoria', 'el habla', 'El bulbo manda lo que no puede parar: respirar y latir. El equilibrio es del cerebelo.']]],
   ['bio', 4, 7, [
     [2, 'Del susto se te acelera el corazón. ¿Qué hormona actúa?', 'La adrenalina', 'La insulina', 'La tiroxina', 'El glucagón', 'La sueltan las glándulas suprarrenales.'],
-    [2, '¿Cómo llegan las hormonas a los órganos?', 'Por la sangre', 'Por los nervios', 'Por la orina', 'Por el aire', 'Los nervios llevan impulsos eléctricos.']]],
+    [2, '¿Cómo llegan las hormonas a los órganos?', 'Por la sangre', 'Por los nervios', 'Por la orina', 'Por el aire', 'Las glándulas sueltan las hormonas a la sangre, que las reparte. Los nervios llevan impulsos eléctricos.']]],
   ['bio', 4, 8, [
     [2, '¿Dónde se implanta el embrión?', 'En el útero', 'En el ovario', 'En la vagina', 'En la trompa', 'La fecundación es en la trompa, pero el embrión baja al útero.'],
     [2, 'En un ciclo de 28 días, la ovulación ocurre cerca del día…', '14', '1', '28', '21', 'Es más o menos a la mitad del ciclo.']]],
@@ -263,7 +263,7 @@ export const SEPTIMA: typeof SEXTA = [
     [2, 'Una cadena de ADN dice GATT. ¿Qué bases le quedan enfrente, en ese orden?', 'CTAA', 'GATT', 'CUAA', 'AGCC', 'G va con C y A va con T.'],
     [3, 'Un ADN tiene 20 % de citosina. ¿Cuánta adenina tiene?', '30 %', '20 %', '60 %', '40 %', 'C y G suman 40 %; el otro 60 % se reparte entre A y T.']]],
   ['bio', 6, 3, [
-    [2, '¿Dónde se hace la traducción?', 'En el ribosoma', 'En el núcleo', 'En la membrana', 'En el lisosoma', 'La transcripción es la que ocurre en el núcleo.'],
+    [2, '¿Dónde se hace la traducción?', 'En el ribosoma', 'En el núcleo', 'En la membrana', 'En el lisosoma', 'El ribosoma lee el ARN mensajero y arma la proteína. En el núcleo ocurre la transcripción.'],
     [3, 'La cadena molde del ADN dice A-A-G. ¿Qué dice el ARN mensajero?', 'U-U-C', 'T-T-C', 'A-A-G', 'U-U-G', 'Frente a A va U y frente a G va C.']]],
   ['bio', 7, 0, [
     [2, '¿Qué lograron Miller y Urey en su matraz?', 'Formar aminoácidos', 'Crear una célula', 'Copiar ADN', 'Fabricar un virus', 'Usaron gases simples y descargas eléctricas.'],
@@ -292,4 +292,12 @@ export const SEPTIMA: typeof SEXTA = [
   ['bio', 8, 10, [
     [2, 'Un bosque es renovable si…', 'se corta menos de lo que vuelve a crecer', 'se corta todo de una vez', 'nadie entra nunca', 'se cambia por casas', 'Se agota si se usa más rápido de lo que se repone.'],
     [2, 'Usás un frasco de vidrio para guardar frijol. ¿Qué estás haciendo?', 'Reusar', 'Reciclar', 'Extraer', 'Contaminar', 'Reciclar sería fundirlo para hacer otro.']]],
+  // Para subtemas que se partieron el 26 de diciembre.
+  ['len', 3, 6, [
+    [2, 'La palabra «sacacorchos» se formó por…', 'composición', 'derivación', 'parasíntesis', 'abreviación', 'Une dos palabras: saca y corchos.'],
+    [3, '«Envejecer» lleva a la vez en- y -ecer. ¿Cómo se formó?', 'Por parasíntesis', 'Por composición', 'Por abreviación', 'Por onomatopeya', 'Entran juntos: no existen «enviejo» ni «viejecer».']]],
+  ['len', 3, 2, [
+    [2, '«De niño vivía en Cobán.» ¿En qué tiempo está «vivía»?', 'Copretérito', 'Condicional', 'Futuro', 'Presente', 'Seguía pasando en ese entonces. No dice cuándo terminó.']]],
+  ['mat', 5, 6, [
+    [2, '¿Cuántas soluciones tiene |x| = −3?', 'Ninguna', 'Una', 'Dos', 'Infinitas', 'Un valor absoluto es una distancia: nunca da negativo.']]],
 ];

@@ -29,7 +29,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
     [1, '¿Qué huesos protegen el corazón y los pulmones?', 'Las costillas', 'Las vértebras del cuello', 'Los fémures', 'Las falanges', 'Con el esternón forman la caja torácica.'],
     [2, '¿Cuál es el hueso más largo del cuerpo humano?', 'El fémur', 'El húmero', 'La tibia', 'El radio', 'Está en el muslo, entre la cadera y la rodilla.'],
     [3, '¿Dónde se producen las células de la sangre en un adulto?', 'En la médula ósea roja', 'En la médula espinal', 'En los cartílagos', 'En los tendones', 'Está dentro de huesos como la pelvis y el esternón.']]],
-  ['bio', 4, 5, [[2, '¿Qué tejido une el músculo con el hueso?', 'El tendón', 'El ligamento', 'El cartílago', 'El nervio', 'El ligamento une hueso con hueso.']]],
+  ['bio', 4, 5, [[2, '¿Qué tejido une el músculo con el hueso?', 'El tendón', 'El ligamento', 'El cartílago', 'El nervio', 'El tendón jala el hueso cuando el músculo se contrae. El ligamento une hueso con hueso.']]],
   ['bio', 4, 6, [[2, '¿Qué parte de la neurona lleva el impulso hacia otra célula?', 'El axón', 'La dendrita', 'El núcleo', 'La vaina de mielina', 'Las dendritas reciben la señal y el axón la envía.']]],
   ['bio', 4, 7, [[2, '¿Qué glándula produce la hormona tiroxina?', 'La tiroides', 'La hipófisis', 'El páncreas', 'Las suprarrenales', 'La tiroxina regula qué tan rápido trabaja el metabolismo.']]],
   ['bio', 4, 8, [[2, '¿Dónde se producen los espermatozoides?', 'En los testículos', 'En la próstata', 'En la vejiga', 'En la uretra', 'La próstata solo aporta parte del líquido del semen.']]],
@@ -50,7 +50,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
   ['bio', 6, 2, [
     [1, '¿Para qué se copia el ADN antes de que la célula se divida?', 'Para que cada célula reciba una copia', 'Para producir energía', 'Para formar la membrana', 'Para eliminar los errores de la madre', 'Cada célula hija necesita la información completa.'],
     [2, 'La replicación del ADN es semiconservativa porque cada molécula nueva tiene…', 'una cadena vieja y una nueva', 'dos cadenas nuevas', 'dos cadenas viejas', 'la mitad de los genes', 'Cada cadena original sirve de molde para la otra.'],
-    [3, '¿Qué enzima agrega nucleótidos a la cadena nueva de ADN?', 'La ADN polimerasa', 'La helicasa', 'La amilasa', 'La lipasa', 'La helicasa solo separa las dos cadenas.']]],
+    [3, '¿Qué enzima agrega nucleótidos a la cadena nueva de ADN?', 'La ADN polimerasa', 'La helicasa', 'La amilasa', 'La lipasa', 'La polimerasa arma el polímero: pone un nucleótido tras otro. La helicasa solo separa las dos cadenas.']]],
   ['bio', 6, 4, [
     [1, '¿Qué es una mutación?', 'Un cambio en el ADN', 'Un tipo de célula', 'Una enfermedad contagiosa', 'La unión de dos gametos', 'Puede ser dañina, útil o no tener efecto.'],
     [2, '¿Cuál de estos puede causar mutaciones?', 'La radiación ultravioleta', 'El agua potable', 'El ejercicio', 'La vitamina C', 'Por eso conviene protegerse del sol.'],
@@ -87,7 +87,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
     [3, '¿Qué bioma está formado sobre todo por coníferas y tiene inviernos largos y fríos?', 'La taiga', 'La sabana', 'La selva tropical', 'El desierto', 'También se le llama bosque boreal.']]],
   ['bio', 8, 7, [
     [1, 'En el ciclo del agua, el paso de vapor a gotas en las nubes se llama…', 'condensación', 'evaporación', 'infiltración', 'transpiración', 'El vapor se enfría y vuelve a ser líquido.'],
-    [2, '¿Qué proceso saca dióxido de carbono del aire?', 'La fotosíntesis', 'La respiración', 'La combustión', 'La descomposición', 'Los otros tres devuelven carbono al aire.'],
+    [2, '¿Qué proceso saca dióxido de carbono del aire?', 'La fotosíntesis', 'La respiración', 'La combustión', 'La descomposición', 'La planta toma CO₂ y lo guarda en azúcares. Los otros tres devuelven carbono al aire.'],
     [3, '¿Qué organismos convierten el nitrógeno del aire en formas que usan las plantas?', 'Algunas bacterias', 'Los mamíferos', 'Los musgos', 'Los virus', 'Muchas viven en las raíces del frijol.']]],
   ['bio', 8, 9, [[2, '¿Qué pasa cuando muchos fertilizantes llegan a un lago?', 'Crecen demasiadas algas', 'El agua se vuelve potable', 'Aumenta el oxígeno del fondo', 'Baja la temperatura', 'Al morir las algas se gasta el oxígeno y los peces mueren.']]],
   ['bio', 8, 10, [[1, '¿Cuál es un recurso no renovable?', 'El petróleo', 'La luz solar', 'El viento', 'La madera', 'Tarda millones de años en formarse.']]],
@@ -100,7 +100,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
   ['qui', 1, 1, [[2, '¿Cuántas cifras significativas tiene 0.00520?', '3', '2', '5', '6', 'Los ceros de la izquierda no cuentan. El último cero sí.']]],
   ['qui', 1, 2, [
     [1, '¿Cuánto representa el prefijo kilo?', '1,000 veces la unidad', '100 veces la unidad', 'Una milésima', 'Un millón de veces la unidad', 'Un kilogramo son 1,000 gramos.'],
-    [2, '¿Qué prefijo significa una millonésima parte (10⁻⁶)?', 'micro', 'mili', 'nano', 'mega', 'Mili es 10⁻³ y nano es 10⁻⁹.'],
+    [2, '¿Qué prefijo significa una millonésima parte (10⁻⁶)?', 'micro', 'mili', 'nano', 'mega', 'Micro es 10⁻⁶, una parte de un millón. Mili es 10⁻³ y nano, 10⁻⁹.'],
     [3, '¿Cuántos nanómetros hay en 1 micrómetro?', '1,000', '100', '1,000,000', '0.001', 'De 10⁻⁶ a 10⁻⁹ hay tres ceros.']]],
   ['qui', 1, 3, [[2, '¿Cuánto es (2 × 10³)(3 × 10⁴)?', '6 × 10⁷', '6 × 10¹²', '5 × 10⁷', '6 × 10¹', 'Se multiplican 2 × 3 y se suman los exponentes: 3 + 4 = 7.']]],
   ['qui', 2, 0, [[2, '¿Cuál es una propiedad física?', 'El punto de ebullición', 'La capacidad de oxidarse', 'La reacción con ácidos', 'La combustibilidad', 'Se mide sin convertir la sustancia en otra.']]],
@@ -147,7 +147,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
   ['qui', 7, 0, [[1, 'En una ecuación química, ¿qué significa la flecha?', 'Se transforma en', 'Es menor que', 'Se suma con', 'Es igual en color a', 'Los reactivos se transforman en productos.']]],
   ['qui', 7, 2, [[2, 'Según N₂ + 3H₂ → 2NH₃, ¿cuántos moles de NH₃ salen de 6 moles de H₂ con N₂ de sobra?', '4', '2', '6', '9', 'Cada 3 de H₂ dan 2 de NH₃, así que 6 dan 4.']]],
   ['qui', 7, 4, [
-    [2, 'Según Lewis, un ácido es una especie que…', 'acepta un par de electrones', 'dona un par de electrones', 'libera OH⁻', 'dona neutrones', 'La base de Lewis es la que dona el par.'],
+    [2, 'Según Lewis, un ácido es una especie que…', 'acepta un par de electrones', 'dona un par de electrones', 'libera OH⁻', 'dona neutrones', 'El ácido de Lewis tiene espacio y recibe el par de electrones. La base es la que lo dona.'],
     [3, 'En la reacción BF₃ + NH₃, ¿cuál es el ácido de Lewis?', 'BF₃', 'NH₃', 'Los dos', 'Ninguno', 'Al boro le falta un par de electrones y el nitrógeno se lo da.'],
     [2, 'Según Lewis, el NH₃ es una base porque…', 'dona un par de electrones', 'acepta un par de electrones', 'no tiene electrones libres', 'contiene un metal', 'El nitrógeno tiene un par sin compartir.']]],
   // Matemática
@@ -175,7 +175,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
     [2, '(x² + 7x + 12) ÷ (x + 3) es igual a…', 'x + 4', 'x + 3', 'x − 4', 'x + 9', 'Porque (x + 3)(x + 4) = x² + 7x + 12.'],
     [3, '¿Cuál es el residuo de dividir x³ − 2x + 5 entre x − 2?', '9', '5', '1', '−9', 'Por el teorema del residuo, se evalúa en 2: 8 − 4 + 5 = 9.']]],
   ['mat', 7, 4, [[2, '¿Qué prueba usás para saber si una gráfica es de una función?', 'La recta vertical', 'La recta horizontal', 'La regla de tres', 'El teorema de Pitágoras', 'Si una vertical corta la gráfica dos veces, no es función.']]],
-  ['mat', 8, 0, [[1, 'Dos rectas que se cortan formando ángulos de 90° son…', 'perpendiculares', 'paralelas', 'curvas', 'coincidentes', 'Las paralelas nunca se cortan.']]],
+  ['mat', 8, 0, [[1, 'Dos rectas que se cortan formando ángulos de 90° son…', 'perpendiculares', 'paralelas', 'curvas', 'coincidentes', 'Perpendiculares quiere decir que forman ángulos rectos. Las paralelas nunca se cortan.']]],
   ['mat', 9, 1, [
     [1, 'Dos triángulos congruentes tienen…', 'la misma forma y el mismo tamaño', 'solo la misma forma', 'solo un ángulo igual', 'distinta área', 'Si solo comparten la forma, son semejantes.'],
     [2, '¿Cuál NO es un criterio de congruencia de triángulos?', 'Ángulo, ángulo, ángulo', 'Lado, lado, lado', 'Lado, ángulo, lado', 'Ángulo, lado, ángulo', 'Con tres ángulos iguales pueden tener distinto tamaño.'],
@@ -191,7 +191,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
   ['fis', 0, 1, [[2, '¿Cuánto es 2.5 + 1.23 con las cifras significativas correctas?', '3.7', '3.73', '4', '3.730', 'Al sumar, manda el dato con menos decimales: uno.']]],
   ['fis', 0, 2, [[2, '¿Cuánto es (6 × 10⁸) ÷ (2 × 10³)?', '3 × 10⁵', '3 × 10¹¹', '4 × 10⁵', '3 × 10²', 'Se divide 6 entre 2 y se restan los exponentes: 8 − 3 = 5.']]],
   ['fis', 1, 1, [
-    [1, 'En el dibujo de un vector, el largo de la flecha representa…', 'la magnitud', 'el color', 'el tiempo', 'la unidad', 'La punta muestra hacia dónde va.'],
+    [1, 'En el dibujo de un vector, el largo de la flecha representa…', 'la magnitud', 'el color', 'el tiempo', 'la unidad', 'Más larga la flecha, más grande la magnitud. La punta muestra hacia dónde va.'],
     [2, 'Con escala de 1 cm = 5 N, ¿cuánto mide la flecha de una fuerza de 20 N?', '4 cm', '20 cm', '5 cm', '100 cm', 'Se divide la fuerza entre la escala: 20 ÷ 5 = 4.'],
     [3, 'En el método del polígono, el segundo vector se dibuja…', 'desde la punta del primero', 'desde el origen siempre', 'encima del primero', 'en sentido contrario', 'La resultante va del inicio del primero a la punta del último.']]],
   ['fis', 2, 0, [[2, 'Caminás 6 m al norte y 8 m al este. ¿Cuánto mide tu desplazamiento?', '10 m', '14 m', '2 m', '48 m', 'Es la línea recta: √(36 + 64) = 10. La distancia sí es 14 m.']]],

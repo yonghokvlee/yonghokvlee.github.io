@@ -63,7 +63,7 @@ const LEN: [number, ...Fila][] = [
   [4, 2, '¿Qué trabajo breve presenta solo las ideas principales de un texto?', 'El resumen', 'La reseña', 'El ensayo', 'La entrevista', 'No agrega opinión propia.'],
   [4, 2, 'Para que un texto no se repita, «María llegó. María se sentó» se corrige con…', '«María llegó y se sentó»', '«María llegó. María sentó»', '«Llegó María María se sentó»', '«María llegó, María se sentó»', 'La conjunción une y se omite el sujeto repetido.'],
   [5, 2, 'Leer rápido un texto para encontrar una fecha es una lectura…', 'de búsqueda', 'crítica', 'recreativa', 'en voz alta', 'Solo se busca un dato específico.'],
-  [5, 2, 'Una idea que el texto no dice, pero se deduce, está…', 'implícita', 'explícita', 'citada', 'omitida por error', 'Explícito es lo que se dice directamente.'],
+  [5, 2, 'Una idea que el texto no dice, pero se deduce, está…', 'implícita', 'explícita', 'citada', 'omitida por error', 'Implícito es lo que se entiende sin estar escrito. Explícito es lo que se dice directamente.'],
   [5, 2, '¿Qué narrador conoce los pensamientos de todos los personajes?', 'Omnisciente', 'Testigo', 'Protagonista', 'En segunda persona', 'Omnisciente significa que todo lo sabe.'],
 ];
 const MAT: [number, ...Fila][] = [

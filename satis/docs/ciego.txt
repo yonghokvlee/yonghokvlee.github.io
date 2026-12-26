@@ -242,7 +242,6 @@ len-3-6k4yzs La_gente_llegó_temprano
 len-1-1kn8njj indicio
 len-4-s1d44t En_conclusión
 len-3-1v4elku detallado
-len-3-y7stq4 Se_sentó_detrás_de_mí
 len-3-ste9f7 anticuado
 len-2-1mw2f4k Poeta
 len-3-1efcke3 prudente
@@ -294,7 +293,6 @@ bio-8-n80lg1 el_10_%_de_la_energía
 bio-8-1oj11et productores
 mat-4-49zwwm 3x_+_2
 len-4-dqvf0d coherencia
-mat-5-1amtu37 2x_+_3
 len-3-11uaxp2 agua
 qui-2-1bwbkhh sublimación
 mat-2-132cz7z √2
@@ -429,7 +427,6 @@ bio-8-eesxca Dióxido_de_carbono
 mat-8-15www4p Hexágono
 len-0-19vbyx5 Informativa_o_referencial
 bio-4-16h3cfx La_nefrona
-len-2-1e0g1pg haber
 len-3-13pwe8x rebelde
 len-5-1xf4ldz Hay_que_lavarse_las_manos_con_jabón
 len-3-9vqd7p libertad
@@ -683,7 +680,6 @@ mat-2-1yl71sa 4
 len-3-1bk0xbx situación
 len-3-2ghn1o que_se_entiende_sin_decirlo
 len-2-9fol4l Aún_no_ha_llegado
-fis-5-khpl94 30_N
 len-5-tfygby La_forma_de_medir_la_lectura
 mat-7-fv62yd 3
 fis-3-108tp5 solo_horizontal
@@ -722,9 +718,7 @@ len-3-17f96wi Llegué_y_me_dormí
 len-5-1974gvi Que_también_es_una_forma_de_escritura
 mat-9-2lyfjv 4/5
 mat-4-pmopwx x³_+_8
-len-3-1o2koig Una_acción_al_mismo_tiempo
 fis-2-rgj1cv el_desplazamiento
-len-3-r71ld9 ratificar
 mat-5-nryxhb 0
 mat-1-1u4e139 p_es_falsa
 len-3-8aznd7 Había_muchas_personas
@@ -771,7 +765,6 @@ len-2-i1a6sg Dijo_que_si,_con_una_sonrisa
 len-3-143inwn Estoy_seguro_de_que_vendrá
 len-5-9j8zwb Comparar_dos_casos
 len-3-13xfxh2 mesa
-len-2-3yvli7 aplicar
 len-4-9hkre ¿_?
 mat-10-1s64iza 10
 bio-6-y5n63d 50_%
@@ -1190,3 +1183,14 @@ bio-2-1rarkuy heredan_también_el_ADN_del_virus
 bio-5-1arvtox De_madre_a_hijo_en_el_embarazo
 bio-6-1154mgw U-U-C
 bio-6-1o9z7s2 CTAA
+len-2-d1yk5e haber
+len-3-gor1kc Se_sentó_detrás_de_mí
+len-3-8rxkwg ratificar
+len-3-3yvli7 aplicar
+len-3-1p59jk4 Una_acción_al_mismo_tiempo
+len-3-1dxgdmr composición
+len-3-va0pgc Por_parasíntesis
+len-3-j7jnke Copretérito
+mat-5-bttmbz 2x_+_3
+mat-5-1mcclff Ninguna
+fis-5-1m62zdl 30_N

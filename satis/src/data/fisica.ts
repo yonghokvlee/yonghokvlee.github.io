@@ -41,7 +41,7 @@ export const FISICA: Fila[][] = [
     [3, 'Una lámpara cuelga quieta de un cable. La tensión del cable es…', 'igual al peso', 'mayor que el peso', 'menor que el peso', 'cero', 'En equilibrio, la tensión hacia arriba compensa el peso.'],
   ],
   [ // Trabajo y energía
-    [1, '¿Qué unidad mide la energía en el Sistema Internacional?', 'El joule', 'El newton', 'El watt', 'El pascal', 'El watt mide potencia y el newton, fuerza.'],
+    [1, '¿Qué unidad mide la energía en el Sistema Internacional?', 'El joule', 'El newton', 'El watt', 'El pascal', 'Un joule es un newton por un metro. El watt mide potencia y el newton, fuerza.'],
     [2, 'Caminás en terreno plano con una caja en brazos. El trabajo de la fuerza que la sostiene es…', 'cero', 'máximo', 'negativo', 'igual al peso', 'La fuerza es perpendicular al desplazamiento.'],
     [2, 'Si la velocidad se duplica, la energía cinética…', 'se cuadruplica', 'se duplica', 'no cambia', 'se reduce a la mitad', 'Depende de v²: 2² = 4.'],
     [2, 'Sin fricción, una pelota cae. Su energía mecánica total…', 'se conserva', 'aumenta', 'disminuye', 'se vuelve cero', 'La potencial se convierte en cinética.'],

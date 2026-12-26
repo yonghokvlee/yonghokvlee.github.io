@@ -25,10 +25,10 @@ export const FACILES: [Materia, number, ...Fila][] = [
   ['fis', 7, 1, 'A la misma velocidad, ¿cuál es más difícil de detener?', 'Un camión', 'Una bicicleta', 'Una pelota', 'Una moto', 'Tiene más masa, y por eso más cantidad de movimiento.'],
   ['fis', 8, 1, 'Dos carros chocan y quedan pegados. El choque es…', 'inelástico', 'elástico', 'imposible', 'circular', 'Si quedan unidos, se pierde energía cinética.'],
   ['len', 4, 1, '¿Qué va al final de una oración completa?', 'Punto', 'Coma', 'Tilde', 'Guion', 'El punto cierra la idea.'],
-  ['len', 4, 1, '¿Qué conector agrega una idea?', 'además', 'pero', 'aunque', 'porque', '«Pero» y «aunque» oponen; «porque» da la causa.'],
+  ['len', 4, 1, '¿Qué conector agrega una idea?', 'además', 'pero', 'aunque', 'porque', '«Además» suma otra idea a la anterior. «Pero» y «aunque» oponen; «porque» da la causa.'],
   ['len', 3, 1, '¿Cuál es un verbo?', 'correr', 'mesa', 'azul', 'rápido', 'El verbo nombra una acción.'],
   ['len', 3, 1, '¿Cuál es el antónimo de «frío»?', 'caliente', 'helado', 'fresco', 'nieve', 'Antónimo es lo contrario.'],
-  ['len', 0, 1, 'Quien envía el mensaje es el…', 'emisor', 'receptor', 'canal', 'código', 'El receptor es quien lo recibe.'],
+  ['len', 0, 1, 'Quien envía el mensaje es el…', 'emisor', 'receptor', 'canal', 'código', 'Emisor es quien emite, o sea manda. El receptor lo recibe.'],
   // Ronda 18: para que la primera subida empiece ganando en cualquier prueba.
   ['len', 0, 1, 'Ana le escribe un mensaje a Luis. ¿Quién es el emisor?', 'Ana', 'Luis', 'El mensaje', 'El teléfono', 'Emisor es quien manda el mensaje.'],
   ['len', 2, 1, '¿Con qué letra empieza el nombre de un país?', 'Con mayúscula', 'Con minúscula', 'Con tilde', 'Con comillas', 'Los nombres propios llevan mayúscula: Guatemala.'],
@@ -39,5 +39,5 @@ export const FACILES: [Materia, number, ...Fila][] = [
   ['qui', 0, 1, '¿Cuál es la fórmula del agua?', 'H₂O', 'CO₂', 'O₂', 'NaCl', 'Dos hidrógenos y un oxígeno.'],
   ['qui', 2, 1, 'El hielo es agua en estado…', 'sólido', 'líquido', 'gaseoso', 'de plasma', 'Al enfriarse, el agua líquida se congela.'],
   ['qui', 2, 1, 'Cuando el agua hierve, pasa de líquido a…', 'gas', 'sólido', 'hielo', 'sal', 'El vapor es agua en estado gaseoso.'],
-  ['qui', 3, 1, '¿Qué elemento tiene el símbolo O?', 'Oxígeno', 'Oro', 'Osmio', 'Hierro', 'El oro es Au y el osmio es Os.'],
+  ['qui', 3, 1, '¿Qué elemento tiene el símbolo O?', 'Oxígeno', 'Oro', 'Osmio', 'Hierro', 'O es la primera letra de oxígeno. El oro es Au y el osmio, Os.'],
 ];

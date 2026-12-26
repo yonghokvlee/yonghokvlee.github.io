@@ -49,17 +49,17 @@ export const MATEMATICA: Fila[][] = [
   ],
   [ // Geometría básica
     [1, 'Un ángulo de 120° es…', 'obtuso', 'agudo', 'recto', 'llano', 'Mide más de 90° y menos de 180°.'],
-    [1, 'Dos ángulos que suman 90° son…', 'complementarios', 'suplementarios', 'opuestos', 'adyacentes', 'Los suplementarios suman 180°.'],
+    [1, 'Dos ángulos que suman 90° son…', 'complementarios', 'suplementarios', 'opuestos', 'adyacentes', 'Los complementarios juntos hacen un ángulo recto, de 90°. Los suplementarios suman 180°.'],
     [2, '¿Qué relación da el número π?', 'Circunferencia entre diámetro', 'Área entre radio', 'Radio entre diámetro', 'Circunferencia entre radio', 'C = π·d, así que π = C/d.'],
   ],
   [ // Triángulos
     [1, 'Un triángulo con sus tres lados iguales es…', 'equilátero', 'isósceles', 'escaleno', 'rectángulo', 'Sus tres ángulos miden 60°.'],
     [2, 'En un triángulo rectángulo, el seno de un ángulo es…', 'opuesto / hipotenusa', 'adyacente / hipotenusa', 'opuesto / adyacente', 'hipotenusa / opuesto', 'SOH: seno = opuesto / hipotenusa.'],
-    [2, '¿Cuánto vale sen 30°?', '1/2', '√3/2', '1', '√2/2', '√3/2 es el seno de 60°.'],
+    [2, '¿Cuánto vale sen 30°?', '1/2', '√3/2', '1', '√2/2', 'En el triángulo de 30° y 60°, el cateto opuesto a 30° es la mitad de la hipotenusa. √3/2 es el seno de 60°.'],
     [3, 'Conocés dos lados y el ángulo entre ellos. ¿Qué usás para el tercer lado?', 'La ley de cosenos', 'La ley de senos', 'Solo Pitágoras', 'La fórmula de Herón', 'c² = a² + b² − 2ab·cos C.'],
   ],
   [ // Estadística y probabilidad
-    [1, 'El dato que más se repite es la…', 'moda', 'media', 'mediana', 'varianza', 'La media es el promedio; la mediana, el valor central.'],
+    [1, 'El dato que más se repite es la…', 'moda', 'media', 'mediana', 'varianza', 'La moda es lo que más aparece. La media es el promedio; la mediana, el valor central.'],
     [1, '¿Cuál es la probabilidad de sacar cara con una moneda justa?', '1/2', '1/4', '1', '1/3', 'Un caso favorable de dos posibles.'],
     [2, '¿Cuál es la probabilidad de un evento seguro?', '1', '0', '1/2', '100', 'La probabilidad va de 0 (imposible) a 1 (seguro).'],
   ],
