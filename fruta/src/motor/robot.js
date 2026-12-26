@@ -109,13 +109,13 @@ function metasDe(m, grafos) {
   const o = m.nivel.objetivo, col = (f) => m.colg.filter((c) => c.clase === 'fruta' && !c.tomado && f(c)).map((c) => 'c' + c.i);
   if (o === 'pedido') return col((c) => c.fruta === m.nivel.pedido[m.pedido]);
   if (o === 'cima') { const i = m.sup.findIndex((s) => s.meta), k = new Set(); for (const g of grafos) for (const q of g.keys()) if (q.startsWith(`s${i}:`)) k.add(q); return [...k]; }
-  if (o === 'cajas') return col((c) => c.renace && m.bloques.some((b) => b.fragil && !b.roto && Math.abs(b.x + b.w / 2 - c.x) < 130 && b.y > c.y));
+  if (o === 'cajas') return col((c) => c.renace && m.bloques.some((b) => b.fragil && !b.roto && Math.abs(b.x + b.w / 2 - c.x) < 150 && b.y > c.y));
   if (m.maxOrden) return col((c) => c.orden === m.orden + 1);
   const f = col((c) => !c.extra); return f.length ? f : col((c) => c.dorada);
 }
 
 // Juega un árbol: en cada parada prueba tiros en una copia y elige el que lleva a algo nuevo.
-export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.12, demora = 0.35, tope = 900, justo = 0.35, grafos } = {}) {
+export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.12, demora = 0.35, tope = 900, atasco = 1e9, justo = 0.35, grafos } = {}) {
   const m = crearMundo(nivel, animal), j = m.j;
   const cinta = [], historia = [], visitas = new Map();
   grafos ||= [alcance(nivel, 'coati', false), alcance(nivel, 'coati', true)];
@@ -131,7 +131,8 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
     return v;
   };
   const correr = (e, t) => { for (let i = 0; i < t / DT && !m.terminado; i++) { cinta.push({ x: e.x, salto: !!e.salto }); paso(m, e); for (const x of m.eventos) if (['fruta', 'puaj', 'golpe', 'marea', 'secreto', 'completo'].includes(x.tipo)) historia.push([+x.t.toFixed(1), x.tipo]); limpia(m); } };
-  while (!m.terminado && m.t < tope) {
+  let tAvance = 0;
+  while (!m.terminado && m.t < tope && m.t - tAvance < atasco) {
     if (j.estado === 'suelo' && j.sup.tipo === 'suelo' && m.resorte && azar() > 0.1) {
       // Quien se cae usa la flor para volver arriba
       for (let i = 0; i < 1500 && !j.viaje && j.estado === 'suelo'; i++) correr({ x: Math.sign(nivel.resorte[0] - j.x), salto: false }, DT);
@@ -150,7 +151,7 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
     const cuelga = j.estado === 'colgado';
     { const k = nodoDe(m); visitas.set(k, (visitas.get(k) || 0) + 1); }
     const seña = m.frutas * 1000 + m.pedido * 50 + m.bloques.filter((b) => b.roto).length + (m.ultima ? 7 : 0) + m.doradas * 0.1 + (n0.renacen ? m.colg.filter((c) => c.tomado).length * 0.001 : 0);
-    if (antes !== seña) { antes = seña; visitas.clear(); dists = distancias(grafos, metasDe(m, grafos)); }
+    if (antes !== seña) { antes = seña; tAvance = m.t; visitas.clear(); dists = distancias(grafos, metasDe(m, grafos)); }
     let mejor = null;
     const ops = cuelga ? TIROS : [...SALTOS, ...[0.08, 0.3, 0.8, 1.6].flatMap((t) => [{ camina: 1, t }, { camina: -1, t }])];
     for (const o of ops) {

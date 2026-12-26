@@ -22,10 +22,10 @@ await Promise.all([cargarBase(), prepararCabezas(datos), document.fonts.load('20
 if (document.fonts) document.fonts.load('20px Titulo', '가').catch(() => {});
 
 const elegir = async () => { juego.cerrar(); const e = await Elegir.abrir(app, G.animal || 'coati'); cambiar(e); ui.hudEl.innerHTML = ''; tocar('portada');
-  ui.elegir(G.animal || 'coati', (a) => e.cambiar(a), (a) => { const nuevo = !G.niveles.r1a1?.hecho; G.animal = a; guardar(); ui.telon(async () => { cambiar(null); await juego.abrir(nuevo ? 'r1a1' : 'r1m'); }); }); };
+  ui.elegir(G.animal || 'coati', (a) => e.cambiar(a), (a) => { const nuevo = !G.niveles.r1a1?.hecho; G.animal = a; guardar(); ui.telon(async () => { cambiar(null); await juego.abrir(nuevo ? 'r1a1' : `r${G.mapa || 1}m`); }); }); };
 ui.alElegir = elegir;
 ui.alJugar = () => {
-  if (G.animal) return ui.telon(async () => { cambiar(null); await juego.abrir(G.niveles.r1a1?.hecho ? 'r1m' : 'r1a1'); });
+  if (G.animal) return ui.telon(async () => { cambiar(null); await juego.abrir(G.niveles.r1a1?.hecho ? `r${G.mapa || 1}m` : 'r1a1'); });
   ui.telon(async () => { let ido = false; const sigue = () => { if (ido) return; ido = true; ui.telon(elegir); }; const e = await Intro.abrir(app, sigue); cambiar(e); ui.poner('<button style="position:absolute;inset:0;width:100%" aria-label="Seguir"></button>').addEventListener('click', () => { if (e.t > 0.6) sigue(); }); });
 };
 cambiar(await Portada.abrir(app, G.animal || 'coati')); ui.portada(); tocar('portada');

@@ -1,8 +1,8 @@
 // Avance guardado en el teléfono. Nada sale del aparato.
 const CLAVE = 'fruta1';
-const vacio = () => ({ v: 1, idioma: null, animal: null, niveles: {}, secretos: {}, probadas: {}, mapaX: null, doradas: {}, op: { musica: 1, efectos: 1, guia: 0 }, vistos: {} });
+const vacio = () => ({ v: 1, idioma: null, animal: null, niveles: {}, secretos: {}, probadas: {}, mapa: 1, mapaX: {}, doradas: {}, op: { musica: 1, efectos: 1, guia: 0 }, vistos: {}, sombrero: null, sombreros: {}, estela: 0, estelas: {}, seg: 0, hoy: {} });
 export let G = vacio();
-export function abrir() { try { const d = JSON.parse(localStorage.getItem(CLAVE)); if (d && d.v === 1) G = { ...vacio(), ...d, op: { ...vacio().op, ...d.op } }; } catch { /* primera vez */ } return G; }
+export function abrir() { try { const d = JSON.parse(localStorage.getItem(CLAVE)); if (d && d.v === 1) G = { ...vacio(), ...d, op: { ...vacio().op, ...d.op } }; if (typeof G.mapaX !== 'object' || !G.mapaX) G.mapaX = {}; } catch { /* primera vez */ } return G; }
 export function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch { /* modo privado */ } }
 export function borrar() { const i = G.idioma, o = G.op; G = { ...vacio(), idioma: i, op: o }; guardar(); }
 // Guarda los cinco mejores puntajes de cada árbol, con el animal que los hizo.

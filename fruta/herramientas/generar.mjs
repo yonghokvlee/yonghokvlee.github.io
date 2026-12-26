@@ -11,10 +11,10 @@ export function hacer(z, i, semilla) {
   const n = armar({ salas, F: ex.F || Z.F, V: Z.V, d, k: ex.k, W: ex.W || (modo === 'vuelos' ? 1100 : 1240) }, semilla * 100 + z * 17 + i);
   Object.assign(n, { id: `r${z}a${i + 1}`, region: z, modo, ambiente: {} }); if (ex.paraguas) n.ambiente.paraguas = 1;
   const extra = () => { n.frutas = n.frutas.map(([t, x, h, op]) => [t, x, h, { ...op, extra: true }]); };
-  if (modo === 'cajas') { n.objetivo = 'cajas'; extra(); }
+  if (modo === 'cajas') { n.objetivo = 'cajas'; extra(); n.frutas.forEach((f) => { if (f[0] === 'coco' || f[0] === ex.k) f[3] = { ...f[3], renace: 4 }; }); }
   if (modo === 'marea') { n.objetivo = 'cima'; extra(); n.marea = { v: ex.v, espera: 3.5, tipo: ex.tipo, h0: -330 }; n.resorte = null; }
   if (modo === 'pedido') { n.objetivo = 'pedido'; extra(); const T = [...new Set(n.frutas.map((f) => f[0]))]; n.pedido = Array.from({ length: ex.n }, (_, k) => T[(Math.floor(az() * (T.length - 1)) + k) % T.length]); }
-  if (modo === 'orden') { const F = n.frutas; for (let k = 0; k + 1 < F.length; k += 2) if (az() < 0.55) [F[k], F[k + 1]] = [F[k + 1], F[k]]; F.forEach((f, k) => { f[3] = { ...f[3], orden: k + 1 }; }); n.verduras = n.verduras.slice(0, 2); }
+  if (modo === 'orden') { const F = n.frutas, D = 0.5 + z * 0.35; F.map((f, k) => [k + az() * D * 2, f]).sort((a, b) => a[0] - b[0]).map((q) => q[1]).forEach((f, k) => { f[3] = { ...f[3], orden: k + 1 }; }); n.verduras = n.verduras.slice(0, 2); }
   if (modo === 'suelo') { n.marea = { v: 0, espera: 0, tipo: ex.tipo || 'niebla', h0: 60 }; n.ramas.unshift([n.inicio[0] - 190, 130, n.inicio[0] + 190, 134]); n.andantes.forEach((a) => { a[1]++; }); n.inicio[1] = 140; n.resorte = null; }
   if (modo === 'bajada') { const u = n.ramas.at(-1); n.inicio = [(u[0] + u[2]) / 2, u[1] + 20]; }
   if (modo === 'noche') n.ambiente.oscuro = 300 - z * 6;
@@ -35,7 +35,7 @@ if (process.send) {
       const d = hacer(z, i, s), n = nivel(d), v = alcance(n), w = alcance(n, 'coati', true), falta = n.colgantes.filter((c, k) => c.clase === 'fruta' && !v.has('c' + k) && !w.has('c' + k));
       if (falta.some((c) => !c.dorada)) { nota += ` ${s}:lejos`; continue; }
       if (falta.length) { d.doradas = d.doradas.filter((q) => !falta.some((c) => c.x === n.colgantes.find((k) => k.dorada && Math.abs(k.x - q[0]) < 1 && Math.abs(-k.y - q[1]) < 1)?.x && c.y === -q[1])); if (d.doradas.length < 2) { nota += ` ${s}:doradas`; continue; } }
-      const tope = d.grande ? 700 : 420, rs = [1, 2, 3].map((k) => jugar(n, { azar: azar(s * 77 + k), tope, grafos: [v, w], error: 0.1 })), bien = rs.filter((r) => r.m.terminado).sort((a, b) => a.m.tFin - b.m.tFin);
+      const tope = d.grande ? 700 : 420, rs = []; for (const k of [1, 2, 3]) { if (k === 3 && !rs.some((r) => r.m.terminado)) break; rs.push(jugar(n, { azar: azar(s * 77 + k), tope, atasco: 75, grafos: [v, w], error: 0.1 })); } const bien = rs.filter((r) => r.m.terminado).sort((a, b) => a.m.tFin - b.m.tFin);
       if (bien.length < 2) { nota += ` ${s}:robot(${rs.map((r) => (r.m.terminado ? r.m.tFin | 0 : `${r.m.frutas}/${r.m.total}`)).join(',')})`; if (bien.length && !mejor) mejor = { d, bien, s }; continue; }
       mejor = { d, bien, s, firme: 1 }; break;
     }

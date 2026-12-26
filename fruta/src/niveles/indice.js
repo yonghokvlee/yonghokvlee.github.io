@@ -3,7 +3,7 @@ import { ZONAS, RECETAS } from './recetas.js';
 import { nivel } from './taller.js';
 import { jefe, tren, viaje, club, sueno, mapa, VIAJES } from './especiales.js';
 
-const B = import.meta.glob ? import.meta.glob('./bosque/*.json', { eager: true, import: 'default' }) : {};
+const B = import.meta.env ? import.meta.glob('./bosque/*.json', { eager: true, import: 'default' }) : {};
 let bosque = Object.assign({}, ...Object.values(B));
 export function ponerBosque(b) { bosque = b; }
 

@@ -20,14 +20,14 @@ export const PROPIAS = {
 export function salasDe(z, i) {
   const [modo, base, , , , ex = {}] = RECETAS[z][i], P = PROPIAS[z], r = [...base];
   const meta = ex.grande ? 13 + (z > 4 ? 2 : 0) : { normal: 6, marea: 8, carrera: 6, suelo: 6, bajada: 7, noche: 6, impostor: 6, vigia: 5, ritmo: 6, vivo: 5, cajas: 5, orden: 3, pedido: 3, vuelos: 2 }[modo] + (z > 3 && !['vuelos', 'pedido', 'orden'].includes(modo) ? 1 : 0);
-  for (let k = 0; r.length < meta; k++) { const q = modo === 'cajas' && k % 2 === 1 ? 'cajas' : P[(i * 3 + k * 2) % P.length]; if (q !== r.at(-1)) r.push(q); else r.push(P[(i * 3 + k * 2 + 1) % P.length]); }
+  if (!ex.corto) for (let k = 0; r.length < meta; k++) { const q = modo === 'cajas' && k % 2 === 1 ? 'cajas' : P[(i * 3 + k * 2) % P.length]; if (q !== r.at(-1)) r.push(q); else r.push(P[(i * 3 + k * 2 + 1) % P.length]); }
   return r;
 }
 export const RECETAS = {
   1: [
     ['mano'], // el primer árbol está escrito a mano en region1.js
-    ['cajas', ['cajas', 'cocos', 'cajas'], 'Lluvia de cocos', 'Coconut Rain', '코코넛 비'],
-    ['normal', ['travesia', 'escalones', 'bifurca', 'travesia'], 'El limón apurado', 'Limes in a Hurry', '성질 급한 라임'],
+    ['cajas', ['cajas', 'cocos', 'cajas'], 'Lluvia de cocos', 'Coconut Rain', '코코넛 비', { corto: 1 }],
+    ['normal', ['travesia', 'escalones', 'bifurca', 'travesia'], 'El limón apurado', 'Limes in a Hurry', '성질 급한 라임', { corto: 1 }],
     ['pedido', ['escalones', 'repisas'], 'El antojo de Tuca', 'What Tuca Fancies', '투카 할머니의 주문', { F: ['banana', 'coco', 'mango'], n: 7 }],
     ['normal', ['patrulla', 'hongos', 'patrulla', 'escalones'], 'Los que caminan', 'The Ones That Walk', '걸어 다니는 것들'],
     ['marea', ['escalones', 'cocos', 'escalones', 'travesia', 'escalones'], 'Sube la marea', 'High Tide', '밀물이다!', { v: 46, tipo: 'agua' }],

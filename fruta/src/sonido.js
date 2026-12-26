@@ -34,7 +34,7 @@ const ESCALA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 export const nota = (i, v = 0.7) => son('nota', { tono: ESCALA[Math.min(i, ESCALA.length - 1)] - 5, varia: 0, v });
 
 export async function tocar(n, forzar) {
-  if (quiere === n && !forzar) return; quiere = n;
+  if (quiere === n && !forzar) return; quiere = n; for (const k of Object.keys(cargados)) if (k !== n && !['mapa1', 'victoria', 'arbol1', 'arbol2'].includes(k)) delete cargados[k];
   if (!ctx) return;
   const d = datos.musica[n];
   const parar = () => { if (musica) { const m = musica; musica = null; m.g.gain.setTargetAtTime(0, ctx.currentTime, 0.18); m.s.stop(ctx.currentTime + 1); } };
@@ -42,9 +42,19 @@ export async function tocar(n, forzar) {
   try { cargados[n] ||= decodificar(d.archivo); const b = await cargados[n]; if (quiere !== n) return; parar();
     const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b;
     if (d.bucle_fin) { s.loop = true; s.loopStart = d.bucle_inicio; s.loopEnd = d.bucle_fin; }
-    g.gain.value = 0; g.gain.setTargetAtTime(1, ctx.currentTime, 0.15); s.connect(g); g.connect(busM); s.start(0, d.bucle_inicio || 0); musica = { s, g, n };
+    g.gain.value = 0; g.gain.setTargetAtTime(1, ctx.currentTime, 0.15); s.connect(g); g.connect(busM); s.start(0, d.bucle_inicio || 0); musica = { s, g, n, t0: ctx.currentTime, d };
   } catch { /* sin música se juega igual */ }
 }
+// Segundos de música desde que empezó, contando lo que tarda el parlante. Sirve para los árboles con ritmo.
+export const compas = () => (musica && ctx?.state === 'running' ? ctx.currentTime - musica.t0 - (ctx.outputLatency || ctx.baseLatency || 0) : null);
+// Ambiente que suena mientras se está dentro de algo: viento, lava, agua.
+const lazos = {};
+export function lazo(n, v) {
+  if (!ctx || !efectos[n]) return; let l = lazos[n];
+  if (!l) { if (!v) return; const s = ctx.createBufferSource(), g = ctx.createGain(), d = datos.efectos[n]; s.buffer = efectos[n]; s.loop = true; if (d.bucle_fin) { s.loopStart = d.bucle_inicio; s.loopEnd = d.bucle_fin; } g.gain.value = 0; s.connect(g); g.connect(busE); s.start(); l = lazos[n] = { g, v: 0 }; }
+  if (Math.abs(l.v - v) > 0.02) { l.v = v; l.g.gain.setTargetAtTime(v, ctx.currentTime, 0.15); }
+}
+export const sinLazos = () => { for (const n in lazos) lazo(n, 0); };
 // Baja la música un momento cuando suena algo importante
 export function agachar(t = 0.6, a = 0.35) { if (!ctx) return; const g = busM.gain, n = ctx.currentTime, b = 0.5 * volumen.musica; g.cancelScheduledValues(n); g.setTargetAtTime(b * a, n, 0.04); g.setTargetAtTime(b, n + t, 0.25); }
 export function callar(si) { if (ctx) si ? ctx.suspend() : ctx.resume(); }

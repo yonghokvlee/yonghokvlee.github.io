@@ -167,7 +167,7 @@ export class Escena {
     this.dibujarSueltas();
     if (this.resorte) { this.rAbre = lerp(this.rAbre, m.resorte ? 1 : 0, 1 - Math.exp(-5 * dt)); const u = m.tResorte ? t - (this.rT ||= t) : 9; if (!m.tResorte || m.tResorte !== this.rV) { this.rV = m.tResorte; this.rT = t; } const k = m.tResorte && u < 0.9 ? Math.sin(u * 22) * Math.exp(-u * 5) * 0.7 : Math.sin(t * 3) * 0.06; this.rFlor.scale.set(1.6 * this.rAbre * (1 - k * 0.5), 0.95 * this.rAbre * (1 + k)); this.rFlor.y = -36 - k * 22; }
     // Animal
-    const e = { estado: j.estado, vx: j.vx, vy: j.vy, ex: entrada?.x || 0, quieto: j.quieto, resbala: j.efecto === 'resbala', melena: j.efecto === 'melena', reaccion: this.reaccion, tr: this.tr, dr: this.dr };
+    const e = { estado: m.nivel.viaje ? 'suelo' : j.estado, vx: m.nivel.viaje ? 0 : j.vx, vy: j.vy, ex: entrada?.x || 0, quieto: j.quieto, resbala: j.efecto === 'resbala', melena: j.efecto === 'melena', reaccion: this.reaccion, tr: this.tr, dr: this.dr };
     let suelta = 0;
     if (j.estado === 'colgado') { e.justo = balanceo(m, j.colg).justo; this.giro = 0; this.vGiro = 0; }
     else if (j.estado === 'aire' && this.vGiro) { this.giro += this.vGiro * dt; if (Math.abs(this.giro) >= Math.PI * 2) { this.giro = 0; this.vGiro = 0; } }
@@ -177,11 +177,13 @@ export class Escena {
     this.dirX = lerp(this.dirX ?? 1, j.mira, 1 - Math.exp(-32 * dt));
     const sx = Math.abs(this.dirX) < 0.72 ? 0.72 * j.mira : this.dirX;
     this.jug.raiz.scale.set(sx, 1); this.jug.raiz.position.set(j.x, j.y + suelta);
+    if (this.ex.asiento) { const [ax, ay] = this.ex.asiento, c = Math.cos(this.ex.inc), n = Math.sin(this.ex.inc); this.jug.raiz.position.set(j.x + ax * c - ay * n, j.y + ax * n + ay * c + 8); this.jug.raiz.rotation = this.ex.inc; }
     this.jug.raiz.alpha = j.invul > 0 && !this.reaccion ? (Math.sin(t * 40) > 0 ? 1 : 0.45) : 1;
     this.jug.cont.tint = j.efecto === 'resbala' ? 0xd2ffb8 : j.efecto === 'fuego' ? 0xffb090 : 0xffffff;
     this.brillo.visible = j.luz > 0 || j.flota > 0; if (this.brillo.visible) { this.brillo.position.set(j.x, j.y - 55); this.brillo.scale.set(j.luz > 0 ? 4 : 1.6); this.brillo.alpha = 0.5; this.brillo.tint = j.luz > 0 ? 0xffb0e0 : 0xffc27a; }
     if (j.rayo > 0) this.chispa('raya', j.x - j.mira * 30, j.y - 30 - Math.random() * 60, { color: 0xe8ff8a, rot: j.mira > 0 ? 0 : Math.PI, d: 0.3, e0: 2, e1: 0.5 });
     if (j.efecto === 'resbala' && Math.random() < dt * 14) this.chispa('gota', j.x + (Math.random() - 0.5) * 40, j.y - Math.random() * 70, { color: 0xa6e07a, vy: 40, g: 500, d: 0.5, e0: 0.8 });
+    if (this.estela && j.estado === 'aire' && Math.hypot(j.vx, j.vy) > 420) this.chispa('estrella', j.x + (Math.random() - 0.5) * 24, j.y - 30 - Math.random() * 40, { color: this.estela, d: 0.5, e0: 0.9, giro: 4 });
     this.dibujarGuia(entrada);
     // Chispas y letreros
     for (let i = this.chispas.length - 1; i >= 0; i--) {

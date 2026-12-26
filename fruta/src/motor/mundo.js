@@ -154,8 +154,9 @@ export function salida(m, entrada) {
   return { vx: Math.sin(ang) * v, vy: -Math.cos(ang) * v, rayo: 0, flota: f.flota || 0, justo: b.justo };
 }
 
-// Una fruta se puede agarrar si está madura (en los árboles con orden) y en su sitio.
-const libre = (m, c) => c.clase === 'fruta' && !c.fuera && (!c.orden || c.tomado || c.orden <= m.orden + 1);
+const libre = (m, c) => c.clase === 'fruta' && !c.fuera;
+// En los árboles con orden, la fruta verde sirve para impulsarse, pero no se corta hasta su turno.
+export const verde = (m, c) => !!c.orden && !c.tomado && c.orden > m.orden + 1;
 
 // Corrige un poco el ángulo si hay una fruta cerca del camino: en pantalla táctil hace falta.
 function afinar(m, s) {
@@ -220,13 +221,12 @@ function cosechar(m, c, justo) {
   m.seguidas.pepino = m.seguidas.brocoli = 0;
   m.seguidas.limon = c.fruta === 'limon' ? m.seguidas.limon + 1 : 0;
   ev(m, 'fruta', { c, fruta: c.fruta, pts, combo: m.combo, justo, x: c.x + c.dx, y: c.y + c.dy });
-  if (m.seguidas.limon === 3) ev(m, 'secreto', { cual: 'limones' });
 }
 
 function salirVolando(m, entrada) {
   const j = m.j, c = j.colg;
   const s = afinar(m, salida(m, entrada));
-  const f = FRUTAS[c.fruta], era = c.tomado;
+  const f = FRUTAS[c.fruta], era = c.tomado || verde(m, c);
   { const a = apuntar(m, entrada); j.meta = a.c && a.c.clase === 'fruta' ? a.c : null; }
   m.vuelos++; for (const q of m.colg) if (q.clase === 'verdura') q.cerca = 0;
   j.vx = s.vx; j.vy = s.vy; j.rayo = s.rayo; j.flota = s.flota;
@@ -240,6 +240,7 @@ function salirVolando(m, entrada) {
     cosechar(m, c, s.justo);
     if (f.cae) m.cocos.push({ x: c.x + c.dx, y: c.y + c.dy, vx: -s.vx * 0.25, vy: 120, giro: 0, vida: 6, fruta: c.fruta, golpes: 0 });
   }
+  if (verde(m, c) && !c.tomado) ev(m, 'verde', { c, x: c.x, y: c.y });
   soltarColgante(m);
   if (m.nivel.vuelos && m.vuelos >= m.nivel.vuelos && !m.terminado && m.frutas < m.total) { m.falla = 0.001; }
 }
@@ -606,7 +607,7 @@ export function paso(m, e, dt = DT) {
   if (m.fuga.length) moverFuga(m, dt);
   if (m.lluvia > 0) {
     m.lluvia -= dt; m.tLluvia -= dt;
-    if (m.tLluvia <= 0) { m.tLluvia = 0.16; const a = Math.sin(m.t * 91.7) * 330; m.sueltas.push({ c: null, fruta: 'limon', x: j.x + a, y: j.y - 760, vx: 0, vy: 200, vida: 5, espera: 0 }); }
+    if (m.tLluvia <= 0) { m.tLluvia = 0.16; const a = Math.sin(m.t * 91.7) * 330; m.sueltas.push({ c: null, fruta: m.lluviaDe || 'limon', x: j.x + a, y: j.y - 760, vx: 0, vy: 200, vida: 5, espera: 0 }); }
   }
 
   for (const s of m.sup) {
