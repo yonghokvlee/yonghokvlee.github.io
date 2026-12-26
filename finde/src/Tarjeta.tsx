@@ -2,9 +2,9 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Boton, Guardar, rutas, T } from './base';
 import type { Plan } from './elegir';
 import { Foto } from './Foto';
-import { diaSemana, seguro, type Evento, type Idioma } from './logica';
+import { diaSemana, flojo, seguro, type Evento, type Idioma } from './logica';
 import { C, F, fotoDe } from './tema';
-import { cuandoIr, cuesta, type Textos } from './textos';
+import { cuandoIr, cuesta, diaFila, type Textos } from './textos';
 
 export type Forma = 'grande' | 'cuadro' | 'fila';
 export type Opciones = { forma?: Forma; /** Lugar entre los elegidos del día. */ numero?: number; conDia?: boolean; /** Alto de la foto entre su ancho. */ alto?: number; /** La foto ya salió antes en la misma lista. */ sinFoto?: boolean };
@@ -13,13 +13,13 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, i, t, guardado, alGuard
   plan: Plan; fecha: string; hoy: string; ahora: number; edad: number | null; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; alAbrir: () => void;
 }) {
   const { height } = useWindowDimensions(), { evento: e, periodo: p } = plan, grande = forma === 'grande', fila = forma === 'fila', sitio = e.lugar.split(',')[0];
-  const dia = conDia && fecha !== hoy ? `${inicial(fecha, i)} ${+fecha.slice(8)}` : null, hora = p.de ? cuandoIr(p, e, { fecha, hoy, ahora }, t) : null, cuando = [dia, hora].filter(Boolean).join(' · ');
-  const firme = seguro(e, hoy), unico = (['soloHoy', 'ultimo', 'nuevo'] as const).find((r) => plan.razones.includes(r));
-  const aviso = !firme && (numero || !e.fijo) ? t.confirma : numero && unico ? t.r[unico] : null;
+  const dia = conDia && fecha !== hoy ? diaFila(fecha, hoy, inicial(fecha, i), i) : null, hora = p.de ? cuandoIr(p, e, { fecha, hoy, ahora }, t) : null, cuando = [dia, hora].filter(Boolean).join(' · ');
+  const firme = seguro(e, hoy, p), unico = (['soloHoy', 'ultimo', 'nuevo'] as const).find((r) => plan.razones.includes(r));
+  const aviso = [e.previa ? t.previa : null, flojo(e, p) ? t.confirma : numero && unico ? t.r[unico] : null].filter(Boolean).join(' · ');
   // Sin dato no se gasta un renglón en la lista; en los tres de hoy sí se dice que toca preguntar.
-  const precio = numero || e.precio !== null || e.compra ? cuesta(e, edad, t) : null;
+  const precio = e.precio !== null || e.compra || !e.fijo || numero ? cuesta(e, edad, t) : null;
   const foto = sinFoto ? null : fotoDe(e), imagen = sinFoto ? undefined : e.imagen, hay = !!(foto || imagen), boton = <Guardar id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} sobre={!fila} />;
-  const lejos = plan.lejos ? `≈${plan.lejos} km` : null, papel = !fila && !hay;
+  const lejos = plan.lejos ? `≈${plan.lejos}\u00a0km` : null, papel = !fila && !hay;
   return <View testID={`${numero ? 'pick' : 'evento'}-${e.id}`} style={fila ? s.fila : { marginBottom: grande ? 16 : 20 }}>
     <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" accessibilityHint={t.detalles} onPress={alAbrir} style={({ pressed }) => [fila && s.filaDentro, papel && s.papel, pressed && { opacity: 0.8 }]}>
       {hay && !fila && !grande ? <View style={{ aspectRatio: 1 / alto }}><Foto cual={foto} imagen={imagen} style={{ height: '100%' }} /></View> : hay ? <Foto cual={foto} imagen={imagen} style={fila ? s.mini : { height: Math.min(260, Math.max(96, height * 0.44 - 170)) }} /> : fila ? <View style={[s.mini, s.sello]}><T maxFontSizeMultiplier={1} numberOfLines={3} style={s.selloT}>{e.zona}</T></View> : null}

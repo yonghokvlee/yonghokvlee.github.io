@@ -74,7 +74,7 @@ const turno = (id: string, fecha: string) => ([...`${id}${fecha}`].reduce((a, c)
 const lugar = (e: Evento) => e.lugar.split(',')[0];
 const MANANA = 8 * 60 + 30; // para otro día se supone que salen por la mañana
 /** El primero tiene que resolver la salida solo: se puede ir ya, queda a mano, dice cuánto cuesta y tiene datos de este año. */
-const dudas = ({ evento: e, periodo: p, lejos }: Plan, c: Contexto) => (espera(p, c.fecha === c.hoy ? c : { fecha: c.fecha, hoy: c.fecha, ahora: MANANA }) > YA ? 40 : 0) + Math.max(0, (lejos ?? 0) - 4) * 0.8 + (e.precio === null ? 6 : 0) + (seguro(e, c.hoy) ? 0 : 6) + (c.edad !== null && c.edad < (e.ideal?.[0] ?? 0) ? 5 : 0) + (e.foto || e.imagen ? 0 : 3);
+const dudas = ({ evento: e, periodo: p, lejos }: Plan, c: Contexto) => (espera(p, c.fecha === c.hoy ? c : { fecha: c.fecha, hoy: c.fecha, ahora: MANANA }) > YA ? 40 : 0) + Math.max(0, (lejos ?? 0) - 4) * 1.4 + (e.precio === null ? 6 : 0) + (seguro(e, c.hoy, p) ? 0 : 6) + (e.publicado ? 6 : 0) + (e.previa && c.fecha === c.hoy ? 12 : 0) + (c.edad !== null && c.edad < (e.ideal?.[0] ?? 0) ? 5 : 0) + (e.foto || e.imagen ? 0 : 3);
 /** Tres planes distintos entre sí: no repite lugar y prefiere variar el tipo. Los lugares nuevos se reparten de uno en uno para que alcancen semanas. */
 export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   const quedan = eventos.filter((e) => !(c.fuera?.[e.id] && c.fuera[e.id] >= c.fecha)).map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c)), van: Plan[] = [];

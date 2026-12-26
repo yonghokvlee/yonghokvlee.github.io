@@ -1001,7 +1001,7 @@
         "en": "Christmas lights and a stroll on La Sexta",
         "ko": "불 켜진 거리를 함께 산책"
       },
-      "foto": "calleluces"
+      "foto": "lugar-sexta"
     },
     {
       "id": "mixco-hielo",
@@ -1176,7 +1176,8 @@
             "2027-12-24",
             "2027-12-25",
             "2027-12-31"
-          ]
+          ],
+          "duda": true
         },
         {
           "desde": "2026-12-24",
@@ -1776,7 +1777,12 @@
         "ko": "옛 기관차를 가까이에서"
       },
       "foto": "lugar-tren",
-      "adulto": 2
+      "adulto": 2,
+      "aparte": {
+        "es": "paseo en locomotora",
+        "en": "train ride",
+        "ko": "기관차 타기"
+      }
     },
     {
       "id": "kanajuyu",
@@ -1869,6 +1875,39 @@
       "cuando": [
         {
           "desde": "2026-12-23",
+          "hasta": "2027-01-03",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2026-12-30",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2027-01-04",
           "hasta": "2027-12-31",
           "de": "09:00",
           "a": "17:00",
@@ -1921,7 +1960,8 @@
         "ko": "동화책 골라 함께 읽기"
       },
       "foto": "lugar-biblioteca",
-      "telefono": "+50222322443"
+      "telefono": "+50222322443",
+      "notaHasta": "2027-01-04"
     },
     {
       "edad": null,
@@ -2011,7 +2051,8 @@
         "ko": "조용한 자리에서 동화 읽기"
       },
       "foto": "cuentos",
-      "telefono": "+50223772200"
+      "telefono": "+50223772200",
+      "notaHasta": "2027-01-11"
     },
     {
       "edad": null,
@@ -2418,7 +2459,8 @@
       },
       "foto": "lugar-relieve",
       "adulto": 5,
-      "libreHasta": 6
+      "libreHasta": 6,
+      "extranjero": 25
     },
     {
       "id": "museo-ixchel",
@@ -4057,7 +4099,8 @@
         "es": "Por dentro del palacio verde",
         "en": "Inside the green palace",
         "ko": "초록 궁전 안으로"
-      }
+      },
+      "extranjero": 40
     },
     {
       "id": "navi-kart-2026",
@@ -4115,9 +4158,9 @@
       "id": "muni-colon",
       "categoria": "museo",
       "titulo": {
-        "es": "Biblioteca municipal",
-        "en": "City library",
-        "ko": "시립 도서관"
+        "es": "Biblioteca Cristóbal Colón",
+        "en": "Cristóbal Colón library",
+        "ko": "크리스토발 콜론 도서관"
       },
       "gancho": {
         "es": "Cuentos adentro, parque afuera",
@@ -4196,16 +4239,15 @@
         "es": "Es municipal y gratis. También dan cursos, pero piden papelería para inscribirse.",
         "en": "Free, run by the city. They also offer classes, but you’ll need paperwork to sign up.",
         "ko": "시에서 운영하는 무료 도서관이에요. 강좌를 들으려면 서류가 필요해요."
-      },
-      "foto": "cuentos"
+      }
     },
     {
       "id": "muni-navidad",
       "categoria": "museo",
       "titulo": {
-        "es": "Biblioteca municipal",
-        "en": "City library",
-        "ko": "시립 도서관"
+        "es": "Biblioteca Simón Bergaño",
+        "en": "Simón Bergaño library",
+        "ko": "시몬 베르가뇨 도서관"
       },
       "gancho": {
         "es": "Lean un cuento y salgan al parque",
@@ -4284,16 +4326,15 @@
         "es": "Es municipal y gratis. También dan cursos, pero piden papelería para inscribirse.",
         "en": "Free, run by the city. They also offer classes, but you’ll need paperwork to sign up.",
         "ko": "시에서 운영하는 무료 도서관이에요. 강좌를 들으려면 서류가 필요해요."
-      },
-      "foto": "cuentos"
+      }
     },
     {
       "id": "muni-juana-arco",
       "categoria": "museo",
       "titulo": {
-        "es": "Biblioteca municipal",
-        "en": "City library",
-        "ko": "시립 도서관"
+        "es": "Biblioteca Generación del 40",
+        "en": "Generación del 40 library",
+        "ko": "헤네라시온 델 40 도서관"
       },
       "gancho": {
         "es": "Busquen un cuento de animales",
@@ -4372,8 +4413,7 @@
         "es": "Es municipal y gratis. También dan cursos, pero piden papelería para inscribirse.",
         "en": "Free, run by the city. They also offer classes, but you’ll need paperwork to sign up.",
         "ko": "시에서 운영하는 무료 도서관이에요. 강좌를 들으려면 서류가 필요해요."
-      },
-      "foto": "cuentos"
+      }
     },
     {
       "id": "hipodromo-norte",
@@ -4532,7 +4572,8 @@
             "2027-12-24",
             "2027-12-25",
             "2027-12-31"
-          ]
+          ],
+          "duda": true
         },
         {
           "desde": "2026-12-24",
@@ -4599,6 +4640,20 @@
       "lugar": "Mundo Petapa, avenida Petapa y 42 calle",
       "zona": "Zona 12",
       "cuando": [
+        {
+          "desde": "2026-12-25",
+          "hasta": "2026-12-25",
+          "de": "09:00",
+          "a": "17:00",
+          "duda": true
+        },
+        {
+          "desde": "2027-01-01",
+          "hasta": "2027-01-01",
+          "de": "09:00",
+          "a": "17:00",
+          "duda": true
+        },
         {
           "desde": "2026-12-23",
           "hasta": "2027-01-02",
@@ -4698,7 +4753,12 @@
         "ko": "Q100은 IRTRA 카드가 없는 어른 요금이에요. 키 1m~1.4m 아이는 Q50, 1m 미만은 무료예요. 놀이기구는 따로 내요. 닫기 한 시간 전까지 들어가야 해요. Guatemala.com에 따르면 12월 25일과 1월 1일에도 열어요. 그날 시간은 확인하세요."
       },
       "foto": "rueda",
-      "adulto": 100
+      "adulto": 100,
+      "aparte": {
+        "es": "juegos",
+        "en": "rides",
+        "ko": "놀이기구"
+      }
     },
     {
       "verificado": "2026-12-23",
@@ -5178,7 +5238,8 @@
             "2027-12-24",
             "2027-12-25",
             "2027-12-31"
-          ]
+          ],
+          "duda": true
         },
         {
           "desde": "2026-12-24",
@@ -5360,7 +5421,8 @@
         "en": "Q15 adults and Q10 for children under 6.",
         "ko": "어른 Q15, 6세 미만 아이 Q10이에요."
       },
-      "adulto": 15
+      "adulto": 15,
+      "ninoHasta": 6
     },
     {
       "verificado": "2026-12-23",
@@ -6302,7 +6364,8 @@
         "tipo": "oficial"
       },
       "verificado": "2026-12-25",
-      "foto": "cabras"
+      "foto": "cabras",
+      "previa": true
     },
     {
       "id": "finca-azotea",
@@ -6448,7 +6511,8 @@
         "es": "Entradas desde Q400. No dicen si los peques pagan. Una nota menciona otra función a las 15:00. Confirmá antes de comprar.",
         "en": "Tickets from Q400. They don’t say whether little ones pay. One article mentions a second show at 3 p.m. Check before you buy.",
         "ko": "표는 Q400부터예요. 어린아이도 표가 필요한지는 안 나와 있어요. 오후 3시 공연이 있다는 기사도 있으니 사기 전에 확인하세요."
-      }
+      },
+      "minimo": true
     }
   ]
 }

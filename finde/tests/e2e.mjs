@@ -109,6 +109,16 @@ const casos = {
     const [id] = await picks(p), t = await p.getByTestId('listo').innerText(); assert.match(t, /Suele abrir/); assert.doesNotMatch(t, /Abierto hasta/); await p.getByTestId(`confirmar-${id}`).waitFor(); await p.getByTestId(`ir-${id}`).waitFor();
   },
   async 'en un feriado sin datos lo admite en vez de adivinar'() { const { p } = await abrir({ fecha: '2027-05-01T09:00:00-06:00', remoto: { ...agenda, actualizado: '2027-04-30' } }); assert.match(await p.getByTestId('vacio').innerText(), /no sabemos qué abre/); },
+  async 'un guardado que cambió o desapareció lo dice, y no queda como lista vacía'() {
+    const id = 'sophos-cuentos-0110', remoto = structuredClone(agenda), prefs = { idioma: 'es', edad: 4, zona: 'Zona 10', paso: 3 }, { p } = await abrir({ remoto, prefs, reloj: true });
+    await p.getByTestId('ver-eventos').click(); await p.getByTestId(`guardar-${id}`).click(); await p.getByTestId('guardados').click(); await p.getByTestId(`evento-${id}`).waitFor(); assert.equal(await p.getByTestId(`cambio-${id}`).count(), 0);
+    const e = remoto.eventos.find((x) => x.id === id); e.cuando = [{ desde: '2027-01-09', hasta: '2027-01-09', de: '10:00' }]; await p.clock.runFor(10 * 60_000 + 500); await p.getByTestId(`cambio-${id}`).waitFor({ timeout: 5000 });
+    remoto.eventos = remoto.eventos.filter((x) => x.id !== id); await p.clock.runFor(10 * 60_000 + 500); await p.getByTestId(`ido-${id}`).waitFor({ timeout: 5000 }); assert.match(await p.getByTestId(`ido-${id}`).innerText(), /Ya no está en la agenda/); await p.getByTestId(`quitar-${id}`).click(); assert.equal(await p.getByTestId(`ido-${id}`).count(), 0);
+  },
+  async 'la duda también va en el mensaje de WhatsApp'() {
+    const { p, c, salio } = await abrir(); await p.getByTestId('ver-eventos').click(); await p.getByTestId('abrir-iv-reyes-0102').click(); const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId('compartir-iv-reyes-0102').click()]); await n.waitForLoadState();
+    assert.match(new URL(salio.find((u) => u.startsWith('https://wa.me/'))).searchParams.get('text'), /2 de febrero/);
+  },
   async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId('perfil').click(); await p.getByTestId(`idioma-${i}`).click(); await p.getByTestId('cerrar-ajustes').click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
 };
 let mal = 0;

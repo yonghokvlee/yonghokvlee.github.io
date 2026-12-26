@@ -4,11 +4,10 @@ import { lugares, porCentro, type Agendado } from './agenda';
 import { Boton, Ficha, rutas, T } from './base';
 import type { Prefs } from './datos';
 import type { Plan } from './elegir';
-import { Foto } from './Foto';
 import type { Evento, Idioma } from './logica';
 import { Rejilla } from './Rejilla';
 import type { Opciones } from './Tarjeta';
-import { C, F, fotoDe, repetidas } from './tema';
+import { C, F, repetidas } from './tema';
 import { fechaCorta, nombreDia, type Textos } from './textos';
 
 const TANDA = 10; // en teléfonos lentos, cincuenta fotos de golpe se traban
@@ -26,13 +25,13 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
       <Ficha testID="por-lugar" texto={t.porLugar} activa={centros} onPress={() => setCentros(true)} />
       <Ficha testID="eventos-gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />
     </View>
+    {vieja ? <View style={{ marginTop: 14 }}><Vieja f={vieja} hoy={hoy} i={i} t={t} /></View> : null}
     {centros ? <View style={{ marginTop: 8 }}>{porCentro(eventos, prefs, hoy, ahora).sort((a, b) => +!a.planes.length - +!b.planes.length).map((x) => {
-      const si = abierto === x.nombre, r = rutas(`${x.nombre}, ${x.zona}`), primero = x.planes.find((p) => fotoDe(p.evento) || p.evento.imagen)?.evento, rep = repetidas(x.planes.map((p) => p.evento));
+      const si = abierto === x.nombre, r = rutas(`${x.nombre}, ${x.zona}`), rep = repetidas(x.planes.map((p) => p.evento));
       return <View key={x.nombre} testID={`centro-${x.nombre}`} style={s.centro}>
         <Pressable testID={`abrir-centro-${x.nombre}`} accessibilityRole="button" aria-expanded={si} accessibilityState={{ expanded: si }} onPress={() => setAbierto(si ? '' : x.nombre)} style={s.cabeza}>
-          {primero ? <Foto cual={fotoDe(primero)} imagen={primero.imagen} style={s.mini} /> : <View style={[s.mini, { backgroundColor: C.hoja }]} />}
           <View style={{ flex: 1 }}><T style={s.nombre}>{x.nombre}</T><T style={s.chico}>{x.zona}{x.lejos ? ` · ≈${Math.round(x.lejos)} km` : ''}</T></View>
-          <T style={[s.chico, x.planes.length ? s.cuantos : null]}>{t.nEventos(x.planes.length)}</T><T style={{ width: 14, textAlign: 'center' }}>{si ? '−' : '+'}</T>
+          <T style={[s.chico, x.planes.length ? s.cuantos : null]}>{t.nPlanes(x.planes.length)}</T><T style={{ width: 14, textAlign: 'center' }}>{si ? '−' : '+'}</T>
         </Pressable>
         {si ? <View style={{ paddingBottom: 8 }}>
           <View style={[s.fila, { marginBottom: 16 }]}>
@@ -44,7 +43,6 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
         </View> : null}
       </View>;
     })}</View> : <>
-      {vieja ? <Vieja f={vieja} i={i} t={t} /> : null}
       {vieja && lista.length ? <View><Boton testID="anunciados" texto={t.anunciados(lista.length)} onPress={() => setAntes(!antes)} />{antes ? <T style={s.chico}>{t.sinRevisarMas}</T> : null}</View> : null}
       {!vieja || antes ? <>
       {dias.map((d) => <Fragment key={d}><T role="heading" style={s.dia}>{d === hoy ? `${t.hoy}, ` : ''}{d === hoy && i !== 'ko' ? nombreDia(d, i).toLowerCase() : nombreDia(d, i)}, {fechaCorta(d, i)}</T><Rejilla lista={cortos.filter((x) => x.fecha === d)} dibujar={(x, o) => tarjeta(x.plan, x.fecha, { ...o, sinFoto: sinFoto.has(x.plan.evento.id) })} /></Fragment>)}
@@ -61,15 +59,14 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
   </View>;
 }
 /** Cuando la agenda dejó de llegar, se dice con la fecha a la vista. */
-export const Vieja = ({ f, i, t }: { f: string; i: Idioma; t: Textos }) => <View testID="agenda-vieja" style={s.vieja}><T style={{ fontFamily: F.fuerte, fontSize: 18, lineHeight: 24 }}>{t.agendaVieja(fechaCorta(f, i))}</T><T style={{ marginTop: 4 }}>{t.agendaViejaMas}</T></View>;
+export const Vieja = ({ f, hoy, i, t }: { f: string; hoy: string; i: Idioma; t: Textos }) => <View testID="agenda-vieja" style={s.vieja}><T style={{ fontFamily: F.fuerte, fontSize: 18, lineHeight: 24 }}>{t.agendaVieja(fechaCorta(f, i, hoy))}</T><T style={{ marginTop: 4 }}>{t.agendaViejaMas}</T></View>;
 const s = StyleSheet.create({
-  vieja: { backgroundColor: C.hoja, borderRadius: 12, padding: 16, marginTop: 12, marginBottom: 4 },
+  vieja: { backgroundColor: C.hoja, borderRadius: 12, padding: 16, marginTop: 4, marginBottom: 14 },
   titulo: { fontFamily: F.fuerte, fontSize: 28, lineHeight: 34, letterSpacing: -0.7, color: C.verde, marginTop: 12, marginBottom: 12 },
   fila: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   dia: { fontFamily: F.fuerte, fontSize: 18, lineHeight: 24, color: C.verde, marginTop: 24, marginBottom: 10 },
   centro: { borderBottomWidth: 1, borderBottomColor: C.linea },
-  cabeza: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 80, paddingVertical: 10 },
-  mini: { width: 60, height: 60, borderRadius: 10 },
+  cabeza: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10 },
   nombre: { fontFamily: F.fuerte, fontSize: 17, lineHeight: 22 },
   chico: { fontSize: 14, lineHeight: 20, color: C.gris },
   cuantos: { color: C.tinta, fontFamily: F.medio },

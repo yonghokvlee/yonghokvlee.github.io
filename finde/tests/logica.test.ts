@@ -6,7 +6,7 @@ import { elegir, elegirDia, espera, evaluar, finde, km, otroDia, type Contexto }
 import { calendario } from '../src/calendario.ts';
 import { existsSync } from 'node:fs';
 import { CENTROS, lugares, porCentro, porVenir } from '../src/agenda.ts';
-import { agendaVieja, anunciosDe, entreDos, errores, hoyGuate, leerAgenda, periodoEn, proxima, seguro, sinDatosDelDia, sinRevisar, sumar, type Evento } from '../src/logica.ts';
+import { agendaVieja, anunciosDe, entreDos, errores, flojo, hoyGuate, leerAgenda, notaDe, periodoEn, proxima, seguro, sinDatosDelDia, sinRevisar, sumar, type Evento } from '../src/logica.ts';
 const agenda = JSON.parse(readFileSync(new URL('../datos/eventos.json', import.meta.url), 'utf8'));
 const evs: Evento[] = agenda.eventos, de = (id: string) => evs.find((e) => e.id === id)!;
 const ctx = (p: Partial<Contexto> = {}): Contexto => ({ edad: null, zona: null, siesta: null, gratis: false, lluvia: false, hoy: '2026-12-23', fecha: '2026-12-26', ahora: 600, ...p });
@@ -172,3 +172,9 @@ test('el fin de semana trae sábado y domingo distintos, y el sábado mantiene l
   }
   assert.deepEqual(finde(fijos, ctx({ hoy: '2027-01-23', fecha: '2027-01-23' }), '2027-01-23').map((x) => x.fecha), ['2027-01-24']); assert.deepEqual(finde(fijos, ctx({ hoy: '2027-01-24', fecha: '2027-01-24' }), '2027-01-24'), []);
 });
+test('una duda de la fuente llega a la tarjeta, al mensaje y al calendario', () => {
+  const b = de('biblio-nacional'), p = periodoEn(b, '2026-12-28')!; assert.ok(flojo(b, p) && !seguro(b, '2026-12-28', p)); assert.ok(seguro(b, '2027-01-12', periodoEn(b, '2027-01-12')!));
+  assert.ok(notaDe(b, '2026-12-28')); assert.equal(notaDe(b, '2027-01-12'), null); assert.match(calendario(b, p, '2026-12-28', 'es', 'Confirmá antes de ir.'), /Confirm%C3%A1/);
+  for (const id of ['campos-roosevelt', 'erick-barrondo', 'paz-pescadito']) assert.ok(flojo(de(id), periodoEn(de(id), '2027-01-15')!), id);
+});
+test('desde cierta edad el niño paga como adulto', () => { assert.equal(entreDos(de('ciudad-nueva'), 5), 25); assert.equal(entreDos(de('ciudad-nueva'), 6), 30); });
