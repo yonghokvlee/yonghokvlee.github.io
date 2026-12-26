@@ -712,7 +712,7 @@ function moverFuga(m, dt) {
     f.susto = gap < 230 && gap > -40 && !f.cansado ? (f.susto || 0) + dt : Math.max(0, (f.susto || 0) - dt * 0.5);
     if (f.susto > 1.3 + f.i * 0.12 + (m.nivel.region === 1 ? -0.1 : 0)) { f.cansado = 1.9; f.susto = 0; ev(m, 'cansancio', { f }); }
     if (f.cansado > 0) f.cansado -= dt; else f.cansado = 0;
-    const meta = f.x >= fin - f.i * 70 ? 0 : gap < -40 ? 470 : f.cansado ? (m.nivel.region === 1 ? 130 : 200) : gap > (m.nivel.region === 1 ? 430 : 620) ? 210 : gap < 230 ? (m.nivel.region === 1 ? 420 : 460) : 335 + f.i * 14;
+    const meta = f.x >= fin - f.i * 70 ? 0 : gap < -40 ? 470 : f.cansado ? (m.nivel.region === 1 ? 130 : 200) : gap > (m.nivel.region === 1 ? 430 : 620) ? (gap > 1100 ? 90 : 210) : gap < 230 ? (m.nivel.region === 1 ? 420 : 460) : 335 + f.i * 14;
     f.v = hacia(f.v, meta, 900 * dt); f.x += f.v * dt;
     const piso = alturaEn(m.sup[0], f.x) ?? 0;
     f.brinco -= dt; if (!f.tren && !f.vagon && f.brinco < 0 && f.y >= piso - 1 && f.v > 100) { f.vy = -520; f.brinco = 1.4 + ((f.i * 7 + Math.floor(m.t)) % 5) * 0.35; }

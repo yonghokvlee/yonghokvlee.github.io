@@ -6,13 +6,13 @@ import { velocidad } from '../src/sinfin.js'; import { alcance, jugar } from '..
 const SAL = fileURLToPath(new URL('../src/niveles/bosque/sinfin.json', import.meta.url)), TIPO = [0, 'agua', 'niebla', 'agua', 'niebla', 'niebla', 'lava', 'lava', 'niebla'];
 const redondo = (v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : Array.isArray(v) ? v.map(redondo) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, q]) => [k, redondo(q)])) : v);
 if (process.send) {
-  const z = +process.argv[2], Z = ZONAS[z], r = {}; let nota = ''; const P = PROPIAS[z].filter((q) => !['cajas'].includes(q));
-  for (let k = 1; k <= 8; k++) for (let s = 1; s < 40; s++) {
-    const az = azar(z * 977 + k * 71 + s), l = [...P], salas = []; while (salas.length < (k < 3 ? 2 : 3)) salas.push(l.splice(Math.floor(az() * l.length), 1)[0]);
+  const z = +process.argv[2], Z = ZONAS[z], r = {}; let nota = '', antes = []; const P = PROPIAS[z].filter((q) => !['cajas'].includes(q));
+  for (let k = 1; k <= 8; k++) for (let s = 1; s < 120; s++) {
+    const az = azar(z * 977 + k * 71 + s), l = [...P], salas = []; while (salas.length < (k < 3 ? 2 : 3)) salas.push(l.splice(Math.floor(az() * l.length), 1)[0]); if (k < 5 && antes.includes(salas[0])) continue; // los primeros pisos no abren dos veces igual
     const d = armar({ salas, F: Z.F, V: Z.V, d: Math.min(0.9, 0.05 + k * 0.08 + z * 0.02) }, s * 131 + z * 17 + k * 7);
-    d.frutas = d.frutas.map(([t, x, h, op]) => [t, x, h, { ...op, extra: true }]); Object.assign(d, { id: `t${z}n${k}`, region: z, modo: 'sinfin', objetivo: 'cima', ambiente: {}, resorte: null, tiempo: 60, meta: 1e9, musica: Z.musica || undefined, marea: { v: velocidad(Math.ceil(k * 1.4)), espera: 4, tipo: TIPO[z], h0: -330 } });
+    d.frutas = d.frutas.map(([t, x, h, op]) => [t, x, h, { ...op, extra: true }]); Object.assign(d, { id: `t${z}n${k}`, region: z, modo: 'sinfin', objetivo: 'cima', ambiente: {}, resorte: null, tiempo: 60, meta: 1e9, musica: Z.musica || undefined, marea: { v: velocidad(Math.ceil(k * 1.4)), espera: 4, tipo: TIPO[z], h0: -190 } });
     const n = nivel(d), g = [alcance(n), alcance(n, 'coati', true)]; let bien = 0, q = 0; for (let a = 1; a <= 4; a++) { const m = jugar(n, { azar: azar(s * 77 + a), tope: 110, atasco: 60, grafos: g, error: 0.1 }).m; if (m.terminado) { bien++; q += m.quemadas || 0; } if (a - bien > 1) break; }
-    if (bien < 3 || q > 2) continue; r[d.id] = redondo(d); nota += ` ${k}:${s}`; break;
+    if (bien < 3 || q > 2) continue; r[d.id] = redondo(d); antes = [...antes, salas[0]].slice(-Math.min(3, P.length - 1)); nota += ` ${k}:${s}`; break;
   }
   process.send({ z, r, nota });
 } else if (process.argv[1] === fileURLToPath(import.meta.url)) {

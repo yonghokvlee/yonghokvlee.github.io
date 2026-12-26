@@ -2,7 +2,7 @@
 // Aquí solo están las reglas y los números; la pantalla vive en ui.js y la física en motor/mundo.js.
 import { crearMundo } from './motor/mundo.js';
 import { nivelDe } from './niveles/indice.js';
-import { encargo, lleva } from './encargos.js';
+import { VERDURAS, ENCARGOS, encargo, lleva } from './encargos.js';
 
 export const CORAZONES = 3, TOPE = 6, POR_CORAZON = 20, PISOS = 8; // pisos ya comprobados por región
 
@@ -38,12 +38,13 @@ export const RAROS = ['noche', 'prisa', 'lluvia', 'ladron', 'pepinos'];
 // Cada diez pisos no se descansa: espera un jefe ya conocido.
 export const esDescanso = (p) => p % 5 === 0;
 const JEFES = [2, 3, 4, 5, 6], conJefe = (c) => c.piso % 10 === 0 && !c.enc && JEFES.filter((z) => c.zonas.includes(z + 1));
-export const velocidad = (p) => Math.min(300, 18 + p * 4.5 + Math.max(0, p - 7) * 10);
+// Desde el primer piso se oye el agua cerca: quien se queda parado la siente antes de medio minuto.
+export const velocidad = (p) => Math.min(300, 30 + p * 3.2 + Math.max(0, p - 7) * 10);
 
 export const nueva = (zonas, semilla) => ({ piso: 1, cor: CORAZONES, tope: CORAZONES, platos: [], frutas: 0, puntos: 0, zonas, s: semilla >>> 0, usados: [] });
 // Quien ya llegó lejos arranca a media altura, con un plato por cada dos pisos que se salta.
 export function empezar(zonas, semilla, mejor, abiertos) {
-  const c = nueva(zonas, semilla), p = Math.min(16, Math.floor(mejor / 2)); if (p < 3) return preparar(c);
+  const k = mejor > 0 ? (semilla >>> 3) % zonas.length : 0, c = nueva([...zonas.slice(k), ...zonas.slice(0, k)], semilla), p = Math.min(16, Math.floor(mejor / 2)); if (p < 3) return preparar(c);
   c.desde = c.piso = p + 1 - (esDescanso(p + 1) ? 1 : 0); for (let i = 0; i < Math.floor(p / 2); i++) { const l = ofrecer(c, abiertos); comer(c, l[Math.floor(dado(c) * l.length)]); } return preparar(c);
 }
 export function dado(c) { c.s = (Math.imul(c.s, 1664525) + 1013904223) >>> 0; return c.s / 4294967296; }
@@ -70,7 +71,7 @@ export function comer(c, k) { c.platos.push(k); if (k === 'corazon') { c.tope = 
 export function mundoDe(c, animal) {
   const base = nivelDe(c.id), n = { ...base, sinfin: c.piso, ambiente: { ...base.ambiente } }, raro = c.raro;
   const E = encargo(c), duro = c.piso + (E?.duro || 0);
-  n.marea = raro === 'descanso' || raro === 'jefe' ? undefined : { ...base.marea, espera: Math.max(2.5, 10 - c.piso * 1.5), v: velocidad(duro) * (raro === 'prisa' ? 1.35 : 1) };
+  n.marea = raro === 'descanso' || raro === 'jefe' ? undefined : { ...base.marea, h0: -190, espera: Math.max(2, 5 - c.piso * 0.5), v: velocidad(duro) * (raro === 'prisa' ? 1.35 : 1) };
   if (raro === 'noche') n.ambiente.oscuro = 340; if (raro === 'lluvia') n.ambiente.lluvia = 1; if (raro === 'ladron') n.ladron = 1;
   if (raro === 'descanso') { n.colgantes = n.colgantes.filter((q) => q.clase !== 'verdura'); n.andantes = []; }
   if (raro === 'pepinos') n.colgantes = n.colgantes.map((q, i) => (q.clase === 'verdura' || q.dorada || i % 5 ? q : { ...q, dorada: true, extra: true })); // algunos se volvieron dorados
@@ -85,5 +86,6 @@ export const paga = (c) => POR_CORAZON + Math.max(0, c.piso - 8) * 2 - 5 * c.pla
 export function sumar(c, m) { if (c.enc && !['sube', 'jefes'].includes(encargo(c).meta[0])) c.lleva = lleva(c, m); c.salvo = m.yaSalvo; c.sano = !!m.terminado && m.cor < m.corTope && (c.raro === 'descanso' || !m.golpes); c.cor = m.cor + (c.sano ? 1 : 0); c.tope = m.corTope; c.puntos += m.puntos; c.frutas += m.comidas || 0; return c; }
 // Una subida por encargo: sin elegir platos, con las reglas de quien lo pide.
 export function porEncargo(quien, i, zonas, semilla) {
-  const c = nueva(zonas, semilla); c.enc = [quien, i]; const E = encargo(c); c.cor = c.tope = E.cor || CORAZONES; for (const k of E.platos || []) c.platos.push(k); return preparar(c);
+  // Cada verdura recibe en su propia tierra: así ningún encargo empieza igual que otro.
+  const casa = ENCARGOS[quien][i].casa || VERDURAS.indexOf(quien) + 1, c = nueva([casa, ...zonas.filter((z) => z !== casa)], semilla); c.enc = [quien, i]; const E = encargo(c); c.cor = c.tope = E.cor || CORAZONES; for (const k of E.platos || []) c.platos.push(k); return preparar(c);
 }

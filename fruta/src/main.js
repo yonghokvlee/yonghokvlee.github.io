@@ -22,6 +22,10 @@ abrir(); ponerIdioma(G.idioma || idiomaInicial()); volumen.musica = G.op.musica;
 const app = new Application();
 await app.init({ resizeTo: window, antialias: true, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true, background: 0x2f9fb4, preference: 'webgl', powerPreference: 'high-performance' });
 document.querySelector('#lienzo').append(app.canvas);
+// En un teléfono lento se dibuja con menos puntos antes que perder fluidez: si dos segundos seguidos van a menos de 40 cuadros, baja un escalón.
+let lentos = 0, vistos = 0; const nitidez = (r) => { app.renderer.resolution = r; app.resize(); };
+app.ticker.add((t) => { if (document.hidden || t.elapsedMS > 900) { lentos = vistos = 0; return; } vistos += t.elapsedMS; if (t.elapsedMS > 25) lentos += t.elapsedMS;
+  if (vistos > 2000) { const r = app.renderer.resolution; if (lentos > vistos * 0.75 && r > 1) nitidez(Math.max(1, r - 0.35)); lentos = vistos = 0; } });
 const control = new Control(document.querySelector('#toque')), ui = new UI(control), juego = new Juego(app, control, ui);
 let escena = null; const cambiar = (e) => { escena?.destruir(); escena = e; };
 addEventListener('pointerdown', despertar); addEventListener('keydown', despertar);

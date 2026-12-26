@@ -4,6 +4,9 @@
 adb shell settings put secure immersive_mode_confirmations confirmed || true
 set -e; A=com.yonghokvlee.plucoco; mkdir -p pruebas-android
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -b all -c || true
+# El emulador dibuja sin tarjeta gráfica: a 1080x2400 cada cuadro tarda 300 ms y la cola roza los 5 s con que Android declara "no responde".
+# A 720x1600, la pantalla de un teléfono económico, se prueba lo mismo con menos de la mitad de los píxeles.
+adb shell wm size 720x1600; adb shell wm density 280; sleep 3
 read -r W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
 foto() { adb exec-out screencap -p > "pruebas-android/$1.png"; echo "$1 $(stat -c %s "pruebas-android/$1.png")"; }
 toca() { adb shell input tap $(( $1 * W / 100 )) $(( $2 * H / 100 )); }

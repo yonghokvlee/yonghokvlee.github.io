@@ -91,6 +91,7 @@ export function dejar(c, m) { if (c.enc) return; c.cor = Math.max(1, m.cor); G.s
 export const etiqueta = () => { const b = G.sinfin?.mejores[0]?.p; return `<small>${S().nombre}${b ? ' · ' + S().tuRecord(b) : ''}</small>${G.subida ? S().seguir : L.entrar}`; };
 export const cuida = () => S().cuida; export const salvado = () => S().salvado; export const piso = (n) => `${S().listo(n)}`; export const aviso = () => S().aviso;
 // Un árbol o un jefe perdido: qué tan cerca se estuvo, y otra vez con un toque.
+export const comoJefe = (z) => S().comoJefe[z];
 export async function perdida(ui, m, otra) {
   const jg = ui.juego, t = S(), n = m.nivel, id = n.id, jefe = n.objetivo === 'jefe', cima = n.objetivo === 'cima', av = jefe ? 1 - m.jefe.vidas / m.jefe.vidas0 : cima ? Math.max(0, Math.min(0.98, (n.inicio[1] - (m.cima?.p[0][1] ?? 0)) / Math.abs(n.y0 - n.inicio[1]))) : n.pedido ? m.pedido / n.pedido.length : m.total ? m.frutas / m.total : m.bloques.length ? m.bloques.filter((b) => b.fragil && b.roto).length / m.bloques.filter((b) => b.fragil).length : 0;
   const I = (G.intento ||= {}), antes = I[id] || 0, lejos = antes > 0 && av > antes + 0.02; I[id] = Math.max(antes, av); guardar(); const quedan = n.pedido ? n.pedido.length - m.pedido : m.total - m.frutas, dice = jefe ? (av > 0 ? t.faltaJefe(m.jefe.vidas) : '') : cima ? (av > 0.6 ? t.faltaArriba : '') : quedan > 0 && m.total && av > 0.35 ? t.faltaban(quedan) : '';

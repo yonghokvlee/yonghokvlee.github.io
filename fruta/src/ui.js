@@ -86,7 +86,7 @@ export class UI {
   regla(n) {
     if (n.ladoB) { const o = L.reglas[n.modo]; return this.cartel(`${nombreNivel(n.id)}`, `${L.x.ladoB}: ${L.x.ladoR[n.ladoB]}${typeof o === 'string' ? '. ' + o : ''}`, 2.8); }
     if (n.diario) { const o = L.reglas[n.modo]; return this.cartel(nombreNivel(n.id), (typeof o === 'function' ? o(n.vuelos) : o ? o + '. ' : '') + L.x.hoyR[n.diario], 2.8); }
-    const R = L.reglas, d = n.objetivo === 'jefe' ? (n.jefe.con === 'coco' ? R.jefeCoco : R.jefe) : n.tipo === 'fuga' ? R.fuga : n.viaje ? (n.viaje.modo === 'vuela' ? R.viajeVuela : R.viajeSalta) : n.modo === 'vuelos' ? R.vuelos(n.vuelos) : R[n.modo] || (n.tipo === 'arbol' ? R.normal : ''); this.cartel((n.reto ? `${R.reto}: ` : '') + nombreNivel(n.id), d, d ? 2.6 : 1.6);
+    const R = L.reglas, d = n.objetivo === 'jefe' ? SF.comoJefe(n.region) || R.jefe : n.tipo === 'fuga' ? (n.region === 7 ? R.fugaTren : R.fuga) : n.viaje ? (n.viaje.modo === 'vuela' ? R.viajeVuela : R.viajeSalta) : n.modo === 'vuelos' ? R.vuelos(n.vuelos) : R[n.modo] || (n.tipo === 'arbol' ? R.normal : ''); this.cartel((n.reto ? `${R.reto}: ` : '') + nombreNivel(n.id), d, n.objetivo === 'jefe' ? 4 : d ? 2.6 : 1.6);
   }
   // Diez segundos de propina: un anillo que se vacía, para que se entienda cuándo y por qué termina el árbol.
   cuenta() { this.hudEl.insertAdjacentHTML('beforeend', `<div class="aro10"><img src="${img('frutas/banana')}" alt=""><b></b></div>`); this.kEl = this.hudEl.lastElementChild; this.vK = 0; }
