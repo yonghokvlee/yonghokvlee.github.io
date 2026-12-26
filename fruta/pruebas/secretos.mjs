@@ -26,6 +26,7 @@ function ensaya(n, k, desde, mando, t = 14) {
 }
 const colgarse = (c) => (m) => { m.j.estado = 'aire'; m.j.sup = null; enganchar(m, m.colg[c]); };
 const MANDOS = [-1, 1, 0, 0.5, -0.5].flatMap((x) => [0.4, 1.2, 9].map((d) => ({ x, d })));
+function muerde(n, i, q, v) { const m = crearMundo(n); for (let k = 0; k < 60; k++) paso(m, { x: 0, salto: false }); colgarse(i)(m); for (let k = 0; k * DT < 2.2; k++) { const t = k * DT; paso(m, { x: q.x, salto: m.j.estado === 'colgado' && t > Math.min(q.d, 0.9) }); if (m.eventos.some((e) => e.tipo === 'puaj' && e.verdura === v)) return true; m.eventos.length = 0; } return false; }
 const prueba = (n, k, mando) => n.colgantes.some((c, i) => c.clase === 'fruta' && MANDOS.some((q) => ensaya(n, k, colgarse(i), (m, t) => mando(m, t, q))));
 
 const [, , z0, desde = 0, cada = 1] = process.argv, zs = z0 ? [+z0] : [1, 2, 3, 4, 5, 6, 7, 8]; let mal = 0;
@@ -33,7 +34,8 @@ for (const z of zs) {
   const si = { 0: [], 2: [], 3: [], 4: [] };
   arboles(z).forEach((id, i) => {
     const n = nivelDe(id); if (!n || i % cada !== +desde) return; const w = alcance(n, 'coati', true), C = n.colgantes;
-    if (C.some((c, k) => c.verdura === CASA[z] && w.has('c' + k))) si[0].push(id);
+    // La verdura no se cuelga: basta con que algún vuelo desde una fruta cercana la muerda.
+    if (!si[0].length && C.some((c) => c.verdura === CASA[z] && C.some((f, i) => f.clase === 'fruta' && w.has('c' + i) && Math.hypot(f.x - c.x, f.y - c.y) < 420 && MANDOS.some((q) => muerde(n, i, q, CASA[z]))))) si[0].push(id);
     const G = grupos(n, w); if (G.some((g) => g.filter((k) => C[+k.slice(1)].fruta === FIRMA[z]).length >= 3)) si[2].push(id);
     const alto = C.filter((c) => c.clase === 'fruta').sort((a, b) => a.y - b.y)[0], pon = (k, v) => v && si[k].push(id);
     if (z === 1) { pon(3, id !== 'r1a1'); pon(4, alto.y < -1300 && prueba(n, 4, (m, t, q) => ({ x: t < q.d ? q.x : 0, salto: m.j.estado === 'colgado' && t > 0.1 }))); }

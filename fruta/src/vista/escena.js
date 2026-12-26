@@ -198,7 +198,7 @@ export class Escena {
       if (r.hongo) { const k = Math.max(-0.45, Math.min(0.45, s.hundido * 0.012)); r.hongo.scale.set(3.1 * (1 + k * 0.6), 3.1 * (1 - k)); continue; }
       if (r.gran) { // hoja gigante: se abre, tiembla antes de cerrarse y se encoge
         const k = fase(m, s.pulso), ab = s.pulso.abre, queda = (ab - k) * s.pulso.per; r.ab = lerp(r.ab ?? 1, s.cerrada ? 0 : 1, 1 - Math.exp(-14 * dt)); const tb = !s.cerrada && queda < 0.8 ? Math.sin(t * 46) * 0.09 : 0;
-        for (const q of r.gran) { const e = 0.42 + r.ab * 0.5; q.h.scale.set(e * Math.sign(q.h.scale.x), e * (0.55 + r.ab * 0.35)); q.h.x = lerp((s.p[0][0] + s.p.at(-1)[0]) / 2, q.x, 0.25 + r.ab * 0.75); q.h.y = q.y + s.hundido * 0.8 + (1 - r.ab) * 46; q.h.rotation = tb - q.u * (1 - r.ab) * 0.9; q.h.alpha = 0.45 + r.ab * 0.55; }
+        for (const q of r.gran) { const e = 0.45 + r.ab * 0.6; q.h.scale.set(e * Math.sign(q.h.scale.x), e * (0.55 + r.ab * 0.35)); q.h.x = lerp((s.p[0][0] + s.p.at(-1)[0]) / 2, q.x, 0.25 + r.ab * 0.75); q.h.y = q.y + s.hundido * 0.8 + (1 - r.ab) * 46; q.h.rotation = tb - q.u * (1 - r.ab) * 0.9; q.h.alpha = 0.45 + r.ab * 0.55; q.h.tint = s.cerrada ? 0xffffff : 0xf2ff9a; }
         continue;
       }
       const a = s.p[0][0], b = s.p[s.p.length - 1][0], pts = r.pts ||= new Float32Array(r.N * 2);

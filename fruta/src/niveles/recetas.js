@@ -27,7 +27,7 @@ export const RECETAS = {
   1: [
     ['mano'], // el primer árbol está escrito a mano en region1.js
     ['cajas', ['cajas', 'cocos', 'cajas'], 'Lluvia de cocos', 'Coconut Rain', '코코넛 비', { corto: 1 }],
-    ['normal', ['travesia', 'escalones', 'bifurca', 'travesia'], 'El limón apurado', 'Limes in a Hurry', '성질 급한 라임', { corto: 1 }],
+    ['normal', ['travesia', 'escalones', 'bifurca', 'travesia'], 'El limón apurado', 'Limes in a Hurry', '성질 급한 라임', { corto: 1, solo: 'limon' }],
     ['pedido', ['escalones', 'repisas'], 'El antojo de Tuca', 'What Tuca Fancies', '투카 할머니의 주문', { F: ['banana', 'coco', 'mango'], n: 7 }],
     ['normal', ['patrulla', 'hongos', 'patrulla', 'escalones'], 'Los que caminan', 'The Ones That Walk', '걸어 다니는 과일들'],
     ['marea', ['escalones', 'cocos', 'escalones', 'travesia', 'escalones'], 'Sube la marea', 'High Tide', '밀물이다!', { v: 60, tipo: 'agua' }],

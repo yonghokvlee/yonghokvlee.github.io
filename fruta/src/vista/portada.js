@@ -57,7 +57,7 @@ export class Intro extends Base {
     this.txt = new Text({ text: '', style: { fontFamily: 'Titulo', fontSize: 27, fill: 0xfff4dc, stroke: { color: 0x4a2618, width: 7, join: 'round' }, align: 'center', wordWrap: true, wordWrapWidth: 350 }, resolution: 2 }); this.txt.anchor.set(0.5); this.raiz.addChild(this.txt);
     this.neg = new Graphics(); this.neg.rect(0, 0, 4000, 4000).fill(0x2a1410); this.raiz.addChild(this.neg); this.medir();
   }
-  medir() { super.medir(); this.sc?.position.set(this.vw / 2, this.vh * 0.7); this.txt?.position.set(this.vw / 2, this.vh * 0.2); }
+  medir() { super.medir(); this.sc?.position.set(this.vw / 2, this.vh * 0.7); this.txt?.position.set(this.vw / 2, this.vh * 0.37); }
   cuadro(dt) {
     const t = this.t, v = this.v; if (this.ido) return; this.neg.alpha = t < 0.4 ? 1 - t / 0.4 : t > 5.3 ? Math.min(1, (t - 5.3) / 0.35) : 0; if (t > 5.7) { this.ido = 1; this.fin(); return; }
     this.lla.scale.y = 1.05 + S(t * 17) * 0.12; this.luz.scale.set(2.4 + S(t * 13) * 0.12); this.luz.alpha = 0.5;

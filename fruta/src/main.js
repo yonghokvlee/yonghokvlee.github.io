@@ -1,3 +1,4 @@
+import './antes.js'; // primero: lo que le falta a los teléfonos viejos
 import 'pixi.js/unsafe-eval'; // sin eval: algunas páginas y aplicaciones lo prohíben
 import { Application } from 'pixi.js';
 import { Capacitor } from '@capacitor/core';
@@ -13,7 +14,10 @@ import { despertar, tocar, volumen, callar } from './sonido.js';
 
 document.title = NOMBRE;
 if (+(navigator.userAgent.match(/Chrome\/(\d+)/)?.[1] || 999) < 123) document.documentElement.classList.add('sin-orden');
+if (!CSS.supports('aspect-ratio: 1')) document.documentElement.classList.add('sin-hueco');
 abrir(); ponerIdioma(G.idioma || idiomaInicial()); volumen.musica = G.op.musica; volumen.efectos = G.op.efectos;
+// Todo dentro de una función: los WebView viejos no aceptan `await` suelto en el archivo.
+(async () => {
 const app = new Application();
 await app.init({ resizeTo: window, antialias: true, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true, background: 0x2f9fb4, preference: 'webgl', powerPreference: 'high-performance' });
 document.querySelector('#lienzo').append(app.canvas);
@@ -40,3 +44,4 @@ if (Capacitor.isNativePlatform()) Aparato.addListener('backButton', () => {
 cambiar(await Portada.abrir(app, G.animal || 'coati')); ui.portada(); tocar('portada');
 if (import.meta.env.DEV || location.hash === '#prueba') Object.assign(window, { app, juego, ui, G, control });
 document.body.dataset.listo = '1';
+})();

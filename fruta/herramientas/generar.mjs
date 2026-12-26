@@ -8,7 +8,7 @@ const aqui = fileURLToPath(new URL('.', import.meta.url)), DIR = aqui + '../src/
 
 export function hacer(z, i, semilla) {
   const [modo, , , , , ex = {}] = RECETAS[z][i], salas = salasDe(z, i).map((q, k) => (semilla % 10 > 3 && { pendulos: 1, noria: 1, vendaval: 1, corriente: semilla % 10 > 5 }[q] ? ['escalones', 'repisas', 'bifurca', 'cortina'][(k + semilla) % 4] : q)), Z = ZONAS[z], d = Math.min(1, ex.d ?? Z.d + (ex.reto ? 0.2 : 0) + i * 0.006), az = azar(semilla * 31 + i);
-  const n = armar({ salas, F: ex.F || Z.F, V: Z.V, d, k: ex.k, W: ex.W || (modo === 'vuelos' ? 1100 : 1240) }, semilla * 100 + z * 17 + i);
+  const n = armar({ salas, F: ex.F || Z.F, V: Z.V, d, k: ex.k, solo: ex.solo, W: ex.W || (modo === 'vuelos' ? 1100 : 1240) }, semilla * 100 + z * 17 + i);
   Object.assign(n, { id: `r${z}a${i + 1}`, region: z, modo, ambiente: {} }); if (ex.paraguas) n.ambiente.paraguas = 1;
   const extra = () => { n.frutas = n.frutas.map(([t, x, h, op]) => [t, x, h, { ...op, extra: true }]); };
   if (modo === 'cajas') { n.objetivo = 'cajas'; extra(); n.frutas.forEach((f) => { if (f[0] === 'coco' || f[0] === ex.k) f[3] = { ...f[3], renace: 4 }; });

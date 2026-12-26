@@ -42,9 +42,9 @@ export const SALAS = {
     for (let i = 0; i < n; i++) { r.frutas.push([elige(c.az, F), cx + s * 70, h]); if (i && c.az() < 0.3 + c.d * 0.4) r.verduras.push([elige(c.az, c.V.length ? c.V : ['pepino']), cx - s * 125, h + 20]); s = -s; h += en(c.az, 130, 155); }
     r.bloques.push([cx - 250, h - 90, 60, h - h0 - 40], [cx + 190, h - 90, 60, h - h0 - 40]); r.doradas.push([cx, h + 60]); return cierra(c, r, h - 40, -c.lado); },
   // Travesía: de lado a lado del árbol, casi sin subir.
-  travesia(c) { const r = vacia(), F = lados(c.F); let x = c.lado > 0 ? c.W - 260 : 260, h = c.h + 235; r.frutas.push([elige(c.az, F), x, h]); let i = 0;
+  travesia(c) { const r = vacia(), F = c.solo ? [c.solo] : lados(c.F); let x = c.lado > 0 ? c.W - 260 : 260, h = c.h + 235; r.frutas.push([elige(c.az, F), x, h]); let i = 0;
     while (Math.abs(x - (c.lado > 0 ? 0 : c.W)) > 560 && i++ < 4) { const t = r.frutas.at(-1)[0], [, dh] = PASO[t](1, c.az), dx = t === 'guanabana' ? 480 : 415; x -= c.lado * dx; h += t === 'limon' ? 130 : Math.max(-10, Math.min(30, dh)); r.frutas.push([elige(c.az, F), x, h]); if (c.V.length && c.az() < 0.5) r.verduras.push([elige(c.az, c.V), x + c.lado * 205, h + (t === 'limon' ? 60 : 185)]); }
-    const ult = r.frutas.at(-1); ult[0] = 'banana'; r.frutas.push(['banana', ult[1] - c.lado * 60, h + 160]); r.doradas.push([c.W / 2, h + 290]); return cierra(c, r, h + 235, -c.lado); },
+    const ult = r.frutas.at(-1); ult[0] = c.solo || 'banana'; r.frutas.push(['banana', ult[1] - c.lado * 60, h + 160]); r.doradas.push([c.W / 2, h + 290]); return cierra(c, r, h + 235, -c.lado); },
   // Cajas: hay que soltar los cocos encima. El coco cae hacia el lado contrario al vuelo.
   cajas(c) { const r = vacia(), k = c.k || 'coco', h = c.h + 250; const xs = [X(c, 250), X(c, 0), X(c, -270)], F = altos(c.F).filter((f) => f !== k && f !== 'coco'), f = F.length ? elige(c.az, F) : 'banana';
     r.frutas.push([k, xs[0], h, { renace: 4 }], [f, xs[0] - c.lado * 120, h + 290], [k, xs[1], h + 420, { renace: 4 }], [f, xs[1] - c.lado * 130, h + 690], [k, xs[2], h + 660, { renace: 4 }]);
@@ -128,7 +128,7 @@ export function armar(rec, semilla) {
   const az = azar(semilla * 7919 + 13), W = rec.W || 1240; let h = 0, lado = rec.lado || (az() < 0.5 ? -1 : 1); const lado0 = lado;
   const d = { ramas: [], frutas: [], doradas: [], verduras: [], hongos: [], zonas: [], bloques: [], andantes: [] };
   rec.salas.forEach((n, i) => {
-    const c = { h: h + (i ? 8 : 0), lado, W, az, d: Math.min(1, rec.d + i * 0.04), F: rec.F, V: rec.V || [], k: rec.k }, r = SALAS[n](c), base = d.ramas.length;
+    const c = { h: h + (i ? 8 : 0), lado, W, az, d: Math.min(1, rec.d + i * 0.04), F: rec.F, V: rec.V || [], k: rec.k, solo: rec.solo }, r = SALAS[n](c), base = d.ramas.length;
     if (r.andan) for (const [k, a, b, v] of r.andan) d.andantes.push([(rec.V && rec.V[0]) || 'pepino', 1 + base + k, a, b, v]);
     for (const k of ['ramas', 'frutas', 'verduras', 'hongos', 'zonas', 'bloques']) d[k].push(...r[k]);
     d.posibles = [...(d.posibles || []), ...r.doradas]; h += r.alto + (i ? 8 : 0); lado = r.lado;

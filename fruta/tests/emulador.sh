@@ -41,6 +41,9 @@ naranja portada; sleep 14; foto intro; toca 50 50; sleep 6; naranja elegir; slee
 adb shell dumpsys gfxinfo $A reset >/dev/null || true
 for v in 1 2 3 4 5 6; do toca 80 70; sleep 1; toca 80 70; sleep 1; done; foto juega
 adb shell dumpsys gfxinfo $A | grep -E "Total frames|Janky|percentile" | tee pruebas-android/cuadros.txt || true
+# Un juego quieto también deja la aplicación "abierta": lo dibujado tiene que cambiar.
+adb shell dumpsys webviewupdate | grep -i "current webview" || true
+[ "$(md5sum pruebas-android/portada.png pruebas-android/intro.png pruebas-android/arbol.png pruebas-android/juega.png | cut -d' ' -f1 | sort -u | wc -l)" = 4 ] || { echo "PANTALLA QUIETA"; adb logcat -d | grep -iE "chromium|capacitor" | tail -40; exit 1; }
 adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am start -n $A/.MainActivity; sleep 3; foto vuelve
 adb shell input keyevent KEYCODE_BACK; sleep 2; foto atras; adb shell dumpsys activity activities | grep ResumedActivity | grep -q $A || { echo "ATRÁS CERRÓ EL JUEGO"; adb logcat -d | grep -iE "capacitor|chromium|ActivityTaskManager.*plucoco" | tail -40; exit 1; }
 adb logcat -d > pruebas-android/log.txt; if grep -E "chromium.*(Uncaught|ERROR:CONSOLE)" pruebas-android/log.txt; then exit 1; fi

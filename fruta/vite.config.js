@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: './', server: { host: true },
   build: {
-    target: 'es2022', chunkSizeWarningLimit: 2500,
+    target: 'chrome80', cssTarget: 'chrome80', chunkSizeWarningLimit: 2500,
     assetsInlineLimit: (ruta) => ruta.includes('/arte/'),
     rolldownOptions: { output: { codeSplitting: false, entryFileNames: 'juego.js', assetFileNames: (a) => (/\.(mp3)$/.test(a.names[0]) ? 's/' : /\.webp$/.test(a.names[0]) ? 'i/' : '') + '[name][extname]' } },
   },
