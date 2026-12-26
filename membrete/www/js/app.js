@@ -3,7 +3,8 @@ import { UI, HOJA, OFICIOS, DE_QUE, plazo, impuesto, pct, fecha, fechaCorta, mes
 import { cuadra, TINTAS, acomodar, cargar, lienzo, pdf, tramoSvg, queToco } from './hoja.js';
 import { ico } from './iconos.js';
 import SignaturePad from '../vendor/signature_pad.min.js';
-import { leer, guardar, compartir, mandaTexto, leerFoto, guardarFoto, borrarFoto } from './telefono.js';
+import { sana, abrirLibro } from './libro.js';
+import { leer, guardar, leerAparte, guardarAparte, compartir, mandaTexto, leerFoto, guardarFoto, borrarFoto } from './telefono.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), capa = $('#capa');
 const h = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -16,10 +17,15 @@ const doc = () => E.docs.find(d => d.id === V.id), $$ = (c, m = E.mon) => plata(
 
 // ---- Guardar: a cada cambio, sin botón
 let reloj, cola = Promise.resolve();
+let cerrado = false, relojC, ultima = ''; // cerrado: no se pudo ni leer lo guardado, así que no se escribe encima
 function salvar() { clearTimeout(reloj); reloj = setTimeout(ya, 200); }
-function ya() { clearTimeout(reloj); const s = JSON.stringify(E); cola = cola.then(() => guardar('membrete', s)).catch(() => aviso(t.noGuardo)); return cola; }
+function ya() { clearTimeout(reloj); if (cerrado) return cola; const { v, sig, ...r } = E, s = JSON.stringify({ v, sig, ...r }); cola = cola.then(() => guardar('membrete', s)).then(() => { falla(false); ultima = s; clearTimeout(relojC); relojC = setTimeout(apartar, 1500); }, () => falla(true)); return cola; }
+// Una segunda copia en otro archivo, por si el principal se daña
+async function apartar() { clearTimeout(relojC); const s = ultima; ultima = ''; if (s && E.listo) try { await guardarAparte('ahora', s); } catch (e) { console.warn(e); } }
+// Mientras no se pueda guardar, se dice todo el tiempo, no solo un instante
+function falla(si) { const x = $('#malo'); x.hidden = !si; if (si) { x.innerHTML = `<span>${h(t.noGuardo)}</span><button data-a="reintenta">${h(t.otraVez)}</button>`; } }
 // Al salir de la app, el renglón que se estaba escribiendo también se guarda
-const sale = () => { const r = leerR(); if (r && (r.d || r.p != null)) { poner(r); if (R.i < 0) R.i = doc().lineas.length - 1; } ya(); };
+const sale = () => { const r = leerR(); if (r && (r.d || r.p != null)) { poner(r); if (R.i < 0) R.i = doc().lineas.length - 1; } ya().then(apartar); };
 document.addEventListener('visibilitychange', () => document.hidden && sale()); addEventListener('pagehide', sale);
 let ra; function aviso(s, accion) { clearTimeout(ra); $('#aviso').innerHTML = `<span>${h(s)}</span>` + (accion ? `<button>${h(t.deshacer)}</button>` : ''); if (accion) $('#aviso button').onclick = () => { $('#aviso').innerHTML = ''; accion(); }; ra = setTimeout(() => $('#aviso').innerHTML = '', accion ? 7000 : 3500); }
 
@@ -41,6 +47,7 @@ const barra = (der = '') => `<div class="barra"><button class="vol" data-a="atra
 const L = () => HOJA[doc()?.idioma || E.idioma];
 const tinta = () => `style="--ink:${TINTAS[E.neg.tinta]}"`;
 function pintar(quieto) {
+  if (cerrado) return void (app.innerHTML = `<div class="papel" style="margin-top:20vh"><h1 style="font-size:22px">${t.noAbre}</h1><p style="margin:10px 0 20px">${t.noAbreP}</p><button class="bot lleno" style="width:100%" data-a="recarga">${t.otraVez}</button></div>`);
   t = UI[E.idioma]; document.documentElement.lang = E.idioma; const y = scrollY; clearInterval(vuelta);
   app.innerHTML = { inicio, bienvenida, editar, hoja: vista, membrete, precios, portada }[V.p === 'inicio' && !E.listo ? 'portada' : V.p]();
   if (V.p === 'hoja') mostrar(); else if (V.p === 'editar') cargarFotos(doc()).then(() => document.querySelectorAll('[data-foto]').forEach(x => { x.src ||= F[x.dataset.foto]?.src; })); if (quieto) scrollTo(0, y); crecer(); encajar(); mirar(); ejemplo(); armarPortada(); color();
@@ -128,7 +135,7 @@ function inicio() {
   const m = hoy().slice(0, 7), rm = E.docs.filter(d => d.tipo === 'rec' && (d.env || d.hecho) && d.mon === E.mon && d.fecha.startsWith(m)).reduce((a, d) => a + d.monto, 0);
   const cob = E.docs.some(d => d.mon === E.mon && porCobrar(d)), np = E.docs.length ? lista().length : 0;
   return `<div class="techo" ${tinta()}><div class="barra">${idiomas()}</div><button class="neg" data-a="membrete"><span class="${n.letra}">${h(n.nombre || t.letra0)}</span><small>${t.membrete}</small>${ico('ajuste')}</button></div>
-  <div class="papel lista">${s >= 15 ? `<div class="recado"><span>${t.copiaAviso(s)}</span><button class="lisa" data-a="sacar">${t.sacar}</button></div>` : ''}${E.docs.length ? (cob || np ? `<div class="par">${cob ? `<button data-a="vercob" aria-pressed="${!!V.cob}"><small>${t.cobrar}</small><b>${$$(debe())}</b></button>` : ''}${np ? `<button data-a="verprecios"><small>${t.precios}</small><b>${np}</b></button>` : ''}</div>` : '') + (rm ? `<p class="mes">${h(t.mesRec(mesAnio(hoy(), E.idioma), $$(rm)))}</p>` : '') + (E.docs.length > 7 ? `<input class="busca" id="busca" type="search" value="${h(q)}" placeholder="${t.buscar}" aria-label="${t.buscar}">` : '') + `<div id="filas">${filas()}</div>` : `<div class="vacio"><h1 style="font-size:20px">${t.vacio}</h1><p>${t.vacio2}</p></div><div class="ejemplo" id="ejemplo" aria-hidden="true"></div>`}</div>
+  <div class="papel lista">${E.res ? `<div class="rescate" role="alert"><b>${t.resT}</b><p>${h(t.resP(E.res.n, E.res.f))}</p><div class="lin">${E.res.k ? `<button class="azul" data-a="sacaroto">${t.resG}</button>` : ''}<button class="azul" data-a="resya">${t.resOk}</button></div></div>` : ''}${s >= 15 ? `<div class="recado"><span>${t.copiaAviso(s)}</span><button class="lisa" data-a="sacar">${t.sacar}</button></div>` : ''}${E.docs.length ? (cob || np ? `<div class="par">${cob ? `<button data-a="vercob" aria-pressed="${!!V.cob}"><small>${t.cobrar}</small><b>${$$(debe())}</b></button>` : ''}${np ? `<button data-a="verprecios"><small>${t.precios}</small><b>${np}</b></button>` : ''}</div>` : '') + (rm ? `<p class="mes">${h(t.mesRec(mesAnio(hoy(), E.idioma), $$(rm)))}</p>` : '') + (E.docs.length > 7 ? `<input class="busca" id="busca" type="search" value="${h(q)}" placeholder="${t.buscar}" aria-label="${t.buscar}">` : '') + `<div id="filas">${filas()}</div>` : `<div class="vacio"><h1 style="font-size:20px">${t.vacio}</h1><p>${t.vacio2}</p></div><div class="ejemplo" id="ejemplo" aria-hidden="true"></div>`}</div>
   ${pieNuevo()}`;
 }
 const siguiente = tipo => Math.max(E.sig[tipo], ...E.docs.filter(d => d.tipo === tipo).map(d => d.num + 1));
@@ -264,7 +271,8 @@ function vista() {
 async function anterior(rev) { const d = doc(), x = d.hist.find(y => y.rev === +rev); abrir(`<h2>${h(t.version(x.rev, $$(x.total, d.mon), fechaCorta(x.f, E.idioma)))}</h2><div class="vista" style="padding:14px 0 0"></div><div class="bots"><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`); const v = JSON.parse(x.h), a = acomodar({ ...v, fotosV: await cargarFotos(v) }, E.neg), cs = []; for (let i = 0; i < a.pags.length; i++) cs.push(await lienzo(a, i, 900)); $('#capa .vista')?.replaceChildren(...cs); }
 function archiva(d) { const { hist, ...x } = d; d.hist = [...(hist || []).filter(y => y.rev !== d.rev), { rev: d.rev, f: hoy(), total: d.tipo === 'rec' ? d.monto : totales(d).total, h: JSON.stringify(x) }].slice(-8); }
 function enviada(d) { archiva(d); d.env ||= Date.now(); d.envRev = d.rev; d.tocado = 0; E.sig[d.tipo] = Math.max(E.sig[d.tipo], d.num + 1); }
-async function cargarFotos(d) { for (const k of d?.fotos || []) if (!F[k]) try { F[k] = JSON.parse(await leerFoto(k)); } catch { } return (d?.fotos || []).map(k => F[k]).filter(Boolean); }
+const leerUna = async k => { try { const v = JSON.parse(await leerFoto(k)); return v?.src ? v : null; } catch { return null; } };
+async function cargarFotos(d) { for (const k of d?.fotos || []) if (!F[k]) { const v = await leerUna(k); if (v) F[k] = v; } return (d?.fotos || []).map(k => F[k]).filter(Boolean); }
 function preparar(d) {
   const k = clave(d); if (hechaClave === k) return hecha; hechaClave = k;
   return hecha = (async () => { await cargar(JSON.stringify([d, E.neg.nombre, E.neg.giro, E.neg.dir, E.neg.cuenta]) + (d.idioma === 'ko' ? '가' : '')); const a = acomodar({ ...d, fotosV: await cargarFotos(d) }, E.neg); if (!cuadra(a, d)) throw new Error('cuadra'); return { a, pdf: null }; })();
@@ -348,8 +356,7 @@ async function ponFoto(f) {
   } catch (e) { console.warn(e); aviso(t.noGuardo); }
 }
 const fotosDe = d => [...new Set([...(d.fotos || []), ...(d.hist || []).flatMap(x => JSON.parse(x.h).fotos || [])])]; // también las de versiones ya mandadas
-async function sacar() { const s = { ...E, copia: Date.now(), membrete: 1, fotos: {} }; for (const d of E.docs) for (const k of fotosDe(d)) { const v = F[k] || JSON.parse(await leerFoto(k) || 'null'); if (v) s.fotos[k] = v; } try { const r = await compartir(new Blob([JSON.stringify(s)], { type: 'application/json' }), `Hoja-Firmada-${hoy()}.json`, `Hoja Firmada ${hoy()}`); if (r === 'vista') aviso(t.soloVista); else if (r !== 'no') { E.copia = s.copia; await ya(); pintar(true); if (r === 'descargado') aviso(t.descargado); } } catch { aviso(t.noGuardo); } }
-const sana = d => d && typeof d.id === 'string' && /^\w+$/.test(d.id) && ['cot', 'rec'].includes(d.tipo) && Number.isInteger(d.num) && /^\d{4}-\d\d-\d\d$/.test(d.fecha) && d.cli && typeof d.cli.n === 'string' && Array.isArray(d.lineas) && d.lineas.every(l => typeof l.d === 'string' && (l.p == null || Number.isInteger(l.p) && l.p >= 0) && (l.c == null || l.c > 0)) && (d.monto == null || Number.isInteger(d.monto)) && (d.desc == null || d.desc >= 0) && d.c && HOJA[d.idioma] && MONEDAS[d.mon];
+async function sacar() { const s = { ...E, copia: Date.now(), membrete: 1, fotos: {} }; for (const d of E.docs) for (const k of fotosDe(d)) { const v = F[k] || (await leerUna(k)); if (v) s.fotos[k] = v; } try { const r = await compartir(new Blob([JSON.stringify(s)], { type: 'application/json' }), `Hoja-Firmada-${hoy()}.json`, `Hoja Firmada ${hoy()}`); if (r === 'vista') aviso(t.soloVista); else if (r !== 'no') { E.copia = s.copia; await ya(); pintar(true); if (r === 'descargado') aviso(t.descargado); } } catch { aviso(t.noGuardo); } }
 async function traer(f) {
   try {
     const x = JSON.parse(await f.text()); if (!x.membrete || !Array.isArray(x.docs) || !x.docs.every(sana)) throw 0;
@@ -361,6 +368,8 @@ async function traer(f) {
 
 // ---- Toques
 const A = {
+  recarga: () => location.reload(), reintenta: () => ya(), resya: () => { delete E.res; salvar(); pintar(true); },
+  sacaroto: async () => { try { const s = await leerAparte(E.res.k), r = s ? await compartir(new Blob([s], { type: 'application/json' }), `Hoja-Firmada-archivo-danado-${hoy()}.json`, 'Hoja Firmada') : 'no'; aviso(!s ? t.noPdf : { vista: t.soloVista, descargado: t.descargado }[r] || ''); } catch { aviso(t.noPdf); } },
   atras: () => historia(() => history.back()), cierra,
   idioma: i => { E.idioma = i; if (E.neg.of) { const o = OFICIOS[E.neg.of]; if (Object.values(o).some(v => v[0] === E.neg.giro)) E.neg.giro = o[i][0]; } salvar(); pintar(true); },
   letra: i => { E.neg.letra = i; salvar(); pintar(true); }, tinta: i => { E.neg.tinta = i; salvar(); pintar(true); }, moneda: i => { E.mon = i; salvar(); pintar(true); },
@@ -421,7 +430,15 @@ let entro = null; document.addEventListener('focusin', e => { entro = e.target; 
 
 history.scrollRestoration = 'manual';
 (async () => {
-  try { const s = await leer('membrete'); if (s) { const x = JSON.parse(s); Object.assign(E, x, { neg: { ...E.neg, ...x.neg } }); } } catch (e) { console.warn(e); }
+  let s = null, mal = null; for (let i = 0; i < 3; i++) try { s = await leer('membrete'); mal = null; break; } catch (e) { mal = e; await new Promise(o => setTimeout(o, 250)); }
+  const ap = async k => { try { return await leerAparte(k); } catch { return null; } }, r = abrirLibro(s, [await ap('ahora'), await ap('ayer')]);
+  // No se pudo leer y tampoco hay copia: lo guardado puede estar bien, así que no se toca
+  if (mal && !r) { console.warn(mal); cerrado = true; return pintar(); }
+  if (r) { const { neg, sig, ...x } = r.x; Object.assign(E, x, { neg: { ...E.neg, ...neg }, sig: { ...E.sig, ...sig } }); if (!E.precios) E.precios = {}; if (!TINTAS[E.neg.tinta]) E.neg.tinta = 'azul'; if (!UI.es.letras[E.neg.letra]) E.neg.letra = 'T1'; }
+  if (r && !r.bien) {
+    let k = ''; if (s) for (const i of [1, 2, 3]) if (i === 3 || !await ap('roto' + i)) { try { await guardarAparte('roto' + i, s); k = 'roto' + i; } catch (e) { console.warn(e); } break; }
+    E.listo = 1; E.res = { n: r.n, f: r.faltan, k }; await ya();
+  } else if (s && E.docs.length) guardarAparte('ayer', s).catch(e => console.warn(e)); // la última que abrió bien
   // Al volver de la página de privacidad se sigue donde estaba; si no, se empieza en el inicio
   const v = performance.getEntriesByType('navigation')[0]?.type === 'back_forward' && history.state; if (v?.p && !v.capa && (!v.id || E.docs.some(d => d.id === v.id))) V = v; else history.replaceState({ p: 'inicio', n: 0 }, '');
   E.docs = E.docs.filter(d => d.env || d.id === V.id || (d.ed && !vacia(d))); pintar();

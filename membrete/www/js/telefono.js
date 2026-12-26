@@ -3,6 +3,9 @@ const C = window.Capacitor, nativo = !!C?.isNativePlatform?.(), P = n => C.Plugi
 const N = nativo ? { pref: P('Preferences'), fs: P('Filesystem'), comp: P('Share') } : null;
 export async function leer(k) { return nativo ? (await N.pref.get({ key: k })).value : localStorage.getItem(k); }
 export async function guardar(k, v) { if (nativo) await N.pref.set({ key: k, value: v }); else localStorage.setItem(k, v); }
+// Lo mismo en otro archivo: las copias del libro no pueden dañarse junto con él
+export async function leerAparte(k) { if (!nativo) return localStorage.getItem('membrete-' + k); try { return (await N.fs.readFile({ path: `libro/${k}.json`, directory: 'DATA', encoding: 'utf8' })).data || null; } catch { return null; } }
+export async function guardarAparte(k, v) { if (nativo) await N.fs.writeFile({ path: `libro/${k}.json`, data: v, directory: 'DATA', encoding: 'utf8', recursive: true }); else localStorage.setItem('membrete-' + k, v); }
 // Fotos: en archivos aparte, para no cargar con ellas al abrir la app
 export async function leerFoto(k) { if (!nativo) return localStorage.getItem('foto-' + k); try { return (await N.fs.readFile({ path: `fotos/${k}.txt`, directory: 'DATA', encoding: 'utf8' })).data; } catch { return null; } }
 export async function guardarFoto(k, v) { if (nativo) await N.fs.writeFile({ path: `fotos/${k}.txt`, data: v, directory: 'DATA', encoding: 'utf8', recursive: true }); else localStorage.setItem('foto-' + k, v); }

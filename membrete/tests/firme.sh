@@ -14,7 +14,11 @@ adb() {
 adb shell settings put global hide_error_dialogs 1
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null || true
 # 3) Un teléfono de aquí: hora de Guatemala (de ella salen la moneda y las fechas).
-adb shell cmd alarm set-timezone America/Guatemala
+#    Recién encendido, el servicio de alarmas a veces todavía no la guarda: se insiste hasta un minuto.
+for _ in $(seq 12); do
+  adb shell cmd alarm set-timezone America/Guatemala || true; sleep 1
+  [ "$(adb shell getprop persist.sys.timezone | tr -d '\r')" = America/Guatemala ] && break; sleep 4
+done
 [ "$(adb shell getprop persist.sys.timezone | tr -d '\r')" = America/Guatemala ] || { echo "No se pudo poner la hora de Guatemala"; exit 1; }
 # 4) Al terminar: junta las fotos de Maestro (las guarda en su propia carpeta) y falla si alguna pantalla quedó vacía.
 #    Una pantalla lisa de 1080x2400 pesa unos 22 KB; la más sencilla de nuestras apps, más del doble.

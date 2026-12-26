@@ -16,4 +16,7 @@ adb uninstall $APP; adb logcat -c || true; adb install $APK; sleep 5
 # Lo normal es que Android la traiga solo al instalar. Si el emulador se salta ese paso, se le pide la misma copia a mano
 if [ "$(guardado)" -eq 0 ]; then echo "Android no trajo la copia al instalar; se pide a mano"; adb logcat -d | grep -iE "backup|restore" | tail -25 | cut -c1-220 || true; adb shell am force-stop $APP; adb shell bmgr list sets; adb shell bmgr restore 1 $APP; sleep 3; fi
 ( cd pruebas && maestro test ../tests/flujo-volver.yaml ) || falla
+# El archivo principal dañado de verdad (a la mitad): las hojas vuelven de la copia aparte y la app lo dice
+sleep 3; adb shell am force-stop $APP; adb shell "run-as $APP ls -l files/libro"; adb shell "run-as $APP sh -c 'head -c 400 shared_prefs/CapacitorStorage.xml > cache/x && cat cache/x > shared_prefs/CapacitorStorage.xml'"; [ "$(guardado)" -eq 0 ] || { echo "No se pudo dañar el archivo"; falla; }
+( cd pruebas && maestro test ../tests/flujo-danado.yaml ) || falla
 adb logcat -d | grep -E "FATAL|Uncaught" > pruebas/errores.txt || true; cat pruebas/errores.txt; ! grep -E "FATAL EXCEPTION" pruebas/errores.txt
