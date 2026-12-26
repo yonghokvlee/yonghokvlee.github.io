@@ -98,3 +98,4 @@ button.pregunta{display:flex;align-items:center;justify-content:center;gap:8px}b
 .cuentas dd{white-space:nowrap}
 .sigue small{display:block;font-weight:400;color:var(--suave)}.sigue.deotras{border-top:1px solid var(--raya,#d5d8d3)}
 .papel .pregunta{width:100%;margin:0}
+.mats.compara .chq{visibility:hidden;width:0;min-width:0;padding:0;border:0}.compras button u{font-size:14px;margin-top:2px}.obras.compras .valor{flex:none;width:auto;padding:0;text-align:right;min-height:48px;background:none;border:0}
