@@ -1,0 +1,81 @@
+import { useFonts } from 'expo-font';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import * as StoreReview from 'expo-store-review';
+import { useEffect, useRef, useState } from 'react';
+import { AppState, Platform, Share, View } from 'react-native';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
+import { mostrarCorte, prepararAnuncios } from './src/anuncios';
+import { HAY_AVISOS, pedirAvisos, programarAvisos } from './src/avisos';
+import type { Materia } from './src/data/tipos.ts';
+import { useDatos, type EnCurso } from './src/guardado.ts';
+import { idiomaDelTelefono, ponerIdioma, tr } from './src/idioma.ts';
+import { conSemilla } from './src/logic/azar.ts';
+import { anotarCorte, tocaCorte } from './src/logic/cortes.ts';
+import { diasPara, marcarDia, numDia, verRacha } from './src/logic/dias.ts';
+import { contar, tira } from './src/logic/alcance.ts';
+import { clave, descansar, FOCO, otraDeUbicar, practica, repasos, siguientes, trasTema, peorDe } from './src/logic/camino.ts';
+import { deTema, existe, POR_TEMA, responder } from './src/logic/repaso.ts';
+import { nuevoRitmo } from './src/logic/ritmo.ts';
+import { Bienvenida } from './src/screens/Bienvenida.tsx';
+import { Inicio, type Ir, type Lista } from './src/screens/Inicio.tsx';
+import { Simulacro } from './src/screens/Juegos.tsx';
+import { Ajustes, PantallaTema, type Tema } from './src/screens/Mas.tsx';
+import { Resumen, Subida } from './src/screens/Subida.tsx';
+import { activarSonido } from './src/sonido.ts';
+import { C, TIENDA } from './src/tema.ts';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+type Fin = { curso: NonNullable<EnCurso>; mal: { id: string; s: number }[] };
+
+export default function App() {
+  const [letras, error] = useFonts({ Bar: require('./assets/letras/Barlow_400Regular.ttf'), BarM: require('./assets/letras/Barlow_600SemiBold.ttf'), BarG: require('./assets/letras/BarlowCondensed_700Bold.ttf') });
+  const { datos, cambiar } = useDatos(), [donde, setDonde] = useState<Ir | 'inicio' | 'fin' | 'tema' | 'simulacro'>('inicio'), [tema, setTema] = useState<Tema>({ m: 'len', t: 0 }), [prueba, setPrueba] = useState<Materia>('len'), [dia, setDia] = useState(() => numDia(new Date())), [fin, setFin] = useState<Fin | null>(null);
+  const falladas = useRef<Fin['mal']>([]), listo = (letras || !!error) && !!datos, lista = useRef<Lista>({ abierta: null, y: 0 }).current;
+  useEffect(() => { if (listo) { SplashScreen.hideAsync().catch(() => {}); if (datos!.racha.hechos >= 1) void prepararAnuncios(); } }, [listo]);
+  useEffect(() => { activarSonido(datos?.sonido ?? true); }, [datos?.sonido]);
+  // Si la app amanece abierta, el día cambia solo.
+  useEffect(() => { const s = AppState.addEventListener('change', (x) => { if (x === 'active') setDia(numDia(new Date())); }); return () => s.remove(); }, []);
+  const hoyHecho = !!datos && verRacha(datos.racha, dia).hoyHecho;
+  useEffect(() => { if (datos && HAY_AVISOS) void programarAvisos(datos.avisos, verRacha(datos.racha, dia).viva, hoyHecho); }, [datos?.avisos, datos?.racha, dia]);
+  if (!listo || !datos) return <View style={{ flex: 1, backgroundColor: C.noche }} />;
+  const idioma = datos.idioma || idiomaDelTelefono(); ponerIdioma(idioma);
+
+  const inicio = () => { if (donde !== 'fin') setFin(null); setDia(numDia(new Date())); setDonde('inicio'); };
+  /** Salida de un resultado: el único lugar donde puede aparecer un anuncio de pantalla completa. */
+  const cortar = async (sigue?: Ir) => { const a = Date.now(); if (tocaCorte(datos.cortes, dia, a, datos.racha.hechos) && await mostrarCorte()) cambiar({ cortes: anotarCorte(datos.cortes, dia, a) }); inicio(); if (sigue) setDonde(sigue); };
+  const verTema = (x: Tema) => { setTema(x); setDonde('tema'); };
+  const poner = (c: Pick<NonNullable<EnCurso>, 'ids' | 'propias' | 'por' | 'tema' | 'diag'>, semilla: number) => { falladas.current = []; cambiar(() => ({ curso: { ...c, dia: numDia(new Date()), i: 0, fallas: [], bien: 0, semilla, seg: 0 } })); setDonde('subida'); };
+  /** Las primeras preguntas de una prueba. Se escogen de una en una, según lo que va contestando. */
+  const ubicar = (m: Materia) => { const semilla = Date.now() % 1e6, id = otraDeUbicar(datos.mem, m, [], Math.random); setDia(numDia(new Date())); if (id) poner({ ids: [id], propias: 0, diag: m }, semilla); };
+  /** Seguir lo que quedó a medias; si no hay nada, un repaso. */
+  const seguir = () => {
+    const hoy = numDia(new Date()), c = datos.curso, semilla = Date.now() % 1e6; setDia(hoy);
+    if (c && (c.dia === hoy || c.diag) && c.ids.every(existe) && c.fallas.every(existe) && (c.i < c.ids.length || c.fallas.length)) { falladas.current = c.fallas.map((id) => ({ id, s: c.semilla + c.ids.indexOf(id) })); setDonde('subida'); return; }
+    poner({ ...repasos(datos.mem, datos.mats, hoy, conSemilla(semilla), datos.hechos), propias: 0 }, semilla);
+  };
+  const enPausa = datos.curso && !datos.curso.diag && datos.curso.dia === dia && datos.curso.i > 0 ? datos.curso.tema : undefined;
+  /** Si es el tema que dejó a medias, sigue donde iba en vez de empezar de cero. */
+  const practicar = (x: Tema) => { const semilla = Date.now() % 1e6, { s } = x; if (s !== undefined && enPausa && clave(enPausa) === clave({ ...x, s })) { seguir(); return; } if (s === undefined) { const ids = deTema(datos.mem, x.m, x.t, dia, conSemilla(semilla)); poner({ ids, propias: ids.length }, semilla); } else { const y = { ...x, s }; poner({ ...practica(datos.mem, y, datos.mats, dia, conSemilla(semilla), datos.hechos), tema: y }, semilla); } };
+  const ir = (x: Ir) => (x === 'subida' ? seguir() : setDonde(x));
+  const terminar = (c: NonNullable<EnCurso>) => {
+    const hoy = numDia(new Date()), racha = marcarDia(datos.racha, hoy);
+    // Lo que el inicio anunciaba como «Después» se cumple: antes la lista cambiaba al terminar y parecía otra app.
+    const luego = c.tema ? (({ m, t, s }) => ({ m, t, s }))(siguientes(datos.mem, datos.mats, hoy, 3, datos.hechos, datos.foco, diasPara(datos.prueba, new Date())).find((x) => clave(x) !== clave(c.tema!)) ?? c.tema) : undefined;
+    cambiar({ racha, foco: c.diag ? (datos.foco.m && datos.foco.m !== c.diag && datos.foco.n > 0 && datos.foco.n < FOCO ? datos.foco : { m: c.diag, n: FOCO }) : c.tema ? { ...trasTema(datos.foco, datos.mem, datos.mats, datos.ubicadas, { ...datos.hechos, [clave(c.tema)]: hoy }, c.tema.m), ...(datos.foco.x && clave(datos.foco.x) !== clave(c.tema) ? { x: datos.foco.x } : luego && clave(luego) !== clave(c.tema) ? { x: luego } : {}) } : datos.foco, curso: null, hechos: c.tema ? { ...datos.hechos, [clave(c.tema)]: hoy } : datos.hechos, ubicadas: c.diag && !datos.ubicadas.includes(c.diag) ? [...datos.ubicadas, c.diag] : datos.ubicadas, ritmo: nuevoRitmo(datos.ritmo, c.seg, c.ids.length) }); setFin({ curso: c, mal: falladas.current }); setDonde('fin');
+    if (racha.hechos === 5 && !hoyHecho && Platform.OS !== 'web') setTimeout(() => { StoreReview.requestReview().catch(() => {}); }, 2500);
+  };
+  const compartir = async (texto: string) => { try { await Share.share({ message: `${texto}\n${TIENDA}` }); } catch { try { await (globalThis as { navigator?: { clipboard?: { writeText(s: string): Promise<void> } } }).navigator?.clipboard?.writeText(`${texto}\n${TIENDA}`); } catch { /* nada que hacer */ } } };
+  const contesta = (id: string, bien: boolean) => { cambiar((d) => ({ mem: descansar(responder(d.mem, id, bien, dia), d.curso?.por?.[id], dia) })); };
+  const avisos = async (v: boolean) => { cambiar({ avisos: v && await pedirAvisos(), preguntoAvisos: true }); };
+  const p = { datos, salir: inicio };
+  return <SafeAreaProvider initialMetrics={initialWindowMetrics}><StatusBar style={!datos.mats.length || donde === 'inicio' || donde === 'fin' || donde === 'tema' ? 'light' : 'dark'} />
+    {!datos.mats.length ? <Bienvenida vista={datos.presentada} verla={() => cambiar({ presentada: true })} idioma={idioma} ponerIdioma={(i) => cambiar({ idioma: i })} empezar={(carrera, mats, m) => { cambiar({ carrera, mats }); ubicar(m); }} />
+      : donde === 'subida' && datos.curso ? <Subida curso={datos.curso} otra={() => otraDeUbicar(datos.mem, datos.curso!.diag!, datos.curso!.ids, Math.random)} ya={(id) => !!datos.mem[id]?.e} guardar={(curso) => cambiar({ curso })} responde={(id, bien) => { if (!bien) falladas.current = [...falladas.current, { id, s: datos.curso!.semilla + datos.curso!.i }]; contesta(id, bien); }} salir={inicio} terminar={terminar} />
+      : donde === 'fin' && fin ? <Resumen curso={fin.curso} otra={verTema} mal={fin.mal} datos={datos} sigue={siguientes(datos.mem, fin.curso.diag ? [fin.curso.diag] : datos.mats, dia, 3, datos.hechos, datos.foco, diasPara(datos.prueba, new Date()))} aviso={HAY_AVISOS && !datos.avisos && !datos.preguntoAvisos ? () => { void avisos(true); } : null} listo={() => { if (fin.curso.diag) Object.assign(lista, { abierta: fin.curso.diag, y: -1 }); void cortar(); }} empezar={(x) => { void cortar().then(() => verTema(x)); }}
+          compartir={() => compartir((({ bien, medias, total }) => tr('Ya empecé {a} de los {b} temas de mi prueba para la U, con Satis. Días seguidos: {r}.', { a: bien + medias, b: total, r: datos.racha.racha }))(contar(tira(datos.mem, datos.mats))))} />
+      : donde === 'simulacro' ? <Simulacro {...p} dia={dia} probar={(ids) => poner({ ids, propias: 0 }, Date.now() % 1e6)} de={prueba} guardar={(simu) => cambiar({ simu })} tema={verTema} acabar={() => { void cortar(); }} fin={(m, n, res, sim) => cambiar((d) => ({ racha: marcarDia(d.racha, numDia(new Date())), foco: { m, n: FOCO, x: peorDe(m, res) }, simu: null, sims: { ...d.sims, [m]: sim }, notas: [...d.notas, { m, n, dia }].slice(-60), mem: res.reduce((a, x) => responder(a, x.id, x.bien, dia), d.mem) }))} />
+      : donde === 'tema' ? <PantallaTema key={`${tema.m}${tema.t}${tema.s}`} x={tema} pausa={enPausa} leida={tema.s !== undefined && datos.hechos[clave({ ...tema, s: tema.s })] !== undefined} salir={inicio} cuantas={tema.s === undefined ? [POR_TEMA, 0] : (({ ids, propias }) => [propias, ids.length - propias] as [number, number])(practica(datos.mem, { ...tema, s: tema.s }, datos.mats, dia, conSemilla(1), datos.hechos))} practicar={() => practicar(tema)} /> : donde === 'ajustes' ? <Ajustes {...p} cambiar={cambiar} idioma={idioma} avisos={(v) => { void avisos(v); }} />
+      : <Inicio key={dia} datos={datos} dia={dia} ir={ir} ubicar={ubicar} simulacro={(m) => { setPrueba(m); setDonde('simulacro'); }} abrirTema={verTema} lista={lista} ponerMes={(prueba) => cambiar({ prueba })} />}
+  </SafeAreaProvider>;
+}

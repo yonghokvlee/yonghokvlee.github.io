@@ -1,0 +1,73 @@
+name: satis-android
+# Compila la app para Google Play y la juega en un emulador.
+on:
+  push:
+    branches: ["claude/project-thread-olg60s"]
+    paths: ["satis/src/**", "satis/assets/**", "satis/tests/maestro/**", "satis/tests/*.sh", "satis/App.tsx", "satis/index.ts", "satis/app.json", "satis/package*.json", ".github/workflows/satis-android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: satis-android-${{ github.ref }}
+  cancel-in-progress: true
+# Dos trabajos en paralelo: el paquete para Play (todas las arquitecturas) y la prueba en emulador (solo x86_64).
+jobs:
+  paquete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: satis
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: satis/package-lock.json }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v5
+        with: { cache-read-only: false }
+      - run: npm ci
+      - run: npx expo prebuild -p android --no-install
+      - run: cd android && { ./gradlew --no-daemon bundleRelease || { sleep 60; ./gradlew --no-daemon bundleRelease; }; }
+      - name: Medir lo que baja cada teléfono
+        run: |
+          curl -fsSL -o /tmp/bt.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          ls -l android/app/build/outputs/bundle/release/app-release.aab
+          java -jar /tmp/bt.jar build-apks --bundle=android/app/build/outputs/bundle/release/app-release.aab --output=/tmp/s.apks
+          java -jar /tmp/bt.jar get-size total --apks=/tmp/s.apks --dimensions=ABI
+      - uses: actions/upload-artifact@v6
+        with: { name: satis-aab, path: satis/android/app/build/outputs/bundle/release/app-release.aab }
+  emulador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: satis
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: satis/package-lock.json }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v5
+        with: { cache-read-only: false }
+      - run: npm ci
+      - run: npx expo prebuild -p android --no-install
+      - run: cd android && { ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=x86_64 || { sleep 60; ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=x86_64; }; }
+      - name: Permitir KVM
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: curl -fsSL https://get.maestro.mobile.dev | bash
+      - name: Jugar en el emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, ram-size: 4096M, disable-animations: true, working-directory: satis, script: bash tests/emulador.sh }
+      - name: Revisar permisos y versión de Android
+        if: always()
+        run: |
+          mkdir -p pruebas
+          A=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
+          "$A" dump badging android/app/build/outputs/apk/release/app-release.apk | grep -E "^(package|uses-permission|targetSdk|minSdk|application-label:)" | tee pruebas/paquete.txt
+          # Lista cerrada: cualquier permiso que agregue una librería (también internet) hace fallar la compilación.
+          ! grep "^uses-permission" pruebas/paquete.txt | grep -vE "'(android.permission.(VIBRATE|MODIFY_AUDIO_SETTINGS|POST_NOTIFICATIONS|RECEIVE_BOOT_COMPLETED|WAKE_LOCK)|com.yonghokvlee.satis.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION)'"
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with: { name: pruebas-android, path: satis/pruebas }

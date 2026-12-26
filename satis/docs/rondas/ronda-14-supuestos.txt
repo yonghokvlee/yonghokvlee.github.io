@@ -1,0 +1,9 @@
+supuesto | minutos | aciertos | nota día 30: app / al azar | gana en (de 24) | días pasados de tiempo | criterios que no cumple
+base | 4.5 | 78% | 72.2 / 70.6 | 23 | 11% | ninguno
+olvida el doble de rápido | 4.5 | 74% | 70.3 / 69.5 | 21 | 11% | C1 (gana en 19 de 24)
+olvida la mitad | 4.5 | 81% | 74.4 / 72.5 | 23 | 10% | ninguno
+no mejora por tema | 4.5 | 70% | 59.5 / 58.1 | 24 | 13% | ninguno
+mejora el doble por tema | 4.4 | 84% | 82.3 / 79.2 | 24 | 9% | B3 (Ixchel: acierta 94 %); B3 (Ixchel: acierta 93 %)
+abre la mitad de días | 4.5 | 74% | 64.4 / 63.2 | 24 | 12% | ninguno
+tarda 50 % más | 4.6 | 76% | 67.6 / 66.4 | 23 | 20% | ninguno
+todo en contra | 4.9 | 64% | 55.9 / 55.6 | 23 | 27% | B3 (Kevin: acierta 50 %); C2 (Valeria: 2.6 temas sin ver a los 14 días); B3 (Brandon: acierta 53 %)
