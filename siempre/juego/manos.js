@@ -62,6 +62,12 @@ export function mueve(g, px, py) {
     return true;
   }
   if (g.sa?.dedo) {
+    if (py - g.sa.dedo.y0 > 30 && g.sa.h < 8) {
+      // empuja para abajo como en las otras: se levanta sola y cae, sin esperar a que quite el dedo
+      g.sa.dedo = null;
+      g.sa.sola = 0.01;
+      return true;
+    }
     const h = lim((g.sa.dedo.py - py) * 1.15, 0, ALTO);
     if (((h / 25) | 0) !== ((g.sa.h / 25) | 0)) S.toc();
     g.sa.h = h;

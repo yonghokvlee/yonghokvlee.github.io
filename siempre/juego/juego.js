@@ -64,7 +64,7 @@ const L = {
     manana: 'Mañana',
     fiestas: 'Volver a las fiestas',
     caben: n => `Le cupieron ${n} cosas`,
-    aplaste: 'Hoy se vale aplastar',
+    aplaste: 'Hoy lo aplastado también cuenta',
     lento: '¡Más despacio!',
     suave: '¡Suave, suave!',
     pica: 'Pique la bolsa: que salga el agua',
@@ -100,13 +100,13 @@ const L = {
     jala: ['Jale', 'para arriba'],
     mal: 'Esto no llegó bien:',
     rasgado: 'Se rasgó un poco',
-    mitades: 'Si la bolsa truena, queda la mitad',
+    mitades: 'Si la bolsa truena, pierde la mitad',
     cierre: n => `Cerrar con ${n}`,
     sigue: 'Otra fiesta',
     traer: 'Traer otra vez',
     perfecta: '¡Llegó todo lo que pidieron!',
     llegaron: n => `Llegaron ${n} de 8 encargos`,
-    gente: (a, b) => `${a} invitados y ${b} vecinos`,
+    gente: a => `Vinieron ${a} invitados`,
     rasgo: '¡Se rasgó!',
     sonrian: '¡Sonrían!',
     para: 'Lo que llega entero trae más gente a la fiesta',
@@ -117,7 +117,7 @@ const L = {
     empuja: '¡Empuje con la mano!',
     cabe: '¡SÍ CUPO!',
     uno: '¿Y ESTO?',
-    con: n => `Extra: +${n}`,
+    con: n => `Extra, si quiere: +${n}`,
     unos: n => `¿Y ESTOS ${n}?`,
     tronó: '¡TRONÓ!',
     otra: 'Repetir',
@@ -167,7 +167,7 @@ const L = {
     manana: 'Tomorrow',
     fiestas: 'Back to the parties',
     caben: n => `You fit ${n} things`,
-    aplaste: 'Squash all you want today',
+    aplaste: 'Squashed things count today',
     lento: 'Easy, slow down!',
     suave: 'Gently!',
     pica: 'Poke the bag to let the water out',
@@ -200,13 +200,13 @@ const L = {
     jala: ['Pull', 'up'],
     mal: 'These didn’t make it:',
     rasgado: 'It ripped a little',
-    mitades: 'If the bag bursts, you keep half',
+    mitades: 'If the bag bursts, you lose half',
     cierre: n => `Close with ${n}`,
     sigue: 'Next party',
     traer: 'Bring another',
     perfecta: 'Every wish made it!',
     llegaron: n => `${n} of 8 wishes made it`,
-    gente: (a, b) => `${a} guests and ${b} neighbors`,
+    gente: a => `${a} guests came`,
     rasgo: 'It ripped!',
     sonrian: 'Smile!',
     para: 'Whatever arrives whole brings more guests',
@@ -217,7 +217,7 @@ const L = {
     empuja: 'Push it down!',
     cabe: 'IT FITS!',
     uno: 'THIS TOO?',
-    con: n => `Bonus: +${n}`,
+    con: n => `Optional bonus: +${n}`,
     unos: n => `THESE ${n} TOO?`,
     tronó: 'IT BURST!',
     otra: 'Try again',
@@ -249,7 +249,7 @@ const L = {
   },
   ko: {
     rasgo: '찢어졌어요!',
-    gente: (a, b) => `손님 ${a}명, 이웃 ${b}명`,
+    gente: a => `손님이 ${a}명 왔어요`,
     falto: '놓쳤어요!',
     apriete: '다 들어갔어요. 살살 누르세요',
     juega: '계속하기',
@@ -269,7 +269,7 @@ const L = {
     manana: '내일은',
     fiestas: '잔치로 돌아가기',
     caben: n => `${n}개나 담았어요`,
-    aplaste: '오늘은 막 눌러도 돼요',
+    aplaste: '찌그러져도 개수에 들어가요',
     lento: '천천히요!',
     suave: '살살요!',
     pica: '봉지를 콕 찔러 물을 빼요',
@@ -305,7 +305,7 @@ const L = {
     jala: ['', '위로 빼 주세요'],
     mal: '이건 무사하지 못했어요',
     rasgado: '조금 찢어졌어요',
-    mitades: '봉지가 터지면 절반만 남아요',
+    mitades: '봉지가 터지면 절반을 잃어요',
     cierre: n => `${n}개로 끝내기`,
     sigue: '다음 잔치로',
     traer: '다시 가져오기',
@@ -320,7 +320,7 @@ const L = {
     empuja: '손으로 눌러요!',
     cabe: '다 들어갔다!',
     uno: '이것도 넣어요?',
-    con: n => `덤으로 넣으면 +${n}`,
+    con: n => `더 넣고 싶으면 +${n}`,
     unos: n => `${n}개 더 넣어요?`,
     tronó: '터졌다!',
     otra: '다시 담기',
@@ -501,7 +501,7 @@ const BX = W / 2,
 const avance = AV.leer();
 AV.retomar(avance);
 let estreno = null,
-  nivel = (avance.f == null && G.leer(2, s => !s.casa && avance.r[s.n])?.n) ?? avance.n, // cerró a media repetición: sigue ahí
+  nivel = (avance.f == null ? G.leer(2, s => !s.casa && avance.r[s.n])?.n : null) ?? avance.n, // cerró a media repetición: sigue ahí
   modo = 'juego',
   portada = true,
   reto = null, // la bolsa de hoy, si se está jugando
@@ -931,8 +931,8 @@ const sano = c =>
   extras = () => g.w.cs.filter(c => c.extra).length,
   valor = l =>
     AV.valor(
-      l.map(c => ({ sana: sano(c) || g.entero || c.extra, extra: c.extra })),
-      g.roto || (!g.entero && (g.perdio || g.rasga.length)),
+      l.map(c => ({ sana: sano(c) || c.extra, extra: c.extra })),
+      g.roto || g.perdio || g.rasga.length,
     ),
   vale = () => (g.roto ? 0 : valor(g.w.cs)); // cuánta alegría llega a la fiesta
 const rota = () => g.porque || L.roto;
@@ -961,6 +961,10 @@ function informe() {
   if (!letra || reto || g.roto || limpio()) return;
   letra.k2 = [...(g.perdidas || []), ...g.w.cs.filter(c => !sano(c)).map(c => c.k)].filter(k => C[k]);
   letra.s2 = letra.k2.length ? L.mal : L.rasgado;
+  if (g.entero && valor(g.w.cs) <= 1 + extras()) {
+    letra.s2 += ' −1'; // iba todo entero y el extra dañó algo
+    g.entero = 0;
+  }
 }
 function cupo() {
   g.ata = 0;
@@ -1279,6 +1283,7 @@ const reloj = (c, f = lim(c.mor / hambre(), 0, 1), quien = null, a = lim(c.mor /
   const ro = quien ? 40 : 48,
     col = quien || f > 0.66 ? '#ff4a3a' : f > 0.33 ? '#ffb21e' : '#4fd08a',
     v = quien ? f : 1 - f; // al aguante se le va acabando; al hambre se le va llenando
+  if (portada) return;
   x.save();
   x.translate(c.x, c.y);
   x.globalAlpha = a;
@@ -1984,7 +1989,7 @@ function simular(dt) {
       quieta = Math.abs(q.y - (g.yAnt ?? q.y)) < 0.8;
     g.yAnt = q.y;
     g.alto = q;
-    const sale = q.y < g.boca - (g.fase === 'cupo' ? 56 : mano && g.ata > 0.1 ? 50 : 38); // lo que ya iba cerrando no se pierde por un pelito
+    const sale = q.y < g.boca - (g.fase === 'cupo' ? 56 : mano && g.ata > 0.1 ? 44 : 38); // lo que ya iba cerrando no se pierde por un pelito
     g.asoma = sale;
     g.tSac = sale ? (g.tSac || 0) + (mano || g.sa?.dedo || g.sa?.cae ? 0 : dt) : 0;
     if (g.fase === 'cupo') {
@@ -2757,12 +2762,12 @@ function cuadro(dt) {
       x.restore();
       if (!letra && g.cinta[0]) {
         const mas = reto ? 0 : llegan(valor([...g.w.cs, g.cinta[0]])) - llegan(vale());
-        if (reto && g.w.cs.length > 1) txt(L.mitades, BX, 584, 21, '#ffb4a0');
-        const y = (reto ? 550 : 568) + 4 * Math.sin(T * 6),
+        if (reto && g.w.cs.length > 1) txt(L.mitades, BX, 578, 21, '#ffb4a0');
+        const y = (reto ? 546 : 568) + 4 * Math.sin(T * 6),
           s = reto && g.cinta.length > 1 ? L.unos(g.cinta.length) : mas > 0 ? L.con(mas) : L.uno;
-        txt(s, mas > 0 ? BX - 18 : BX, y, 32, '#fff');
+        txt(s, mas > 0 ? BX - 18 : BX, y, mas > 0 ? 27 : 32, '#fff');
         if (mas > 0) {
-          x.font = '32px Poetsen, DoHyeon';
+          x.font = '27px Poetsen, DoHyeon';
           personita(BX + x.measureText(s).width / 2 + 6, y, '#fff', 1);
         }
       }
@@ -3267,6 +3272,7 @@ const aCasa = () => {
   modo = 'juego';
   nivel = avance.n;
   cliente();
+  window.empezo = 0;
   dispatchEvent(new Event('portada'));
 };
 let vF = 0;
@@ -3407,7 +3413,7 @@ function guia() {
   }
   const callada = g.rara === 'calla' && !portada && !(g.cohetero?.bum > 0.2);
   const al = !callada && !(portada && nivel) && (g.asoma || portada) && !faltan() && g.fase === 'mete' && !M.manda(g),
-    apenas = g.sa && g.sa.n > 0 && g.asoma && g.tSac > 2 && !faltan(); // algo quedó apenas en la orilla: se señala
+    apenas = g.sa && !reto && g.sa.n > 0 && g.asoma && g.tSac > 2 && !faltan(); // algo quedó apenas en la orilla: se señala
   if ((al || apenas) && (!mano || mano.dur > 1.4)) {
     const b = senalada(); // si lleva rato empujando y algo sigue afuera, le dice qué
     if (b && !g.w.cs.some(c => c.encima && !c.ya) && (portada || apenas || (nivel < 3 && g.tAso > 0.7) || g.tAso > 1.6)) {
@@ -3441,7 +3447,10 @@ function guia() {
   const sufre =
     mano &&
     g.fase === 'mete' &&
-    (g.tenso > 0.66 || g.gracia > 0 || g.cuidado > 0 || (!g.roto && (g.w.cs.find(c => c.k === g.jefe && !c.extra)?.ap || 0) > RINDE * 0.5));
+    (g.tenso > (nivel ? 0.7 : 0.95) ||
+      g.gracia > 0 ||
+      g.cuidado > 0 ||
+      (!g.roto && (g.w.cs.find(c => c.k === g.jefe && !c.extra)?.ap || 0) > RINDE * 0.5));
   if (sufre && !letra) txt(L.suave, BX, 640, 36, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });
   else if (mano && nivel < 4 && g.fase === 'mete' && g.ata > 0.12 && !g.asoma && !g.roto && !letra)
     txt(L.aguante, BX, 640, 36, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 20) });
@@ -3560,6 +3569,7 @@ const punto = (px, py, r) => {
 };
 const quitarPortada = () => {
   portada = false;
+  window.empezo = 1; // por si los botones de la portada todavía no cargan
   dispatchEvent(new Event('empieza'));
 };
 dedo({
@@ -3645,7 +3655,7 @@ dedo({
     const enOtra = otra() && px > W - (g.gi ? 130 : 180) && py > 690 - baj,
       boton1 = enOtra || (sacable() && py > 690 - baj);
     if (!boton1 && (E.baja(g, px, py) || M.baja(g, px, py))) return;
-    const c = g.cinta.find(q => !(q.espera > 0) && Math.abs(px - q.x) < 60 && Math.abs(py - q.y) < 66);
+    const c = g.cinta.find(q => !(q.espera > 0) && Math.abs(px - q.x) < 60 && Math.abs(py - q.y) < 66 && !(g.fase === 'cupo' && py > 690)); // ahí manda el botón
     if (c) {
       m = { c, px, py, ix: px, iy: py, ras: [[performance.now(), px, py]] };
       S.caer(2);
