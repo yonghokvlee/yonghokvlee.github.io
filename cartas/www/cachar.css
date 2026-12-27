@@ -144,3 +144,10 @@ fieldset{margin:0 0 16px}fieldset button{width:40px;height:44px;border-radius:12
 .cab .co1{margin-left:auto;min-height:44px;margin-block:-8px;font-size:15px;font-weight:800;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.cab .co1+.sal{margin-left:12px}
 .seguro[data-s]{background:var(--k);color:#fff;border-radius:99px;padding:0 14px;text-decoration:none}
 .velo.gra{align-items:center;justify-content:center;display:flex;padding:14px;z-index:9}.gra img{max-width:100%;max-height:100%;border-radius:12px}
+.cen .preg small{display:block;margin-top:4px;font-size:14px;font-weight:600}.esp{margin-top:8px}.ju.lar .preg small{font-size:12.5px;margin-top:2px}.ju.lar .cen{gap:2px}.ju.lar .dst small{font-size:13px}
+.mesa .de{white-space:normal;overflow-wrap:anywhere;font-size:20px;line-height:1.05;max-height:2.2em}
+.ban figcaption{padding:3px 5px}.caso h2+p{margin-top:5px}fieldset{gap:5px}fieldset button{flex:1 0 28px}
+.quy{font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 8px}.top h2 small{max-width:100%}
+.pla input{border-bottom:3px solid #0000;border-radius:0}.pla input:placeholder-shown{border-bottom:3px dashed #fffc}.pla input::placeholder{color:#fffc}
+.hoja{max-height:100%;overflow-y:auto}.cab .sal{padding-left:10px}
+.ju~.aviso{top:auto;bottom:84px}.ju.lar .dst q{font-size:13px;padding:0}

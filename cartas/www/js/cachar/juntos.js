@@ -8,7 +8,7 @@ export const J = {
     listo: '골랐어!', espera: '{o}의 답을 기다리는 중', sig: '다음', fin: '결과 보기',
     quien: '둘 중 누가 더 이래?', yo: '나',
     si: ['딱 걸렸네!', '딱 걸렸네!'], no: '이건 아니래!', doble: '마지막 문제, 2점!',
-    excusa: ['웃으면 안 돼!', '이랬다 치고 변명해 봐!'], excusaP: ['{n}의 변명을 듣고 웃으면 {n} 1점', '{A}를 웃기면 네가 1점'], rio: ['안 웃었어', '{a} 웃었어!'], risa: ['웃었네!', '웃겼다!'], serio: ['잘 참았어', '안 웃네…'], otraEx: '이런 변명도 있어: “{x}”',
+    excusa: ['웃으면 안 돼!', '이랬다 치고 변명해 봐!'], excusaP: ['{n}의 변명을 듣고 웃으면 {n} 1점', '{A}를 웃기면 네가 1점'], rio: ['안 웃었어', '{a} 웃었어!'], risa: ['웃었네!', '웃겼다!'], serio: ['잘 참았어', '안 웃네…'], otraEx: '이런 변명도 있어: “{x}”', pista: '둘이 똑같이 고르면 안 걸린 사람이 1점',
     ciego: ['몰랐지?', '자백했네'], ciegoP: ['{N} 진짜 이렇대. 언제 그랬는지 물어봐', '{A}한테 언제 그랬는지 말해 줘'],
     niega: ['{N} 아니래!', '정말 아니야?'], niegaP: ['언제 그랬는지 {N}한테 말해 줘', '{a}의 증거를 듣고 다시 골라'], cede: ['아, 맞네', '그래도 아니야'],
     aguanta: ['증거 부족!', '끝까지 버텼네'], terca: ['또 우겼네!', '두 번은 안 통해!'], corrige: '다시 답하기', cambia: '답 바꾸기', otraMana: '다른 버릇으로 바꿀게', una: '우기기는 한 번만 공짜', otraVez: '두 번째 우기기는 {a} 점수', es: '이건 {x}!', esP: '둘이 똑같이 골랐어. {x} 1점', cruz: '서로 상대방이래!', cruzP: '누가 맞는지 증거를 대 봐', santos: '둘 다 자기래!',
@@ -22,7 +22,7 @@ export const J = {
     listo: '¡Listo!', espera: 'Falta que conteste {o}', sig: 'La que sigue', fin: 'Ver quién ganó',
     quien: '¿Quién es más así?', yo: 'Yo',
     si: ['¡Te caché!', '¡Te cacharon!'], no: '¡Esa no!', doble: '¡Última, vale 2 puntos!',
-    excusa: ['¡No te rías!', '¡Inventá una excusa!'], excusaP: ['Si te reís con la excusa, punto para {n}', 'Si {a} se ríe, punto para vos'], rio: ['No se rió', '¡{a} se rió!'], risa: ['¡Te reíste!', '¡Dio risa!'], serio: ['Aguantaste', 'No le dio risa'], otraEx: 'También sirve: “{x}”',
+    excusa: ['¡No te rías!', '¡Inventá una excusa!'], excusaP: ['Si te reís con la excusa, punto para {n}', 'Si {a} se ríe, punto para vos'], rio: ['No se rió', '¡{a} se rió!'], risa: ['¡Te reíste!', '¡Dio risa!'], serio: ['Aguantaste', 'No le dio risa'], otraEx: 'Otra excusa para la próxima: “{x}”', pista: 'Si dicen lo mismo, el punto es para la otra persona',
     ciego: ['¿A que no sabías?', 'Te delataste'], ciegoP: ['{n} dice que sí es así. Preguntale cuándo fue', 'Contale a {a} cuándo fue'],
     niega: ['¡{n} dice que no!', '¿En serio que no?'], niegaP: ['Contale a {n} cuándo le viste hacerlo', 'Oí lo que dice {a} y contestá otra vez'], cede: ['Ah, sí es cierto', 'Igual digo que no'],
     aguanta: ['Se salvó', '¡Te salvaste!'], terca: ['¡Otra vez que no!', '¡Dos veces no se vale!'], corrige: 'Corregir', cambia: 'Cambiar respuesta', otraMana: 'Va otra maña', una: 'Negarlo sale gratis solo una vez', otraVez: 'Ya van dos negadas: suma {a}', es: '¡{x}, sin duda!', esP: 'Dijeron lo mismo. Punto para {x}', cruz: '¡Se echaron la culpa!', cruzP: '¿Quién tiene pruebas?', santos: '¡Cada quien dijo “yo”!',
@@ -36,7 +36,7 @@ export const J = {
     listo: 'Locked in!', espera: 'Waiting for {o}', sig: 'Next', fin: 'See who won',
     quien: 'Which of you does this more?', yo: 'Me',
     si: ['Caught!', 'Caught you!'], no: 'Not this one!', doble: 'Last one, worth 2!',
-    excusa: ['Don’t laugh!', 'Make up an excuse!'], excusaP: ['Laugh at the excuse and {n} gets a point', 'Make {a} laugh and you get a point'], rio: ['No laugh', '{a} laughed!'], risa: ['You laughed!', 'Nailed it!'], serio: ['Stone cold', 'Tough crowd'], otraEx: 'This works too: “{x}”',
+    excusa: ['Don’t laugh!', 'Make up an excuse!'], excusaP: ['Laugh at the excuse and {n} gets a point', 'Make {a} laugh and you get a point'], rio: ['No laugh', '{a} laughed!'], risa: ['You laughed!', 'Nailed it!'], serio: ['Stone cold', 'Tough crowd'], otraEx: 'Another excuse to try: “{x}”', pista: 'If you agree, the other one gets the point',
     ciego: ['You had no idea!', 'You just told on yourself'], ciegoP: ['{n} really does this. Ask when it last happened', 'Tell {a} about the last time'],
     niega: ['{n} says no!', 'Are you sure?'], niegaP: ['Tell {n} exactly when it happened', 'Hear {a} out, then pick again'], cede: ['OK, that’s true', 'Still no'],
     aguanta: ['{n} got away with it', 'You held out'], terca: ['Denied again!', 'Not twice!'], corrige: 'Redo', cambia: 'Change my answer', otraMana: 'Here’s a different one', una: 'Denying is free only once', otraVez: 'Second denial: {a} scores', es: 'It’s {x}!', esP: 'You both agree. Point for {x}', cruz: 'You blamed each other!', cruzP: 'So who has proof?', santos: 'You both blamed yourselves!',
@@ -57,7 +57,7 @@ export async function juega(d, lista, k) {
   const P = k.previo, RONDAS = P?.ron || mezcla();
   const { $, X, f, esc, gente, COL, clase, son, seguro, frente } = k, t = X.j, di = (s, mas) => esc(f(s, { ...d, ...mas })), pts = P?.pts || [0, 0], g = P?.g || [], h = P?.h || [0, 0, 0, 0], bolsa = P?.bolsa || [...lista];
   const q = s => $.querySelector(s), lado = d.v ? ['.jar', '.jab'] : ['.jab', '.jar'], nombre = [d.a, d.n];
-  k.pinta(`<div class="ju ${frente ? 'fr' : ''} ${(d.a + d.n).length > 28 ? 'lar' : ''}"><section class="mi jar"></section><div class="med"><i class="bic"></i></div><section class="mi jab"></section></div>`);
+  k.pinta(`<div class="ju ${frente ? 'fr' : ''} ${[d.a, d.n].some(n => [...n].reduce((s, c) => s + (c > '\u1100' ? 1.7 : 1), 0) > 18) ? 'lar' : ''}"><section class="mi jar"></section><div class="med"><i class="bic"></i></div><section class="mi jab"></section></div>`);
   const ju = q('.ju'), cara = (g, salta) => { q('.bic').innerHTML = gente(d.d, g, k.CARA); if (salta) k.repite(q('.bic'), salta); }, sigue = () => ju.isConnected ? 0 : new Promise(() => { });
   // Dos dedos a la vez no producen «click» en el teléfono: se usa el toque directo, y el click queda para el teclado.
   // Un botón recién puesto no hace caso medio segundo: el toque de «siguiente» no debe contestar lo que viene.
@@ -70,7 +70,7 @@ export async function juega(d, lista, k) {
   const botones = (i, textos, fn) => { const e = document.createElement('div'); e.className = `dos ${textos.length > 2 ? 'cuatro' : ''}`; (textos.length > 2 ? [0, 1, 2, 3] : giro[i] ? [0, 1] : [1, 0]).forEach(j => { const b = document.createElement('button'); b.className = 'bt gr cl'; b.dataset.v = j; b.textContent = textos[j]; toca(b, () => fn(j)); e.append(b); }); q(lado[i]).append(e); };
   let negadas = P?.negadas || 0, frase = ['', ''], vale = 1, ronda = '';
   const dice = (i, a, b = '', c = '', gana) => pon(i, `<div class="cen dst"><small>${esc(frase[i])}</small><h2>${a}${gana === i ? ` <em>+${vale}</em>` : ''}</h2>${b ? `<p>${b}</p>` : ''}${c ? `<q>${c}</q>` : ''}</div>`);
-  const ambos = (a, b, c, gana) => [0, 1].forEach(j => dice(j, [a].flat()[j] ?? a, [b].flat()[j] ?? b, c && (j ? esc(c) : `${esc(d.n)}: ${esc(c)}`), gana));
+  const ambos = (a, b, c, gana) => [0, 1].forEach(j => dice(j, [a].flat()[j] ?? a, [b].flat()[j] ?? b, c && (j ? `“${esc(c)}”` : `${esc(d.n)}: “${esc(c)}”`), gana));
   // Cada mitad contesta sin ver a la otra; con las dos respuestas, un redoble y se destapa.
   const responden = textos => new Promise(ok => {
     const v = [null, null];
@@ -83,14 +83,15 @@ export async function juega(d, lista, k) {
     });
     pide(0); pide(1);
   });
-  const elige = (i, textos) => new Promise(ok => botones(i, textos, ok));
+  // Mientras contesta una sola persona, el otro lado dice a quién se espera.
+  const elige = (i, textos) => new Promise(ok => { q(lado[1 - i] + ' .cen').insertAdjacentHTML('beforeend', `<small class="esp">${di(t.espera, { o: nombre[i] })}</small>`); botones(i, textos, ok); });
   const visto = [], cabeza = (j, h, p) => { visto[j] = [h, p]; pon(j, `<div class="cen"><small>${ronda}</small><h2>${h}</h2><p class="preg">${p}</p></div>`); };
   const guarda = r => k.guarda?.({ ron: RONDAS, pts, g, h, bolsa, negadas, r });
   for (let r = P?.r || 0; r < RONDAS.length && bolsa.length; r++) {
     guarda(r); const antes = JSON.stringify([pts, g, h, bolsa]), negadas0 = negadas, tipo = RONDAS[r], [i] = bolsa.splice(tipo === 'N' ? Math.max(0, bolsa.findIndex(z => !UNA_VEZ.includes(z))) : 0, 1), x = X.c[i], ultima = r === RONDAS.length - 1; let gana = null;
     vale = ultima ? 2 : 1; ronda = ultima ? t.doble : `${r + 1}/${RONDAS.length}`; $.style.setProperty('--c', COL[clase(i)]); cara('Suspicious', 'brinca'); ju.dataset.g = ''; frase = [x[0], x[tipo === 'Q' ? 0 : 3]];
     if (tipo === 'Q') {
-      [0, 1].forEach(j => cabeza(j, esc(x[0]), t.quien)); const [a, b] = await responden([0, 1].map(j => [nombre[1 - j], t.yo])); await sigue(); // 1 = yo
+      [0, 1].forEach(j => cabeza(j, esc(x[0]), `${t.quien}<small>${t.pista}</small>`)); const [a, b] = await responden([0, 1].map(j => [nombre[1 - j], t.yo])); await sigue(); // 1 = yo
       if (a !== b) { const es = a ? 0 : 1; gana = 1 - es; if (es) g.push(i); ambos(di(t.es, { x: nombre[es] }), di(t.esP, { x: nombre[gana] }), es ? x[1] : '', gana); son.sello(); cara(es ? 'ConcernedFear' : 'SmileBig', 'susto'); }
       else { ambos(a ? t.santos : t.cruz, t.cruzP); son.pasa(); cara('SmileLol', 'brinca'); }
     } else if (tipo === 'N') { // la persona dice cuántas veces y la otra le adivina

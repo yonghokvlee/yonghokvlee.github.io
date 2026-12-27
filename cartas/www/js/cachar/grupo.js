@@ -51,7 +51,7 @@ export function grupo(k, previo) {
     pinta(); q('.in').onclick = k.inicio; q('.mas1').onclick = () => { son.tic(); l.push(nuevo(l)); pinta(true); }; if (q('.pas')) q('.pas').onclick = () => { son.tic(); premios(mem.lee('fiesta')); };
     q('.va').onclick = () => { // las filas vacías de más no cuentan
       const con = l.filter(p => p.n.trim()); if (con.length < MIN) { const e = [...$.querySelectorAll('.per input')].find(x => !x.value.trim()); e.placeholder = t.faltan; e.classList.add('mal'); e.focus(); return; }
-      const g = []; for (const p of con) { let n = p.n.trim(), i = 2; const n0 = n; while (g.some(o => o.n === n)) n = `${n0} ${i++}`; g.push({ n, d: p.d }); } son.tic(); mem.pon('grupo', g); juega(g);
+      const g = []; for (const p of con) { let n = p.n.trim(), i = 2; const n0 = n; while (g.some(o => o.n === n)) n = `${n0} (${i++})`; g.push({ n, d: p.d }); } son.tic(); mem.pon('grupo', g); juega(g);
     };
   }
 
@@ -154,7 +154,7 @@ export function grupo(k, previo) {
     for (let j = 0; j < N; j++) {
       const x = 30 + (j % cols) * (an2 + 20), yy = y0 + Math.floor(j / cols) * alto; g.fillStyle = K; g.beginPath(); g.roundRect(x, yy, an2, alto - 12, 24); g.fill(); g.fillStyle = COL[z.premio[j] == null ? 0 : clase(z.premio[j])]; g.beginPath(); g.roundRect(x + 5, yy + 5, an2 - 10, alto - 22, 19); g.fill();
       g.drawImage(await k.imagen(cabeza(z.g[j], z.premio[j] == null ? 'Cute' : 'Cheeky').replace('<svg ', '<svg width="680" height="680" ')), x + 12, yy + (alto - 12 - lado) / 2, lado, lado);
-      g.fillStyle = K; g.textAlign = 'left'; const xt = x + lado + (cols > 1 ? 16 : 26), mx = an2 - lado - (cols > 1 ? 28 : 44), m = yy + (alto - 12) / 2; pon(titulo(z, j), xt, m + 2, mx, 50, T); pon([z.g[j].n, (z.veces[j] || !z.ojo[j]) && t.puntos(z.veces[j]), z.ojo[j] && z.premio[j] != null && t.listillo].filter(Boolean).join(' · '), xt, m + 46, mx, 33, A);
+      g.fillStyle = K; g.textAlign = 'left'; const xt = x + lado + (cols > 1 ? 16 : 26), mx = an2 - lado - (cols > 1 ? 28 : 44), m = yy + (alto - 12) / 2; pon(titulo(z, j), xt, m + 2, mx, 46, T); pon([z.g[j].n, (z.veces[j] || !z.ojo[j]) && t.puntos(z.veces[j]), z.ojo[j] && z.premio[j] != null && t.listillo].filter(Boolean).join(' · '), xt, m + 48, mx, 40, A);
     }
     g.fillStyle = K; g.fillRect(0, H - 128, W, 128); g.fillStyle = '#fff'; g.textAlign = 'center'; pon(y ? f(t.pie, { p: t.penas[z.p] }) : X.lema, W / 2, H - 48, 980, 48, A);
     return c;
