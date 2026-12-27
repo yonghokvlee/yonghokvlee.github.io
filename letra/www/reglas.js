@@ -27,7 +27,7 @@ export const clase = (g, o) => {
 };
 export const idioma = l => {
   L = l; const i = ["es", "en", "ko"].indexOf(l) + 1;
-  COSAS = P.map(p => { const n = p[i].map(w => w.replace("*", "")); return { k: p[0], n, l: n.map(inicial), ok: p[i].map((w, j) => !j || w[0] === "*") }; });
+  COSAS = P.filter(p => p[0] !== "1f319" && (L === "ko" || p[0] !== "1f359")).map(p => { const n = p[i].map(w => w.replace("*", "")); return { k: p[0], n, l: n.map(inicial), ok: p[i].map((w, j) => !j || w[0] === "*") }; });
   LETRAS = [...new Set(COSAS.map(o => o.l[0]))].filter(l => COSAS.filter(o => clase({ tipo: "letra", l }, o) === 1).length >= 7);
 };
 /** Un antojo nuevo del tipo pedido, con sus cosas buenas y malas; evita lo que está en `usadas`. */
