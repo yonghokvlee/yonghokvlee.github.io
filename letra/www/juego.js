@@ -74,7 +74,7 @@ let ultClic = -1e9; document.addEventListener("click", e => { const b = e.target
 
 // ---- geometría del duelo ----
 const geo = () => { const off = (H - sT - sB) * .085, k = ves.cara, n = k.cabezas || 1, sc = .8 * u, ey = sT + 112 * u - ri.p * off, chin = ey + k.al / 2 * sc * (n > 1 ? 1.24 / n * 1.5 : 1), b = H - sB * .5 + 14 * u - yo.p * off, s = u * .9; return { sc, ey, chin, rB: ey + bocaDe(k)[1] * sc, b, s, yB: b - 100 * s, top: b - 212 * s, L: chin + 34 * u, T: chin + 92 * u, B: b - 212 * s - 2 * u }; };
-const donde = (c, g) => { const [a, b] = lugar(c, d.t, d.con("iman")); return [a * W + c.ox, mez(g.T, g.B, b) + c.oy]; };
+const donde = (c, g) => { const [a, b] = lugar(c, d.t, d.con("iman")); const Y = mez(g.T, g.B, b) + c.oy; return [a * W + c.ox, c.bomba || c.tipo === "lluvia" || c.tipo === "sube" ? Y : M.max(Y, g.L + 24 * u + tam(c) * .46)]; }; // nada se esconde detrás del letrero salvo lo que cae o sube
 const tam = c => 84 * u * c.tam;
 
 // ---- paso ----
