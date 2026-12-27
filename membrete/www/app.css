@@ -132,3 +132,4 @@ button.tot{width:100%}
 .ve2 svg{margin-left:auto}#deuda .mas{padding-left:0;padding-right:0}
 .aire{height:20px;flex:none}
 .fila .m.medio{color:var(--gris);font-weight:400}
+.modelos .op{gap:0 20px}.modelos .op button{display:inline-block;width:auto;border:0;min-height:48px;padding:0}.modelos .op{margin-top:2px}
