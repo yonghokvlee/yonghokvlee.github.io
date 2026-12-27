@@ -366,3 +366,11 @@ test("ronda once: fechas de pago, María, relevos y fechas que ya pasaron", () =
   const h = mk(["Ana", "Leo", "Eva"]); for (const p of h.people) L.toggle(h, p.id); L.close(h, 300); const n = L.replace(h, "p0", "Rosa"); L.reopen(h); eq([L.swap(h, 0, 1), L.past(h).includes(n)], [false, false]);
   const d = mk(["Uno", "Dos", "Tres"]); for (const p of d.people) L.toggle(d, p.id); L.close(d, 300); L.retirar(d, "p2"); L.devolver(d, L.porDevolver(d)[0], ["p0"], false); eq(L.conDevuelto(d), ["p2"]);
 });
+test("ronda doce: fechas junto al nombre, encabezados de Excel y dinero devuelto por error", () => {
+  const r = readList("Q200 mensual\n1. Edgar 15 de enero\n2. Julio 15 de febrero\n3. Ana 15 de marzo", now); eq(r.rows.map(x => [x.name, x.fecha]), [["Edgar", "2027-01-15"], ["Julio", "2027-02-15"], ["Ana", "2027-03-15"]]);
+  const m = readList("Q200\n1. Edgar enero\n2. Julio febrero\n3. Ana marzo", now); eq([names(m), m.start], [["Edgar", "Julio", "Ana"], "2027-01-31"]);
+  eq(readList("No.\tNombre\tPago\n1\tAna\tsí\n2\tBeto\tno\n3\tEva\tsí", now).rows.map(x => [x.name, x.paid]), [["Ana", true], ["Beto", false], ["Eva", true]]); eq(names(readList("Nombre\nAna\nBeto\nCaro", now)), ["Ana", "Beto", "Caro"]);
+  eq(names(readList("Q500\nAna\nBeto, 500 abonó\nCaro", now)), ["Ana", "Beto", "Caro"]); eq(readList("Q300\nAna debe 2 cuotas\nBeto\nCaro", now).rows[0].late, -2);
+  const g = mk(["Uno", "Dos", "Tres", "Cuatro"]); for (const p of g.people) L.toggle(g, p.id); L.close(g, 400); L.toggle(g, "p3"); L.retirar(g, "p3"); const h = L.porDevolver(g)[0]; L.devolver(g, h, [], true); const x = g.hechos.at(-1);
+  L.reopen(g); eq([L.received(g, 0), L.pot(g, 0), L.resta(L.porDevolver(g)[0]).mano, L.resta(L.porDevolver(g)[0]).de.length], [300, 300, 100, 0]); eq(L.noDevuelto(g, x.at, "p3"), true); eq(L.resta(L.porDevolver(g)[0]).mano, 200);
+});

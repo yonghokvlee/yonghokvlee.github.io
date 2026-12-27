@@ -21,7 +21,7 @@ const PHONE = /((?<!\d)01[016-9][\s-]?\d{3,4}[\s-]?\d{4}(?!\d)|\+\d[\d\s-]{8,}\d
 const AMOUNT = /(?<![\p{L}\d])Q\.?\s*(\d+(?:[.,]\d+)*)|(?<![\d/])(\d+(?:[.,]\d+)*)\s*(?:quetzales|q\b|gtq|케찰)/iu;
 /** Una cuota sin la Q: "500 c/u", "son 500 cada quincena", "cuota 500", "250 semanal", "250 x semana". */
 const BARE = /(?:(?:semanal|quincenal|mensual|(?:cada|por)\s+(?:semana|quincena|mes)|weekly|monthly|매주|격주|매달)(?!\p{L})\s*(?:de\s+)?((?:\d{2,}(?:[.,]\d+)*|\d(?:[.,]\d+)+))(?![\d/]|\s*(?:de\s|personas|n[uú]meros|people|명)))|(?<![\d/])((?:\d{2,}(?:[.,]\d+)*|\d(?:[.,]\d+)+))\s*(?=(?:(?:x|por|a la|al|cada|c?\/)\s*)?(?:semanal|semana(?!s)|quincenal|quincena(?!s)|quince(?!\p{L})|ocho d[ií]as|mensual|mes(?!\p{L}))|weekly|a week|per week|bi-?weekly|every two weeks|monthly|a month|per month|매주|격주|매달|매월)|(?<![\d/])(\d+(?:[.,]\d+)*)\s*(?:c\/u|cada|por persona|each|per person|씩)|(?:cuota|aporte|ponemos|son|amount|share)\s*(?:es|son|de|:)*\s*(?:de\s*)?((?:\d{2,}(?:[.,]\d+)*|\d(?:[.,]\d+)+))(?!\s*(?:personas|n[uú]meros|people|turnos))/iu;
-const PART = /(?:(?<=\s)(?:ya|solo|s[oó]lo|apenas|nada m[aá]s)\s+)?(?:me\s+)?(?:pag[oó]|puso|abon[oó]|di[oó]|paid)\s*(?:Q\.?\s*)?(\d+(?:[.,]\d+)*)|(?:Q\.?\s*)?(\d+(?:[.,]\d+)*)\s*냄/iu, GOT = /(?<!\p{L})(?:ya\s+)?(?:recibid[oa]|re[cs]i[bv]i[oó]?|re[cs]ibí|entregad[oa]|cobr[oó]|cobrad[oa]|received|got it|일부만 받음|받음|받았음)(?!\p{L})/iu;
+const PART = /(?:(?<=\s)(?:ya|solo|s[oó]lo|apenas|nada m[aá]s)\s+)?(?:me\s+)?(?:pag[oó]|puso|abon[oó]|di[oó]|paid)\s*(?:Q\.?\s*)?(\d+(?:[.,]\d+)*)|(?:Q\.?\s*)?(\d+(?:[.,]\d+)*)\s*(?:냄|abon[oó](?!\p{L}))/iu, GOT = /(?<!\p{L})(?:ya\s+)?(?:recibid[oa]|re[cs]i[bv]i[oó]?|re[cs]ibí|entregad[oa]|cobr[oó]|cobrad[oa]|received|got it|일부만 받음|받음|받았음)(?!\p{L})/iu;
 const COMPARTE = /[\s,(–-]*(?<!\p{L})(?:(?:van\s+)?(?:la\s+)?mitad\s+(?:y\s+(?:la\s+)?(?:otra\s+)?mitad|cada\s+(?:un[oa]?|quien)(?!\p{L})|una?\s+y\s+mitad\s+(?:la\s+)?otr[ao])|media\s+(?:mano|cuota|parte)(?:\s+cada\s+(?:un[oa]?|quien))?(?!\p{L})|a\s+medias|half\s+and\s+half|half\s+each|반반|절반씩)\)?/iu;
 const NUM = /^\s*(?:#|n[°ºo]\.?\s*)?(\d{1,2})(?:(?:[1-3]?(?:ro|do|er|ra|da|to|ta|mo|ma|vo|va|no|na|st|nd|rd|th))(?=[\s.)-]+\p{L})|번(?:째)?(?=[\s.):-]))?\s*(?:\uFE0F?\u20E3|[.)°º-]|:)?\s*(?=[^\d\s/월])/iu;
 /** "4 y 7 Carmen": una persona con dos números. */
@@ -50,7 +50,7 @@ const VOY = /^(?:yo(?:\s+(?:tambi[eé]n|le\s+entro|entro|quiero|juego|participo|
 const delChat = l => { const m = l.match(chatHead); if (!m) return l; const s = l.slice(m[0].length).trim(), de = m[0].replace(/^\s*\[[^\]]*\]\s*/, "").replace(/^.*?\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.?\s*m\.?)?\]?\s*(?:-\s*)?/i, "").replace(/:\s*$/, "").trim(); return VOY.test(s) && /\p{L}/u.test(de) ? de : NADA.test(s) ? "" : s; };
 /** "Enero: Lic. Ovalle", una lista sin números donde el mes dice el turno; "1. Wendy - febrero". */
 const MESINI = re(`^\\s*${MES}\\s*[-–:]\\s*(?=\\p{L})`), MESFIN = re(`(?<!\\d\\s*)[-–(,:]\\s*${MES}\\)?\\s*$`);
-const MESCOLA = /(?<=\p{L}{2}|\s[x×]\d)\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|january|february|march|april|june|july|august|september|october|november|december)(?=[^\p{L}\d]*$)/iu;
+const MESCOLA = /(?<=\p{L}{2}|\s[x×]\d)(?<!\d\s*[°ºo]?\s*(?:de|-|\/))\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|january|february|march|april|june|july|august|september|october|november|december)(?=[^\p{L}\d]*$)/iu;
 /** "los 5 de cada mes": el día acordado. */
 const DIAMES = /[,.]?\s*(?:(?:los|el|cada)\s+)?(?:d[ií]as?\s+)?(?<!\d)(\d{1,2})\s+(?:de\s+cada|del|cada)\s+mes(?!\p{L})/iu;
 /** "mensual, fin de mes": se entrega el último día. */
@@ -87,8 +87,11 @@ const NORMA = /(?<!\p{L})(?:multas?|recargos?|sanci[oó]n|penalty|late fee)(?!\p
 const AVISO = /(?<!\p{L})(?:encargad|administrad|tesorer|organizador|responsable|recaudador|coordinador|feliz|bendici|salud|gracias|suerte|[aá]nimo|atte|atentamente|todos|todas|ojo|nota|importante|favor|disculp|perd[oó]n|dios|am[eé]n|urgente|aviso|puntual|no\s|hay|ya|si\s|que\s|cuando|please|thanks|happy|everyone|note)|님들|여러분|감사|부탁|주세요|합니다|해요/iu;
 const nombreSolo = l => { const g = /^\s*[-•·]\s*/.test(l), s = l.replace(/^\s*[-•·]\s*/, "").replace(/\([^)]*\)|\s*[:,].*$/g, " ").replace(TICK, " ").replace(CROSS, " ").replace(PART, " ").replace(LATER, " ").replace(AMOUNT, " ").replace(PHONE, " ").replace(/[\p{Extended_Pictographic}\uFE0F]/gu, " ").trim(); return s.length > 1 && s.split(/\s+/).length <= 4 && /^\p{L}[\p{L}.'’ ]*$/u.test(s) && !AVISO.test(s) && !META.test(s) && !FREQ.some(([, x]) => x.test(s)) && !CUENTA.test(s) && (g || /[가-힣]/.test(s) || s.split(/\s+/).every(w => /^\p{Lu}/u.test(w) || /^(?:de|del|la|las|los|y|don|do[nñ]a)$/i.test(w))); };
 
+const ENCABEZADO = /^[^\S\n]*(?=[^\n]*(?:nombre|name|이름))(?:(?:no|n[°ºo]|#|n[uú]m(?:ero)?|nombres?(?:[ ]+completos?)?|names?|pag[oó]|paid|tel[eé]fono|phone|cuota|fecha|date|turno|turn|persona|이름|번호|순서|전화)\.?[^\S\n]*[:,;|]?[^\S\n]*)+(?:\n|$)/iu;
 export function readList(text, now = new Date()) {
   const r = { name: "", amount: 0, freq: "", turn: null, rows: [], skipped: [], marks: 0, mismos: [], huecos: [], dudas: [], partidas: [], how: "" }; let dates = [], startDate = null;
+  // Copiado de una hoja de cálculo: el encabezado no es una persona, y la última columna dice sí o no.
+  text = text.replace(/\t[ ]*(s[ií]|yes|x|ok)[ ]*$/gimu, " ✅").replace(/\t[ ]*no[ ]*$/gimu, "").replace(ENCABEZADO, "").replace(/,\s*(?=(?:Q\.?\s*)?\d[\d.,]*\s*abon[oó])/giu, " ");
   const lines = text.replace(/🔟/gu, "10. ").replace(/(?:US)?\$\s*(?=\d)/g, "Q").replace(/\(\+?(\d{2,3})\)\s*(?=\d{4})/g, "+$1 ").replace(/(?:\d\uFE0F?\u20E3)+/gu, x => x.replace(/\D/g, "") + ". ").split(/\n+/).map(l => l.replace(/~([^~\n]+)~/g, (x, a, i, todo) => (/\p{L}/u.test(todo.replace(x, " ").replace(/^\s*\d+/, "")) ? (r.skipped.push(a.trim()), " ") : a))).flatMap(corrido).map(delChat).map(clean).map(l => l.replace(/^(?:(?!\d|👉)[\p{Extended_Pictographic}\uFE0F\u200D]\s*)+(?=.*\p{L})/u, "")).map(via).filter(Boolean);
   // "Turno 1 - Rosa", "Número 2: Paco": es el número del turno. Una sola línea así es un aviso.
   const TN = /^\s*(?:turno|n[uú]mero|n[uú]m\.?|turn|number)\s*#?\s*(\d{1,2})\s*[-–:.)]+\s*(?=\p{L})/iu; if (lines.filter(l => TN.test(l)).length > 1) for (const [i, l] of lines.entries()) lines[i] = l.replace(TN, "$1. ");
@@ -124,7 +127,7 @@ export function readList(text, now = new Date()) {
     const num = hasNum ? +raw.match(NUM)[1] : 0;
     let l = hasNum ? raw.replace(NUM, "") : raw.replace(/^[-•·]\s*/, "");
     if (useNum && !hasNum && i > conNum.indexOf(true) && nombreSolo(raw)) { const n = r.rows.length; addRow(l, raw); if (r.rows.length > n) (r.sinNum ??= []).push(r.rows.at(-1).name); continue; }
-    const meta = !hasNum && !esMes[i] && (useNum || conMes || (soloDias && !(takeDate(l)?.i < 3) && !LATER.test(l) && !TICK.test(l)) || (META.test(l) && !DICE.test(l) && !PORVER.test(l)) || FREQ.some(([, x]) => x.test(l)));
+    const meta = !hasNum && !esMes[i] && (useNum || conMes || (soloDias && !(takeDate(l)?.i < 3) && !LATER.test(l) && !TICK.test(l)) || (META.test(l.replace(LATER, " ")) && !DICE.test(l) && !PORVER.test(l)) || FREQ.some(([, x]) => x.test(l)));
     if (meta) readMeta(l, i); else if (!useNum && l.includes(",") && l.replace(AMOUNT, "").includes(",") && !hasNum && !DICE.test(l)) renglon(l, raw); else l.split(/\s*;\s*/).forEach(x => addRow(x, raw, num));
   }
   /** "Sandra Xiquin, la Negra" en una lista de un nombre por renglón es un apodo; "Ana, Beto" ahí mismo son dos, y se avisa. */
@@ -146,7 +149,7 @@ export function readList(text, now = new Date()) {
     const d = !k && takeDate(s); if (d) { if (/empie|empez|inici|start|begin|desde|시작/iu.test(s) || !startDate) startDate = d; s = d.rest; hit = true; }
     const list = s.match(/(?:participantes|integrantes|somos|members|명단)\s*:?\s*(.+)/iu);
     if (list && /,|\sy\s/.test(list[1])) return list[1].split(/\s*,\s*|\s+[ye]\s+/u).forEach(x => addRow(x, l));
-    const limpio = x => tidy(x.replace(/(?:ya\s+)?(?<!\p{L})vamos\s+(?:por|en|con)(?:\s+(?:el|la))?\s*$/iu, " ").replace(/(?:\s*,)+\s*(?=,|$)/g, "").replace(/^.{0,30}?(?<!\p{L})(?:les\s+(?:paso|dejo|mando|comparto)|aqu[ií]\s+(?:est[aá]|va|les\s+dejo)|(?:est[ae]|[eé]sta)\s+es)\s+(?:la\s+)?lista\s+(?:del?|para)\s+(?:el\s+)?/iu, "").replace(/[,.\s]+(?:empie[zc]|empe[zc]|inici)\p{L}*.*$/iu, " ").replace(/\d{1,2}\s+(?:personas|participantes|integrantes|n[uú]meros|turnos|cupos|people|members|명)(?!\p{L})|(?:cuota|aporte)s?(?:\s+de)?|cada (?:quien|uno)(?: pone)?|^\s*lista(?: del?)?(?=\s)|(?<!\p{L})(?:starts?|begins?|시작)(?!\p{L}).*$|(?<!\p{L})(?:desde|a partir de|from|since|on)(?:\s+(?:el|del))?(?:\s+(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|\p{L}+day))?\s*$|\bde?\s*$/giu, " ")), trozos = partir(limpio(s)).filter(x => /\p{L}{2}/u.test(x) && !/^(?:el|los|on|the)\s+\d/iu.test(x)); let t = limpio(s.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, " ")); // lo que queda puede ser el nombre del cuchubal
+    const limpio = x => tidy(x.replace(/(?:ya\s+)?(?<!\p{L})vamos\s+(?:por|en|con)(?:\s+(?:el|la))?\s*$/iu, " ").replace(/(?:\s*,)+\s*(?=,|$)/g, "").replace(/^.{0,30}?(?<!\p{L})(?:les\s+(?:paso|dejo|mando|comparto)|aqu[ií]\s+(?:est[aá]|va|les\s+dejo)|(?:est[ae]|[eé]sta)\s+es)\s+(?:la\s+)?lista\s+(?:del?|para)\s+(?:el\s+)?/iu, "").replace(/[,.\s]+(?:empie[zc]|empe[zc]|inici)\p{L}*.*$/iu, " ").replace(/\d{1,2}\s+(?:personas|participantes|integrantes|n[uú]meros|turnos|cupos|people|members|명)(?!\p{L})|(?:cuota|aporte)s?(?:\s+de)?|cada (?:quien|uno)(?: pone)?|^\s*lista(?: del?)?(?=\s)|(?<!\p{L})(?:starts?|begins?|시작)(?!\p{L}).*$|(?<!\p{L})(?:부터|까지)(?!\p{L})|(?<!\p{L})(?:desde|a partir de|from|since|on)(?:\s+(?:el|del))?(?:\s+(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|\p{L}+day))?\s*$|\bde?\s*$/giu, " ")), trozos = partir(limpio(s)).filter(x => /\p{L}{2}/u.test(x) && !/^(?:el|los|on|the)\s+\d/iu.test(x)); let t = limpio(s.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, " ")); // lo que queda puede ser el nombre del cuchubal
     if (!useNum && t.split(",").length > 2) { if (trozos.length > 1) return trozos.forEach(x => addRow(x, l)); t = trozos[0] || ""; } // "familia, Q1,000 cada mes, el 15": solo hay un nombre, y es el del grupo
     if (!r.name && (!k || k[4]) && (i === 0 || /cuch[uú]|tanda/iu.test(t)) && !/hola|buen[oa]s|buen d[ií]a|\?|qui[eé]n|empie|empez|somos|le toca|pagar/iu.test(t) && (t.length > 2 || /^[가-힣]{2}$/.test(t)) && t.length <= 60) r.name = t === t.toUpperCase() ? titulo(t) : t[0].toUpperCase() + t.slice(1); else if (!hit && (!r.rows.length || /\d|[✅✔]/u.test(l))) r.skipped.push(l);
   }
@@ -168,9 +171,9 @@ export function readList(text, now = new Date()) {
     if (YO.test(s) && /\p{L}/u.test(tidy(s.replace(YO, " ")))) { row.yo = true; s = s.replace(YO, " "); }
     const cola = s.match(COLA); if (cola && /\p{L}/u.test(s.slice(0, cola.index))) { row.cola = 1; if (!row.late && !row.short) r.dudas.push(clean(raw)); s = s.replace(cola[0], " "); } // "Brayan d la semana pasada": no se sabe si debe o si pagó, así que se pregunta
     if (AQUI.test(s) && !/debe|falta/iu.test(s)) row.aqui = 1;
-    const mes = num && s.match(re(`^\\s*${MES}\\s*[-–:]\\s*(?=\\p{L})`)); if (mes) { s = s.slice(mes[0].length); (r.meses ??= []).push(mon(mes[1])); }
+    const mes = num && !MESFIN.test(s) && s.match(re(`^\\s*${MES}\\s*[-–:]\\s*(?=\\p{L})`)); if (mes) { s = s.slice(mes[0].length); (r.meses ??= []).push(mon(mes[1])); }
     const nota = s.match(NOTA); if (nota && /\p{L}{2}/u.test(s.slice(0, nota.index))) { if (!AQUI.test(nota[0])) r.dudas.push(clean(raw)); s = s.slice(0, nota.index); }
-    const fin = (num || finMes > 1) && s.match(MESFIN); if (fin && /\p{L}{2}/u.test(s.slice(0, fin.index))) { (r.meses ??= []).push(mon(fin[1])); s = s.slice(0, fin.index); }
+    const fin = (num || finMes > 1) && s.match(MESFIN); if (fin && /\p{L}{2}/u.test(s.slice(0, fin.index))) { (r.meses ??= []).push(mon(fin[1])); if (!r.rows.length) r.mes1 = 1; s = s.slice(0, fin.index); }
     const p = s.match(PHONE); if (p) { row.phone = p[0].replace(/\D/g, ""); s = s.replace(p[0], " "); }
     const a = s.match(AMOUNT); if (a) { r.amount ||= toNumber(a[1] || a[2]); row.suyo = toNumber(a[1] || a[2]); row.solido = clean(raw); s = s.replace(a[0], " "); }
     if (/\s(?:y|e)\s/i.test(s)) s = s.replace(/(?<=\p{L})\s+(?:1\/2|½)(?=\s|$)/gu, "");
@@ -210,7 +213,7 @@ export function readList(text, now = new Date()) {
   if (r.turn === null && r.rows.filter(x => x.aqui).length === 1) r.turn = r.rows.findIndex(x => x.aqui);
   if (r.toca && r.turn === null) { const k = r.rows.findIndex(x => llano(x.name) === llano(r.toca) || llano(r.toca).startsWith(llano(x.name) + " ")); if (k >= 0) r.turn = k; }
   if (r.empieza !== undefined && !startDate && !dates.length && !r.rows.some(x => x.date)) { const y = now.getFullYear() + (r.empezo ? (r.empieza > now.getMonth() ? -1 : 0) : r.empieza < now.getMonth() && now.getMonth() - r.empieza >= Math.min(6, r.rows.length) ? 1 : 0); /* "inicia en noviembre", en diciembre: ya empezó */ r.start = isoDate(new Date(y, r.empieza + (r.freq === "m" ? 1 : 0), r.freq === "m" ? 0 : r.freq === "q" ? 15 : 7, 12)); if (r.dia) r.start = isoDate(new Date(y, r.empieza, r.dia, 12)); }
-  if (r.meses?.length > 1) r.freq ||= "m"; if (r.meses?.length === r.rows.length && r.rows.length > 1 && !r.rows.some(x => x.date)) { const y = now.getFullYear() + (r.meses[0] - now.getMonth() > 6 ? -1 : now.getMonth() - r.meses[0] > 6 ? 1 : 0); const fin = new Date(y, r.meses[0] + 1, 0, 12); if (r.dia) fin.setDate(Math.min(r.dia, fin.getDate())); r.start = isoDate(fin); }
+  if (r.meses?.length > 1) r.freq ||= "m"; if ((r.meses?.length === r.rows.length || (r.mes1 && r.meses.length > 1)) && r.rows.length > 1 && !r.rows.some(x => x.date)) { const y = now.getFullYear() + (r.meses[0] - now.getMonth() > 6 ? -1 : now.getMonth() - r.meses[0] > 6 ? 1 : 0); const fin = new Date(y, r.meses[0] + 1, 0, 12); if (r.dia) fin.setDate(Math.min(r.dia, fin.getDate())); r.start = isoDate(fin); }
   r.suelta = !conNum.some(Boolean) && !r.meses && r.turn === null && !r.rows.some(x => x.date || x.paid || x.got || x.late); // solo nombres: nadie ha dicho en qué orden reciben
   for (const x of r.rows) { delete x.num; delete x.solo; delete x.solido; delete x.suyo; delete x.aqui; if (!x.late || !x.mismo) delete x.mismo; delete x.copia; }
   // Los que ya traen fecha mandan sobre lo demás.
@@ -226,7 +229,7 @@ export function readList(text, now = new Date()) {
   if (r.freq === "q" && seq.length) { const d = new Date(Math.min(...seq)), n = d.getDate(); if (n !== 15 && n < 29 && n !== new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()) r.freq = "d"; }
   const con = r.rows.filter(x => x.date); if (con.length) years(con.map(x => x.date), now).forEach((d, i) => { if (!con.slice(0, i).some(y => y.name === con[i].name && y.fecha === isoDate(d))) con[i].fecha = isoDate(d); });
   for (const x of r.rows) delete x.date;
-  return r;
+  delete r.mes1; return r;
 }
 const startsWithDate = l => { const d = takeDate(l); return !!d && d.i < 2 && !/\p{L}/u.test(l.slice(0, l.indexOf(String(d.d))).replace(/[^\p{L}]/gu, "")) && NUM.exec(l) && +NUM.exec(l)[1] === d.d && !/^\s*\d{1,2}\s*[.)]\s*\p{L}{4,}\s+\p{L}/u.test(l); };
 /** Pone año a las fechas que no lo traen: el que deja a hoy dentro de la ronda o, si no, el más cercano. */
