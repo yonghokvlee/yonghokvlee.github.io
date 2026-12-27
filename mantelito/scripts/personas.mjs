@@ -1,0 +1,43 @@
+// 36 personas inventadas. No son datos reales: sirven para encontrar fallas, no para probar que gusta.
+// memoria: cosas que retiene; pulso: temblor en mm; lee: palabras por minuto; tino: qué tan bien entiende una pantalla nueva (0-1);
+// gusta: lo que la haría volver; paciencia: errores seguidos que aguanta.
+const P = (nombre, edad, idioma, moneda, pantalla, letra, memoria, pulso, lee, tino, paciencia, gusta, nota) => ({ nombre, edad, idioma, moneda, pantalla, letra, memoria, pulso, lee, tino, paciencia, gusta, nota });
+const CH = [320, 568], ME = [360, 700], GR = [412, 850];
+export const PERSONAS = [
+  P('Doña Tere', 72, 'es', 'GTQ', ME, 1, 5, 1.2, 130, .7, 5, 'novela', 'Zona 6. Ve novelas toda la tarde.'),
+  P('Don Víctor', 78, 'es', 'GTQ', CH, 1.18, 4, 2.4, 95, .4, 3, 'refran', 'Teléfono heredado, pantalla rota de una esquina.'),
+  P('Doña Lucía', 66, 'es', 'GTQ', GR, 1, 6, .8, 170, .9, 7, 'bordado', 'Teje huipiles. Mira primero los dibujos.'),
+  P('Don Chilo', 81, 'es', 'GTQ', ME, 1.18, 3, 2.8, 70, .3, 3, 'refran', 'Lee despacio, dejó la escuela en tercero.'),
+  P('Doña Marta', 69, 'es', 'GTQ', ME, 1, 5, 1, 150, .8, 6, 'compartir', 'Manda todo a los nietos en Houston.'),
+  P('Don Rolando', 74, 'es', 'GTQ', GR, 1, 5, 1.6, 140, .6, 4, 'vuelto', 'Tuvo tienda cuarenta años.'),
+  P('Doña Elvira', 85, 'es', 'GTQ', ME, 1.18, 3, 3, 80, .3, 4, 'novela', 'La hija le abre la app.'),
+  P('Doña Blanca', 64, 'es', 'GTQ', GR, 1, 7, .6, 200, .95, 5, 'reto', 'Se aburre si es fácil.'),
+  P('Don Manuel', 70, 'es', 'GTQ', ME, 1, 5, 1.4, 130, .5, 2, 'reto', 'Se enoja si algo no responde.'),
+  P('Doña Irma', 77, 'es', 'GTQ', ME, 1.18, 4, 2, 100, .5, 5, 'bordado', 'Cataratas en un ojo.'),
+  P('Doña Conchi', 73, 'es', 'MXN', GR, 1, 5, 1.2, 150, .7, 6, 'novela', 'Puebla. Juega en la sala de espera.'),
+  P('Don Ernesto', 79, 'es', 'MXN', ME, 1, 4, 2.2, 110, .5, 3, 'refran', 'Sabe todos los dichos y los corrige.'),
+  P('Doña Pilar', 71, 'es', 'MXN', GR, 1, 6, 1, 180, .9, 6, 'compartir', 'Grupo de amigas en WhatsApp.'),
+  P('Doña Nelly', 68, 'es', 'USD', GR, 1, 6, .8, 170, .8, 5, 'novela', 'Salvadoreña en Los Ángeles.'),
+  P('Don Aníbal', 76, 'es', 'USD', ME, 1.18, 4, 1.8, 110, .5, 4, 'vuelto', 'Hondureño, cuenta cada centavo.'),
+  P('Doña Gladys', 82, 'es', 'USD', CH, 1.18, 3, 2.6, 85, .3, 4, 'refran', 'Vive con su hija en Miami.'),
+  P('Barbara', 74, 'en', 'USD', GR, 1, 5, 1.2, 190, .8, 5, 'novela', 'Ohio. Dejó un juego por los anuncios.'),
+  P('Harold', 80, 'en', 'USD', ME, 1.18, 4, 2.4, 130, .5, 3, 'vuelto', 'Contador jubilado.'),
+  P('Joyce', 69, 'en', 'USD', GR, 1, 6, .8, 220, .9, 6, 'bordado', 'Borda de verdad, nota los errores.'),
+  P('Frank', 83, 'en', 'USD', ME, 1.18, 3, 3, 100, .3, 3, 'refran', 'Manos con artritis.'),
+  P('Dorothy', 88, 'en', 'USD', GR, 1.18, 3, 2.8, 95, .3, 5, 'novela', 'Su hija busca algo sin trampas.'),
+  P('Linda', 65, 'en', 'USD', GR, 1, 7, .6, 240, .95, 5, 'reto', 'Juega Wordle todos los días.'),
+  P('Walter', 77, 'en', 'USD', ME, 1, 4, 1.8, 140, .6, 3, 'refran', 'Le gusta corregir en voz alta.'),
+  P('Shirley', 72, 'en', 'USD', GR, 1, 5, 1.4, 180, .7, 6, 'compartir', 'Cinco nietos.'),
+  P('김영자', 73, 'ko', 'KRW', GR, 1, 5, 1.2, 140, .7, 5, 'novela', '일일 연속극을 매일 본다.'),
+  P('박춘식', 79, 'ko', 'KRW', ME, 1.18, 4, 2.2, 100, .5, 3, 'refran', '속담이라면 자신 있다.'),
+  P('이순옥', 68, 'ko', 'KRW', GR, 1, 6, .8, 170, .9, 6, 'bordado', '젊을 때 십자수를 했다.'),
+  P('최만복', 82, 'ko', 'KRW', ME, 1.18, 3, 2.8, 80, .3, 4, 'refran', '손이 떨려 자주 잘못 누른다.'),
+  P('정말례', 76, 'ko', 'KRW', GR, 1.18, 4, 1.8, 100, .5, 5, 'compartir', '손주에게 자랑하는 재미.'),
+  P('한동수', 70, 'ko', 'KRW', GR, 1, 6, 1, 160, .8, 4, 'reto', '바둑 1급. 쉬우면 바로 끈다.'),
+  P('오복순', 84, 'ko', 'KRW', ME, 1.18, 3, 2.6, 75, .3, 4, 'novela', '글보다 듣기가 편하다.'),
+  P('서광호', 71, 'ko', 'KRW', GR, 1, 5, 1.2, 150, .7, 4, 'vuelto', '시장에서 장사를 했다.'),
+  P('Doña Ofelia', 75, 'es', 'GTQ', ME, 1, 4, 1.6, 110, .5, 5, 'novela', 'Xela. Internet solo a ratos.'),
+  P('Don Tomás', 67, 'es', 'GTQ', GR, 1, 6, 1, 150, .8, 4, 'vuelto', 'Taxista, juega entre viajes de dos minutos.'),
+  P('Doña Rosa', 80, 'es', 'GTQ', CH, 1, 3, 2.4, 90, .4, 4, 'bordado', 'Pantalla chica, no usa lentes.'),
+  P('Carmen y su madre', 87, 'es', 'GTQ', GR, 1.18, 2, 2.2, 90, .3, 6, 'refran', 'La hija lee y la madre contesta.'),
+];
