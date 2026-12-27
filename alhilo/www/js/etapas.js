@@ -7,7 +7,7 @@ const SUELTO = ['cemento'];
 const meter = (o, k, m, n = 1) => { if (n <= 0) return; const e = (o[k] ??= {}); for (const [id, q] of Object.entries(m)) e[id] = (e[id] || 0) + q * n; };
 
 // Cada trabajo puede traer cuartos: cuántos cuartos o paredes lleva encima ese tramo, y bajo: cuántos metros quedan bajo el piso
-function crudo(trabajos) {
+export function crudo(trabajos) {
   const o = {}, hayBase = trabajos.some(t => t.que === 'cimiento' || t.bajo);
   for (const t of trabajos) {
     const v = t.veces || 1, { m, d } = calcular(t);

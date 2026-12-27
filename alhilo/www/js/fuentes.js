@@ -21,3 +21,8 @@ export const F = {
   merma: { v: ['Desperdicio: cámbielo abajo según su obra', 'Waste: change it below to suit your job', '여유분: 아래에서 현장에 맞게 바꾸세요'], est: 1 },
 };
 export const USA = { cuarto: ['cuarto', 'cimiento', 'columnas', 'soleras', 'ejemplos', 'block', 'm13', 'sabieta', 'c122', 'c123', 'morteros', 'hierro', 'hierro2', 'pegamento', 'lamina', 'costanera'], pared: ['block', 'm13', 'sabieta', 'morteros', 'merma'], piso: ['c122', 'c123', 'hierro', 'hierro2', 'traslape', 'merma'], columna: ['cimiento', 'columnas', 'soleras', 'ejemplos', 'c122', 'c123', 'hierro', 'hierro2', 'traslape', 'merma'], repello: ['m14', 'morteros', 'merma'], techo: ['lamina', 'costanera', 'merma'], ceramica: ['pegamento', 'merma'] };
+
+// Precios de tienda para dar un aproximado, nunca un total. Mínimo y máximo por pieza, en quetzales.
+// Leídos el 27-12-2026 en livinginguatemala.com/es/construccion y /es/precios/precio-cemento-guatemala (citan a EPA y Cemaco, 7 oct. a 21 dic. 2026)
+// y en albanilesguate.com (cita a Procreto, oct. 2026). Las páginas de las tiendas no se pudieron abrir directamente. INE solo publica índices, no quetzales.
+export const REF = { p: { b14: [4.18, 4.55], b19: [5.91, 5.91], cemento: [77, 95.24], v2: [11.5, 11.5], v3: [21.95, 29.95], v4: [54.5, 54.5] }, pie: [8.4, 8.4] };
