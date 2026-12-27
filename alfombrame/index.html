@@ -123,7 +123,7 @@ input[type=range] { flex: 1; height: 44px; accent-color: var(--tinte); }
     <button class="principal" id="bien" data-t="bien"></button>
   </section>
   <section id="final" hidden>
-    <video id="peli" playsinline loop controls></video>
+    <video id="peli" playsinline controls></video>
     <div class="pie">
       <button class="principal" id="mandar" data-t="mandar"></button>
       <div class="fila dos"><button id="guardar" data-t="guardar"></button><button id="editar" data-t="editar"></button></div>
@@ -3259,7 +3259,7 @@ const Video = (() => {
   /* si había un mensaje de la foto anterior, queda a un toque */
   function ideas() {
     $('ideas').classList.toggle('mas', !!est.antes); $('ideas').scrollLeft = 0;
-    $('ideas').replaceChildren(...[...(est.antes ? [est.antes] : []), ...T('ideas')].map(t => { const b = document.createElement('button'); b.textContent = t.length > 20 ? t.slice(0, 19).trim() + '…' : t; b.onclick = () => { $('nombre').value = t; cambiaTexto(); }; return b; }));
+    $('ideas').replaceChildren(...[...(est.antes ? [est.antes] : []), ...T('ideas')].map(t => { const b = document.createElement('button'); const l = [...t]; b.textContent = l.length > 20 ? l.slice(0, 19).join('').trim() + '…' : t; b.onclick = () => { $('nombre').value = t; cambiaTexto(); }; return b; }));
   }
   $('idiomas').onclick = e => { const i = e.target.dataset.i; if (i) { idioma = i; memoria.pon('idioma', i); traducir(); } };
   let quita; function avisar(t) { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(quita); quita = setTimeout(() => { $('aviso').hidden = true; }, 4500); }
@@ -3325,12 +3325,19 @@ const Video = (() => {
     }, 120);
   }
   async function ofrecer() { const u = await almacen.lee(); $('seguir').hidden = !u; }
-  $('seguir').onclick = async () => { const u = await almacen.lee(); if (u) { ponSonido(quiereSonido()); abrir(new Blob([u.foto], { type: 'image/jpeg' }), u); } };
+  $('seguir').onclick = async () => {
+    /* si sólo se salió al inicio, todo sigue ahí, también el video ya hecho */
+    if (est.foto && !est.ejemplo) { ponSonido(quiereSonido()); app.classList.remove('inicio'); $('portada').hidden = true; $('panel').hidden = false; $('sonido').hidden = false; medida(); entrar(); corriendo = true; return irA(10.9); }
+    const u = await almacen.lee(); if (u) { ponSonido(quiereSonido()); abrir(new Blob([u.foto], { type: 'image/jpeg' }), u); } };
 
   /* ---------- foto → alfombra ---------- */
   function polaroid() {
     const c = Dibujo.lienzo(464, 560), g = c.getContext('2d'), k = est.corte; g.fillStyle = '#F5F2EB'; g.fillRect(0, 0, 464, 560); g.imageSmoothingQuality = 'high';
-    g.drawImage(est.foto, k.x, k.y, k.an, k.an * 560 / 464, 0, 0, 464, 560); return c;
+    g.drawImage(est.foto, k.x, k.y, k.an, k.an * 560 / 464, 0, 0, 464, 560);
+    /* una foto de noche se vería como un cuadro negro: se aclara */
+    const m = Dibujo.lienzo(8, 8).getContext('2d'); m.drawImage(c, 0, 0, 8, 8); const q = m.getImageData(0, 0, 8, 8).data; let s = 0; for (let i = 0; i < 256; i += 4) s += (q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11) / 64;
+    if (s < 85) { g.globalCompositeOperation = 'screen'; g.globalAlpha = Math.min(1, (85 - s) / 40); const o = Dibujo.lienzo(464, 560); o.getContext('2d').drawImage(c, 0, 0); g.drawImage(o, 0, 0); }
+    return c;
   }
   async function tender() {
     await document.fonts.load('40px "Saira Stencil One"', 'A'); if (/[^\x00-\xff]/.test(est.texto)) await document.fonts.load('40px "Black Han Sans"', est.texto);
@@ -3438,7 +3445,7 @@ const Video = (() => {
   };
   function mostrar() { const v = $('peli'); $('final').hidden = false; entrar(); corriendo = false; callar(); v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); }
   $('cancelar').onclick = () => { if (est.haciendo) est.haciendo.ya = true; };
-  $('mandar').onclick = async () => { try { await navigator.share({ files: [new File([est.video], nombreArchivo(), { type: est.video.type })], text: (est.texto || T('frase')) + ' #Alfombrame' }); } catch (e) { if (e.name !== 'AbortError') guardar(); } };
+  $('mandar').onclick = async () => { try { await navigator.share({ files: [new File([est.video], nombreArchivo(), { type: est.video.type })], text: est.texto || T('frase') }); } catch (e) { if (e.name !== 'AbortError') guardar(); } };
   async function guardar() {
     try {
       if (descargas) await descargas.save({ filename: nombreArchivo(), data: est.video });
