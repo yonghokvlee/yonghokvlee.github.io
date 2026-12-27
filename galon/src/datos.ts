@@ -18,8 +18,8 @@ export const TANQUE = { min: 1, max: 200 };
 export const AUTOS = [['moto', 3], ['carro', 12], ['pickup', 18]] as const;
 /** El vehículo que corresponde a un tanque, para quien eligió antes de que se guardara aparte. */
 const autoDe = (tanque: number) => (tanque <= 5 ? 3 : tanque <= 15 ? 12 : 18);
-/** Cambia de vehículo con su tanque; el tamaño que la persona puso en cada uno se recuerda. */
-export const conAuto = (p: Prefs, auto: number): Partial<Prefs> => { const tanques = { ...p.tanques, [p.auto]: p.tanque }, n = tanques[auto]; return { auto, tanques, tanque: n >= TANQUE.min && n <= TANQUE.max ? n : auto }; };
+/** Cambia de vehículo con su tanque; el tamaño que la persona puso en cada uno se recuerda. El rendimiento vuelve al común del vehículo nuevo. */
+export const conAuto = (p: Prefs, auto: number): Partial<Prefs> => { const tanques = { ...p.tanques, [p.auto]: p.tanque }, n = tanques[auto]; return { auto, ...(auto !== p.auto ? { rinde: 0 } : {}), tanques, tanque: n >= TANQUE.min && n <= TANQUE.max ? n : auto }; };
 /** La primera vez usa el idioma del teléfono; se cambia en los ajustes. */
 const delTelefono = (): Idioma => { try { const l = Intl.DateTimeFormat().resolvedOptions().locale.slice(0, 2); return l === 'ko' || l === 'en' ? l : 'es'; } catch { return 'es'; } };
 /** Kilómetros por galón comunes para empezar, según el vehículo. Son una idea; la persona pone el suyo. */

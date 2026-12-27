@@ -162,3 +162,4 @@ test('al cambiar el día de una nota, lo usual es el de ese día', () => {
 test('la capital aparece con cualquiera de los nombres que muestra la app', () => {
   for (const n of ['Ciudad de Guatemala', 'Guatemala City', 'guatemala', 'capital', '과테말라', '과테말라시티', '과테말라 시티', '수도']) assert.deepEqual(buscar(real, n)[0], { dep: 'Guatemala', mun: 'Guatemala' }, n);
 });
+test('al buscar un departamento salen primero sus municipios', () => { assert.equal(buscar(real, 'sacatepequez')[0].dep, 'Sacatepéquez'); assert.equal(buscar(real, 'san marcos')[0].mun, 'San Marcos'); });

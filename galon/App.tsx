@@ -40,7 +40,7 @@ export default function App() {
   if (!p.visto) return <SafeAreaProvider><Intro d={d} p={p} t={t} cambiar={cambiar} /></SafeAreaProvider>;
   return <SafeAreaProvider><SafeAreaView testID="listo" style={{ flex: 1, backgroundColor: C.papel }}>
     <StatusBar style="dark" />
-    <ScrollView ref={rollo} scrollEventThrottle={50} onScroll={(e) => { const y = e.nativeEvent.contentOffset.y; if (Math.abs(y - corrido.current) > 1) alRodar.current?.(); corrido.current = y; }} keyboardShouldPersistTaps="handled" contentContainerStyle={s.cuerpo}>
+    <View style={{ flex: 1 }}><ScrollView ref={rollo} scrollEventThrottle={50} onScroll={(e) => { const y = e.nativeEvent.contentOffset.y; if (Math.abs(y - corrido.current) > 1) alRodar.current?.(); corrido.current = y; }} keyboardShouldPersistTaps="handled" contentContainerStyle={s.cuerpo}>
       <View style={[s.cabeza, !p.elegido && { backgroundColor: C.ambar }]}>
         <Pressable testID="abrir-lugar" accessibilityRole="button" accessibilityLabel={`${nombreDe(d, p, t.ciudad)}. ${t.cambiar}`} onPress={() => setHoja('lugar')} style={s.lugar}>
           {!p.elegido && <T testID="donde">{t.donde}</T>}<T style={s.mun}>{nombreDe(d, p, t.ciudad)}</T><Icono de="abajo" tam={20} />
@@ -50,12 +50,13 @@ export default function App() {
       {sec === 'hoy' ? <Hoy d={d} sinRed={sinRed} bajar={bajar} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} rodar={(y) => rollo.current?.scrollTo({ y: y + 48, animated: true })} />
         : sec === 'revisar' ? <Consulta key={vez} deNotas={foco === -1} d={d} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
         : sec === 'precios' ? <Precios d={d} p={p} t={t} cambiar={cambiar} />
-        : sec === 'calcular' ? <Calcular d={d} p={p} t={t} cambiar={cambiar} />
+        : sec === 'calcular' ? <Calcular key={p.auto} d={d} p={p} t={t} cambiar={cambiar} />
         : <MisCargas d={d} p={p} t={t} cargas={cargas} ir={ir} asomar={asomar} foco={foco} alRodar={alRodar} />}
       {sec === 'hoy' && <Enlace testID="fuente" url={FUENTE} style={s.pie}><T style={s.pieT}>{t.manejo} {t.fuente} <T style={[s.pieT, { textDecorationLine: 'underline' }]}>{t.verFuente}</T></T></Enlace>}
-    </ScrollView>
+    </ScrollView><Tapa de={`${sec}${vez}`} /></View>
     <View ref={pie} collapsable={false}><Barra t={t} activa={sec} ir={ir} /></View>
-    <Tapa de={`${sec}${vez}${hoja}/${cargas.lista.length}`} />
+    {/* Al cambiar de sección la barra sigue libre: quien se equivoca de pestaña toca otra enseguida */}
+    <Tapa de={`${hoja}/${cargas.lista.length}`} />
     {hoja === 'lugar' && <Lugar d={d} p={p} t={t} cambiar={cambiar} cerrar={() => setHoja('')} />}
     {hoja === 'ajustes' && <Ajustes p={p} t={t} cambiar={cambiar} cerrar={() => setHoja('')} />}
   </SafeAreaView></SafeAreaProvider>;

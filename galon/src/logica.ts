@@ -135,7 +135,7 @@ export function noticia(w: Semana, tanque: number): { de: 'semana' | 'mes' | 'na
 
 export type Nivel = 'bueno' | 'normal' | 'algo' | 'caro';
 /** `techo` es lo que se cobra en la zona: lo mayor entre la referencia y el promedio. `limite` es hasta dónde sigue siendo normal, y no se aleja del precio más alto que halló el informe en el departamento; pasado `caro`, está caro. `dif` va contra el techo. */
-export type Veredicto = { nivel: Nivel; justo: number; promedio: number; techo: number; limite: number; caro: number; dif: number; estimado: boolean; fecha: string };
+export type Veredicto = { nivel: Nivel; justo: number; promedio: number; techo: number; limite: number; caro: number; dif: number; estimado: boolean; /** Lo usual salió del promedio del departamento, no de un dato del municipio. */ deTodos: boolean; fecha: string };
 /** Compara un precio con la referencia oficial del municipio y con el promedio que se cobra en el departamento. */
 export function veredicto(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: number): Veredicto {
   const m = d.referencia.municipios[l.dep].find((x) => x[0] === l.mun) ?? d.referencia.municipios[l.dep][0];
@@ -146,7 +146,7 @@ export function veredicto(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: numb
   const techo = Math.max(justo, promedio), tope = (s === 'c' ? x.rc : x.ra)?.[c]?.[1], limite = tope ? Math.min(r2(techo + 0.2), Math.max(r2(techo + 0.1), r2(tope + movido(d, f, c)))) : r2(techo + 0.2), caro = r2(techo + 1);
   // En la capital el promedio de autoservicio sale tal cual del informe semanal: no es un estimado
   const nivel: Nivel = precio <= justo + 0.1 && contra(precio - techo) < 0 ? 'bueno' : precio <= limite ? 'normal' : precio <= caro ? 'algo' : 'caro';
-  return { nivel, justo, promedio, techo, limite, caro, dif: r2(precio - techo), estimado: ultima(d.capital) > (techo !== promedio ? d.referencia.fecha : s === 'a' && l.dep === 'Guatemala' && promedio === d.capital[ultima(d.capital)][c] ? ultima(d.capital) : f), fecha: ultima(d.capital) };
+  return { nivel, justo, promedio, techo, deTodos: techo === promedio, limite, caro, dif: r2(precio - techo), estimado: ultima(d.capital) > (techo !== promedio ? d.referencia.fecha : s === 'a' && l.dep === 'Guatemala' && promedio === d.capital[ultima(d.capital)][c] ? ultima(d.capital) : f), fecha: ultima(d.capital) };
 }
 /** ¿Se escribió mal? Más de 35 % lejos del precio esperado. */
 export const raro = (v: Veredicto, precio: number) => Math.abs(precio / v.justo - 1) > 0.35;
@@ -189,7 +189,7 @@ const casi = (a: string, b: string) => { let i = 0, j = 0; while (i < a.length &
 export function buscar(d: Datos, texto: string): Lugar[] {
   const k = sinTilde(texto.trim());
   const todos = Object.entries(d.referencia.municipios).flatMap(([dep, ms]) => ms.map((m) => ({ dep, mun: m[0] })));
-  const puntos = (x: Lugar) => (sinTilde(x.mun).startsWith(k) ? 0 : sinTilde(APODOS[`${x.dep}/${x.mun}`] ?? '').includes(k) ? 1 : sinTilde(`${x.mun} ${x.dep}`).includes(k) ? 2 : 3);
+  const puntos = (x: Lugar) => (sinTilde(x.mun).startsWith(k) ? 0 : sinTilde(APODOS[`${x.dep}/${x.mun}`] ?? '').includes(k) ? 1 : sinTilde(x.dep) === k ? 0.5 : sinTilde(`${x.mun} ${x.dep}`).includes(k) ? 2 : 3);
   const bien = todos.map((x) => ({ x, n: k ? puntos(x) : 0 })).filter((y) => y.n < 3).sort((a, b) => a.n - b.n).map((y) => y.x), l = llana(k);
   if (bien.length || l.length < 4) return bien;
   const parecidos = todos.filter((x) => llana(x.mun).includes(l));

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
-import { Enlace, Opciones, T, todo } from './base';
+import { Enlace, Icono, Opciones, T, todo } from './base';
 import { galonDe, limpio, montoDe, rindeDe, type Prefs } from './datos';
 import { fecha, numero, plata, q, veredicto, type Comb, type Datos } from './logica';
 import { C, F, M } from './tema';
@@ -14,7 +14,7 @@ const Campo = ({ id, rotulo, antes, despues, valor, poner, alSalir }: { alSalir?
 // Las notas no se quitan al escribir: el campo de abajo se movía justo cuando la persona iba a tocarlo
 const miles = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export function Calcular({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void }) {
-  const { dinero, km } = p, [rinde, setRinde] = useState(String(rindeDe(p)));
+  const { dinero, km } = p, [rinde, setRinde] = useState(String(rindeDe(p))), [entre, setEntre] = useState(1);
   const v = veredicto(d, p, p.comb, p.servicio, 30), de = [v.fecha, p.dep, p.mun, p.comb, p.servicio].join('/'), propio = p.propio?.de === de ? p.propio.x : null, texto = propio ?? v.techo.toFixed(2), precio = galonDe(texto), rn = numero(rinde), r = rn >= 1 && rn <= 400 ? rn : 0, gal = precio ? montoDe(dinero) / precio : 0, kms = numero(km) < 1e4 ? numero(km) : 0, viaje = r ? kms / r : 0;
   // El precio escrito se queda mientras valga la comparación: con otro informe, lugar o combustible vuelve lo usual
   const poner = (x: string) => cambiar({ propio: { x, de } });
@@ -34,7 +34,12 @@ export function Calcular({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; 
     <Campo id="calc-viaje" rotulo={t.km} despues="km" valor={km} poner={(x) => cambiar({ km: x })} />
     {!kms && falta('calc-viaje', t.kmMal)}
     <Enlace testID="ver-km" url={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${p.mun}, ${p.dep}, Guatemala`)}`} style={{ minHeight: 44, justifyContent: 'center' }}><T style={{ textDecorationLine: 'underline' }}>{t.verKm}</T></Enlace>
-    {viaje && precio ? <View accessibilityLiveRegion="polite" style={s.resultado}><T testID="calc-costo" style={s.grande}>{plata(viaje * precio)}</T><T style={s.claro}>{t.resViaje(miles(viaje))}</T></View> : null}
+    {viaje && precio ? <View accessibilityLiveRegion="polite" style={s.resultado}><T testID="calc-costo" style={s.grande}>{plata(viaje * precio)}</T><T style={s.claro}>{t.resViaje(miles(viaje))}</T>
+      <View style={s.entre}><T style={[s.claro, { flex: 1 }]}>{t.entre2}</T>
+        <Pressable testID="entre-menos" accessibilityRole="button" accessibilityLabel={`${t.entre2} -1`} disabled={entre < 2} onPress={() => setEntre(entre - 1)} style={[s.paso, entre < 2 && { opacity: 0.35 }]}><Icono de="menos" color={C.blanco} /></Pressable>
+        <T testID="entre" style={[s.claro, { minWidth: 28, textAlign: 'center', fontFamily: F.fuerte }]}>{entre}</T>
+        <Pressable testID="entre-mas" accessibilityRole="button" accessibilityLabel={`${t.entre2} +1`} disabled={entre > 19} onPress={() => setEntre(entre + 1)} style={s.paso}><Icono de="mas" color={C.blanco} /></Pressable></View>
+      {entre > 1 && <T testID="cada-uno" style={[s.claro, { fontFamily: F.fuerte, fontSize: 22, lineHeight: 28 }]}>{t.cadaUno(plata((viaje * precio) / entre))}</T>}</View> : null}
   </View>;
 }
 const s = StyleSheet.create({
@@ -47,6 +52,8 @@ const s = StyleSheet.create({
   resultado: { backgroundColor: C.noche, borderRadius: 3, paddingHorizontal: 16, paddingVertical: 12, marginTop: 12 },
   grande: { fontFamily: F.fuerte, fontSize: 34, lineHeight: 40, color: C.ambar },
   claro: { color: C.blanco },
+  entre: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, borderTopWidth: 1, borderColor: '#33443F', paddingTop: 8 },
+  paso: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.blanco, borderRadius: 3 },
   gris: { fontSize: 16, lineHeight: 21, color: C.gris, marginTop: -2, marginBottom: 6 },
   falta: { fontSize: 16, lineHeight: 21, color: C.alto },
 });

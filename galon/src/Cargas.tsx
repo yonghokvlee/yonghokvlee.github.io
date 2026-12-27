@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type ViewInstance } from 'react-native';
 import { useAtras } from './atras';
 import type { Seccion } from './Barra';
-import { Boton, Icono, Opciones, T, todo } from './base';
+import { Boton, Icono, Opciones, T, Tapa, todo } from './base';
 import { galDe, galonDe, limpio, montoDe, nombreGas, type Cargas, type Prefs } from './datos';
 import { contra, fecha, hoyEs, nombreDe, otroMes, nombreMes, pagado, plata, porFecha, porMes, q, resumen, usualAl, usualDe, type Carga, type Comb, type Datos, type Servicio } from './logica';
 import { C, F, M } from './tema';
@@ -64,9 +64,10 @@ export function MisCargas({ d, p, t, cargas, ir, asomar, foco, alRodar }: { foco
           <T testID="dia" style={{ flex: 1, textAlign: 'center', fontFamily: F.fuerte }}>{fecha(x.f, p.idioma, x.f.slice(0, 4) !== hoy.slice(0, 4))}</T>
           <Pressable testID="dia-mas" accessibilityRole="button" accessibilityLabel={`${t.dia} +1`} disabled={x.f >= hoy} onPress={() => ponerDia(x, dia(x.f, 1))} style={[s.paso, x.f >= hoy && { opacity: 0.35 }]}><Icono de="mas" /></Pressable></View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Pressable testID="mes-menos" accessibilityRole="button" onPress={() => ponerDia(x, otroMes(x.f, -1))} style={s.enlace}><T style={s.enlaceT}>{t.mesAntes}</T></Pressable>{otroMes(x.f, 1) <= hoy && <Pressable testID="mes-mas" accessibilityRole="button" onPress={() => ponerDia(x, otroMes(x.f, 1))} style={s.enlace}><T style={s.enlaceT}>{t.mesDespues}</T></Pressable>}</View>
-        <Pressable testID="quitar" accessibilityRole="button" onPress={() => { cargas.borrar(x); setAbierta(0); }} style={s.enlace}><T style={s.enlaceT}>{t.quitar}</T></Pressable>
+        <T testID="solo" style={s.gris}>{t.seGuarda}</T>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Boton testID="cerrar-nota" fuerte texto={t.cerrar} onPress={() => setAbierta(0)} /><Pressable testID="quitar" accessibilityRole="button" onPress={() => { cargas.borrar(x); setAbierta(0); }} style={s.enlace}><T style={s.enlaceT}>{t.quitar}</T></Pressable></View>
       </View>}
-    </View>)}{deshacer(-1)}<View style={[s.fila, { marginVertical: 18 }]}><Boton testID="otra-nota" fuerte texto={t.marcarUno} onPress={() => ir('revisar', -1)} /></View></View>
+    </View>)}{deshacer(-1)}<View style={[s.fila, { marginVertical: 18 }]}><Boton testID="otra-nota" fuerte texto={t.marcarUno} onPress={() => ir('revisar', -1)} /></View></View><Tapa de={`nota${abierta}`} />
   </View>;
 }
 const s = StyleSheet.create({
