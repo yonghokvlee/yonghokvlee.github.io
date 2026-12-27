@@ -31,6 +31,7 @@ h1, h2, h3, .g { font: 400 30px/1.08 Alfa, Jua; text-wrap: balance; }
 .nota { font-size: 18px; max-width: 19em; text-wrap: balance; }
 .aviso { position: absolute; left: 50%; top: 38%; transform: translate(-50%, 0); width: max-content; pointer-events: none; animation: vase 2s forwards; } @keyframes vase { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
 .nota.osc { background: #2a1330e8; border-radius: 16px; padding: 8px 16px 9px; } .nota.con { display: flex; align-items: center; text-align: left; } .nota canvas { position: static; width: 56px; height: 56px; margin-right: 12px; flex: none; } .nota b { color: #ffd84d; } .falta.no { animation: niega .3s; } @keyframes niega { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.apaga { opacity: .4; }
 .osc { color: #fff; } h1.osc, #ui > h2.osc { text-shadow: 0 2px 0 var(--t), 2px 0 0 var(--t), -2px 0 0 var(--t), 0 -2px 0 var(--t), 2px 2px 0 var(--t), -2px 2px 0 var(--t), 2px -2px 0 var(--t), -2px -2px 0 var(--t), 0 5px 0 var(--t); }
 .arriba .lens { white-space: nowrap; } .arriba .lens button { padding: 0 9px; }
 .arriba { width: 100%; max-width: 440px; display: flex; justify-content: space-between; align-items: center; }
