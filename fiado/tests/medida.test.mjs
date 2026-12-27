@@ -5,6 +5,13 @@ const N = ['Marta', 'Don Chepe', 'Martha', 'Peter', 'Mary', '마르타'].map((no
 const mem = k => P[llaveDe(k)] || 0, lee = (x, l = 'es') => precioRaro(oirTodo([x], N, l, mem, new Date(2026, 11, 26, 10)), mem).R, q = R => R.map(r => (r.tipo === 'pago' ? -1 : 1) * r.centavos / 100).join(' ');
 const casos = (l, s) => { for (const y of s.trim().split('\n')) { const [x, e] = y.split('|').map(z => z.trim()); test(x, () => assert.equal(q(lee(x, l)), e)); } };
 casos('es', `
+marta 5 abono|-5
+marta 5 pago|-5
+marta veinte abonó|-20
+marta 1,250 abono|-1250
+marta Q5 abono|-5
+marta 2 aguas a 5 pagó 3|10 -3
+marta 2 aguas 5 abono|10 -5
 marta pago 5 el 24|-5
 marta pago 5 del 24|-5
 marta abono 5 24 de diciembre|-5

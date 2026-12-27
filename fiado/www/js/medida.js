@@ -64,6 +64,8 @@ const chiquito = w => { const m = /^(\p{L}{2,}?)(?:e?c)?it([oa])(s?)$/iu.exec(w)
 export function rodeos(s, X, memoria = () => 0) {
   const N = `(?:${NUM})`, PAG = '(?:pag[oó]|abon[oó]|cancel[oó]|dio|dej[oó]|trajo|paid)';
   if (G('B<(?:hoy|today)>B').test(s = s.replace(/ from today\b/i, ''))) { if (G('B<(?:ayer|antier|anteayer|anoche|yesterday)>B').test(s)) X.mezcla = true; s = s.replace(G('[\\s,]*B<(?:hoy|today)>B[\\s,]*'), ' ').trim(); }
+  // "doña tomasa 5 abono", "Juana 20 pagó": el pago dicho después de la cantidad. Con cosas delante, solo "abono" es claro
+  s = s.replace(/^(\p{L}.*?)[\s,]+((?:q\s?)?\d[\d.,]*|\p{L}+(?: y \p{L}+)?)( quetzales)?\s+(abon[oó]|pag[oó]|cancel[oó])[\s.]*$/iu, (x, a, n, q, p) => { const T = partir(n), g = montos(T), A = a.split(' '); return g.length === 1 && g[0].ini === 0 && g[0].fin === T.length && !G('B<(?:deb\\p{L}+|pag\\p{L}+|abon\\p{L}+|no|ni)>B').test(a) && (/^ab/i.test(p) || !/\d/.test(a) && !A.some(cosa)) ? `${a} ${/^ab/i.test(p) ? 'abonó' : 'pagó'} ${n}${q || ''}` : x; });
   // "Cincuenta quetzales abonó Beto", "Vino Juan y se llevó", "canceló su cuenta", "Al Kevin le di dos cervezas"
   s = s.replace(G('^(?:(?:un |una )?(?:cliente nuev[oa]|nuev[oa] cliente|new customer))[\\s,:]+'), '').replace(G('[\\s,]*B<(?:(?:hoy|ayer) )?(?:en|por|de) la (?:ma[ñn]ana|tarde|noche)>B[\\s,]*'), x => /ayer/i.test(x) ? ' ayer ' : ' ').trim();
   s = s.replace(new RegExp(`^(.+?)( quetzales)? (${PAG}) (\\p{L}[^\\d]*)$`, 'iu'), (x, n, q, p, quien) => { const T = partir(n), g = montos(T); return g.length === 1 && g[0].ini === 0 && g[0].fin === T.length && !numero(partir(quien), 0) && !cosa(quien.split(' ')[0]) && !/^(?:de|por|la|el|las|los|y|a|con|su|ayer|todo) /i.test(quien + ' ') ? `${quien} ${p} ${n}${q || ''}` : x; });

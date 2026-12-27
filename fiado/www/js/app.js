@@ -816,7 +816,8 @@ function alDia() {
   if (P?.r?.cliente) P.r.cliente = cl(P.r.cliente.id) || P.r.cliente; if (!P && !oyendo && !['q', 'pt'].includes(document.activeElement?.id)) pintar();
 }
 addEventListener('storage', ev => { if (ev.key === CLAVE) alDia(); }); addEventListener('focus', alDia);
-addEventListener('pagehide', dejaB); document.addEventListener('visibilitychange', () => { if (document.hidden) dejaB(); if (!document.hidden) alDia();
+// Salirse en la última pregunta no pierde las cuentas: ya había tocado Agregar
+addEventListener('pagehide', () => { if (P?.paso) A.paganT('nose'); dejaB(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && P?.paso) A.paganT('nose'); if (document.hidden) dejaB(); if (!document.hidden) alDia();
   if (document.hidden) salio = Date.now(); else if (llave && !cerrada && salio && Date.now() - salio > LL.FUERA) { if (P) { leerCampos(); if (P.v === 'conf' && P.r.falta) leerFalta(); } const p = ['precio', 'cuantos', 'busca'].includes(P?.v) ? P.de : P, cola = cola2; if (P) cerrarTodo(); if (p && (p.v === 'cli' && Object.keys(p.sel || {}).length || ['conf', 'varios', 'num', 'quien', 'total', 'cual'].includes(p.v))) { pidio = Infinity; despues = () => { cola2 = cola; abrir(p); }; } cerrada = true; pin = ''; franja = null; $('#aviso').innerHTML = ''; return pintar(); }
   if (!document.hidden && db && !P && !oyendo && !['q', 'pt'].includes(document.activeElement?.id)) pintar(); });
 
