@@ -13,7 +13,7 @@ const CUANTAS = 15;
 /** El grupo que se estaba viendo, para volver a él después de practicar. */
 let ultimo: Clase = 'regla';
 /** Todas las señales juntas, por lo que hacen: mandar, avisar o guiar. Al tocar una se ve grande con lo que pide. */
-export function Senales({ e, w, hoy, alSalir, practicar }: { e: Estado; w: number; hoy: number; alSalir: () => void; practicar: (items: Item[]) => void }) {
+export function Senales({ e, w, hoy, alSalir, practicar, retoma }: { /** en qué pregunta quedó la práctica de ese grupo */ retoma: (c: Clase) => string | undefined; e: Estado; w: number; hoy: number; alSalir: () => void; practicar: (items: Item[], c: Clase) => void }) {
   const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [c, setC] = useState<Clase>(ultimo), [ve, setVe] = useState<string | null>(null), lado = Math.floor((w - 40 - 20) / 3), s = ve ? senal(ve) : null;
   useAtras(!!ve, () => setVe(null));
   // Primero las que no se saben; las del grupo que se está viendo.
@@ -24,7 +24,7 @@ export function Senales({ e, w, hoy, alSalir, practicar }: { e: Estado; w: numbe
       <ScrollView key={c} testID="senales" contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 18, paddingHorizontal: 20, paddingTop: 6, paddingBottom: 20 }}>
         {SENALES.filter((x) => x.c === c).map((x) => <Pressable key={x.id} testID={`senal-${x.id}`} accessibilityRole="button" onPress={() => setVe(x.id)} style={({ pressed }) => ({ width: lado, alignItems: 'center', gap: 6, opacity: pressed ? 0.6 : 1 })}><Senal id={x.id} s={Math.min(92, lado - 6)} /><Tx t={14} p="m" centro style={{ lineHeight: 17.5 }}>{x.n.es}</Tx>{i !== 'es' && <Tx t={13} c={C.gris} centro style={{ lineHeight: 16, marginTop: -3 }}>{x.n[i]}</Tx>}</Pressable>)}
       </ScrollView>
-      <View style={{ paddingHorizontal: 20, paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.linea }}><Boton id="practicar-senales" t={t('senPractica')} alTocar={() => practicar(van())} /></View>
+      <View style={{ paddingHorizontal: 20, paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.linea }}><Boton id="practicar-senales" t={t('senPractica')} sub={retoma(c)} alTocar={() => practicar(van(), c)} /></View>
       <Modal visible={!!s} transparent animationType="fade" onRequestClose={() => setVe(null)}>
         <Pressable accessibilityLabel={t('cerrar')} onPress={() => setVe(null)} style={{ flex: 1, backgroundColor: 'rgba(16,24,20,.5)' }} />
         {s && <View testID="senal-grande" style={{ backgroundColor: '#fff', paddingHorizontal: 20, paddingTop: 22, paddingBottom: 14 }}>

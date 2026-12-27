@@ -43,7 +43,7 @@ export type Memoria = Record<string, Marca>;
 /** FSRS (ts-fsrs, MIT) calcula cuándo se olvida cada pregunta. Aquí se cuenta por días, no por minutos. */
 const plan = fsrs({ enable_short_term: false, enable_fuzz: false, request_retention: 0.9, maximum_interval: 60 }), fecha = (dia: number) => new Date(dia * 864e5);
 const tarjeta = (x: Marca): Card => ({ ...createEmptyCard(fecha(x.u)), stability: x.s, difficulty: x.d, last_review: fecha(x.u), due: fecha(x.v), reps: x.n, state: State.Review });
-const seguidas = (x: Marca) => x.c ?? (x.k === undefined ? x.p : x.k * 2);
+export const seguidas = (x?: Marca) => !x ? 0 : x.c ?? (x.k === undefined ? x.p : x.k * 2);
 /** Contestarla otra vez cuando todavía está fresca no prueba que se sepa: tienen que haber pasado otras preguntas. */
 const RECIEN = 25;
 export function anotar(m: Memoria, id: string, bien: boolean, hoy: number): Memoria {
@@ -104,8 +104,7 @@ const RINDE = [0.45, 0.25, 0.1, 0.04], rinde = (x: Marca, hoy: number) => RINDE[
 export type Paso = { k: 'hoja'; h: HojaLista } | { k: 'repaso'; items: Item[] } | { k: 'examen' };
 /** Qué hacer ahora. Se avanza por hojas y cada tanto se mezcla lo de antes: así se queda. */
 export function siguientePaso(m: Memoria, lic: Licencia, hoy: number, r: Azar, faltan: number | null = null, probado = false): Paso {
-  // Primero el tema que ya se empezó, aunque no sea el primero de la lista.
-  const falta = hojasDe(lic).find((h) => !hecha(m, h) && vistas(m, h) > 0) ?? hojasDe(lic).find((h) => !hecha(m, h)), repaso = (x: Item[]): Paso => ({ k: 'repaso', items: separar(revolver(x.slice(0, REPASO), r)) });
+  const falta = hojasDe(lic).find((h) => !hecha(m, h)), repaso = (x: Item[]): Paso => ({ k: 'repaso', items: separar(revolver(x.slice(0, REPASO), r)) });
   // El día empieza con lo de ayer: recordarlo en días distintos es lo que más lo fija.
   const deAyer = porRepasar(m, lic, hoy).filter((i) => m[i.id].u < hoy && (m[i.id].v <= hoy || !seguidas(m[i.id])));
   if ((faltan === null || faltan > 1) && deAyer.length >= 5 && Object.values(m).filter((x) => x.u === hoy).length < REPASO) return repaso(deAyer);

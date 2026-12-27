@@ -35,9 +35,9 @@ function Avance({ w, n, va, de, son, malas, oculta, prende, lic, alSalir }: { /*
 }
 type Props = { e: Estado; items: Item[]; /** se acaban de ver en tarjetas: se preguntan con otras palabras */ tras?: boolean; hoja?: HojaLista; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; paso: Paso; seguir: (p: Paso) => void };
 /** Una ronda de preguntas. Lo que sale bien pasa solo; lo que se falla se explica y vuelve unas preguntas después, hasta que salga. */
-export function Vuelta(p: Props & { /** la que se dejó a medias */ ronda?: Ronda }) {
+export function Vuelta(p: Props & { /** la que se dejó a medias */ ronda?: Ronda; /** con qué nombre se guarda si no es de un tema */ clave?: string }) {
   const { e, items, w, h, prende, hoy, cambiar, alSalir } = p, i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v);
-  const [ronda] = useState(p.ronda), [cola, setCola] = useState(() => (ronda ? ronda.cola.map(item) : items)), [n, setN] = useState(ronda?.n ?? 0), [dicho, setDicho] = useState<Dicho>(null), [bien, setBien] = useState(false), [malas, setMalas] = useState<boolean[]>(ronda?.malas ?? []), [fin, setFin] = useState(false);
+  const guarda = p.hoja?.id ?? p.clave, [ronda] = useState(p.ronda), [cola, setCola] = useState(() => (ronda ? ronda.cola.map(item) : items)), [n, setN] = useState(ronda?.n ?? 0), [dicho, setDicho] = useState<Dicho>(null), [bien, setBien] = useState(false), [malas, setMalas] = useState<boolean[]>(ronda?.malas ?? []), [fin, setFin] = useState(false);
   const antes = useRef(ronda?.antes ?? puntos(e.mem, e.lic, hoy)), fallos = useRef<string[]>([...(ronda?.fallos ?? [])]), sube = useRef(new Animated.Value(0)).current;
   // Cada pregunta se queda con las palabras con que salió la primera vez en esta ronda. Tras las tarjetas, las señales se preguntan al revés: por el nombre.
   const it = cola[n], palabras = useRef<Record<string, boolean>>({}), conOtras = (id: string) => (palabras.current[id] ??= !!p.tras || (e.mem[id]?.n ?? 0) > 1), vez = useMemo(() => (e.mem[it.id]?.n ?? 0) | (p.tras && it.f === 'senal' ? 1 : 0), [it.id, n]), lenta = it.f === 'cruce' || it.f === 'calle';
@@ -52,8 +52,8 @@ export function Vuelta(p: Props & { /** la que se dejó a medias */ ronda?: Rond
     if (!ok) { if (!fallos.current.includes(it.id)) fallos.current.push(it.id); }
     const sigue = !ok && veces < 3 ? [...cola.slice(0, n + 1 + lejos), it, ...cola.slice(n + 1 + lejos)] : cola; if (sigue !== cola) setCola(sigue);
     // Con la respuesta se guarda en qué pregunta iba, para seguir ahí mismo si se sale.
-    const ronda: Ronda | undefined = p.hoja && n + 1 < sigue.length ? { h: p.hoja.id, lic: e.lic, d: hoy, ids: items.map((x) => x.id), cola: sigue.map((x) => x.id), n: n + 1, malas: [...malas, !ok], fallos: [...fallos.current], antes: antes.current, ...(p.tras && { tras: true }) } : undefined;
-    cambiar((x) => ({ ...x, mem: anotar(x.mem, it.id, ok, hoy), ...(p.hoja && { rondas: conRonda(x.rondas, p.hoja.id, ronda, hoy) }) }));
+    const ronda: Ronda | undefined = guarda && n + 1 < sigue.length ? { h: guarda, lic: e.lic, d: hoy, ids: items.map((x) => x.id), cola: sigue.map((x) => x.id), n: n + 1, malas: [...malas, !ok], fallos: [...fallos.current], antes: antes.current, ...(p.tras && { tras: true }) } : undefined;
+    cambiar((x) => ({ ...x, mem: anotar(x.mem, it.id, ok, hoy), ...(guarda && { rondas: conRonda(x.rondas, guarda, ronda, hoy) }) }));
     if (!ok || lenta) { sube.setValue(0); Animated.timing(sube, { toValue: 1, duration: 280, delay: lenta ? 350 : 60, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start(); }
   };
   useEffect(() => { if (dicho === null || !bien || lenta || fin) return; const id = setTimeout(seguir, 750); return () => clearTimeout(id); }, [dicho, bien, n]);

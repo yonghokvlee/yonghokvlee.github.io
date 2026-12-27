@@ -4,7 +4,7 @@ import { useAtras } from '../atras.ts';
 import { ultimaNota, type Estado } from '../guardado.ts';
 import type { Idioma, Item, Licencia } from '../data/tipos.ts';
 import { EXPLICA } from '../data/nuevas.ts';
-import { anotar, hojasDe, item, META, puntos, sumarDia, type HojaLista } from '../motor.ts';
+import { anotar, hojasDe, item, META, puntos, sumarDia, seguidas, type HojaLista } from '../motor.ts';
 import { sonar } from '../sonido.ts';
 import { C } from '../tema.ts';
 import { deTres, nomTema, tx } from '../textos.ts';
@@ -20,7 +20,7 @@ export function Examen({ armar, ...r }: Fijos & { armar: (aparte: boolean) => It
   const hizo = r.e.aparte?.[lic], abre = puntos(r.e.mem, lic, r.hoy) >= META || r.e.notas.some((x) => x.n >= META && (!x.lic || x.lic === lic));
   const u = r.e.ultimo?.lic === lic && r.e.ultimo.ids.every((x) => item(x)) ? r.e.ultimo : undefined; useAtras(!!ve, () => setVe(''));
   if (va) return <Prueba {...r} />;
-  if (ve === 'ultimo' && u) return <Resultado i={i} items={u.ids.map(item)} resp={u.r} alSalir={r.alSalir} repasar={r.repasar} />;
+  if (ve === 'ultimo' && u) return <Resultado mem={r.e.mem} i={i} items={u.ids.map(item)} resp={u.r} alSalir={r.alSalir} repasar={r.repasar} />;
   if (ve === 'aparte' && hizo) return <Nuevas i={i} v={hizo} lic={lic} leer={r.leer} verTemas={r.verTemas} alSalir={() => setVe('')} />;
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}><Barra t={t('examen')} alSalir={r.alSalir} />
@@ -42,28 +42,32 @@ function Prueba({ e, w, h, prende, hoy, cambiar, alSalir, repasar, verTemas, lee
   const decir = (d: Dicho, ok: boolean) => {
     if (espera.current || d === null || Date.now() - salio.current < 350) return; const y = [...resp]; y[n] = { d, ok }; setResp(y); cambiar((x) => ({ ...x, prueba: { ...p, r: y } }));
     espera.current = setTimeout(() => {
-      espera.current = null; salio.current = Date.now(); if (n + 1 < items.length) return setN(n + 1);
+      espera.current = null; salio.current = Date.now(); if (n + 1 < items.length) setN(n + 1);
+    }, 380);
+  };
+  /** La última no se entrega sola: se puede cambiar antes de terminar. */
+  const entregar = () => {
+    if (espera.current || resp.length < items.length) return; const y = resp;
       const final = Math.round((100 * y.filter((r) => r.ok).length) / items.length);
       // Las nuevas no entran a la memoria: así no salen en los repasos y siguen siendo nuevas.
       if (p.aparte) cambiar((x) => ({ ...x, prueba: undefined, aparte: { ...x.aparte, [p.lic]: { n: final, antes: ultimaNota(x)?.n ?? null, d: hoy, f: items.flatMap((it, k): [string, number][] => (y[k].ok ? [] : [[it.id, Number(y[k].d)]])) } } }));
       else cambiar((x) => ({ ...x, prueba: undefined, ultimo: { lic: p.lic, ids: items.map((z) => z.id), r: y }, mem: items.reduce((m, it, k) => anotar(m, it.id, y[k].ok, hoy), x.mem), notas: [...x.notas, { n: final, d: hoy, lic: p.lic }].slice(-20), racha: sumarDia(x.racha, hoy) }));
       sonar('fin'); setFin(true);
-    }, 380);
   };
   if (fin && p.aparte) return <Nuevas i={i} v={{ n: nota, antes, f: items.flatMap((it, k): [string, number][] => (resp[k].ok ? [] : [[it.id, Number(resp[k].d)]])) }} lic={p.lic} leer={leer} verTemas={verTemas} alSalir={alSalir} />;
-  if (fin) return <Resultado i={i} items={items} resp={resp} alSalir={alSalir} repasar={repasar} />;
+  if (fin) return <Resultado mem={e.mem} i={i} items={items} resp={resp} alSalir={alSalir} repasar={repasar} />;
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <View style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}><BotonCasa alTocar={alSalir} /><Tx t={17} p="g" style={{ flex: 1, paddingTop: 2 }}>{t(p.aparte ? 'aparteCorto' : 'examen')}</Tx>{i !== 'es' && <Pressable testID="traducir" accessibilityRole="button" onPress={() => setTrad(!trad)} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 14 }}><Tx t={15.5} p="m" c={C.verde}>{t(trad ? 'sinTrad' : 'conTrad')}</Tx></Pressable>}<Tx t={17} p="m" c={C.gris} style={{ paddingRight: 20, paddingTop: 2 }}>{`${n + 1} / ${items.length}`}</Tx></View>
       <View style={{ height: 3, backgroundColor: C.linea }}><View style={{ height: 3, width: `${(100 * n) / items.length}%`, backgroundColor: C.verde }} /></View>
       <View style={{ flex: 1 }}><Pregunta key={n} it={items[n]} vez={p.vez} idioma={trad ? i : 'es'} w={w} h={h - 50} prende={prende} dicho={ya?.d ?? null} examen alDecir={decir} /></View>
-      <View style={{ paddingHorizontal: 20, minHeight: 50, flexDirection: 'row', justifyContent: 'space-between' }}>{n > 0 ? <Pressable testID="anterior" accessibilityRole="button" onPress={() => { if (!espera.current) setN(n - 1); }} style={{ minHeight: 48, justifyContent: 'center', paddingRight: 20 }}><Tx t={16.5} p="m" c={C.verde}>{t('anterior')}</Tx></Pressable> : <View />}{ya && n < resp.length && n + 1 < items.length && <Pressable testID="siguiente" accessibilityRole="button" onPress={() => { if (!espera.current) setN(n + 1); }} style={{ minHeight: 48, justifyContent: 'center', paddingLeft: 20 }}><Tx t={16.5} p="m" c={C.verde}>{t('seguir')}</Tx></Pressable>}</View>
+      <View style={{ paddingHorizontal: 20, minHeight: 50, flexDirection: 'row', justifyContent: 'space-between' }}>{n > 0 ? <Pressable testID="anterior" accessibilityRole="button" onPress={() => { if (!espera.current) setN(n - 1); }} style={{ minHeight: 48, justifyContent: 'center', paddingRight: 20 }}><Tx t={16.5} p="m" c={C.verde}>{t('anterior')}</Tx></Pressable> : <View />}{ya && n < resp.length && n + 1 < items.length && <Pressable testID="siguiente" accessibilityRole="button" onPress={() => { if (!espera.current) setN(n + 1); }} style={{ minHeight: 48, justifyContent: 'center', paddingLeft: 20 }}><Tx t={16.5} p="m" c={C.verde}>{t('seguir')}</Tx></Pressable>}{n + 1 === items.length && resp.length === items.length && <Pressable testID="entregar" accessibilityRole="button" onPress={entregar} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 20, borderRadius: 10, backgroundColor: C.verde, marginBottom: 8 }}><Tx t={17} p="g" c="#fff">{t('entregar')}</Tx></Pressable>}</View>
     </View>
   );
 }
 /** Cómo salió el examen: la nota sobre 100, los temas flojos y lo que se falló. Se puede volver a ver desde la entrada del examen. */
-function Resultado({ i, items, resp, alSalir, repasar }: { i: Idioma; items: Item[]; resp: { d: string | number; ok: boolean }[]; alSalir: () => void; repasar: (x: Item[]) => void }) {
-  const t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), nota = Math.round((100 * resp.filter((r) => r.ok).length) / items.length), fallos = items.filter((_, k) => resp[k] && !resp[k].ok), pasa = nota >= META;
+function Resultado({ mem, i, items, resp, alSalir, repasar }: { mem: Estado['mem']; i: Idioma; items: Item[]; resp: { d: string | number; ok: boolean }[]; alSalir: () => void; repasar: (x: Item[]) => void }) {
+  const t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), nota = Math.round((100 * resp.filter((r) => r.ok).length) / items.length), fallos = items.filter((_, k) => resp[k] && !resp[k].ok), /** las que siguen sin salir bien */ faltan = fallos.filter((x) => !seguidas(mem[x.id])), pasa = nota >= META;
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -74,7 +78,7 @@ function Resultado({ i, items, resp, alSalir, repasar }: { i: Idioma; items: Ite
           {fallos.map((x) => { const d = elegida(x, resp[items.indexOf(x)].d, i); return <View key={x.id} style={{ paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: C.linea }}>{x.f === 'senal' ? <View style={{ marginBottom: 6 }}><Senal id={x.senal} s={62} /></View> : <Enunciado it={x} i={i} otra />}{d && <Tx t={15} c={C.rojo}>{t('elegiste', { n: d })}</Tx>}<Respuesta it={x} i={i} /><Tx t={15}>{porque(x, i)}</Tx><Articulo it={x} i={i} /></View>; })}
         </View>
       </ScrollView>
-      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: C.linea }}>{fallos.length > 0 && <Boton id="repasar" t={fallos.length > 20 ? t('repasar20', { n: fallos.length }) : t('repasar')} alTocar={() => repasar(fallos.slice(0, 20))} />}<Pressable testID="listo" onPress={alSalir} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={17} p="m" c={C.verde} centro>{t('aInicio')}</Tx></Pressable></View>
+      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: C.linea }}>{faltan.length > 0 ? <Boton id="repasar" t={faltan.length > 20 ? t('repasar20', { n: faltan.length }) : faltan.length < fallos.length ? t('repasarN', { n: faltan.length }) : t('repasar')} alTocar={() => repasar(faltan.slice(0, 20))} /> : fallos.length > 0 && <Tx t={16} p="m" centro>{t('repasarYa')}</Tx>}<Pressable testID="listo" onPress={alSalir} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={17} p="m" c={C.verde} centro>{t('aInicio')}</Tx></Pressable></View>
     </View>);
 }
 /** Las dos notas lado a lado: lo que se memorizó y lo que se entendió. */

@@ -15,25 +15,27 @@ export type Parte = 'guantera' | 'multas' | 'choque' | 'fecha' | 'pasos' | 'mili
 const plano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().normalize('NFC').replace(/c(?=[ei])|z/g, 's').replace(/v/g, 'b').replace(/ll/g, 'y').replace(/qu(?=[ei])/g, 'k').replace(/c/g, 'k').replace(/g(?=[ei])/g, 'j').replace(/(^|[^ks])h/g, '$1');
 const Q = (n: number) => `Q${n.toLocaleString('en-US')}`;
 /** Cuándo se guardó una fecha: «Borrar» sale donde estaba «Guardar» y un toque doble la borraba. */
-const puso = { current: 0 };
+const puso = { current: 0 }, /** la que se acaba de borrar, por si fue sin querer */ borrada: { current: string | null } = { current: null };
 /** Fecha escrita con teclado de números; las barras se ponen solas. */
 function Fecha({ v, alGuardar, i, id }: { v: string | null; alGuardar: (iso: string | null) => void; i: Estado['idioma']; id: string }) {
   const [s, setS] = useState(v ? mostrarFecha(v) : ''), [mala, setMala] = useState<'' | 'fechaMala' | 'fechaNoHay' | 'fechaLejos'>(''), nueva = leerFecha(s);
 
-  const guarda = () => { if (!s && v) return alGuardar(null); if (!nueva) return setMala(s.length === 10 ? 'fechaNoHay' : 'fechaMala'); if (Math.abs(Number(nueva.slice(0, 4)) - new Date().getFullYear()) > 6) return setMala('fechaLejos'); puso.current = Date.now(); alGuardar(nueva); };
+  const guarda = () => { if (!s && v) { borrada.current = v; return alGuardar(null); } if (!nueva) return setMala(s.length === 10 ? 'fechaNoHay' : 'fechaMala'); if (Math.abs(Number(nueva.slice(0, 4)) - new Date().getFullYear()) > 6) return setMala('fechaLejos'); puso.current = Date.now(); alGuardar(nueva); };
   return (
     <View style={{ gap: 10 }}>
       <TextInput testID={id} value={s} onChangeText={(x) => { setS(conBarras(x)); setMala(''); }} keyboardType="number-pad" returnKeyType="done" onSubmitEditing={guarda} placeholder={tx(i, 'fechaEj')} placeholderTextColor="#94A09A" style={[e.campo, { fontSize: 24, fontFamily: F.m }, mala && { borderColor: C.rojo }]} />
       {mala && <Tx t={15} c={C.rojo}>{tx(i, mala)}</Tx>}
       {(nueva !== v || !v) && <Boton id={`${id}-guardar`} t={tx(i, 'guardar')} alTocar={guarda} />}
-      {v && nueva === v && <Pressable testID={`${id}-borrar`} onPress={() => { if (Date.now() - puso.current < 600) return; setS(''); alGuardar(null); }} style={{ minHeight: 44, justifyContent: 'center' }}><Tx t={16} p="m" c={C.rojo}>{tx(i, 'borrar')}</Tx></Pressable>}
+      {v && nueva === v && <Pressable testID={`${id}-borrar`} onPress={() => { if (Date.now() - puso.current < 600) return; borrada.current = v; setS(''); alGuardar(null); }} style={{ minHeight: 44, alignSelf: 'flex-start', paddingRight: 24, justifyContent: 'center' }}><Tx t={16} p="m" c={C.rojo}>{tx(i, 'borrar')}</Tx></Pressable>}
+      {!v && !s && borrada.current && <Pressable testID={`${id}-deshacer`} accessibilityRole="button" onPress={() => { const x = borrada.current; borrada.current = null; alGuardar(x); }} style={{ minHeight: 44, alignSelf: 'flex-start', paddingRight: 24, justifyContent: 'center' }}><Tx t={16} p="m" c={C.verde}>{tx(i, 'deshacer')}</Tx></Pressable>}
     </View>
   );
 }
 export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estado; hoja: Parte; ir: (h: Parte) => void; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void }) {
   const i = est.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [q, setQ] = useState(''), [abierto, setAbierto] = useState(0), caja = useRef<ComponentRef<typeof TextInput>>(null), d = diasPara(est.vence, hoy), x = diasPara(est.examen, hoy), n = minutosPorDia(est, hoy);
   if (hoja === 'multas') {
-    const palabras = plano(q).split(/\s+/).filter(Boolean), sale = MULTAS.filter((m) => { const s = plano(`${m.es} ${m.en} ${m.ko} ${m.b}`); const pega = s.replace(/ /g, ''); return palabras.map((p) => (p.length > 4 ? p.slice(0, -1) : p)).every((p) => s.includes(p) || (p.length > 4 && pega.includes(p))) && (est.lic === 'M' || palabras.length > 0 || !m.es.startsWith('Moto:')); });
+    const palabras = plano(q).split(/\s+/).filter(Boolean).map((p) => (p.length > 4 ? p.slice(0, -1) : p)), van = MULTAS.filter((m) => est.lic === 'M' || palabras.length > 0 || !m.es.startsWith('Moto:')).map((m) => { const s = plano(`${m.es} ${m.en} ${m.ko} ${m.b}`), pega = s.replace(/ /g, ''); return { m, n: palabras.filter((p) => s.includes(p) || (p.length > 4 && pega.includes(p))).length, largas: palabras.filter((p) => p.length > 3 && s.includes(p)).length }; }),
+      /** si ninguna tiene todas las palabras, las que tienen más: "cinturón de seguridad" encuentra "No usar cinturón" */ todas = van.filter((x) => x.n === palabras.length), mas = Math.max(0, ...van.map((x) => x.largas)), sale = (todas.length ? todas : mas ? van.filter((x) => x.largas === mas) : []).map((x) => x.m);
     return (
       <View style={e.todo}><Barra t={t('multas')} alSalir={alSalir} />
         <View style={{ marginHorizontal: 20, marginBottom: 6 }}><TextInput ref={caja} testID="buscar" value={q} onChangeText={setQ} placeholder={t('buscar')} placeholderTextColor="#7C8983" autoCorrect={false} style={[e.campo, { paddingLeft: 46, paddingRight: 52 }]} /><View pointerEvents="none" style={{ position: 'absolute', left: 14, top: 15 }}><Icono n="search" s={22} c={C.gris} /></View>{!!q && <Pressable testID="limpiar" accessibilityRole="button" accessibilityLabel={t('limpiar')} onPress={() => { setQ(''); caja.current?.focus(); }} style={{ position: 'absolute', right: 3, top: 3, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Icono n="x" s={20} c={C.gris} /></Pressable>}</View>

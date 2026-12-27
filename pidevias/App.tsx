@@ -12,7 +12,7 @@ import { alTocarAviso, programar } from './src/avisos';
 import type { Item } from './src/data/tipos.ts';
 import { guardar, leer, rondaDe, ultimaNota, type Estado, type Ronda } from './src/guardado.ts';
 import { MiLicencia } from './src/ui/Autos.tsx';
-import { alSeguir, APARTE, armarExamen, azar, esFicha, FICHAS, hojasDe, item, numDia, paraMemorizar, revolver, siguientePaso, tanda, vistas, type HojaLista, type Paso } from './src/motor.ts';
+import { alSeguir, APARTE, armarExamen, azar, esFicha, FICHAS, hecha, hojasDe, item, numDia, paraMemorizar, revolver, siguientePaso, tanda, vistas, type HojaLista, type Paso } from './src/motor.ts';
 import { diasPara, metaHoy } from './src/plan.ts';
 import { activarSonido } from './src/sonido.ts';
 import { ANCHO, C } from './src/tema.ts';
@@ -30,14 +30,14 @@ import { Privacidad } from './src/pantallas/Privacidad.tsx';
 import { Senales } from './src/pantallas/Senales.tsx';
 import { Vuelta } from './src/pantallas/Vuelta.tsx';
 SplashScreen.preventAutoHideAsync().catch(() => {});
-type Donde = { p: 'temas'; vengo?: string } | { p: 'inicio' | 'mas' | 'senales' | 'licencia' | 'ajustes' | 'privacidad' | 'licencias' | 'portada' } | { p: 'examen'; de?: 'temas' } | { p: 'fuentes'; de: 'mas' | 'ajustes' } | { p: 'vuelta'; de?: 'senales'; ronda?: Ronda; /** viene de las tarjetas */ tras?: true; items: Item[]; hoja?: HojaLista; k: number } | { p: 'memorizar'; items: Item[]; van: Item[]; hoja?: HojaLista; k: number } | { p: 'leer'; h: HojaLista; de: 'inicio' | 'temas'; /** abre en la última tarjeta */ fin?: true } | { p: 'guantera'; hoja: Parte; de: 'inicio' | 'mas' };
+type Donde = { p: 'temas'; vengo?: string } | { p: 'inicio' | 'mas' | 'senales' | 'licencia' | 'ajustes' | 'privacidad' | 'licencias' | 'portada' } | { p: 'examen'; de?: 'temas' } | { p: 'fuentes'; de: 'mas' | 'ajustes' } | { p: 'vuelta'; de?: 'senales'; clave?: string; ronda?: Ronda; /** viene de las tarjetas */ tras?: true; items: Item[]; hoja?: HojaLista; k: number } | { p: 'memorizar'; items: Item[]; van: Item[]; hoja?: HojaLista; k: number } | { p: 'leer'; h: HojaLista; de: 'inicio' | 'temas'; /** abre en la última tarjeta */ fin?: true } | { p: 'guantera'; hoja: Parte; de: 'inicio' | 'mas' };
 
-/** Las tarjetas que tocan: lo flojo de lo ya visto. Si no hay, las del tema a medias; y si el tema no se ha leído, primero se lee. */
+/** Las tarjetas que tocan: lo flojo de lo ya visto. Si no hay, las del tema que sigue; quien toca «Memorizar» quiere tarjetas, aunque no lo haya leído. */
 function fichas(e: Estado, hoy: number, primera?: Item): Donde {
   const ya = paraMemorizar(e.mem, e.lic, hoy, e.fichas).filter((x) => x.id !== primera?.id); if (primera) return { p: 'memorizar', items: [primera, ...ya].slice(0, FICHAS), van: [primera, ...ya].slice(0, FICHAS), k: Date.now() };
   if (ya.length > 4) return { p: 'memorizar', items: ya, van: ya, k: Date.now() };
   const h = hojasDe(e.lic).find((x) => x.preguntas.some((y) => !e.mem[y.id])); if (!h) { const x = revolver(hojasDe(e.lic).flatMap((y) => y.preguntas).filter(esFicha), azar(Date.now())).slice(0, FICHAS); return { p: 'memorizar', items: x, van: x, k: Date.now() }; }
-  const van = tanda(h.preguntas.filter((x) => !e.mem[x.id])), x = van.filter(esFicha); return x.length && vistas(e.mem, h) ? { p: 'memorizar', items: x, van, hoja: h, k: Date.now() } : { p: 'leer', h, de: 'inicio' };
+  const van = tanda(h.preguntas.filter((x) => !e.mem[x.id])), x = van.filter(esFicha); return x.length > 2 ? { p: 'memorizar', items: x, van, hoja: h, k: Date.now() } : { p: 'leer', h, de: 'inicio' };
 }
 function Adentro() {
   const v = useWindowDimensions(), m = useSafeAreaInsets(), w = Math.min(ANCHO, v.width), h = v.height - m.bottom;
@@ -69,12 +69,12 @@ function Adentro() {
   useEffect(() => { if (Platform.OS === 'web' && adentro) try { window.history.pushState(null, ''); } catch { /* marco sin historial */ } }, [adentro, d]);
   const toca = useMemo(() => (e ? siguientePaso(e.mem, e.lic, hoy, azar(Date.now()), diasPara(e.examen, hoy), ultimaNota(e)?.d === hoy) : null), [e?.mem, e?.lic, e?.examen, e?.notas, hoy]);
   // Si hoy se dejó un tema a medias, ese es el que sigue, aunque no sea el primero de la lista.
-  const paso = useMemo<Paso | null>(() => { if (!e || toca?.k !== 'hoja') return toca; const id = Object.keys(e.rondas ?? {}).reverse().find((x) => rondaDe(e, x, hoy)), h = id && hojasDe(e.lic).find((x) => x.id === id); return h ? { k: 'hoja', h } : toca; }, [toca, e?.rondas, e?.lic, hoy]);
+  const paso = useMemo<Paso | null>(() => { if (!e || toca?.k !== 'hoja') return toca; const de = (id: string) => hojasDe(e.lic).find((x) => x.id === id), h = [...Object.keys(e.rondas ?? {}).filter((x) => rondaDe(e, x, hoy)).reverse(), ...[...(e.leidos ?? [])].reverse()].map(de).find((x) => x && !hecha(e.mem, x) && vistas(e.mem, x)); return h ? { k: 'hoja', h } : toca; }, [toca, e?.rondas, e?.leidos, e?.mem, e?.lic, hoy]);
   if (!e || !letras || !paso) return <View style={{ flex: 1, backgroundColor: C.verde }} />;
   const ir = (a: Ir) => { const de = d.p === 'mas' ? 'mas' : 'inicio'; setD(a === 'guantera' || a === 'fecha' || a === 'pasos' ? { p: 'guantera', hoja: a, de } : a === 'fuentes' ? { p: a, de: 'mas' } : a === 'examen' ? { p: a, de: d.p === 'temas' ? 'temas' : undefined } : { p: a }); };
   /** Sigue la parte que quedó a medias, en la misma pregunta. */
-  const aMedias = (h: HojaLista) => { const r = rondaDe(e, h.id, hoy); return r && r.cola.every((x) => item(x)) ? r : undefined; }, retoma = (h: HojaLista, r: Ronda) => setD({ p: 'vuelta', ronda: r, tras: r.tras, items: r.ids.map(item), hoja: h, k: Date.now() });
-  const seguir = (paso: Paso) => { const r = paso.k === 'hoja' && aMedias(paso.h); if (r && paso.k === 'hoja') return retoma(paso.h, r); setD(paso.k === 'hoja' ? (vistas(e.mem, paso.h) ? { p: 'vuelta', items: alSeguir(e.mem, paso.h, hoy), hoja: paso.h, k: Date.now() } : { p: 'leer', h: paso.h, de: 'inicio' }) : paso.k === 'repaso' ? { p: 'vuelta', items: paso.items, k: Date.now() } : { p: 'examen' }); };
+  const deRonda = (id: string) => { const r = rondaDe(e, id, hoy); return r && r.cola.every((x) => item(x)) ? r : undefined; }, aMedias = (h: HojaLista) => deRonda(h.id), deSenales = (c: string) => deRonda(`sen-${c}`), vanEn = (r: Ronda) => tx(e.idioma, 'rondaVan', { a: new Set(r.cola.slice(0, r.n + 1)).size, b: r.ids.length }), retoma = (h: HojaLista, r: Ronda) => setD({ p: 'vuelta', ronda: r, tras: r.tras, items: r.ids.map(item), hoja: h, k: Date.now() });
+  const seguir = (paso: Paso) => { const r = paso.k === 'hoja' && aMedias(paso.h); if (r && paso.k === 'hoja') return retoma(paso.h, r); setD(paso.k === 'hoja' ? (vistas(e.mem, paso.h) && e.leidos?.includes(paso.h.id) ? { p: 'vuelta', items: alSeguir(e.mem, paso.h, hoy), hoja: paso.h, k: Date.now() } : { p: 'leer', h: paso.h, de: 'inicio' }) : paso.k === 'repaso' ? { p: 'vuelta', items: paso.items, k: Date.now() } : { p: 'examen' }); };
   const nuevo = !e.eligioLic && !Object.keys(e.mem).length, alto = h - m.top, lleno = d.p === 'inicio' || d.p === 'portada' || d.p === 'licencia';
   return (
     <AlInicio.Provider value={{ ir: inicio, nombre: tx(e.idioma, 'aInicio') }}><MiLicencia.Provider value={e.lic}><View style={{ flex: 1, backgroundColor: lleno ? C.verde : '#fff', alignItems: 'center' }}>
@@ -84,11 +84,11 @@ function Adentro() {
           : <Inicio e={e} w={w} h={h} arriba={m.top} prende={prende} hoy={hoy} paso={paso} seguir={() => seguir(paso)} memorizar={() => setD(fichas(e, hoy))} ir={ir} />)}
         {d.p === 'temas' && <Temas vengo={d.vengo} e={e} hoy={hoy} paso={paso} abrir={(x) => setD({ p: 'leer', h: x, de: 'temas' })} ir={ir} alSalir={inicio} />}
         {d.p === 'mas' && <Mas e={e} hoy={hoy} ir={ir} alSalir={inicio} />}
-        {d.p === 'senales' && <Senales e={e} w={w} hoy={hoy} alSalir={inicio} practicar={(items) => setD({ p: 'vuelta', de: 'senales', items, k: Date.now() })} />}
+        {d.p === 'senales' && <Senales e={e} w={w} hoy={hoy} alSalir={inicio} retoma={(c) => { const r = deSenales(c); return r && vanEn(r); }} practicar={(items, c) => { const r = deSenales(c); setD({ p: 'vuelta', de: 'senales', clave: `sen-${c}`, ronda: r, items: r ? r.ids.map(item) : items, k: Date.now() }); }} />}
         {d.p === 'fuentes' && <Fuentes i={e.idioma} alSalir={atras} />}
-        {d.p === 'leer' && <Leer key={d.h.id} fin={d.fin} e={e} h={d.h} w={w} alto={alto} alSalir={atras} sigue={(() => { const r = aMedias(d.h); return r && tx(e.idioma, 'rondaVan', { a: new Set(r.cola.slice(0, r.n + 1)).size, b: r.ids.length }); })()} contestar={(items) => { const r = aMedias(d.h); if (r) retoma(d.h, r); else setD({ p: 'vuelta', items, hoja: d.h, k: Date.now() }); }} memorizar={(items, van) => setD({ p: 'memorizar', items, van, hoja: d.h, k: Date.now() })} />}
+        {d.p === 'leer' && <Leer key={d.h.id} fin={d.fin} e={e} h={d.h} w={w} alto={alto} alSalir={atras} alAbrir={() => cambiar((x) => ({ ...x, leidos: [...(x.leidos ?? []).filter((y) => y !== d.h.id), d.h.id] }))} sigue={(() => { const r = aMedias(d.h); return r && vanEn(r); })()} contestar={(items) => { const r = aMedias(d.h); if (r) retoma(d.h, r); else setD({ p: 'vuelta', items, hoja: d.h, k: Date.now() }); }} memorizar={(items, van) => setD({ p: 'memorizar', items, van, hoja: d.h, k: Date.now() })} />}
         {d.p === 'memorizar' && <Memorizar key={d.k} e={e} items={d.items} cuantas={d.van.length} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} contestar={() => setD({ p: 'vuelta', tras: true, items: revolver(d.van, azar(Date.now())), hoja: d.hoja, k: Date.now() })} />}
-        {d.p === 'vuelta' && <Vuelta key={d.k} ronda={d.ronda} tras={d.tras} e={e} items={d.items} hoja={d.hoja} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} paso={paso} seguir={seguir} />}
+        {d.p === 'vuelta' && <Vuelta key={d.k} ronda={d.ronda} clave={d.clave} tras={d.tras} e={e} items={d.items} hoja={d.hoja} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} paso={paso} seguir={seguir} />}
         {d.p === 'examen' && <Examen e={e} armar={(aparte) => (aparte ? revolver(APARTE, azar(Date.now())) : armarExamen(e.lic, azar(Date.now())))} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={atras} repasar={(items) => setD({ p: 'vuelta', items, k: Date.now() })} verTemas={() => setD({ p: 'temas' })} leer={(x) => setD({ p: 'leer', h: x, de: 'temas' })} />}
         {d.p === 'guantera' && <Guantera e={e} hoja={d.hoja} ir={(hoja) => setD({ p: 'guantera', hoja, de: 'mas' })} hoy={hoy} cambiar={cambiar} alSalir={atras} />}
         {d.p === 'ajustes' && <Ajustes e={e} hoy={hoy} cambiar={cambiar} alSalir={inicio} verPrivacidad={() => setD({ p: 'privacidad' })} verPortada={() => setD({ p: 'portada' })} verLicencias={() => setD({ p: 'licencias' })} verFuentes={() => setD({ p: 'fuentes', de: 'ajustes' })} />}

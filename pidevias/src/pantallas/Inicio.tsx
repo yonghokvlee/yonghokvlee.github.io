@@ -17,7 +17,7 @@ export function rotuloDe(p: Paso, e: Estado, t: T): [string, string] {
   if (p.k === 'examen') return [t('examenHacer'), t('examenSub')];
   if (p.k === 'repaso') return [t('repasoN', { n: p.items.length }), t('repasoSub')];
   const v = p.h.preguntas.filter((x) => e.mem[x.id]).length, x = p.h.t[deTres(e.idioma)];
-  return v ? [t('temaSeguir', { n: p.h.n }), t('hojaSigue', { x, n: faltanDe(e.mem, p.h, numDia(new Date())) })] : [t('temaIr', { n: p.h.n }), t('hojaSub', { x, m: minutosHoja(p.h) })];
+  return v && e.leidos?.includes(p.h.id) ? [t('temaSeguir', { n: p.h.n }), t('hojaSigue', { x, n: faltanDe(e.mem, p.h, numDia(new Date())) })] : [t('temaIr', { n: p.h.n }), t('hojaSub', { x, m: minutosHoja(p.h) })];
 }
 /** Cuánto falta para la meta: un solo dato, el que importa. */
 export function rumbo(e: Estado, hoy: number) {
