@@ -3,6 +3,7 @@ import { PAISES, cliente, servicio, entre } from './core.js';
 
 export const T = {
   es: {
+    deshecho: t => `Deshecho. Lo anterior fue: ${t}`, quedoAvisada: n => `${n}: marcada como avisada`,
     enLinea: 'Escribirla de una vez', antMas: 'El anticipo es mayor que el precio',
     borradoA: n => `Se borró a ${n}`, sinEspera: n => `${n} ya no está en espera`, yaRestado: q => `(ya sin ${q} de anticipo)`, antTit: 'Anticipos recibidos', saltoHoy: 'Hoy no hay horas libres. Este es el próximo día con espacio.', sinMenos: 'Un monto no puede ser menor que cero',
     otroSrv: 'Otro servicio', yaAtiende: n => `${n} ya está en la lista`,
@@ -53,6 +54,7 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrílico', retoque: 'Retoque', mani: 'Manicure', pedi: 'Pedicure', corte: 'Corte', tinte: 'Tinte', secado: 'Secado', trata: 'Tratamiento', mechas: 'Mechas', alisado: 'Alisado', peinado: 'Peinado', corteh: 'Corte', barba: 'Barba', corteb: 'Corte y barba', ext: 'Extensiones', retoquep: 'Retoque de pestañas', cejas: 'Cejas', lifting: 'Lifting' },
   },
   en: {
+    deshecho: t => `Undone. Before that: ${t}`, quedoAvisada: n => `${n}: marked as reminded`,
     enLinea: 'Type it all at once', antMas: 'The deposit is more than the price',
     borradoA: n => `${n} deleted`, sinEspera: n => `${n} is off the waitlist`, yaRestado: q => `(after ${q} in deposits)`, antTit: 'Deposits received', saltoHoy: 'No open times today. This is the next day with room.', sinMenos: 'An amount can’t be below zero',
     otroSrv: 'Other service', yaAtiende: n => `${n} is already on the list`,
@@ -103,6 +105,7 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrylics', retoque: 'Fill', mani: 'Manicure', pedi: 'Pedicure', corte: 'Haircut', tinte: 'Color', secado: 'Blowout', trata: 'Treatment', mechas: 'Highlights', alisado: 'Straightening', peinado: 'Updo', corteh: 'Haircut', barba: 'Beard trim', corteb: 'Cut and beard', ext: 'Lash extensions', retoquep: 'Lash fill', cejas: 'Brows', lifting: 'Lash lift' },
   },
   ko: {
+    deshecho: t => `되돌렸어요. 그 전에 한 일: ${t}`, quedoAvisada: n => `${n} 님께 알린 것으로 표시했어요`,
     enLinea: '한 줄로 적기', antMas: '예약금이 가격보다 많아요',
     borradoA: n => `${n} 님을 지웠어요`, sinEspera: n => `${n} 님을 대기에서 뺐어요`, yaRestado: q => `(예약금 ${q} 뺀 금액)`, antTit: '받은 예약금', saltoHoy: '오늘은 빈 시간이 없어서 자리가 있는 다음 날을 열었어요.', sinMenos: '금액은 0보다 작을 수 없어요',
     otroSrv: '다른 시술', yaAtiende: n => `${n} 님은 이미 있어요`,

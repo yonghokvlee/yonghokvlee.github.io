@@ -475,3 +475,4 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 .muestrario em { top: auto; bottom: 84%; border-top: 0; border-bottom: 1px dashed var(--raya); } .mes .rej { min-height: 300px; align-content: start; } .vacio .liga + .liga { margin-left: 24px; } .datos b[data-a], .hist li[data-a] { cursor: pointer; }
 .h-pegar .renglon b { max-width: calc(100% - 116px); } .dcual + .gris { margin: -4px 0 12px; }
 .preg2 { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -8px 0 4px; } .preg2 .liga { font-size: 14px; }
+.tira.grande1 { width: 100%; border-radius: var(--r); margin: 0 0 28px; padding: 16px; font-size: 18px; line-height: 1.35; } [hidden] { display: none !important; } .cita.alta b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
