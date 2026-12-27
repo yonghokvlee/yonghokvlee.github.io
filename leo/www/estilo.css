@@ -295,3 +295,4 @@ summary { min-height: 48px; line-height: 48px; text-decoration: underline; text-
 button.lema { background: none; border: 0; min-height: 44px; } .oye-l::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .35em; vertical-align: -.12em; background: currentColor; -webkit-mask: var(--bocina-l) center / contain no-repeat; mask: var(--bocina-l) center / contain no-repeat; --bocina-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l6 5V4L7 9z'/%3E%3Cpath d='M16 8.5a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E"); }
 .viaje .silabas button { touch-action: none; } .alzada { z-index: 20; position: relative; pointer-events: none; }
 .amigo ~ .amigo { width: 17%; } 
+@media (min-height: 640px) { .viaje .dicho-v { min-height: 2.5em; } }
