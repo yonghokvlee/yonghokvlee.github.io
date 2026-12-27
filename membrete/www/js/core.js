@@ -44,6 +44,7 @@ export function leeMonto(x, tope = 1e12) {
   const mil = ancho(x).match(/^(.*\d)\s*(mil|k|thousand|천|만|mill[oó]n(?:es)?|millions?)(?![\p{L}\d])\D*$/iu); if (mil) { const v = leeMonto(mil[1], tope), n = v * (/^mill/i.test(mil[2]) ? 1e6 : mil[2] === '만' ? 1e4 : 1e3); return v != null && n <= tope ? n : null; } // «15 mil» no son 15
   if (/[-−–]\s*(?:Q|L|C?\$|S\/|[₡₩])?\s*\d/i.test(String(x ?? ''))) return null; // un menos no se ignora: no es lo que la persona quiso
   const suma = String(x ?? '').split('+'); if (suma.length > 1) { const v = suma.map(y => leeMonto(y, tope)), n = v.reduce((a, b) => a + b, 0); return v.every(y => y != null) && n <= tope ? n : null; } // 85+340
+  const por = String(x ?? '').match(/^\s*(\d{1,5})\s*[x×*]\s*([^x×*]+)$/i); if (por) { const v = leeMonto(por[2], tope), n = v * por[1]; return v != null && +por[1] && n <= tope ? n : null; } // 10x115
   if (/\d\s*[^\d.,\s'’][^\d]*\d/.test(String(x ?? ''))) return null; // dos números sueltos no se pegan en uno
   const s = numero(x, true); if (s == null) return null;
   const n = Math.round(parseFloat(s) * 100);
