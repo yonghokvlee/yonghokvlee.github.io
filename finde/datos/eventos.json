@@ -2099,9 +2099,9 @@
       "foto": "lugar-tren",
       "adulto": 15,
       "aparte": {
-        "es": "paseo en locomotora (Q75, gratis hasta 4 años)",
-        "en": "train ride (Q75, free up to age 4)",
-        "ko": "기관차 타기 (Q75, 4세까지 무료)"
+        "es": "parqueo (Q25) y paseo en locomotora (Q75, gratis hasta 4 años)",
+        "en": "parking (Q25) and the locomotive ride (Q75, free up to age 4)",
+        "ko": "주차(Q25), 기관차 타기(Q75, 4세까지 무료)"
       },
       "telefono": "+50239941310",
       "publicado": "2026-03-22",
@@ -5288,7 +5288,8 @@
         "en": "We couldn’t find its holiday hours. These hours apply from January 5.",
         "ko": "연말 운영 시간을 찾지 못해서 1월 5일부터 보여 줘요."
       },
-      "icono": "deporte"
+      "icono": "deporte",
+      "notaHasta": "2027-01-08"
     },
     {
       "verificado": "2026-12-23",
@@ -6812,7 +6813,12 @@
         "url": "https://livinginguatemala.com/antigua/antigua-guatemala-with-kids/",
         "tipo": "prensa"
       },
-      "verificado": "2026-12-27"
+      "verificado": "2026-12-27",
+      "aparte": {
+        "es": "parqueo (Q20) y actividades",
+        "en": "parking (Q20) and activities",
+        "ko": "주차(Q20)와 체험"
+      }
     },
     {
       "id": "ciudad-vieja-globos",
