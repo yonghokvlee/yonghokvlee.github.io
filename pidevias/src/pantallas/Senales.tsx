@@ -20,7 +20,7 @@ export function Senales({ e, w, hoy, alSalir, practicar }: { e: Estado; w: numbe
     <View style={{ flex: 1, backgroundColor: '#fff' }}><Barra t={t('senales')} alSalir={alSalir} />
       <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}><Elige<Clase> id="clase" v={c} ops={(['regla', 'peligro', 'info'] as const).map((k) => [k, t(`sen_${k}`)])} alElegir={setC} /></View>
       <ScrollView key={c} testID="senales" contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 18, paddingHorizontal: 20, paddingTop: 6, paddingBottom: 20 }}>
-        {SENALES.filter((x) => x.c === c).map((x) => <Pressable key={x.id} testID={`senal-${x.id}`} accessibilityRole="button" onPress={() => setVe(x.id)} style={({ pressed }) => ({ width: lado, alignItems: 'center', gap: 6, opacity: pressed ? 0.6 : 1 })}><Senal id={x.id} s={Math.min(92, lado - 6)} /><Tx t={14} p="m" centro style={{ lineHeight: 17.5 }}>{x.n.es}</Tx></Pressable>)}
+        {SENALES.filter((x) => x.c === c).map((x) => <Pressable key={x.id} testID={`senal-${x.id}`} accessibilityRole="button" onPress={() => setVe(x.id)} style={({ pressed }) => ({ width: lado, alignItems: 'center', gap: 6, opacity: pressed ? 0.6 : 1 })}><Senal id={x.id} s={Math.min(92, lado - 6)} /><Tx t={14} p="m" centro style={{ lineHeight: 17.5 }}>{x.n.es}</Tx>{i !== 'es' && <Tx t={13} c={C.gris} centro style={{ lineHeight: 16, marginTop: -3 }}>{x.n[i]}</Tx>}</Pressable>)}
       </ScrollView>
       <View style={{ paddingHorizontal: 20, paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.linea }}><Boton id="practicar-senales" t={t('senPractica')} alTocar={() => practicar(van())} /></View>
       <Modal visible={!!s} transparent animationType="fade" onRequestClose={() => setVe(null)}>

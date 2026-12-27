@@ -1,8 +1,8 @@
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import type { Estado, Ronda } from '../guardado.ts';
+import { conRonda, type Estado, type Ronda } from '../guardado.ts';
 import type { Item, Licencia } from '../data/tipos.ts';
-import { anotar, hecha, item, itemsDe, META, puntos, sumarDia, type HojaLista, type Paso } from '../motor.ts';
+import { anotar, hecha, item, META, puntos, sumarDia, type HojaLista, type Paso } from '../motor.ts';
 import { sonar } from '../sonido.ts';
 import { C, NATIVO } from '../tema.ts';
 import { tx } from '../textos.ts';
@@ -52,7 +52,7 @@ export function Vuelta(p: Props & { /** la que se dejó a medias */ ronda?: Rond
     const sigue = !ok && veces < 3 ? [...cola.slice(0, n + 1 + lejos), it, ...cola.slice(n + 1 + lejos)] : cola; if (sigue !== cola) setCola(sigue);
     // Con la respuesta se guarda en qué pregunta iba, para seguir ahí mismo si se sale.
     const ronda: Ronda | undefined = p.hoja && n + 1 < sigue.length ? { h: p.hoja.id, lic: e.lic, d: hoy, ids: items.map((x) => x.id), cola: sigue.map((x) => x.id), n: n + 1, malas: [...malas, !ok], fallos: [...fallos.current], antes: antes.current, ...(p.tras && { tras: true }) } : undefined;
-    cambiar((x) => ({ ...x, mem: anotar(x.mem, it.id, ok, hoy), ...(p.hoja && { ronda }) }));
+    cambiar((x) => ({ ...x, mem: anotar(x.mem, it.id, ok, hoy), ...(p.hoja && { rondas: conRonda(x.rondas, p.hoja.id, ronda, hoy) }) }));
     if (!ok || lenta) { sube.setValue(0); Animated.timing(sube, { toValue: 1, duration: 280, delay: lenta ? 350 : 60, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start(); }
   };
   useEffect(() => { if (dicho === null || !bien || lenta || fin) return; const id = setTimeout(seguir, 750); return () => clearTimeout(id); }, [dicho, bien, n]);
@@ -80,7 +80,6 @@ function Fin({ e, items, hoja, w, h, prende, hoy, cambiar, alSalir, paso, seguir
   const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), ahora = puntos(e.mem, e.lic, hoy), va = Math.floor(ahora), mas = va - Math.floor(antes), [ve, setVe] = useState(false), rollo = useRef<ComponentRef<typeof ScrollView>>(null), /* si a este tema le falta la otra parte, eso es lo que sigue */ sigue: Paso = paso.k === 'hoja' && hoja && !hecha(e.mem, hoja) ? { k: 'hoja', h: hoja } : paso, [titulo, sub] = rotuloDe(sigue, e, t);
   /** el segundo toque de un toque doble en Seguir no aprieta lo que sale aquí */
   const [salio] = useState(Date.now), firme = (g: () => void) => () => { if (Date.now() - salio > 450) g(); };
-  const falta = !!hoja && hecha(e.mem, hoja) && puntos(e.mem, e.lic, hoy, hoja.preguntas) < hoja.vale - 0.1;
   // Se celebra una sola vez, al cruzar la línea.
   const [cruzo] = useState(!e.cruzo && ahora >= META), entra = useRef(new Animated.Value(0)).current;
   useEffect(() => { if (cruzo) cambiar((x) => ({ ...x, cruzo: true })); Animated.spring(entra, { toValue: 1, friction: 6, tension: 60, useNativeDriver: NATIVO }).start(); }, []);
@@ -91,10 +90,9 @@ function Fin({ e, items, hoja, w, h, prende, hoy, cambiar, alSalir, paso, seguir
         {!ve && <Animated.View style={{ flexGrow: 1, justifyContent: 'center', transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }}>
           {hoja && h > 660 && !invita && <View style={{ marginBottom: 16, alignSelf: 'flex-start', borderRadius: 14, padding: 9, backgroundColor: '#fff' }}><Emblema h={hoja} s={76} /></View>}
           <Tx testID="fin" t={21} p="m" c="#fff">{cruzo ? t('cruzaste') : hoja ? `${hecha(e.mem, hoja) ? t('hojaLista', { n: hoja.n }) : t('hojaMitad', { n: hoja.n })}` : t('repasoListo')}</Tx>
-          <Tx t={w < 380 ? 38 : 44} p="g" c={C.ambar} style={{ letterSpacing: -1, marginTop: 2 }}>{fallos.length === items.length ? t('vuelveManana') : t(hoja ? 'aPrimera' : 'buenasDe', { a: items.length - fallos.length, b: items.length })}</Tx>
-          <Tx t={18} p="m" c="#fff" style={{ marginTop: 4 }}>{`${mas > 0 ? `${t(mas === 1 ? 'masPunto' : 'masPuntos', { n: mas })}. ` : ''}${t('dePuntosVas', { n: va })}\n${rumbo(e, hoy).replace('\n', ' ')}`}</Tx>
+          <Tx t={i === 'ko' ? (w < 380 ? 27 : 31) : hoja && fallos.length < items.length ? (w < 340 ? 30 : w < 380 ? 34 : 38) : w < 380 ? 38 : 44} p="g" c={C.ambar} style={{ letterSpacing: -1, marginTop: 2 }}>{fallos.length === items.length ? t('vuelveManana') : t(hoja ? 'aPrimera' : 'buenasDe', { a: items.length - fallos.length, b: items.length })}</Tx>
+          <Tx t={18} p="m" c="#fff" style={{ marginTop: 4 }}>{`${t('valen', { n: ahora < 1 && ahora > 0 ? ahora.toFixed(1) : va })}\n${rumbo(e, hoy).replace('\n', ' ')}`}</Tx>
           {(!hoja || fallos.length === items.length) && fallos.length > 0 && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{mas < 0 ? t('bajaron', { n: -mas }) : t('porQueNo')}</Tx>}
-          {!invita && hoja && fallos.length < items.length && (falta || !hecha(e.mem, hoja)) && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{`${t('valenTodas', { de: itemsDe(e.lic).length })} ${t('restoHoja')}`}</Tx>}
           <View style={{ height: 22 }} />{!invita && <Marcador p={ahora} antes={antes} lic={e.lic} idioma={i} w={w - 40} prende={prende} />}
         </Animated.View>}
         {fallos.length > 0 && !invita && <Pressable testID="ver-fallos" accessibilityRole="button" accessibilityState={{ expanded: ve }} onPress={() => { setVe(!ve); rollo.current?.scrollTo({ y: 0, animated: false }); }} style={{ minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: ve ? 0 : 18 }}><Tx t={16.5} p="m" c="#fff">{fallos.length > 1 ? t('fallasteN', { n: fallos.length }) : t('fallasteUna')}</Tx><View style={{ transform: [{ rotate: ve ? '90deg' : '0deg' }] }}><Icono n="chevron-right" s={19} c="#fff" /></View></Pressable>}
