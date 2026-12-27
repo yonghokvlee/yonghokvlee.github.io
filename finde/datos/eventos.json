@@ -615,7 +615,7 @@
       "duda": {
         "es": "Llevá tu DPI y confirmá antes de ir",
         "en": "Bring your ID (DPI) and check before you go",
-        "ko": "신분증(DPI)을 챙기고, 가기 전에 확인하세요"
+        "ko": "입구에서 신분증(DPI나 여권)을 보여 달라고 할 수 있어요. 먼저 확인하세요"
       }
     },
     {
@@ -689,7 +689,8 @@
       "foto": "lugar-zoo",
       "adulto": 60,
       "telefono": "+50224630463",
-      "icono": "animales"
+      "icono": "animales",
+      "ninoDesde": 2
     },
     {
       "id": "miraflores-museo",
@@ -5067,7 +5068,8 @@
             "2027-12-24",
             "2027-12-25",
             "2027-12-31"
-          ]
+          ],
+          "duda": true
         },
         {
           "desde": "2027-01-10",
@@ -5094,7 +5096,8 @@
             "2027-12-24",
             "2027-12-25",
             "2027-12-31"
-          ]
+          ],
+          "duda": true
         }
       ],
       "precio": 50,
@@ -5124,7 +5127,12 @@
       },
       "libreHasta": 3,
       "porAltura": true,
-      "telefono": "+50222992800"
+      "telefono": "+50222992800",
+      "duda": {
+        "es": "El horario publicado era para noviembre y diciembre: confirmá antes de ir",
+        "en": "The published hours were for November and December: check before you go",
+        "ko": "11~12월 안내에 나온 시간이에요. 먼저 확인하세요"
+      }
     },
     {
       "verificado": "2026-12-23",
@@ -5665,7 +5673,7 @@
       "duda": {
         "es": "No publican el horario de cada día; este es aproximado",
         "en": "They don’t post everyday hours; these are approximate",
-        "ko": "평소 시간표가 공개돼 있지 않아 대략적인 시간이에요"
+        "ko": "공식 운영 시간이 없어 대략 적었어요"
       }
     },
     {
@@ -5729,7 +5737,7 @@
       "duda": {
         "es": "Llevá tu DPI y confirmá antes de ir",
         "en": "Bring your ID (DPI) and check before you go",
-        "ko": "신분증(DPI)을 챙기고, 가기 전에 확인하세요"
+        "ko": "입구에서 신분증(DPI나 여권)을 보여 달라고 할 수 있어요. 먼저 확인하세요"
       }
     },
     {
@@ -6476,7 +6484,7 @@
       "duda": {
         "es": "Llevá tu DPI y confirmá antes de ir",
         "en": "Bring your ID (DPI) and check before you go",
-        "ko": "신분증(DPI)을 챙기고, 가기 전에 확인하세요"
+        "ko": "입구에서 신분증(DPI나 여권)을 보여 달라고 할 수 있어요. 먼저 확인하세요"
       }
     },
     {
@@ -7899,7 +7907,43 @@
             "2027-12-24",
             "2027-12-25",
             "2027-12-31"
+          ],
+          "dias": [
+            2,
+            3,
+            4,
+            5
           ]
+        },
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "16:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "dias": [
+            0,
+            1,
+            6
+          ],
+          "duda": true
         }
       ],
       "precio": 5,
@@ -7919,7 +7963,6 @@
       "adulto": 10,
       "extranjero": 25,
       "telefono": "+50277238503",
-      "dudoso": true,
       "duda": {
         "es": "No todas las fuentes dicen que abra los lunes y el fin de semana: confirmá antes de ir",
         "en": "Sources disagree about Mondays and weekends: check before you go",
@@ -12231,7 +12274,7 @@
       "duda": {
         "es": "El directorio no dice de cuándo es: confirmá",
         "en": "The listing is undated: check first",
-        "ko": "날짜 없는 자료라 확인이 필요해요"
+        "ko": "언제 적힌 정보인지 알 수 없어요. 먼저 확인하세요"
       },
       "nota": {
         "es": "Está dentro del Palacio de Gobernación. No tiene juegos: es para un rato corto cuando llueve.",
@@ -12447,10 +12490,11 @@
       },
       "publicado": "2024-08-12",
       "nota": {
-        "es": "Q5 para guatemaltecos, Q20 para extranjeros. Cierra de 12 a 14.",
-        "en": "Q5 for Guatemalans, Q20 for foreigners. Closed 12 to 2.",
-        "ko": "과테말라 사람은 Q5, 외국인은 Q20예요. 12시부터 14시까지는 쉬어요."
-      }
+        "es": "Q5 para guatemaltecos, Q20 para extranjeros.",
+        "en": "Q5 for Guatemalans, Q20 for foreigners.",
+        "ko": "과테말라 사람은 Q5, 외국인은 Q20예요."
+      },
+      "extranjero": 20
     },
     {
       "verificado": "2026-12-27",
@@ -12517,9 +12561,9 @@
         "tipo": "prensa"
       },
       "nota": {
-        "es": "No encontramos que cobren entrada. Unas fuentes dicen que cierra a las 18:00; ponemos la hora más reciente.",
-        "en": "We found no admission fee. Some sources say it closes at 6 pm; we show the most recent time.",
-        "ko": "입장료를 받는다는 안내는 찾지 못했어요. 18시에 닫는다는 곳도 있어서 가장 최근 시간을 적었어요."
+        "es": "No encontramos que cobren entrada. Algunas fuentes dicen que cierra a las 18:00; la más reciente dice 17:00.",
+        "en": "We found no admission fee. Some sources say it closes at 6 pm; the most recent one says 5 pm.",
+        "ko": "입장료를 받는다는 안내는 찾지 못했어요. 18시에 닫는다는 곳도 있지만 가장 최근 안내는 17시예요."
       }
     },
     {

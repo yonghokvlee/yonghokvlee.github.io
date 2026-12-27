@@ -222,6 +222,7 @@ test('buscar encuentra por tema, lugar o zona, sin tildes y en los tres idiomas'
   assert.equal(buscar(agenda.eventos, 'parque erik', p, 'es', '2027-01-08', 1140).planes[0].plan.evento.id, 'erick-barrondo'); assert.ok(ids('fútbol').length > 1);
   assert.ok(ids('bebé').length > 5);
   assert.ok(ids('juegos baratos').length > 2);
+  for (const x of ['비 올 때', '비 오는 날', '비가 와요', '키즈카페', '14구역', '싼 곳']) assert.ok(ids(x).length > 2, x);
   assert.deepEqual(ids('   '), []); assert.deepEqual(ids('zzzz'), []);
   assert.equal(parecido(agenda.eventos[0], 'de la', 'es'), 0);
 });

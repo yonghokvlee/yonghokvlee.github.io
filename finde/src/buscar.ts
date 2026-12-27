@@ -1,6 +1,6 @@
 import { deUnDia, grande, lugares, porVenir } from './agenda.ts';
 import { km, PUNTOS, REGION, type Perfil, type Plan } from './elegir.ts';
-import { desdeEdad, type Evento, type Idioma } from './logica.ts';
+import { alerta, desdeEdad, type Evento, type Idioma } from './logica.ts';
 
 const llano = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase();
 /** Palabras con las que se busca lo mismo. */
@@ -12,7 +12,9 @@ const limpio = (...x: (string | undefined)[]) => llano(x.filter(Boolean).join(' 
 
 /** «Q10 por carro» habla del parqueo, no de carritos para jugar. */
 const sinCarro = (x?: string) => x?.replace(/[^.;,]*(parqueo|(por|en) (el )?carro|parking|\bdrive\b|per car|주차|차로)[^.;,]*/gi, ' ');
-const claves = (texto: string) => limpio(texto).split(' ').filter((x) => x && !/^(de|del|la|las|el|los|en|para|con|bajo|donde|que|hay|un|una|al?|y|ir|cerca|lugar|lugares|the|of|in|for|where|to|an|near|places?|bonit[oa]s?|lind[oa]s?|nice|pretty)$/.test(x));
+/** Lo que se dice de otro modo: «비 올 때» es lluvia, «키즈카페» un lugar de juegos techado, «14구역» la zona 14. */
+const comoSea = (x: string) => x.replace(/비가?\s*(오|올|와)[가-힣]*(\s*(날|때|요)[가-힣]*)?/g, '비').replace(/키즈\s*카페|키카/g, '실내 놀이').replace(/(\d+)\s*구역/g, 'zona $1').replace(/안티구?과|안티구아/g, 'antigua').replace(/코반/g, 'coban').replace(/셸라|케찰테낭고/g, 'quetzaltenango').replace(/에스쿠인틀라/g, 'escuintla');
+const claves = (texto: string) => limpio(comoSea(texto)).split(' ').filter((x) => x && !/^(de|del|la|las|el|los|en|para|con|bajo|dias?|days?|cuando|when|곳|데|장소|donde|que|hay|un|una|al?|y|ir|cerca|lugar|lugares|the|of|in|for|where|to|an|near|places?|bonit[oa]s?|lind[oa]s?|nice|pretty)$/.test(x));
 /** Cuánto se parece un plan a lo que escribieron: 2 si lo dice el título o el lugar, 1 si lo dice lo demás, 0 si no. */
 export function parecido(e: Evento, texto: string, i: Idioma): number {
   const palabras = claves(texto).map(raiz);
@@ -43,5 +45,5 @@ export function buscar(eventos: Evento[], texto: string, p: Perfil, i: Idioma, h
 function ordenar(l: Evento[], nota: Map<string, number>, p: Perfil, hoy: string, ahora: number, dia: string | null): Hallazgo['planes'] {
   const lejos = (e: Evento) => km(p.zona ?? 'Zona 1', e.zona) ?? 999, eseDia = dia ? deUnDia(l, p, dia, hoy, ahora) : null, si = eseDia ? [...eseDia.conFecha, ...eseDia.varios, ...eseDia.siempre] : [], abre = new Set(si.map((x) => x.evento.id)), otros = l.filter((e) => !abre.has(e.id)), n = (x: { plan: Plan }) => nota.get(x.plan.evento.id) ?? 0;
   return [...si.map((plan) => ({ plan, fecha: dia! })), ...porVenir(otros, p, hoy, ahora).map(({ plan, fecha }) => ({ plan, fecha })), ...lugares(otros, p, hoy, ahora).map((x) => ({ plan: x as Plan, fecha: x.fecha }))]
-    .sort((a, b) => +abre.has(b.plan.evento.id) - +abre.has(a.plan.evento.id) || +(lejos(a.plan.evento) > REGION) - +(lejos(b.plan.evento) > REGION) || +!!grande(a.plan.evento, p) - +!!grande(b.plan.evento, p) || n(b) - n(a) || lejos(a.plan.evento) - lejos(b.plan.evento));
+    .sort((a, b) => +abre.has(b.plan.evento.id) - +abre.has(a.plan.evento.id) || +(lejos(a.plan.evento) > REGION) - +(lejos(b.plan.evento) > REGION) || +!!grande(a.plan.evento, p) - +!!grande(b.plan.evento, p) || +!!alerta(a.plan.evento, hoy) - +!!alerta(b.plan.evento, hoy) || n(b) - n(a) || lejos(a.plan.evento) - lejos(b.plan.evento));
 }

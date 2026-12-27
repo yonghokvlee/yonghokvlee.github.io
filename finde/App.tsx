@@ -22,7 +22,7 @@ import { TiraDias } from './src/TiraDias';
 import { Espacio } from './src/Patrocinio';
 import { inicial, Tarjeta, type Opciones } from './src/Tarjeta';
 import { C, F, repetidas, tieneFoto } from './src/tema';
-import { diaFila, fechaCorta, fechaLarga, horario, nombreDia, TEXTOS } from './src/textos';
+import { diaFila, fechaCorta, fechaLarga, horario, nombreDia, TEXTOS, sitioEn } from './src/textos';
 
 const minutoGuate = () => { const d = new Date(Date.now() - 6 * 3_600_000); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
 /** Fecha y hora de Guatemala, al día aunque la app quede abierta de noche. */
@@ -93,7 +93,7 @@ function Inicio() {
     } };
   };
   /** Todo lo guardado para un día en un solo mensaje: cada lugar con su horario, su precio y cómo llegar. */
-  const planDelDia = (l: Evento[], d: string) => [t.vamos, fechaLarga(d, i), ...l.map((e) => { const p = periodoEn(e, d)!, aviso = [alerta(e, hoy)?.[i], porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : ''].filter(Boolean).join('. '); return [`*${e.titulo[i]}*`, horario(p, e, t, hoy), precioLargo(e, prefs.edades, i, t, prefs.adultos), `${e.lugar}, ${e.zona}`, e.telefono ? `${t.tel} ${numero(e.telefono)}` : '', aviso, rutas(`${e.lugar}, ${e.zona}`).maps].filter(Boolean).join('\n'); }), t.visto].join('\n\n');
+  const planDelDia = (l: Evento[], d: string) => [t.vamos, fechaLarga(d, i), ...l.map((e) => { const p = periodoEn(e, d)!, aviso = [alerta(e, hoy)?.[i], porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : ''].filter(Boolean).join('. '); return [`*${e.titulo[i]}*`, [horario(p, e, t, hoy), e.previa ? t.previa : ''].filter(Boolean).join(' · '), precioLargo(e, prefs.edades, i, t, prefs.adultos), sitioEn(`${e.lugar}, ${e.zona}`, i), e.telefono ? `${t.tel} ${numero(e.telefono)}` : '', aviso, rutas(`${e.lugar}, ${e.zona}`).maps].filter(Boolean).join('\n'); }), t.visto].join('\n\n');
   const lejosDe = (e: Evento) => { const d = prefs.zona ? km(prefs.zona, e.zona) : null; return d === null ? undefined : Math.round(d); };
   /** El mismo día va primero lo que cierra o empieza antes. */
   const orden = ({ e, f }: { e: Evento; f: string }) => { const p = periodoEn(e, f); return e.puntual ? p?.de ?? '99' : p?.a ?? p?.de ?? '99'; };

@@ -40,7 +40,7 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, edades, adultos, guarda
     {grande ? etiqueta : null}
     {fila ? boton : <View style={s.esquina}>{boton}</View>}
     {grande && (alOtra || alVolver) ? <View pointerEvents="box-none" style={[s.sobreFoto, { top: portada - 48 }]}>
-      {alVolver ? <Encima testID="previo" texto={t.volver} onPress={alVolver} /> : <View />}
+      {alVolver ? <Encima testID="previo" texto={t.anterior} onPress={alVolver} /> : <View />}
       {alOtra ? <Encima testID="otra" texto={t.otra} onPress={alOtra} /> : null}
     </View> : null}
     {grande ? <View style={s.botones}>
