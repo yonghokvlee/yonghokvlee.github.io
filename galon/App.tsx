@@ -4,7 +4,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Enlace, Icono, T } from './src/base';
 import { Barra, type Seccion } from './src/Barra';
@@ -29,6 +29,8 @@ export default function App() {
   const { datos: d, leidos, sinRed, bajar } = useDatos(), { prefs: p, cambiar } = usePrefs(), [hoja, setHoja] = useState<'' | 'lugar' | 'ajustes'>(''), [mira, setMira] = useState(false), [sec, setSec] = useState<Seccion>('hoy'), cargas = useCargas();
   const rollo = useRef<ScrollViewInstance>(null);
   useEffect(() => { preguntarMovimiento().then(() => setMira(true)); }, []);
+  // Lo que se abre al final de la lista queda tapado por la barra de abajo: se sube lo justo para verlo entero
+  const corrido = useRef(0), pie = useRef<ViewInstance>(null), asomar = (x: ViewInstance) => x.measureInWindow((_, y, __, alto) => pie.current?.measureInWindow((_x, fondo) => { const sobra = Math.min(y + alto - fondo, y - 110); if (sobra > 0) rollo.current?.scrollTo({ y: corrido.current + sobra, animated: true }); }));
   const [vez, setVez] = useState(0), ir = (x: Seccion) => { if (x === sec) setVez(vez + 1); setSec(x); rollo.current?.scrollTo({ y: 0, animated: false }); };
   useAtras(sec !== 'hoy', () => ir('hoy'));
   const listo = (letra || !!error) && !!p && mira && leidos;
@@ -38,7 +40,7 @@ export default function App() {
   if (!p.visto) return <SafeAreaProvider><Intro d={d} p={p} t={t} cambiar={cambiar} /></SafeAreaProvider>;
   return <SafeAreaProvider><SafeAreaView testID="listo" style={{ flex: 1, backgroundColor: C.papel }}>
     <StatusBar style="dark" />
-    <ScrollView ref={rollo} keyboardShouldPersistTaps="handled" contentContainerStyle={s.cuerpo}>
+    <ScrollView ref={rollo} scrollEventThrottle={50} onScroll={(e) => { corrido.current = e.nativeEvent.contentOffset.y; }} keyboardShouldPersistTaps="handled" contentContainerStyle={s.cuerpo}>
       <View style={[s.cabeza, !p.elegido && { backgroundColor: C.ambar }]}>
         <Pressable testID="abrir-lugar" accessibilityRole="button" accessibilityLabel={`${p.mun}. ${t.cambiar}`} onPress={() => setHoja('lugar')} style={s.lugar}>
           {!p.elegido && <T testID="donde">{t.donde}</T>}<T style={s.mun}>{nombreDe(d, p)}</T><Icono de="abajo" tam={20} />
@@ -49,10 +51,10 @@ export default function App() {
         : sec === 'revisar' ? <Consulta key={vez} d={d} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
         : sec === 'precios' ? <Precios d={d} p={p} t={t} cambiar={cambiar} />
         : sec === 'calcular' ? <Calcular d={d} p={p} t={t} cambiar={cambiar} />
-        : <MisCargas d={d} p={p} t={t} cargas={cargas} ir={ir} />}
+        : <MisCargas d={d} p={p} t={t} cargas={cargas} ir={ir} asomar={asomar} />}
       {sec === 'hoy' && <Enlace testID="fuente" url={FUENTE} style={s.pie}><T style={s.pieT}>{t.manejo} {t.fuente} <T style={[s.pieT, { textDecorationLine: 'underline' }]}>{t.verFuente}</T></T></Enlace>}
     </ScrollView>
-    <Barra t={t} activa={sec} ir={ir} />
+    <View ref={pie} collapsable={false}><Barra t={t} activa={sec} ir={ir} /></View>
     {hoja === 'lugar' && <Lugar d={d} p={p} t={t} cambiar={cambiar} cerrar={() => setHoja('')} />}
     {hoja === 'ajustes' && <Ajustes p={p} t={t} cambiar={cambiar} cerrar={() => setHoja('')} />}
   </SafeAreaView></SafeAreaProvider>;

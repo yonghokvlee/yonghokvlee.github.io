@@ -123,10 +123,11 @@ function Eran({ d, p, t, lista }: { d: Datos; p: Prefs; t: Textos; lista: Estaci
 }
 /** Para quien sale del departamento: si conviene llenar aquí o esperar. Es lo único que el Ministerio permite decir fuera de la capital sobre dónde sale mejor. */
 function Vecinos({ d, p, t, verCapital }: { d: Datos; p: Prefs; t: Textos; verCapital: () => void }) {
-  const { fecha: f, lista } = vecinos(d, p.dep, p.comb, p.servicio, Date.now()), ver = lista.filter((x) => Math.abs(x.dif) * p.tanque >= SE_NOTA);
-  return ver.length ? <View testID="vecinos" style={{ marginBottom: 20 }}><T accessibilityRole="header" style={s.titulo}>{t.salis}</T>
-    {ver.map((x, i) => <Pressable key={x.dep} testID={`vecino-${i}`} disabled={!x.enLista} accessibilityRole={x.enLista ? 'button' : undefined} onPress={verCapital} style={s.estacion}><View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{x.dep === 'Guatemala' ? t.laCapital : x.dep}</T><T style={s.gris}>{x.enLista ? t.llenaLista(q(x.precio)) : x.dif < 0 ? t.llenaAlla : t.llenaAqui}</T></View><T style={[s.precio, { color: x.dif < 0 ? C.bajo : C.alto }]}>{x.dif < 0 ? t.miaMenos(q(x.dif * p.tanque)) : t.miaMas(q(x.dif * p.tanque))}</T>{x.enLista && <Icono de="derecha" tam={20} color={C.gris} />}</Pressable>)}
-    <T style={[s.gris, { marginTop: 8 }]}>{t.salisSub(fecha(f, p.idioma), p.tanque, p.servicio === 'c')}</T></View> : null;
+  const [todos, setTodos] = useState(false), { fecha: f, lista } = vecinos(d, p.dep, p.comb, p.servicio, Date.now(), todos), nota = (x: { dif: number }) => Math.abs(x.dif) * p.tanque >= SE_NOTA, ver = todos ? lista : lista.filter(nota);
+  return ver.length || vecinos(d, p.dep, p.comb, p.servicio, Date.now(), true).lista.length ? <View testID="vecinos" style={{ marginBottom: 20 }}><T accessibilityRole="header" style={s.titulo}>{t.salis}</T>
+    {ver.map((x, i) => <Pressable key={x.dep} testID={`vecino-${i}`} disabled={!x.enLista} accessibilityRole={x.enLista ? 'button' : undefined} onPress={verCapital} style={s.estacion}><View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{x.dep === 'Guatemala' ? t.laCapital : x.dep}</T><T style={s.gris}>{x.enLista ? t.llenaLista(q(x.precio)) : !nota(x) ? t.llenaIgual : x.dif < 0 ? t.llenaAlla : t.llenaAqui}</T></View><T style={[s.precio, { color: !nota(x) ? C.tinta : x.dif < 0 ? C.bajo : C.alto }]}>{!nota(x) ? '' : x.dif < 0 ? t.miaMenos(q(x.dif * p.tanque)) : t.miaMas(q(x.dif * p.tanque))}</T>{x.enLista && <Icono de="derecha" tam={20} color={C.gris} />}</Pressable>)}
+    <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="todos-deptos" texto={todos ? t.verMenos : t.verDeptos} onPress={() => setTodos(!todos)} /></View>
+    {ver.length > 0 && <T style={[s.gris, { marginTop: 8 }]}>{t.salisSub(fecha(f, p.idioma), p.tanque, p.servicio === 'c')}</T>}</View> : null;
 }
 /** De la más barata a la más cara, con lo usual en su lugar. */
 const Rango = ({ r, t }: { r: { min: number; medio: number; max: number }; t: Textos }) => { const x = ((r.medio - r.min) / Math.max(0.01, r.max - r.min)) * 100; return <View style={{ marginTop: 14 }}>

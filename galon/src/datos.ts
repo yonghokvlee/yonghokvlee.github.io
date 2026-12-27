@@ -10,17 +10,17 @@ export const URL_PRIVACIDAD = 'https://yonghokvlee.github.io/galon/tienda/privac
 /** La página del Ministerio de donde salen los precios. */
 export const FUENTE = 'https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-downstream/precios-combustible-nacionales/';
 const K_DATOS = 'galon:datos', K_PREFS = 'galon:prefs', K_CARGAS = 'galon:cargas';
-export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; elegido: boolean; visto: boolean; rinde: number; avisos: boolean; area: string; dinero: string; km: string };
-const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, elegido: false, visto: false, rinde: 0, avisos: false, area: '', dinero: '100', km: '100' };
+export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; auto: number; elegido: boolean; visto: boolean; rinde: number; avisos: boolean; area: string; dinero: string; km: string };
+const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, auto: 12, elegido: false, visto: false, rinde: 0, avisos: false, area: '', dinero: '100', km: '100' };
 export const TANQUE = { min: 1, max: 60 };
 /** Tamaños aproximados para empezar; se ajustan galón por galón en los ajustes. */
 export const AUTOS = [['moto', 3], ['carro', 12], ['pickup', 18]] as const;
-/** El vehículo que corresponde a un tanque, aunque no sea exacto. */
-export const autoDe = (tanque: number) => (tanque <= 5 ? 3 : tanque <= 15 ? 12 : 18);
+/** El vehículo que corresponde a un tanque, para quien eligió antes de que se guardara aparte. */
+const autoDe = (tanque: number) => (tanque <= 5 ? 3 : tanque <= 15 ? 12 : 18);
 /** La primera vez usa el idioma del teléfono; se cambia en los ajustes. */
 const delTelefono = (): Idioma => { try { const l = Intl.DateTimeFormat().resolvedOptions().locale.slice(0, 2); return l === 'ko' || l === 'en' ? l : 'es'; } catch { return 'es'; } };
-/** Kilómetros por galón comunes para empezar, según el tamaño del tanque. Son una idea; la persona pone el suyo. */
-export const rindeDe = (p: Prefs) => p.rinde || (p.tanque <= 5 ? 110 : p.tanque <= 15 ? 38 : 28);
+/** Kilómetros por galón comunes para empezar, según el vehículo. Son una idea; la persona pone el suyo. */
+export const rindeDe = (p: Prefs) => p.rinde || (p.auto === 3 ? 110 : p.auto === 12 ? 38 : 28);
 const base = leerDatos(incluidos)!;
 export const json = async (k: string) => { try { return JSON.parse((await AsyncStorage.getItem(k)) ?? 'null'); } catch { return null; } };
 
@@ -49,14 +49,14 @@ export function usePrefs() {
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   useEffect(() => {
     json(K_PREFS).then((x) => {
-      const hay = base.referencia.municipios[x?.dep]?.some((m) => m[0] === x.mun);
+      const hay = base.referencia.municipios[x?.dep]?.some((m) => m[0] === x.mun), tanque = x?.tanque >= TANQUE.min && x?.tanque <= TANQUE.max ? x.tanque : INICIAL.tanque;
       setPrefs({
         idioma: ['es', 'en', 'ko'].includes(x?.idioma) ? x.idioma : delTelefono(),
         dep: hay ? x.dep : INICIAL.dep, mun: hay ? x.mun : INICIAL.mun,
         comb: [0, 1, 2].includes(x?.comb) ? x.comb : INICIAL.comb,
         elegido: x?.elegido === true, rinde: x?.rinde > 0 && x?.rinde <= 400 ? x.rinde : 0, avisos: x?.avisos === true, visto: x?.visto === true || (x?.visto === undefined && x?.elegido === true), area: typeof x?.area === 'string' ? x.area : '', dinero: typeof x?.dinero === 'string' ? x.dinero : INICIAL.dinero, km: typeof x?.km === 'string' ? x.km : INICIAL.km,
         servicio: x?.servicio === 'c' ? 'c' : 'a',
-        tanque: x?.tanque >= TANQUE.min && x?.tanque <= TANQUE.max ? x.tanque : INICIAL.tanque,
+        tanque, auto: AUTOS.some(([, g]) => g === x?.auto) ? x.auto : autoDe(tanque),
       });
     });
   }, []);
@@ -82,7 +82,7 @@ export function useCargas() {
     lista, borradas,
     /** Con `monto`, los galones salen de lo que pagó. */
     anotar: ({ monto, ...x }: Omit<Carga, 'id' | 'f' | 'gal'> & ({ gal: number; monto?: never } | { monto: number; gal?: never })) => { const hoy = Date.now(), gal = x.gal ?? galDe(monto!, x.precio), id = Math.max(hoy, (lista[0]?.id ?? 0) + 1); poner((l) => [{ ...x, gal, id, f: hoyEs(hoy) }, ...l]); return id; },
-    completar: (id: number, x: Partial<Pick<Carga, 'est' | 'gal' | 'precio' | 'f' | 'justo'>>) => poner((l) => l.map((y) => (y.id === id ? { ...y, ...x } : y))),
+    completar: (id: number, x: Partial<Pick<Carga, 'est' | 'gal' | 'precio' | 'f' | 'justo' | 'comb' | 'serv'>>) => poner((l) => l.map((y) => (y.id === id ? { ...y, ...x } : y))),
     quitar: (id: number) => poner((l) => l.filter((x) => x.id !== id)),
     /** Quita una nota que se puede recuperar mientras la app siga abierta, aunque se cambie de pestaña. */
     borrar: (x: Carga) => { poner((l) => l.filter((y) => y.id !== x.id)); setBorradas((l) => [...l, x]); },

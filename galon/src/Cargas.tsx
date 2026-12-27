@@ -1,19 +1,20 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, TextInput, View, type ViewInstance } from 'react-native';
 import type { Seccion } from './Barra';
-import { Boton, Icono, T } from './base';
+import { Boton, Icono, Opciones, T } from './base';
 import { galDe, limpio, montoDe, type Cargas, type Prefs } from './datos';
-import { contra, fecha, hoyEs, nombreDe, nombreMes, numero, pagado, plata, porFecha, porMes, q, resumen, usualAl, type Carga, type Datos } from './logica';
+import { contra, fecha, hoyEs, nombreDe, nombreMes, numero, pagado, plata, porFecha, porMes, q, resumen, usualAl, usualDe, type Carga, type Comb, type Datos, type Servicio } from './logica';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
 /** El precio de un galón, o cero si no puede ser. 2850 sin punto es 28.50, como en el teclado de precios. */
 const precioDe = (x: string) => { const n = /^\d{4}$/.test(x) ? Number(x) / 100 : numero(x); return n > 10 && n < 80 ? Math.round(n * 100) / 100 : 0; };
 /** Lo gastado en el mes y cada carga. Tocar una la abre para corregir lo pagado o borrarla. */
-export function MisCargas({ d, p, t, cargas, ir }: { d: Datos; p: Prefs; t: Textos; cargas: Cargas; ir: (x: Seccion) => void }) {
-  const [abierta, setAbierta] = useState(0), [v, setV] = useState({ est: '', precio: '', monto: '' }), [antes, setAntes] = useState<Carga | null>(null), [era, setEra] = useState({ f: '', mes: false }), { borradas } = cargas, lista = abierta ? [...cargas.lista].sort((a, b) => porFecha(a.id === abierta ? { ...a, f: era.f } : a, b.id === abierta ? { ...b, f: era.f } : b)) : cargas.lista, borrada = borradas.at(-1), m = resumen(lista, hoyEs(Date.now())), meses = porMes(lista, hoyEs(Date.now())), tope = Math.max(1, ...meses.map((x) => x.total)), nota = Math.max(0.25, m.gal * 0.05), alto = m.dif >= nota, bajo = m.dif <= -nota;
+export function MisCargas({ d, p, t, cargas, ir, asomar }: { d: Datos; p: Prefs; t: Textos; cargas: Cargas; ir: (x: Seccion) => void; asomar: (x: ViewInstance) => void }) {
+  const [abierta, setAbierta] = useState(0), [v, setV] = useState({ est: '', precio: '', monto: '' }), [antes, setAntes] = useState<Carga | null>(null), [era, setEra] = useState({ f: '', mes: false, barras: false }), { borradas } = cargas, lista = abierta ? [...cargas.lista].sort((a, b) => porFecha(a.id === abierta ? { ...a, f: era.f } : a, b.id === abierta ? { ...b, f: era.f } : b)) : cargas.lista, borrada = borradas.at(-1), m = resumen(lista, hoyEs(Date.now())), meses = porMes(lista, hoyEs(Date.now())), tope = Math.max(1, ...meses.map((x) => x.total)), nota = Math.max(0.25, m.gal * 0.05), alto = m.dif >= nota, bajo = m.dif <= -nota, panel = useRef<ViewInstance>(null);
+  useEffect(() => { if (!abierta) return; const x = setTimeout(() => { if (panel.current) asomar(panel.current); }, 50); return () => clearTimeout(x); }, [abierta]);
   // Con una nota abierta, ni el orden ni el resumen de arriba cambian de lugar: moverían los campos bajo el dedo
-  const hayMes = abierta ? era.mes : meses.some((x) => x.total);
+  const hayMes = abierta ? era.mes : meses.some((x) => x.total), hayBarras = abierta ? era.barras : meses.some((x, i) => i < 5 && x.total);
   // El aviso de borrado queda donde estaba la nota, para que se vea sin subir
   const lugar = borrada ? lista.findIndex((x) => porFecha(borrada, x) < 0) : -1, dia = (f: string, n: number) => new Date(Date.parse(`${f}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10), hoy = hoyEs(Date.now()), mover = (x: Carga, n: number) => { const f = dia(x.f, n); cargas.completar(x.id, { f, justo: usualAl(d, x, f) }); };
   const deshacer = borrada && <View style={s.fila}><T style={{ flex: 1 }}>{t.borraste(`${borrada.est ?? borrada.mun}, ${fecha(borrada.f, p.idioma)}`)}</T><Pressable testID="deshacer" accessibilityRole="button" onPress={() => { cargas.devolver(); }} style={s.enlace}><T style={s.enlaceT}>{t.deshacer}</T></Pressable></View>;
@@ -23,6 +24,7 @@ export function MisCargas({ d, p, t, cargas, ir }: { d: Datos; p: Prefs; t: Text
     const n = { ...v, [k]: k === 'est' ? y : limpio(y) }, de = antes ?? x, precio = precioDe(n.precio) || de.precio, monto = n.monto ? montoDe(n.monto) || (de.gal ? pagado(de) : 0) : 0;
     setV(n); cargas.completar(x.id, k === 'est' ? { est: y.trim() || de.est } : { precio, gal: monto ? galDe(monto, precio) : 0 });
   };
+  const cambia = (x: Carga, y: { comb?: Comb; serv?: Servicio }) => cargas.completar(x.id, { ...y, justo: usualDe(d, { dep: x.dep ?? p.dep, mun: x.mun }, { ...x, ...y }) });
   if (!lista.length) return <View testID="cargas" style={[s.cuerpo, { flexGrow: 1, paddingTop: 24, gap: 12 }]}>
     <T accessibilityRole="header" style={s.titulo}>{t.sinCargas}</T><T>{t.sinCargasSub}</T><View style={{ flexDirection: 'row' }}><Boton testID="ir-a-revisar" fuerte texto={t.marcarUno} onPress={() => ir('revisar')} /></View>{deshacer}
   </View>;
@@ -33,14 +35,16 @@ export function MisCargas({ d, p, t, cargas, ir }: { d: Datos; p: Prefs; t: Text
       <T style={{ color: C.blanco }}>{t.gastado(m.n, String(m.gal))}</T>
       {m.comparadas > 0 && <><T testID="mes-dif" style={[s.dif, { color: alto ? C.altoClaro : bajo ? C.bajoClaro : C.blanco }]}>{alto ? t.deMas(plata(m.dif)) : bajo ? t.ahorrado(plata(-m.dif)) : `${t.justoMes}${Math.abs(m.dif) < 0.01 ? '' : ` (${m.dif > 0 ? t.miaMas(q(m.dif)) : t.miaMenos(q(m.dif))})`}`}</T><T style={{ color: C.tenue, fontSize: 16, lineHeight: 21 }}>{t.contraRef}</T></>}
     </View>}
-    {hayMes && meses.some((x, i) => i < 5 && x.total) && <View testID="meses" style={[s.cuerpo, { paddingTop: 16 }]}><T accessibilityRole="header" style={{ fontFamily: F.fuerte }}>{t.seisMeses}</T><View style={s.barras}>{meses.map((x, i) => <View key={i} accessible accessibilityLabel={`${nombreMes(x.mes, p.idioma)}, ${plata(x.total)}`} style={s.columna}>
+    {hayMes && hayBarras && <View testID="meses" style={[s.cuerpo, { paddingTop: 16 }]}><T accessibilityRole="header" style={{ fontFamily: F.fuerte }}>{t.seisMeses}</T><View style={s.barras}>{meses.map((x, i) => <View key={i} accessible accessibilityLabel={`${nombreMes(x.mes, p.idioma)}, ${plata(x.total)}`} style={s.columna}>
       <T maxFontSizeMultiplier={1} style={s.gris}>{x.total ? Math.round(x.total).toLocaleString('en-US') : ''}</T><View style={{ width: '70%', height: Math.max(2, (x.total / tope) * 84), backgroundColor: i === 5 ? C.ambar : C.tinta }} /><T maxFontSizeMultiplier={1} style={[s.gris, i === 5 && { color: C.tinta, fontFamily: F.fuerte }]}>{nombreMes(x.mes, p.idioma)}</T>
     </View>)}</View></View>}
     <View style={s.cuerpo}><T accessibilityRole="header" style={[s.titulo, { paddingTop: 16 }]}>{t.tusPrecios}</T><T style={s.gris}>{t.tocaCarga}</T>{lista.map((x, i) => <View key={x.id} style={s.carga}>{i === lugar && deshacer}
-      <Pressable testID={`carga-${i}`} accessibilityRole="button" accessibilityState={{ expanded: abierta === x.id }} aria-expanded={abierta === x.id} onPress={() => { setAbierta(abierta === x.id ? 0 : x.id); setAntes(x); setEra({ f: x.f, mes: hayMes }); setV({ est: x.est ?? '', precio: x.precio.toFixed(2), monto: x.gal ? pagado(x).toFixed(2) : '' }); }} style={s.fila}>
+      <Pressable testID={`carga-${i}`} accessibilityRole="button" accessibilityState={{ expanded: abierta === x.id }} aria-expanded={abierta === x.id} onPress={() => { setAbierta(abierta === x.id ? 0 : x.id); setAntes(x); setEra({ f: x.f, mes: hayMes, barras: hayBarras }); setV({ est: x.est ?? '', precio: x.precio.toFixed(2), monto: x.gal ? pagado(x).toFixed(2) : '' }); }} style={s.fila}>
         <View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{x.est ?? x.mun}</T><T style={s.gris}>{x.gal ? '' : `${t.visto}. `}{x.est ? `${x.dep ? nombreDe(d, { dep: x.dep, mun: x.mun }) : x.mun}, ` : ''}{fecha(x.f, p.idioma)}, {t.comb[x.comb]} {q(x.precio)}{x.serv ? `, ${(x.serv === 'c' ? t.completo : t.auto).toLowerCase()}` : ''}{x.gal ? `, ${Math.round(x.gal * 100) / 100} ${t.gal}` : ''}</T></View>{x.gal ? <T style={s.pagado}>{plata(pagado(x))}</T> : <View style={{ alignItems: 'flex-end' }}>{x.justo > 0 && <T style={{ fontFamily: F.fuerte, color: contra(x.precio - x.justo) > 0 ? C.alto : contra(x.precio - x.justo) ? C.bajo : C.tinta }}>{contra(x.precio - x.justo) > 0 ? t.miaMas(q((x.precio - x.justo) * p.tanque)) : contra(x.precio - x.justo) ? t.miaMenos(q((x.precio - x.justo) * p.tanque)) : t.miaIgual}</T>}{x.justo > 0 && !!contra(x.precio - x.justo) && <T style={s.gris}>{t.porTanque}</T>}</View>}<Icono de="abajo" tam={18} color={C.gris} />
       </Pressable>
-      {abierta === x.id && <View style={s.abierta}>
+      {abierta === x.id && <View ref={panel} style={s.abierta}>
+        <Opciones<Comb> activa={x.comb} elegir={(comb) => cambia(x, { comb })} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `nota-comb-${c}`, texto: t.comb[c] }))} />
+        <Opciones<Servicio> activa={x.serv ?? 'a'} elegir={(serv) => cambia(x, { serv })} lista={[{ k: 'a', id: 'nota-serv-a', texto: t.auto }, { k: 'c', id: 'nota-serv-c', texto: t.completo }]} />
         {([['est', t.gasolinera], ['precio', t.conPrecio], ['monto', t.pague]] as const).map(([k, rotulo]) => <View key={k}><View style={s.fila}>
           <T style={{ width: 104 }}>{rotulo}</T>
           <View style={s.caja}>{k !== 'est' && <T style={{ fontFamily: F.fuerte }}>Q</T>}<TextInput testID={`corregir-${k}`} value={v[k]} onChangeText={(y) => corregir(x, k, y)} onBlur={() => setAntes(x)} maxLength={k === 'est' ? 80 : 12} keyboardType={k === 'est' ? 'default' : 'decimal-pad'} selectTextOnFocus={k !== 'est'} accessibilityLabel={rotulo} maxFontSizeMultiplier={1.2} style={s.entrada} /></View></View>
