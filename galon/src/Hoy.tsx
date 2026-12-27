@@ -21,9 +21,11 @@ const minimo = (tanque: number) => Math.min(SE_NOTA, tanque / 4);
 const RECUERDO = 21;
 /** Kilómetros desde los que la persona no anda por la capital. */
 const LEJOS = 40;
+/** La ubicación vive solo mientras la app está abierta y por un rato, para no pedirla otra vez al volver de otra pestaña. */
+let ultimo: { x: Aqui; cuando: number } | null = null;
 const enMapa = (e: Estacion) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`gasolinera ${e[0] === 'Independiente' ? '' : e[0]} ${e[1]}, ${e[2]}, ${e[3]}, Guatemala`.replace(/ +/g, ' '))}`;
 /** Lo que se quiere saber antes de salir: hasta cuánto pagar, cuánto se ahorra y dónde. */
-export function Hoy({ d, sinRed, bajar, p, t, cambiar, cargas, ir, rodar }: { rodar: (y: number) => void; d: Datos; sinRed: boolean; bajar: () => Promise<void>; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cargas: Cargas; ir: (x: Seccion) => void }) {
+export function Hoy({ d, sinRed, bajar, p, t, cambiar, cargas, ir, rodar }: { rodar: (y: number) => void; d: Datos; sinRed: boolean; bajar: () => Promise<void>; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cargas: Cargas; ir: (x: Seccion, nota?: number) => void }) {
   const [desde, setDesde] = useState(''), [bajando, setBajando] = useState(false), ventana = useWindowDimensions(), an = Math.min(520, ventana.width), ahora = Date.now();
   // Si cambia de municipio mientras ve la capital, vuelve a mostrar el que eligió
   const aqui = `${p.dep}/${p.mun}`, aCapital = desde === aqui, setACapital = (si: boolean) => setDesde(si ? aqui : '');
@@ -71,7 +73,7 @@ export function Hoy({ d, sinRed, bajar, p, t, cambiar, cargas, ir, rodar }: { ro
 const llamada = (e: Estacion, t: Textos) => (e[0] === 'Independiente' ? e[1].replace(/^Gasolinera /, '') : `${e[0]}${e[7] ? `, ${t.rumbos[e[7] as Rumbo]}` : ''}`);
 /** El mapa con el precio de cada rumbo y, abajo, a cuáles ir. En autoservicio van primero las que atienden al mismo precio. Con la ubicación, primero la que más conviene ya descontado el viaje. */
 function Capital({ d, p, t, l, lista, ahorro, an, cambiar, rodar }: { rodar: (y: number) => void; d: Datos; p: Prefs; t: Textos; l: { dep: string; mun: string }; lista: Estacion[]; ahorro: number; an: number; cambiar: (x: Partial<Prefs>) => void }) {
-  const [abierto, setAbierto] = useState<Record<string, boolean>>({}), [yo, setYo] = useState<Aqui | null>(null), [busca, setBusca] = useState<'' | 'si' | 'no'>(''), [lejos, setLejos] = useState<{ dep: string; mun: string } | null>(null);
+  const [abierto, setAbierto] = useState<Record<string, boolean>>({}), [yo, guardaYo] = useState<Aqui | null>(() => (ultimo && Date.now() - ultimo.cuando < 9e5 ? ultimo.x : null)), setYo = (x: Aqui | null) => { ultimo = x && { x, cuando: Date.now() }; guardaYo(x); }, [busca, setBusca] = useState<'' | 'si' | 'no'>(''), [lejos, setLejos] = useState<{ dep: string; mun: string } | null>(null);
   // Quien viene de otro departamento compara con lo que paga allá
   const usual = veredicto(d, p, p.comb, p.servicio, 30).techo, ahorra = ahorro >= minimo(p.tanque);
   const tratan = p.servicio === 'a' ? atiendenIgual(d, l, p.comb, Date.now()) : [], solas = lista.filter((e) => !tratan.some((x) => x[2] === e[2] && x[3] === e[3])), union = [...tratan, ...solas], area = union.some((e) => e[7] === p.area) ? p.area : '';
@@ -103,9 +105,9 @@ function Capital({ d, p, t, l, lista, ahorro, an, cambiar, rodar }: { rodar: (y:
     </View>
     <View testID="baratas" onLayout={(e) => { lugarLista.current = e.nativeEvent.layout.y; }} style={s.cuerpo}>
       {sinTuMun && <T testID="no-aqui" style={{ marginTop: 16 }}>{t.sinTuMun(p.mun)}</T>}
-      {(gana && !gana.trato ? [...grupos].reverse() : grupos).map((g) => { const de = area ? g.orden.filter((x) => x.e[7] === area).sort((a, b) => precioDe(a.e, p.comb) - precioDe(b.e, p.comb)) : g.orden, k = String(g.trato), tope = grupos.length > 1 ? 4 : 5, ver = de.slice(0, abierto[k] || area ? 99 : tope), alguna = de.some((x) => (x.neto ?? 0) >= minimo(p.tanque)); return de.length ? <View key={k} testID={g.trato ? 'grupo-trato' : 'grupo-solas'} style={{ marginBottom: 18 }}>
-        <T accessibilityRole="header" style={s.titulo}>{g.trato ? t.listaTrato : area ? (grupos.length > 1 ? t.listaAuto : t.listaDe)(t.rumbos[area as Rumbo]) : yo ? (g.vale ? t.listaConviene : grupos.length > 1 ? t.listaCercaAuto : t.listaCerca) : t.listaTodas}</T>
-        <T style={s.gris}>{p.servicio === 'c' ? `${t.preciosCompleto} ` : ''}{t.listaSub(fecha(d.baratas!.fecha, p.idioma))}{yo && !alguna ? ` ${t.ningunaGana}` : ''}</T>
+      {(gana && !gana.trato ? [...grupos].reverse() : grupos).map((g, orden) => { const de = area ? g.orden.filter((x) => x.e[7] === area).sort((a, b) => precioDe(a.e, p.comb) - precioDe(b.e, p.comb)) : g.orden, k = String(g.trato), tope = grupos.length > 1 ? 4 : 5, ver = de.slice(0, abierto[k] || area ? 99 : tope), alguna = de.some((x) => (x.neto ?? 0) >= minimo(p.tanque)); return de.length ? <View key={k} testID={g.trato ? 'grupo-trato' : 'grupo-solas'} style={{ marginBottom: 18 }}>
+        <T accessibilityRole="header" style={s.titulo}>{g.trato ? (area ? `${t.listaTrato} (${t.rumbos[area as Rumbo]})` : t.listaTrato) : area ? (grupos.length > 1 ? t.listaAuto : t.listaDe)(t.rumbos[area as Rumbo]) : yo ? (g.vale ? t.listaConviene : grupos.length > 1 ? t.listaCercaAuto : t.listaCerca) : t.listaTodas}</T>
+        <T style={s.gris}>{p.servicio === 'c' ? `${t.preciosCompleto} ` : ''}{t.listaSub(fecha(d.baratas!.fecha, p.idioma))}{yo && !alguna && !orden ? ` ${t.ningunaGana}` : ''}</T>
         {ver.map(({ e, km, neto }) => { const menos = (usual - precioDe(e, p.comb)) * p.tanque; return <Enlace key={e[1] + e[2]} testID={`estacion-${n++}`} url={enMapa(e)} style={s.estacion}>
           <View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{nombre(e)}</T><T testID="direccion" numberOfLines={4} style={s.gris}>{km !== null ? `${km.toFixed(1)} km. ` : ''}{direccion(e)}</T></View>
           <View style={{ alignItems: 'flex-end' }}><T style={s.precio}>{q(precioDe(e, p.comb))}</T>{neto !== null ? <T style={neto >= minimo(p.tanque) ? s.menos : s.gris}>{neto >= minimo(p.tanque) ? t.gana(q(neto)) : alguna ? t.noGana : ''}</T> : menos >= minimo(p.tanque) && <T style={s.menos}>{t.menosQ(q(menos))}</T>}</View><Icono de="derecha" tam={20} color={C.gris} />
@@ -140,11 +142,11 @@ const Rango = ({ r, t }: { r: { min: number; medio: number; max: number }; t: Te
   <View style={s.extremos}>{([[t.masBarata, r.min, C.bajo, 'flex-start'], [t.miaIgual, r.medio, C.tinta, 'center'], [t.masCara, r.max, C.alto, 'flex-end']] as const).map(([n, v, color, alignItems]) => <View key={n} style={{ flex: 1, alignItems }}><T style={s.gris}>{n}</T><T style={[s.precio, { color }]}>{q(v)}</T></View>)}</View>
 </View>; };
 /** Las que la persona fue anotando. Fuera de la capital el Ministerio no da nombres, y esta lista los reemplaza. */
-function Mias({ d, p, t, cargas, ir }: { d: Datos; p: Prefs; t: Textos; cargas: Cargas; ir: (x: Seccion) => void }) {
+function Mias({ d, p, t, cargas, ir }: { d: Datos; p: Prefs; t: Textos; cargas: Cargas; ir: (x: Seccion, nota?: number) => void }) {
   const l = mias(d, p.dep, cargas.lista, p.comb, p.servicio).slice(0, 6), entre = l.length > 1 ? (l.at(-1)!.dif - l[0].dif) * p.tanque : 0, mias0 = cargas.lista.some((x) => x.est !== undefined && esDe(d, p.dep, x)), mismoDia = l.length > 1 && l.every((x) => x.f === l[0].f);
   return <View testID="mias" style={{ marginBottom: 20 }}>
     <T accessibilityRole="header" style={s.titulo}>{l.length ? t.mias : t.miasVacia}</T><T style={l.length ? s.gris : undefined}>{!l.length ? (mias0 ? t.miasOtras : t.miasVaciaSub) : mismoDia ? t.miasOrden : t.miasSub(p.tanque)}</T>{entre >= SE_NOTA && <T testID="mias-gana" style={{ fontFamily: F.fuerte, marginTop: 6 }}>{t.miasGana(nombreGas(l[0], t), q(entre), nombreGas(l.at(-1)!, t))}</T>}
-    {l.map((x, i) => { const n = x.dif * p.tanque, k = contra(x.dif); return <Pressable key={x.est} testID={`mia-${i}`} accessibilityRole="button" onPress={() => ir('cargas')} style={s.estacion}><View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{nombreGas(x, t)}</T><T style={[s.gris, !mismoDia && { color: k < 0 ? C.bajo : k ? C.alto : C.gris }]}>{fecha(x.f, p.idioma)}{mismoDia ? '' : `, ${k < 0 ? t.miaMenos(q(n)) : k ? t.miaMas(q(n)) : t.miaIgual.toLowerCase()}`}</T></View><T style={s.precio}>{q(x.precio)}</T><Icono de="derecha" tam={20} color={C.gris} /></Pressable>; })}
+    {l.map((x, i) => { const n = x.dif * p.tanque, k = contra(x.dif); return <Pressable key={x.est} testID={`mia-${i}`} accessibilityRole="button" onPress={() => ir('cargas', x.id)} style={s.estacion}><View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{nombreGas(x, t)}</T><T style={[s.gris, !mismoDia && { color: k < 0 ? C.bajo : k ? C.alto : C.gris }]}>{fecha(x.f, p.idioma)}{mismoDia ? '' : `, ${k < 0 ? t.miaMenos(q(n)) : k ? t.miaMas(q(n)) : t.miaIgual.toLowerCase()}`}</T></View><T style={s.precio}>{q(x.precio)}</T><Icono de="derecha" tam={20} color={C.gris} /></Pressable>; })}
     <View style={s.boton}><Boton testID="marcar-uno" fuerte texto={t.marcarUno} onPress={() => ir('revisar')} /></View>
   </View>;
 }

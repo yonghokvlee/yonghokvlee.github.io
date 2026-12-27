@@ -31,7 +31,9 @@ test('una referencia atrasada se pone al día con la capital y se marca como est
   const d = fijo(); assert.equal(veredicto(d, capital, 2, 'a', 33).estimado, false);
   d.capital['2026-01-19'] = [28.5, 26.5, 32.6];
   const v = veredicto(d, capital, 2, 'a', 33);
-  assert.equal(v.estimado, true); assert.equal(v.justo, 32.1); assert.equal(v.promedio, 32.6);
+  // El promedio de autoservicio de la capital es el del informe; lo que se mueve con él sí es un estimado
+  assert.equal(v.estimado, false); for (const [l, s] of [[capital, 'c'], [{ dep: 'Petén', mun: 'Flores' }, 'a']] as const) assert.equal(veredicto(d, l, 2, s, 33).estimado, true);
+  assert.equal(v.justo, 32.1); assert.equal(v.promedio, 32.6);
 });
 test('cambio semanal; menos de cinco centavos cuenta como igual', () => {
   const d = fijo(); assert.equal(semana(d, 'Guatemala', 0).cambio, -0.5);
