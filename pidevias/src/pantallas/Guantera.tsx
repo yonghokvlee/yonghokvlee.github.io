@@ -68,6 +68,7 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
   if (hoja === 'pasos') return (
     <View style={e.todo}><Barra t={t('pasosT')} alSalir={alSalir} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}>
+        <Tx testID="total" t={16.5} p="m" c={C.verde} style={{ marginTop: 2, marginBottom: 6 }}>{t('pasosTotal')}</Tx>
         {DIA.map((p, k) => <Fragment key={k}>{k === 6 && <Tx t={18} p="g" style={{ marginTop: 20 }}>{t('casos')}</Tx>}<Pressable testID={`paso-${k}`} accessibilityRole="button" accessibilityState={{ expanded: abierto === k }} onPress={() => setAbierto(abierto === k ? -1 : k)}><Paso n={k < 6 ? k + 1 : undefined} a={p[i][0]} b={abierto === k ? (k === 2 && est.lic !== 'C' ? PRACTICA[i] : p[i][1]) : undefined} abre={abierto !== k} /></Pressable></Fragment>)}
         <Tx t={14} c={C.gris} style={{ marginTop: 14 }}>{t('pasosFuente')}</Tx>
       </ScrollView></View>

@@ -13,7 +13,7 @@ export function Ajustes({ e, hoy, cambiar, alSalir, verPrivacidad, verLicencias,
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}><Barra t={t('ajustes')} alSalir={alSalir} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
-        <Tx t={17} p="m" style={{ marginTop: 4, marginBottom: 9 }}>{t('idioma')}</Tx><Elige<Idioma> id="idioma" v={i} ops={[['es', 'Español'], ['en', 'English'], ['ko', '한국어']]} alElegir={(idioma) => cambiar((x) => ({ ...x, idioma }))} />
+        <Tx t={17} p="m" style={{ marginTop: 4, marginBottom: 9 }}>{t('idioma')}</Tx><Elige<Idioma> id="idioma" v={i} ops={[['es', 'Español'], ['en', 'English'], ['ko', '한국어']]} alElegir={(idioma) => cambiar((x) => ({ ...x, idioma, /* cada idioma reparte la lectura en otras tarjetas */ lee: x.idioma === idioma ? x.lee : {} }))} />
         <Tx t={14.5} c={C.gris} style={{ marginTop: 7 }}>{t('traduc')}</Tx>
         <Tx t={17} p="m" style={{ marginTop: 22, marginBottom: 9 }}>{t('licencia')}</Tx><Elige<Licencia> id="lic" v={e.lic} ops={[['C', t('licC')], ['M', t('licM')], ['B', t('licB')], ['A', t('licA')]]} alElegir={(lic) => cambiar((x) => ({ ...x, lic, eligioLic: true }))} />{Object.keys(e.mem).length > 0 && <Tx t={14.5} c={C.gris} style={{ marginTop: 8 }}>{t('cadaLic')}</Tx>}
         <View style={{ marginTop: 14 }}><Fila t={t('sonido')} der={<Llave id="sonido" v={e.sonido} alCambiar={(sonido) => cambiar((x) => ({ ...x, sonido }))} />} />
