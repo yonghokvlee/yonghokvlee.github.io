@@ -42,6 +42,11 @@ export function diasPorMes(S, hoy) {
   return Math.min(30, Math.max(8, n / v * 30.4));
 }
 
+// Lo que carga un día de la cuota. Cuando los días del mes ya la cubrieron, los que siguen no cargan más
+export const fijoDe = (S, f) => Math.min(S.fijo / diasPorMes(S, f), Math.max(0, S.fijo - S.dias.reduce((a, d) => a + (d.f !== f && d.f.startsWith(f.slice(0, 7)) ? d.fijo : 0), 0)));
+// El desgaste se guarda ya redondeado, para que los días sumen lo mismo que La moto
+const desgaste = (S, x, km) => { const e = MONEDAS[S.moneda].f < .3 ? 100 : 1; return Math.round(x * km * e) / e; };
+
 // La gasolina de cada día. Al echar, lo que quedaba del tanque se junta con lo nuevo y todo se reparte en los días que va a alcanzar
 export function tanque(S) {
   let q = 0, n = 0, pri = 0, ant = 0; // lo que queda, para cuántos días, y de qué día viene
@@ -75,26 +80,38 @@ export function sugerirDura(S, ech, f) {
 export function apuntar(S, x, { sumar: junta = false, ahora = Date.now() } = {}) {
   const viejo = S.dias.find(d => d.f === x.f), F = x.fr && { ...x.fr };
   if (F && junta && viejo) { const V = viejo.fr || { [franjaDe(viejo.fin)]: { e: viejo.ent, min: viejo.min } }; for (const k in V) F[k] = { e: V[k].e + (F[k]?.e || 0), min: V[k].min + (F[k]?.min || 0) }; }
-  const L = F && FR.filter(k => F[k]), d = { f: x.f, t: viejo?.t || ahora, ent: F ? L.reduce((a, k) => a + F[k].e, 0) : x.ent, ech: x.ech || 0, dura: x.ech ? x.dura || 1 : 1, min: F ? L.reduce((a, k) => a + F[k].min, 0) : x.min, km: x.km, otro: x.otro || 0, fin: F ? FIN[L.at(-1)] : x.fin ?? viejo?.fin ?? 18 }; if (F) d.fr = F;
+  const L = F && FR.filter(k => F[k]), d = { f: x.f, t: viejo?.t || ahora, ent: F ? L.reduce((a, k) => a + F[k].e, 0) : x.ent, ech: x.ech || 0, dura: x.ech ? x.dura || 1 : 1, min: F ? L.reduce((a, k) => a + F[k].min, 0) : x.min, km: x.km, otro: x.otro || 0, fin: F ? FIN[L.at(-1)] : x.fin ?? viejo?.fin ?? 18 }; if (F) d.fr = F; if (x.mano) d.mano = 1; // mano: los km los puso la persona
   if (junta && viejo) { for (const k of F ? ['ech', 'km', 'otro'] : ['ent', 'ech', 'min', 'km', 'otro']) d[k] += viejo[k]; d.dura = Math.max(viejo.dura, d.dura); }
-  d.moto = porKm(S) * d.km; S.dias = S.dias.filter(q => q.f !== x.f);
-  d.fijo = S.fijo / diasPorMes(S, x.f); if (S.fijo) d.cuota = S.fijo;
+  S.dias = S.dias.filter(q => q.f !== x.f); // corregir un día ya guardado no le cambia los precios ni la cuota con que se cerró
+  d.moto = viejo?.km ? viejo.km === d.km ? viejo.moto : desgaste(S, viejo.moto / viejo.km, d.km) : desgaste(S, porKm(S), d.km);
+  d.fijo = viejo ? viejo.fijo : fijoDe(S, x.f); const cu = viejo ? viejo.cuota : S.fijo; if (cu) d.cuota = cu;
   S.dias.push(d); S.dias.sort((a, b) => a.f < b.f ? -1 : 1);
   S.horas = Math.round(d.min / 30) / 2 || S.horas;
   return { dia: d };
 }
 // Al cambiar precios o cuota, solo se recalcula el día de hoy. Lo ya cerrado no se mueve.
-export function recalcularHoy(S, f) { const d = S.dias.find(q => q.f === f); if (d) { d.moto = porKm(S) * d.km; d.fijo = S.fijo / diasPorMes(S, f); d.cuota = S.fijo; } }
+export function recalcularHoy(S, f) { const d = S.dias.find(q => q.f === f); if (d) { d.moto = desgaste(S, porKm(S), d.km); d.fijo = fijoDe(S, f); d.cuota = S.fijo; } }
 
 export function pieza(S, p) {
   const L = S.dias.filter(d => d.t > p.desde), kmApp = L.reduce((a, d) => a + d.km, 0), km = p.km0 + kmApp;
   const ult = S.dias.slice(-12), porDia = ult.length ? ult.reduce((a, d) => a + d.km, 0) / ult.length : S.km;
-  return { km, parte: Math.min(1, km / p.cada), apartado: kmApp * p.costo / p.cada, dias: Math.max(0, Math.ceil((p.cada - km) / Math.max(1, porDia))) };
+  return { km, aprox: L.some(d => !d.mano), parte: Math.min(1, km / p.cada), apartado: kmApp * p.costo / p.cada, dias: Math.max(0, Math.ceil((p.cada - km) / Math.max(1, porDia))) };
 }
 export const proxima = S => S.piezas.map(p => ({ p, ...pieza(S, p) })).sort((a, b) => a.dias - b.dias)[0];
 export function cambiar(S, id, costo, f, ahora = Date.now()) {
   const p = S.piezas.find(q => q.id === id), antes = pieza(S, p);
-  S.cambios.unshift({ id, f, costo, apartado: antes.apartado, km: antes.km }); p.costo = costo; p.propio = true; p.km0 = 0; p.desde = ahora; return antes;
+  S.cambios.unshift({ id, f, costo, apartado: antes.apartado, km: antes.km, de: { costo: p.costo, propio: p.propio, km0: p.km0, desde: p.desde } }); p.costo = costo; p.propio = true; p.km0 = 0; p.desde = ahora; return antes;
+}
+
+// Quita el último cambio de una pieza y la deja como estaba
+export function quitarCambio(S, id) { const i = S.cambios.findIndex(c => c.id === id); if (i < 0 || !S.cambios[i].de) return; Object.assign(S.piezas.find(p => p.id === id), S.cambios[i].de); S.cambios.splice(i, 1); }
+// Los km desde el último cambio que dice la persona, sin contar dos veces los que ya sumó la app
+export function ponerKm(S, id, n) { const p = S.piezas.find(q => q.id === id); p.km0 = n - (pieza(S, p).km - p.km0) || .001; } // nunca cero justo: cero quiere decir que no se sabe
+// Lo juntado en cada pieza, repartido para que sume lo mismo que los días
+export function juntado(S) {
+  const R = S.piezas.map(p => pieza(S, p).apartado), e = MONEDAS[S.moneda].f < .3 ? 100 : 1, r = R.reduce((a, x) => a + x, 0) * e, dd = S.dias.reduce((a, d) => a + d.moto, 0) * e, tot = Math.round(Math.abs(dd - r) <= S.dias.length / 2 + 1 && !S.cambios.length ? dd : r);
+  const V = R.map(x => Math.floor(x * e)), falta = Math.max(0, tot - V.reduce((a, x) => a + x, 0)), o = R.map((x, i) => i).sort((a, b) => R[b] * e % 1 - R[a] * e % 1); for (let i = 0; i < falta; i++) V[o[i % o.length]]++; for (let i = V.reduce((a, x) => a + x, 0) - tot; i > 0; i--) V[V.indexOf(Math.max(...V))]--;
+  return { total: tot / e, de: Object.fromEntries(S.piezas.map((p, i) => [p.id, V[i] / e])) };
 }
 
 // Comparación con los días anteriores: hace falta un poco de historia para que diga algo cierto
@@ -153,26 +170,23 @@ export function novedad(S, f) {
 // Esta semana frente a la pasada, contando solo hasta el mismo día para que sea parejo
 export function contraPasada(S, ini, hasta) {
   const corte = mas(ini, 6) < hasta ? mas(ini, 6) : hasta, L = todos(S), t = (a, b) => juntar(L.filter(d => d.f >= a && d.f <= b)), v = t(mas(ini, -7), mas(corte, -7)), w = t(ini, corte);
-  return v.n >= 2 && w.n ? w.neto + w.fijo - v.neto - v.fijo : null; // sin la cuota: si la agregó a media semana, no es que haya ganado menos
+  const X = L.filter(d => d.f >= mas(ini, -7) && d.f <= corte), con = X.filter(d => d.cuota).length; if (con && con < X.length) return null; // agregó la cuota a media semana: no es que haya ganado menos
+  return v.n >= 2 && w.n ? w.neto - v.neto : null;
 }
 
 // ---- mes ----
 export const delMes = (S, m, hasta = '9') => todos(S).filter(d => d.f.startsWith(m) && d.f <= hasta);
-// El mes cerrado carga la cuota entera, aunque haya trabajado pocos días: es lo que de verdad pagó. El primer mes, solo desde que empezó a apuntar
-export function totalMes(S, m, hoy) {
-  const L = delMes(S, m), j = juntar(L), q = L.at(-1)?.cuota ?? (L.some(d => d.fijo) ? S.fijo : 0); if (!q) return { ...j, ajuste: 0, cuota: 0 };
-  const N = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), p = S.dias[0].f.startsWith(m) ? +S.dias[0].f.slice(8) : 1, cuota = Math.round(q * (N - p + 1) / N); if (hoy.startsWith(m) && j.fijo <= cuota) return { ...j, ajuste: 0, cuota };
-  const a = Math.round(cuota - j.fijo); return { ...j, fijo: j.fijo + a, costo: j.costo + a, neto: j.neto - a, ajuste: a, cuota };
-}
+// El mes es la suma de sus días, igual que en el calendario. falta: lo de la cuota que esos días no alcanzaron a cubrir
+export function totalMes(S, m) { const L = delMes(S, m), cuota = L.at(-1)?.cuota || 0, j = juntar(L); return { ...j, cuota, falta: Math.max(0, cuota - j.fijo) }; }
 // Los gastos redondeados de modo que lo que hizo menos los gastos dé exactamente lo que quedó
 export function lineas(d) {
   const K = ['gas', 'moto', 'fijo', 'otro'].filter(k => d[k] >= .5), v = {}; let f = Math.round(d.ent) - Math.round(d.neto); for (const k of K) f -= v[k] = Math.round(d[k]);
-  const a = K.includes('moto') ? 'moto' : [...K].sort((a, b) => d[b] - d[a])[0]; if (a) v[a] += f; return v; // el desgaste es una estimación: ahí caen los redondeos
+  const a = ['gas', 'fijo', 'moto'].find(k => K.includes(k)) || K[0]; if (a) v[a] += f; return v; // la gasolina y la cuota se reparten entre días: ahí caen los redondeos
 }
 export const otroMes = (m, n) => { const [a, b] = m.split('-').map(Number), d = new Date(a, b - 1 + n, 1, 12); return fecha(d).slice(0, 7); };
 // Este mes frente al anterior. Si el mes no ha terminado, el anterior se corta en el mismo día
 export function contraMes(S, m, hoy) {
-  const v = otroMes(m, -1), corte = hoy.startsWith(m) ? v + hoy.slice(7) : '9', a = corte === '9' ? totalMes(S, v, hoy) : juntar(delMes(S, v, corte)), b = totalMes(S, m, hoy);
+  const v = otroMes(m, -1), corte = hoy.startsWith(m) ? v + hoy.slice(7) : '9', a = corte === '9' ? totalMes(S, v) : juntar(delMes(S, v, corte)), b = totalMes(S, m);
   return a.n >= 3 && b.n ? { dif: b.neto - a.neto, antes: a, parcial: corte !== '9' } : null;
 }
 

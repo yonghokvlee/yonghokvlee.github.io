@@ -26,7 +26,7 @@ export async function compartir(nombre, tipo, datos) { // datos: texto o data:ur
   if (nativo) { const { uri } = await Arch.writeFile({ path: nombre, data: b64, directory: 'CACHE' }); try { await Comp.share({ files: [uri] }); } catch { } return; }
   const f = new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], nombre, { type: tipo });
   if (navigator.canShare?.({ files: [f] })) try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true; // quedó en las descargas
 }
 // Al borrar todo, también se van los archivos que quedaron de compartir
 export async function limpiar() {
