@@ -30,7 +30,7 @@ export default function App() {
   const rollo = useRef<ScrollViewInstance>(null);
   useEffect(() => { preguntarMovimiento().then(() => setMira(true)); }, []);
   // Lo que se abre al final de la lista queda tapado por la barra de abajo: se sube lo justo para verlo entero
-  const corrido = useRef(0), pie = useRef<ViewInstance>(null), asomar = (x: ViewInstance) => x.measureInWindow((_, y, __, alto) => pie.current?.measureInWindow((_x, fondo) => { const sobra = Math.min(y + alto - fondo, y - 110); if (sobra > 0) rollo.current?.scrollTo({ y: corrido.current + sobra, animated: true }); }));
+  const corrido = useRef(0), pie = useRef<ViewInstance>(null), asomar = (x: ViewInstance) => x.measureInWindow((_, y, __, alto) => pie.current?.measureInWindow((_x, fondo) => { const sobra = y < 110 ? y - 110 : Math.min(y + alto - fondo, y - 110); if (sobra) rollo.current?.scrollTo({ y: corrido.current + sobra, animated: true }); }));
   const [vez, setVez] = useState(0), [foco, setFoco] = useState(0), alRodar = useRef<(() => void) | null>(null), ir = (x: Seccion, nota = 0) => { setFoco(nota); if (x === sec) setVez(vez + 1); setSec(x); rollo.current?.scrollTo({ y: 0, animated: false }); };
   useAtras(sec !== 'hoy', () => ir('hoy'));
   const listo = (letra || !!error) && !!p && mira && leidos;
@@ -48,10 +48,10 @@ export default function App() {
         <Pressable testID="abrir-ajustes" accessibilityRole="button" onPress={() => setHoja('ajustes')} style={s.idioma}><T style={s.idiomaT}>{t.ajustesT}</T></Pressable>
       </View>
       {sec === 'hoy' ? <Hoy d={d} sinRed={sinRed} bajar={bajar} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} rodar={(y) => rollo.current?.scrollTo({ y: y + 48, animated: true })} />
-        : sec === 'revisar' ? <Consulta key={vez} deNotas={foco === -1} d={d} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
+        : sec === 'revisar' ? <Consulta key={vez} d={d} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
         : sec === 'precios' ? <Precios d={d} p={p} t={t} cambiar={cambiar} />
         : sec === 'calcular' ? <Calcular key={p.auto} d={d} p={p} t={t} cambiar={cambiar} />
-        : <MisCargas d={d} p={p} t={t} cargas={cargas} ir={ir} asomar={asomar} foco={foco} alRodar={alRodar} />}
+        : <MisCargas d={d} p={p} t={t} cargas={cargas} asomar={asomar} foco={foco} alRodar={alRodar} />}
       {sec === 'hoy' && <Enlace testID="fuente" url={FUENTE} style={s.pie}><T style={s.pieT}>{t.manejo} {t.fuente} <T style={[s.pieT, { textDecorationLine: 'underline' }]}>{t.verFuente}</T></T></Enlace>}
     </ScrollView><Tapa de={`${sec}${vez}`} /></View>
     <View ref={pie} collapsable={false}><Barra t={t} activa={sec} ir={ir} /></View>

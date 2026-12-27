@@ -13,6 +13,8 @@ export const FUENTE = 'https://mem.gob.gt/que-hacemos/hidrocarburos/comercializa
 const K_DATOS = 'galon:datos', K_PREFS = 'galon:prefs', K_CARGAS = 'galon:cargas';
 export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; auto: number; tanques: Record<number, number>; elegido: boolean; visto: boolean; rinde: number; avisos: boolean; area: string; dinero: string; km: string; entre: number; /** Qué cuenta se ve en Calcular: 0, para cuánto alcanza; 1, un viaje. */ cuenta: 0 | 1; propio: { x: string; de: string } | null };
 const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, auto: 12, tanques: {}, elegido: false, visto: false, rinde: 0, avisos: false, area: '', dinero: '100', km: '', entre: 1, cuenta: 0, propio: null };
+/** Las marcas que más se ven en carretera; las demás se escriben. */
+export const MARCAS = ['Shell', 'Puma', 'Uno', 'Texaco'];
 export const TANQUE = { min: 1, max: 200 };
 /** Tamaños aproximados para empezar; se ajustan galón por galón en los ajustes. */
 export const AUTOS = [['moto', 3], ['carro', 12], ['pickup', 18], ['camion', 50]] as const;
@@ -80,18 +82,21 @@ export const galonDe = (x: string) => { const n = /^\d{4}$/.test(x) ? Number(x) 
 export const nombreGas = (x: { est?: string; mun?: string }, t: Textos) => (x.est === '' ? t.otraGas : x.est ?? x.mun ?? '');
 /** Antes el nombre de relleno se guardaba en el idioma del momento. */
 const sinRelleno = (x: Carga): Carga => (Object.values(TEXTOS).some((t) => t.otraGas === x.est) ? { ...x, est: '' } : x);
+const sinUso = (x: Carga) => !!x.supuesto && !x.gal;
 /** Galones que alcanzan con ese dinero. */
 export const galDe = (monto: number, precio: number) => Math.round((monto / precio) * 1e4) / 1e4;
 /** Las cargas anotadas, de la más nueva a la más vieja. Se quedan en el teléfono. */
 export function useCargas() {
   const [lista, setLista] = useState<Carga[]>([]), [borradas, setBorradas] = useState<Carga[]>([]);
-  useEffect(() => { json(K_CARGAS).then((x) => { if (Array.isArray(x)) setLista(x.filter((y) => y?.precio > 0 && y?.gal >= 0 && typeof y?.f === 'string' && [0, 1, 2].includes(y?.comb)).map(sinRelleno)); }); }, []);
+  useEffect(() => { json(K_CARGAS).then((x) => { if (Array.isArray(x)) setLista(x.filter((y) => y?.precio > 0 && y?.gal >= 0 && typeof y?.f === 'string' && [0, 1, 2].includes(y?.comb) && !sinUso(y)).map(sinRelleno)); }); }, []);
   const poner = (f: (l: Carga[]) => Carga[]) => setLista((l) => { const n = f(l).sort(porFecha).slice(0, 1000); AsyncStorage.setItem(K_CARGAS, JSON.stringify(n)).catch(() => {}); return n; });
   return {
     lista, borradas,
     /** Con `monto`, los galones salen de lo que pagó. */
     anotar: ({ monto, ...x }: Omit<Carga, 'id' | 'f' | 'gal'> & ({ gal: number; monto?: never } | { monto: number; gal?: never })) => { const hoy = Date.now(), gal = x.gal ?? galDe(monto!, x.precio), id = Math.max(hoy, (lista[0]?.id ?? 0) + 1); poner((l) => [{ ...x, gal, id, f: hoyEs(hoy) }, ...l]); return id; },
     completar: (id: number, x: Partial<Pick<Carga, 'est' | 'gal' | 'precio' | 'f' | 'justo' | 'comb' | 'serv' | 'supuesto'>>) => poner((l) => l.map((y) => (y.id === id ? { ...y, ...x } : y))),
+    /** Una nota abierta para apuntar un gasto que se quedó sin monto no guarda nada: se quita sola. */
+    descartar: (id: number) => poner((l) => l.filter((x) => x.id !== id || !sinUso(x))),
     quitar: (id: number) => poner((l) => l.filter((x) => x.id !== id)),
     /** Quita una nota que se puede recuperar mientras la app siga abierta, aunque se cambie de pestaña. */
     borrar: (x: Carga) => { poner((l) => l.filter((y) => y.id !== x.id)); setBorradas((l) => [...l, x]); },

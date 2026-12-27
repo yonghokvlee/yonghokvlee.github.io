@@ -261,8 +261,8 @@ export function suele(d: Datos, c: Comb): { va: 'sube' | 'baja'; de10: number; v
   return { va: vino, de10: Math.round((n / veces) * 10), veces, vino };
 }
 /** Lo gastado en cada uno de los últimos seis meses, del más viejo al actual. */
-export function porMes(l: Carga[], hoy: string): { mes: number; total: number }[] {
+export function porMes(l: Carga[], hoy: string): { f: string; mes: number; total: number }[] {
   const [a, m] = hoy.split('-').map(Number);
-  return Array.from({ length: 6 }, (_, i) => { const f = new Date(Date.UTC(a, m - 6 + i, 1)).toISOString().slice(0, 7); return { mes: Number(f.slice(5)), total: r2(l.filter((x) => x.f.startsWith(f)).reduce((s, x) => s + pagado(x), 0)) }; });
+  return Array.from({ length: 6 }, (_, i) => { const f = new Date(Date.UTC(a, m - 6 + i, 1)).toISOString().slice(0, 7); return { f, mes: Number(f.slice(5)), total: r2(l.filter((x) => x.f.startsWith(f)).reduce((s, x) => s + pagado(x), 0)) }; });
 }
 export const nombreMes = (m: number, i: Idioma) => (i === 'ko' ? `${m}월` : MES[i][m - 1]);
