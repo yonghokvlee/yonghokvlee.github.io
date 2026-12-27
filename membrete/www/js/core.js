@@ -66,7 +66,7 @@ export const cant = n => { const e = Math.floor(n + 1e-9), x = n - e; if (Math.a
 export const entero = (c, mon) => mon === 'KRW' && c != null ? Math.round(c / 100) * 100 : c;
 export const importe = (l, mon) => l.p == null ? 0 : entero(Math.round(l.p * (l.c ?? 1)), mon);
 export function totales(d) {
-  const sub = d.lineas.reduce((a, l) => a + importe(l, d.mon), 0), desc = Math.min(d.descp ? entero(Math.round(sub * d.descp / 100), d.mon) : d.desc || 0, sub), total = sub - desc, a = d.c?.ant;
+  const sub = d.lineas.reduce((a, l) => a + (l.op ? 0 : importe(l, d.mon)), 0), desc = Math.min(d.descp ? entero(Math.round(sub * d.descp / 100), d.mon) : d.desc || 0, sub), total = sub - desc, a = d.c?.ant;
   return { sub, desc, total, anticipo: !a ? 0 : a.m ? Math.min(a.m, total) : entero(Math.round(total * a / 100), d.mon) };
 }
 
@@ -109,10 +109,10 @@ export function leeLista(txt) {
     // Si el número del final se puede leer de dos formas (hierro 1 250, tabla 2 x 4, cola 1/2, silla 1..5), no se adivina: queda escrito como venía y sin precio, y la app lo pide
     let p = null, c = 1, d = s;
     if (/(^|\s)[-−–][QL$₡₩]?\d[\d.,]*$|\d\p{L}+[.,]\d+$|\p{L}\d+$/u.test(s) && !/(^|[^\p{L}])(?:[QL$₡₩]|C\$|S\/)\.?\d[\d.,]*$/u.test(s.replace(/[-−–][QL$₡₩]?\d.*$/, '-'))) return { d: d[0].toUpperCase() + d.slice(1), c: 1, p: null }; // «-100», «12O.5», «Tabla4»: no es un precio claro
-    const S = '(?:[QL$₡₩]|C\\$|S\\/)\\.?', fin = '\\s*(?:quetzales|pesos|c\\/u|cada un[oa]|each|원)?\\.?$', por = d.match(new RegExp(`^(.*?\\D)[\\s:=–-]*(\\d+)\\s*[x×*]\\s*(${S}\\s*\\d[\\d.,]*|\\d[\\d.,]*[.,]\\d\\d)${fin}`, 'iu'));
-    if (por && leeMonto(por[3]) && /\p{L}/u.test(por[1])) return { d: por[1][0].toUpperCase() + por[1].slice(1).replace(/[\s:=–-]+$/, ''), c: leeCant(por[2]) || 1, p: leeMonto(por[3]) };
+    const S = '(?:[QL$₡₩]|C\\$|S\\/)\\.?', fin = '\\s*(?:quetzales|pesos|c\\/u|cada un[oa]|each|원)?\\.?$', por = d.match(new RegExp(`^(.*?\\S)[\\s:=–-]+(\\d[\\d.,]*)\\s*(\\p{L}{1,9}[23²³]?)?\\s*[x×*]\\s*(${S}\\s*\\d[\\d.,]*|\\d[\\d.,]*[.,]\\d\\d)${fin}`, 'iu'));
+    if (por && !/[x×*]$/.test(por[1]) && (/[QL$₡₩]/.test(por[4]) || (por[3] ? !/^(m|mts?|cm|mm|pulg|ft|in)$/i.test(por[3]) : !/[.,]/.test(por[2]))) && leeCant(por[2]) && leeMonto(por[4]) && /\p{L}/u.test(por[1])) return { d: por[1][0].toUpperCase() + por[1].slice(1).replace(/[\s:=–-]+$/, ''), c: leeCant(por[2]), p: leeMonto(por[4]), ...(por[3] && { w: por[3] }) };
     const f = d.match(new RegExp(`^(.*?\\D)[\\s:=–-]*(${S}\\s*[1-9]\\d{0,2}(?: \\d{3})+(?:[.,]\\d{1,2})?|(?:${S})?\\s*\\d[\\d.,]*)${fin}`, 'iu'));
-    if (f && f[1].trim().length > 1 && !(/[\d/x×*]\s*$/i.test(f[1]) && !/[QL$₡₩]/.test(f[2]) && (/(^|[^\d.,\p{L}])\d{1,3}\s+$/u.test(f[1]) && /^\s*\d{3}(\D|$)/.test(f[2]) || /[/×*]\s*$|\dx?\s*x\s*$/i.test(f[1])))) { p = leeMonto(f[2]); if (p != null) d = f[1].replace(/[\s:=–-]+$/, '').replace(/\s+(a|de|at|@)$/i, ''); }
+    if (f && f[1].trim().length > 1 && !(/\d\s*(?:m|mts?|cm|mm|pulg|ft|in)\s*[x×*]\s*$/i.test(f[1]) && !/[QL$₡₩]/.test(f[2])) && !(/[\d/x×*]\s*$/i.test(f[1]) && !/[QL$₡₩]/.test(f[2]) && (/(^|[^\d.,\p{L}])\d{1,3}\s+$/u.test(f[1]) && /^\s*\d{3}(\D|$)/.test(f[2]) || /[/×*]\s*$|\dx?\s*x\s*$/i.test(f[1])))) { p = leeMonto(f[2]); if (p != null) d = f[1].replace(/[\s:=–-]+$/, '').replace(/\s+(a|de|at|@)$/i, '').replace(/(\p{L})\s+[x×*]$/u, '$1'); }
     const q = d.match(/^(\d+(?:[.,]\d+)?)\s*(?:x\s+)?(?=\p{L}{2})(.+)$/iu);
     if (q && p != null) { c = leeCant(q[1]) || 1; d = q[2].trim(); }
     return { d: d[0].toUpperCase() + d.slice(1), c, p };
@@ -131,7 +131,7 @@ export function memoria(docs, fijos = {}) {
   const reng = new Map(), cli = new Map();
   for (const d of [...docs].sort((a, b) => b.fecha?.localeCompare(a.fecha) || b.num - a.num || b.mod - a.mod)) {
     if (d.cli?.n) { const k = normal(d.cli.n), v = cli.get(k); if (!v) cli.set(k, { n: d.cli.n }); }
-    for (const l of d.lineas || []) if (l.d) { const k = llave(l.d, d.mon), v = reng.get(k); if (fijos[k]?.x > d.mod || fijos[k]?.x && fijos[k].en?.[d.id] === l.p) continue; if (v) { v.v++; if (v.p == null && l.p != null) { v.p = l.p; v.mon = d.mon; v.u = l.u; } } else reng.set(k, { d: l.d, p: l.p, mon: d.mon, u: l.u, v: 1 }); }
+    for (const l of d.lineas || []) if (l.d) { const ld = l.oi ? l.o : l.d, k = llave(ld, d.mon), v = reng.get(k); if (fijos[k]?.x > d.mod || fijos[k]?.x && fijos[k].en?.[d.id] === l.p) continue; if (v) { v.v++; if (v.p == null && l.p != null) { v.p = l.p; v.mon = d.mon; v.u = l.u; } } else reng.set(k, { d: ld, p: l.p, mon: d.mon, u: l.u, v: 1 }); }
   }
   // s: precio de un renglón que se quitó de una hoja; vale mientras no haya otro más nuevo
   for (const [k, f] of Object.entries(fijos)) if (f.d && !(f.s && reng.get(k)?.p != null)) reng.set(k, { ...f, u: f.u, v: (reng.get(k)?.v || 0) + 1 });

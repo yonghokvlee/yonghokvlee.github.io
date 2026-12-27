@@ -82,13 +82,13 @@ export function acomodar(d, neg) {
   function cotizacion() {
     par(L.para, d.cli.n, 17, 'cli'); par(L.trabajo, d.trabajo, 14, 'trabajo'); zn = '';
     const T = totales(d); y += 20; ln(M, y, X, 1, TX);
-    const filas = d.lineas.map(l => { const v = l.p == null ? L.incluido : $(importe(l, d.mon)), w = X - M - medir(v, 'S', 13) - 20, c = l.c ?? 1, t = partir(l.d, 'R', 13.5, w), q = conUnidad(cant(c), c, l.u, d.idioma), b = c === 1 && !l.u ? '' : l.p == null ? l.u ? q : `${L.cant} ${q}` : `${q} × ${$(l.p)}`; return { l, v, t, b, h: Math.max(1, t.length) * 17.5 + (b ? 16 : 0) + 15 }; });
+    const filas = d.lineas.map(l => { const v = l.p == null ? L.incluido : $(importe(l, d.mon)), w = X - M - medir(v, 'S', 13) - 20, c = l.c ?? 1, t = partir(l.d, 'R', 13.5, w), q = conUnidad(cant(c), c, l.u, d.idioma), b = [c === 1 && !l.u ? '' : l.p == null ? l.u ? q : `${L.cant} ${q}` : `${q} × ${$(l.p)}`, l.op ? L.opc : ''].filter(Boolean).join('. '); return { l, v, t, b, h: Math.max(1, t.length) * 17.5 + (b ? 16 : 0) + 15 }; });
     const fin = cierre(true), n = filas.length;
     filas.forEach((f, i) => {
       // Los dos últimos renglones se van con el total: nunca un total solo en una hoja
       const pide = i < n - 2 ? f.h : filas.slice(i).reduce((a, g) => a + g.h, 0) + fin; if (y + pide > (i < n - 2 ? tope : tope + 150) && y > 60) nueva();
       zn = 'r' + i; const q = y + 21; f.t.forEach((s, k) => tx(M, q + k * 17.5, s, 'R', 13.5)); if (f.b) tx(M, q + Math.max(1, f.t.length) * 17.5 - 1.5, f.b, 'R', 12.5, GRIS);
-      tx(X, q, f.v, f.l.p == null ? 'R' : 'S', 13, f.l.p == null ? GRIS : TX, 'r'); y += f.h; if (i < n - 1) ln(M, y, X);
+      tx(X, q, f.v, f.l.p == null || f.l.op ? 'R' : 'S', 13, f.l.p == null || f.l.op ? GRIS : TX, 'r'); y += f.h; if (i < n - 1) ln(M, y, X);
     });
     cierre(false); zn = 'fotos';
     // Fotos: una sola va grande; si hay más, de dos en dos y a la misma altura, para que no queden huecos
@@ -206,7 +206,7 @@ export function cuadra(a, d) {
     const l = d.lineas[i], v = x.filter(o => o.q === 'r' + i).at(-1); if (!v) return false;
     if (l.p == null) { if (/\d/.test(v.s)) return false; continue; }
     // cantidad × precio con enteros: millonésimas por centavos
-    const m = Number(BigInt(Math.round((l.c ?? 1) * 1e6)) * BigInt(l.p)) / 1e6; if (!(Math.abs(lee(v.s) - m) <= (d.mon === 'KRW' ? 50.51 : 0.51) + l.p / 2e6)) return false; suma += lee(v.s);
+    const m = Number(BigInt(Math.round((l.c ?? 1) * 1e6)) * BigInt(l.p)) / 1e6; if (!(Math.abs(lee(v.s) - m) <= (d.mon === 'KRW' ? 50.51 : 0.51) + l.p / 2e6)) return false; if (!l.op) suma += lee(v.s);
   }
   const de = x.filter(o => o.q === 'desc' && /^[−-]/.test(o.s)), debe = Math.min(d.descp ? entero(Math.round(suma * d.descp / 100), d.mon) : d.desc || 0, suma); if (de.length !== (debe ? 1 : 0) || debe && lee(de[0].s) !== -debe) return false; suma -= debe;
   if (d.reci) { const e = x.filter(o => o.q === 'reci' && o.a === 'r').map(o => lee(o.s)); if (e[0] !== d.reci || (e[1] ?? 0) !== Math.abs(suma - d.reci)) return false; }
