@@ -11,16 +11,16 @@ import { cuandoIr, cuesta, diaFila, type Textos } from './textos';
 export type Forma = 'grande' | 'cuadro' | 'fila';
 export type Opciones = { forma?: Forma; /** Pasar a otra idea y regresar: van sobre la foto, en un lugar fijo, para poder tocar varias veces seguidas. */ alOtra?: () => void; alVolver?: () => void; /** Lugar entre los elegidos del día. */ numero?: number; conDia?: boolean; /** Alto de la foto entre su ancho. */ alto?: number; /** La foto ya salió antes en la misma lista. */ sinFoto?: boolean };
 /** Un plan en tres renglones: cuándo, cuánto y dónde. Al tocarlo se abre la hoja con todo lo demás. */
-export function Tarjeta({ plan, fecha, hoy, ahora, edad, edadPago, i, t, guardado, alGuardar, alAbrir, forma = 'cuadro', numero, conDia, alto = 1, sinFoto, alOtra, alVolver }: Opciones & {
-  plan: Plan; fecha: string; hoy: string; ahora: number; edad: number | null; /** Para el precio: null con varios hermanos. */ edadPago: number | null; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; alAbrir: () => void;
+export function Tarjeta({ plan, fecha, hoy, ahora, edad, edades, guardadoPara, i, t, guardado, alGuardar, alAbrir, forma = 'cuadro', numero, conDia, alto = 1, sinFoto, alOtra, alVolver }: Opciones & {
+  plan: Plan; fecha: string; hoy: string; ahora: number; edad: number | null; edades: number[]; /** Lo guardaron, pero para otro día. */ guardadoPara?: string; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; alAbrir: () => void;
 }) {
   const { height } = useWindowDimensions(), portada = Math.min(260, Math.max(96, height * 0.44 - 170)), { evento: e, periodo: p } = plan, grande = forma === 'grande', fila = forma === 'fila', sitio = e.lugar.split(',')[0];
-  const dia = conDia && fecha !== hoy ? diaFila(fecha, hoy, inicial(fecha, i), i) : null, hora = p.de ? cuandoIr(p, e, { fecha, hoy, ahora }, t) : null, cuando = [dia, hora].filter(Boolean).join(' · ').replace(/(\d\d:\d\d) (a|to) (?=\d)/g, '$1\u00a0$2\u00a0');
+  const dia = conDia && fecha !== hoy ? diaFila(fecha, hoy, inicial(fecha, i), i) : null, hora = cuandoIr(p, e, { fecha, hoy, ahora }, t), cuando = [dia, hora].filter(Boolean).join(' · ').replace(/(\d\d:\d\d) (a|to) (?=\d)/g, '$1\u00a0$2\u00a0');
   const firme = seguro(e, hoy, p), unico = (['soloHoy', 'ultimo'] as const).find((r) => plan.razones.includes(r));
-  const aviso = [(edad === null ? desdeEdad(e) > 2 : edad < desdeEdad(e)) ? t.desdeEdad(desdeEdad(e)) : null, e.previa ? t.previa : null, porConfirmar(e, hoy, p) ? t.confirma : numero && unico ? t.r[unico] : null].filter(Boolean).join(fila ? ' · ' : '\n');
-  const precio = cuesta(e, edadPago, t);
-  const foto = sinFoto ? null : fotoDe(e), imagen = sinFoto ? undefined : e.imagen, hay = !!(foto || imagen), boton = <Guardar id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} sobre={!fila} />;
-  const directo = !!(e.telefono || e.instagram), porDonde = e.telefono ? t.llamar : directo ? t.preguntar : t.original;
+  const aviso = [(edad === null ? desdeEdad(e) > 2 : edad < desdeEdad(e)) ? t.desdeEdad(desdeEdad(e)) : null, e.previa ? t.previa : null, porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : numero && unico ? t.r[unico] : null].filter(Boolean).join(fila ? ' · ' : '\n');
+  const precio = cuesta(e, edades, t);
+  const suya = sinFoto ? null : fotoDe(e), foto = suya && fila && !DEL_LUGAR[suya] ? null : suya, imagen = sinFoto ? undefined : e.imagen, hay = !!(foto || imagen), boton = <Guardar id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} sobre={!fila} />;
+  const directo = !!(e.telefono || e.instagram), porDonde = e.telefono ? t.llamar : directo ? t.preguntar : t.buscar;
   const km = plan.lejos ? `≈${plan.lejos}\u00a0km` : plan.lejos === 0 ? t.r.tuZona : null, ambiente = !!foto && !imagen && !DEL_LUGAR[foto];
   const etiqueta = ambiente && !fila ? <View pointerEvents="none" testID={`ambiente-${e.id}`} style={[s.ambiente, grande ? { top: 8 } : { bottom: 8 }]}><T maxFontSizeMultiplier={1.1} style={{ fontSize: 12, lineHeight: 16, color: C.blanco }}>{t.ambienteCorta}</T></View> : null;
   return <View testID={`${numero ? 'pick' : 'evento'}-${e.id}`} style={fila ? s.fila : { marginBottom: grande ? 16 : 20 }}>
@@ -31,6 +31,7 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, edadPago, i, t, guardad
         {grande && e.gancho ? <T testID={`gancho-${e.id}`} numberOfLines={3}>{e.gancho[i]}</T> : null}
         {cuando ? <T testID={`cuando-${e.id}`} numberOfLines={2} style={[s.dato, s.fuerte, grande && { fontSize: 16, lineHeight: 22, color: C.verde, fontFamily: F.fuerte, marginTop: 2 }]}>{cuando}</T> : null}
         {precio || aviso ? <T style={[s.dato, s.fuerte]}>{[precio, aviso].filter(Boolean).join(fila ? ' · ' : '\n')}</T> : null}
+        {guardadoPara ? <T testID={`para-${e.id}`} style={[s.dato, s.fuerte]}>{t.guardadoPara(guardadoPara)}</T> : null}
         <T testID={`lugar-${e.id}`} numberOfLines={4} style={s.dato}>{grande ? `${sitio}, ${e.zona}${km ? ` · ${km}` : ''}` : `${sitio} · ${e.zona}${km ? `, ${plan.lejos ? km : km.toLowerCase()}` : ''}`}</T>
       </View>
     </Pressable>
@@ -50,8 +51,8 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, edadPago, i, t, guardad
 }
 /** Botón blanco sobre la foto: se ve de 36 y se toca en 44. */
 const Encima = ({ testID, texto, onPress }: { testID: string; texto: string; onPress: () => void }) => <Pressable testID={testID} accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.encima, pressed && { opacity: 0.6 }]}><View style={s.pastilla}><T numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: F.fuerte, fontSize: 15, lineHeight: 20 }}>{texto}</T></View></Pressable>;
-/** Por dónde se confirma más rápido: el teléfono del lugar, su Instagram o la publicación. */
-export const confirmar = (e: Evento) => (e.telefono ? `tel:${e.telefono}` : e.instagram ?? e.fuente.url);
+/** Por dónde se confirma más rápido: el teléfono del lugar, su Instagram o su ficha en el mapa. */
+export const confirmar = (e: Evento) => (e.telefono ? `tel:${e.telefono}` : e.instagram ?? rutas(`${e.lugar}, ${e.zona}`).ficha);
 export const inicial = (f: string, i: Idioma) => ({ es: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ko: ['일', '월', '화', '수', '목', '금', '토'] })[i][diaSemana(f)];
 const s = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: C.linea, paddingVertical: 10 },

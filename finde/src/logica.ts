@@ -23,6 +23,8 @@ export type Evento = {
   /** Hay que apartar el lugar antes de ir. */ previa?: boolean;
   /** Lo que se cobra además de la entrada, en dos o tres palabras. */ aparte?: Texto;
   /** Entrar no cuesta, pero todo lo que se hace ahí se paga: no sale con «Gratis». */ adentro?: boolean;
+  /** Cuando el lugar solo da el precio en dólares, por persona. */ dolares?: number;
+  /** Qué es lo que hay que confirmar, si la fuente se contradice. */ duda?: Texto;
   /** El precio es el más bajo: hay otros más altos. */ minimo?: boolean;
   /** Lo que paga cada extranjero cuando es distinto. */ extranjero?: number;
   /** Desde esta edad el niño paga como adulto. */ ninoHasta?: number;
@@ -85,6 +87,8 @@ export const notaDe = (e: Evento, hoy: string, p?: Periodo) => (e.nota && !(e.no
 export const agendaVieja = (a: Pick<Agenda, 'actualizado'>, hoy: string) => diasEntre(a.actualizado, hoy) > 14;
 /** Feriado en que casi ningún lugar nos dijo si abre. */
 export const sinDatosDelDia = (eventos: Evento[], f: string) => eventos.filter((e) => e.fijo && e.cuando.some((p) => p.desde <= f && f <= p.hasta && p.salvo?.includes(f))).length > 10;
+/** Q por un adulto y todos los hermanos; null si la fuente no da los dos precios. */
+export const familia = (e: Evento, edades: number[]) => { const v = (edades.length ? edades : [null]).map((n) => entreDos(e, n)); return v[0] === null ? null : v.reduce<number>((s, q) => s + q! - e.adulto!, e.adulto!); };
 /** Q por un niño de esa edad y un adulto; null si la fuente no da los dos precios. */
 export const entreDos = (e: Evento, edad: number | null) => (e.precio === null || e.adulto === undefined ? null : e.adulto + (edad !== null && e.libreHasta !== undefined && edad < e.libreHasta ? 0 : edad !== null && e.ninoHasta !== undefined && edad >= e.ninoHasta ? e.adulto : e.precio));
 

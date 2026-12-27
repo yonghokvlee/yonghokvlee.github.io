@@ -2129,9 +2129,9 @@
       "foto": "lugar-tren",
       "adulto": 2,
       "aparte": {
-        "es": "paseo en locomotora",
-        "en": "train ride",
-        "ko": "기관차 타기"
+        "es": "paseo en locomotora (Q75 en marzo)",
+        "en": "train ride (Q75 in March)",
+        "ko": "기관차 타기(3월 기준 Q75)"
       }
     },
     {
@@ -3016,7 +3016,6 @@
         "ko": "신나게 뛰며 에너지 쏟기"
       },
       "adulto": 15,
-      "foto": "tobogan",
       "icono": "bloques"
     },
     {
@@ -3554,16 +3553,21 @@
       "instagram": "https://www.instagram.com/interplazavillalobos/",
       "puntual": true,
       "nota": {
-        "es": "El encabezado dice sábado 2 de enero; el texto dice «2 de febrero», que no cae sábado. Confirmá la fecha.",
-        "en": "The heading says Saturday, January 2, but the text says “February 2”, which isn’t a Saturday. Check the date.",
-        "ko": "제목에는 1월 2일 토요일, 본문에는 2월 2일로 나와요. 2월 2일은 토요일이 아니에요. 가기 전에 확인하세요."
+        "es": "El anuncio del centro comercial trae dos fechas: el título dice sábado 2 de enero y el texto dice «2 de febrero», que no cae sábado. Preguntá antes de ir.",
+        "en": "The mall’s ad gives two dates: the title says Saturday, January 2, and the text says “February 2”, which isn’t a Saturday. Ask before you go.",
+        "ko": "쇼핑몰 안내에 날짜가 두 개예요. 제목은 1월 2일 토요일인데 본문은 토요일이 아닌 “2월 2일”이에요. 가기 전에 물어보세요."
       },
       "gancho": {
         "es": "Conozcan a los Reyes Magos",
         "en": "Meet the Three Kings",
         "ko": "동방박사 만나기"
       },
-      "dudoso": true
+      "dudoso": true,
+      "duda": {
+        "es": "El anuncio trae dos fechas: confirmá",
+        "en": "The ad gives two dates: check first",
+        "ko": "안내에 날짜가 두 개예요. 확인하세요"
+      }
     },
     {
       "id": "nm-toyland",
@@ -4405,8 +4409,7 @@
         "en": "Jump, climb and run",
         "ko": "뛰고 오르고 달리기"
       },
-      "foto": "tobogan",
-      "icono": "bloques"
+      "icono": "deporte"
     },
     {
       "id": "palacio-nacional",
@@ -6066,8 +6069,7 @@
         "ko": "가격과 휴일 시간이 안 나와 있어요. 인스타로 물어보세요."
       },
       "instagram": "https://www.instagram.com/kidzplayhouse.gt/",
-      "foto": "tobogan",
-      "icono": "bloques"
+      "icono": "juegos"
     },
     {
       "verificado": "2026-12-26",
@@ -7172,7 +7174,8 @@
         "url": "https://chocomuseo.com/guatemala/antigua/mini-ws/",
         "tipo": "oficial"
       },
-      "icono": "postre"
+      "icono": "postre",
+      "dolares": 20
     }
   ]
 }

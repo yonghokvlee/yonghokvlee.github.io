@@ -1,4 +1,4 @@
-import { entreDos, periodoEn, proxima, sumar, type Evento, type Periodo, diaSemana, seguro } from './logica.ts';
+import { familia, periodoEn, proxima, sumar, type Evento, type Periodo, diaSemana, seguro } from './logica.ts';
 
 /** Centro aproximado de cada zona. Solo sirve para decir cerca, medio o lejos; no es una ubicación exacta. */
 export const ZONAS: Record<string, [number, number]> = {
@@ -19,8 +19,6 @@ export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde 
 export type Razon = 'tuZona' | 'cerca' | 'techo' | 'siesta' | 'ultimo' | 'soloHoy' | 'peques' | 'nuevo';
 export type Plan = { evento: Evento; periodo: Periodo; razones: Razon[]; puntos: number; /** Kilómetros aproximados entre el centro de las dos zonas. */ lejos?: number };
 
-/** Con varios hermanos el precio se dice por niño, sin contar el descuento del más chiquito. */
-export const edadPrecio = (p: Pick<Perfil, 'edad' | 'edades'>) => ((p.edades?.length ?? 0) > 1 ? null : p.edad);
 export const conEdades = (v: number[]) => { const edades = [...new Set(v)].sort((a, b) => a - b); return { edades, edad: edades[0] ?? null }; };
 export const minutos = (h: string) => +h.slice(0, 2) * 60 + +h.slice(3);
 const RATO = 60; // lo mínimo que vale la pena quedarse
@@ -58,7 +56,7 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
   if (e.peques) { n += 3; r.push('peques'); }
   if (c.siesta && p.de) r.push('siesta');
   if (c.edad !== null && e.ideal) n += c.edad < e.ideal[0] ? -5 * (e.ideal[0] - c.edad) : Math.max(...ninos(c)) > e.ideal[1] ? -4 : 1; // primero lo que ya es para su edad
-  if (e.precio === 0) n += 1.5; else if (e.precio === null) n -= e.compra ? 0.5 : 2; else n -= Math.min(3, (entreDos(e, edadPrecio(c)) ?? e.precio * 2) / 40); // sin precio publicado toca preguntar; lo caro no va de primero
+  if (e.precio === 0) n += 1.5; else if (e.precio === null) n -= e.compra ? 0.5 : 2; else n -= Math.min(3, (familia(e, ninos(c)) ?? e.precio * 2) / 40); // sin precio publicado toca preguntar; lo caro no va de primero
   n += p.de ? 1 : -3;
   if (e.publicado) n -= 4;
   if (e.instagram) n += 1.5; // lo que más piden: ver la publicación de un toque
@@ -90,7 +88,7 @@ export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   const quedan = eventos.filter((e) => !(c.fuera?.[e.id] && c.fuera[e.id] >= c.fecha)).map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c)), van: Plan[] = [];
   const conHistoria = Object.keys(c.vistos ?? {}).some((d) => d < c.fecha), nuevo = (x: Plan) => conHistoria && !visto(x.evento.id, c);
   // De lo cercano y sin dudas que todavía no ha salido, primero lo que menos le queda grande.
-  const minimo = Math.min(9, ...quedan.filter((x) => !repetido(x, c) && dudas(x, c) < 8).map((x) => sobra(x.evento, c))), sobran = quedan.filter((x) => !sobra(x.evento, c) && !repetido(x, c)).length;
+  const minimo = Math.min(9, ...quedan.filter((x) => !repetido(x, c) && dudas(x, c) < 12).map((x) => sobra(x.evento, c))), sobran = quedan.filter((x) => !sobra(x.evento, c) && !repetido(x, c)).length;
   while (van.length < cuantos && quedan.length) {
     const ya = van.some(nuevo), ultimo = van.length === cuantos - 1;
     // Lo que ya se les mostró hoy se queda mientras todavía sirva.
