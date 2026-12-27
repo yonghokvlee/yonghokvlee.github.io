@@ -7,7 +7,7 @@ const grosor = j => BLOCKS[j.block].ancho;
 const PUERTA = { y: 0, ancho: 0.9, alto: 2.1 }, VENTANA = { y: 1, ancho: 1.2, alto: 1 };
 // Reparte puertas y ventanas: primero el frente, luego el lado derecho y al final las dos que no se ven
 export function vanos(j) {
-  const G = grosor(j), lados = { a: j.largo, b: j.ancho - 2 * G, c: j.largo, d: j.ancho - 2 * G }, en = { a: [], b: [], c: [], d: [] }, usa = { a: 0, b: 0, c: 0, d: 0 };
+  const G = grosor(j), lados = { a: j.largo, b: j.ancho - 2 * G, c: j.pegado === 'largo' ? 0 : j.largo, d: j.pegado === 'ancho' ? 0 : j.ancho - 2 * G }, en = { a: [], b: [], c: [], d: [] }, usa = { a: 0, b: 0, c: 0, d: 0 };
   const cola = []; for (let i = 0; i < Math.max(j.puertas, j.ventanas); i++) { if (i < j.puertas) cola.push(PUERTA); if (i < j.ventanas) cola.push(VENTANA); }
   for (const v of cola) for (const l of 'abcd') { const n = en[l].length + 1; if (usa[l] + v.ancho + 0.4 * (n + 1) > lados[l] + 1e-6) continue; en[l].push({ ...v }); usa[l] += v.ancho; break; }
   for (const l of 'abcd') { const hueco = (lados[l] - usa[l]) / (en[l].length + 1); let x = 0; for (const v of en[l]) { x += hueco; v.x = +x.toFixed(2); x += v.ancho; } }
@@ -15,13 +15,15 @@ export function vanos(j) {
 }
 // Una columna en cada esquina y, entre ellas, a no más de 2 m (separación máxima de la norma NSE 4)
 const entre = l => Math.max(0, Math.ceil(l / 2 - 1e-6) - 1);
-export const columnas = j => 4 + 2 * entre(j.largo) + 2 * entre(j.ancho);
+export const columnas = j => 4 + (j.pegado === 'largo' ? 1 : 2) * entre(j.largo) + (j.pegado === 'ancho' ? 1 : 2) * entre(j.ancho);
+// pegado: el lado que ya tiene pared hecha y no se vuelve a levantar
+export const contorno = j => +(2 * (j.largo + j.ancho) - (j.pegado ? j[j.pegado] : 0)).toFixed(2);
 export const puestos = j => { const v = Object.values(vanos(j)).flat(), p = v.filter(o => !o.y).length; return { puertas: p, ventanas: v.length - p }; };
 // Las cuatro paredes, cada una con su silueta: a = frente, b = derecha, c = atrás, d = izquierda
 export function paredes(j) {
   const s = subida(j), f = Math.round(s / 0.2) * 0.2, G = grosor(j), A = j.ancho - 2 * G, v = vanos(j);
   const corte = pz => pz.map(p => { const techo = j.alto + s * (1 - (p.x + p.w / 2 + G) / j.ancho); return p.y + 0.02 >= techo ? null : p.y + p.h > techo ? { ...p, h: Math.max(0.05, techo - p.y) } : p; }).filter(Boolean);
-  return { a: colocar(j.largo, j.alto, v.a), b: corte(colocar(A, j.alto + s, v.b)), c: colocar(j.largo, j.alto + f, v.c), d: corte(colocar(A, j.alto + s, v.d)), v };
+  return { a: colocar(j.largo, j.alto, v.a), b: corte(colocar(A, j.alto + s, v.b)), c: j.pegado === 'largo' ? [] : colocar(j.largo, j.alto + f, v.c), d: j.pegado === 'ancho' ? [] : corte(colocar(A, j.alto + s, v.d)), v };
 }
 export function calcularCuarto(j) {
   const ps = paredes(j), todas = [...ps.a, ...ps.b, ...ps.c, ...ps.d], c = contar(todas), m = {}, cemento = {}, etapas = {};
@@ -31,7 +33,7 @@ export function calcularCuarto(j) {
   const w = calcular({ tipo: 'pared', largo: 10, alto: 2, block: j.block, mezcla: 'm13', vanos: [] }).m;
   suma({ [j.block]: (c.enteros + c.deCortes + c.medios / 2) * (1 + MERMA.block / 100), cemento: w.cemento * area / 20, arena: w.arena * area / 20 }, 'paredes', 'paredes');
   // Hiladas entre el cimiento y el piso, completas en todo el contorno
-  if (j.bajo) { const b = calcular({ tipo: 'pared', largo: 2 * (j.largo + ai), alto: 0.2 * j.bajo, block: j.block, mezcla: 'm13', vanos: [] }).m; suma(b, 'base'); cemento.paredes += b.cemento; }
+  if (j.bajo) { const b = calcular({ tipo: 'pared', largo: 2 * (j.largo + ai) - (j.pegado === 'largo' ? j.largo : j.pegado === 'ancho' ? ai : 0), alto: 0.2 * j.bajo, block: j.block, mezcla: 'm13', vanos: [] }).m; suma(b, 'base'); cemento.paredes += b.cemento; }
   if (j.piso) suma(calcular({ tipo: 'piso', largo: li, ancho: ai, grueso: 8, mezcla: 'c123', varilla: '', cada: 0 }).m, 'piso', 'piso');
   if (j.repello) suma(calcular({ tipo: 'repello', largo: area, alto: 1, caras: 2, grueso: 1.5, mezcla: 'm14' }).m, 'repello', 'repello');
   if (j.ceramica) suma(calcular({ tipo: 'ceramica', largo: li, ancho: ai, pieza: 45 }).m, 'ceramica');
@@ -75,7 +77,11 @@ export function dibujarCuarto(c, W, H, j, Q, etapa = 4, op = {}) {
     c.restore(); c.globalAlpha = 1;
   };
   const tapa = etapa < 3.9 || !j.techo;
-  if (tapa) { cara(ps.c, 1, 1, [0, G], 0.3, true); cara(ps.d, -1, 1, [G, G], 0.18, true); }
+  if (tapa) {
+    // La pared que ya estaba se ve lisa y más oscura: no lleva block nuevo
+    if (j.pegado === 'largo') poli(c, [P(0, G, 0), P(L, G, 0), P(L, G, j.alto + s), P(0, G, j.alto + s)], '#8E8A80'); if (j.pegado === 'ancho') poli(c, [P(G, 0, 0), P(G, A, 0), P(G, A, j.alto), P(G, 0, j.alto + s)], '#9A968B');
+    cara(ps.c, 1, 1, [0, G], 0.3, true); cara(ps.d, -1, 1, [G, G], 0.18, true);
+  }
   // Coronas de las paredes a la altura que van
   const alto = q => Math.min(q, Math.max(0, Math.floor(sube - 1.4)) * 0.2), at = y => j.alto + s * (1 - y / A);
   if (sube > 1.5 && tapa) for (const [x1, y1, x2, y2] of [[0, 0, L, G], [0, G, G, A]]) poli(c, [P(x1, y1, alto(at(y1))), P(x2, y1, alto(at(y1))), P(x2, y2, alto(at(y2))), P(x1, y2, alto(at(y2)))], '#C9CBC5');

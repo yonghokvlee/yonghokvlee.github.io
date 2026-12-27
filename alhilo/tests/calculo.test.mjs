@@ -165,3 +165,14 @@ test('el libro abre lo que se guardó con la forma de antes', () => {
   assert.deepEqual(L.alDia({ comprado: { cemento: 5 } }), [{ f: undefined, k: 'parte', et: '', xs: [{ id: 'cemento', n: 5, et: '' }] }]);
   assert.equal(L.gasto(L.alDia({ compras: [{ et: 'base', id: 'b14', n: 10, p: 5 }, { id: '', n: 1, p: 90 }] })), 50);
 });
+
+test('un cuarto pegado a una pared ya hecha no cuenta esa pared', async () => {
+  const { NUEVO_CUARTO, calcularCuarto, contorno, columnas } = await import('../www/js/cuarto.js');
+  for (const lado of ['largo', 'ancho']) {
+    const j = { ...NUEVO_CUARTO(), puertas: 0, ventanas: 0, techo: false, piso: false }, solo = calcularCuarto(j), p = calcularCuarto({ ...j, pegado: lado }), falta = (solo.d.area - p.d.area) / solo.d.area, esperado = j[lado] / (2 * (j.largo + j.ancho));
+    assert.ok(Math.abs(falta - esperado) < 0.04, `${lado}: ${falta} y ${esperado}`);
+    assert.ok(p.m.b14 < solo.m.b14 && p.m.cemento < solo.m.cemento);
+    assert.equal(contorno({ ...j, pegado: lado }), 14 - j[lado]);
+    assert.ok(columnas({ ...j, pegado: lado }) >= 4 && columnas({ ...j, pegado: lado }) <= columnas(j));
+  }
+});
