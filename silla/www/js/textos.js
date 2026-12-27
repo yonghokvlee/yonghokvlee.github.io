@@ -3,6 +3,7 @@ import { PAISES, cliente, servicio, entre } from './core.js';
 
 export const T = {
   es: {
+    ponLista: q => `Poner ${q} en la lista`, cobroSolo: 'Se guarda solo.',
     hayA: h => `${h}: hay espacio`, comidaMal: 'El almuerzo termina después de que empieza', comidaCon: n => n === 1 ? 'Ya tiene 1 cita a esa hora del almuerzo' : `Ya tiene ${n} citas a esa hora del almuerzo`, yaPagoL: 'vino', seQuitoN: t => `Se quitó la cita de ${t}. Como era nueva, tampoco queda en su clientela`,
     faltaPrecio: l => `sin contar ${l}, que no tiene precio`, masEnSem: n => `Ver las ${n} en Semana`, bajo: n => `Se descargó ${n}. Mándelo por WhatsApp o correo; en el otro teléfono se abre aquí mismo, en Copia de seguridad.`, cabenDe: t => `Salen los ratos donde caben ${t} seguidos.`, diaReabre: d => `${d}: vuelve a atender`, horasAntes: 'El horario quedó como antes', fotoBorrada: 'Foto borrada',
     quedaPrecio: (n, q) => `${n} queda en ${q} en su lista`, antesDe: n => `Deshacer lo de ${n}`, yaVinoHoy: 'Ya vino', noVinoL: 'no vino', tocaUna: 'Toque una hora', eqCambio: (a, b) => `${a} → ${b}`,
@@ -61,6 +62,7 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrílico', retoque: 'Retoque', mani: 'Manicure', pedi: 'Pedicure', corte: 'Corte', tinte: 'Tinte', secado: 'Secado', trata: 'Tratamiento', mechas: 'Mechas', alisado: 'Alisado', peinado: 'Peinado', trenza: 'Trenzas', corteh: 'Corte', barba: 'Barba', corteb: 'Corte y barba', ext: 'Extensiones', retoquep: 'Retoque de pestañas', cejas: 'Cejas', lifting: 'Lifting' },
   },
   en: {
+    ponLista: q => `Set ${q} in price list`, cobroSolo: 'Saves on its own.',
     hayA: h => `${h} is open`, comidaMal: 'Lunch has to end after it starts', comidaCon: n => `You already have ${n === 1 ? '1 appointment' : n + ' appointments'} during that lunch hour`, yaPagoL: 'came in', seQuitoN: t => `Removed ${t}’s appointment. They were new, so they’re off your client list too`,
     faltaPrecio: l => `not counting ${l}, no price yet`, masEnSem: n => `See all ${n} in Week`, bajo: n => `Downloaded ${n}. Send it by text or email; open it on the other phone right here, under Backup.`, cabenDe: t => `Showing openings of ${t} or more.`, diaReabre: d => `${d}: open again`, horasAntes: 'Hours are back as they were', fotoBorrada: 'Photo deleted',
     quedaPrecio: (n, q) => `${n} is now ${q} on your list`, antesDe: n => `Also undo ${n}`, yaVinoHoy: 'Already came', noVinoL: 'no-show', tocaUna: 'Tap a time', eqCambio: (a, b) => `${a} → ${b}`,
@@ -119,6 +121,7 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrylics', retoque: 'Fill', mani: 'Manicure', pedi: 'Pedicure', corte: 'Haircut', tinte: 'Color', secado: 'Blowout', trata: 'Treatment', mechas: 'Highlights', alisado: 'Straightening', peinado: 'Updo', trenza: 'Braids', corteh: 'Haircut', barba: 'Beard trim', corteb: 'Cut and beard', ext: 'Lash extensions', retoquep: 'Lash fill', cejas: 'Brows', lifting: 'Lash lift' },
   },
   ko: {
+    ponLista: q => `가격표도 ${q}로`, cobroSolo: '적으면 바로 저장돼요.',
     hayA: h => `${h} 비어 있어요`, comidaMal: '점심이 끝나는 시간은 시작보다 늦어야 해요', comidaCon: n => `그 점심시간에 예약이 ${n}건 있어요`, yaPagoL: '다녀감', seQuitoN: t => `${t} 님 예약을 뺐어요. 새로 적은 분이라 손님 목록에서도 빠졌어요`,
     faltaPrecio: l => `${l} 가격은 빠짐`, masEnSem: n => `${n}건 모두 주간에서 보기`, bajo: n => `${n} 파일을 내려받았어요. 카톡이나 메일로 보내고, 다른 휴대폰에서도 여기 백업에서 열면 돼요.`, cabenDe: t => `${t} 넘게 비어 있는 시간만 나와요.`, diaReabre: d => `${d} 다시 영업해요`, horasAntes: '영업시간을 전으로 되돌렸어요', fotoBorrada: '사진을 지웠어요',
     quedaPrecio: (n, q) => `가격표의 ${n}도 ${q}로 적어 뒀어요`, antesDe: n => `${n} 님 것도 되돌리기`, yaVinoHoy: '이미 왔어요', noVinoL: '안 옴', tocaUna: '시간을 눌러 주세요', eqCambio: (a, b) => `${a} → ${b}`,

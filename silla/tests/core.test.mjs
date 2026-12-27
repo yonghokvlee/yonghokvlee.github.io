@@ -107,7 +107,7 @@ test('la tabla de horas dice qué está libre, cuánto queda y quién ocupa', ()
   s.eq = [{ id: 'a', n: 'A' }, { id: 'b', n: 'B' }]; s.cit[0].eq = 'a'; assert.equal(C.tabla(s, { d: MIE, dur: 60 }, hoy).find(q => q.h === 660).min, 420); assert.ok(C.tabla(s, { d: MIE, dur: 60, eq: 'a' }, hoy).find(q => q.h === 660).con);
 });
 test('los ratos para mandar no callan ninguna hora en que se puede empezar', () => {
-  const s = base(); pon(s, 'Ana', MIE, 720, 60); pon(s, 'Bea', MIE, 960, 60); assert.deepEqual(C.ratos(s, MIE, 60), [[540, 660], [780, 900], 1020]); assert.deepEqual(C.ratos(s, MIE, 60, 850), [855, 885, 1020]);
+  const s = base(); pon(s, 'Ana', MIE, 720, 60); pon(s, 'Bea', MIE, 960, 60); assert.deepEqual(C.ratos(s, MIE, 60), [[540, 660], [780, 900], 1020]); assert.deepEqual(C.ratos(s, MIE, 60, 850), [855, 885, 900, 1020]);
 });
 test('una cita que pasa la medianoche ocupa el día siguiente', () => {
   const s = base(); s.cfg.horas = Array(7).fill([0, 1440]); pon(s, 'Ana', '2026-12-31', 1380, 120); assert.equal(C.choca(s, { d: '2027-01-01', h: 15, dur: 45 }).length, 1); assert.equal(C.libres(s, '2027-01-01')[0][0], 60);

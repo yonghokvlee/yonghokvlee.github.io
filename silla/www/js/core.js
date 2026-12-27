@@ -110,7 +110,7 @@ export function tabla(s, c, t, cerrado) {
 export function ratos(s, d, dur, desde = 0, { srv, eq } = {}) {
   const g = hacen(s, srv), l = (eq ? [eq] : g.length ? g.map(q => q.id) : ['']).flatMap(eq => libres(s, d, { desde, min: dur, eq })).map(([a, b]) => [sube(a, 15), b - dur]).filter(([a, z]) => z >= a).sort((a, b) => a[0] - b[0]), r = [];
   for (const [a, z] of l) { const u = r.at(-1); if (u && a <= u[1]) u[1] = Math.max(u[1], z); else r.push([a, z]); }
-  return r.flatMap(([a, z]) => z - a < 30 ? [a] : z - a < 60 ? [a, a + 30] : [[a, z]]);
+  return r.flatMap(([a, z]) => z - a < 30 ? [a] : z - a < 60 ? z - a === 45 ? [a, a + 30, z] : [a, a + 30] : [[a, z]]);
 }
 
 /** Próximos días con lugar para ese servicio. */
@@ -147,7 +147,7 @@ export function lleno(s, d) {
 }
 
 /** Sin precio puesto. Cero también es un precio: lo que se hizo gratis. */
-export const sinP = c => !c.q && !c.cero;
+export const sinP = c => !c.q && !c.cero && !(c.e === 'vino' && c.ant);
 const vale = c => c.cli && c.e !== 'falto';
 export const pasada = (c, t) => c.d < t.d || (c.d === t.d && c.h + c.dur <= t.h);
 export const historial = (s, i) => s.cit.filter(c => c.cli === i).sort((a, b) => a.d.localeCompare(b.d) || a.h - b.h);
