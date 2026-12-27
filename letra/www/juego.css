@@ -30,7 +30,7 @@ h1, h2, h3, .g { font: 400 30px/1.08 Alfa, Jua; text-wrap: balance; }
 .placa { background: var(--t); color: #fff; border-radius: 12px; padding: 5px 14px 6px; font: 400 16px Alfa, Jua; }
 .nota { font-size: 18px; max-width: 19em; text-wrap: balance; }
 .aviso { position: absolute; left: 50%; top: 38%; transform: translate(-50%, 0); width: max-content; pointer-events: none; animation: vase 2s forwards; } @keyframes vase { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
-.nota.osc { background: #2a1330e8; border-radius: 16px; padding: 8px 16px 9px; }
+.nota.osc { background: #2a1330e8; border-radius: 16px; padding: 8px 16px 9px; } .nota.con { display: flex; align-items: center; text-align: left; } .nota canvas { position: static; width: 56px; height: 56px; margin-right: 12px; flex: none; } .nota b { color: #ffd84d; } .falta.no { animation: niega .3s; } @keyframes niega { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .osc { color: #fff; }
 .dien { display: flex; justify-content: center; } .dien i { margin: 0 3px; width: 30px; height: 34px; border-radius: 3px 3px 11px 11px; background: #fffdf2; animation: cae .35s cubic-bezier(.2, 1.7, .4, 1) backwards; } .dien i.n { background: #0003; } .dien i:nth-child(2) { animation-delay: .12s; } .dien i:nth-child(3) { animation-delay: .24s; }
 @keyframes cae { from { transform: scale(.4); opacity: 0; } }
