@@ -60,7 +60,7 @@ export default x => {
     if (y.come) { suena(() => nota(-3)); try { if (!x.D.mudo) navigator.vibrate?.(40); } catch {} dice(voz[q ? 1 : 2]); estado(m(q ? "te_come" : "le_comes", { a: May(nom(jr().riv)) })); await espera(quieto() ? 900 : 1700); if (!sigo()) return; }
     if (y.g.gana !== null) { await espera(quieto() ? 200 : 700); if (sigo()) termina(y.g.gana); return; }
     const ll = Y.lugar(y.g.f[q][k]), pasa = q || y.come ? "" : ll === 0 ? "casi" : /^(5|10|C)$/.test(ll) && Y.lugar(de) !== ll ? "atajo" : y.llega ? "salio" : ""; if (pasa) { estado(m(pasa)); await espera(quieto() ? 700 : 1300); if (!sigo()) return; }
-    if (otra) estado(q ? m("otra_el", { a: May(nom(jr().riv)) }) : m("otra")); else { await espera(quieto() ? 100 : 350); if (!sigo()) return; estado(q ? m("tu") : m("el", { a: aEl(jr().riv) })); }
+    if (otra) estado(q ? m("otra_el", { a: May(nom(jr().riv)) }) : r.otra ? m("otra_n", { n: r.n }) : m("otra")); else { await espera(quieto() ? 100 : 350); if (!sigo()) return; estado(q ? m("tu") : m("el", { a: aEl(jr().riv) })); }
     if (y.g.t) { await espera(quieto() ? 150 : 550); if (sigo()) tirada(); } else boton(true);
   }
   function termina(g) {
