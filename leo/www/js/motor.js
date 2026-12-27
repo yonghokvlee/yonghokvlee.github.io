@@ -146,7 +146,7 @@ export function cierra(S, L, buenas, preguntas, hoy) {
 export const SONDEO = ["m", "s", "t", "c", "b", "f", "g", "ll", "tr"];
 export const sondeo = i => { const u = IDX[SONDEO[i]], r = azar(i + 5), U = UNIDADES[u], p = [...U.palabras].sort((a, b) => b.s.length - a.s.length)[0]; return { u, ej: E.lee(p, palabrasHasta(Math.max(u, 2)), r, 4) }; };
 export function ubica(S, aciertos) { // aciertos seguidos desde el principio
-  S.u = aciertos ? aciertos >= SONDEO.length ? IDX.tr : IDX[SONDEO[aciertos - 1]] + 1 : 0; S.l = 0; return S;
+  const u = aciertos ? aciertos >= SONDEO.length ? IDX.tr : IDX[SONDEO[aciertos - 1]] + 1 : 0; if (u > S.u) { S.u = u; S.l = 0; S.lecc = null; } return u; // nunca borra lo que ya llevaba
 }
 // Racha amable: contar los días de esta semana, sin castigo por faltar.
 export const semana = (S, hoy) => { const lun = hoy - ((hoy + 3) % 7); return Array.from({ length: 7 }, (_, i) => ({ d: lun + i, si: S.dias.includes(lun + i), hoy: lun + i === hoy })); };
