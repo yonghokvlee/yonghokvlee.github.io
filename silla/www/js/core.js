@@ -114,9 +114,11 @@ export function ratos(s, d, dur, desde = 0, { srv, eq } = {}) {
 }
 
 /** Próximos días con lugar para ese servicio. */
+/** Navidad y Año Nuevo no se ofrecen solos, salvo que diga que sí atiende. */
+export const fiesta = (s, d) => /-(01-01|12-25)$/.test(d) && !s.cfg.fie?.includes(d) && !delDia(s, d).some(q => q.cli);
 export function diasConLugar(s, hoy, dur, n = 3, { srv, eq, max = 21, fiestas } = {}) {
   const r = [];
-  for (let i = 0; i <= max && r.length < n; i++) { const d = mas(hoy.d, i); if (i && !fiestas && /-(01-01|12-25)$/.test(d) && !delDia(s, d).some(q => q.cli)) continue; // Navidad y Año Nuevo no se ofrecen solos
+  for (let i = 0; i <= max && r.length < n; i++) { const d = mas(hoy.d, i); if (i && !fiestas && fiesta(s, d)) continue;
     const l = inicios(s, d, dur, { desde: i ? 0 : hoy.h + 15, srv, eq }); if (l.length) r.push([d, l]); }
   return r;
 }

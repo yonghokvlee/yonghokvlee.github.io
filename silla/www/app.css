@@ -499,3 +499,4 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 
 @media (max-width: 899px) { .rueda.sem .renglon b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; } }
 .cita.corta.marca:not(.fina) { padding-right: 40px; } .cita em.pago.vacia { background: none; color: var(--tinta); border: 1.5px solid; }
+.cita i.mudo { opacity: 0; } .cuales p small { font-weight: 400; }
