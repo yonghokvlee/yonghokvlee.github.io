@@ -39,12 +39,13 @@ export const MERMA = { block: 5, concreto: 5, repello: 10, hierro: 7, ceramica: 
 export const PIE = 0.3048, TRASLAPE = 0.20, PIES = [6, 7, 8, 9, 10, 12, 14, 16];
 export const LAMINAS = { ond: { util: 0.70, tornillos: 5 }, aca: { util: 0.76, tornillos: 4 } };
 // Con qué largos se cubre la caída sobrando lo menos posible
+// La lista dice 12 pies = 3.66 m: esos milímetros de más no piden una lámina más larga
 export function laminas(caida) {
   for (let n = 1; ; n++) {
-    const pies = (caida + (n - 1) * TRASLAPE) / PIE; if (pies > 16 * n + 1e-6) continue;
-    if (n === 1) return [PIES.find(p => p >= pies - 1e-6)];
+    const pies = (caida + (n - 1) * TRASLAPE) / PIE; if (pies > 16 * n + 0.02) continue;
+    if (n === 1) return [PIES.find(p => p >= pies - 0.02)];
     let mejor = null;
-    for (const a of PIES) for (const b of PIES) { const s = a + b * (n - 1); if (s >= pies - 1e-6 && (!mejor || s < mejor.s || (s === mejor.s && a === b))) mejor = { s, r: [...Array(n - 1).fill(b), a] }; }
+    for (const a of PIES) for (const b of PIES) { const s = a + b * (n - 1); if (s >= pies - 0.02 && (!mejor || s < mejor.s || (s === mejor.s && a === b))) mejor = { s, r: [...Array(n - 1).fill(b), a] }; }
     return mejor.r;
   }
 }
@@ -117,7 +118,7 @@ export function calcular(t) {
     d.area = t.largo * t.ancho; d.volumen = d.area * t.grueso / 100;
     mezclar(m, t.mezcla, d.volumen * extra('concreto'));
     if (t.varilla && t.cada) {
-      const a = Math.floor(t.ancho * 100 / t.cada + 1e-6) + 1, b = Math.floor(t.largo * 100 / t.cada + 1e-6) + 1;
+      const a = Math.ceil(t.ancho * 100 / t.cada - 1e-6) + 1, b = Math.ceil(t.largo * 100 / t.cada - 1e-6) + 1;
       barras(m, t.varilla, a, t.largo, false, t.traslape); barras(m, t.varilla, b, t.ancho, false, t.traslape);
     }
   } else if (t.tipo === 'columna') {
@@ -126,7 +127,7 @@ export function calcular(t) {
     if (t.varilla && t.varillas && (t.que || 'columna') === 'columna') { const l = t.largo + (t.traslape || 0) / 100, k = Math.floor(VARILLA_M / l + 1e-6); if (k) d.sobra = { id: t.varilla, m: VARILLA_M - k * l, n: Math.floor(t.varillas * t.piezas / k) }; }
     if (t.varilla && t.varillas) barras(m, t.varilla, t.varillas * t.piezas, t.largo + ((t.que || 'columna') === 'columna' ? (t.traslape || 0) / 100 : 0), (t.que || 'columna') !== 'columna', t.traslape);
     if (t.estribo && t.cada) {
-      d.estribos = (Math.floor(t.largo * 100 / t.cada + 1e-6) + 1) * t.piezas;
+      d.estribos = (Math.ceil(t.largo * 100 / t.cada - 1e-6) + 1) * t.piezas;
       // Eslabón recto de cimiento: de lado a lado menos el recubrimiento. Estribo cerrado: la vuelta completa
       d.estriboM = t.que === 'cimiento' && t.forma !== 'cerrado' ? Math.max(0.1, (t.a - 5) / 100) : Math.max(0.2, (2 * (t.a + t.b) - 8 * 2.5 + 15) / 100); // 2.5 cm de recubrimiento y dos ganchos de 7.5 cm
       const porVarilla = Math.floor(VARILLA_M / d.estriboM);
