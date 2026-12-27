@@ -81,8 +81,9 @@ function takeDate(s) {
 }
 const tidy = s => s.replace(/[✅✔☑🗸👍❌✖⏳🚫❗⬅➡👉🎉💰💵💸🤑\uFE0F]/gu, " ").replace(/\([\s,]*\)/g, " ").replace(/\s+/g, " ").replace(/^[\s\-–—:.,;•·|#()]+|[\s\-–—:,;•·|(]+$/g, "").replace(/^([^()]*)\)+/, "$1").replace(/\.$/, "").trim();
 
+const NORMA = /(?<!\p{L})(?:multas?|recargos?|sanci[oó]n|penalty|late fee)(?!\p{L})|벌금|^\s*(?:el|la|los|quien)\s+que\s+no(?!\p{L})|^\s*(?:(?:la|el)\s+)?(?:encargad[oa]|administrador[a]?|tesorer[oa]|organizador[a]?|responsable|recaudador[a]?|coordinador[a]?|organi[sz]er|treasurer|총무|계주)\s*[:–-]/iu;
 /** Un renglón sin número en una lista numerada: "- Rosa" o "Nando Bravo" son personas; "Feliz Navidad a todas" es un aviso. */
-const AVISO = /(?<!\p{L})(?:feliz|bendici|salud|gracias|suerte|[aá]nimo|atte|atentamente|todos|todas|ojo|nota|importante|favor|disculp|perd[oó]n|dios|am[eé]n|urgente|aviso|puntual|no\s|hay|ya|si\s|que\s|cuando|please|thanks|happy|everyone|note)|님들|여러분|감사|부탁|주세요|합니다|해요/iu;
+const AVISO = /(?<!\p{L})(?:encargad|administrad|tesorer|organizador|responsable|recaudador|coordinador|feliz|bendici|salud|gracias|suerte|[aá]nimo|atte|atentamente|todos|todas|ojo|nota|importante|favor|disculp|perd[oó]n|dios|am[eé]n|urgente|aviso|puntual|no\s|hay|ya|si\s|que\s|cuando|please|thanks|happy|everyone|note)|님들|여러분|감사|부탁|주세요|합니다|해요/iu;
 const nombreSolo = l => { const g = /^\s*[-•·]\s*/.test(l), s = l.replace(/^\s*[-•·]\s*/, "").replace(/\([^)]*\)|\s*[:,].*$/g, " ").replace(TICK, " ").replace(CROSS, " ").replace(PART, " ").replace(PHONE, " ").replace(/[\p{Extended_Pictographic}\uFE0F]/gu, " ").trim(); return s.length > 1 && s.split(/\s+/).length <= 4 && /^\p{L}[\p{L}.'’ ]*$/u.test(s) && !AVISO.test(s) && !META.test(s) && !FREQ.some(([, x]) => x.test(s)) && !CUENTA.test(s) && (g || /[가-힣]/.test(s) || s.split(/\s+/).every(w => /^\p{Lu}/u.test(w) || /^(?:de|del|la|las|los|y|don|do[nñ]a)$/i.test(w))); };
 
 export function readList(text, now = new Date()) {
@@ -107,7 +108,9 @@ export function readList(text, now = new Date()) {
     const sec = raw.match(PARTE); if (sec) { parte = sec[1] ? 1 : sec[2] ? 2 : 3; sec[4].split(/\s*,\s*|\s+[ye]\s+(?=\p{Lu})/u).filter(Boolean).forEach(x => marca(x, parte)); continue; }
     if (parte && !conNum[i] && (!META.test(raw) || LATER.test(raw)) && !AMOUNT.test(raw) && !CUENTA.test(raw)) { raw.split(/\s*,\s*|\s+[ye]\s+(?=\p{Lu})/u).forEach(x => marca(x, parte)); continue; }
     if (parte && conNum[i] && !useNum) { marca(raw, parte); continue; }
-    if (CUENTA.test(raw) && !conNum[i] && /\d{5,}/.test(raw.replace(/(?<=\d)[-\s](?=\d)/g, ""))) { r.how ||= raw.replace(/^[^\d]*?[!.]+\s+(?=\p{L})/u, x => (CUENTA.test(x) ? x : "")).replace(/^(?:por\s+)?favor\s+(?:de\s+)?(\p{L})/iu, (_, x) => x.toUpperCase()).slice(0, 120); continue; }
+    if (!conNum[i] && NORMA.test(raw)) { r.skipped.push(raw); continue; } // una regla del grupo o quién lo lleva, no una persona
+    if (!conNum[i] && /^(?:para\s+pagar|pay\s+to|(?:돈\s*)?보낼\s*곳)\s*:\s*\S/iu.test(raw)) { r.how ||= raw.replace(/^[^:]*:\s*/, "").slice(0, 120); continue; }
+    if (CUENTA.test(raw) && !conNum[i] && /\d{5,}/.test(raw.replace(/(?<=\d)[-\s](?=\d)/g, ""))) { r.how ||= raw.replace(/^[^\d]*?[!.]+\s+(?=\p{L})/u, x => (CUENTA.test(x) ? x : "")).replace(/^(?:nota|ojo|para\s+pagar|pagar\s+(?:a|en)|pay(?:ment)?\s+to|(?:돈\s*)?보낼\s*곳)\s*:\s*/iu, "").replace(/^(?:por\s+)?favor\s+(?:de\s+)?(\p{L})/iu, (_, x) => x.toUpperCase()).slice(0, 120); continue; }
     const suelto = useNum && !conNum[i] && r.rows.length > 1 && quien(raw); if (suelto) { const n = r.rows.length; addRow(raw.replace(/^[-•·]\s*/, ""), raw, 0, suelto); r.rows.length = n; continue; }
     const hasNum = conNum[i];
     const dos = hasNum && raw.match(DOS); if (dos) { const n = r.rows.length; addRow(raw.replace(DOS, ""), raw, +dos[1]); if (r.rows.length > n) { const x = r.rows.at(-1); r.rows.push({ ...x, late: 0, short: 0, part: 0, num: +dos[2] }); r.mismos.push(x.name.toLowerCase()); if (x.paid) r.marks++; } continue; }

@@ -335,3 +335,10 @@ test("la cuota que viene se dice en cada mensaje; quien entró después le debe 
   const g = mk(); L.setFee(g, 200, "sigue"); assert.match(sheetText(g, es), /la cuota es de Q200/);
   const h = mk(); for (const i of [0, 1, 2]) L.toggle(h, "p" + i); L.close(h, 400); const n = L.join(h, "Nora", true); eq([L.owedTo(h, 0, "p3"), L.owedTo(h, 0, n.id)?.name], [null, "Ana"]);
 });
+test("octava ronda: reglas, encargados, cuota corregida y quién devolvió", () => {
+  const r = readList("Cuchubal Q200 mensual\n1. Ana\n2. Beto\n3. Caro\nEncargada: Doña Tere\nMulta por atraso Q25\nEl que no paga pierde su turno\nPara pagar: BI 1234567", now); eq([r.rows.map(x => x.name).join(), r.skipped.length, r.how], ["Ana,Beto,Caro", 3, "BI 1234567"]);
+  eq(readList("Q200 mensual\nAna\nBeto\nCaro\nMulta por tardanza Q20", now).rows.length, 3);
+  const g = mk(); L.toggle(g, "p1"); L.setFee(g, 120, "este"); L.setFee(g, 90, "mal"); L.setFee(g, 100, "mal"); eq([L.inHand(g).a, L.put(g, "p1", 0)], [100, 100]);
+  const h = mk(["Ana", "Beto", "Caro", "Dany"]); for (const p of h.people) L.toggle(h, p.id); L.close(h, 400); L.retirar(h, "p3"); L.devolver(h, L.porDevolver(h)[0], ["p0"], false); assert.match(hechoText(h, h.hechos.at(-1), es), /^Ana: ya le devolvió Q100 a Dany/);
+  const m = mk(); L.toggle(m, "p0"); L.close(m, 200); eq([L.owedTo(m, 0, "p1")?.name, L.covered(m, 0)], ["Ana", 100]); // puso solo una parte: lo demás se le debe a quien recibió
+});

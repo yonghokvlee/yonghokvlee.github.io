@@ -7,7 +7,7 @@ const F = "'Alegreya Sans','Noto Sans KR','Noto Sans',system-ui,sans-serif", W =
 export function drawCard(cv, g, t, { names = true } = {}) {
   const n = g.turns.length, end = finished(g), soon = pending(g), some = !end && received(g) > 0, old = viejos(g), late = !end && daysLeft(g) < 0, conf = names ? g.people.filter(p => avisado(g, p.id)) : [], col = end || some || soon || (!end && conf.some(p => deHoy(g, p.id)));
   const cols = n <= 12 ? 1 : n <= 34 ? 2 : 3, rows = Math.ceil(n / cols), rh0 = cols > 1 ? 100 : (old.length && names) || shorts(g).length || (end && Object.values(g.out).some(o => o.own || o.net || o.more)) ? 132 : n > 10 ? 92 : 104;
-  const foot = [...(g.draw && !end && !g.round ? [drawText(g, t)] : []), ...news(g, names, t), ...shortLines(g, t, true), ...(names ? idos(g, t) : []), ...(g.how ? [`${t.payTo}: ${g.how}`] : []), ...(!names && pendiente(g) ? [t.oldTotal(money(pendiente(g)))] : [])];
+  const foot = [...(g.draw && !end && !g.round ? [drawText(g, t)] : []), ...news(g, names, t), ...shortLines(g, t, true), ...(names ? idos(g, t) : []), ...(g.how && !(end && limpia(g)) ? [`${t.payTo}: ${g.how}`] : []), ...(!names && pendiente(g) ? [t.oldTotal(money(pendiente(g)))] : [])];
   const c = cv.getContext("2d"); cv.width = W;
   const font = (z, w) => { c.font = `${w} ${z}px ${F}`; };
   const fit = (s, max) => { if (c.measureText(s).width <= max) return s; while (s.length > 1 && c.measureText(s + "…").width > max) s = s.slice(0, -1); return s.trimEnd() + "…"; };
