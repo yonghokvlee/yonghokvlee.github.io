@@ -143,7 +143,7 @@ export function balanceo(m, c) {
   // Con ritmo, el momento justo lo marca la música; si no, los dos primeros balanceos.
   if (m.frenesi > 0) return { sag, w, amp, justo: true };
   if (m.nivel.ritmo) { const p = m.nivel.ritmo, u = (m.t + (m.fase || 0) + 0.09) % p; return { sag, w, amp, justo: u < 0.2 }; }
-  const col = m.j.tColg || 0; if (m.nivel.id === 'r1a1') return { sag, w, amp, justo: col % 1.5 > 0.4 }; // mientras aprende, el amarillo dura más y siempre vuelve
+  const col = m.j.tColg || 0; if (m.nivel.id === 'r1a1' || m.nivel.id === 'r1a2') return { sag, w, amp, justo: col % 1.5 > 0.4 }; // mientras aprende, el amarillo dura más y siempre vuelve
   return { sag, w, amp, justo: amp > 16 && e > amp * 0.7 && col < F.finZas };
 }
 
@@ -216,8 +216,8 @@ function tiroFrenesi(m, e, suave) {
   const j = m.j, [hx, hy] = manos(j), lado = Math.abs(e.x) > 0.3 ? Math.sign(e.x) : 0, sig = m.maxOrden ? turno(m) : null, oro = m.ultima > 0, fin = oro || (conRemate(m.nivel) && m.total >= 8 && m.frutas >= m.total - resto(m)); let mejor = null;
   for (const c of m.colg) {
     const verd = c.clase === 'verdura'; if (suave && (verd || m.evita?.includes(c) || Math.hypot(c.x - hx, c.y - hy) > (m.alcance || 560))) continue; if (c === j.colg || c.tomado || c.fuera || c.suelta || c.descanso > 0 || (sig && !verd && c !== sig)) continue;
-    const dx = c.x - hx, dy = c.y - hy, d = Math.hypot(dx, dy); if (oro ? !c.dorada || d > ORO : fin ? verd || c.dorada || c.extra : d > 980 || dy > 260) continue;
-    const v = d + (lado && dx * lado < 30 ? 9000 : 0) + (dy > 60 ? dy : 0) + (verd ? 90 : 0) + (suave ? (c.visto || 0) * 260 : 0); if (!mejor || v < mejor.v) mejor = { v, c, dx, dy };
+    const dx = c.x - hx, dy = c.y - hy, d = Math.hypot(dx, dy); if (oro ? !c.dorada || d > ORO : fin ? verd || c.dorada || c.extra : !(suave && m.alcance > 900) && (d > 980 || dy > 260)) continue;
+    const v = d + (lado && dx * lado < 30 ? 9000 : 0) + (dy > 60 ? dy : 0) + (verd ? 90 : 0) + (suave ? (c.visto || 0) * 260 - (m.nivel.objetivo === 'cajas' && c.fruta === 'coco' && m.bloques.some((b) => b.fragil && !b.roto && b.y > c.y && Math.abs(b.x + b.w / 2 - c.x) < 90) ? 420 : 0) : 0); if (!mejor || v < mejor.v) mejor = { v, c, dx, dy };
   }
   if (!mejor) return null; const { c } = mejor; let t = lim(Math.sqrt(Math.max(0, -mejor.dy + 130) / 1000) * 0.9, 0.36, fin ? 1.15 : 0.72); let { dx, dy } = mejor;
   if (dy > 0) t = (420 + Math.sqrt(420 * 420 + 2 * F.g * dy)) / F.g; // hacia abajo: un brinco y a caer

@@ -138,8 +138,9 @@ export class UI {
     if (j.estado === 'colgado' && m.mismo >= 1 && m.ramita === j.colg && !(m.frenesi > 0)) return this.decir(g.inclina, 'i'); // toca y toca sin apuntar
     this.tFlota = j.estado === 'aire' && Math.abs(ent.x) < 0.2 && !m.nivel.viaje && !(m.frenesi > 0) ? (this.tFlota || 0) + dt : 0; if (this.tFlota > 2.5) return this.decir(g.inclina, 'i'); // flota en el viento sin saber que puede moverse
     if (m.nivel.tipo === 'mapa' && id === 'r1m' && !hecho('r1a2') && !this.globo && !jg.anda && ((this.tPu = (this.tPu || 0) + dt) < 7 || j.quieto > 5)) return this.decir(L.x.alaPuerta);
-    if (!V.aleteo && !(this.tAle > 0) && (V.avisoAla || 0) < 3 && j.estado === 'aire' && j.vy > 700 && !m.solo && !m.nivel.viaje && m.nivel.tipo !== 'mapa' && !m.adios && hecho('r1a1')) { this.tAle = 1.8; V.avisoAla = (V.avisoAla || 0) + 1; }
-    if (m.adios || j.aleteo) { if (j.aleteo) V.aleteo = 1; this.tAle = 0; } if (j.estado === 'colgado') this.tAle = 0; if (this.tAle > 0) { this.tAle -= dt; return this.decir(L.x.otraEnAire); }
+    if (!V.aleteo && !(this.tAle > 0) && (V.avisoAla || 0) < 3 && j.estado === 'aire' && j.vy > 700 && !m.solo && !m.nivel.viaje && m.nivel.tipo !== 'mapa' && !m.adios && hecho('r1a1')) { this.tAle = 2.4; V.avisoAla = (V.avisoAla || 0) + 1; }
+    if (m.adios || j.aleteo) { if (j.aleteo) V.aleteo = 1; this.tAle = 0; } if (this.tAle > 0) { this.tAle -= dt; return this.decir(L.x.otraEnAire); } // se queda aunque ya se haya agarrado: hay que poder leerlo
+    if (id === 'r1a2' && !hecho(id) && j.estado === 'colgado' && j.colg.fruta === 'coco' && !j.colg.tomado && !m.bloques.some((b) => b.fragil && b.roto)) return this.decir(L.x.botalo, 'd');
     if (this.zEl && !V.zumo && (this.tVaso = (this.tVaso || 0) + dt) < 3.5) return this.decir(L.x.tocaVaso);
     if (m.jefe) { // si pasa un rato sin acertarle al jefe, se dice cómo
       if (this.jV !== m.jefe.vidas || this.jM !== m) { this.jV = m.jefe.vidas; this.jM = m; this.jT = 0; } this.jT += dt; const como = SF.comoJefe(m.nivel.region);
@@ -164,7 +165,7 @@ export class UI {
     const [x, y] = jg.escena.aPantalla(c.x, c.y - 46); this.dEl.style.transform = `translate(${x}px,${y}px)`; const h = this.hudEl.firstElementChild.getBoundingClientRect(); this.dEl.style.opacity = y < h.bottom + 6 && x < h.right + 60 ? 0 : 1; // no tapa el marcador
   }
   flecha(jg) {
-    this.dedo(jg); if ((this.nTapa = (this.nTapa || 0) + 1) % 10 === 0) { const h = this.hudEl.firstElementChild?.getBoundingClientRect(); if (h) this.hudEl.classList.toggle('tapa', jg.m.colg.some((c) => { if (!c.dorada || c.tomado) return false; const [x, y] = jg.escena.aPantalla(c.x, c.y); return x > -20 && x < h.right + 20 && y > 0 && y < h.bottom + 24; })); } // el marcador se aclara si tapa un sol
+    this.dedo(jg); if ((this.nTapa = (this.nTapa || 0) + 1) % 10 === 0) { const h = this.hudEl.firstElementChild?.getBoundingClientRect(), [ax, ay] = jg.escena.aPantalla(jg.m.j.x, jg.m.j.y - 60); if (h) this.hudEl.classList.toggle('tapa', (ax < h.right + 60 && ay < h.bottom + 20) || jg.m.colg.some((c) => { if (!c.dorada || c.tomado) return false; const [x, y] = jg.escena.aPantalla(c.x, c.y); return x > -20 && x < h.right + 20 && y > 0 && y < h.bottom + 24; })); } // el marcador se aclara si tapa un sol
     const m = jg.m, j = m.j, n = m.nivel; let meta = null; const cerca = (l, f) => { let d = 1e9; for (const c of l) { const q = Math.hypot(c.x - j.x, c.y - j.y); if (q < d) { d = q; meta = f(c); } } };
     if (n.tipo === 'fuga') cerca(m.fuga.filter((f, i) => !f.atrapado && (n.region === 1 || !m.fuga.slice(i + 1).some((q) => !q.atrapado))), (f) => ({ x: f.x, y: f.y - 60, i: n.region === 1 ? 'pepino' : 'zanahoria' }));
     else if (m.jefe) { if (!m.jefe.oculto) meta = { x: m.jefe.x, y: m.jefe.y - m.jefe.alto * 0.5, i: ['', '', 'brocoli', 'cebolla', 'remolacha', 'berenjena', 'chile', 'zanahoria', 'repollo'][n.region] }; }
@@ -251,7 +252,7 @@ export class UI {
   viajar() {
     const jg = this.juego, aqui = jg.m.nivel.region;
     this.hoja(L.x.islas, `${zonaAbierta(8) ? '' : `<p class="hoyr" id="cerrada">${L.x.islaNo}</p>`}<div class="islas">${Object.keys(L.regiones).map((z) => { const ab = zonaAbierta(+z); return `<button data-z="${z}" class="${ab ? '' : 'no'}" aria-current="${+z === aqui}"><em style="background-image:url(${POSTAL[`../arte/postales/r${z}.webp`]})"></em><span>${ab ? L.regiones[z] : '???'}</span>${ab ? `<small><img src="${img('arbol/hoja_premio')}" alt="">${hojasDe(+z)}/${hojasTotal(+z)}</small>` : CANDADO}</button>`; }).join('')}</div>`);
-    this.al('#v', () => this.vuelve()); this.al('[data-z]', (b) => { const z = +b.dataset.z; if (!zonaAbierta(z)) { son('pedido_no', { v: 0.5 }); const q = $('#cerrada'); q.classList.remove('no'); void q.offsetWidth; q.classList.add('no'); return; } if (z === aqui) return this.vuelve(); this.telon(() => jg.abrir(`r${z}m`)); });
+    this.al('#v', () => this.vuelve()); this.al('[data-z]', (b) => { const z = +b.dataset.z; if (!zonaAbierta(z)) { son('pedido_no', { v: 0.5 }); b.classList.remove('tiembla'); void b.offsetWidth; b.classList.add('tiembla'); const q = $('#cerrada'); q.classList.remove('no'); void q.offsetWidth; q.classList.add('no'); return; } if (z === aqui) return this.vuelve(); this.telon(() => jg.abrir(`r${z}m`)); });
   }
   resultado(id, r, animal) {
     const nuevo = !hecho(id), g = anotar(id, r, animal), n = nivelDe(id), z = n.region, va = n.tipo === 'viaje' && z <= 8, hoy = n.diario && marcarHoy(L.secretos), sig = va || n.diario || n.ladoB ? null : siguiente(id), hojaT = [n.tipo === 'arbol' || n.tipo === 'viaje' ? (n.objetivo && n.objetivo !== 'todas') || n.tipo === 'viaje' ? (n.viaje ? L.x.comidas(r.pide) : { cajas: L.x.rotas, pedido: L.x.servido, racha: L.x.collares }[n.objetivo] || L.x.llegaste) : L.hojas[0] : L.x.vencido, n.doradas || r.tieneDoradas || nivelDe(id).colgantes.some((c) => c.dorada) ? L.hojas[1] : L.x.limpio, n.rival ? L.x.ganaste : L.hojas[2](num(n.meta))];

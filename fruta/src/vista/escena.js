@@ -260,7 +260,9 @@ export class Escena {
       const k = u < 0.18 ? 0.4 + (u / 0.18) * 0.85 : u < 0.3 ? 1.25 - ((u - 0.18) / 0.12) * 0.25 : 1; o.t.scale.set(k * o.s0); o.t.rotation = o.rot * (1 - u); o.t.y = o.y - u * 46; { // ni detrás del marcador ni encima del vaso de jugo
         const e = this.esc * this.cam.z, H = this.app.screen.height, W = this.app.screen.width, m2 = o.t.height / 2; o.t.y = Math.max(o.t.y, this.cam.y + (128 - H / 2) / e + m2);
         if (m.jugo >= 1 && !(m.frenesi > 0) && !m.ultima) { const X = W / 2 + (o.t.x + o.t.width / 2 - this.cam.x) * e, a = this.cam.y + (H * 0.29 - 110) / e; if (X > W - 112 && o.t.y + m2 > a && o.t.y < a + 110 / e) o.t.y = a - m2; }
-      } { const lado = this.vw / this.cam.z / 2 - o.t.width / 2 - 14; if (lado > 0) o.t.x = Math.max(this.cam.x - lado, Math.min(this.cam.x + lado, o.t.x)); } // la cámara se mueve: que no se corte o.t.alpha = Math.min(1, (1 - u) * 4);
+      } { const lado = this.vw / this.cam.z / 2 - o.t.width / 2 - 14; if (lado > 0) o.t.x = Math.max(this.cam.x - lado, Math.min(this.cam.x + lado, o.t.x)); } // la cámara se mueve: que no se corte
+      { const j = m.j; if (Math.abs(o.t.x - j.x) < o.t.width / 2 + 34 && Math.abs(o.t.y - j.y + 55) < o.t.height / 2 + 62) o.t.y = j.y - 128 - o.t.height / 2; } // ni encima de la cara
+      o.t.alpha = Math.min(1, (1 - u) * 4);
     }
     this.ex.dibujar(dt);
     if (this.flor && this.florece) { this.florece += dt; const u = Math.min(1, this.florece / 0.7), k = 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2); this.flor.scale.set(k * 5); this.flor.rotation = Math.sin(t) * 0.08; }
@@ -335,13 +337,14 @@ export class Escena {
     // Al apuntar, la cámara se adelanta hacia donde se va a caer.
     const lz = this.luz2 ||= { x: 0, y: 0, z: 1 }, k3 = 1 - Math.exp(-3.5 * dt), q = this.mira, lx = q ? Math.max(-150, Math.min(150, (q[0] - j.x) * 0.38)) : 0, ly = q ? Math.max(-190, Math.min(120, (q[1] - j.y + 80) * 0.38)) : 0;
     lz.x = lerp(lz.x, lx, k3); lz.y = lerp(lz.y, ly, k3); mx += lz.x; my += lz.y;
+    const abajo = this.abajo = lerp(this.abajo || 0, n.objetivo === 'cajas' && j.colg?.fruta === 'coco' && !j.colg.tomado && m.bloques.some((b) => b.fragil && !b.roto && b.y > j.y && b.y < j.y + 420 && Math.abs(b.x + b.w / 2 - j.x) < 130) ? 1 : 0, k3); my += vh * 0.27 * abajo; // que se vea la caja que se va a romper
     if (this.festeja) { mx = j.x; my = j.y - 70 + vh * (this.festeja.sube ?? 0.27); }
     const habla = this.habla = lerp(this.habla || 0, m.charla ? 1 : 0, 1 - Math.exp(-5 * dt)); my += vh * 0.16 * habla; // que el cuadro de quien habla no tape al animal
     if (this.ver?.t > 0) { this.ver.t -= dt; mx = this.ver.o.x; my = this.ver.o.y - 120; } // presenta al jefe
     c.x = ya ? mx : lerp(c.x, mx, 1 - Math.exp(-4.2 * dt)); c.y = ya ? my : lerp(c.y, my, 1 - Math.exp(-(j.vy > 500 ? 9 : 5) * dt));
     const lim = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
     c.x = lim(c.x, n.x0 - 40 + vw / 2, n.x1 + 40 - vw / 2);
-    const bajo = (this.piso = lerp(this.piso ?? 0, alturaEn(m.sup[0], Math.max(n.x0, Math.min(n.x1, c.x))) ?? 0, ya ? 1 : 0.1)) + 205 - vh / 2 + vh * 0.16 * habla; if (!this.festeja) c.y = Math.min(bajo, Math.max(n.y0 - 260 + vh / 2, c.y));
+    const bajo = (this.piso = lerp(this.piso ?? 0, alturaEn(m.sup[0], Math.max(n.x0, Math.min(n.x1, c.x))) ?? 0, ya ? 1 : 0.1)) + 205 - vh / 2 + vh * 0.16 * habla; if (!this.festeja) c.y = Math.min(bajo, Math.max(n.y0 - 420 + vh / 2, c.y));
     c.golpe = Math.max(0, c.golpe - dt * 3); const k = c.golpe * c.golpe * 14, sx = Math.sin(this.t * 71) * k, sy = Math.cos(this.t * 83) * k;
     const e = this.esc * c.z;
     this.sobre?.scale.set(e); this.sobre?.position.set(this.app.screen.width / 2 - (c.x + sx) * e, this.app.screen.height / 2 - (c.y + sy) * e);
