@@ -14,10 +14,12 @@ export type Parte = 'guantera' | 'multas' | 'choque' | 'fecha' | 'pasos' | 'mili
 /** Sin tildes y como suena, para que "estasionar", "belocidad" o "sinturon" también encuentren. */
 const plano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().normalize('NFC').replace(/c(?=[ei])|z/g, 's').replace(/v/g, 'b').replace(/ll/g, 'y').replace(/qu(?=[ei])/g, 'k').replace(/c/g, 'k').replace(/g(?=[ei])/g, 'j').replace(/(^|[^ks])h/g, '$1');
 const Q = (n: number) => `Q${n.toLocaleString('en-US')}`;
+/** Cuándo se guardó una fecha: «Borrar» sale donde estaba «Guardar» y un toque doble la borraba. */
+const puso = { current: 0 };
 /** Fecha escrita con teclado de números; las barras se ponen solas. */
 function Fecha({ v, alGuardar, i, id }: { v: string | null; alGuardar: (iso: string | null) => void; i: Estado['idioma']; id: string }) {
   const [s, setS] = useState(v ? mostrarFecha(v) : ''), [mala, setMala] = useState<'' | 'fechaMala' | 'fechaNoHay' | 'fechaLejos'>(''), nueva = leerFecha(s);
-  /** cuándo se guardó: «Borrar» sale donde estaba «Guardar» y un toque doble la borraba */ const puso = useRef(0);
+
   const guarda = () => { if (!s && v) return alGuardar(null); if (!nueva) return setMala(s.length === 10 ? 'fechaNoHay' : 'fechaMala'); if (Math.abs(Number(nueva.slice(0, 4)) - new Date().getFullYear()) > 6) return setMala('fechaLejos'); puso.current = Date.now(); alGuardar(nueva); };
   return (
     <View style={{ gap: 10 }}>
