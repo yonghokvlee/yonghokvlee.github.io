@@ -115,7 +115,7 @@ export const LENGUAJE_TABLAS: Fila[][] = [0, 1, 2, 3, 4, 5].map((t) => {
   }
   if (t === 3) {
     for (const [p, ok, a, b, c] of SINONIMOS) f.push([2, `¿Cuál es un sinónimo de «${p}»?`, ok, a, b, c, ejemplo(p)]);
-    for (const [p, ok, a, b, c] of ANTONIMOS) f.push([2, `¿Cuál es el antónimo de «${p}»?`, ok, a, b, c, ejemplo(p)]);
+    for (const [p, ok, a, b, c] of ANTONIMOS) f.push([2, `¿Cuál es el antónimo de «${p}»?`, ok, a, b, c, `Antónimo es la palabra contraria. ${ejemplo(p)}`]);
     for (const [p, ok, a, b, c, x] of RAICES) f.push([2, `¿Qué significa «${p}»?`, ok, a, b, c, `Aparece en ${x}.`]);
   }
   if (t === 5) {

@@ -24,21 +24,21 @@ export function punto(v: number): [number, number] {
 /** El volcán de la materia con su contorno real, con el sendero ya andado y Canche en el punto donde va la persona. */
 export function Volcan({ mat, v, ancho, alto = 250 }: { mat: Materia; v: number; ancho: number; alto?: number }) {
   // En un espacio bajo se aleja el dibujo, para que quepan la bandera y el sol.
-  const entero = alto / ancho < 250 / 360;
-  const CONO = `M${SILUETAS[mat]}V250H-62Z`, [x, y] = punto(v), hecho = Array.from({ length: 21 }, (_, i) => punto((v * i) / 20)).map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)} ${b.toFixed(1)}`).join(' ');
-  return <Svg width={ancho} height={alto} viewBox={entero ? '-30 28 420 222' : '0 0 360 250'} preserveAspectRatio="xMidYMax slice" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+  const entero = alto / ancho < 250 / 360, w = entero ? Math.min(520, Math.max(420, (222 * ancho) / alto)) : 360;
+  const CONO = `M-140 214 L${SILUETAS[mat]}V250H-140Z`, [x, y] = punto(v), hecho = Array.from({ length: 21 }, (_, i) => punto((v * i) / 20)).map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)} ${b.toFixed(1)}`).join(' ');
+  return <Svg width={ancho} height={alto} viewBox={entero ? `${180 - w / 2} 28 ${w} 222` : '0 0 360 250'} preserveAspectRatio="xMidYMax slice" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
     <Defs><LinearGradient id="alba" gradientUnits="userSpaceOnUse" x1="0" y1={entero ? 28 : 0} x2="0" y2="250"><Stop offset="0" stopColor={C.noche} /><Stop offset="0.45" stopColor={C.alba} /><Stop offset="0.8" stopColor={C.horizonte} /></LinearGradient><ClipPath id="cono"><Path d={CONO} /></ClipPath></Defs>
-    <Rect x={-60} y={0} width={480} height={250} fill="url(#alba)" />
+    <Rect x={-140} y={0} width={640} height={250} fill="url(#alba)" />
     <Circle cx={300} cy={128} r={19} fill="#FFE7B0" />
-    <Path d="M-60 176 L-6 140 L22 148 L62 118 L96 146 L150 150 L262 148 L318 122 L352 140 L420 128 V250 H-60 Z" fill="#7FA39C" />
-    <Path d="M-60 200 Q-20 168 20 172 T96 178 T250 176 T330 160 T460 184 V250 H-60 Z" fill="#3F726F" />
+    <Path d="M-140 160 L-60 176 L-6 140 L22 148 L62 118 L96 146 L150 150 L262 148 L318 122 L352 140 L420 128 L500 148 V250 H-140 Z" fill="#7FA39C" />
+    <Path d="M-140 190 L-60 200 Q-20 168 20 172 T96 178 T250 176 T330 160 T460 184 L500 180 V250 H-140 Z" fill="#3F726F" />
     {mat === 'fis' ? <Path d="M171 68 C164 52 150 47 130 45 C106 42 86 34 52 37 C78 18 112 20 136 25 C160 30 174 46 180 68 Z" fill={C.nube} opacity={0.3} /> : null}
     <Path d={CONO} fill={MATERIAS[mat].color} />
     <G clipPath="url(#cono)"><Path d="M178 58 Q186 110 172 150 Q160 200 190 250 H-20 V58 Z" fill="#06222A" opacity={0.34} /><Path d="M60 50 H310 V104 L292 94 L270 110 L250 95 L234 106 L221 96 L207 88 L198 104 L186 90 L175 110 L163 92 L150 106 L132 94 L112 108 L90 95 L60 104 Z" fill={C.nube} opacity={0.24} /></G>
     <Path d={`M${P0} C${P1} ${P2} ${P3}`} stroke={C.nube} strokeWidth={2.6} strokeDasharray="0.5 8" strokeLinecap="round" fill="none" />
     <Path d={hecho} stroke={C.maiz} strokeWidth={4.5} strokeLinecap="round" fill="none" />
     <Path d="M178 66 V40" stroke={C.nube} strokeWidth={2.4} strokeLinecap="round" /><Path d="M179 40 L200 47 L179 54 Z" fill={C.lava} />
-    <Path d="M-60 214 Q40 196 130 214 T360 208 T460 220 V250 H-60 Z" fill={C.pino} />
+    <Path d="M-140 208 L-60 214 Q40 196 130 214 T360 208 T460 220 L500 216 V250 H-140 Z" fill={C.pino} />
     {[[14, 214], [36, 220], [262, 216], [286, 212], [322, 218], [346, 213]].map(([a, b]) => <Path key={a} d={`M${a - 9} ${b} L${a} ${b - 26} L${a + 9} ${b} Z`} fill="#071F1D" />)}
     <Canche x={x} y={y + 1} k={0.92} />
   </Svg>;

@@ -190,7 +190,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
     [3, 'En el método del polígono, el segundo vector se dibuja…', 'desde la punta del primero', 'desde el origen siempre', 'encima del primero', 'en sentido contrario', 'La resultante va del inicio del primero a la punta del último.']]],
   ['fis', 2, 2, [
     [1, '¿Qué muestra el velocímetro de un carro?', 'La rapidez en ese instante', 'La rapidez promedio del viaje', 'La distancia total', 'La aceleración', 'Cambia en cada momento.'],
-    [2, 'En una gráfica de posición contra tiempo, la velocidad instantánea es…', 'la pendiente en ese punto', 'el área bajo la curva', 'la altura del punto', 'el largo de la curva', 'Se usa la recta tangente en ese punto.'],
+    [2, 'En una gráfica de posición contra tiempo, la velocidad instantánea es…', 'la pendiente en ese punto', 'el área bajo la curva', 'la altura del punto', 'el largo de la curva', 'La pendiente dice qué tan inclinada va la línea: entre más parada en ese punto, más rápido va en ese instante.'],
     ]],
   ['fis', 3, 0, [[2, 'En una gráfica de velocidad contra tiempo, una línea horizontal arriba del cero significa…', 'velocidad constante', 'carro detenido', 'aceleración creciente', 'caída libre', 'La velocidad no cambia, así que la aceleración es cero.']]],
   ['fis', 3, 3, [

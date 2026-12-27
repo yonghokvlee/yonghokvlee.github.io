@@ -215,7 +215,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     ],
     [
       ['Trabajo = fuerza × distancia × cos θ, en joules. Si la fuerza es perpendicular al movimiento, no hace trabajo. Potencia = trabajo ÷ tiempo.', 'Empujar con 10 N por 3 m: 30 J. Cargar una caja caminando parejo: 0 J sobre ella.'],
-      ['Es la energía de lo que se mueve: K = ½mv². Si la velocidad se duplica, la energía se multiplica por cuatro.', '2 kg a 3 m/s: ½ × 2 × 9 = 9 J.'],
+      ['Es la energía de lo que se mueve: K = ½mv². Si la velocidad se duplica, la energía se multiplica por cuatro.', '2 kg a 3 m/s: ½ × 2 × 3² = ½ × 2 × 9 = 9 J.'],
       ['Por la altura: U = mgh. Por un resorte: U = ½kx²; k es qué tan duro es y x, cuánto se estira o se comprime, en metros.', '2 kg a 5 m de alto, con g = 10: 2 × 10 × 5 = 100 J.'],
       ['Sin fricción, cinética más potencial no cambia: lo que se pierde de una se gana en la otra. Al calcular la rapidez de caída, la masa se cancela.', 'Cae de 5 m con g = 10: v² = 2 × 10 × 5 = 100, así que v = 10 m/s.'],
     ],

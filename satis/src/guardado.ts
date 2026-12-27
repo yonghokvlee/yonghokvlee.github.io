@@ -32,6 +32,12 @@ export const esperando = (d: Datos) => d.espera.filter((c) => vale(c, d.mats));
 export const sigueEspera = (d: Datos): Pick<Datos, 'curso' | 'espera'> => { const curso = esperando(d).at(-1) ?? null; return { curso, espera: d.espera.filter((c) => c !== curso) }; };
 /** Lo que queda en espera al empezar `nuevo`. */
 export const apartar = (d: Datos, nuevo: NonNullable<EnCurso>) => [...d.espera, ...(aMedias(d.curso) ? [d.curso] : [])].filter((c, i, l) => clase(c) !== clase(nuevo) && l.findLastIndex((x) => clase(x) === clase(c)) === i).slice(-12);
+/** Cuántas le faltan por contestar: las que no ha visto y las de la segunda vuelta. La que ya contestó no cuenta, aunque no haya tocado «Seguir»: decía «te falta 1» y no faltaba ninguna. */
+export function faltan(c: NonNullable<EnCurso>, total = c.ids.length): { nuevas: number; vuelta: number } {
+  const ya = +(c.puso !== undefined), repaso = c.i >= c.ids.length, id = c.ids[c.i], ultima = !repaso && c.i === total - 1;
+  if (repaso) return { nuevas: 0, vuelta: c.fallas.length - ya };
+  return { nuevas: total - c.i - ya, vuelta: c.diag || (ultima && !c.fallas.length) ? 0 : c.fallas.length + +(!!ya && !!c.malas?.includes(id)) };
+}
 const MATS = ['len', 'mat', 'fis', 'qui', 'bio'];
 /** Lo guardado con forma rara se descarta campo por campo: la app nunca se traba por eso. */
 export function sanear(x: unknown): Datos {

@@ -143,6 +143,12 @@ export function siguientes(mem: Memoria, mats: Materia[], hoy: number, cuantos =
 }
 /** Si de verdad falló algo de este tema. El que se había anunciado como «Después» también puede llevar una base antes, y decía «no te salió» de algo que nunca se preguntó. */
 export const fallo = (mem: Memoria, x: Paso) => preguntas(clave(x)).some((id) => mem[id]?.e);
+/** De qué tema fallado es la base este: así se entiende por qué va primero algo que salió bien o que nadie le preguntó. */
+export function sostiene(mem: Memoria, x: Paso): Paso | undefined {
+  const k = clave(x), sube = (y: string, n = 0): boolean => n < 6 && previos(y).some((z) => z === k || sube(z, n + 1));
+  for (const [t, ss] of DE_SUBTEMA[x.m].entries()) for (const [s] of ss.entries()) { const y = { m: x.m, t, s }; if (fallo(mem, y) && sube(clave(y))) return y; }
+  return undefined;
+}
 /** Lo que ya leyó y más le costó: al menos dos falladas sin resolver y dos días de descanso. Volvía solo en los repasos, y a quien sacó 2 de 5 nadie le ofrecía leerlo otra vez. */
 export function costo(mem: Memoria, mats: Materia[], hechos: Hechos, hoy: number): (Paso & { mal: number }) | undefined {
   return mats.flatMap((m) => DE_SUBTEMA[m].flatMap((ss, t) => ss.map((ids, s) => ({ m, t, s, mal: ids.filter((id) => mem[id]?.e).length })))).filter((x) => x.mal > 1 && hoy - (hechos[clave(x)] ?? hoy) >= 2).sort((a, b) => b.mal - a.mal || hechos[clave(a)] - hechos[clave(b)])[0];
