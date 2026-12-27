@@ -79,6 +79,17 @@ const Dibujo = (() => {
   /* la foto entera se mira una sola vez */
   const enteras = new WeakMap(), entera = foto => { let m = enteras.get(foto); if (!m) enteras.set(foto, m = mascara(foto, { x: 0, y: 0, an: foto.width, al: foto.height })); return m; };
 
+  /* ¿coinciden los dos modelos en dónde hay gente? Si uno ve gente que el otro borraría, o recorta algo que no es gente
+     (un cuadro, una multitud), es mejor no quitar el fondo sin preguntar */
+  function acuerdo(foto, quien) {
+    const m = entera(foto); let q = 0, falta = 0, s = 0, sobra = 0;
+    for (let y = 0; y < 33; y++) for (let x = 0; x < 33; x++) {
+      const v = m[Math.min(255, (y + 0.5) / 33 * 256 | 0) * 256 + Math.min(255, (x + 0.5) / 33 * 256 | 0)], w = quien[y * 33 + x];
+      if (w) { q++; if (v < 0.5) falta++; } if (v > 0.6) { s++; if (!w) sobra++; }
+    }
+    return { falta: falta / (q || 1), sobra: sobra / (s || 1), q: q / 1089, s: s / 1089 };
+  }
+
   /* Busca a la persona y propone el encuadre: cara y hombros, no el cuerpo entero. */
   function encuadre(foto, cosa, nadie) {
     const W = foto.width, H = foto.height;
@@ -198,9 +209,9 @@ const Dibujo = (() => {
     if (si.length < 400 || no.length < 400) return;
     const F = agrupar(P, si, 7), G = agrupar(P, no, 7), cerca = (A, i) => { let m = 1e9; for (const c of A.C) m = Math.min(m, A.d2(i, c)); return m + 0.0012; };
     for (let i = 0; i < n; i++) {
-      if (B[i] <= 0.02 || B[i] >= 0.98) continue;
+      if (B[i] <= 0.02 || B[i] >= 0.995) continue;
       const p = Math.min(0.985, Math.max(0.015, M[i])), g = Math.log(cerca(G, i) / cerca(F, i));
-      M[i] = 1 / (1 + Math.exp(-Math.log(p / (1 - p)) - 1.4 * Math.max(-1.6, Math.min(3, g))));
+      M[i] = 1 / (1 + Math.exp(-Math.log(p / (1 - p)) - 1.4 * Math.max(M[i] > 0.93 ? -1.6 : -3, Math.min(3, g))));
     }
   }
 
@@ -239,7 +250,7 @@ const Dibujo = (() => {
       if (w > 0.5) hay++; if (w > 0.12 && w < 0.88) duda++;
       /* de lejos se distinguen un brazo estirado o un sombrero que de cerca se toman por fondo */
       let l = 0; if (E) { const X = Math.min(254.99, (c.x + x / (an - 1) * c.an) / foto.width * 255), Y = Math.min(254.99, (c.y + y / (al - 1) * c.al) / foto.height * 255), i = X | 0, j = Y | 0, s = X - i, t = Y - j; l = 0.95 * ((E[j * 256 + i] * (1 - s) + E[j * 256 + i + 1] * s) * (1 - t) + (E[j * 256 + 256 + i] * (1 - s) + E[j * 256 + 257 + i] * s) * t); }
-      M[y * an + x] = Math.max(w, Math.min(0.95, (l - 0.56) * 5));
+      M[y * an + x] = Math.max(w, Math.min(0.9, (l - 0.56) * 5));
     }
     /* si el recorte no está claro, mejor usar la foto entera */
     const claro = cosa ? false : gente === undefined ? hay > 0.1 * n && duda < 0.42 * hay : gente;
@@ -281,7 +292,7 @@ const Dibujo = (() => {
     /* un paisaje de día nublado quedaría gris: sus colores se avivan. Una foto en blanco y negro se queda como es */
     if (!claro) {
       const cs = Float32Array.from(dentro.filter((_, j) => j % 11 === 0), i => Math.hypot(P[1][i], P[2][i])).sort(), alto = cs[cs.length * 0.85 | 0];
-      if (alto > 0.025) { const f = Math.min(cosa ? 1.4 : 1.8, Math.max(1, 0.085 / alto)); for (const i of dentro) { P[1][i] *= f; P[2][i] *= f; } }
+      if (alto > 0.025) { const f = Math.min(cosa ? 1.4 : 1.8, Math.max(1, 0.085 / alto)); for (const i of dentro) { /* lo negro sigue negro */ const q = 1 + (f - 1) * Math.min(1, Math.max(0, (L[i] - 0.2) / 0.3)); P[1][i] *= q; P[2][i] *= q; } }
     }
     P[0] = L;
     const k = fondo ? TONOS : TONOS + 1, arriba = [];
@@ -301,7 +312,7 @@ const Dibujo = (() => {
     for (const i of dentro) { let b = 0, q2 = 1e9; for (let q = 0; q < k; q++) { const v = d2(i, C[q]); if (v < q2) { q2 = v; b = q; } } clase[i] = b; }
     if (fondo) for (const i of fuera) clase[i] = 255;
     const area = C.map((_, q) => { let s = 0; for (let i = 0; i < n; i++) if (clase[i] === q) s++; return s / dentro.length; });
-    return { an, al, clase, C, area, persona, claro, fondo, pelo: !!cosa && persona };
+    return { an, al, clase, C, area, persona, claro, fondo, pelo: !!cosa && persona, hueco: sobra && !persona ? [Math.max(0, x0) / an, Math.min(an, x1) / an, Math.max(0, y0) / al, Math.min(al, y1) / al] : null };
   }
 
   /* color de la foto → color de aserrín teñido */
@@ -342,7 +353,7 @@ const Dibujo = (() => {
   }
   function punto(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
 
-  function moldeOrilla(figura, centros, texto, tinta = '#fff') {
+  function moldeOrilla(figura, centros, texto, hueco, tinta = '#fff') {
     figura.fillStyle = tinta; centros.fillStyle = '#fff';
     const m = 36, lados = [];
     const nx = 9, ny = 15;
@@ -351,6 +362,20 @@ const Dibujo = (() => {
     for (const [x, y, v, i] of lados) {
       if (i % 2 === 0) { flor(figura, x, y, 31, 8, 0); punto(centros, x, y, 8.5); }
       else for (const s of [-1, 1]) for (const d of [-1, 1]) hoja(figura, x, y, 27, (v ? Math.PI / 2 : 0) + (d > 0 ? 0 : Math.PI) + s * 0.5, 0.26);
+    }
+    /* foto acostada: lo que sobra arriba y abajo (o a los lados) lleva flores, como en la calle */
+    if (hueco) {
+      const F = FOTO, banda = (x, y, an, al) => {
+        const h = Math.min(an, al), l = Math.max(an, al); if (h < 46) return;
+        const r = Math.min(40, h * 0.3), n = Math.max(1, Math.round((l - r) / (r * 3.6))) | 1;
+        for (let i = 0; i < n; i++) {
+          const t = l * (i + 0.5) / n, cx = an > al ? x + t : x + an / 2, cy = an > al ? y + al / 2 : y + t;
+          if (i % 2 === 0) { flor(figura, cx, cy, r, 8, 0); punto(centros, cx, cy, r * 0.27); }
+          else for (const s of [-1, 1]) for (const d of [-1, 1]) hoja(figura, cx, cy, r * 1.05, (an > al ? 0 : Math.PI / 2) + (d > 0 ? 0 : Math.PI) + s * 0.5, 0.26);
+        }
+      };
+      const [x0, x1, y0, y1] = [hueco[0] * F.an, hueco[1] * F.an, hueco[2] * F.al, hueco[3] * F.al];
+      banda(F.x, F.y, F.an, y0); banda(F.x, F.y + y1, F.an, F.al - y1); banda(F.x, F.y + y0, x0, y1 - y0); banda(F.x + x1, F.y + y0, F.an - x1, y1 - y0);
     }
     const f = FAJA, cy = f.y + f.al / 2;
     figura.strokeStyle = '#fff'; figura.lineWidth = 9;
@@ -415,9 +440,9 @@ const Dibujo = (() => {
       }
     }
     let cen;
-    const fig = bits(g => { cen = bits(h => moldeOrilla(g, h, texto)); });
+    const fig = bits(g => { cen = bits(h => moldeOrilla(g, h, texto, lect.hueco)); });
     /* la letra cambia con la tinta; el emoji trae sus colores: lo que sale igual con dos tintas es emoji */
-    const emoji = [], otra = texto && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(texto) ? bits(g => bits(h => moldeOrilla(g, h, texto, '#000'))) : null;
+    const emoji = [], otra = texto && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(texto) ? bits(g => bits(h => moldeOrilla(g, h, texto, lect.hueco, '#000'))) : null;
     for (let i = 0; i < idx.length; i++) {
       if (cen[i * 4 + 3] > 127) { idx[i] = 12; continue; } if (fig[i * 4 + 3] <= 127) continue;
       idx[i] = 2; if (otra && Math.abs(fig[i * 4] - otra[i * 4]) + Math.abs(fig[i * 4 + 1] - otra[i * 4 + 1]) + Math.abs(fig[i * 4 + 2] - otra[i * 4 + 2]) < 90) emoji.push(i);
@@ -442,5 +467,5 @@ const Dibujo = (() => {
     return { idx, colores, cajas, combo };
   }
 
-  return { AN, AL, FOTO, COMBOS, encuadre, leer, plano, lienzo, azar };
+  return { acuerdo, AN, AL, FOTO, COMBOS, encuadre, leer, plano, lienzo, azar };
 })();

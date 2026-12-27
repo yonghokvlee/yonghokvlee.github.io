@@ -98,18 +98,21 @@ const Objetos = (() => {
   }
   /* cuánto le gana la mejor mascota o vehículo a todo lo demás, en cada casilla */
   function juzgar(y) {
-    const n = 33 * 33, cosa = new Float32Array(n); let gente = 0, cosas = 0, ruedas = 0;
+    const n = 33 * 33, cosa = new Float32Array(n), quien = new Uint8Array(n); let gente = 0, cosas = 0, ruedas = 0;
     for (let p = 0; p < n; p++) {
       let a = -1e9, b = -1e9, k = 0, m = -1e9;
       for (let q = 0; q < 21; q++) { const v = y[p * 21 + q]; if (v > m) { m = v; k = q; } if (COSAS.includes(q)) { if (v > a) a = v; } else if (v > b) b = v; }
-      cosa[p] = a - b; if (a > b) { cosas++; if (VEHICULOS.includes(k)) ruedas++; } else if (k === GENTE) gente++;
+      cosa[p] = a - b; if (a > b) { cosas++; if (VEHICULOS.includes(k)) ruedas++; } else if (k === GENTE) { gente++; quien[p] = 1; }
     }
-    return { cosa, gente: gente / n, cosas: cosas / n, ruedas: ruedas / n };
+    return { cosa, quien, gente: gente / n, cosas: cosas / n, ruedas: ruedas / n };
   }
 
   /* Devuelve null, o dónde está el protagonista y su recorte: {caja, marco, m} con m de 33×33 sobre `marco` */
+  const vistas = new WeakMap(), vista = foto => { let v = vistas.get(foto); if (!v) vistas.set(foto, v = mirar(foto, { x: 0, y: 0, an: foto.width, al: foto.height })); return v; };
+  /* dónde ve gente este modelo, en 33×33: sirve para saber si el recorte de personas es de fiar */
+  const gente = foto => vista(foto).quien;
   function buscar(foto) {
-    const W = foto.width, H = foto.height, uno = mirar(foto, { x: 0, y: 0, an: W, al: H });
+    const W = foto.width, H = foto.height, uno = vista(foto);
     if (uno.cosas < 0.006 || uno.gente > uno.cosas * 0.7) return null;
     const c = cajaDe(uno.cosa); if (!c) return null;
     /* segunda mirada, de cerca: el borde sale mejor y lo chico se ve grande */
@@ -146,6 +149,6 @@ const Objetos = (() => {
     const X = Math.min(32, Math.max(0, fx)), Y = Math.min(32, Math.max(0, fy)), a = Math.min(31, X | 0), b = Math.min(31, Y | 0), u = X - a, v = Y - b, m = o.m;
     return 1 / (1 + Math.exp(-0.8 - ((m[b * 33 + a] * (1 - u) + m[b * 33 + a + 1] * u) * (1 - v) + (m[b * 33 + 33 + a] * (1 - u) + m[b * 33 + 34 + a] * u) * v)));
   }
-  return { cargar, correr, juzgar, buscar, en };
+  return { cargar, correr, juzgar, buscar, en, gente };
 })();
 if (typeof module !== 'undefined') module.exports = Objetos;

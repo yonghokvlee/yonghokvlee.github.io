@@ -123,7 +123,11 @@
     $('espera').textContent = T('leyendo'); leyendo(true); corriendo = false; callar(); await respira();
     /* después de un video hecho, otra foto es para otra persona: el mensaje empieza vacío */
     if (u) { est.elegido = u.elegido; $('nombre').value = est.texto = u.texto; est.antes = est.antes || u.antes; ideas(); } else if (est.hecho) { if (est.texto) est.antes = est.texto; $('nombre').value = est.texto = ''; ideas(); } est.hecho = !!(u && u.hecho); contar();
-    est.foto = c; est.movido = !!u; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.cosa = u ? u.cosa : Objetos.buscar(c); const solo = est.cosa && est.cosa.solo; if (!u && est.cosa) est.liso = solo; est.corte = u ? u.corte : Dibujo.encuadre(c, solo ? est.cosa : null, est.cosa); est.lect = Dibujo.leer(c, est.corte, est.liso, { gente: u ? u.gente : undefined, cosa: est.cosa }); est.gente = est.lect.claro; rotulo(); if (est.liso === undefined) est.liso = est.lect.persona;
+    est.foto = c; est.movido = !!u; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.cosa = u ? u.cosa : Objetos.buscar(c); const solo = est.cosa && est.cosa.solo; if (!u && est.cosa) est.liso = solo;
+    const a = !u && !est.cosa && Dibujo.acuerdo(c, Objetos.gente(c)), duda = a && a.s > 0.02 && a.sobra > 0.45; if (duda) est.liso = false;
+    est.corte = u ? u.corte : Dibujo.encuadre(c, solo ? est.cosa : null, est.cosa || duda);
+    /* mucha gente en una foto acostada: que salgan todos */
+    if (duda && a.sobra < 0.8 && c.width > c.height * 0.85) { const al = c.width * 1.25; est.corte = { an: c.width, al, x: 0, y: (c.height - al) / 2 }; } est.lect = Dibujo.leer(c, est.corte, est.liso, { gente: u ? u.gente : undefined, cosa: est.cosa }); est.gente = est.lect.claro; rotulo(); if (est.liso === undefined) est.liso = est.lect.persona;
     await tender(); if (u && u.vale) { const v = await almacen.lee('video'); if (v && v.sello === u.vale) { est.video = new Blob([v.datos], { type: v.tipo }); est.sello = v.sello; listo(); } }
     leyendo(false); corriendo = true; irA(0);
   }
@@ -231,7 +235,8 @@
   function entrar() { if (dentro) return; dentro = true; try { history.pushState(null, ''); } catch (e) { dentro = false; } }
   addEventListener('popstate', () => {
     dentro = false;
-    if (est.haciendo) { est.haciendo.ya = true; entrar(); } else if (!$('final').hidden) { cerrarFinal(); entrar(); } else if (!$('encuadre').hidden) { if (tocado) $('bien').onclick(); else { $('encuadre').hidden = true; corriendo = true; irA(10.9); } entrar(); } else if (!$('panel').hidden) { $('panel').hidden = true; $('portada').hidden = false; $('sonido').hidden = true; app.classList.add('inicio'); ponSonido(false); medida(); ofrecer(); }
+    /* mientras se hace el video, Atrás no lo pierde: para eso está Cancelar */
+    if (est.haciendo) entrar(); else if (!$('final').hidden) { cerrarFinal(); entrar(); } else if (!$('encuadre').hidden) { if (tocado) $('bien').onclick(); else { $('encuadre').hidden = true; corriendo = true; irA(10.9); } entrar(); } else if (!$('panel').hidden) { $('panel').hidden = true; $('portada').hidden = false; $('sonido').hidden = true; app.classList.add('inicio'); ponSonido(false); medida(); ofrecer(); }
   });
 
   /* ---------- arranque ---------- */
