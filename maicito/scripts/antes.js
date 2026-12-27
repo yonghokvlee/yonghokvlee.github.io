@@ -103,7 +103,7 @@
         }
       });
     }
-    function todo() { pend = false; obs.disconnect(); if (cajas) mide(); if (huecos) separa(); if (razones) proporciona(); mira(); }
+    function todo() { pend = false; obs.disconnect(); if (cajas) mide(); if (huecos) { separa(); if (cajas) mide(); } if (razones) proporciona(); mira(); }
     function pide() { if (!pend) { pend = true; requestAnimationFrame(todo); } }
     function mira() { obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] }); }
     mira(); addEventListener('resize', pide); addEventListener('load', pide, true); pide();

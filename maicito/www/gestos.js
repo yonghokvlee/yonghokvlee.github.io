@@ -33,7 +33,7 @@ export function parar() { turno++; listo = false; clearInterval(reloj); V.callar
 /** Pantalla secreta: las dos cartas llegan boca abajo; quien actúa se aparta, las voltea y escoge una. */
 let volteada = 0, abierta = 0, espera = 0;
 export function ver() {
-  abierta = performance.now(); parar(); escampa(); const T = X.T, par = dos(G), l = G.act; M.golpe("carta");
+  abierta = performance.now(); parar(); escampa(); const T = X.T, par = G.par ||= dos(G), l = G.act; if (X.S.mimica) anota(); M.golpe("carta");
   const mio = G.de.some(d => d != null) ? `<div class="mio"><div class="tab">${G.ord[l].map(k => `<i class="fi${osc(G.car[k])}${dueño(G.de[k], l) || (par.includes(k) ? " cual" : "")}" style="--papel:${PAPEL[G.car[k]]}">${X.img(G.car[k])}${G.de[k] === l ? ficha(l) : ""}</i>`).join("")}</div></div><small class="asi">${T.suCarton}</small>` : ""; // cuál le sirve a su línea
   X.pintar(`<div class="fondo a${l}"></div>${equis("salirGestos")}<div class="medio secreta tapada${mio ? " con" : ""} a${G.act}"><div class="quien">${ficha(l)}<b>${T.equipos[l]}</b></div><h2>${T.apartese}</h2><div class="par" data-a="voltear">${par.map(k => { const id = G.car[k]; return `<button class="carta${osc(id)}" data-a="actuar" data-v="${k}" style="--papel:${PAPEL[id]}"><div class="fig">${X.img(id, false)}</div><div class="nom">${solo(id)}</div></button>`; }).join("")}</div>${mio}<p>${T.sinTocar}</p></div><div class="pie"><button class="btn grande" data-a="voltear">${T.verMias}</button></div>`);
 }

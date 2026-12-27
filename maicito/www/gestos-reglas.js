@@ -23,4 +23,4 @@ export function toca(G, l, p) {
   const k = G.ord[l][p]; if (k !== G.k) { G.fuera[l] = true; return { bien: false, nadie: G.fuera[1 - l] }; } G.de[k] = l; const x = linea(G, l); return { bien: true, k, linea: x, gana: !!x || G.de.filter(d => d === l).length === 5 };
 }
 /** Termina la carta: le toca actuar al otro lado. */
-export function pasa(G) { G.k = null; G.fuera = [false, false]; G.act = 1 - G.act; }
+export function pasa(G) { G.k = G.par = null; G.fuera = [false, false]; G.act = 1 - G.act; }
