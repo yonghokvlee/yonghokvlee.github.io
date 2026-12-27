@@ -252,3 +252,4 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 #hud .placa { transition: opacity .2s; } #hud.tapa .placa:not(.zona) { opacity: .5; }
 .islas button.tiembla { animation: tiembla .35s; opacity: 1; } @keyframes tiembla { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
 #hud .zumo { transition: opacity .2s; } #hud .zumo.claro { opacity: .8; }
+.sec.cima.bajo { top: calc(var(--st) + 112px); }
