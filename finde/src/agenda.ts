@@ -32,6 +32,11 @@ export function lugares(eventos: Evento[], p: Perfil, hoy: string, ahora: number
   const c = contexto(p, hoy, ahora);
   return eventos.filter((e) => deSiempre(e)).flatMap((e) => siguiente(e, c) ?? []).sort((a, b) => grande(a.evento, p) - grande(b.evento, p) || (a.lejos ?? 0) - (b.lejos ?? 0) || b.puntos - a.puntos || a.evento.id.localeCompare(b.evento.id));
 }
+/** Todo lo de un día: lo que solo es entonces, lo de varios días que también está abierto y los lugares de siempre. */
+export function deUnDia(eventos: Evento[], p: Perfil, fecha: string, hoy: string, ahora: number): { conFecha: Plan[]; varios: Plan[]; siempre: Plan[] } {
+  const c = { ...contexto(p, hoy, ahora), fecha }, todos = eventos.flatMap((e) => evaluar(e, c) ?? []).sort((a, b) => grande(a.evento, p) - grande(b.evento, p) || (a.periodo.de ?? '99').localeCompare(b.periodo.de ?? '99') || (a.lejos ?? 0) - (b.lejos ?? 0) || a.evento.id.localeCompare(b.evento.id)), largo = (e: Evento) => diasEntre(proxima(e, hoy) ?? fecha, fin(e)) > 4;
+  return { conFecha: todos.filter((x) => !deSiempre(x.evento) && !largo(x.evento)), varios: todos.filter((x) => !deSiempre(x.evento) && largo(x.evento)), siempre: todos.filter((x) => deSiempre(x.evento)).sort((a, b) => grande(a.evento, p) - grande(b.evento, p) || (a.lejos ?? 0) - (b.lejos ?? 0)) };
+}
 /** Centros comerciales. El Instagram es el que enlaza el sitio oficial de cada uno; sin ese enlace no se pone. */
 export const CENTROS: { nombre: string; zona: string; en: RegExp; instagram?: string }[] = [
   { nombre: 'Interplaza Villalobos', zona: 'Villa Nueva', en: /Interplaza/, instagram: 'interplazavillalobos' },

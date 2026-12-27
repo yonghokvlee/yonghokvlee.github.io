@@ -3,15 +3,15 @@ import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import incluida from '../datos/eventos.json';
 import { AGENDA_URL } from './config';
-import { ZONAS, type Perfil } from './elegir';
+import { FUERA, ZONAS, type Perfil } from './elegir';
 import { leerAgenda, type Agenda, type Evento, type Idioma } from './logica';
 
 const K_AGENDA = 'finde:agenda', K_PREFS = 'finde:prefs';
 /** Cómo estaba un plan cuando se guardó, para poder decir si cambió o desapareció. */
 export type Copia = Pick<Evento, 'titulo' | 'lugar' | 'cuando'>;
 export const copia = ({ titulo, lugar, cuando }: Evento): Copia => ({ titulo, lugar, cuando });
-export type Prefs = Perfil & { idioma: Idioma; guardados: string[]; copias: Record<string, Copia>; /** Para qué día guardaron cada plan. */ fechas: Record<string, string>; vistos: Record<string, string[]>; /** Planes que la familia apartó y hasta qué día no se sugieren. */ fuera: Record<string, string>; /** El primer plan propuesto para cada día del fin de semana. */ prometidos: Record<string, string>; /** 3 = ya pasó la portada. */ paso: number };
-const INICIAL: Prefs = { idioma: 'es', edad: null, zona: null, siesta: null, gratis: false, guardados: [], copias: {}, fechas: {}, vistos: {}, fuera: {}, prometidos: {}, paso: 0 };
+export type Prefs = Perfil & { idioma: Idioma; guardados: string[]; copias: Record<string, Copia>; /** Para qué día guardaron cada plan. */ fechas: Record<string, string[]>; /** El día en que dijeron que llueve; al siguiente ya no cuenta. */ lluvia: string | null; vistos: Record<string, string[]>; /** Planes que la familia apartó y hasta qué día no se sugieren. */ fuera: Record<string, string>; /** El primer plan propuesto para cada día del fin de semana. */ prometidos: Record<string, string>; /** 3 = ya pasó la portada. */ paso: number };
+const INICIAL: Prefs = { idioma: 'es', edad: null, zona: null, siesta: null, gratis: false, guardados: [], copias: {}, fechas: {}, lluvia: null, vistos: {}, fuera: {}, prometidos: {}, paso: 0 };
 const lista = (x: unknown): string[] => (Array.isArray(x) ? x.filter((g): g is string => typeof g === 'string') : []);
 const base = leerAgenda(incluida)!;
 const json = async (k: string) => { try { return JSON.parse((await AsyncStorage.getItem(k)) ?? 'null'); } catch { return null; } };
@@ -43,13 +43,14 @@ export function usePrefs() {
     json(K_PREFS).then((x) => setPrefs({
       idioma: ['es', 'en', 'ko'].includes(x?.idioma) ? x.idioma : INICIAL.idioma,
       edad: typeof x?.edad === 'number' ? Math.min(x.edad, 6) : null,
-      zona: typeof x?.zona === 'string' && x.zona in ZONAS ? x.zona : null,
+      zona: typeof x?.zona === 'string' && (x.zona in ZONAS || x.zona === FUERA) ? x.zona : null,
       siesta: /^\d\d-\d\d$/.test(x?.siesta ?? '') ? x.siesta : null,
       gratis: x?.gratis === true,
       vistos: x?.vistos && typeof x.vistos === 'object' ? Object.fromEntries(Object.entries(x.vistos).filter((v): v is [string, string[]] => Array.isArray(v[1]))) : {},
       fuera: x?.fuera && typeof x.fuera === 'object' ? Object.fromEntries(Object.entries(x.fuera).filter((v): v is [string, string] => typeof v[1] === 'string')) : {},
       prometidos: x?.prometidos && typeof x.prometidos === 'object' ? Object.fromEntries(Object.entries(x.prometidos).filter((v): v is [string, string] => typeof v[1] === 'string')) : {},
-      fechas: x?.fechas && typeof x.fechas === 'object' ? Object.fromEntries(Object.entries(x.fechas).filter((v): v is [string, string] => typeof v[1] === 'string')) : {},
+      fechas: x?.fechas && typeof x.fechas === 'object' ? Object.fromEntries(Object.entries(x.fechas).map(([id, f]) => [id, typeof f === 'string' ? [f] : lista(f)])) : {},
+      lluvia: typeof x?.lluvia === 'string' ? x.lluvia : null,
       guardados: lista(x?.guardados),
       copias: x?.copias && typeof x.copias === 'object' ? Object.fromEntries(Object.entries(x.copias as Record<string, Copia>).filter(([, c]) => c?.titulo?.es && typeof c.lugar === 'string' && Array.isArray(c.cuando))) : {},
       paso: typeof x?.paso === 'number' ? x.paso : typeof x?.edad === 'number' || x?.zona ? 3 : INICIAL.paso,

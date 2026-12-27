@@ -71,7 +71,7 @@ const casos = {
   async 'los lugares de siempre salen de diez en diez y llenan la lista en febrero'() { const { p } = await abrir({ fecha: '2027-02-13T09:00:00-06:00', remoto: { ...agenda, actualizado: '2027-02-12', eventos: agenda.eventos.filter((e) => e.fijo) } }); await p.getByTestId('todos-eventos').click(); await p.getByTestId('sin-eventos').waitFor(); const n = () => p.getByTestId('siempre').locator('[data-testid^="evento-"]').count(); assert.equal(await n(), 10); await p.getByTestId('otra-tanda').click(); assert.equal(await n(), 20); },
   async 'otra idea cambia el primero, y lo que ya visitaron no vuelve a salir'() {
     const { p, errores } = await abrir({ prefs: { idioma: 'es', edad: 4, zona: 'Zona 10', paso: 3 } }), [a] = await picks(p); await p.getByTestId('otra').click(); assert.ok(!(await picks(p)).includes(a));
-    const [b] = await picks(p); await p.getByTestId(`abrir-${b}`).click(); await p.getByTestId(`fuimos-${b}`).click(); await p.getByTestId('apartado').waitFor(); await p.getByTestId('cerrar-detalle').click(); await p.reload(); await p.getByTestId('listo').waitFor(); const v = await picks(p); assert.equal(v.length, 3); assert.ok(!v.includes(a) && !v.includes(b)); assert.deepEqual(errores, []);
+    const [b] = await picks(p); await p.getByTestId(`abrir-${b}`).click(); await p.getByTestId(`fuimos-${b}`).click(); await p.getByTestId('apartado').waitFor(); await p.getByTestId('cerrar-detalle').click(); await p.reload(); await p.getByTestId('listo').waitFor(); const v = await picks(p); assert.equal(v.length, 3); assert.ok(!v.includes(b)); assert.equal(v[0], a, 'lo que solo se saltó regresa al abrir de nuevo'); assert.deepEqual(errores, []);
   },
   async 'cómo llegar está a un toque en la primera tarjeta'() { const { p, c, salio } = await abrir(); const [id] = await picks(p); const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId(`ir-${id}`).click()]); await n.waitForLoadState(); assert.ok(salio.some((u) => u.startsWith('https://www.google.com/maps/dir/'))); },
   async 'un plan publicado con la app abierta aparece sin cerrarla'() {
@@ -130,7 +130,7 @@ const casos = {
   },
   async 'al agotar las ideas lo dice y deja empezar de nuevo'() {
     const { p } = await abrir({ fecha: '2027-01-01T10:00:00-06:00', prefs: { idioma: 'es', edad: 3, zona: 'Zona 1', paso: 3 } }); for (let k = 0; k < 11 && await p.getByTestId('otra').count(); k++) await p.getByTestId('otra').click();
-    if (!(await picks(p)).length) { assert.match(await p.getByTestId('vacio').innerText(), /Ya te mostramos/); await p.getByTestId('de-nuevo').click(); } assert.ok((await picks(p)).length);
+    if (!(await picks(p)).length) { assert.match(await p.getByTestId('vacio').innerText(), /No tenemos más ideas/); await p.getByTestId('de-nuevo').click(); } assert.ok((await picks(p)).length);
   },
   async 'atrás cierra la hoja y regresa a hoy antes de salir de la app'() {
     const { p, errores } = await abrir(), id = (await picks(p))[0], arriba = () => p.evaluate(() => location.href), url = await arriba();
@@ -150,6 +150,17 @@ const casos = {
     for (let k = 5; k > 0; k--) await p.getByTestId('previo').click();
     assert.equal((await picks(p))[0], van[1]); assert.equal(await sitio(), donde); await p.getByTestId('previo').click(); assert.equal((await picks(p))[0], van[0]); assert.equal(await p.getByTestId('previo').count(), 0);
   },
+  async 'guardar un plan para dos días no borra el otro, y deshacer alcanza para varios'() {
+    const { p } = await abrir({ fecha: '2026-12-29T09:00:00-06:00', prefs: { paso: 3, guardados: ['museo-ninos-fin-2026'], fechas: { 'museo-ninos-fin-2026': '2027-01-02' } } }), id = 'museo-ninos-fin-2026', veces = () => p.getByTestId(`evento-${id}`).count();
+    await p.getByTestId('ver-eventos').click(); await p.getByTestId('ev-dia-2027-01-03').click(); while (!(await veces())) await p.getByTestId('otra-tanda').click(); assert.equal(await p.getByTestId(`guardar-${id}`).getAttribute('aria-pressed'), 'false'); await p.getByTestId(`guardar-${id}`).click();
+    await p.getByTestId('guardados').click(); assert.equal(await veces(), 2); await p.getByTestId(`guardar-${id}`).first().click(); assert.equal(await veces(), 1); await p.getByTestId(`guardar-${id}`).first().click(); assert.equal(await veces(), 0);
+    await p.getByTestId('deshacer').click(); assert.equal(await veces(), 1); await p.getByTestId('deshacer').click(); assert.equal(await veces(), 2); assert.equal(await p.getByTestId('deshacer').count(), 0);
+  },
+  async 'la lista se puede ver por día y llega con el día que ya veían'() {
+    const { p, errores } = await abrir({ escala: 2, prefs: { idioma: 'es', edad: 3, zona: 'Zona 10', paso: 3 } }); await p.getByTestId('dia-2027-01-02').click(); await p.getByTestId('ver-eventos').click(); await p.getByTestId('un-dia').getByText('Sábado, 2 de enero').waitFor(); await p.getByTestId('abrir-iv-reyes-0102').waitFor(); await p.waitForTimeout(200); await p.screenshot({ path: 'pruebas/un-dia.png' });
+    await p.goBack(); assert.match(await p.getByTestId('titulo-dia').innerText(), /Sábado/); await p.goBack(); assert.match(await p.getByTestId('titulo-dia').innerText(), /Hoy/); await p.getByTestId('ver-eventos').click(); await p.getByText('Hoy, sábado, 26 de diciembre').waitFor(); assert.deepEqual(errores, []);
+  },
+  async 'atrás en las licencias regresa a los ajustes'() { const { p } = await abrir(); await p.getByTestId('perfil').click(); await p.getByTestId('licencias').click(); await p.getByTestId('licencias').waitFor({ state: 'detached' }); await p.goBack(); await p.getByTestId('cerrar-ajustes').waitFor(); await p.goBack(); await p.getByTestId('ajustes').waitFor({ state: 'detached' }); },
   async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId('perfil').click(); await p.getByTestId(`idioma-${i}`).click(); await p.getByTestId('cerrar-ajustes').click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
 };
 let mal = 0;

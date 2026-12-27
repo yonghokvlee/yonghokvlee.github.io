@@ -22,6 +22,7 @@ export type Evento = {
   nota?: Texto; /** Último día en que la nota todavía sirve. */ notaHasta?: string; /** La nota solo explica los días con duda. */ notaDuda?: boolean; reserva?: string;
   /** Hay que apartar el lugar antes de ir. */ previa?: boolean;
   /** Lo que se cobra además de la entrada, en dos o tres palabras. */ aparte?: Texto;
+  /** Entrar no cuesta, pero todo lo que se hace ahí se paga: no sale con «Gratis». */ adentro?: boolean;
   /** El precio es el más bajo: hay otros más altos. */ minimo?: boolean;
   /** Lo que paga cada extranjero cuando es distinto. */ extranjero?: number;
   /** Desde esta edad el niño paga como adulto. */ ninoHasta?: number;
@@ -77,6 +78,8 @@ export const seguro = (e: Evento, hoy: string, p?: Periodo) => !sinRevisar(e, ho
 export const desdeEdad = (e: Evento) => Math.max(e.edad?.[0] ?? 0, e.ideal?.[0] ?? 0);
 /** La fuente misma deja dudas: esto se dice con palabras en cada tarjeta. */
 export const flojo = (e: Evento, p: Periodo) => !!(e.dudoso || p.duda || (!e.fijo && !p.de));
+/** Hay que confirmar antes de salir: la fuente deja dudas, es de hace más de dos meses o no la revisamos hace poco. */
+export const porConfirmar = (e: Evento, hoy: string, p: Periodo) => flojo(e, p) || !!notaVieja(e, hoy) || sinRevisar(e, hoy);
 export const notaDe = (e: Evento, hoy: string, p?: Periodo) => (e.nota && !(e.notaHasta && hoy > e.notaHasta) && !(e.notaDuda && p && !p.duda) ? e.nota : null);
 /** Pasadas dos semanas sin una agenda nueva, los eventos con fecha ya no se recomiendan: pudieron cambiar o cancelarse. */
 export const agendaVieja = (a: Pick<Agenda, 'actualizado'>, hoy: string) => diasEntre(a.actualizado, hoy) > 14;

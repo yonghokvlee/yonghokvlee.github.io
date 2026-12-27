@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Boton, Ficha, T } from './base';
 import { Edades } from './Edades';
 import type { Prefs } from './datos';
-import { ZONAS } from './elegir';
+import { FUERA, ZONAS } from './elegir';
 import { Foto } from './Foto';
 import type { Foto as Nombre } from './fotos';
 import { Idiomas } from './Idiomas';
@@ -18,6 +18,7 @@ export function Portada({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Part
   const m = useSafeAreaInsets(), { width, height } = useWindowDimensions(), ancha = width >= 800 && width > height, mini = height < 620 || width < 350, [zonas, setZonas] = useState(false);
   const arriba = zonas ? <ScrollView style={{ flex: 1 }} contentContainerStyle={[s.zonas, { paddingTop: m.top + 16 }]} testID="portada-zonas">
     {Object.keys(ZONAS).map((z) => <Ficha key={z} ancho={52} testID={`p-zona-${z}`} texto={z} activa={prefs.zona === z} onPress={() => { cambiar({ zona: z }); setZonas(false); }} />)}
+    <Ficha testID="p-zona-fuera" texto={t.fueraCapital} activa={prefs.zona === FUERA} onPress={() => { cambiar({ zona: FUERA }); setZonas(false); }} />
     <Ficha testID="p-zona-no" texto={t.sinZona} activa={false} onPress={() => { cambiar({ zona: null }); setZonas(false); }} />
   </ScrollView> : <View style={s.mosaico}>
     {MOSAICO.map((col, k) => <View key={k} style={[s.columna, { marginTop: k === 1 ? 6 : -14, marginBottom: k === 1 ? 0 : 14 }]}>{col.map(([f, n]) => <View key={f} style={{ flex: n }}><Foto cual={f} style={s.foto} /></View>)}</View>)}
@@ -30,7 +31,7 @@ export function Portada({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Part
       <T style={{ fontSize: 15, lineHeight: 21, color: C.verde, marginTop: 4 }}>{t.introQue}</T>
       <T style={[s.rotulo, mini && { marginTop: 8 }]}>{t.edadCorta}</T>
       <Edades edad={prefs.edad} alElegir={(edad) => cambiar({ edad })} id="p-edad" t={t} />
-      <Pressable testID="elegir-zona" accessibilityRole="button" aria-expanded={zonas} onPress={() => setZonas(!zonas)} style={s.zona}><T style={{ fontSize: 15, color: C.verde }}>{t.zonaCorta}</T><T numberOfLines={1} style={{ fontFamily: F.fuerte, flexShrink: 1 }}>{prefs.zona ?? t.elegir}  {zonas ? '−' : '+'}</T></Pressable>
+      <Pressable testID="elegir-zona" accessibilityRole="button" aria-expanded={zonas} onPress={() => setZonas(!zonas)} style={s.zona}><T style={{ fontSize: 15, color: C.verde }}>{t.zonaCorta}</T><T numberOfLines={1} style={{ fontFamily: F.fuerte, flexShrink: 1 }}>{prefs.zona === FUERA ? t.fueraCapital : prefs.zona ?? t.elegir}  {zonas ? '−' : '+'}</T></Pressable>
       <Boton testID="empezar" fuerte texto={t.empezar} onPress={() => cambiar({ paso: 3 })} />
     </View>
   </View>;

@@ -4853,7 +4853,12 @@
         "en": "Entry is free; some rides cost extra.",
         "ko": "입장은 무료, 일부 놀이기구는 유료예요."
       },
-      "foto": "resbaladero"
+      "foto": "resbaladero",
+      "aparte": {
+        "es": "algunos juegos",
+        "en": "some rides",
+        "ko": "일부 놀이기구"
+      }
     },
     {
       "id": "cerrito-carmen",
@@ -5445,7 +5450,13 @@
       },
       "instagram": "https://www.instagram.com/ciudadcayala/",
       "dudoso": true,
-      "icono": "bloques"
+      "icono": "bloques",
+      "adentro": true,
+      "aparte": {
+        "es": "juegos",
+        "en": "rides",
+        "ko": "놀이기구"
+      }
     },
     {
       "verificado": "2026-12-23",

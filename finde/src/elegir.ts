@@ -8,12 +8,14 @@ export const ZONAS: Record<string, [number, number]> = {
   'Zona 17': [14.637, -90.455], 'Zona 18': [14.668, -90.455], 'Zona 21': [14.553, -90.547],
   Mixco: [14.633, -90.606], 'Villa Nueva': [14.527, -90.588], Amatitlán: [14.490, -90.619], 'San Miguel Petapa': [14.503, -90.555], 'San Lucas Sacatepéquez': [14.610, -90.657], 'Carretera a El Salvador': [14.545, -90.455], Fraijanes: [14.465, -90.441], 'Antigua Guatemala': [14.557, -90.733], 'Ciudad Vieja': [14.523, -90.765],
 };
+/** Viven en otro departamento: no hay desde dónde medir. */
+export const FUERA = 'fuera';
 export function km(a: string, b: string): number | null {
   const x = ZONAS[a], y = ZONAS[b];
   return x && y ? Math.hypot((x[0] - y[0]) * 110.6, (x[1] - y[1]) * 107.7) : null;
 }
 export type Perfil = { edad: number | null; zona: string | null; siesta: string | null; gratis: boolean };
-export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde medianoche. */ ahora: number; lluvia: boolean; /** El primero que ya se les propuso para un día que viene: se respeta cuando llega. */ prometidos?: Record<string, string>; /** Qué salió entre los tres cada día. */ vistos?: Record<string, string[]>; /** Lo que la familia apartó, y hasta qué día. */ fuera?: Record<string, string> };
+export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde medianoche. */ ahora: number; lluvia: boolean; /** El primero que ya se les propuso para un día que viene: se respeta cuando llega. */ prometidos?: Record<string, string>; /** Qué salió entre los tres cada día. */ vistos?: Record<string, string[]>; /** Regresaron a esta idea: va de primera. */ primero?: string | null; /** Lo que la familia apartó, y hasta qué día. */ fuera?: Record<string, string> };
 export type Razon = 'tuZona' | 'cerca' | 'techo' | 'siesta' | 'ultimo' | 'soloHoy' | 'peques' | 'nuevo';
 export type Plan = { evento: Evento; periodo: Periodo; razones: Razon[]; puntos: number; /** Kilómetros aproximados entre el centro de las dos zonas. */ lejos?: number };
 
@@ -40,7 +42,7 @@ export function espera(p: Periodo, c: Pick<Contexto, 'fecha' | 'hoy' | 'ahora'>)
 }
 export function evaluar(e: Evento, c: Contexto): Plan | null {
   const p = periodoEn(e, c.fecha);
-  if (!p || (c.gratis && (e.precio !== 0 || e.adulto)) || (c.edad !== null && e.edad && (c.edad < e.edad[0] || c.edad > e.edad[1])) || !alcanza(e, p, c)) return null;
+  if (!p || (c.gratis && (e.precio !== 0 || e.adulto || e.adentro)) || (c.edad !== null && e.edad && (c.edad < e.edad[0] || c.edad > e.edad[1])) || !alcanza(e, p, c)) return null;
   const r: Razon[] = [], d = c.zona ? km(c.zona, e.zona) : null;
   let n = 0;
   const ultima = !e.fijo && !proxima(e, sumar(c.fecha, 1));
@@ -73,21 +75,22 @@ function repetido({ evento: e, razones }: Plan, c: Contexto): number {
 const visto = (id: string, c: Contexto) => Object.entries(c.vistos ?? {}).some(([d, x]) => d < c.fecha && x.includes(id));
 /** Un empujón de 0 a 2 que cambia cada día, para que no salgan siempre los mismos entre lugares parecidos. */
 const turno = (id: string, fecha: string) => ([...`${id}${fecha}`].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) >>> 7) % 201 / 100;
-const mayor = (e: Evento, c: Contexto) => c.edad !== null && c.edad < (e.ideal?.[0] ?? 0);
+/** Cuántos años le faltan para que el plan sea para su edad. */
+const sobra = (e: Evento, c: Contexto) => (c.edad === null ? 0 : Math.max(0, (e.ideal?.[0] ?? 0) - c.edad));
 const lugar = (e: Evento) => e.lugar.split(',')[0];
 const MANANA = 8 * 60 + 30; // para otro día se supone que salen por la mañana
 /** El primero tiene que resolver la salida solo: se puede ir ya, queda a mano, dice cuánto cuesta y tiene datos de este año. */
-const dudas = ({ evento: e, periodo: p, lejos }: Plan, c: Contexto) => (espera(p, c.fecha === c.hoy ? c : { fecha: c.fecha, hoy: c.fecha, ahora: MANANA }) > YA ? 40 : 0) + Math.max(0, (lejos ?? 0) - 4) * 1.4 + (e.precio === null ? 11 : 0) + (seguro(e, c.hoy, p) ? 0 : 6) + (e.publicado ? 6 : 0) + (e.previa && c.fecha === c.hoy ? 12 : 0) + (mayor(e, c) ? 5 : 0) + (e.foto || e.imagen ? 0 : 3) + (queda({ evento: e, periodo: p } as Plan, c) < 120 ? 10 : 0);
+const dudas = ({ evento: e, periodo: p, lejos }: Plan, c: Contexto) => (espera(p, c.fecha === c.hoy ? c : { fecha: c.fecha, hoy: c.fecha, ahora: MANANA }) > YA ? 40 : 0) + Math.max(0, (lejos ?? 0) - 4) * 1.4 + (e.precio === null ? 11 : 0) + (seguro(e, c.hoy, p) ? 0 : 6) + (e.publicado ? 6 : 0) + (e.previa && c.fecha === c.hoy ? 12 : 0) + (sobra(e, c) ? 5 : 0) + (e.foto || e.imagen ? 0 : 3) + (queda({ evento: e, periodo: p } as Plan, c) < 120 ? 10 : 0);
 /** Tres planes distintos entre sí: no repite lugar y prefiere variar el tipo. Los lugares nuevos se reparten de uno en uno para que alcancen semanas. */
 export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   const quedan = eventos.filter((e) => !(c.fuera?.[e.id] && c.fuera[e.id] >= c.fecha)).map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c)), van: Plan[] = [];
   const conHistoria = Object.keys(c.vistos ?? {}).some((d) => d < c.fecha), nuevo = (x: Plan) => conHistoria && !visto(x.evento.id, c);
-  // Si hay algo sin dudas, cerca, que todavía no ha salido y ya es para su edad, lo que le queda grande no va de primero.
-  const aSuEdad = quedan.some((x) => !mayor(x.evento, c) && !repetido(x, c) && dudas(x, c) < 8);
+  // De lo cercano y sin dudas que todavía no ha salido, primero lo que menos le queda grande.
+  const minimo = Math.min(9, ...quedan.filter((x) => !repetido(x, c) && dudas(x, c) < 8).map((x) => sobra(x.evento, c))), sobran = quedan.filter((x) => !sobra(x.evento, c) && !repetido(x, c)).length;
   while (van.length < cuantos && quedan.length) {
     const ya = van.some(nuevo), ultimo = van.length === cuantos - 1;
     // Lo que ya se les mostró hoy se queda mientras todavía sirva.
-    const nota = (x: Plan) => x.puntos + (c.vistos?.[c.fecha]?.includes(x.evento.id) ? 6 : 0) + (!van.length && c.prometidos?.[c.fecha] === x.evento.id ? 15 : 0) + turno(x.evento.id, c.fecha) - repetido(x, c) - (van.length ? 0 : dudas(x, c) + (aSuEdad && mayor(x.evento, c) ? 12 : 0)) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 4 * van.filter((v) => v.evento.categoria === x.evento.categoria).length
+    const nota = (x: Plan) => x.puntos + (c.vistos?.[c.fecha]?.includes(x.evento.id) ? 6 : 0) + (!van.length && c.prometidos?.[c.fecha] === x.evento.id ? 15 : 0) + turno(x.evento.id, c.fecha) - repetido(x, c) - (van.length ? 0 : dudas(x, c) + 12 * Math.max(0, sobra(x.evento, c) - minimo)) - (van.length && sobran >= cuantos && sobra(x.evento, c) ? 8 : 0) + (!van.length && x.evento.id === c.primero ? 1000 : 0) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 4 * van.filter((v) => v.evento.categoria === x.evento.categoria).length
       + (nuevo(x) ? (ya && x.evento.fijo ? -6 : ultimo && !ya ? 12 : 0) : 0);
     quedan.sort((a, b) => nota(b) - nota(a) || a.evento.id.localeCompare(b.evento.id));
     const x = quedan.shift()!;

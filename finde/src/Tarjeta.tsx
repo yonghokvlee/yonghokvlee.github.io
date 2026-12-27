@@ -3,7 +3,8 @@ import { Boton, Guardar, rutas, T } from './base';
 import type { Plan } from './elegir';
 import { Dibujo, iconoDe } from './Dibujo';
 import { Foto } from './Foto';
-import { desdeEdad, diasEntre, diaSemana, flojo, seguro, type Evento, type Idioma } from './logica';
+import { desdeEdad, diaSemana, porConfirmar, seguro, type Evento, type Idioma } from './logica';
+import { DEL_LUGAR } from './lugares';
 import { C, F, fotoDe } from './tema';
 import { cuandoIr, cuesta, diaFila, type Textos } from './textos';
 
@@ -16,22 +17,24 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, i, t, guardado, alGuard
   const { height } = useWindowDimensions(), portada = Math.min(260, Math.max(96, height * 0.44 - 170)), { evento: e, periodo: p } = plan, grande = forma === 'grande', fila = forma === 'fila', sitio = e.lugar.split(',')[0];
   const dia = conDia && fecha !== hoy ? diaFila(fecha, hoy, inicial(fecha, i), i) : null, hora = p.de ? cuandoIr(p, e, { fecha, hoy, ahora }, t) : null, cuando = [dia, hora].filter(Boolean).join(' · ').replace(/(\d\d:\d\d) (a|to) (?=\d)/g, '$1\u00a0$2\u00a0');
   const firme = seguro(e, hoy, p), unico = (['soloHoy', 'ultimo'] as const).find((r) => plan.razones.includes(r));
-  const aviso = [(edad === null ? desdeEdad(e) > 3 : edad < desdeEdad(e)) ? t.desdeEdad(desdeEdad(e)) : null, e.previa ? t.previa : null, flojo(e, p) || (e.publicado && diasEntre(e.publicado, hoy) > 365) ? t.confirma : numero && unico ? t.r[unico] : null].filter(Boolean).join(fila ? ' · ' : '\n');
+  const aviso = [(edad === null ? desdeEdad(e) > 2 : edad < desdeEdad(e)) ? t.desdeEdad(desdeEdad(e)) : null, e.previa ? t.previa : null, porConfirmar(e, hoy, p) ? t.confirma : numero && unico ? t.r[unico] : null].filter(Boolean).join(fila ? ' · ' : '\n');
   const precio = cuesta(e, edad, t);
   const foto = sinFoto ? null : fotoDe(e), imagen = sinFoto ? undefined : e.imagen, hay = !!(foto || imagen), boton = <Guardar id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} sobre={!fila} />;
-  const directo = !!(e.telefono || e.instagram), porDonde = e.telefono ? t.llamar : directo ? t.confirmar : t.original;
-  const km = plan.lejos ? `≈${plan.lejos}\u00a0km` : null, lejos = plan.lejos === 0 ? t.r.tuZona : km && plan.lejos! >= 12 ? `${e.zona}, ${km}` : km;
+  const directo = !!(e.telefono || e.instagram), porDonde = e.telefono ? t.llamar : directo ? t.preguntar : t.original;
+  const km = plan.lejos ? `≈${plan.lejos}\u00a0km` : plan.lejos === 0 ? t.r.tuZona : null, ambiente = !!foto && !imagen && !DEL_LUGAR[foto];
+  const etiqueta = ambiente && !fila ? <View pointerEvents="none" testID={`ambiente-${e.id}`} style={[s.ambiente, grande ? { top: 8 } : { bottom: 8 }]}><T maxFontSizeMultiplier={1.1} style={{ fontSize: 12, lineHeight: 16, color: C.blanco }}>{t.ambienteCorta}</T></View> : null;
   return <View testID={`${numero ? 'pick' : 'evento'}-${e.id}`} style={fila ? s.fila : { marginBottom: grande ? 16 : 20 }}>
     <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" accessibilityHint={t.detalles} onPress={alAbrir} style={({ pressed }) => [fila && s.filaDentro, pressed && { opacity: 0.8 }]}>
-      {!fila && !grande ? <View style={{ aspectRatio: 1 / alto }}>{hay ? <Foto cual={foto} imagen={imagen} style={{ height: '100%' }} /> : <View style={s.sello}><Dibujo cual={iconoDe(e)} lado={56} /></View>}</View> : hay ? <Foto cual={foto} imagen={imagen} style={fila ? s.mini : { height: portada }} /> : fila ? <View style={s.mini}><View style={s.sello}><Dibujo cual={iconoDe(e)} lado={34} /></View></View> : <View style={{ height: portada }}><View style={[s.sello, (alOtra || alVolver) && { paddingBottom: 40 }]}><Dibujo cual={iconoDe(e)} lado={48} /></View></View>}
+      {!fila && !grande ? <View style={{ aspectRatio: 1 / alto }}>{hay ? <Foto cual={foto} imagen={imagen} style={{ height: '100%' }} /> : <View style={s.sello}><Dibujo cual={iconoDe(e)} lado={56} /></View>}{etiqueta}</View> : hay ? <Foto cual={foto} imagen={imagen} style={fila ? s.mini : { height: portada }} /> : fila ? <View style={s.mini}><View style={s.sello}><Dibujo cual={iconoDe(e)} lado={34} /></View></View> : <View style={{ height: portada }}><View style={[s.sello, (alOtra || alVolver) && { paddingBottom: 40 }]}><Dibujo cual={iconoDe(e)} lado={48} /></View></View>}
       <View style={fila ? { flex: 1 } : { marginTop: 8 }}>
         <T numberOfLines={4} style={[s.titulo, grande && s.tituloGrande]}>{e.titulo[i]}</T>
         {grande && e.gancho ? <T testID={`gancho-${e.id}`} numberOfLines={3}>{e.gancho[i]}</T> : null}
         {cuando ? <T testID={`cuando-${e.id}`} numberOfLines={2} style={[s.dato, s.fuerte, grande && { fontSize: 16, lineHeight: 22, color: C.verde, fontFamily: F.fuerte, marginTop: 2 }]}>{cuando}</T> : null}
         {precio || aviso ? <T style={[s.dato, s.fuerte]}>{[precio, aviso].filter(Boolean).join(fila ? ' · ' : '\n')}</T> : null}
-        <T testID={`lugar-${e.id}`} numberOfLines={3} style={s.dato}>{grande ? `${sitio}, ${e.zona}${km ?? lejos ? ` · ${km ?? lejos}` : ''}` : [lejos ?? e.zona, sitio].filter(Boolean).join(' · ')}</T>
+        <T testID={`lugar-${e.id}`} numberOfLines={4} style={s.dato}>{grande ? `${sitio}, ${e.zona}${km ? ` · ${km}` : ''}` : `${sitio} · ${e.zona}${km ? `, ${plan.lejos ? km : km.toLowerCase()}` : ''}`}</T>
       </View>
     </Pressable>
+    {grande ? etiqueta : null}
     {fila ? boton : <View style={s.esquina}>{boton}</View>}
     {grande && (alOtra || alVolver) ? <View pointerEvents="box-none" style={[s.sobreFoto, { top: portada - 48 }]}>
       {alVolver ? <Encima testID="previo" texto={t.volver} onPress={alVolver} /> : <View />}
@@ -59,6 +62,7 @@ const s = StyleSheet.create({
   tituloGrande: { fontSize: 23, lineHeight: 28, letterSpacing: -0.4 },
   dato: { fontSize: 14, lineHeight: 20, color: C.gris },
   fuerte: { fontFamily: F.medio, color: C.tinta },
+  ambiente: { position: 'absolute', left: 8, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, backgroundColor: '#38423B' },
   esquina: { position: 'absolute', top: 4, right: 4 },
   sobreFoto: { position: 'absolute', left: 6, right: 6, flexDirection: 'row', justifyContent: 'space-between' },
   encima: { minHeight: 44, justifyContent: 'center' },
