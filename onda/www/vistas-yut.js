@@ -85,11 +85,11 @@ export default x => {
         <div class="tab"><div id="tab">${tablero()}<div id="metas"></div>${[1, 0].map(t => [0, 1, 2].map(i => t ? `<span class="fi riva" id="f1${i}">${animal(k)}</span>` : `<button class="fi" id="f0${i}" data-a="ficha:${i}" aria-label="${m("ficha", { n: i + 1 })}" disabled>${animal(mio().d % 12)}</button>`).join("")).join("")}</div></div>
         <div class="pie"><div class="palos" id="palos"><i></i><i></i><i></i><i></i></div><p id="que" aria-live="polite">${g.t ? m("el", { a: aEl(k) }) : m("tu")}</p>${b("tira", m("tirar"), "go").replace("<button", g.t ? "<button disabled" : "<button")}</div></main>`;
     },
-// La primera vez, tres dibujos; desde el "?" de la partida, además, la lista completa.
+// La primera vez, dos dibujos: casi nadie lee más, y la captura y el atajo se explican cuando pasan. Desde el "?" de la partida, además, la lista completa.
     reglas() {
       const yo = `<span class="fi">${animal(mio().d % 12)}</span>`, el = `<span class="fi riva">${animal(jr().riv)}</span>`, c = '<i class="cas"></i>';
       const esqu = `<svg class="esqu" viewBox="0 0 60 60" aria-hidden="true"><path d="M50 52V10H8M50 10L14 46M14 36v10h10"/><circle cx="50" cy="10" r="6"/></svg>`, dib = [`<span class="palos"><i class="pl"></i><i class="pl"></i><i></i><i></i></span>`, `<span class="cam">${yo}${c}${el}</span>`, `<span class="cam">${esqu}</span>`, `<span class="cam">${yo}${yo}${yo}</span>`];
-      return `<main class="flu"><div class="av">${equis("yut")}</div><section class="tresr"><h1>${m("como")}</h1>${dib.map((d, i) => `<div>${d}<p>${M().tres[i]}</p></div>`).join("")}</section>${x.ui.de ? `<section><ol class="reg">${M().reglas.map(r => `<li>${r}</li>`).join("")}</ol></section>` : ""}<section class="fin">${b("juega", m(x.ui.de ? "sigue_g" : "contra", { a: nom(jr().riv) }), "go")}</section></main>`;
+      return `<main class="flu"><div class="av">${equis("yut")}</div><section class="tresr"><h1>${m("como")}</h1>${dib.map((d, i) => x.ui.de || i === 0 || i === 3 ? `<div>${d}<p>${M().tres[i]}</p></div>` : "").join("")}</section>${x.ui.de ? `<section><ol class="reg">${M().reglas.map(r => `<li>${r}</li>`).join("")}</ol></section>` : ""}<section class="fin">${b("juega", m(x.ui.de ? "sigue_g" : "contra", { a: nom(jr().riv) }), "go")}</section></main>`;
     },
     fin() {
       const { k, g } = x.ui, r = sig(), [h] = M().cu[k];
