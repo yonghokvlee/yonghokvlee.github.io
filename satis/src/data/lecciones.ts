@@ -107,7 +107,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['i es la raíz de −1, así que i² = −1. Las partes reales se suman con las reales y las imaginarias con las imaginarias.', '(5 + 2i) + (3 − 6i) = 8 − 4i. √−9 = 3i.'],
       ['Aritmética: siempre se suma lo mismo, y aₙ = a₁ + (n − 1)d. Geométrica: siempre se multiplica por lo mismo, y aₙ = a₁ · rⁿ⁻¹.', '3, 7, 11…: el décimo es 3 + 9 × 4 = 39.'],
       ['Unión (∪): lo que está en uno, en otro o en los dos. Intersección (∩): lo que está en los dos. Al sumar dos grupos, restá los repetidos.', '20 hablan inglés, 15 francés y 5 los dos: 20 + 15 − 5 = 30 personas.'],
-      ['Primero paréntesis, después potencias y raíces, luego multiplicación y división, y al final suma y resta. Si empatan, de izquierda a derecha.', '2 + 3 × 4² = 2 + 3 × 16 = 50.'],
+      ['Primero paréntesis, después potencias y raíces, luego multiplicación y división, y al final suma y resta. Si empatan, de izquierda a derecha. Signos: menos por menos da más, menos por más da menos, y restar un negativo es sumar.', '2 + 3 × 4² = 2 + 3 × 16 = 50.'],
       ['Primo: mayor que 1 y solo se divide exacto entre 1 y él mismo. Es divisible entre 3 si sus cifras suman un múltiplo de 3; entre 9, si suman uno de 9. MCD: el mayor que divide a los dos. MCM: el primer múltiplo que comparten.', '17 es primo. 252 se divide entre 9, porque 2 + 5 + 2 = 9. De 12 y 18, el MCD es 6 y el MCM es 36.'],
       ['Para simplificar una raíz, sacá el cuadrado perfecto. Para ubicarla, buscá los cuadrados vecinos. En un exponente fraccionario, el de abajo es la raíz y el de arriba, la potencia.', '√12 = √4 × √3 = 2√3. √20 está entre √16 = 4 y √25 = 5. 27^(2/3): raíz cúbica de 27 es 3, y 3² = 9.'],
       ['Para sumar o restar, los números de abajo (denominadores) deben ser iguales: buscá un múltiplo de los dos. Para multiplicar, arriba por arriba y abajo por abajo. Para dividir, volteá la segunda y multiplicá. Al final, simplificá.', '3/4 + 1/6 = 9/12 + 2/12 = 11/12. 5/8 ÷ 1/4 = 5/8 × 4/1 = 20/8 = 5/2.'],
@@ -166,7 +166,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     ],
     [
       ['Población es todo el grupo; muestra, la parte que se estudia. Cualitativa: se dice con palabras. Cuantitativa: se dice con números.', 'Color de ojos: cualitativa. Hermanos: cuantitativa discreta. Estatura: cuantitativa continua.'],
-      ['Media: suma entre cantidad. Mediana: la del centro, ya ordenados; si hay dos en el centro, se promedian. Moda: la que más se repite.', '2, 3, 3, 8: la media es 4, la mediana 3 y la moda 3.'],
+      ['Media: suma entre cantidad. Mediana: la del centro, ya ordenados; si hay dos en el centro, se promedian. Moda: la que más se repite. Rango: el mayor menos el menor.', '2, 3, 3, 8: la media es 4, la mediana 3, la moda 3 y el rango 8 − 2 = 6.'],
       ['La de barras compara categorías, la circular muestra partes de un todo, el histograma agrupa números en intervalos y la de líneas muestra cambios en el tiempo.', 'Medio círculo es 50 %, o sea 180°.'],
       ['El espacio muestral son todos los resultados posibles. Si hay varias etapas, se multiplican.', 'Una letra de cinco y un dado: 5 × 6 = 30 resultados.'],
       ['Si todos los casos son igual de probables: los que te sirven entre los posibles. Va de 0 a 1. Si son independientes y querés los dos, multiplicá. Lo contrario es 1 menos la probabilidad.', 'Sacar 6 y otra vez 6 con un dado: 1/6 × 1/6 = 1/36.'],
@@ -313,7 +313,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['ADN y ARN son cadenas de nucleótidos: azúcar, fosfato y base. El ADN guarda la información y el ARN la lleva y ayuda a usarla.', 'El ADN tiene timina. El ARN tiene uracilo en su lugar.'],
     ],
     [
-      ['Es material genético dentro de una cápside de proteína. No es célula y solo se reproduce dentro de una.', 'Por eso los antibióticos, que atacan bacterias, no curan la gripe.'],
+      ['Es material genético dentro de una cápside, que es una cubierta de proteína. No es célula y solo se reproduce dentro de una.', 'Por eso los antibióticos, que atacan bacterias, no curan la gripe.'],
       ['Lítico: el virus se copia y rompe la célula. Lisogénico: mete su ADN en el de la célula y espera.', 'El virus lambda puede quedarse callado dentro de una bacteria mientras ella se sigue dividiendo: ciclo lisogénico.'],
       ['Todos los seres vivos están hechos de células, la célula es la unidad de la vida y toda célula viene de otra.', 'Schleiden, Schwann y Virchow aportaron las tres ideas. Hooke les puso nombre a las células.'],
       ['Procariota: sin núcleo, como las bacterias. Eucariota: con núcleo y organelos con membrana. Las dos tienen membrana, citoplasma, ribosomas y ADN. La célula vegetal tiene pared, cloroplastos y una vacuola grande.', 'La mitocondria da energía, el ribosoma hace proteínas y el núcleo guarda el ADN de la eucariota.'],

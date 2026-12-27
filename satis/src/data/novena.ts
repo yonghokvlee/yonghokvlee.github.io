@@ -22,8 +22,8 @@ export const NOVENA: typeof SEXTA = [
     [3, 'Tenés 2 arriba y 4 abajo, y vas a restar 9. ¿Qué hacés primero?', 'Bajar un punto de arriba, que vale 20', 'Cambiar el 4 por una barra', 'Restar 9 del nivel de arriba', 'Poner una concha abajo', 'A 4 no le podés quitar 9. Con el que baja son 24, y 24 − 9 = 15.'],
     [2, 'Un número maya tiene 1 arriba y 0 abajo. Si le restás 1, ¿cuánto queda?', '19', '9', '0', '10', '1 arriba y 0 abajo es 20, y 20 − 1 = 19.']]],
   ['mat', 2, 3, [
-    g('venn Fútbol|Basquet|12|5|8|', 1, '¿Cuántos practican los dos deportes?', '5', '20', '12', '25', 'Los de los dos están donde los círculos se cruzan.'),
-    g('venn Fútbol|Basquet|12|5|8|', 2, 'Mirá el diagrama. ¿Cuántos practican fútbol en total?', '17', '12', '5', '20', 'Todo el círculo de fútbol: 12 solo fútbol más 5 que hacen los dos.'),
+    g('venn Fútbol|Básquet|12|5|8|', 1, '¿Cuántos practican los dos deportes?', '5', '20', '12', '25', 'Los de los dos están donde los círculos se cruzan.'),
+    g('venn Fútbol|Básquet|12|5|8|', 2, 'Mirá el diagrama. ¿Cuántos practican fútbol en total?', '17', '12', '5', '20', 'Todo el círculo de fútbol: 12 solo fútbol más 5 que hacen los dos.'),
     g('venn Café|Té|9|4|6|3', 3, 'El 3 de afuera son personas. ¿Qué toman?', 'Ni café ni té', 'Café y té', 'Solo té', 'Solo café', 'Está afuera de los dos círculos.'),
     g('vennsombra y', 2, '¿Qué parte está pintada?', 'A ∩ B', 'A ∪ B', 'A − B', 'B − A', 'Es solo lo que está en los dos: la intersección.'),
     g('vennsombra a', 3, '¿Qué operación da la parte pintada?', 'A − B', 'A ∩ B', 'B − A', 'A ∪ B', 'Lo que está en A y no está en B.')]],

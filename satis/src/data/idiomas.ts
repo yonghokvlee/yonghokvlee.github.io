@@ -73,6 +73,7 @@ const X: Record<string, [string, string]> = {
   'Tu prueba ya llega: con repasar lo que no te salió alcanza por hoy.': ['Your test is almost here: going over what you missed is enough for today.', '시험이 코앞이에요. 오늘은 놓친 것만 다시 보면 충분해요.'],
   'Tu prueba es mañana. Hacé un simulacro si querés practicar, y descansá bien.': ['Your test is tomorrow. Take a practice exam if you’d like, and get some rest.', '내일이 시험이에요. 연습하고 싶으면 모의시험을 하나 풀고 푹 쉬세요.'],
   'Faltan {d} días. Lo que más te sirve ahora es hacer un simulacro de cada prueba: ahí ves qué te falta.': ['{d} days to go. What helps most now is a practice exam for each test: it shows what you still need.', '{d}일 남았어요. 지금은 과목마다 모의시험을 풀어 보는 것이 가장 좋아요. 무엇이 부족한지 보여요.'],
+  'Es de lo primero que hay que saber de {m}. Lo que no te salió viene después.': ['It’s one of the first things to know in {m}. What you missed comes after.', '{m}에서 가장 먼저 알아야 하는 주제예요. 놓친 것은 그다음에 나와요.'],
   'Al final te vuelve a salir.': ['It’ll come back at the end.', '끝에 한 번 더 나와요.'],
   'Aprender lo que fallaste': ['Learn what you missed', '틀린 주제 배우기'],
   'de 100': ['out of 100', '/ 100점'],

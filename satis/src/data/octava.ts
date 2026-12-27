@@ -121,7 +121,7 @@ export const OCTAVA: typeof SEXTA = [
     [2, '¿Por qué es peligroso manejar después de tomar alcohol?', 'Los reflejos se vuelven lentos', 'La vista mejora demasiado', 'El cuerpo deja de sudar', 'La sangre se queda sin glóbulos', 'El alcohol frena el sistema nervioso.']]],
   ['bio', 6, 0, [
     [2, 'Una planta Aa y otra AA se ven iguales. ¿Qué comparten?', 'El fenotipo', 'El genotipo', 'Los dos alelos', 'El alelo recesivo', 'Se ven igual, aunque sus alelos sean distintos.'],
-    [2, '¿Cuál es homocigoto?', 'BB', 'Bb', 'bB', 'Aa', 'Sus dos alelos son iguales.']]],
+    [2, '¿Cuál es homocigoto?', 'BB', 'Bb', 'bB', 'Aa', 'Los alelos son las dos versiones del gen, una de cada padre. Aquí las dos son iguales: B y B.']]],
   ['bio', 6, 1, [
     [2, 'En el ADN, ¿qué base se une con la guanina?', 'La citosina', 'La adenina', 'La timina', 'El uracilo', 'C va con G y A va con T.'],
     [3, 'Un ADN tiene 15 % de timina. ¿Cuánta guanina tiene?', '35 %', '15 %', '30 %', '70 %', 'T y A suman 30 %. Queda 70 % para C y G: 35 % cada una.']]],
