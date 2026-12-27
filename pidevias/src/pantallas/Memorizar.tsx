@@ -3,7 +3,7 @@ import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react
 import type { Estado, Mazo } from '../guardado.ts';
 import type { Item } from '../data/tipos.ts';
 import { calmar } from '../calma.ts';
-import { senal } from '../data/senales.ts';
+import { MANDA, senal } from '../data/senales.ts';
 import { DIAS_FICHA } from '../motor.ts';
 import { sonar } from '../sonido.ts';
 import { C, NATIVO } from '../tema.ts';
@@ -40,8 +40,8 @@ export function Memorizar({ e, items, mazo, van: siguen, hoja, w, h, prende, hoy
     </View>
   );
   // La primera vez sale con traducción; cuando vuelve otro día, solo en español, como en el examen.
-  const dias = e.fichas?.[it.id]?.[1] ?? 0, ex = i === 'es' ? null : i, img = it.f === 'texto' ? it.img : null, raya = it.f === 'texto' ? it.raya : null, s = it.f === 'senal' ? it.senal : null, dice = it.f === 'senal' ? tx('es', 'queSenal') : enunciado(it, 'es'), dice2 = ex && (it.f === 'senal' ? tx(ex, 'queSenal') : enunciado(it, ex));
-  const bien = s ? senal(s).n.es : correcta(it, 'es'), bien2 = ex && (s ? senal(s).n[ex] : correcta(it, ex)), corta = bien.length <= 14, bajo = h < 640, medio = h < 860, g = junta ? 18 : s ? (ve ? 20 : 25) : dice.length > 90 || (ve && medio) ? 21 : dice.length < 60 && !img && !raya && !ve && !bajo ? 31 : bajo ? 22 : 25;
+  const dias = e.fichas?.[it.id]?.[1] ?? 0, ex = i === 'es' ? null : i, img = it.f === 'texto' ? it.img : null, raya = it.f === 'texto' ? it.raya : null, s = it.f === 'senal' ? it.senal : null, /** su nombre ya está escrito en la placa: se pregunta qué manda */ manda = s && MANDA[s], dice = it.f === 'senal' ? tx('es', manda ? 'queManda' : 'queSenal') : enunciado(it, 'es'), dice2 = ex && (it.f === 'senal' ? tx(ex, manda ? 'queManda' : 'queSenal') : enunciado(it, ex));
+  const bien = s && !manda ? senal(s).n.es : correcta(it, 'es'), bien2 = ex && (s && !manda ? senal(s).n[ex] : correcta(it, ex)), corta = bien.length <= 14, bajo = h < 640, medio = h < 860, g = junta ? 18 : s ? (ve ? 20 : 25) : dice.length > 90 || (ve && medio) ? 21 : dice.length < 60 && !img && !raya && !ve && !bajo ? 31 : bajo ? 22 : 25;
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <View style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}><BotonCasa alTocar={alSalir} /><Tx t={17} p="g" style={{ flex: 1, paddingTop: 2 }}>{t('memorizar')}</Tx><Tx testID="cuenta" t={17} p="m" c={C.gris} style={{ paddingRight: 20, paddingTop: 2 }}>{`${van} / ${items.length}`}</Tx></View>

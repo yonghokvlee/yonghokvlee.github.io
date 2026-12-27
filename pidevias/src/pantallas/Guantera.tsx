@@ -20,7 +20,7 @@ const puso = { current: 0 }, /** la que se acaba de borrar, por si fue sin quere
 function Fecha({ v, alGuardar, i, id }: { v: string | null; alGuardar: (iso: string | null) => void; i: Estado['idioma']; id: string }) {
   const [s, setS] = useState(v ? mostrarFecha(v) : ''), [mala, setMala] = useState<'' | 'fechaMala' | 'fechaNoHay' | 'fechaLejos'>(''), nueva = leerFecha(s);
 
-  const guarda = () => { if (!s && v) { borrada.current = v; return alGuardar(null); } if (!nueva) return setMala(s.length === 10 ? 'fechaNoHay' : 'fechaMala'); if (Math.abs(Number(nueva.slice(0, 4)) - new Date().getFullYear()) > 6) return setMala('fechaLejos'); puso.current = Date.now(); alGuardar(nueva); };
+  const guarda = () => { if (!s && v) { borrada.current = v; return alGuardar(null); } if (!nueva) return setMala(/^\d{1,2}\/\d{1,2}\/(\d{2}|\d{4})$/.test(s) ? 'fechaNoHay' : 'fechaMala'); if (Math.abs(Number(nueva.slice(0, 4)) - new Date().getFullYear()) > 6) return setMala('fechaLejos'); puso.current = Date.now(); alGuardar(nueva); };
   return (
     <View style={{ gap: 10 }}>
       <TextInput testID={id} value={s} onChangeText={(x) => { setS(conBarras(x)); setMala(''); }} keyboardType="number-pad" returnKeyType="done" onSubmitEditing={guarda} placeholder={tx(i, 'fechaEj')} placeholderTextColor="#94A09A" style={[e.campo, { fontSize: 24, fontFamily: F.m }, mala && { borderColor: C.rojo }]} />
