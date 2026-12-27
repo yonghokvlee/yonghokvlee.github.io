@@ -8,6 +8,8 @@ import { da, primeras, puntos } from '../motor.ts';
 import { diasPara, minutosPorDia } from '../plan.ts';
 import { C, F } from '../tema.ts';
 import { DIA, fuente, PASOS, PRACTICA, PRECIOS, rato, SEDES, TELEFONOS, tx } from '../textos.ts';
+import { useLeible } from '../voz.ts';
+import { Escucha } from '../ui/Escucha.tsx';
 import { Barra, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
 import { Calendario } from '../ui/Calendario.tsx';
 export type Parte = 'guantera' | 'multas' | 'choque' | 'fecha' | 'pasos' | 'milic';
@@ -33,6 +35,7 @@ function Fecha({ v, alGuardar, i, id }: { v: string | null; alGuardar: (iso: str
 }
 export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estado; hoja: Parte; ir: (h: Parte) => void; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void }) {
   const i = est.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [q, setQ] = useState(''), [abierto, setAbierto] = useState(0), caja = useRef<ComponentRef<typeof TextInput>>(null), d = diasPara(est.vence, hoy), x = diasPara(est.examen, hoy), n = minutosPorDia(est, hoy);
+  useLeible(hoja !== 'pasos' ? [] : abierto >= 0 ? [DIA[abierto].es[0], abierto === 2 && est.lic !== 'C' ? PRACTICA.es : DIA[abierto].es[1]] : [tx('es', 'pasosTotal'), ...DIA.slice(0, 6).map((p, k) => `${k + 1}: ${p.es[0]}`)]);
   if (hoja === 'multas') {
     const palabras = plano(q).split(/\s+/).filter((p) => p && !/^(en|la|el|los|las|un|una|de|del|por|con|the|a|on|in)$/.test(p)).map((p) => (p.length > 4 ? p.slice(0, -1) : p)), van = MULTAS.filter((m) => est.lic === 'M' || palabras.length > 0 || !m.es.startsWith('Moto:')).map((m) => { const s = plano(`${m.es} ${m.en} ${m.ko} ${m.b}`), pega = s.replace(/ /g, ''); return { m, n: palabras.filter((p) => (/^[a-z]{1,3}$/.test(p) ? ` ${s}`.includes(` ${p}`) : s.includes(p)) || (p.length > 4 && pega.includes(p))).length, largas: palabras.filter((p) => p.length > 3 && s.includes(p)).length }; }),
       /** si ninguna tiene todas las palabras, las que tienen más: "cinturón de seguridad" encuentra "No usar cinturón" */ todas = van.filter((x) => x.n === palabras.length), mas = Math.max(0, ...van.map((x) => x.largas)), sale = (todas.length ? todas : mas ? van.filter((x) => x.largas === mas) : []).map((x) => x.m);
@@ -66,7 +69,7 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
   );
   // Los pasos caben en una pantalla: se ve la lista y se abre el que interesa.
   if (hoja === 'pasos') return (
-    <View style={e.todo}><Barra t={t('pasosT')} alSalir={alSalir} />
+    <View style={e.todo}><Barra t={t('pasosT')} alSalir={alSalir} extra={<Escucha i={i} />} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}>
         <Tx testID="total" t={16.5} p="m" c={C.verde} style={{ marginTop: 2, marginBottom: 6 }}>{t('pasosTotal')}</Tx>
         {DIA.map((p, k) => <Fragment key={k}>{k === 6 && <Tx t={18} p="g" style={{ marginTop: 20 }}>{t('casos')}</Tx>}<Pressable testID={`paso-${k}`} accessibilityRole="button" accessibilityState={{ expanded: abierto === k }} onPress={() => setAbierto(abierto === k ? -1 : k)}><Paso n={k < 6 ? k + 1 : undefined} a={p[i][0]} b={abierto === k ? (k === 2 && est.lic !== 'C' ? PRACTICA[i] : p[i][1]) : undefined} abre={abierto !== k} /></Pressable>{abierto === k && SEDES[k] && <Pressable testID="sedes" accessibilityRole="link" onPress={() => { Linking.openURL(SEDES[k]).catch(() => {}); }} style={{ minHeight: 48, marginLeft: 36, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}><Tx t={16} p="m" c={C.verde}>{t('verSedes')}</Tx><Icono n="arrow-right" s={18} c={C.verde} /></Pressable>}</Fragment>)}

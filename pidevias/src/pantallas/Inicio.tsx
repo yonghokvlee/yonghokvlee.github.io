@@ -4,7 +4,7 @@ import { debe, rondaDe, ultimaNota, type Estado } from '../guardado.ts';
 import type { NombreIcono } from '../data/iconos.ts';
 import { SENALES } from '../data/senales.ts';
 import { da, DICE, FICHAS, hecha, hojasDe, itemsDe, META, acertadas, alSeguir, faltanDe, numDia, minutosHoja, minutosPara, nivel, seguidas, flojas, pendientes, primeras, puntos, REPASO, type HojaLista, type Paso } from '../motor.ts';
-import { diasPara, hechasHoy } from '../plan.ts';
+import { diasPara, hechasHoy, minutosPorDia } from '../plan.ts';
 import { C } from '../tema.ts';
 import { deTres, rato, tx } from '../textos.ts';
 import { Barra, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
@@ -21,7 +21,11 @@ export function rotuloDe(p: Paso, e: Estado, t: T): [string, string] {
 }
 /** Cuánto falta para la meta: un solo dato, el que importa. */
 export function rumbo(e: Estado, hoy: number) {
-  return puntos(e.mem, e.lic, hoy) >= META ? tx(e.idioma, 'yaLinea') : tx(e.idioma, 'faltaTiempo', { m: rato(e.idioma, minutosPara(e.mem, e.lic, hoy, META)).toLowerCase() });
+  if (puntos(e.mem, e.lic, hoy) >= META) return tx(e.idioma, 'yaLinea');
+  const m = minutosPara(e.mem, e.lic, hoy, META), al = minutosPorDia(e, hoy), min = (n: number) => rato(e.idioma, n).replace(/^(Como|About|약) /, '');
+  // Dos horas de golpe desaniman a quien acaba de empezar: se dice por día. Con fecha y tiempo de sobra, lo mismo que en el calendario.
+  if (al !== null && al <= 60 && diasPara(e.examen, hoy)! > 1) return tx(e.idioma, 'conFecha', { m: min(al) });
+  return al === null && m > 40 ? tx(e.idioma, 'aDiario', { m: min(10), d: Math.ceil(m / 10) }) : tx(e.idioma, 'faltaTiempo', { m: rato(e.idioma, m).toLowerCase() });
 }
 /** Un tramo de la calle que une los temas. */
 const Tramo = ({ k, children }: { k?: 'primero' | 'ultimo'; children?: ReactNode }) => (

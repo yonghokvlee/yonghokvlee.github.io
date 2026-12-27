@@ -7,6 +7,8 @@ import type { Estado } from '../guardado.ts';
 import { azar, itemsDe, nivel, revolver } from '../motor.ts';
 import { C } from '../tema.ts';
 import { tx } from '../textos.ts';
+import { useLeible } from '../voz.ts';
+import { Escucha } from '../ui/Escucha.tsx';
 import { Barra, Boton, Elige, Tx } from '../ui/Base.tsx';
 import { Senal } from '../ui/Senal.tsx';
 const CUANTAS = 15;
@@ -15,7 +17,7 @@ let ultimo: Clase = 'regla';
 /** Todas las señales juntas, por lo que hacen: mandar, avisar o guiar. Al tocar una se ve grande con lo que pide. */
 export function Senales({ e, w, hoy, alSalir, practicar, retoma }: { /** en qué pregunta quedó la práctica de ese grupo */ retoma: (c: Clase) => string | undefined; e: Estado; w: number; hoy: number; alSalir: () => void; practicar: (items: Item[], c: Clase) => void }) {
   const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [c, setC] = useState<Clase>(ultimo), [ve, setVe] = useState<string | null>(null), lado = Math.floor((w - 40 - 20) / 3), s = ve ? senal(ve) : null;
-  useAtras(!!ve, () => setVe(null));
+  useAtras(!!ve, () => setVe(null)); useLeible(s ? [s.n.es, s.h.es] : []);
   // Primero las que no se saben; las del grupo que se está viendo.
   const van = () => { const x = revolver(itemsDe(e.lic, 'vertical').filter((y) => y.f === 'senal' && senal(y.senal).c === c), azar(Date.now())), sabe = (y: Item) => nivel(e.mem, y.id, hoy) === 'sabida'; return [...x.filter((y) => !sabe(y)), ...x.filter(sabe)].slice(0, CUANTAS); };
   return (
@@ -29,6 +31,7 @@ export function Senales({ e, w, hoy, alSalir, practicar, retoma }: { /** en qué
         <Pressable accessibilityLabel={t('cerrar')} onPress={() => setVe(null)} style={{ flex: 1, backgroundColor: 'rgba(16,24,20,.5)' }} />
         {s && <View testID="senal-grande" style={{ backgroundColor: '#fff', paddingHorizontal: 20, paddingTop: 22, paddingBottom: 14 }}>
           <View style={{ alignItems: 'center', marginBottom: 16 }}><Senal id={s.id} s={150} /></View>
+          <View style={{ position: 'absolute', right: 10, top: 8 }}><Escucha i={i} /></View>
           <Tx t={23} p="g">{s.n.es}</Tx>{i !== 'es' && <Tx t={17} p="m" c={C.gris}>{s.n[i]}</Tx>}<Tx t={17.5} style={{ marginTop: 6, marginBottom: 16 }}>{s.h[i]}</Tx>
           <Boton id="cerrar-senal" t={t('cerrar')} alTocar={() => setVe(null)} />
         </View>}

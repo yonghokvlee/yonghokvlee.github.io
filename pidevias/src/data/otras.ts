@@ -60,7 +60,7 @@ export const OTRAS: Record<string, string> = {
   p7: 'Conducir sin llevar consigo la licencia vigente se sanciona con…',
   p8: 'El descuento del 25 % en una multa se obtiene…',
   p9: '¿Se permite usar el teléfono celular al conducir?',
-  p10: 'Sanción que prevé la Ley por conducir en estado de ebriedad:',
+  p10: 'Sanción que prevé la Ley por conducir un automóvil en estado de ebriedad:',
   p11: '¿Puede un agente quedarse con la licencia como garantía del pago de una multa?',
   p12: 'La vigencia de la licencia de conducir puede ser…',
   p13: 'La licencia puede suspenderse al acumular, dentro de un año, esta cantidad de infracciones:',
