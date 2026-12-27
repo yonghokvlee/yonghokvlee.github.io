@@ -126,10 +126,10 @@ test('gasto de los últimos seis meses, también al cruzar el año', () => {
   assert.deepEqual(porMes([c('2026-12-02'), c('2027-01-20'), c('2027-01-21')], '2027-01-23').map((x) => [x.mes, x.total]), [[8, 0], [9, 0], [10, 0], [11, 0], [12, 300], [1, 600]]);
 });
 
-test('las gasolineras de la persona se ordenan contra lo usual de cada día', () => {
+test('las gasolineras de la persona se ordenan de la más barata a la más cara', () => {
   const x = (id: number, est: string | undefined, precio: number, justo: number, mas = {}) => ({ id, f: '2026-12-01', comb: 0 as const, mun: 'Escuintla', gal: 0, est, precio, justo, serv: 'a' as const, ...mas });
   const l = mias(real, 'Escuintla', [x(1, 'Shell, parque', 30, 29), x(2, 'Puma, costa', 31, 32), x(3, 'shell, Parque', 28, 28.5), x(4, undefined, 20, 28), x(5, 'Uno', 20, 28, { serv: 'c' }), x(6, 'Uno', 20, 28, { comb: 1 })], 0, 'a');
-  assert.deepEqual(l.map((y) => [y.est, y.dif]), [['Puma, costa', -1], ['shell, Parque', -0.5]]);
+  assert.deepEqual(l.map((y) => [y.est, y.dif]), [['shell, Parque', -0.5], ['Puma, costa', -1]]);
   // Lo anotado en otro departamento no aparece aquí
   assert.equal(mias(real, 'Sololá', [x(1, 'Shell', 30, 29)], 0, 'a').length, 0);
   // Un precio visto sin echar no cuenta como gasto

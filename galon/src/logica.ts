@@ -77,12 +77,12 @@ export function semana(d: Datos, dep: string, c: Comb): Semana {
 
 /** Un precio anotado por la persona. `justo` es lo usual de ese día, para saber si era caro (0 si no había dato vigente); `gal` es 0 cuando solo vio el precio, sin echar; `est` va vacío si la guardó sin decir cuál. */
 export type Carga = { id: number; f: string; comb: Comb; mun: string; dep?: string; precio: number; gal: number; justo: number; est?: string; serv?: Servicio;
-  /** La persona no vio el precio y usó lo usual: sirve para el gasto, no para comparar gasolineras. */ supuesto?: boolean };
+  /** La persona no vio el precio y usó lo usual: sirve para el gasto, no para comparar gasolineras. */ supuesto?: boolean; /** Lo que quiera recordar: el vale, quién echó. */ nota?: string };
 export const pagado = (x: Carga) => r2(x.precio * x.gal);
 /** Los galones y las diferencias se suman ya redondeados, para que cuadren con los que se ven en cada nota. Lo gastado en el mes de `hoy` (AAAA-MM-DD) y cuánto fue contra la referencia. */
 export function resumen(l: Carga[], hoy: string) {
   const m = l.filter((x) => x.gal > 0 && x.f.slice(0, 7) === hoy.slice(0, 7));
-  return { n: m.length, total: r2(m.reduce((a, x) => a + pagado(x), 0)), gal: r2(m.reduce((a, x) => a + r2(x.gal), 0)), dif: r2(m.reduce((a, x) => a + (x.justo ? r2(porGal(x.precio - x.justo, x.gal)) : 0), 0)), comparadas: m.filter((x) => x.justo).length };
+  return { n: m.length, total: r2(m.reduce((a, x) => a + pagado(x), 0)), gal: r2(m.reduce((a, x) => a + r2(x.gal), 0)), dif: r2(m.reduce((a, x) => a + (x.justo && !x.supuesto ? r2(porGal(x.precio - x.justo, x.gal)) : 0), 0)), comparadas: m.filter((x) => x.justo && !x.supuesto).length };
 }
 /** Lee 45.50, 45,50, 1,000, 1,234.50 y 1.234,50. Con tres cifras después del signo son miles; con una o dos, centavos; con más, es un dedazo. Lo que no es número cuenta como cero, y lo negativo también. */
 export function numero(x: string): number {
@@ -116,12 +116,12 @@ export function usualAl(d: Datos, x: Carga, f: string): number {
   const fs = Object.keys(d.capital).sort(), de = (y: string) => d.capital[fs.filter((z) => z <= y).at(-1) ?? fs[0]][x.comb];
   return x.justo ? r2(x.justo + de(f) - de(x.f)) : 0;
 }
-/** Las gasolineras que anotó la persona en este departamento, de la más barata a la más cara contra lo usual del día en que vio cada precio. Las de más de dos semanas antes que la última van al final y no compiten: verlas arriba con un precio más alto confundía. */
+/** Las gasolineras que anotó la persona en este departamento, de la más barata a la más cara. Las de más de dos semanas antes que la última, o de antes de que se movieran los precios, van al final y no compiten: su precio ya no dice cuál conviene. */
 export function mias(d: Datos, dep: string, l: Carga[], c: Comb, s: Servicio): { id: number; est: string; mun?: string; precio: number; f: string; dif: number; vieja: boolean }[] {
   const r = new Map<string, { id: number; est: string; mun?: string; precio: number; f: string; dif: number }>();
   for (const x of [...l].sort(porFecha)) if (x.est !== undefined && !x.supuesto && esDe(d, dep, x) && x.justo && x.comb === c && (x.serv ?? s) === s && !r.has(sinTilde(x.est))) r.set(sinTilde(x.est), { id: x.id, est: x.est, mun: x.mun, precio: x.precio, f: x.f, dif: r2(x.precio - x.justo) });
-  const l2 = [...r.values()], u = Math.max(...l2.map((x) => Date.parse(x.f)));
-  return l2.map((x) => ({ ...x, vieja: u - Date.parse(x.f) > 14 * 864e5 })).sort((a, b) => Number(a.vieja) - Number(b.vieja) || a.dif - b.dif);
+  const l2 = [...r.values()], u = l2.map((x) => x.f).sort().at(-1)!, fs = Object.keys(d.capital).sort(), semanal = (f: string) => d.capital[fs.filter((z) => z <= f).at(-1) ?? fs[0]][c];
+  return l2.map((x) => ({ ...x, vieja: Date.parse(u) - Date.parse(x.f) > 14 * 864e5 || Math.abs(semanal(u) - semanal(x.f)) > 0.1 })).sort((a, b) => Number(a.vieja) - Number(b.vieja) || a.precio - b.precio);
 }
 /** Fecha de hoy en Guatemala. */
 export const hoyEs = (ahora: number) => new Date(ahora - 6 * 36e5).toISOString().slice(0, 10);
