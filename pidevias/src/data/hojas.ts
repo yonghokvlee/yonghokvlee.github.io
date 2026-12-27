@@ -43,6 +43,8 @@ export const HOJAS: Hoja[] = [
     { k: 'colores', f: [
       ['#C4161C', ['Orilla roja', 'Red curb', '빨간 연석'], ['No estacionar, las 24 horas', 'No parking, 24 hours a day', '24시간 주차 금지']],
       ['#1B5FAA', ['Parqueo azul', 'Blue parking', '파란 주차 칸'], ['Discapacidad, embarazadas y tercera edad', 'People with disabilities, pregnant women, the elderly', '장애인, 임산부, 노인 자리']],
+      ['#F2B51D', ['Cruce amarillo', 'Yellow junction', '노란 교차로'], ['No entrés si adelante no hay lugar', 'Don’t enter if there’s no room ahead', '앞에 자리가 없으면 들어가지 않아요']],
+      ['#3E4246', ['Flecha en tu carril', 'Arrow in your lane', '차로의 화살표'], ['Seguila, aunque te hayás metido por error', 'Follow it, even if you got in by mistake', '잘못 들어왔어도 화살표대로 가요']],
     ] },
     { k: 'truco', x: ['Continua no se cruza, cortada sí. Todo lo pintado en el pavimento son señales horizontales.', 'Solid: don’t cross. Broken: you can. Anything painted on the road is a “horizontal sign”.', '이어진 선은 넘지 않고, 끊긴 선은 넘어도 돼요. 길바닥에 칠한 것은 모두 “수평 표시”라고 해요.'] },
   ] },
