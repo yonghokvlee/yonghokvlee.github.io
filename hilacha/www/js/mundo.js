@@ -66,7 +66,8 @@ export const DIBUJOS = [...new Set([...CAPS.flatMap((c) => c.dib), ...Object.val
 export function cosasDe(c) { const l = ESCENA[c.id].cosas, K = l.length; return l.map(([id, x, y, t], k) => ({ id, x, y, t, k, ini: c.ini + Math.ceil((k * c.n) / K), fin: c.ini + Math.ceil(((k + 1) * c.n) / K) })); }
 export const cosaDe = (i) => cosasDe(capDe(i)).find((q) => i < q.fin);
 /** Cuánto color tiene una cosa cuando ya se hicieron `niv` niveles. */
-export const color = (q, niv) => Math.max(0, Math.min(1, (niv - q.ini) / (q.fin - q.ini)));
+/** Cuánto color tiene una cosa. A medias se queda corto a propósito: con 2 de 3 no debe parecer terminada. */
+export const color = (q, niv) => { const v = Math.max(0, Math.min(1, (niv - q.ini) / (q.fin - q.ini))); return v < 1 ? v * 0.7 : 1; };
 /** Orilla dentada del tejido a la altura `av` (0 abajo, 1 arriba), en partes de 1. */
 export function orilla(av) { const y = 1.04 - av * 1.1, p = [[0, 1.1]]; for (let i = 0; i <= 24; i++) p.push([i / 24, y + (i % 2 ? 0.022 : -0.022)]); p.push([1, 1.1]); return p; }
 export const recorte = (av) => `polygon(${orilla(av).map(([x, y]) => `${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%`).join(',')})`;
