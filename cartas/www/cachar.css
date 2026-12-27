@@ -151,3 +151,9 @@ fieldset{margin:0 0 16px}fieldset button{width:40px;height:44px;border-radius:12
 .pla input{border-bottom:3px solid #0000;border-radius:0}.pla input:placeholder-shown{border-bottom:3px dashed #fffc}.pla input::placeholder{color:#fffc}
 .hoja{max-height:100%;overflow-y:auto}.cab .sal{padding-left:10px}
 .ju~.aviso{top:auto;bottom:84px}.ju.lar .dst q{font-size:13px;padding:0}
+.dos.largo{grid-template-columns:1fr}.pie .largo .bt.gr{min-height:58px}
+.ju.dq .dos .bt.cl{background:var(--c)}.ju.dq .sig{background:var(--k)}
+.ban svg,.eli svg{overflow:visible;clip-path:inset(-20% -20% 0)}
+@media(min-height:740px){.cen h2{font-size:29px}.cen .preg{font-size:19px}.cen small{font-size:15.5px}.dst h2{font-size:36px}}
+@media(max-height:500px){.ju,.ju.fr{grid-template-rows:1fr 40px 1fr}.bic{width:48px;height:48px;margin:-24px}.mi{padding:2px 12px 6px}.mi .bt{min-height:40px}.cuatro{grid-template-columns:repeat(4,1fr)}.mi .cuatro .bt.gr{font-size:14px;padding:2px}.cen h2{font-size:18px}.cen .preg{font-size:14px;margin:0}.cen .preg small{display:none}.pla{font-size:22px;padding:6px 14px}.cam .pla{bottom:2%}}
+@media(max-height:640px){.ju.lar .preg small{display:none}}

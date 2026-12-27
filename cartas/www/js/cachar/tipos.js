@@ -5,7 +5,7 @@
 export const TIPOS_X = {
   ko: {
     sale: '한 번 더 누르면 나가. 하던 판은 저장돼', guardada: '저장했어', guardaFoto: '사진 저장하기', temas: ['시간', '휴대폰', '밥과 돈', '감정'], elige: '주제 하나로 친구 테스트', mira: '눌러 봐', musica: '배경음악', privado: '개인정보처리방침', borrar: ['내 기록 모두 지우기', '한 번 더 누르면 모두 지워져'], borrado: '지웠어', borraUno: ['이 테스트 지우기', '한 번 더 누르면 지워져'], tope: '{n}자까지 쓸 수 있어', anterior: '앞 문제', propiaPhYo: '내가 맨날 하는 그 행동', sigueJ: '하던 판 마저 하기 ({a}, {n})', sigueG: '여럿이 하던 판 마저 하기', masDe: '제일 많이 걸린 주제', temaEj: ['"거의 다 왔어"', '읽고 답 안 하기', '"한 입만"', '"나 화 안 났어"'], pasos: ['친구랑 닮은 동물 고르기', '친구 버릇에 답하기', '친구가 인정하는지 보기'],
-    truco: '다루는 법', choque: '제일 안 맞는 사람', todas: '이번에 걸린 것', nuevos: n => `모은 별명 보기 (새로 ${n}개)`, album: '모은 별명', albumP: '테스트할 때마다 빈칸이 채워져.', probar: '이 주제로 테스트하기', de: (a, b) => `${b}개 중 ${a}개`,
+    truco: '다루는 법', choque: '제일 안 맞는 사람', todas: '이번에 걸린 것', todasYo: '이번에 걸린 것', nuevos: n => `모은 별명 보기 (새로 ${n}개)`, album: '모은 별명', albumP: '테스트할 때마다 빈칸이 채워져.', probar: '이 주제로 테스트하기', de: (a, b) => `${b}개 중 ${a}개`,
     tipos: [
       [
         [["시간이랑 살짝 안 친함", "평소엔 멀쩡해. 그런데 가끔 이 사람한테만 시계가 다르게 가."], ["시간 감각 90점", "거의 완벽한데 남은 10점이 꼭 약속 있는 날에 나와."]],
@@ -98,7 +98,7 @@ export const TIPOS_X = {
   },
   es: {
     sale: 'Tocá otra vez para salir. La partida queda guardada', guardada: 'Guardada', guardaFoto: 'Guardar la foto', temas: ['Tiempo', 'Celular', 'Comida y pisto', 'Drama'], elige: 'Test de un solo tema', mira: 'Tocala', musica: 'Música de fondo', privado: 'Privacidad', borrar: ['Borrar todo lo mío', 'Tocá otra vez para borrar todo'], borrado: 'Borrado', borraUno: ['Borrar este test', 'Tocá otra vez para borrarlo'], tope: 'Caben hasta {n} letras', anterior: 'Anterior', propiaPhYo: 'Lo que siempre hacés', sigueJ: 'Seguir la partida de {a} y {n}', sigueG: 'Seguir la partida en grupo', masDe: 'Donde más le salió', temaEj: ['“Ya mero llego”', 'Te deja en visto', '“Una probadita”', '“No tengo nada”'], pasos: ['Escogé su animal', 'Decí qué mañas tiene', 'Mirá si las acepta'],
-    truco: 'Cómo llevar la fiesta en paz', choque: 'Con quien más choca', todas: 'Lo que le salió', nuevos: n => `Ver los apodos (${n} ${n === 1 ? 'nuevo' : 'nuevos'})`, album: 'Los apodos', albumP: 'Cada test que hacés va llenando los espacios.', probar: 'Hacer el test de este tema', de: (a, b) => `${a} de ${b}`,
+    truco: 'Cómo llevar la fiesta en paz', choque: 'Con quien más choca', todas: 'Lo que le salió', todasYo: 'Lo que te salió', nuevos: n => `Ver los apodos (${n} ${n === 1 ? 'nuevo' : 'nuevos'})`, album: 'Los apodos', albumP: 'Cada test que hacés va llenando los espacios.', probar: 'Hacer el test de este tema', de: (a, b) => `${a} de ${b}`,
     tipos: [
       [
         [["Se lleva casi bien con el reloj", "Todo normal, solo que a veces su reloj camina distinto al de los demás."], ["90 de 100 en puntualidad", "Le faltan diez puntos, y siempre se le van el día que habían quedado."]],
@@ -116,7 +116,7 @@ export const TIPOS_X = {
         [["Con comida y pisto, otra persona", "Es de tu gente más querida. Hasta que llega la comida."], ["Leyenda de los restaurantes", "Quien ha comido ahí a la par tiene su propia historia. Juntas dan para un libro."]],
       ],
       [
-        [["Drama de vez en cuando", "Todo en calma, y de repente se prende el reflector. Se apaga rápido, no hay pena."], ["Solo el avance", "Se le nota tantito y ya. La película completa es para la gente de confianza."]],
+        [["Drama de vez en cuando", "Todo en calma, y de repente se prende el reflector. Se apaga rápido, no hay pena."], ["Drama en versión corta", "Se le nota tantito y ya. El drama completo es para la gente de confianza."]],
         [["Sentimientos en vivo", "No se guarda nada. Por eso a la par suya uno nunca se aburre."], ["Vida de telenovela", "Hasta un martes cualquiera, si le pasa enfrente, agarra trama."]],
         [["Todos los días, gran final", "Otra vez récord de audiencia. El grupo se queja, pero no se pierde ni un capítulo."], ["Premio al mejor drama", "No es actuado, es de corazón. Por eso da más risa y por eso se le quiere tanto."]],
       ],
@@ -191,7 +191,7 @@ export const TIPOS_X = {
   },
   en: {
     sale: 'Tap again to leave. Your game is saved', guardada: 'Saved', guardaFoto: 'Save the photo', temas: ['Time', 'Phone', 'Food & money', 'Drama'], elige: 'Test a friend on one topic', mira: 'Tap it', musica: 'Background music', privado: 'Privacy', borrar: ['Delete all my data', 'Tap again to delete everything'], borrado: 'Deleted', borraUno: ['Delete this test', 'Tap again to delete it'], tope: 'Up to {n} letters', anterior: 'Previous', propiaPhYo: 'That thing you always do', sigueJ: 'Keep playing: {a} and {n}', sigueG: 'Go back to the group game', masDe: 'Most of it came from', temaEj: ['“Almost there”', 'Left you on read', '“Just one bite”', '“I’m fine”'], pasos: ['Pick their animal', 'Say what they do', 'See if they admit it'],
-    truco: 'How to handle them', choque: 'Worst match', todas: 'What showed up', nuevos: n => `See your nicknames (${n} new)`, album: 'Nicknames collected', albumP: 'Every test you do fills in more of these.', probar: 'Do this topic', de: (a, b) => `${a} of ${b}`,
+    truco: 'How to handle them', choque: 'Worst match', todas: 'What showed up', todasYo: 'What you got', nuevos: n => `See your nicknames (${n} new)`, album: 'Nicknames collected', albumP: 'Every test you do fills in more of these.', probar: 'Do this topic', de: (a, b) => `${a} of ${b}`,
     tipos: [
       [
         [["On okay terms with the clock", "Mostly normal. Every so often their watch just runs differently from yours."], ["90 out of 100 on timing", "The missing ten points always go missing on the day you had plans."]],
