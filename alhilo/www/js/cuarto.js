@@ -2,7 +2,8 @@
 import { colocar, contar, calcular, BLOCKS, LAMINAS, MERMA } from './calculo.js';
 const ALERO = 0.3; export const PEND = 0.15;
 export const NUEVO_CUARTO = () => ({ tipo: 'cuarto', largo: 4, ancho: 3, alto: 2.4, block: 'b14', puertas: 1, ventanas: 1, bajo: 3, entero: true, piso: true, techo: true, repello: false, ceramica: false });
-export const subida = j => (j.techo ? j.ancho * PEND : 0);
+// alta: hoy no se compra la lámina, pero la pared ya se levanta para llevarla
+export const subida = j => (j.techo || j.alta ? j.ancho * PEND : 0);
 const grosor = j => BLOCKS[j.block].ancho;
 const PUERTA = { y: 0, ancho: 0.9, alto: 2.1 }, VENTANA = { y: 1, ancho: 1.2, alto: 1 };
 // Reparte puertas y ventanas: primero el frente, luego el lado derecho y al final las dos que no se ven
@@ -42,7 +43,7 @@ export function calcularCuarto(j) {
 }
 
 export function encuadreCuarto(j, W, H) {
-  const arriba = j.alto + subida(j) + 0.42, abajo = (j.largo + j.ancho + 1.1) * 0.5 + 0.28, an = (j.largo + j.ancho + 1.1) * 0.866;
+  const arriba = j.alto + subida(j) + (j.pegado ? 1.05 : 0.42), abajo = (j.largo + j.ancho + 1.1) * 0.5 + 0.28, an = (j.largo + j.ancho + 1.1) * 0.866;
   const e = Math.min((W - 32) / an, (H - 26) / (arriba + abajo), 90); return { e, x0: W / 2 - (j.largo - j.ancho) * 0.433 * e, y0: (H - (arriba + abajo) * e) / 2 + arriba * e };
 }
 export const punto = (Q, x, y, z = 0) => [Q.x0 + (x - y) * 0.866 * Q.e, Q.y0 + (x + y) * 0.5 * Q.e - z * Q.e];
@@ -58,6 +59,10 @@ export function dibujarCuarto(c, W, H, j, Q, etapa = 4, op = {}) {
   const o = 0.55; poli(c, [P(-o, -o, -0.02), P(L + o, -o, -0.02), P(L + o, A + o, -0.02), P(-o, A + o, -0.02)], '#C2623C');
   poli(c, [P(-o, A + o, -0.02), P(L + o, A + o, -0.02), P(L + o, A + o, -0.28), P(-o, A + o, -0.28)], '#9C4A2B'); poli(c, [P(L + o, -o, -0.02), P(L + o, A + o, -0.02), P(L + o, A + o, -0.28), P(L + o, -o, -0.28)], '#8A3F24');
   for (let i = 0; i < 90; i++) { const [x, y] = P(-o + R(i, 1) * (L + 2 * o), -o + R(i, 2) * (A + 2 * o), 0); c.fillStyle = R(i, 3) > 0.5 ? 'rgba(255,255,255,.18)' : 'rgba(29,32,34,.18)'; c.fillRect(x, y, 2, 1.2); }
+  // La casa que ya estaba: una pared más larga y más alta que asoma detrás del techo
+  if (j.pegado) { const h = j.alto + s + 0.55, m = 0.5, lisa = (a, b, d) => { poli(c, a, '#B9B1A0'); poli(c, b, '#D8D1C1'); if (d) poli(c, d, '#9F9786'); };
+    if (j.pegado === 'largo') lisa([P(-m, 0, 0), P(L + m, 0, 0), P(L + m, 0, h), P(-m, 0, h)], [P(-m, -0.15, h), P(L + m, -0.15, h), P(L + m, 0, h), P(-m, 0, h)], [P(L + m, -0.15, 0), P(L + m, 0, 0), P(L + m, 0, h), P(L + m, -0.15, h)]);
+    else lisa([P(0, -m, 0), P(0, A + m, 0), P(0, A + m, h), P(0, -m, h)], [P(-0.15, -m, h), P(0, -m, h), P(0, A + m, h), P(-0.15, A + m, h)], [P(-0.15, A + m, 0), P(0, A + m, 0), P(0, A + m, h), P(-0.15, A + m, h)]); }
   // Sombra de la casa sobre la tierra
   const hs = lim(etapa - 1) * (j.alto + s); if (hs) poli(c, [P(L, 0, 0), P(L, A, 0), P(Math.min(L + o, L + hs * 0.22), A + 0.0, 0), P(Math.min(L + o, L + hs * 0.22), -0.1, 0)], 'rgba(29,32,34,.25)');
   if (j.piso && etapa > 0) { const k = sua(lim(etapa)); poli(c, [P(0, 0, 0.02), P(L * k, 0, 0.02), P(L * k, A, 0.02), P(0, A, 0.02)], '#BDC0BA'); }
