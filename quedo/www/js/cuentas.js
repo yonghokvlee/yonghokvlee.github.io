@@ -16,7 +16,7 @@ const dosCifras = n => { const e = 10 ** Math.max(0, Math.floor(Math.log10(n)) -
 const PIEZAS = [['aceite', 90, 2500], ['trasera', 350, 12000], ['delantera', 300, 20000], ['cadena', 280, 15000], ['frenos', 90, 10000], ['servicio', 200, 6000]];
 export const piezasNuevas = moneda => PIEZAS.map(([id, q, cada]) => ({ id, costo: dosCifras(q * MONEDAS[moneda].f), cada, km0: 0, desde: 0, propio: false }));
 
-export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], km: 100, kmH: 8, kmOk: false, kmSup: false, vacio: false, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, kmT: 0, oculto: false, visto: false, litro: 0, otra: 0, otraMes: 0, otraDia: 0, diasMes: 0, fijoD: 0, libres: {}, quitados: {}, plan: null, cambios: [] });
+export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], km: 100, kmH: 8, kmOk: false, kmSup: false, vacio: false, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, kmT: 0, oculto: false, visto: false, litro: 0, otra: 0, otraMes: 0, otraDia: 0, diasMes: 0, fijoD: 0, libres: {}, quitados: {}, plan: null, planU: null, cambios: [] });
 
 const n2 = n => String(n).padStart(2, '0');
 export const fecha = d => `${d.getFullYear()}-${n2(d.getMonth() + 1)}-${n2(d.getDate())}`;
@@ -113,6 +113,8 @@ export const conCuota = (S, hoy) => S.dias.filter(d => d.f !== hoy && d.cuota &&
 // Entre cuántos días se reparte de verdad la cuota este mes: lo mismo que dice el detalle de cada día
 export const diasCuota = (S, hoy) => { const p = S.diasMes ? 0 : parteDelMes(S, hoy) || S.dias.find(d => d.f === hoy)?.fijo; return p ? Math.round(S.fijo / p) : Math.round(diasPorMes(S, hoy)); };
 export function pasarCuota(S) { const L = S.dias.filter(d => d.cuota); for (const d of L) { d.fijo = 0; delete d.cuota; } if (S.fijo || S.fijoD) for (const d of L) { d.fijo = fijoDe(S, d.f); if (S.fijo) d.cuota = S.fijo; } }
+// Al borrar o recuperar un día, lo que le tocaba de la cuota pasa a los demás del mismo mes
+export function ajustarCuota(S, m) { if (!S.fijo) return; const L = S.dias.filter(d => d.f.startsWith(m) && d.cuota === S.fijo), p = Math.max(0, ...L.map(d => d.fijo)) || redondo(S, S.fijo / Math.round(diasPorMes(S, m + '-28'))); let q = S.fijo; for (const d of L) { d.fijo = Math.min(p, q); q = Math.round((q - d.fijo) * 100) / 100; } }
 // Al cambiar precios o cuota, solo se recalcula el día de hoy. Lo ya cerrado no se mueve.
 export function recalcularHoy(S, f) { const d = S.dias.find(q => q.f === f); if (d) { d.moto = desgaste(S, porKm(S), d.km); d.fijo = fijoDe(S, f); if (S.fijo) d.cuota = S.fijo; else delete d.cuota; } }
 
@@ -169,7 +171,7 @@ export function leerCopia(texto) {
   if (!S.dias.every(d => /^\d{4}-\d\d-\d\d$/.test(d.f) && ['t', 'ent', 'ech', 'dura', 'min', 'km', 'otro', 'moto', 'fijo'].every(k => num(d[k])))) throw new Error('copia');
   const ids = PIEZAS.map(p => p[0]); if (!S.piezas.every(p => ids.includes(p.id) && num(p.costo) && p.cada > 0 && num(p.km0) && num(p.desde))) throw new Error('copia');
   const base = nuevo('es', S.moneda), r = {}; for (const k in base) r[k] = typeof S[k] === typeof base[k] || base[k] === null ? S[k] : base[k];
-  r.libres = r.libres || {}; r.quitados = r.quitados || {}; if (!Array.isArray(r.plan) || !r.plan.every(c => /^[0-6]\|[0-3]$/.test(c))) r.plan = null;
+  r.libres = r.libres || {}; r.quitados = r.quitados || {}; if (!Array.isArray(r.plan) || !r.plan.every(c => /^[0-6]\|[0-3]$/.test(c))) r.plan = null; if (!Array.isArray(r.planU) || !r.planU.every(c => /^[0-6]\|[0-3]$/.test(c))) r.planU = null;
   if (!S.dias.every(d => !d.fr || Object.entries(d.fr).every(([k, q]) => FR.includes(k) && num(q.e) && q.min > 0) && Object.keys(d.fr).length)) throw new Error('copia');
   r.cambios = (Array.isArray(S.cambios) ? S.cambios : []).filter(c => ids.includes(c.id) && num(c.costo) && num(c.apartado) && num(c.km) && /^\d{4}-\d\d-\d\d$/.test(c.f)); return r;
 }
@@ -195,8 +197,9 @@ export const csv = (S, cab) => '\ufeff' + [cab.split(','), ...todos(S).map(d => 
 // Lo más interesante que se puede decir de este día. Solo cosas ciertas; si no hay nada, null.
 export function novedad(S, f) {
   const L = todos(S), i = L.findIndex(d => d.f === f), d = L[i], antes = L.slice(0, i).filter(x => x.min); if (!d || d.neto <= 0) return null;
-  if (antes.length >= 5 && d.min >= 180 && d.hora > Math.max(...antes.map(x => x.hora))) return { k: 'recHora', hora: d.hora };
-  if (antes.length >= 5 && d.neto > Math.max(...antes.map(x => x.neto))) return { k: 'recDia' };
+  const otros = L.filter(x => x !== d); // un récord lo es contra todos, también los que apuntó después
+  if (antes.length >= 5 && d.min >= 180 && d.hora > Math.max(...otros.filter(x => x.min).map(x => x.hora))) return { k: 'recHora', hora: d.hora };
+  if (antes.length >= 5 && d.neto > Math.max(...otros.map(x => x.neto))) return { k: 'recDia' };
   const l = lunes(f), w = semana(S, l), v = semana(S, mas(l, -7)); if (v.n >= 3 && w.neto > v.neto && w.neto - d.neto <= v.neto && !L.slice(i + 1).some(x => x.f <= mas(l, 6))) return { k: 'pasoSem', q: v.neto };
   const va = juntar(L.filter(x => x.f >= l && x.f <= f)).neto; if (S.meta && va >= S.meta && va - d.neto < S.meta) return { k: 'cumplida', m: S.meta };
   const c = comparar(S, f); return c === null ? null : { k: 'comp', c, base: Math.abs(d.hora - c) };
@@ -216,7 +219,7 @@ export function totalMes(S, m) { const L = delMes(S, m), cuota = L.at(-1)?.cuota
 // Los gastos redondeados de modo que lo que hizo menos los gastos dé exactamente lo que quedó
 export function lineas(d) {
   const K = ['gas', 'moto', 'fijo', 'otro'].filter(k => d[k] >= .5), v = {}; let f = Math.round(d.ent) - Math.round(d.neto); for (const k of K) f -= v[k] = Math.round(d[k]);
-  const a = ['moto', 'fijo', 'gas'].find(k => K.includes(k)) || K[0]; if (a) v[a] += f; return v; // el desgaste es una estimación: ahí caen los redondeos, no en lo que la persona escribió
+  for (; f && K.length; f -= Math.sign(f)) { const e = k => (d[k] - v[k]) * Math.sign(f), m = [...K].sort((x, y) => e(y) - e(x))[0], a = e(m) > .01 ? m : ['moto', 'fijo', 'gas'].find(k => K.includes(k)) || K[0]; v[a] += Math.sign(f); } return v; // el quetzal que falta o sobra va donde más se redondeó
 }
 // Los de un solo día van como se escribieron, con sus centavos
 export const exactas = d => Object.fromEntries(['gas', 'moto', 'fijo', 'otro'].filter(k => d[k] >= .5).map(k => [k, Math.round(d[k] * 100) / 100]));
@@ -285,12 +288,14 @@ export function contraSiempre(S, f) {
 // Algo que contar del día: un rato nuevo en el mapa, o el mejor que ha tenido
 export function novedadRato(S, f) {
   const L = conRatos(S, f), d = L.at(-1); if (!d || d.f !== f || L.length < 2) return null; const w = aFecha(f).getDay(), A = L.slice(0, -1), ks = FR.filter(k => con(d, k)).map(k => ({ k, q: medir([d], k).hora }));
-  for (const { k, q } of ks) { const X = A.filter(x => con(x, k)); if (X.length >= 3 && X.every(x => medir([x], k).hora < q)) return { k: 'mejorRato', f: k, q }; }
+  for (const { k, q } of ks) { const X = A.filter(x => con(x, k)); if (X.length >= 3 && conRatos(S).filter(x => x.f !== f && con(x, k)).every(x => medir([x], k).hora < q)) return { k: 'mejorRato', f: k, q }; }
   for (const { k, q } of ks) if (!A.some(x => x.fr[k] && aFecha(x.f).getDay() === w)) return { k: 'nuevoRato', f: k, q };
   return null;
 }
 
 // ---- armar la semana ----
+// Lo que cambió de su semana se guarda como cambios: si después apunta o borra días, lo demás sigue a lo nuevo
+export const planGuardado = S => { const u = planUsual(S); if (!S.plan) return u; const v = S.planU || u; return [...u.filter(c => !v.includes(c) || S.plan.includes(c)), ...S.plan.filter(c => !v.includes(c) && !u.includes(c))].sort(); };
 // El punto de partida es lo que de verdad pasó en los últimos 7 días apuntados. Un rato se escribe "día|rato"
 const ultimos = S => { const L = conRatos(S), f = L.at(-1)?.f; return f ? L.filter(d => d.f > mas(f, -7)) : []; };
 // Días de esa misma semana que solo tienen el total: no se pueden mover de horario

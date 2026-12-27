@@ -66,3 +66,8 @@ test('pago por día: se resta igual cada día y no deja cuota de mes; un día si
   const S = S0(); S.fijoD = 50; dia(S, '2026-12-01'); dia(S, '2026-12-02'); assert.deepEqual(S.dias.map(d => [d.fijo, d.cuota]), [[50, undefined], [50, undefined]]); assert.equal(C.totalMes(S, '2026-12').falta, 0);
   S.libres['2026-12-03'] = 1; assert.deepEqual(C.leerCopia(JSON.stringify(S)).libres, { '2026-12-03': 1 }); assert.deepEqual(C.leerCopia(JSON.stringify({ ...S, libres: null })).libres, {}); dia(S, '2026-12-03'); assert.deepEqual(S.libres, {});
 });
+test('al borrar un día, la cuota se vuelve a repartir y no se pasa del mes', () => {
+  const S = S0(); S.fijo = 100; S.diasMes = 3; for (const f of ['01', '02', '03', '04']) dia(S, `2026-12-${f}`); assert.deepEqual(S.dias.map(d => d.fijo), [33, 33, 33, 1]);
+  S.dias = S.dias.filter(d => d.f !== '2026-12-02'); C.ajustarCuota(S, '2026-12'); assert.deepEqual(S.dias.map(d => d.fijo), [33, 33, 33]);
+});
+test('el redondeo cae en lo que tenía centavos, no en el desgaste', () => assert.deepEqual(C.lineas({ ent: 401.75, neto: 307, gas: 55.75, moto: 17, fijo: 0, otro: 22.5 }), { gas: 56, moto: 17, otro: 22 }));
