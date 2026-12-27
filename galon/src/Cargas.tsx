@@ -17,7 +17,8 @@ export function MisCargas({ d, p, t, cargas, ir, asomar }: { d: Datos; p: Prefs;
   const hayMes = abierta ? era.mes : meses.some((x) => x.total), hayBarras = abierta ? era.barras : meses.some((x, i) => i < 5 && x.total);
   // El aviso de borrado queda donde estaba la nota, para que se vea sin subir
   const lugar = borrada ? lista.findIndex((x) => porFecha(borrada, x) < 0) : -1, dia = (f: string, n: number) => new Date(Date.parse(`${f}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10), hoy = hoyEs(Date.now()), mover = (x: Carga, n: number) => { const f = dia(x.f, n); cargas.completar(x.id, { f, justo: usualAl(d, x, f) }); };
-  const deshacer = borrada && <View style={s.fila}><T style={{ flex: 1, minWidth: 0 }}>{t.borraste(`${nombreGas(borrada, t)}, ${fecha(borrada.f, p.idioma)}, ${borrada.gal ? plata(pagado(borrada)) : q(borrada.precio)}`)}</T><Pressable testID="deshacer" accessibilityRole="button" onPress={() => { cargas.devolver(); }} style={s.enlace}><T style={s.enlaceT}>{t.deshacer}</T></Pressable></View>;
+  // Lo borrado hace poco se ve entero, para poder recuperar también lo que se borró antes
+  const deshacer = borradas.slice(-3).reverse().map((b, i) => <View key={b.id} style={s.fila}><T style={{ flex: 1, minWidth: 0 }}>{t.borraste(`${nombreGas(b, t)}, ${fecha(b.f, p.idioma)}, ${b.gal ? plata(pagado(b)) : q(b.precio)}`)}</T><Pressable testID={i ? `deshacer-${i}` : 'deshacer'} accessibilityRole="button" onPress={() => cargas.devolver(b)} style={s.enlace}><T style={s.enlaceT}>{t.deshacer}</T></Pressable></View>);
   // El mismo tope que en «¿Está caro?»: más de 35 % lejos de lo usual es un dedazo
   const loco = (x: Carga, y: string) => x.justo > 0 && Math.abs(galonDe(y) / x.justo - 1) > 0.35, vale = (x: Carga, y: string) => (loco(x, y) ? 0 : galonDe(y));
   const falta = (id: string, texto: string) => <T testID={`falta-${id}`} accessibilityLiveRegion="polite" style={[s.gris, { color: C.alto }]}>{texto}</T>;

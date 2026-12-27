@@ -6,7 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { Enlace, Icono, T } from './src/base';
+import { Enlace, Icono, T, Tapa } from './src/base';
 import { Barra, type Seccion } from './src/Barra';
 import { useAtras } from './src/atras';
 import { Calcular } from './src/Calcular';
@@ -55,6 +55,7 @@ export default function App() {
       {sec === 'hoy' && <Enlace testID="fuente" url={FUENTE} style={s.pie}><T style={s.pieT}>{t.manejo} {t.fuente} <T style={[s.pieT, { textDecorationLine: 'underline' }]}>{t.verFuente}</T></T></Enlace>}
     </ScrollView>
     <View ref={pie} collapsable={false}><Barra t={t} activa={sec} ir={ir} /></View>
+    <Tapa de={`${sec}${vez}${hoja}/${cargas.lista.length}`} />
     {hoja === 'lugar' && <Lugar d={d} p={p} t={t} cambiar={cambiar} cerrar={() => setHoja('')} />}
     {hoja === 'ajustes' && <Ajustes p={p} t={t} cambiar={cambiar} cerrar={() => setHoja('')} />}
   </SafeAreaView></SafeAreaProvider>;

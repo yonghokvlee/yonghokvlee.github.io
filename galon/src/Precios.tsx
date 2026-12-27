@@ -14,7 +14,7 @@ const Rotulo = ({ valor, texto, id }: { valor: number; texto: string; id: string
   <T testID={`${id}-precio`} accessibilityLabel={q(valor)} maxFontSizeMultiplier={1} style={s.moneda}>Q<T maxFontSizeMultiplier={1} style={s.numero}>{valor.toFixed(2)}</T></T>
   <T testID={`${id}-fecha`} style={s.rotulo}>{texto}</T>
 </View>;
-/** El promedio de cada semana. Con servicio completo solo se enseña cuánto subió o bajó: poner aquí los precios del autoservicio se confundía con el de la persona. El dedo, o las flechas del lector de pantalla, pasan de una semana a otra. */
+/** El promedio de cada semana. Con servicio completo solo se enseña cuánto subió o bajó, y el precio de una semana sale al tocarla, diciendo que es de autoservicio: un número suelto se confundía con el de la persona. El dedo, o las flechas del lector de pantalla, pasan de una semana a otra. */
 function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
   const AL = Math.max(180, Math.min(330, useWindowDimensions().height - (p.servicio === 'c' ? 570 : 490))), [largo, setLargo] = useState(0), [sel, setSel] = useState<number | null>(null), an = Math.min(520, useWindowDimensions().width) - M * 2, der = an - 34;
   const todo = serie(d, p.dep, p.comb), fin = Date.parse(todo.at(-1)!.f), l = todo.filter((x) => fin - Date.parse(x.f) <= (largo ? 366 : 92) * 864e5);
@@ -26,7 +26,7 @@ function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
   const tramo = (est: boolean) => l.slice(1).map((o, k) => (o.est === est ? `M${x(l[k].f).toFixed(1)} ${y(l[k].v).toFixed(1)} L${x(o.f).toFixed(1)} ${y(o.v).toFixed(1)}` : '')).join(' ');
   const lineas = [piso, (piso + techo) / 2, techo], corta = (f: string) => fecha(f, p.idioma, f.slice(0, 4) !== hoy.f.slice(0, 4));
   return <View testID="grafica">
-    {p.servicio === 'c' ? <T style={s.linea}>{sel === null ? <T testID="grafica-fecha" style={s.linea}>{t.promedio(p.dep)}</T> : <T testID="grafica-fecha" style={s.linea}>{`${t.promedio(p.dep)}, ${a.est ? t.estimadoAl(corta(a.f)) : corta(a.f)}`}</T>}</T>
+    {p.servicio === 'c' ? <T style={s.linea}>{sel === null ? <T testID="grafica-fecha" style={s.linea}>{t.promedio(p.dep)}</T> : <T testID="grafica-fecha" style={s.linea}>{`${t.promedio(p.dep)}, ${a.est ? t.estimadoAl(corta(a.f)) : corta(a.f)}: ${q(a.v)}`}</T>}</T>
       : <Rotulo id="grafica" valor={a.v} texto={`${t.promedio(p.dep)}, ${a.est ? t.estimadoAl(corta(a.f)) : corta(a.f)}`} />}
     <View testID="grafica-toque" accessible accessibilityRole="adjustable" accessibilityLabel={t.tocaGrafica} accessibilityValue={{ text: `${corta(a.f)}, ${q(a.v)}` }} accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => setSel(Math.max(0, Math.min(l.length - 1, i + (e.nativeEvent.actionName === 'increment' ? 1 : -1))))}

@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAtras } from './atras';
-import { Boton, Icono, Opciones, Renglon, T } from './base';
+import { Boton, Icono, Opciones, Renglon, T, Tapa } from './base';
 import { buscar, numero, type Datos, type Idioma, type Lugar as Sitio } from './logica';
 import { FUENTE, AUTOS, conAuto, limpio, TANQUE, URL_PRIVACIDAD, type Prefs } from './datos';
 import { C, F, M } from './tema';
@@ -14,7 +14,7 @@ export const COMUNES: Sitio[] = [['Guatemala', 'Guatemala'], ['Guatemala', 'Mixc
 const Hoja = ({ id, titulo, t, cerrar, children }: { id: string; titulo: string; t: Textos; cerrar: () => void; children: ReactNode }) => {
   useAtras(true, cerrar);
   return <Modal animationType="slide" onRequestClose={cerrar}>
-  <SafeAreaView testID={id} style={s.todo}><T accessibilityRole="header" style={s.titulo}>{titulo}</T>{children}<View style={{ flexDirection: 'row', paddingVertical: 12 }}><Boton testID="cerrar" fuerte texto={t.cerrar} onPress={cerrar} /></View></SafeAreaView>
+  <SafeAreaView testID={id} style={s.todo}><T accessibilityRole="header" style={s.titulo}>{titulo}</T>{children}<View style={{ flexDirection: 'row', paddingVertical: 12 }}><Boton testID="cerrar" fuerte texto={t.cerrar} onPress={cerrar} /></View><Tapa de={id} /></SafeAreaView>
 </Modal>;
 };
 /** Se busca por municipio, departamento o apodo, con o sin tildes. Al tocar uno, se elige y se cierra. */

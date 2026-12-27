@@ -98,7 +98,7 @@ export const nombreDe = (d: Datos, l: Lugar) => (Object.values(d.referencia.muni
 /** Dinero con separador de miles. */
 export const plata = (n: number) => `Q${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 /** Contra lo usual: más barato, igual o más caro. El mismo criterio en todas las pantallas. */
-export const contra = (dif: number) => (dif < -0.05 ? -1 : dif > 0.2 ? 1 : 0);
+export const contra = (dif: number) => (r2(dif) < -0.05 ? -1 : r2(dif) > 0.2 ? 1 : 0);
 /** Primero lo que ubica: municipio si no es la capital, zona, y después la calle. */
 export const direccion = (e: Estacion) => { const z = /,?\s*Zona (\d+)/i.exec(e[2]); return [e[3] === 'Guatemala' ? '' : e[3], z ? `zona ${z[1]}` : '', (z ? e[2].replace(z[0], '') : e[2]).replace(/^[\s,]+|[\s,]+$/g, '').replace(/\s*,\s*,/g, ',')].filter(Boolean).join(', ').replace(/^z/, 'Z'); };
 /** De la más nueva a la más vieja. */
@@ -140,7 +140,7 @@ export function veredicto(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: numb
   const promedio = r2((s === 'c' ? x.c?.[c] ?? x.a[c] + EXTRA_COMPLETO : x.a[c]) + movido(d, f, c));
   const techo = Math.max(justo, promedio), tope = (s === 'c' ? x.rc : x.ra)?.[c]?.[1], limite = tope ? Math.min(r2(techo + 0.2), Math.max(r2(techo + 0.1), r2(tope + movido(d, f, c)))) : r2(techo + 0.2), caro = r2(techo + 1);
   const nivel: Nivel = precio <= justo + 0.1 ? 'bueno' : precio <= limite ? 'normal' : precio <= caro ? 'algo' : 'caro';
-  return { nivel, justo, promedio, techo, limite, caro, dif: r2(precio - techo), estimado: ultima(d.capital) > d.referencia.fecha, fecha: ultima(d.capital) };
+  return { nivel, justo, promedio, techo, limite, caro, dif: r2(precio - techo), estimado: ultima(d.capital) > (techo === promedio ? f : d.referencia.fecha), fecha: ultima(d.capital) };
 }
 /** ¿Se escribió mal? Más de 35 % lejos del precio esperado. */
 export const raro = (v: Veredicto, precio: number) => Math.abs(precio / v.justo - 1) > 0.35;

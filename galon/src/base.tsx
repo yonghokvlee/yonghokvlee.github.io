@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { C, F } from './tema';
@@ -41,6 +41,12 @@ export const Bomba = ({ id, texto, lee, bajo }: { id: string; texto: string; lee
   <T maxFontSizeMultiplier={1} style={s.moneda}>Q</T>
   <View><T aria-hidden maxFontSizeMultiplier={1} style={[s.numero, s.fantasma, bajo && s.bajo]}>{'88.88'}</T><T maxFontSizeMultiplier={1} style={[s.numero, bajo && s.bajo]}>{texto}</T></View>
 </View>;
+/** Quien toca dos veces seguidas no debe activar lo que aparece debajo del dedo: al cambiar `de`, la pantalla no recibe toques por un instante. */
+export function Tapa({ de }: { de: string }) {
+  const [libre, setLibre] = useState('');
+  useEffect(() => { const x = setTimeout(() => setLibre(de), 350); return () => clearTimeout(x); }, [de]);
+  return libre === de ? null : <View testID="tapa" accessible={false} importantForAccessibility="no" onStartShouldSetResponder={() => true} style={StyleSheet.absoluteFill} />;
+}
 export function Boton({ texto, onPress, fuerte, testID }: { texto: string; onPress: () => void; fuerte?: boolean; testID: string }) {
   return <Pressable testID={testID} accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.boton, fuerte ? { backgroundColor: C.noche } : { borderColor: C.tinta, borderWidth: 1.5 }, pressed && { opacity: 0.7 }]}>
     <T style={[s.botonT, fuerte && { color: C.blanco }]}>{texto}</T>

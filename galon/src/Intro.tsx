@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 're
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAtras } from './atras';
-import { Opciones, T } from './base';
+import { Opciones, T, Tapa } from './base';
 import { AUTOS, conAuto, type Prefs } from './datos';
 import { COMUNES, IDIOMAS, Lugar } from './Lugar';
 import { fecha, frescura, q, veredicto, type Comb, type Datos, type Servicio } from './logica';
@@ -35,6 +35,7 @@ export function Intro({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cam
       <Pressable testID="intro-sigue" accessibilityRole="button" onPress={() => (i ? terminar() : setI(1))} style={({ pressed }) => [s.boton, pressed && { opacity: 0.8 }]}><T style={s.botonT}>{i ? t.empezar : t.siguiente}</T></Pressable>
       {i === 0 ? <Pressable testID="intro-saltar" accessibilityRole="button" onPress={terminar} style={s.saltar}><T style={{ color: C.tenue }}>{t.saltar}</T></Pressable> : <View style={{ height: 16 }} />}
     </View>
+    <Tapa de={`${i}${lugar}`} />
     {lugar && <Lugar d={d} p={p} t={t} cambiar={cambiar} cerrar={() => setLugar(false)} />}
   </SafeAreaView>;
 }

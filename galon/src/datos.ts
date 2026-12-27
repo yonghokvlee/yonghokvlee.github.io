@@ -95,7 +95,7 @@ export function useCargas() {
     quitar: (id: number) => poner((l) => l.filter((x) => x.id !== id)),
     /** Quita una nota que se puede recuperar mientras la app siga abierta, aunque se cambie de pestaña. */
     borrar: (x: Carga) => { poner((l) => l.filter((y) => y.id !== x.id)); setBorradas((l) => [...l, x]); },
-    devolver: () => { const x = borradas.at(-1); if (x) { poner((l) => [x, ...l]); setBorradas(borradas.slice(0, -1)); } },
+    devolver: (x: Carga) => { poner((l) => [x, ...l.filter((y) => y.id !== x.id)]); setBorradas((l) => l.filter((y) => y.id !== x.id)); },
   };
 }
 export type Cargas = ReturnType<typeof useCargas>;
