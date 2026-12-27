@@ -27,7 +27,7 @@ export const HOJAS: Hoja[] = [
     { k: 'truco', x: ['Círculo rojo con raya: prohibido lo que está dibujado. Las flechas de UNA VÍA y DOBLE VÍA son negras y no prohíben: te dicen hacia dónde se circula.', 'Red circle with a slash: whatever’s drawn is forbidden. The UNA VÍA (one way) and DOBLE VÍA (two way) signs are black and don’t forbid: they show which way traffic goes.', '빨간 동그라미에 사선이면 그려진 것이 금지예요. 검은 UNA VÍA(일방통행)와 DOBLE VÍA(양방향)는 금지가 아니라 차가 가는 방향을 알려 줘요.'] },
     { k: 'senales', ids: GIROS.split(' ') },
   ] },
-  { id: 'pintura', t: ['Lo pintado en la calle', 'What’s painted on the road', '노면 표시'], icono: 'raya', items: 'h1 h2 h3 h4 h12 h13 h14 h15 h5 h6 h16 h8 h9 h10 h11 e5 h7 o23 o30', p: [
+  { id: 'pintura', t: ['Lo pintado en la calle', 'What’s painted on the road', '노면 표시'], icono: 'raya', /* las de líneas van salteadas con las demás: seguidas cansaban a casi todos */ items: 'h1 h3 h9 h4 o23 h12 h7 h2 e5 h13 h8 h14 h16 h5 h11 h6 o30 h15 h10', p: [
     { k: 'rayas', f: [
       ['amarilla', ['Amarilla continua: vienen de frente y no se rebasa', 'Solid yellow: oncoming traffic, no passing', '노란 실선: 맞은편에서 차가 와요. 추월 금지']],
       ['amarillaD', ['Amarilla cortada: rebasás si el otro carril está libre', 'Broken yellow: pass if the other lane is clear', '노란 점선: 맞은편이 비면 추월할 수 있어요']],
@@ -234,7 +234,7 @@ export const HOJAS: Hoja[] = [
   ] },
   { id: 'moto', t: ['Lo propio de la moto', 'Motorcycle rules', '오토바이 규칙'], icono: 'helmet', items: 'g8 g7 j1 j7 j6 j2 j3 j4 j5 j10 g4 j8 j9 o22', p: [
     { k: 'tabla', f: [
-      [['Casco', 'Helmet', '헬멧'], ['Los dos, abrochado y con el número de placa', 'Both riders, fastened, with the plate number', '두 사람 모두. 번호판 번호를 붙여요']], [['Chaleco', 'Vest', '조끼'], ['Anaranjado, franjas plateadas y la placa atrás, a la vista', 'Orange, silver bands, plate number on the back, visible', '주황색에 은색 띠, 등에 번호. 가리면 안 돼요']], [['Luz baja', 'Low beam', '하향등'], ['Siempre encendida. Si no, Q200.', 'Always on. If not, Q200.', '항상 켜요. 안 켜면 Q200']], [['Freno', 'Brake light', '브레이크등'], ['Rojo', 'Red', '빨강']], [['Pidevías', 'Turn signals', '방향지시등'], ['Ámbar adelante. Atrás, ámbar o rojo.', 'Amber in front. Amber or red at the back.', '앞은 주황. 뒤는 주황이나 빨강']], [['Carril', 'Lane', '차로'], ['Uno completo. Entre carriles, Q500.', 'A whole one. Between lanes, Q500.', '한 차로를 다 써요. 사이로 다니면 Q500']],
+      [['Casco', 'Helmet', '헬멧'], ['Vos y tu pasajero, abrochado y con el número de placa', 'Both riders, fastened, with the plate number', '두 사람 모두. 번호판 번호를 붙여요']], [['Chaleco', 'Vest', '조끼'], ['Anaranjado, franjas plateadas y la placa atrás, a la vista', 'Orange, silver bands, plate number on the back, visible', '주황색에 은색 띠, 등에 번호. 가리면 안 돼요']], [['Luz baja', 'Low beam', '하향등'], ['Siempre encendida. Si no, Q200.', 'Always on. If not, Q200.', '항상 켜요. 안 켜면 Q200']], [['Luz de freno', 'Brake light', '브레이크등'], ['Roja', 'Red', '빨강']], [['Pidevías', 'Turn signals', '방향지시등'], ['Ámbar adelante. Atrás, ámbar o rojo.', 'Amber in front. Amber or red at the back.', '앞은 주황. 뒤는 주황이나 빨강']], [['Carril', 'Lane', '차로'], ['Uno completo. Entre carriles, Q500.', 'A whole one. Between lanes, Q500.', '한 차로를 다 써요. 사이로 다니면 Q500']],
     ] },
   ] },
   { id: 'carga', t: ['Vehículos pesados y carga', 'Heavy vehicles and cargo', '대형차와 화물'], icono: 'truck', items: 'n7 n8 n9 n10 u1 u2 u3 u12 u4 u5 u6 u7 u8 u9 u10 o13 o14 o15', p: [
