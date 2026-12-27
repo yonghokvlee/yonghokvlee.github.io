@@ -31,7 +31,7 @@ const talla = (n, base, ancho) => { const w = [...n].reduce((s, c) => s + (c > '
 const junta = (l, id) => l.length < 2 || id === 'ko' ? l.join(', ') : `${l.slice(0, -1).join(', ')} ${id === 'en' ? 'and' : /^h?[ií](?!e)/i.test(l.at(-1)) ? 'e' : 'y'} ${l.at(-1)}`;
 
 // k: lo que presta app.js.
-export function grupo(k) {
+export function grupo(k, previo) {
   const { $, mem, f, esc, gente, COL, clase, son, al, baraja, espera, repite, placa, seguro, TIPOS, ROPAS, CAJA } = k, X = k.X(), t = X.g, q = s => $.querySelector(s), di = (s, d = {}) => esc(f(s, d));
   const cabeza = (p, g = 'Smile') => gente(p.d, g, CAJA.cara), sigueAqui = e => e.isConnected ? 0 : new Promise(() => { });
 
@@ -41,7 +41,7 @@ export function grupo(k) {
     while (l.length < MIN) l.push(nuevo(l));
     k.pinta(`<div class="top"><h2>${t.quien}</h2><button class="in">${X.inicio}</button></div><div class="casa gru"><p><b>${t.regla}</b><br>${t.quienP}</p><div class="gente"></div><button class="bt cl mas1">${t.mas}</button>${mem.lee('fiesta') ? `<button class="bt tx pas">${t.pasada}</button>` : ''}</div><div class="pie"><button class="bt va">${t.ya}</button></div>`, 1);
     const pinta = foco => {
-      q('.gente').innerHTML = l.map((p, i) => `<div class="per"><button class="ani" data-i="${i}" aria-label="${t.quienP}" style="--m:${COL[i % 4]}">${cabeza(p)}</button><input maxlength="12" autocomplete="off" enterkeyhint="next" value="${esc(p.n)}" placeholder="${t.nombre(i + 1)}" aria-label="${t.nombre(i + 1)}">${l.length > MIN ? `<button class="qui" data-q="${i}" aria-label="${t.quita}">×</button>` : ''}</div>`).join('');
+      q('.gente').innerHTML = l.map((p, i) => `<div class="per"><button class="ani" data-i="${i}" aria-label="${t.quienP}" style="--m:${COL[i % 4]}">${cabeza(p)}</button><input maxlength="16" autocomplete="off" enterkeyhint="next" value="${esc(p.n)}" placeholder="${t.nombre(i + 1)}" aria-label="${t.nombre(i + 1)}">${l.length > MIN ? `<button class="qui" data-q="${i}" aria-label="${t.quita}">×</button>` : ''}</div>`).join('');
       q('.mas1').hidden = l.length >= MAX;
       $.querySelectorAll('.per input').forEach((e, i, todos) => { e.oninput = () => { l[i].n = e.value; e.classList.remove('mal'); }; e.onkeydown = v => { if (v.key === 'Enter') (todos[i + 1] || e)[todos[i + 1] ? 'focus' : 'blur'](); }; });
       $.querySelectorAll('.ani').forEach(b => b.onclick = () => { son.tic(); const p = l[+b.dataset.i]; let a = p.d[0]; do a = (a + 1) % TIPOS.length; while (l.some(o => o.d[0] === a)); p.d[0] = a; b.innerHTML = cabeza(p, 'Cute'); repite(b, 'brinca'); });
@@ -51,17 +51,18 @@ export function grupo(k) {
     pinta(); q('.in').onclick = k.inicio; q('.mas1').onclick = () => { son.tic(); l.push(nuevo(l)); pinta(true); }; if (q('.pas')) q('.pas').onclick = () => { son.tic(); premios(mem.lee('fiesta')); };
     q('.va').onclick = () => { // las filas vacías de más no cuentan
       const con = l.filter(p => p.n.trim()); if (con.length < MIN) { const e = [...$.querySelectorAll('.per input')].find(x => !x.value.trim()); e.placeholder = t.faltan; e.classList.add('mal'); e.focus(); return; }
-      const g = con.map(p => ({ n: p.n.trim(), d: p.d })); son.tic(); mem.pon('grupo', g); juega(g);
+      const g = []; for (const p of con) { let n = p.n.trim(), i = 2; const n0 = n; while (g.some(o => o.n === n)) n = `${n0} ${i++}`; g.push({ n, d: p.d }); } son.tic(); mem.pon('grupo', g); juega(g);
     };
   }
 
   // ---- la partida
   // G señalar, S levantar la mano, D dos personas, M mímica. Empieza y termina señalando; en medio cambia cada vez y no se repite seguido.
   function orden() { for (; ;) { const o = 'G' + baraja([...'SDDMG']).join('') + 'G'; if (![...o].some((c, i) => c === o[i + 1])) return o; } }
-  async function juega(g) {
-    const lista = k.reparte(), rondas = orden(), v = g.map(() => ({ c: [], v: 0, ojo: 0, d: 0 }));
-    let actor = Math.floor(Math.random() * g.length);
-    for (let r = 0; r < RONDAS; r++) {
+  async function juega(g, s) {
+    const lista = s?.lista || k.reparte(), rondas = s?.rondas || orden(), v = s?.v || g.map(() => ({ c: [], v: 0, ojo: 0, d: 0 })), guarda = r => mem.pon('cursoG', { g, lista, rondas, v, actor, r });
+    let actor = s?.actor ?? Math.floor(Math.random() * g.length);
+    for (let r = s?.r || 0; r < RONDAS; r++) {
+      guarda(r);
       const tipo = rondas[r], i = tipo === 'M' ? MIMO[k.saca('mimo', MIMO.length, 1, MIMO.flatMap((x, j) => lista.includes(x) ? [j] : []))[0]] : lista[r], x = X.c[i], doble = r === RONDAS - 1, cuenta = doble ? 2 : 1, dos = tipo === 'D' ? baraja([...g.keys()]).sort((a, b) => v[a].d - v[b].d).slice(0, 2) : null, act = tipo === 'M' ? actor = (actor + 1) % g.length : -1;
       dos?.forEach(j => v[j].d++);
       const elegidos = await ronda({ g, x, i, r, tipo, doble, dos, act });
@@ -69,7 +70,7 @@ export function grupo(k) {
       });
       await destapa({ g, x, i, tipo, elegidos, act, ultima: doble });
     }
-    fin(g, v);
+    guarda(RONDAS); fin(g, v);
   }
   const barra = r => `<div class="top"><b class="cta">${r + 1}/${RONDAS}</b><button class="in seguro">${X.inicio}</button></div>`;
   const fila = (g, quienes = [...g.keys()], gesto = 'Suspicious') => `<div class="ban n${quienes.length}">${quienes.map(j => `<figure>${cabeza(g[j], gesto)}<figcaption style="${talla(g[j].n, 15, innerWidth * (quienes.length > 6 ? .19 : .24))}">${esc(g[j].n)}</figcaption></figure>`).join('')}</div>`;
@@ -82,7 +83,7 @@ export function grupo(k) {
     const c = clase(i), aviso = doble ? `<small>${t.doble}</small>` : ''; let pregunta, quienes = dos || [...g.keys()], nadie = '', varios = true;
     if (tipo === 'M') {
       k.pinta(`${barra(r)}${fila(g, [act], 'Cheeky')}<div class="caso"><h2>${di(t.tapa, { x: g[act].n })}</h2><p>${t.tapaP}</p></div><div class="pie bl"><button class="bt cl ver">${t.ver}</button><button class="bt va" disabled>${t.va}</button></div>`, c); seguro(q('.in'));
-      const h = q('.caso'), antes = h.innerHTML, b = q('.ver'), mira = () => { h.innerHTML = `<h2>${esc(x[0])}</h2>`; q('.va').disabled = false; }, tapa = () => { h.innerHTML = antes; }; b.onpointerdown = e => { e.preventDefault(); mira(); }; b.onpointerup = b.onpointerleave = b.onpointercancel = tapa; b.oncontextmenu = e => e.preventDefault(); b.onclick = e => { if (!e.detail) mira(); };
+      let reloj, desde = 0, falta = 600; const h = q('.caso'), antes = h.innerHTML, b = q('.ver'), mira = () => { h.innerHTML = `<h2>${esc(x[0])}</h2>`; if (desde) return; desde = Date.now(); reloj = setTimeout(() => { q('.va').disabled = false; }, falta); }, tapa = () => { if (!desde) return; clearTimeout(reloj); falta -= Date.now() - desde; desde = 0; h.innerHTML = antes; }; b.onpointerdown = e => { e.preventDefault(); mira(); }; b.onpointerup = b.onpointerleave = b.onpointercancel = tapa; b.oncontextmenu = e => e.preventDefault(); b.onclick = e => { if (!e.detail) mira(); };
       await new Promise(ok => q('.va').onclick = ok); son.pasa();
       k.pinta(`${barra(r)}${fila(g, [act], 'SmileBig')}<div class="caso"><h2>${di(t.actua, { x: g[act].n })}</h2><div class="reloj"><i></i></div></div><div class="pie bl"><button class="bt va">${t.listo}</button></div>`, c); seguro(q('.in'));
       const e = q('.reloj'); await new Promise(ok => { q('.va').onclick = ok; setTimeout(ok, 30000); }); await sigueAqui(e); son.sello();
@@ -114,20 +115,20 @@ export function grupo(k) {
     const max = Math.max(...v.map(z => z.v)), reyes = max ? g.flatMap((_, j) => v[j].v === max ? [j] : []) : [], ojo = Math.max(...v.map(z => z.ojo)), usados = new Set(), premio = [];
     // Escoge primero quien tiene menos apodos, para que no se repitan.
     for (const j of [...g.keys()].sort((a, b) => v[a].c.length - v[b].c.length)) { const c = v[j].c.filter(i => !usados.has(i)), i = al(c.length ? c : v[j].c); if (i != null) usados.add(i); premio[j] = i ?? null; }
-    const y = junta(reyes.map(j => g[j].n), document.documentElement.lang);
+    const y = junta(reyes.map(j => g[j].n), k.idioma());
     if (reyes.length) {
       k.pinta(`<div class="red"><h2>${t.redoble}</h2><i></i></div>`); const e = q('.red i');
       for (let n = 0; n < 14; n++) { e.innerHTML = cabeza(g[n % g.length], 'ConcernedFear'); son.tic(); await espera(70 + n * 14); await sigueAqui(e); }
       const ps = k.saca('penasG', t.penas.length, 3).map(i => [i, t.penas[i]]), p = await k.escoge(esc(y), ps, { d: g[reyes[0]], c: 3, cara: 'ConcernedFear', sub: di(t.pena, { y }), ...(reyes.length > 1 && { arriba: fila(g, reyes, 'ConcernedFear') }) });
       termina(p);
     } else termina(null);
-    function termina(p) { const z = { g, premio, veces: v.map(o => o.v), ojo: v.map(o => ojo > 0 && o.ojo === ojo), reyes, p }; mem.pon('fiesta', z); premios(z, true); }
+    function termina(p) { const z = { g, premio, veces: v.map(o => o.v), ojo: v.map(o => ojo > 0 && o.ojo === ojo), reyes, p }; mem.pon('cursoG', null); mem.pon('fiesta', z); premios(z, true); }
   }
   const titulo = (z, j) => z.premio[j] == null ? z.ojo[j] ? t.listillo : t.limpio : X.c[z.premio[j]][2];
   async function premios(z, nuevo) {
-    const y = junta(z.reyes.map(j => z.g[j].n), document.documentElement.lang), pl = +(z.reyes.length > 1), c = await cartel(z, y, pl), img = c.toDataURL('image/jpeg', .9);
+    const y = junta(z.reyes.map(j => z.g[j].n), k.idioma()), pl = +(z.reyes.length > 1), c = await cartel(z, y, pl), img = c.toDataURL('image/jpeg', .9);
     k.pinta(`<div class="res solo"><div class="top"><span></span><button class="in">${X.inicio}</button></div><div class="afi"><img alt="${esc(y ? `${t.rey[pl]}: ${y}` : t.ningunoT)}" src="${img}"></div></div><div class="pie bl"><button class="bt ot">${t.otra}</button><button class="bt cl ma">${t.mandar}</button></div>`, 0);
-    if (nuevo) k.flash(); q('.in').onclick = k.inicio; q('.ot').onclick = () => { son.tic(); nuevo ? juega(z.g) : arma(); }; q('.ma').onclick = () => { son.tic(); k.manda(() => y ? f(t.msj[pl], { y, p: t.penas[z.p] }) : t.ningunoT, img, false, null); };
+    if (nuevo) k.flash(); if (!nuevo) k.vuelve(arma); q('.in').onclick = k.inicio; q('.ot').onclick = () => { son.tic(); nuevo ? juega(z.g) : arma(); }; q('.ma').onclick = () => { son.tic(); k.manda(() => y ? f(t.msj[pl], { y, p: t.penas[z.p] }) : t.ningunoT, img, false, null); };
   }
   // La foto del grupo: arriba quien más cayó, abajo un premio para cada persona.
   async function cartel(z, y, pl) {
@@ -145,10 +146,10 @@ export function grupo(k) {
     for (let j = 0; j < N; j++) {
       const x = 30 + (j % cols) * (an2 + 20), yy = y0 + Math.floor(j / cols) * alto; g.fillStyle = K; g.beginPath(); g.roundRect(x, yy, an2, alto - 12, 24); g.fill(); g.fillStyle = COL[z.premio[j] == null ? 0 : clase(z.premio[j])]; g.beginPath(); g.roundRect(x + 5, yy + 5, an2 - 10, alto - 22, 19); g.fill();
       g.drawImage(await k.imagen(cabeza(z.g[j], z.premio[j] == null ? 'Cute' : 'Cheeky').replace('<svg ', '<svg width="680" height="680" ')), x + 12, yy + (alto - 12 - lado) / 2, lado, lado);
-      g.fillStyle = K; g.textAlign = 'left'; const xt = x + lado + 26, mx = an2 - lado - 44, m = yy + (alto - 12) / 2; pon(titulo(z, j), xt, m + 2, mx, 50, T); pon(`${z.g[j].n} · ${t.puntos(z.veces[j])}${z.ojo[j] && z.premio[j] != null ? ` · ${t.listillo}` : ''}`, xt, m + 46, mx, 33, A);
+      g.fillStyle = K; g.textAlign = 'left'; const xt = x + lado + 26, mx = an2 - lado - 44, m = yy + (alto - 12) / 2; pon(titulo(z, j), xt, m + 2, mx, 50, T); pon([z.g[j].n, (z.veces[j] || !z.ojo[j]) && t.puntos(z.veces[j]), z.ojo[j] && z.premio[j] != null && t.listillo].filter(Boolean).join(' · '), xt, m + 46, mx, 33, A);
     }
     g.fillStyle = K; g.fillRect(0, H - 128, W, 128); g.fillStyle = '#fff'; g.textAlign = 'center'; pon(y ? f(t.pie, { p: t.penas[z.p] }) : X.lema, W / 2, H - 48, 980, 48, A);
     return c;
   }
-  arma();
+  previo ? juega(previo.g, previo) : arma();
 }

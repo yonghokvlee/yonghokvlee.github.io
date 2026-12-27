@@ -1,8 +1,10 @@
 @font-face{font-family:Albert;font-weight:400;src:url(fonts/albert-sans-latin-400-normal.woff2)}@font-face{font-family:Albert;font-weight:600 800;src:url(fonts/albert-sans-latin-800-normal.woff2)}
 @font-face{font-family:Han;src:url(fonts/black-han-sans-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}@font-face{font-family:Han;src:url(fonts/black-han-sans-korean-400-normal.woff2);unicode-range:U+AC00-D7AF,U+1100-11FF,U+3000-318F}
 @font-face{font-family:Sansita;font-weight:700;src:url(fonts/sansita-latin-700-normal.woff2)}
+/* En coreano, los nombres con letras latinas van enteros en Sansita: Black Han Sans no trae acentos. */
+@font-face{font-family:Lat;src:url(fonts/sansita-latin-700-normal.woff2);unicode-range:U+0041-005A,U+0061-007A,U+00C0-024F}
 :root{--k:#17150F;--lima:#CDEB45;--cielo:#8FC1FF;--maiz:#FFC02E;--sal:#FF8064;--c:var(--lima);--t:Sansita;--w:700}
-:root:lang(ko){--t:Han;--w:400}
+:root:lang(ko){--t:Lat,Han;--w:400}
 *{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}body{background:var(--k);color:var(--k);font:400 18px/1.4 Albert,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;word-break:keep-all;overflow-wrap:break-word}
 #app{height:100dvh;max-width:460px;margin:auto;position:relative;overflow:hidden;background:var(--c);display:flex;flex-direction:column}
@@ -122,3 +124,12 @@ fieldset{margin:0 0 16px}fieldset button{width:40px;height:44px;border-radius:12
 .esc.baja{max-height:62%;overflow-y:auto}
 @media(max-height:640px){.esc.mu{gap:6px;padding-top:4px}.esc.mu h2{font-size:23px;margin:0 0 2px}.esc.mu .sub{font-size:14px;margin:-2px 0 0}.esc.mu .eli svg{max-height:10.5dvh}}
 .eli.e4{grid-template-columns:1fr 1fr}.eli.e4 svg{max-height:19dvh}
+.aviso{position:absolute;left:18px;right:18px;bottom:96px;z-index:9;background:var(--k);color:#fff;border-radius:14px;padding:13px 16px;text-align:center;font-weight:800;font-size:17px;pointer-events:none;animation:sube .2s}
+.pla input::placeholder{font-size:.8em}.res .top{position:sticky;top:0;z-index:2}.paso .va{animation-name:br2}@keyframes br2{40%{transform:translateY(-4px)}}
+.casa section li{overflow:hidden;overflow-wrap:anywhere;border:0}.casa section li b{overflow-wrap:break-word}.cam.giro .ant{display:none}
+.mar{display:flex;justify-content:center;align-items:center;gap:12px;font-weight:800;font-size:19px;margin-bottom:14px}.mar b{flex:none;background:var(--k);color:#fff;border-radius:99px;padding:5px 15px}.mar span{flex:1;overflow-wrap:anywhere}.mar span:first-child{text-align:right}.bor1{margin-top:12px}
+.cab{justify-content:flex-start;gap:9px}.cab .sal{margin-left:auto}.cab .no{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}.cab .pj{flex:none;width:auto;min-width:36px;height:34px;padding:0 9px;border-radius:99px;font-size:21px}
+.ju,.ju.fr{grid-template-rows:1fr 76px 1fr}.med{justify-content:center}.bic{width:88px;height:88px;margin:-44px}.dst q{background:none;border:0;padding:2px 0;font-weight:700}
+@media(max-height:640px){.ju,.ju.fr{grid-template-rows:1fr 62px 1fr}.bic{width:74px;height:74px;margin:-37px}}
+.pla span{display:inline-block;line-height:1.1;vertical-align:middle}
+.cab{gap:0}.cab .pj{margin-left:9px}.cab .sal{flex:none;white-space:nowrap}
