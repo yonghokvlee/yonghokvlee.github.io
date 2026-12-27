@@ -18,7 +18,7 @@ async function bajadas(p) {
   p.waitForEvent = (e, x) => { if (e !== 'download') return orig(e, x); if (listas.length) return Promise.resolve(listas.shift()); return new Promise((si, no) => { const t = setTimeout(() => { espera.splice(espera.indexOf(f), 1); no(new Error('no llegó la descarga')); }, x?.timeout || 6000), f = d => { clearTimeout(t); si(d); }; espera.push(f); }); };
 }
 export async function abrir(b, o = {}) {
-  const c = await b.newContext({ viewport: { width: o.w || 360, height: o.h || 720 }, locale: o.l || 'es-GT', timezoneId: o.z || 'America/Guatemala', deviceScaleFactor: o.d || 1, hasTouch: true, reducedMotion: 'reduce', acceptDownloads: true }), p = await c.newPage(); p.fallas = [];
+  const c = await b.newContext({ viewport: { width: o.w || 360, height: o.h || 720 }, locale: o.l || 'es-GT', timezoneId: o.z || 'America/Guatemala', deviceScaleFactor: o.d || 1, hasTouch: true, reducedMotion: 'reduce', acceptDownloads: true }), p = await c.newPage(); if (!o.freno) await c.addInitScript(() => { window.sinFreno = 1; }); /* aquí los toques van más rápido que un dedo */ p.fallas = [];
   // Como en un teléfono lento: lo que se deja «para el próximo instante» llega tarde
   await p.addInitScript(() => { const o = window.setTimeout; window.setTimeout = (f, ms, ...a) => o(f, ms || Math.random() * 50, ...a); });
   if (viejo) await bajadas(p);
