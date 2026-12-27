@@ -25,7 +25,7 @@ const osc = id => id === "luna" || id === "estrella"; // cartas de noche: letra 
 const img = (id, chica = true) => `<img src="cartas/${id}${chica ? "-p" : ""}.webp" alt="" draggable="false">`, papel = id => `style="--papel:${PAPEL[id]}"`, corto = c => c.nombre.replace(/^(El|La|Las) /, "");
 const carta = (c, seña = "") => `<div class="carta${osc(c.id) ? " osc" : ""}" ${papel(c.id)}><span class="num">${c.n}</span>${seña}<div class="fig">${img(c.id, false)}</div><div class="nom">${c.nombre}</div></div>`;
 const tra = c => S.idioma === "es" ? "" : c[S.idioma];
-const hoy = () => J.dia(); const esperar = ms => new Promise(r => setTimeout(r, ms));
+const reciente = t => Date.now() - (t || 0) < 8 * 36e5, esperar = ms => new Promise(r => setTimeout(r, ms));
 const barra = (icono, a, etiqueta, titulo = "", der = '<span class="nada"></span>') => `<header class="barra"><button class="ico" data-a="${a}" aria-label="${etiqueta}">${I[icono]}</button><span class="t">${titulo}</span>${der}</header>`;
 const BOLAS = { B: "#EFC85F", I: "#E6BDA6", N: "#B5CDCF", G: "#C6D0AB", O: "#EAD7A8" }, colorBola = n => K.total === 75 ? letra(n) : "BINGO"[Math.floor((n - 1) / 10) % 5]; // cada letra del bingo tiene su color
 let vista = "inicio", tema = "";
@@ -46,15 +46,19 @@ function repartirInicio() {
   const pri = PRIMERAS.map(id => CARTAS.find(c => c.id === id).n); orden = [...pri, ...barajar(CARTAS.map(c => c.n).filter(n => !pri.includes(n)))]; lado = 0; for (let k = 0; k < 3; k++) echar();
   clearInterval(reparto); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) reparto = setInterval(() => { if (vista !== "inicio") return clearInterval(reparto); if (!document.querySelector(".velo") && !oyendo) echar(); }, 2400);
 }
+const medias = () => { const c = S.canto; return !!c && c.i >= 0 && c.estado !== "fin" && Date.now() - c.t < 6 * 36e5; };
+/** Ya hay una partida empezada: antes de tirarla, se pregunta. */
+const pregunta = (que, sigue, nueva) => hoja(`<h2>${T.yaHay}</h2><button class="btn" data-a="${sigue}">${I.sigue}${que}</button><button class="btn b2" data-a="${nueva}">${T.otraNueva}</button>`);
+const nombrePend = () => T.seguirPartida(S.canto.i + 1, S.canto.mazo.length, S.canto.juego === "loteria" ? "" : "Bingo");
 function inicio() {
   vista = "inicio"; N.despierta(false); V.callar(); escampa();
   const c = S.canto;
-  const pend = c && c.i >= 0 && c.estado !== "fin" && Date.now() - c.t < 6 * 36e5;
-  const uno = `<button class="btn b2" data-a="gestos">${T.gestos}<small>${T.gestosSub}</small></button>`.replace("btn b2", pend || S.modo === "canto" ? "btn b2" : "btn grande"), grupo = `<button class="btn ${!pend && S.modo === "canto" ? "grande" : "b2"}" data-a="cantar">${T.cantar}${pend ? "" : `<small>${T.cantarSub}</small>`}</button>`;
+  const pend = medias(), mim = Ges.sirve(S.mimica) && !(pend && c.t > S.mimica.t);
+  const uno = `<button class="btn b2" data-a="gestos">${T.gestos}<small>${T.gestosSub}</small></button>`.replace("btn b2", pend || mim || S.modo === "canto" ? "btn b2" : "btn grande"), grupo = `<button class="btn ${!pend && !mim && S.modo === "canto" ? "grande" : "b2"}" data-a="cantar">${T.cantar}${pend || mim ? "" : `<small>${T.cantarSub}</small>`}</button>`;
   pintar(`<div class="casa"><div class="marca"><b>Maicito</b>${lenguas()}<button class="ico" data-a="ajustes" aria-label="${T.ajustes}">${I.ajuste}</button></div>
   <div class="letrero"><h1>¡Lotería!</h1><p>${T.lema}</p></div>
   <button class="mesa" id="mesa" data-a="muestra" aria-label="${T.muestra}"></button>
-  ${pend ? `<button class="btn grande" data-a="retomar">${I.sigue}${T.seguirPartida(c.i + 1, c.mazo.length, c.juego === "loteria" ? "" : "Bingo")}</button><div class="fila">${uno}${grupo}</div>` : S.modo === "canto" ? grupo + uno : uno + grupo}
+  ${mim ? `<button class="btn grande" data-a="retomarGestos">${I.sigue}${T.seguirMimica(...Ges.van(S.mimica))}</button><div class="fila">${uno}${grupo}</div>` : pend ? `<button class="btn grande" data-a="retomar">${I.sigue}${nombrePend()}</button><div class="fila">${uno}${grupo}</div>` : S.modo === "canto" ? grupo + uno : uno + grupo}
   <div class="fila ligas"><button class="liga" data-a="bingo">${T.bingoNum}</button><button class="liga" data-a="cartones">${T.cartones}</button><button class="liga" data-a="album">${T.album} ${Object.keys(S.album).length}/54</button></div></div>`);
   repartirInicio();
 }
@@ -63,7 +67,7 @@ const porId = id => CARTAS.find(c => c.id === id);
 const lenguas = () => `<div class="idiomas" role="group" aria-label="${T.idioma}">${IDIOMAS.map(([l, n]) => `<button data-a="idioma" data-v="${l}" aria-pressed="${S.idioma === l}">${n}</button>`).join("")}</div>`;
 function intro() {
   vista = "intro"; quitarHoja();
-  pintar(`<div class="marca sola"><b>Maicito</b>${lenguas()}</div><div class="medio"><div class="abuela" aria-hidden="true">${img("_actua1", false)}${img("_actua2", false)}</div><h2>${T.introTit}</h2><p>${T.gestosSub}</p></div><div class="pie"><button class="btn grande" data-a="gestos">${T.probar}</button><button class="liga" data-a="saltar">${T.saltar}</button></div>`);
+  pintar(`<div class="marca sola"><b>Maicito</b>${lenguas()}</div><div class="medio"><div class="abuela" aria-hidden="true">${img("_actua1", false)}${img("_actua2", false)}</div><h2>${T.introTit}</h2><p>${T.gestosSub}</p></div><div class="pie"><button class="btn grande" data-a="gestos">${T.probar}</button><button class="btn b2" data-a="cantar">${T.cantar}</button><button class="liga" data-a="saltar">${T.saltar}</button></div>`);
 }
 const PRUEBA = { carton: ["pera", "rana", "arpa", "sol", "sirena", "luna", "rosa", "gallo", "tambor"], sale: ["sol", "corona", "sirena", "luna"] }; // la corona no está en el cartón: también hay que aprender a esperar
 let P = null;
@@ -89,28 +93,30 @@ let oyendo = false;
 async function muestra() { if (!frente || oyendo) return; oyendo = true; try { await oir(frente); } finally { oyendo = false; } }
 
 /* ---------- Cantar lotería o bingo ---------- */
-const K = new Cantador({ voz: V, esperar, guardar: f => { S.canto = { ...f, t: Date.now() }; guardar(); }, cambio: () => vista === "canto" && canto() });
+const K = new Cantador({ voz: V, esperar, guardar: f => { S.ritmo = f.ritmo; S.dichos = f.dichos; if (f.i >= 0) S.canto = { ...f, t: Date.now() }; guardar(); }, cambio: () => vista === "canto" && canto() });
+if (["lento", "normal", "rapido", "mano"].includes(S.ritmo)) K.ritmo = S.ritmo; if (S.dichos === false) K.dichos = false;
 let ultima = 0, mandoVolver = false; const esLoteria = () => K.juego === "loteria";
 const ajusteVoz = () => `<div class="seg" role="group" aria-label="${T.ritmo}">${["lento", "normal", "rapido", "mano"].map(x => `<button data-a="ritmo" data-v="${x}" aria-pressed="${K.ritmo === x}">${x === "mano" ? T.aMano : T[x]}</button>`).join("")}</div><button class="caja" role="checkbox" data-a="dichos" aria-checked="${K.dichos}"><i></i>${esLoteria() ? T.dichos : T.doble}</button>`;
 /** En familia, cada partida se gana con otra figura; quien llega a tres partidas gana el torneo. */
 const FIGS = ["linea", "esquinas", "equis", "lleno"], TORNEO = 3, figura = () => FIGS[(S.fig || 0) % FIGS.length], otraFigura = () => { S.fig = ((S.fig || 0) + 1) % FIGS.length; guardar(); };
 function antes() { // antes de empezar
-  ultima = 0; const n = [75, 90], otra = S.puntosDia === hoy() && Object.keys(S.puntos).length > 0; // ya jugaron una: que limpien y vean la figura nueva
-  pintar(`${barra("atras", "inicio", T.atras)}<div class="medio"><div class="abanico" aria-hidden="true">${esLoteria() ? ["sol", "gallo", "luna"].map(id => carta(CARTAS.find(c => c.id === id))).join("") : (K.total === 75 ? ["B 7", "N 34", "O 71"] : ["7", "34", "88"]).map(x => `<b>${x}</b>`).join("")}</div><h2>${otra ? T.limpien : esLoteria() ? T.listoTit : T.listoB}</h2><p>${T.listoSub}</p><div class="fila ligas">${otra ? "" : `<button class="liga" data-a="cartones">${T.sinCartones}</button>`}${VOCES && esLoteria() ? `<button class="liga" data-a="voces">${T.vozTit}</button>` : ""}</div></div><div class="pie${esLoteria() ? " larga" : ""}">${esLoteria() ? `<button class="figura${otra ? " nueva" : ""}" data-a="otraFigura">${forma(figura())}<span><small>${T.seGana}</small>${T.formas[figura()]}</span><em>${T.cambiar1}</em></button>` : `<div class="seg">${n.map(x => `<button data-a="bolas" data-v="b${x}" aria-pressed="${K.total === x}">${T.bolas(x)}</button>`).join("")}</div>`}${ajusteVoz()}<button class="btn" data-a="empezar">${T.empezar}</button></div>`);
+  ultima = 0; const n = [75, 90], otra = reciente(S.puntosT) && Object.keys(S.puntos).length > 0; // ya jugaron una: que limpien y vean la figura nueva
+  pintar(`${barra("atras", "inicio", T.atras)}<div class="medio"><div class="abanico" aria-hidden="true">${esLoteria() ? ["sol", "gallo", "luna"].map(id => carta(CARTAS.find(c => c.id === id))).join("") : (K.total === 75 ? ["B 7", "N 34", "O 71"] : ["7", "34", "88"]).map(x => `<b>${x}</b>`).join("")}</div><h2>${otra ? T.limpien : esLoteria() ? T.listoTit : T.listoB}</h2><p>${T.listoSub}</p><div class="fila ligas">${otra || K.total === 90 ? "" : `<button class="liga" data-a="cartones">${T.sinCartones}</button>`}${VOCES && esLoteria() ? `<button class="liga" data-a="voces">${T.vozTit}</button>` : ""}</div></div><div class="pie${esLoteria() ? " larga" : ""}">${esLoteria() ? `<button class="figura${otra ? " nueva" : ""}" data-a="otraFigura">${forma(figura())}<span><small>${T.seGana}</small>${T.formas[figura()]}</span><em>${T.cambiar1}</em></button>` : `<div class="seg">${n.map(x => `<button data-a="bolas" data-v="b${x}" aria-pressed="${K.total === x}">${T.bolas(x)}</button>`).join("")}</div>`}${ajusteVoz()}<button class="btn" data-a="empezar">${T.empezar}</button></div>`);
 }
 /** Arriba: por dónde va y con qué se gana; en pausa, que se note de lejos. */
-const titulo = () => K.estado === "fin" && K.i + 1 === K.total ? (esLoteria() ? T.finTit : T.finB) : K.estado === "pausa" ? `<mark>${T.enPausa}</mark>` : T.de(K.i + 1, K.total) + (esLoteria() ? `<small>${T.formas[figura()]}</small>` : "");
+const titulo = () => K.estado === "fin" && K.i + 1 === K.total ? (esLoteria() ? T.finTit : T.finB) : K.estado === "pausa" ? `<mark>${T.enPausa} · ${K.i + 1}/${K.total}</mark>` : T.de(K.i + 1, K.total) + (esLoteria() ? `<small>${T.formas[figura()]}</small>` : "");
+const quieto = () => app.querySelector(".canto")?.classList.toggle("quieto", K.estado !== "cantando"); // en pausa hay más botones y menos lugar para la carta
 function canto() {
   vista = "canto"; const n = K.actual, lot = esLoteria(), c = lot ? POR_N[n] : null;
   if (!n) return antes();
   if (K.estado === "sinsonido") { ultima = 0; return pintar(`${barra("equis", "cerrarCanto", T.cerrar)}<div class="medio"><h2>${T.sinTit}</h2><p>${T.sinSub}</p></div><div class="pie"><button class="btn" data-a="empezar">${T.sinBtn}</button></div>`); }
-  if (ultima === n && app.querySelector("#mandos")) { app.querySelector(".barra .t").innerHTML = titulo(); document.getElementById("mandos").innerHTML = mandos(); return; } // misma carta: no repetir la animación
+  if (ultima === n && app.querySelector("#mandos")) { app.querySelector(".barra .t").innerHTML = titulo(); document.getElementById("mandos").innerHTML = mandos(); quieto(); return; } // misma carta: no repetir la animación
   ultima = n; const antesDe = K.cantadas.slice(-5, -1).reverse();
   pintar(`${barra("equis", "cerrarCanto", T.cerrar, titulo(), lot ? `<span class="nada centro" role="img" aria-label="${T.formas[figura()]}">${forma(figura())}</span>` : undefined)}<div class="canto">
   ${lot ? carta(c) : `<div class="carta bola" style="--papel:var(--hueso)">${K.total === 75 ? `<span class="l">${letra(n)}</span>` : ""}<span class="n">${n}</span>${antesDe.length ? `<span class="antes">${antesDe.slice(0, 3).map(m => (K.total === 75 ? letra(m) + " " : "") + m).join(" · ")}</span>` : ""}</div>`}
-  ${lot ? `<p class="dic">${tra(c) || (K.dichos ? c.dicho : "")}</p>` : ""}
+  ${lot ? `<p class="dic">${dic(c)}</p>` : ""}
   ${lot ? `<button class="tira" data-a="vistas" aria-label="${T.salieron(K.i + 1)}">${antesDe.map(m => `<span ${papel(POR_N[m].id)}>${img(POR_N[m].id)}<small${osc(POR_N[m].id) ? ' style="color:var(--hueso)"' : ""}>${corto(POR_N[m])}</small></span>`).join("")}${K.i > 4 ? `<em>+${K.i - 4}</em>` : ""}</button>` : tablero()}<div id="mandos" style="display:contents">${mandos()}</div></div>`, c?.id ?? colorBola(n));
-  V.adelantar([K.mazo[K.i + 1], K.mazo[K.i + 2]].filter(Boolean).flatMap(m => K.clips(m)));
+  quieto(); V.adelantar([K.mazo[K.i + 1], K.mazo[K.i + 2]].filter(Boolean).flatMap(m => K.clips(m)));
 }
 /** Bingo: el tablero completo, siempre a la vista, como en los salones. */
 function tablero() {
@@ -118,6 +124,8 @@ function tablero() {
   return `<div class="tablero${b75 ? " t75" : ""}" role="img" aria-label="${T.salieron(K.i + 1)}">${Array.from({ length: K.total }, (_, i) => `${b75 && i % 15 === 0 ? `<b>${"BINGO"[i / 15]}</b>` : ""}<i class="${i + 1 === K.actual ? "hoy" : ya.has(i + 1) ? "ya" : ""}">${i + 1}</i>`).join("")}</div>`;
 }
 function vistas() { hoja(`<h2>${T.salieron(K.i + 1)}</h2><div class="rev">${[...K.cantadas].reverse().map(n => { const c = POR_N[n]; return `<button disabled ${papel(c.id)}>${img(c.id)}<span${osc(c.id) ? ' style="color:var(--hueso)"' : ""}>${corto(c)}</span></button>`; }).join("")}</div><button class="btn" data-a="cerrarHoja">${T.cerrar}</button>`); }
+/** Bajo la carta: su nombre en el idioma de quien juega y el dicho en español, tal como se oye. */
+const dic = c => !tra(c) ? (K.dichos ? c.dicho : "") : tra(c) + (K.dichos ? `<small lang="es">${c.dicho}</small>` : "");
 const mandos = () => { const va = K.estado === "cantando", fin = K.estado === "fin"; const amano = K.ritmo === "mano"; return `${(va && !amano) || fin ? "" : ajusteVoz()}${fin ? "" : `<div class="fila"><button class="btn b2" data-a="repetir">${I.repite}${T.repetir}</button>${va && amano ? `<button class="btn" data-a="sigue"${K.oida ? "" : " disabled"}>${I.salta}${T.sigue}</button>` : `<button class="btn b2" data-a="${va ? "pausa" : "empezar"}">${va ? I.pausa + T.pausa : I.sigue + T.seguir}</button>`}</div>`}<button class="btn rojo" data-a="loteria">${esLoteria() ? T.loteria : T.gritaBingo}</button>`; };
 
 /* Revisar el cartón ganador */
@@ -131,9 +139,9 @@ function revisar() {
   hoja(`<h2>${T.revisar}</h2><p>${lot ? T.revisarSub : T.tocar}</p><div class="rev${lot ? (celdas.length < 13 ? " pocas" : "") : " nums " + K.juego}">${celdas.join("")}</div><div class="fila">${K.estado === "fin" ? "" : `<button class="btn b2" data-a="falsa">${T.falsa}</button>`}<button class="btn" data-a="gano">${T.gano}</button></div>`);
 }
 function ganador() {
-  if (S.puntosDia !== hoy()) { S.puntos = {}; S.puntosDia = hoy(); }
+  if (!reciente(S.puntosT)) S.puntos = {};
   const g = Object.entries(S.puntos).sort((a, b) => b[1] - a[1]);
-  hoja(`<h2>${T.quien}</h2>${g.length ? `<div class="gente">${g.map(([n, p]) => `<button data-a="punto" data-v="${esc(n)}">${esc(n)}${granos(p)}</button>`).join("")}</div>` : ""}<form data-f="punto"><input name="n" maxlength="18" placeholder="${T.nombre}" aria-label="${T.nombre}" autocomplete="off"><button class="btn">${T.agregar}</button></form><button class="liga" style="align-self:flex-start;padding-left:0" data-a="empate">${T.empate}</button>${pieGanador()}`);
+  hoja(`<h2>${T.quien}</h2>${g.length ? `<div class="gente">${g.map(([n, p]) => `<button data-a="punto" data-v="${esc(n)}">${esc(n)}${granos(p)}</button>`).join("")}</div>` : ""}<form data-f="punto"><input name="n" maxlength="30" placeholder="${T.nombre}" aria-label="${T.nombre}" autocomplete="off"><button class="btn">${T.agregar}</button></form><button class="liga" style="align-self:flex-start;padding-left:0" data-a="empate">${T.empate}</button>${pieGanador()}`);
 }
 let D = []; // desempate: una carta para cada quien, gana la más alta
 async function desempate(nuevo) {
@@ -142,7 +150,8 @@ async function desempate(nuevo) {
 }
 let ultPunto = ""; // por si se anotó a quien no era
 const corrige = () => { if (--S.puntos[ultPunto] < 1) delete S.puntos[ultPunto]; ultPunto = ""; guardar(); ganador(); };
-const punto = n => { n = n.trim(); if (!n) return; ultPunto = n; S.puntos[n] = (S.puntos[n] || 0) + 1; if (S.puntos[n] >= TORNEO) return torneo(n); guardar(); marcador(); };
+const llano = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); // «ana» y «Ana» son la misma
+const punto = n => { n = n.trim(); if (!n) return; n = Object.keys(S.puntos).find(x => llano(x) === llano(n)) || n; S.puntosT = Date.now(); ultPunto = n; S.puntos[n] = (S.puntos[n] || 0) + 1; if (S.puntos[n] >= TORNEO) return torneo(n); guardar(); marcador(); };
 const granos = p => `<span class="van">${Array.from({ length: TORNEO }, (_, i) => `<i class="maiz${i < p ? "" : " no"}"></i>`).join("")}</span>`, pieGanador = () => `<div class="fila"><button class="btn b2" data-a="terminar">${T.salir}</button><button class="btn" data-a="otraCanto">${T.otraPartida}</button></div>`;
 function marcador() { const g = Object.entries(S.puntos).sort((a, b) => b[1] - a[1]); hoja(`<h2>${T.marcador}</h2><p>${T.hastaTres}</p><div class="puestos">${g.map(([n, p]) => `<div><b>${esc(n)}</b>${granos(p)}</div>`).join("")}</div>${ultPunto ? `<button class="liga" style="align-self:flex-start;padding-left:0" data-a="corrige">${T.corrige}</button>` : ""}${pieGanador()}`); }
 function torneo(n) { S.puntos = {}; const k = S.premioFam = ((S.premioFam ?? Math.floor(Math.random() * T.premiosFam.length)) + 1) % T.premiosFam.length; guardar(); V.efecto("gana"); lluvia(); N.vibra(true); hoja(`<h2>${T.ganoTorneo(esc(n))}</h2><div class="granos">${'<i class="maiz"></i>'.repeat(TORNEO)}</div><p class="deben">${T.premiosFam[k]}</p>${pieGanador()}`); }
@@ -162,20 +171,21 @@ async function graba() {
 }
 
 /* ---------- Lotería de gestos (gestos.js) ---------- */
-const casilla = (n, i, a) => { const c = POR_N[n]; return `<button class="cas${osc(c.id) ? " osc" : ""}" data-a="${a}" data-v="${i}" ${papel(c.id)} aria-label="${c.nombre}">${img(c.id)}<small>${corto(c)}</small></button>`; };
+const GRANO = '<span class="grano"></span>', casilla = (n, i, a, con) => { const c = POR_N[n]; return `<button class="cas${osc(c.id) ? " osc" : ""}${con ? " con" : ""}" data-a="${a}" data-v="${i}" ${papel(c.id)} aria-label="${c.nombre}">${img(c.id)}<small>${corto(c)}</small>${con ? GRANO : ""}</button>`; };
 const presta = () => ({ S, T, guardar, pintar, barra, img, tra, quitarHoja, vista: x => { vista = x; } });
 
 /* ---------- Cartones ---------- */
-let C = null; // 9 o 16 figuras, o 25 casillas de bingo con la del centro libre
+let C = [9, 16, 25].includes(S.cart?.c?.length) && Array.isArray(S.cart.m) ? S.cart : null, deAntes = false; // m: casillas con maíz; 9 o 16 figuras, o 25 casillas de bingo con la del centro libre
 const repartirCarton = n => n < 25 ? J.carton(n, azar) : J.cartonBingo(azar);
-const carton = a => `<div class="cart${C.c.length === 16 ? " c16" : C.c.length === 25 ? " c25" : ""}"${a ? "" : ' style="pointer-events:none"'}>${C.c.length < 25 ? C.c.map((n, i) => casilla(n, i, a)).join("") : [..."BINGO"].map(l => `<b>${l}</b>`).join("") + C.c.map(n => n ? `<button class="cas" data-a="${a}">${n}</button>` : `<button class="cas con" data-a="" aria-label="${T.libre}"><span class="grano"></span></button>`).join("")}</div>`;
-function cartones(nuevo = true) {
-  vista = "cartones"; N.despierta(false); if (nuevo) C = { c: repartirCarton(C?.c.length || 9) };
-  pintar(`${barra("atras", "inicio", T.atras, T.cartTit)}<div class="mano"><div class="seg">${[9, 16, 25].map(n => `<button data-a="tam" data-v="${n}" aria-pressed="${C.c.length === n}">${T["c" + n]}</button>`).join("")}</div><div class="marco">${carton("")}</div><button class="btn" data-a="usar">${T.usar}</button><div class="fila"><button class="btn b2" data-a="otroCarton">${T.cambiar}</button><button class="btn b2" data-a="mandar">${T.mandar}</button></div></div>`);
+const reparte = n => { C = S.cart = { c: repartirCarton(n), m: [] }; guardar(); };
+const carton = a => `<div class="cart${C.c.length === 16 ? " c16" : C.c.length === 25 ? " c25" : ""}"${a ? "" : ' style="pointer-events:none"'}>${C.c.length < 25 ? C.c.map((n, i) => casilla(n, i, a, C.m.includes(i))).join("") : [..."BINGO"].map(l => `<b>${l}</b>`).join("") + C.c.map((n, i) => n ? `<button class="cas${C.m.includes(i) ? " con" : ""}" data-a="${a}" data-v="${i}">${n}${C.m.includes(i) ? GRANO : ""}</button>` : `<button class="cas con" data-a="" aria-label="${T.libre}"><span class="grano"></span></button>`).join("")}</div>`;
+function cartones(nuevo = false) { // el cartón y sus maíces se guardan: solo cambian si la persona pide otro
+  vista = "cartones"; N.despierta(false); if (nuevo || !C) reparte(C?.c.length || 9);
+  pintar(`${barra("atras", "salirCartones", T.atras, T.cartTit)}<div class="mano"><div class="seg">${[9, 16, 25].map(n => `<button data-a="tam" data-v="${n}" aria-pressed="${C.c.length === n}">${T["c" + n]}</button>`).join("")}</div><div class="marco">${carton("")}</div><button class="btn" data-a="usar">${T.usar}</button><div class="fila"><button class="btn b2" data-a="otroCarton">${T.cambiar}</button><button class="btn b2" data-a="mandar">${T.mandar}</button></div></div>`);
 }
 function usar() {
   vista = "usar"; N.despierta(true); V.despertar();
-  pintar(`${barra("atras", "volverCartones", T.atras)}<div class="mano"><p style="text-align:center">${T.usarSub}</p><div class="marco">${carton("grano")}</div><button class="btn b2" data-a="limpiar">${T.limpiar}</button></div>`);
+  pintar(`${barra("atras", "volverCartones", T.atras)}<div class="mano"><p style="text-align:center">${C.c.length === 25 ? T.usarSubB : T.usarSub}</p><div class="marco">${carton("grano")}</div><button class="btn b2" data-a="limpiar">${T.limpiar}</button></div>`);
 }
 async function lienzo(c) { // el cartón como imagen, para WhatsApp o para imprimir
   const lado = Math.sqrt(c.length), W = 1080, bin = lado === 5, cw = (W - 100) / lado, ch = bin ? cw : cw * 1.16, y0 = bin ? 230 : 150, H = Math.round(y0 + ch * lado + 70), l = document.createElement("canvas"); l.width = W; l.height = H; const x = l.getContext("2d"), tinta = "#1D1916";
@@ -218,12 +228,12 @@ async function privacidad() { // el mismo archivo sirve como página pública pa
 const oir = async n => { await V.despertar(); return V.decir(["n" + n, "d" + n]); };
 const irCanto = async juego => { S.modo = "canto"; guardar(); await V.despertar(); K.nueva(juego); K.estado = "lista"; vista = "canto"; ultima = 0; canto(); V.adelantar([JUEGOS[juego].inicio, ...K.mazo.slice(0, 2).flatMap(n => K.clips(n))]); };
 const A = {
-  inicio, ajustes: () => ajustes(), privacidad, como: () => practica(), practica, prueba: e => prueba(+e.dataset.v, e), gritaPrueba, familiaYa: () => { quitarHoja(); escampa(); irCanto("loteria"); }, saltar: () => { P = null; quitarHoja(); S.visto = true; guardar(); inicio(); }, album, cartones: () => cartones(true), volverCartones: () => cartones(false), cerrarHoja: quitarHoja, muestra, oir: e => oir(+e.dataset.v),
-  cantar: () => irCanto("loteria"), bingo: () => irCanto(S.bolas || "b75"), bolas: e => { S.bolas = e.dataset.v; guardar(); K.nueva(S.bolas); antes(); },
-  retomar: async () => { await V.despertar(); if (!K.restaurar(S.canto)) return irCanto("loteria"); vista = "canto"; ultima = 0; N.despierta(true); K.seguir(); },
-  empezar: async e => { if (K.i < 0 && e) e.disabled = true; N.despierta(true); await V.despertar(); if (K.estado === "sinsonido") { ultima = 0; await V.revivir(); K.estado = "pausa"; K.oida = false; } K.seguir(); },
+  inicio, ajustes: () => ajustes(), privacidad, como: () => practica(), practica, prueba: e => prueba(+e.dataset.v, e), gritaPrueba, familiaYa: () => { quitarHoja(); escampa(); irCanto("loteria"); }, saltar: () => { P = null; quitarHoja(); S.visto = true; guardar(); inicio(); }, album, cartones: () => { deAntes = vista === "canto"; const b = K.juego !== "loteria"; if (deAntes && C && b !== (C.c.length === 25)) reparte(b ? 25 : 9); if (deAntes && b && !C) reparte(25); cartones(); }, salirCartones: () => deAntes ? irCanto(K.juego) : inicio(), volverCartones: () => cartones(false), cerrarHoja: quitarHoja, muestra, oir: e => oir(+e.dataset.v),
+  cantar: () => { S.visto = true; irCanto("loteria"); }, bingo: () => irCanto(S.bolas || "b75"), bolas: e => { S.bolas = e.dataset.v; guardar(); K.nueva(S.bolas); antes(); },
+  empezarNueva: () => { quitarHoja(); S.canto = null; A.empezar(app.querySelector('[data-a="empezar"]')); }, retomar: async () => { quitarHoja(); await V.despertar(); if (!K.restaurar(S.canto)) return irCanto("loteria"); vista = "canto"; ultima = 0; N.despierta(true); K.seguir(); },
+  empezar: async e => { if (K.i < 0 && e && medias()) return pregunta(nombrePend(), "retomar", "empezarNueva"); if (K.i < 0 && e) e.disabled = true; N.despierta(true); await V.despertar(); if (K.estado === "sinsonido") { ultima = 0; await V.revivir(); K.estado = "pausa"; K.oida = false; } K.seguir(); },
   pausa: () => K.pausar(), repetir: async () => { await V.despertar(); K.repetir(); },
-  ritmo: e => K.ajustar({ ritmo: e.dataset.v }), dichos: () => { K.ajustar({ dichos: !K.dichos }); const d = app.querySelector(".dic"); if (d && S.idioma === "es") d.textContent = K.dichos ? POR_N[K.actual].dicho : ""; },
+  ritmo: e => K.ajustar({ ritmo: e.dataset.v }), dichos: () => { K.ajustar({ dichos: !K.dichos }); const d = app.querySelector(".dic"); if (d) d.innerHTML = dic(POR_N[K.actual]); },
   sigue: () => K.siguiente(), empate: () => desempate(true), otroEmpate: () => desempate(), volverGanador: ganador,
   loteria: revisar, vistas, falsa: () => { quitarHoja(); K.seguir(); }, marca: e => { e.classList.toggle("ok"); V.efecto("maiz"); },
   gano: () => { V.efecto("gana"); lluvia(); N.vibra(true); K.poner("fin"); ganador(); }, punto: e => punto(e.dataset.v), corrige,
@@ -231,13 +241,13 @@ const A = {
   vozUsa: e => { S.voz = S.voz === false; Voz.encender(S.voz); for (let n = 1; n < 55; n++) V.olvidar(n); e.setAttribute("aria-checked", S.voz); guardar(); }, vozBorrar: () => hoja(`<h2>${T.vozSeguro}</h2><div class="fila"><button class="btn b2" data-a="siVozBorrar">${T.si}</button><button class="btn" data-a="cerrarHoja">${T.no}</button></div>`), siVozBorrar: async () => { await Voz.borrarTodo(); for (let n = 1; n < 55; n++) V.olvidar(n); voces(); },
   otraCanto: async () => { quitarHoja(); otraFigura(); await alTerminar(); K.nueva(); K.estado = "lista"; escampa(); canto(); }, terminar: async () => { quitarHoja(); await alTerminar(); K.nueva(); S.canto = null; guardar(); inicio(); },
   cerrarCanto: () => { K.pausar(); inicio(); },
-  gestos: () => { S.visto = true; guardar(); V.despertar(); Ges.iniciar(presta()); }, verGestos: () => Ges.ver(), voltear: () => Ges.voltear(), salirGestos: () => hoja(`<h2>${T.salirGes}</h2><div class="fila"><button class="btn b2" data-a="dejarGestos">${T.siSalir}</button><button class="btn" data-a="cerrarHoja">${T.seguirGes}</button></div>`), actuar: e => Ges.actuar(+e.dataset.v), dejarGestos: () => { Ges.parar(); quitarHoja(); inicio(); }, finGestos: async () => { await alTerminar(); inicio(); }, otraGestos: async () => { await alTerminar(); Ges.iniciar(presta()); },
-  tam: e => { C = { c: repartirCarton(+e.dataset.v) }; cartones(false); }, otroCarton: () => cartones(true), usar, mandar: () => hoja(`<h2>${T.mandar}</h2><button class="btn" data-a="mandar1">${T.uno}</button><button class="btn" data-a="mandarPdf">${T.ocho}</button><button class="btn b2" data-a="cerrarHoja">${T.atras}</button>`), mandar1: async () => { await N.compartir((await lienzo(C.c)).toDataURL("image/png"), "carton-maicito.png", T.mandarTxt); quitarHoja(); },
+  gestos: () => Ges.sirve(S.mimica) ? pregunta(T.seguirMimica(...Ges.van(S.mimica)), "retomarGestos", "gestosNueva") : A.gestosNueva(), gestosNueva: () => { S.mimica = null; S.visto = true; guardar(); V.despertar(); Ges.iniciar(presta()); }, retomarGestos: () => { V.despertar(); Ges.retomar(presta()); }, verGestos: () => Ges.ver(), voltear: () => Ges.voltear(), salirGestos: () => hoja(`<h2>${T.salirGes}</h2>${S.mimica ? `<p>${T.salirGesSub}</p>` : ""}<div class="fila"><button class="btn b2" data-a="dejarGestos">${T.siSalir}</button><button class="btn" data-a="cerrarHoja">${T.seguirGes}</button></div>`), actuar: e => Ges.actuar(+e.dataset.v), dejarGestos: () => { Ges.parar(); quitarHoja(); inicio(); }, finGestos: async () => { await alTerminar(); inicio(); }, otraGestos: async () => { await alTerminar(); Ges.iniciar(presta()); },
+  tam: e => { if (+e.dataset.v !== C.c.length) reparte(+e.dataset.v); cartones(); }, otroCarton: () => cartones(true), usar, mandar: () => hoja(`<h2>${T.mandar}</h2><button class="btn" data-a="mandar1">${T.uno}</button><button class="btn" data-a="mandarPdf">${T.ocho}</button><button class="btn b2" data-a="cerrarHoja">${T.atras}</button>`), mandar1: async () => { await N.compartir((await lienzo(C.c)).toDataURL("image/png"), "carton-maicito.png", T.mandarTxt); quitarHoja(); },
   mandarPdf: async e => { e.disabled = true; e.textContent = T.preparando; try { await N.compartir(await impresos(), "cartones-maicito.pdf", T.mandarTxt); } catch { avisar(T.noPdf); } quitarHoja(); },
-  grano: e => { const g = e.querySelector(".grano"); e.classList.toggle("con", !g); if (g) g.remove(); else { e.insertAdjacentHTML("beforeend", '<span class="grano"></span>'); V.efecto("maiz"); N.vibra(); } if (app.querySelectorAll(".grano").length === C.c.length) { V.efecto("gana"); lluvia(); avisar(T.ganaste); } }, limpiar: () => app.querySelectorAll(".grano").forEach(g => { g.parentNode.classList.remove("con"); g.remove(); }),
+  grano: e => { const g = e.querySelector(".grano"), i = +e.dataset.v; C.m = C.m.filter(x => x !== i); if (!g) C.m.push(i); guardar(); e.classList.toggle("con", !g); if (g) g.remove(); else { e.insertAdjacentHTML("beforeend", '<span class="grano"></span>'); V.efecto("maiz"); N.vibra(); } if (app.querySelectorAll(".grano").length === C.c.length) { V.efecto("gana"); lluvia(); avisar(T.ganaste); } }, limpiar: () => { C.m = []; guardar(); usar(); },
   musica: e => { S.musica = S.musica === false; e.setAttribute("aria-checked", S.musica); guardar(); },
   idioma: e => { idioma(e.dataset.v); guardar(); vista === "intro" ? intro() : inicio(); }, borrar: () => hoja(`<h2>${T.seguro}</h2><div class="fila"><button class="btn b2" data-a="siBorrar">${T.si}</button><button class="btn" data-a="cerrarHoja">${T.no}</button></div>`),
-  siBorrar: () => { Voz.borrarTodo(); for (let n = 1; n < 55; n++) V.olvidar(n); for (const k of Object.keys(S)) if (k !== "idioma") delete S[k]; Object.assign(S, { album: {}, puntos: {}, canto: null }); guardar(); quitarHoja(); inicio(); },
+  siBorrar: () => { Voz.borrarTodo(); for (let n = 1; n < 55; n++) V.olvidar(n); for (const k of Object.keys(S)) if (!["idioma", "musica", "ritmo", "dichos", "visto", "voz"].includes(k)) delete S[k]; C = null; K.nueva(); Object.assign(S, { album: {}, puntos: {}, canto: null }); guardar(); quitarHoja(); inicio(); },
 };
 addEventListener("click", e => { if (performance.now() < firme && e.target.closest(".velo")) return; const b = e.target.closest("[data-a]"); if (b?.dataset.a) A[b.dataset.a]?.(b); else if (e.target.classList.contains("velo") && document.querySelector('.velo [data-a="cerrarHoja"]')) quitarHoja(); });
 addEventListener("submit", e => { e.preventDefault(); if (e.target.dataset.f === "punto") punto(e.target.elements.n.value); });

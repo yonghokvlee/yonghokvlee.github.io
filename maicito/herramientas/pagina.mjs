@@ -3,7 +3,7 @@ import { cp, mkdir, readdir, readFile, writeFile, rm } from "fs/promises"; impor
 const W = fileURLToPath(new URL("../www/", import.meta.url)), D = process.argv[2].replace(/\/?$/, "/"); await mkdir(D, { recursive: true });
 const paquete = {}; for (const c of ["voz", "musica", "cartas"]) for (const f of await readdir(W + c)) paquete[`${c}/${f}`] = (await readFile(W + c + "/" + f)).toString("base64");
 await writeFile(D + "paquete.json", JSON.stringify(paquete));
-for (const f of await readdir(W)) if (/\.(js|css|svg)$/.test(f)) await cp(W + f, D + f); for (const f of ["abril.woff2", "archivo.woff2"]) await cp(W + "letras/" + f, D + f); await cp(W + "privacidad.html", D + "privacidad.html"); await cp(W + "terceros/confetti.js", D + "confetti.js");
+for (const f of await readdir(W)) if (/\.(js|css|svg)$/.test(f)) await cp(W + f, D + f); for (const f of ["abril.woff2", "archivo.woff2"]) await cp(W + "letras/" + f, D + f); await cp(W + "privacidad.html", D + "privacidad.html"); await cp(W + "terceros/confetti.js", D + "confetti.js"); for (const f of ["jspdf.js", "jspdf-LICENSE.txt"]) await cp(W + "terceros/" + f, D + "terceros/" + f);
 for (const f of ["grano.webp", "papel.png"]) await cp(W + "cartas/" + f, D + f);
 await writeFile(D + "estilo.css", (await readFile(W + "estilo.css", "utf8")).replaceAll("letras/", "").replaceAll("cartas/", "")); await writeFile(D + "lluvia.js", (await readFile(W + "lluvia.js", "utf8")).replace("./terceros/", "./"));
 await writeFile(D + "app.js", (await readFile(W + "app.js", "utf8")).replace('src="cartas/${id}${chica ? "-p" : ""}.webp"', 'src="${CARTA(`cartas/${id}${chica ? "-p" : ""}.webp`)}"').replace("im.src = `cartas/${q.id}.webp`", "im.src = CARTA(`cartas/${q.id}.webp`)"));

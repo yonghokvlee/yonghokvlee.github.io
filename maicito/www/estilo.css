@@ -157,3 +157,5 @@ body::after { content: ""; position: fixed; inset: 0; background: url(cartas/pap
 details.nota summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
 @media (max-height: 640px) { .tapa.revancha, .tapa.si:not(.fue) { gap: 7px; font-size: 36px; } }
 @media (max-height: 640px) { .secreta .quien { margin-bottom: 0; } .secreta.con h2 { font-size: 27px; } }
+.dic small { display: block; font-size: 16px; font-weight: 500; font-style: italic; margin-top: 2px; } .barra mark { white-space: nowrap; font-size: 18px; } .gente button, .puestos b, .hoja h2 { overflow-wrap: anywhere; } .gente button { max-width: 100%; text-align: left; }
+@media (max-height: 690px) { .medio .abuela { width: min(46vw, 25dvh); } .medio .abanico .carta { width: 88px; } .medio .abanico b { width: 78px; height: 78px; font-size: 24px; } .medio .abanico { margin-bottom: 2px; } .pie.larga { gap: 7px; } .quieto .bola { flex-direction: row; align-items: center; } .quieto .bola .n { font-size: 12dvh; } .quieto .bola .l { font-size: 12dvh; margin: 0 14px 0 0; } .quieto .bola .antes { display: none; } }

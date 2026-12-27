@@ -14,7 +14,11 @@ export async function despierta(si) {
 /** Un toque corto en la mano. Solo en lo que uno hace o gana: el teléfono que canta está sobre la mesa y ahí vibrar haría ruido. */
 export function vibra(fuerte = false) { try { if (nativo) plugin("Haptics")[fuerte ? "notification" : "impact"](fuerte ? { type: "SUCCESS" } : { style: "LIGHT" }).catch(() => {}); else navigator.vibrate?.(fuerte ? [40, 60, 40] : 12); } catch {} }
 export function alVolver(sale, vuelve) { document.addEventListener("visibilitychange", () => document.hidden ? sale() : vuelve()); }
-export function botonAtras(f) { if (nativo) plugin("App").addListener("backButton", () => { if (!f()) plugin("App").exitApp(); }); else addEventListener("keydown", e => { if (e.key === "Escape") f(); }); }
+export function botonAtras(f) { if (nativo) plugin("App").addListener("backButton", () => { if (!f()) plugin("App").exitApp(); }); else {
+  addEventListener("keydown", e => { if (e.key === "Escape") f(); });
+  // En el navegador, "atrás" hace lo mismo que en la app: una página de reserva lo recibe y se vuelve a poner.
+  const pon = () => history.pushState({ maicito: 1 }, ""); addEventListener("click", pon, { once: true }); addEventListener("popstate", () => { if (f()) pon(); else history.back(); });
+} }
 export async function compartirTexto(text) {
   try { if (nativo) return void await plugin("Share").share({ text }); if (navigator.share) return void await navigator.share({ text }); await navigator.clipboard.writeText(text); return "copiado"; } catch {}
 }
