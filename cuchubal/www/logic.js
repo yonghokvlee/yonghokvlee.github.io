@@ -89,7 +89,7 @@ export const debts = g => g.people.map(p => {
   return { p, rounds, a: r2(rounds.reduce((s, x) => s + x.a, 0)) };
 }).filter(d => d.a);
 /** De quién es el dinero que falta del turno r: null si quien organiza ya lo puso de su bolsa; undefined si es de antes de usar la app. */
-export const owedTo = (g, r) => (r < (g.from || 0) ? undefined : covered(g, r) > 0 ? null : receiver(g, r));
+export const owedTo = (g, r, id) => { if (r < (g.from || 0)) return undefined; const c = covered(g, r); if (!(c > 0)) return receiver(g, r); const nuevo = x => (g.hechos || []).some(h => h.c === "alta" && h.id === x && h.r > r); return id && nuevo(id) && pendingList(g, r).filter(p => !nuevo(p.id)).reduce((s, p) => s + lack(g, p.id, r), 0) >= c - .01 ? receiver(g, r) : null; }; // lo que puso quien organiza era por quienes ya estaban, no por quien entró después
 /** Quiénes cambiaron de fecha respecto a un orden anterior. */
 export const moved = (g, antes) => g.turns.flatMap((id, i) => (antes[i] === id ? [] : [i]));
 /** Lo que quien organiza puso de su bolsa en un turno y todavía no recupera. */

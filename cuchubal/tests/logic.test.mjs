@@ -323,3 +323,15 @@ test("sexta ronda: personas sin número, entregas y adelantos", () => {
   const u = mk(); L.pay(u, "p1", 50); L.pay(u, "p1", 250); L.unpay(u, "p1", 1); eq([L.put(u, "p1", 0), L.lack(u, "p1")], [100, 0]);
   const y = mk(); y.people[1].yo = 1; assert.doesNotMatch(accountText(y, "p1", es), /Hola|me avisa/);
 });
+test("séptima ronda: nombre del grupo, cantidades y días", () => {
+  const n = readList("Cuchubal oficina Q300 15 y fin de mes\n1. Ana ✅\n2. Beto", now); eq([n.name, n.freq], ["Cuchubal oficina", "q"]);
+  eq(readList("Cuchubal Q400 mensual\n1. Rosa Q400\n2. Tito Q800\n3. Nery Q200", now).dudas, ["2. Tito Q800", "3. Nery Q200"]);
+  const d = readList("Family pool $50 weekly\n1. Kim owes $20\n2. Pat", now); eq([d.name, d.amount, d.rows[0].name, d.rows[0].late], ["Family pool", 50, "Kim", 20]);
+  const v = readList("Cuchubal grande Q100 semanal viernes\nAna (502) 5555 1212\nBeto\nLeo", now); eq([v.name, L.parseDate(v.start).getDay(), v.rows[0].name, v.rows[0].phone], ["Cuchubal grande", 5, "Ana", "50255551212"]);
+  const f = readList("familia, Q1,000 cada mes, el 15\nAbigail\nHoracio\nyo Lupe", now); eq([f.name, f.dia, f.rows.length, f.rows[2].yo, f.rows[2].name], ["Familia", 15, 3, true, "Lupe"]);
+  eq(readList("Cuchubal Q100 semanal, 20 personas\nAna\nBeto", now).son, 20);
+});
+test("la cuota que viene se dice en cada mensaje; quien entró después le debe a quien recibió", () => {
+  const g = mk(); L.setFee(g, 200, "sigue"); assert.match(sheetText(g, es), /la cuota es de Q200/);
+  const h = mk(); for (const i of [0, 1, 2]) L.toggle(h, "p" + i); L.close(h, 400); const n = L.join(h, "Nora", true); eq([L.owedTo(h, 0, "p3"), L.owedTo(h, 0, n.id)?.name], [null, "Ana"]);
+});

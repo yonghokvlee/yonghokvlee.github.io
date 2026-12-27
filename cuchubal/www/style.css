@@ -98,3 +98,4 @@ dialog .alt+.alt{margin-top:8px}
 dialog .danger+.alt,dialog .box+.hint,dialog .quien2+.hint,dialog .quien2[hidden]+.hint{margin-top:10px}
 .bar strong{display:block;min-height:2.6em;line-height:1.3}.sum{min-height:calc(4.05em + 24px)}
 dialog .chk~.go{position:sticky;bottom:0;z-index:1;box-shadow:0 -10px 0 #fff}
+dialog .desde{font-weight:800;margin:14px 0 8px}dialog .debia span{color:var(--due)}
