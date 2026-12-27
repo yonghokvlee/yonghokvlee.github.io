@@ -24,6 +24,16 @@ export const activa = g => g.fase === 'mete' && faltan(g) > 0;
 export function baja(g, px, py) {
   if (!activa(g)) return false;
   g.toco = 1;
+  if (g.cu && py > 580 && py < 680 && g.cu.l.length > 1 && !g.cu.cae) {
+    // tocó una de la fila: esa es la que se cuelga
+    const n = Math.min(4, g.cu.l.length - 1),
+      i = Math.round((px - BX) / 78 + (n - 1) / 2);
+    if (i >= 0 && i < n) {
+      g.cu.l.unshift(g.cu.l.splice(i + 1, 1)[0]);
+      S.toc();
+      return true;
+    }
+  }
   if (g.cu) soltar(g);
   else if (g.cn) g.cn.dedo = { px, x: g.cn.meta };
   else {

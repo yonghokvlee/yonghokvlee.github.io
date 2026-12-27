@@ -97,10 +97,10 @@ const L = {
     llegamos: '¡Llegamos!',
     desperto: '¡Se despertó!',
     bache: '¡BACHE!',
-    jala: '¡Pesa mucho! Para arriba',
+    jala: ['Jale', 'para arriba'],
     mal: 'Esto no llegó bien:',
     rasgado: 'Se rasgó un poco',
-    mitades: n => `Si truena, solo ${n}`,
+    mitades: n => `Si la bolsa truena, quedan ${n}`,
     cierre: n => `Cerrar con ${n}`,
     sigue: 'Otra fiesta',
     traer: 'Traer otra vez',
@@ -120,7 +120,8 @@ const L = {
     con: n => `Con esto, +${n}`,
     unos: n => `¿Y ESTOS ${n}?`,
     tronó: '¡TRONÓ!',
-    otra: 'Otra bolsa',
+    otra: 'Repetir',
+    dejar: 'Dejarla así',
     amarrar: 'Amarrar',
     nuevo: '¡Algo nuevo!',
     nam: '¡Ñam!',
@@ -196,10 +197,10 @@ const L = {
     llegamos: 'We made it!',
     desperto: 'You woke them up!',
     bache: 'BUMP!',
-    jala: 'Too heavy! Pull it up',
+    jala: ['Pull', 'up'],
     mal: 'These didn’t make it:',
     rasgado: 'It ripped a little',
-    mitades: n => `If it bursts, only ${n}`,
+    mitades: n => `If the bag bursts, you keep ${n}`,
     cierre: n => `Close with ${n}`,
     sigue: 'Next party',
     traer: 'Bring another',
@@ -219,7 +220,8 @@ const L = {
     con: n => `With this, +${n}`,
     unos: n => `THESE ${n} TOO?`,
     tronó: 'IT BURST!',
-    otra: 'New bag',
+    otra: 'Try again',
+    dejar: 'Leave it like this',
     amarrar: 'Tie it',
     nuevo: 'New!',
     nam: 'Nom!',
@@ -300,10 +302,10 @@ const L = {
     viaje: '꽉 잡아요!',
     desperto: '이웃이 깼어요!',
     bache: '덜컹!',
-    jala: '무거워요! 위로 빼 주세요',
+    jala: ['', '위로 빼 주세요'],
     mal: '이건 무사하지 못했어요',
     rasgado: '조금 찢어졌어요',
-    mitades: n => `터지면 ${n}개만`,
+    mitades: n => `봉지가 터지면 ${n}개만 남아요`,
     cierre: n => `${n}개로 끝내기`,
     sigue: '다음 잔치로',
     traer: '다시 가져오기',
@@ -321,7 +323,8 @@ const L = {
     con: n => `이것까지 넣으면 +${n}`,
     unos: n => `${n}개 더 넣어요?`,
     tronó: '터졌다!',
-    otra: '새 봉지',
+    otra: '다시 담기',
+    dejar: '이대로 가기',
     amarrar: '묶기',
     nuevo: '새 물건이에요!',
     nam: '냠!',
@@ -911,7 +914,7 @@ const sano = c =>
   extras = () => g.w.cs.filter(c => c.extra).length,
   valor = l =>
     AV.valor(
-      l.map(c => ({ sana: sano(c) || (g.entero && !c.extra), extra: c.extra })),
+      l.map(c => ({ sana: sano(c) || g.entero || c.extra, extra: c.extra })),
       g.roto || (!g.entero && (g.perdio || g.rasga.length)),
     ),
   vale = () => (g.roto ? 0 : valor(g.w.cs)); // cuánta alegría llega a la fiesta
@@ -936,6 +939,12 @@ const ladoDebil = () => {
   return mano?.dentro && Math.abs(mano.x - BX) > 14 ? +(mano.x > BX) : a > b ? 0 : 1;
 };
 const estropeado = () => (g.perdio || 0) + g.rasga.length + g.w.cs.filter(c => !sano(c)).length;
+// Debajo del letrero: los dibujos de lo que se perdió o se dañó.
+function informe() {
+  if (!letra || reto || g.roto || limpio()) return;
+  letra.k2 = [...(g.perdidas || []), ...g.w.cs.filter(c => !sano(c)).map(c => c.k)].filter(k => C[k]);
+  letra.s2 = letra.k2.length ? L.mal : L.rasgado;
+}
 function cupo() {
   g.ata = 0;
   if (g.rara === 'viaje' && !g.viajo && !g.roto) {
@@ -957,6 +966,10 @@ function cupo() {
   g.cara = 'feliz';
   if (vu) {
     S.resorte();
+    if (!g.roto && !limpio()) {
+      decir(L.cabe, '#ffd23f', 46, 1.4, 576);
+      informe();
+    }
     if (!g.fuera) ofrecer();
     return;
   }
@@ -971,10 +984,7 @@ function cupo() {
       1.4,
       576,
     );
-  if (letra && !reto && !g.roto && !limpio()) {
-    letra.k2 = [...(g.perdidas || []), ...g.w.cs.filter(c => !sano(c)).map(c => c.k)].filter(k => C[k]);
-    letra.s2 = letra.k2.length ? L.mal : L.rasgado;
-  }
+  informe();
   g.cuenta = [...g.w.cs];
   g.nEx = 0;
   g.tCu = 0.35;
@@ -1065,7 +1075,13 @@ function amarrar() {
     G.olvidar(1);
     return;
   }
-  apuntar(!g.roto ? AV.ENTERO : g.w.cs.some(c => c.k === g.jefe + 'R' || (c.k === g.jefe && !c.extra)) ? AV.ROTO : AV.PERDIDO, g.gana, quedo());
+  const forma = quedo();
+  apuntar(!g.roto ? AV.ENTERO : g.w.cs.some(c => c.k === g.jefe + 'R' || (c.k === g.jefe && !c.extra)) ? AV.ROTO : AV.PERDIDO, g.gana, forma);
+  for (const c of g.w.cs.filter(c => /^gato/.test(c.k)).slice(0, 3)) {
+    g.w.cs.splice(g.w.cs.indexOf(c), 1);
+    (g.gatos ||= []).push({ c, x: c.x, y: c.y, t: 0, k: C[c.k][1] / 112, i: C[c.k][0] });
+    S.miau();
+  }
 }
 // Guarda cómo quedó esta bolsa y qué sigue: otra bolsa o la foto.
 function apuntar(estado, gana, forma) {
@@ -1185,7 +1201,7 @@ const mancha = (c, col, n = 7, a = 1) => {
   if (g.manchas.length > 60) g.manchas.splice(0, g.manchas.length - 60);
 };
 const saltar = c => {
-    if (nivel || reto) {
+    if (reto || c.k === g.jefe) {
       g.perdio = (g.perdio || 0) + 1;
       (g.perdidas ||= []).push(c.k);
     }
@@ -1981,7 +1997,11 @@ function simular(dt) {
       if (!li || c.ya || c.pre < li) continue;
       const a0 = c.ap || 0;
       c.ap =
-        a0 + (mano?.cierra ? 0.12 : 1) * dt * (jefe && nivel < 4 ? 0.55 : 1) * Math.min(jefe ? 0.95 : 2.4, 0.25 + (c.pre - li) / (jefe ? 12 : 7));
+        a0 +
+        (mano?.cierra ? 0.12 : 1) *
+          dt *
+          (nivel === 0 ? 0.3 : jefe && nivel < 4 ? 0.55 : 1) *
+          Math.min(jefe ? 0.95 : 2.4, 0.25 + (c.pre - li) / (jefe ? 12 : 7));
       if (((a0 / 0.16) | 0) < ((c.ap / 0.16) | 0)) {
         S.crujir();
         c.tiembla = 0.22;
@@ -1994,7 +2014,12 @@ function simular(dt) {
       const rx = PASA[c.k];
       if (!rx || c.ya || (c.k === g.jefe && !c.extra) || !c.ps.some(p => Math.hypot(p.x - mano.x, p.y - mano.y) < mano.r + R + 5)) continue;
       const antes = c.ap || 0;
-      c.ap = antes + dt * Math.min(2.2, 0.5 + w.carga / 90) * (0.75 + lim(Math.hypot(mano.fx - mano.x, mano.fy - mano.y) / 60, 0, 1.6));
+      c.ap =
+        antes +
+        dt *
+          Math.min(2.2, 0.5 + w.carga / 90) *
+          (0.75 + lim(Math.hypot(mano.fx - mano.x, mano.fy - mano.y) / 60, 0, 1.6)) *
+          (nivel === 0 ? 0.4 : c === g.senal && nivel < 12 ? 0.6 : 1);
       if ((antes < rx[0] * 0.35 && c.ap >= rx[0] * 0.35) || (rx[0] > 0.6 && ((antes / 0.3) | 0) < ((c.ap / 0.3) | 0))) {
         S.crujir();
         temblar(4);
@@ -2003,7 +2028,7 @@ function simular(dt) {
       if (c.ap > rx[0]) romper(c);
     }
   // lo pesado encima de lo pedido lo va venciendo: hay que quitárselo
-  if (!mano && nivel && !g.mm && g.fase === 'mete' && !g.roto && !g.viaje)
+  if (!mano && nivel >= POR_FIESTA && !g.mm && g.fase === 'mete' && !g.roto && !g.viaje)
     for (const c of [...w.cs]) {
       if (c.k !== g.jefe || c.extra || c.ya) continue;
       const carga =
@@ -2029,7 +2054,7 @@ function simular(dt) {
   if (nivel && g.fase === 'mete' && !mano)
     for (const e of [...w.cs])
       for (const v of COME[e.k] ? [...w.cs] : []) {
-        if (!COME[e.k].includes(v.k) || (e.ya && !/gall/.test(e.k))) continue;
+        if (v.k !== g.jefe || !COME[e.k].includes(v.k) || (e.ya && !/gall/.test(e.k))) continue;
         const toca = Math.abs(e.x - v.x) < 190 && e.ps.some(p => v.ps.some(q => Math.hypot(p.x - q.x, p.y - q.y) < 2 * R + 4));
         v.mor = Math.max(0, (v.mor || 0) + (toca ? dt : -dt * 0.7));
         if (!toca) continue;
@@ -2653,7 +2678,7 @@ function cuadro(dt) {
   }
   letreros(dt);
   if (g.fase === 'cupo' && !portada) {
-    if (g.solo && g.tf > 1) amarrar();
+    if (g.solo && g.tf > (letra?.s2 ? 2 : 1)) amarrar();
     else if (g.pide && g.tf > 0.7) {
       // lo pedido se perdió: puede seguir así o probar con otra bolsa
       const k = rebote(lim((g.tf - 0.7) / 0.2, 0, 1));
@@ -2661,9 +2686,9 @@ function cuadro(dt) {
       x.translate(BX, 664);
       x.scale(k, k);
       boton(-130, -40, 260, 80, '#ffd23f', '#c98a10');
-      txt(L.vuelve, 0, 0, 36, '#2a1c3a', { g: 0 });
+      txt(L.otra, 0, 0, 36, '#2a1c3a', { g: 0 });
       boton(-90, 50, 180, 50, '#fff', '#b9aec6');
-      txt(L.otra, 0, 75, 23, '#2a1c3a', { g: 0 });
+      txt(L.dejar, 0, 75, 20, '#2a1c3a', { g: 0 });
       x.restore();
     } else if (!g.solo && g.tf > 0.7 && !m && !faltan()) {
       const s = rebote(lim((g.tf - 0.7) / 0.25, 0, 1)) * (1 + 0.025 * Math.sin(T * 8));
@@ -2815,10 +2840,10 @@ function cuadro(dt) {
     x.translate(BX, 664);
     x.scale(k, k);
     boton(-130, -40, 260, 80, '#ffd23f', '#c98a10');
-    txt(nivel < 2 ? L.otra : L.vuelve, 0, 0, 36, '#2a1c3a', { g: 0 });
+    txt(reto ? L.vuelve : L.otra, 0, 0, 36, '#2a1c3a', { g: 0 });
     if (nivel > 1 && !reto) {
       boton(-90, 50, 180, 50, '#fff', '#b9aec6');
-      txt(L.otra, 0, 75, 23, '#2a1c3a', { g: 0 });
+      txt(L.dejar, 0, 75, 20, '#2a1c3a', { g: 0 });
     }
     x.restore();
   }
@@ -3274,6 +3299,17 @@ function raya() {
   }
   x.restore();
 }
+// De lo que se sale, primero lo que aguanta el empujón.
+function senalada() {
+  const b = tope(1),
+    l = g.w.cs.filter(c => alto(c)[0] < g.boca - 38 && c.k !== g.jefe);
+  const c = l.find(c => c === b?.c && !fragil(c)) || l.filter(c => !fragil(c)).sort((p, q) => alto(p)[0] - alto(q)[0])[0];
+  g.senal = c || b?.c;
+  if (!c || c === b?.c) return b;
+  const z = c.ps.reduce((p, q) => (q.y < p.y ? q : p));
+  return { c, x: z.x, y: z.y - R };
+}
+const fragil = c => !c.ya && (FRAGIL[c.k] || (PASA[c.k]?.[0] ?? 9) < 0.8);
 function guia() {
   if (modo !== 'juego') return;
   debil();
@@ -3285,8 +3321,8 @@ function guia() {
   const callada = g.rara === 'calla' && !portada && !(g.cohetero?.bum > 0.2);
   const al = !callada && !(portada && nivel) && (g.asoma || portada) && !faltan() && g.fase === 'mete' && !M.manda(g);
   if (al && (!mano || mano.dur > 1.4)) {
-    const b = tope(1); // si lleva rato empujando y algo sigue afuera, le dice qué
-    if (b && !g.w.cs.some(c => c.encima && !c.ya && c.ap > 0.08) && (portada || (nivel < 3 && g.tAso > 0.7) || g.tAso > 1.6)) {
+    const b = senalada(); // si lleva rato empujando y algo sigue afuera, le dice qué
+    if (b && !g.w.cs.some(c => c.encima && !c.ya) && (portada || (nivel < 3 && g.tAso > 0.7) || g.tAso > 1.6)) {
       const y = b.y - 34 + 9 * Math.sin(T * 9);
       flechita(!portada && g.jefe && y < 250 - baj ? Math.max(b.x, g.come ? 164 : 146) : b.x, y);
     }
@@ -3323,7 +3359,7 @@ function guia() {
     txt(L.aguante, BX, 640, 36, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 20) });
   const deInicio = portada && nivel; // en la portada solo va el título
   const jalar = !deInicio && !g.viaje && !g.mm && g.fase === 'mete' && !mano && !m && nivel > 0 && g.w.cs.length > 1;
-  const pesa = g.w.cs.find(c => c.encima && !c.ya && !c.extra && c.ap > 0.08)?.encima;
+  const pesa = g.w.cs.find(c => c.encima && !c.ya && !c.extra)?.encima;
   if (jalar && pesa && !g.w.cs.includes(pesa));
   else if (jalar && pesa) {
     const c = pesa,
@@ -3336,9 +3372,14 @@ function guia() {
     }
     punto(c.x, mez(c.y, c.y - 150, lim(t * 1.4, 0, 1)), 15);
     const y = sacable() ? 660 : 728;
-    txt(L.jala, BX + 22, y - baj, 24);
-    x.font = '24px Poetsen, DoHyeon';
-    dib(C[c.k][0], BX + 2 - x.measureText(L.jala).width / 2, y - 2 - baj, 48);
+    const [antes, luego] = L.jala;
+    x.font = '26px Poetsen, DoHyeon';
+    const a = antes ? x.measureText(antes).width : 0,
+      b = x.measureText(luego).width,
+      x0 = BX - (a + 60 + b) / 2;
+    if (antes) txt(antes, x0 + a / 2, y - baj, 26);
+    dib(C[c.k][0], x0 + a + 30, y - 2 - baj, 50);
+    txt(luego, x0 + a + 60 + b / 2, y - baj, 26);
   } else if (deInicio || otra());
   else if (al && g.rasga.length > 1 && !mano) txt(L.suave, BX, 640, 34, '#ff8a6b');
   else if (al && (nivel < 2 || g.pi || g.tAso > 3) && !mano && (portada || g.tAso > 0.7)) {
@@ -3499,7 +3540,7 @@ dedo({
       if (reto) {
         return aHoy(g.res);
       }
-      if (nivel < 2 || py > 708) return cliente();
+      if (nivel < 2 || py < 708) return cliente();
       apuntar(AV.ROTO, 0, null); // se sigue sin esa cosa: en la foto se nota
       if (g.foto) return alaFoto((g.n / POR_FIESTA) | 0);
       nivel = avance.n;
@@ -3526,8 +3567,8 @@ dedo({
     }
     if (g.fase === 'cupo' && g.pide) {
       if (g.tf < 0.7) return;
-      if (Math.abs(px - BX) < 130 && Math.abs(py - 664) < 44) return amarrar();
-      if (Math.abs(px - BX) < 100 && Math.abs(py - 739) < 34) {
+      if (Math.abs(px - BX) < 100 && Math.abs(py - 739) < 30) return amarrar();
+      if (Math.abs(px - BX) < 130 && Math.abs(py - 664) < 44) {
         fallos++;
         G.olvidar();
         return cliente();

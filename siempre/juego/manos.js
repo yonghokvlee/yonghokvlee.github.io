@@ -30,9 +30,9 @@ export function baja(g, px, py) {
   g.gesto = 0;
   if (g.pi) return (picar(g, px, py), true);
   if (g.gi) {
-    g.gi.dedo = { px, py, an: null, y0: py, vuelta: 0 };
+    g.gi.dedo = { px, py, an: null, y0: py, vuelta: 0, rueda: Math.hypot(px - BX, py - 646) < 84 };
     g.gi.abajo = 1;
-  } else if (!g.sa.cae) g.sa.dedo = { py: py + g.sa.h };
+  } else if (!g.sa.cae && !g.sa.sola) g.sa.dedo = { py: py + g.sa.h, y0: py, t: 0 };
   return true;
 }
 export function mueve(g, px, py) {
@@ -80,8 +80,14 @@ export function mueve(g, px, py) {
 }
 export function sube(g) {
   if (g.gi) {
-    if (g.gi.dedo && !(Math.abs(g.gi.dedo.suma || 0) > 0.3 || g.gi.pide > 0.2)) g.gesto = 1; // tocó o empujó: aquí se tuerce
+    if (g.gi.dedo && !g.gi.dedo.rueda && !(Math.abs(g.gi.dedo.suma || 0) > 0.3 || g.gi.pide > 0.2)) g.gesto = 1; // tocó o empujó: aquí se tuerce
     g.gi.dedo = g.gi.abajo = null;
+  }
+  if (g.sa?.dedo && g.sa.h < 8 && !g.gesto) {
+    // un toque: se levanta sola un poco y cae
+    g.sa.dedo = null;
+    g.sa.sola = 0.01;
+    return;
   }
   if (g.sa?.dedo) {
     g.sa.dedo = null;
@@ -165,6 +171,11 @@ function torcer(g, dt) {
   const w = g.w,
     alto = (q.top ??= g.boca - 60);
   if (!q.a && !q.pide) q.top = Math.min(g.boca - 60, A.cima() - 24);
+  // con solo dejar el dedo en la rueda también tuerce, despacio
+  if (q.dedo?.rueda && q.dedo.vuelta < 0.6 && !(q.susto > 0)) {
+    q.pide = Math.max(q.pide || 0, dt * 5.5);
+    q.lado ||= 1;
+  }
   // entre más cerrada, más despacio hay que torcer: si se va recio, se raja
   const da = Math.min(q.pide || 0, dt * 13),
     puede = mez(13.5, 6.5, q.a) * (g.hoy ? Math.max(0.45, 1.12 - w.cs.length * 0.035) : 1);
@@ -197,12 +208,12 @@ function torcer(g, dt) {
       if (t && t.chico > 0.45) A.encoger(t, 0.965);
     }
     q.pausa = 0;
-  } else if (!q.dedo && q.a > 0 && q.a < 1 && (q.pausa = (q.pausa || 0) + dt) > 3) {
+  } else if (g.n > 15 && !q.dedo && q.a > 0 && q.a < 1 && (q.pausa = (q.pausa || 0) + dt) > 3) {
     q.a = Math.max(0, q.a - dt * 0.06);
     q.gira -= dt * 1.4 * (q.lado || 1);
   }
   w.cuello = q.a > 0 ? mez(alto, g.boca - 34, q.a) : null;
-  if (q.a >= 1) {
+  if (q.a >= 0.94) {
     q.dedo = null;
     A.cupo();
   }
@@ -301,6 +312,16 @@ function soltar(g, dt) {
       q.cae = 0;
     }
   }
+  if (q.sola) {
+    q.sola += dt;
+    q.h = ALTO * 0.52 * lim(q.sola / 0.3, 0, 1);
+    if (q.sola > 0.36) {
+      q.sola = 0;
+      q.cae = 1;
+      q.v = 0;
+      q.de = q.h;
+    }
+  }
   if (q.cae) {
     q.v += 3600 * dt;
     q.h -= q.v * dt;
@@ -310,7 +331,7 @@ function soltar(g, dt) {
     }
   }
   q.eco = Math.max(0, (q.eco || 0) - dt * 4);
-  if (!lista(g) || q.dedo || q.cae || (!q.n && !g.hoy && !g.fuera)) return; // en la de hoy, si nada se sale no hay que acomodar
+  if (!lista(g) || q.dedo || q.cae || q.sola || (!q.n && !g.hoy && !g.fuera)) return; // en la de hoy, si nada se sale no hay que acomodar
   q.quieta = A.sale() ? 0 : (q.quieta || 0) + dt;
   if (q.quieta > 0.4) A.cupo();
 }
