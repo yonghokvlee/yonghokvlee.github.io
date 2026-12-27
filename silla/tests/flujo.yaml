@@ -16,6 +16,6 @@ appId: com.yonghokvlee.sillallena
 - hideKeyboard
 - tapOn: "Gel"
 - takeScreenshot: 2-nueva
-- tapOn: "Guardar cita"
+- tapOn: "Guardar (cita|para .*)"
 - extendedWaitUntil: {visible: ".*Karla Mendez.*Gel.*", timeout: 8000}
 - takeScreenshot: 3-guardada

@@ -504,3 +504,4 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 .yat { margin: 4px 0; } .yat .liga { min-height: 40px; }
 .tres.tri { margin-bottom: 12px; }
 .cita.corta.falto:not(.fina) { padding-right: 84px; } .cita.corta.falto span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.h-nueva .quien .campo + .gris, .h-nueva .quien input + .gris { margin-top: 6px; }

@@ -48,7 +48,7 @@ export function buscar(s, q) {
   const n = normal(q), num = (q || '').replace(/\D/g, '');
   const uso = new Map(); for (const c of s.cit) if (c.cli && (uso.get(c.cli) || '') < c.d) uso.set(c.cli, c.d);
   return s.cli.filter(c => !c.paso)
-    .map(c => { const m = normal(c.n); return [c, !n ? 1 : m.startsWith(n) ? 3 : m.includes(' ' + n) ? 2 : n.length > 3 && m.includes(n) || /[가-힣]/.test(n) && m.includes(n) || (num.length > 2 && c.tel.includes(num)) ? 1 : 0]; })
+    .map(c => { const m = normal(c.n); return [c, !n ? 1 : m.startsWith(n) ? 3 : m.includes(' ' + n) || m.includes('(' + n) ? 2 : n.length > 2 && normal(c.nota || '').split(/[\s,.;()]+/).includes(n) ? 1 : n.length > 3 && m.includes(n) || /[가-힣]/.test(n) && m.includes(n) || (num.length > 2 && c.tel.includes(num)) ? 1 : 0]; })
     .filter(x => x[1])
     .sort((a, b) => b[1] - a[1] || (uso.get(b[0].id) || '').localeCompare(uso.get(a[0].id) || '') || a[0].n.localeCompare(b[0].n))
     .map(x => x[0]);

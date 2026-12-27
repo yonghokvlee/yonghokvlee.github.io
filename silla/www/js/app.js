@@ -237,8 +237,7 @@ const H = {
     if (c.blk) return { t: x.bloqueo, c: `${cuandoHTML(h)}${campo(x.motivo, entra('c.txt', c.txt || '', x.motivoPh))}${campo(x.minutos, entra('c.dur', c.dur, '', 'type="number" inputmode="numeric" min="5" max="720"'))}`, p: pieNueva(h), f: c.id ? `<button class="liga rojo" data-a="quitar">${x.quitarBloqueo}</button>` : `<button class="liga" data-a="aCita">${x.volverCita}</button><button class="liga" data-a="todoDia">${x.cerrarDia}</button>` };
     return {
       t: c.id ? x.editar : x.nueva,
-      c: `${h.fijo && c.h != null ? '' : `<div class="preg2"><h3 class="preg">${x.cuandoViene}</h3>${guia || c.id || c.cli ? '' : `<button class="liga" data-a="aNombre">${x.enLinea}</button>`}</div>`}${cuandoHTML(h)}
-      <div class="quien"><h3>${x.paraQuien}</h3>${cl ? `<div class="elegida">${cara(cl)}<div><b>${e(cl.n)}</b><span>${[!c.id && C.aFavor(s, cl.id) && x.aFavor(mon(C.aFavor(s, cl.id))), f ? x.falto1(f) : e(cl.tel)].filter(Boolean).join(' · ')}</span></div><button class="ico" data-a="otraPer" aria-label="${x.cambiar}">${I.x}</button></div>` : `${entra('n', h.n, x.frasePh(s.srv.find(q => !q.off)?.n || ''), `id="nom" aria-label="${x.quien}" autocomplete="off" autocapitalize="words" enterkeyhint="done"`)}${h.linea ? `<p class="gris">${e(x.comoLinea(ejemploFrase()))}</p>` : ''}<div id="sug">${sugeridos(h)}</div>`}</div>
+      c: `${(q => h.linea ? q[1] + q[0] : q.join('\n      '))([`${h.fijo && c.h != null ? '' : `<div class="preg2"><h3 class="preg">${x.cuandoViene}</h3>${guia || c.id || c.cli || h.linea ? '' : `<button class="liga" data-a="aNombre">${x.enLinea}</button>`}</div>`}${cuandoHTML(h)}`, `<div class="quien"><h3>${x.paraQuien}</h3>${cl ? `<div class="elegida">${cara(cl)}<div><b>${e(cl.n)}</b><span>${[!c.id && C.aFavor(s, cl.id) && x.aFavor(mon(C.aFavor(s, cl.id))), f ? x.falto1(f) : e(cl.tel)].filter(Boolean).join(' · ')}</span></div><button class="ico" data-a="otraPer" aria-label="${x.cambiar}">${I.x}</button></div>` : `${entra('n', h.n, x.frasePh(s.srv.find(q => !q.off)?.n || ''), `id="nom" aria-label="${x.quien}" autocomplete="off" autocapitalize="words" enterkeyhint="done"`)}${h.linea ? `<p class="gris">${e(x.comoLinea(ejemploFrase()))}</p>` : ''}<div id="sug">${sugeridos(h)}</div>`}</div>`])}
       <h3>${x.que} <small>${x.varios1}</small></h3><div class="chips">${s.srv.filter(q => !q.off || c.srv.includes(q.id)).map(q => chip('srv', q.id, comoQueda(h).c.srv.includes(q.id), una(q.col) + e(q.n) + (q.q || q.cero ? ` <small>${mon(q.q || 0)}</small>` : ''))).join('')}${guia ? '' : `<button class="chip" data-a="srvOtro">+ ${x.otroSrv}</button>`}</div><div class="precio" ${comoQueda(h).c.srv.length || c.id ? '' : 'hidden'}>${campo(`${x.precio} (${sim()})`, entra('c.q', escrito(comoQueda(h).c), x.precioPh, PLATA))}</div>
       ${C.equipo(s).length ? `<h3>${x.atiende}</h3><div class="chips">${chip('cEq', '', !comoQueda(h).c.eq, x.cualquiera)}${C.equipo(s).map(q => chip('cEq', q.id, comoQueda(h).c.eq === q.id, e(q.n))).join('')}</div>` : ''}
       <details ${h.mas ? 'open' : ''}><summary data-a="mas">${c.id ? x.mas : x.masOpciones}<span id="tarda">${fDur(L, comoQueda(h).c.dur)}</span></summary>${campo(x.minutos, entra('c.dur', c.dur, '', 'type="number" inputmode="numeric" min="5" max="720"'))}${campo(`${x.anticipo} (${sim()})`, entra('c.ant', c.ant || '', x.anticipoPh, PLATA))}${campo(x.nota, entra('c.nota', c.nota || '', x.notaPh))}${c.id ? '' : repite(h)}</details>`,
@@ -269,7 +268,7 @@ const H = {
 
   msj: h => {
     const cl = C.cliente(s, h.cli), l = h.l || idiomaCli(s, cl);
-    if (h.txt == null) h.txt = h.tipo === 'lista' ? listaCitas(h.ds, l, h.con) : mensaje(s, h.tipo, { cit: h.cit, cli: cl, hoy: C.ahora().d, dias: h.dias, dur: h.dur, sigue: h.sigue }, l);
+    if (h.txt == null) h.txt = h.tipo === 'lista' ? listaCitas(h.ds, l, h.con) : mensaje(s, h.tipo, { cit: h.cit, cli: cl, hoy: C.ahora().d, dias: h.dias, dur: h.dur, sigue: h.sigue, suele }, l);
     return {
       t: cl?.n || x.mensaje, c: `<textarea data-m="txt" rows="${Math.max(6, h.txt.split('\n').length + 3)}" aria-label="${x.mensaje}">${e(h.txt)}</textarea>
       ${cl && !cl.tel ? campo(x.tel, entra('tel', h.tel || '', x.telPh, 'type="tel" inputmode="tel" autocomplete="off"')) : ''}
@@ -285,8 +284,8 @@ const H = {
 
   /** A quién ofrecerle un rato libre: quien espera primero y luego a quien ya le toca. */
   llenar: h => {
-    const t = C.ahora(), l = C.candidatos(s, t, h.d).map(q => ({ ...q, h: C.horaEn(h.a, h.b, q.dur, q.u?.h ?? h.a) })).filter(q => q.h !== null).slice(0, 12), r = `${fCorta(L, h.d)}, ${fHora(L, h.a)} – ${fHora(L, h.b)}`;
-    return { t: h.libero ? x.seLibero(fHora(L, h.libero)) : x.quienLlena, sub: h.libero ? x.quienLlena : r, c: l.length ? `<ul class="avisar">${l.map(q => `<li><div><button class="nom" data-a="llena" data-c="${q.c.id}" data-h="${q.h}"><b>${e(q.c.n)}</b><span>${q.ya ? x.yaEscribio : q.m === 'espera' ? `${x.enEspera} · ${e(nomSrv(s, q.e))}` : x.ultima(fCorta(L, q.u.d))}</span> <span class="liga">${x.apuntarH(fHora(L, q.h))}</span></button></div><button class="b chico" data-a="ofrece" data-c="${q.c.id}" data-h="${q.h}">${x.escribir}</button></li>`).join('')}</ul>` : `<p class="gris">${x.sinQuien}</p>`, p: `<button class="b ${l.length ? '' : 'fuerte'}" data-a="alEstado">${x.alEstado}</button>` };
+    const t = C.ahora(), l = C.candidatos(s, t, h.d).map(q => ({ ...q, h: C.horaEn(h.a, h.b, q.dur, h.libero ?? q.u?.h ?? h.a) })).filter(q => q.h !== null).slice(0, 12), r = `${fCorta(L, h.d)}, ${fHora(L, h.a)} – ${fHora(L, h.b)}`;
+    return { t: h.libero ? x.seLibero(fHora(L, h.libero)) : x.quienLlena, sub: h.libero ? x.quienLlena : r, c: l.length ? `<ul class="avisar">${l.map(q => `<li><div><button class="nom" data-a="llena" data-c="${q.c.id}" data-h="${q.h}"><b>${e(q.c.n)}</b><span>${q.ya ? x.yaEscribio : q.m === 'espera' ? `${x.enEspera} · ${e(nomSrv(s, q.e))}` : x.ultima(fCorta(L, q.u.d))}</span> <span class="liga">${x.apuntarH(fHora(L, q.h))}</span></button></div><button class="b chico" data-a="ofrece" data-c="${q.c.id}" data-h="${q.h}">${x.escribir}</button></li>`).join('')}</ul>` : `<p class="gris">${x.sinQuien}</p><p class="gris">${x.comoEspera}</p>`, p: `<button class="b ${l.length ? '' : 'fuerte'}" data-a="alEstado">${x.alEstado}</button>` };
   },
   foto: h => ({ t: x.fotoDe(fCorta(L, h.f.d)), c: `<img class="foto" src="${h.f.url}" alt="${x.fotoDe(fCorta(L, h.f.d))}">`, f: `<button class="liga rojo" data-a="fotoNo">${x.borrarFoto}</button>` }),
 
@@ -416,8 +415,9 @@ function yaFue(n, d) {
   return null;
 }
 const PARTE = /\s(?:(?:(?:en|por|a|de) la )(?:ma[ñn]ana|tarde|noche)|tarde|tempran[oi]t?o?|(?:in the )?(?:morning|afternoon|evening)|오전에?|오후에?|저녁에?|아침에?)(?=\s|$)/iu;
+const MUDA = /^\s*(?:cambi(?:ar|e|o|en)|mov(?:er|erla|erlo)|mueva|muev[eo]|pas(?:ar|e)|corr(?:er|a))(?:le)?(?: la cita)?(?: (?:a|de))? (?=\p{L}.*\s(?:para|al?|el|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|ma[ñn]ana|hoy)\s)/iu, MUDA_EN = /^\s*(?:move|reschedule) (?=\p{L}.*\s(?:to|on)\s)/iu;
 function entiende(n, d) {
-  n = sinSaludo(n).replace(/^\s*(?:cambi(?:ar|e|o|en)|mov(?:er|erla|erlo)|mueva|muev[eo]|pas(?:ar|e)|corr(?:er|a))(?:le)?(?: la cita)?(?: (?:a|de))? (?=\p{L}.*\s(?:para|al?|el|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|ma[ñn]ana|hoy)\s)/iu, '').replace(/^\s*(?:move|reschedule) (?=\p{L}.*\s(?:to|on)\s)/iu, ''); const r = entiende0(n, d); if (!r?.duda) return r;
+  n = sinSaludo(n).replace(MUDA, '').replace(MUDA_EN, ''); const r = entiende0(n, d); if (!r?.duda) return r;
   // «Marta sábado en la mañana corte»: falta la hora, pero el día sí se dijo
   const z = PARTE.test(n) && entiende0(n.replace(PARTE, ''), d); if (z && !z.duda && z.h == null) return z;
   return yaFue(n, d) || r;
@@ -438,9 +438,9 @@ function salva(q, ex) { const k = /\p{L}\s+q?(\d{1,6}(?:[.,]\d{3})*(?:[.,]\d{1,2
 function entiende1(n, d, ref) {
   // «Doña Chayo ayer 10 tinte»: un trabajo que ya se hizo. Solo aquí, donde el día queda a la vista antes de guardar
   let t = ref || C.ahora(); const ay = /(?<!\p{L})(ayer|yesterday|어제)(?!\p{L})/iu; if (ay.test(n)) { d = C.mas(t.d, -1); t = { d, h: 0 }; n = n.replace(ay, ` ${d} `).replace(/\s+/g, ' ').trim(); }
-  const [q, ex] = apunte(s, n); let r = lee(s, q, d, t); if (r?.duda) return { ...r, ...salva(q, ex) };
-  if (!r) { const z = /\s/.test(q) && lee(s, `${q} 10:00`, d, { d: d < t.d ? d : t.d, h: 0 }); r = z && !z.duda && (z.srv.length || z.nota || z.q || z.cero || z.tel || z.eq) ? { ...z, d, h: null } : Object.keys(ex).length ? { n: q, d, h: null, srv: [], tel: '', q: 0, dur: 0, eq: '' } : null; }
-  return r && { ...r, ant: ex.ant, nota: [ex.nota, r.nota].filter(Boolean).join('. ') || undefined, tel: r.tel || ex.tel || '', eq: r.eq || ex.eq || '', q: r.q || ex.q || 0 };
+  const [q, ex] = apunte(s, n, 1), apodo = ex.apodo || ''; delete ex.apodo; let r = lee(s, q, d, t); if (r?.duda) return { ...r, ...salva(q, ex), ...(apodo && r.n && { n: r.n + apodo }) };
+  if (!r) { const z = /\s/.test(q) && lee(s, `${q} 10:00`, d, { d: d < t.d ? d : t.d, h: 0 }); r = z && !z.duda && (z.srv.length || z.nota || z.q || z.cero || z.tel || z.eq) ? { ...z, d, h: null } : Object.keys(ex).length ? { n: q.trim(), d, h: null, srv: [], tel: '', q: 0, dur: 0, eq: '' } : null; }
+  return r && { ...r, n: r.n + apodo, ant: ex.ant, nota: [ex.nota, r.nota].filter(Boolean).join('. ') || undefined, tel: r.tel || ex.tel || '', eq: r.eq || ex.eq || '', q: r.q || ex.q || 0 };
 }
 const CIERRA = /^\s*(?:no (?:voy a |vamos a )?(?:atiend|atend|trabaj|abr|hay atenci|estoy|estar[eé])|cerrado|vacaciones|descanso|(?:day |days )?off\b|closed|vacation|휴무|휴가|쉬는 ?날)|(?:휴무|휴가|쉽니다|쉬어요|쉴게요|closed|(?<=\d.*) off)\s*$/iu;
 /** «No atiendo del 11 al 23 de enero, finca»: qué días y por qué. */
@@ -460,6 +460,7 @@ function sigueFrase(h) {
   const n = h.n.trim(), c = h.c; if (c.cli || c.id || c.blk) { h.fr = null; return; }
   const b = h.base || { d: c.d, h: c.h }, ape = b.h != null && !/\d/.test(n) && /^\p{Lu}\p{L}+(?: \p{L}+)* Domingo$/u.test(n) && !/ (?:el|este|pr[oó]ximo) Domingo$/iu.test(n), f = h.fr = n && !ape && !CIERRA.test(n) ? entiende(n, b.d) : null; // con la hora ya tocada, «Pedro Domingo» es un apellido
  
+  if (n && (MUDA.test(n) || MUDA_EN.test(n))) h.muda = 1; else if (f || !n) delete h.muda;
   if (f && !f.duda) { h.base = b; c.d = f.d; c.h = f.h ?? (f.d === b.d ? b.h : null); } else if (h.base) { Object.assign(c, h.base); h.base = null; }
 }
 /** Al tocar algo después de escribir una frase, lo dicho queda puesto, en la casilla queda solo el nombre y manda lo último que se tocó. */
@@ -506,7 +507,7 @@ function pieNueva(h) {
   if (o.length && h.fijo && !c.id) linea += `<button class="liga" data-a="suelta">${x.otraHora}</button>`;
   if (o.length && !c.id && !guia && o[0].cli && !C.equipo(s).length) linea += `<button class="liga" data-a="masGente">${x.atiendenDos}</button>`;
   const suya = !c.id && !c.blk && !guia && c.h != null && !o.length && (c.cli || l.length === 1 && l[0].id), t0 = C.ahora(), pr = suya ? C.historial(s, suya).filter(z => !C.pasada(z, t0) && !/vino|falto/.test(z.e || '')) : [];
-  if (pr.length === 1 && C.entre(t0.d, pr[0].d) < 15 && (pr[0].d !== c.d || pr[0].h !== c.h) && C.entre(pr[0].d, c.d) < 10 && c.d >= t0.d) linea += `<p class="gris yat">${e(x.yaTiene(`${dicho(pr[0].d)}, ${fHora(L, pr[0].h)}`))} <button class="liga" data-a="mueveEsa" data-v="${pr[0].id}">${x.mueveEsa}</button></p>`;
+  if (pr.length === 1 && C.entre(t0.d, pr[0].d) < 15 && (pr[0].d !== c.d || pr[0].h !== c.h) && C.entre(pr[0].d, c.d) < 10 && c.d >= t0.d) { if (h.muda) return `${linea}<p class="gris yat">${e(x.yaTiene(`${dicho(pr[0].d)}, ${fHora(L, pr[0].h)}`))}</p><button class="b fuerte" data-a="mueveEsa" data-v="${pr[0].id}">${x.mueveEsa}</button><button class="liga" data-a="guardar" data-v="">${x.otraMas}</button>`; linea += `<p class="gris yat">${e(x.yaTiene(`${dicho(pr[0].d)}, ${fHora(L, pr[0].h)}`))} <button class="liga" data-a="mueveEsa" data-v="${pr[0].id}">${x.mueveEsa}</button></p>`; }
   if (l.length > 2 && !c.id) return `${linea}<p class="gris">${x.cual}</p><button class="liga" data-a="guardar" data-v="${va}" data-n="1">${e(x.esOtra(q.n))}</button>`;
   if (guia && !c.cli && !h.n.trim()) return linea;
   if (!c.blk && !c.cli && !c.id && !h.n.trim()) return `${linea}<button class="b" data-a="sinNombre" data-v="${va}">${x.sinNombre}</button>`;
@@ -606,7 +607,7 @@ function acomodaAviso() {
   a.style.bottom = base + 'px'; document.body.style.setProperty('--av', si ? a.offsetHeight + 'px' : '0px');
 }
 function avisa(t, bot, dura = 6000) {
-  const b = !bot ? [] : typeof bot[0] === 'string' ? [bot] : bot.filter(Boolean); const antes = !b.length && (aviso?.b.some(esDes) ? aviso : aviso?.antes); aviso = { t, b, antes }; clearTimeout(relojAviso); // un recado sin botones no se lleva el «Deshacer» que estaba a la vista
+  const b = !bot ? [] : typeof bot[0] === 'string' ? [bot] : bot.filter(Boolean); const antes = !b.length && (aviso?.b.some(esDes) ? aviso : aviso?.antes); aviso = { t, b, antes, en: Date.now() }; clearTimeout(relojAviso); // un recado sin botones no se lleva el «Deshacer» que estaba a la vista
   if (ANCHA.matches && b.some(esDes)) dura *= 2; // con ratón hay más que mirar
   $('#aviso').innerHTML = `<div class="${b.length > 1 || b.length && t.length + b[0][0].length > (L === 'ko' ? 30 : 52) ? 'dos' : ''}"><span>${e(t)}</span>${b.length ? `<p>${b.map(([n], i) => `<button data-a="aviso" data-v="${i}">${e(n)}</button>`).join('')}</p><button class="cierraA" data-a="avisoX" aria-label="${x.cerrar}">${I.x}</button>` : ''}</div>`; $('#aviso').className = 'si'; relojAviso = setTimeout(antes ? () => avisa(antes.t, antes.b, 8000) : seVa, antes ? Math.min(dura, 3500) : dura); acomodaAviso();
   if (recien && !hoja) document.querySelector(`[data-c="${recien}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -771,11 +772,11 @@ const Q = {
     const i = hoja.id || hoja.c.id, c = s.cit.find(q => q.id === i), fuera = s.cit.filter(q => q === c || v.v === 'serie' && q.ser === c.ser && q.d > c.d), t = C.ahora();
     const cobro = c.cli && c.e === 'vino' && fuera.filter(q => q.e === 'vino').reduce((a, q) => a + Math.max(q.q || 0, q.ant || 0), 0); if (cobro && !hoja.seguro) { hoja.seguro = x.borraCobro(mon(cobro)); return pintaHoja(); }
     const futuras = fuera.filter(q => q.e !== 'vino'), dep = C.apartaDep(s, futuras), na = nacio.get(c.id), fresca = na && Date.now() - na.en < 6e5, cn = !fresca && c.cli && c.d >= t.d && !C.pasada(c, t) && C.cliente(s, c.cli); if (cn) cn.can = (cn.can || 0) + 1; // queda en su ficha que canceló
-    s.cit = s.cit.filter(q => !fuera.includes(q)); const ks = fresca && na.cli && ![...s.cit, ...(s.esp || []), ...(s.dep || [])].some(q => q.cli === c.cli) && [C.cliente(s, c.cli)].find(k => k && !k.nota && !k.tel), nom = c.cli && quien(c); if (ks) s.cli = s.cli.filter(q => q !== ks); guarda(); cierra(); pinta();
+    s.cit = s.cit.filter(q => !fuera.includes(q)); const nom = c.cli && quien(c); guarda(); cierra(); pinta();
     // Se acaba de abrir un rato: mostrar de una vez a quién ofrecérselo
     const r = c.cli && (c.d > t.d || c.d === t.d && c.h + c.dur > t.h + 15) && C.libres(s, c.d, { desde: c.d === t.d ? t.h : 0, eq: C.equipo(s).length ? c.eq : '' }).find(([a, b]) => a < c.h + c.dur && b > c.h);
     const of = r && r[1] - r[0] >= 30 && c.d <= C.mas(t.d, 14);
-    avisaPila((fuera.length > 1 ? x.quitadas(fuera.length) : c.cli ? fresca ? (ks && !ks.nota ? x.seQuitoN : x.seQuito)(nom) : x.cancelada(nom) : `${c.txt || x.bloqueo}: ${x.borrado.toLowerCase()}`) + (dep.length ? `. ${x.aFavor(mon(C.aFavor(s, c.cli)))}` : ''), () => { if (ks && !s.cli.includes(ks)) s.cli.push(ks); s.cit.push(...fuera.filter(q => !s.cit.some(z => z.id === q.id))); if (cn?.can) cn.can--; s.dep = (s.dep || []).filter(q => !dep.includes(q)); guarda(); if (hoja?.k === 'llenar') cierra(); pinta(); }, of && [x.ofrecer, () => abre('llenar', { d: c.d, a: r[0], b: r[1], eq: c.eq, libero: c.h })], fuera.length > 1 ? null : c.id); borrados.at(-1).quita = 1;
+    avisaPila((fuera.length > 1 ? x.quitadas(fuera.length) : c.cli ? fresca ? x.seQuito(nom) : x.cancelada(nom) : `${c.txt || x.bloqueo}: ${x.borrado.toLowerCase()}`) + (dep.length ? `. ${x.aFavor(mon(C.aFavor(s, c.cli)))}` : ''), () => { s.cit.push(...fuera.filter(q => !s.cit.some(z => z.id === q.id))); if (cn?.can) cn.can--; s.dep = (s.dep || []).filter(q => !dep.includes(q)); guarda(); if (hoja?.k === 'llenar') cierra(); pinta(); }, of && [x.ofrecer, () => abre('llenar', { d: c.d, a: r[0], b: r[1], eq: c.eq, libero: c.h })], fuera.length > 1 ? null : c.id); borrados.at(-1).quita = 1;
   },
   llenar: d => abre('llenar', { d: dia, a: +d.h, b: +d.b, eq: d.q }),
   alEstado: () => { const h = hoja; abre('msj', { tipo: 'estado', cit: { d: h.d, h: C.horaEn(h.a, h.b, 15, h.libero ?? h.a), srv: [] }, vuelve: h }); },
@@ -818,7 +819,7 @@ const Q = {
   pegaEs: d => { (hoja.es ||= {})[d.v] = d.c; $('#pegadas').innerHTML = pegadas(hoja); $('.accion').innerHTML = piePegar(hoja); },
   pegaOk: () => {
     const cli0 = new Set(s.cli.map(c => c.id)), esp0 = [...(s.esp || [])], { van: l, mal, com } = hoja.l, ids = [], txt0 = hoja.txt;
-    for (const c of l) { const n = { id: '', d: c.d, h: c.h, dur: c.dur, cli: c.cli || persona(c.n, c.tel).id, srv: c.srv, q: c.q, e: '', nota: c.nota || '', ...(c.cero && { cero: 1 }) }; if (c.ant) { n.ant = c.ant; n.ab = [{ d: '', q: c.ant }]; } /* no se sabe qué día lo dejaron: no se suma a ningún cierre */ if (s.cfg.demo) n.mia = 1; if (c.eq) n.eq = c.eq; ids.push(C.guardaCita(s, n).id); }
+    for (const c of l) { const n = { id: '', d: c.d, h: c.h, dur: c.dur, cli: c.cli || persona(c.n, c.tel).id, srv: c.srv, q: c.q, e: '', nota: c.nota || '', ...(c.cero && { cero: 1 }) }; if (c.ant) { n.ant = c.ant; n.ab = [{ d: c.d < C.ahora().d ? c.d : '', q: c.ant }]; } /* no se sabe qué día lo dejaron: no se suma a ningún cierre */ if (s.cfg.demo) n.mia = 1; if (c.eq) n.eq = c.eq; ids.push(C.guardaCita(s, n).id); }
     for (const c of com) ids.push(C.guardaCita(s, { id: '', d: c.d, h: c.h, dur: c.dur, cli: '', srv: [], q: 0, e: '', blk: 1, txt: x.comida, ...(c.eq && { eq: c.eq }) }).id);
     const pri = (l.find(c => c.d >= C.ahora().d) || l[0]).d; guarda(); N.toque();
     const quita = () => { C.quitaCitas(s, ids, s.cli.filter(c => !cli0.has(c.id)).map(c => c.id), esp0.filter(q => l.some(c => parecidas(c.n, c.tel).some(k => k.id === q.cli)))); s.cfg.pega = txt0; guarda(); if (hoja?.k === 'pegar') { hoja.txt = txt0; pintaHoja(); } pinta(); }, n0 = l.length;
@@ -867,7 +868,7 @@ const Q = {
   }, variosNo: () => { const h = borrador({ d: C.mas(C.ahora().d, 1) }); h.c.blk = 1; h.todo = 1; abre('nueva', h); }, todoDia: () => { asienta(hoja); hoja.todo = 1; hoja.err = ''; pintaHoja(); }, abreNo: d => { const va = d.v.split(','); s.cfg.no = s.cfg.no.filter(q => !va.includes(q)); guarda(); pinta(); pintaHoja(); avisa(x.diaReabre(`${fCorta(L, va[0])} – ${fCorta(L, va.at(-1))}`), [x.deshacer, () => { s.cfg.no = [...(s.cfg.no || []), ...va].sort(); guarda(); pinta(); if (hoja) pintaHoja(); }], 8000); }, deLinea: () => {
     const h = hoja, z = cierreDicho(h.n, h.base?.d || h.c.d); h.fr = null; h.base = null; h.n = ''; h.todo = 1; h.hasta = z.b; Object.assign(h.c, { d: z.a, h: null, blk: 1, txt: z.mot }); h.err = ''; pintaHoja();
   }, otrasHoras: () => { const h = hoja; asienta(h); h.fijo = false; h.linea = false; h.c.h = null; h.err = ''; pintaHoja(); $('#hoja .cuerpo').scrollTop = 0; }, noDia: d => { const l = s.cfg.no || [], ya = l.includes(d.v), n = C.delDia(s, d.v).filter(c => c.cli).length; s.cfg.no = ya ? l.filter(q => q !== d.v) : [...l, d.v].sort(); guarda(); if (hoja?.k === 'nueva' && !ya) cierra(); if (hoja?.k === 'espacios') delete hoja.solo; pinta(); pintaHoja(); if (ya) hoja?.k === 'horario' ? avisa(x.diaReabre(fCorta(L, d.v)), [x.deshacer, () => Q.noDia(d)], 8000) : olvidaAviso(); else avisa(n ? x.cerradoCon(fCorta(L, d.v), n) : x.cerradoOk(fCorta(L, d.v)), [x.deshacer, () => Q.noDia(d)], 8000); },
-  precios: () => { if (!s.srv.some(q => !q.off && q.q)) return hoja?.k === 'servicios' ? avisa(x.faltanPrecios) : (abre('servicios'), avisa(x.faltanPrecios)); abre('msj', { tipo: 'precios', ...(hoja && { vuelve: hoja }) }); },
+  precios: () => { if (!s.srv.some(q => !q.off && (q.q || suele(q.id)))) return hoja?.k === 'servicios' ? avisa(x.faltanPrecios) : (abre('servicios'), avisa(x.faltanPrecios)); abre('msj', { tipo: 'precios', ...(hoja && { vuelve: hoja }) }); },
   abre: d => { delete hoja.j?.[d.v]; const n = +d.v, v = s.cfg.antesH ||= {}, t = C.ahora().d; if (s.cfg.horas[n]) v[n] = s.cfg.horas[n]; s.cfg.horas[n] = s.cfg.horas[n] ? null : v[n] || [540, 1080]; guarda(); pinta(); pintaHoja(); const k = s.cfg.horas[n] ? 0 : s.cit.filter(c => c.cli && c.d >= t && C.diaSem(c.d) === n).length; if (k) avisa(x.quedan(k)); }, trato: d => { s.cfg.tono = d.v; guarda(); pintaHoja(); }, msjDef: d => { s.cfg.msj = d.v; guarda(); pintaHoja(); },
   antes: d => { s.cfg.antes = +d.v; guarda(); pintaHoja(); }, noche: d => { s.cfg.noche = +d.v; guarda(); pintaHoja(); }, permiso: async () => { const p = await N.permiso(true); N.programa(s); hoja?.k === 'avisos' ? revisaAvisos() : cierra(); if (p !== 'granted') avisa(x.avisosOff); }, exactos: async () => { await N.pideExactos(); revisaAvisos(); N.programa(s); },
   lang: d => { idioma(d.v); alIdioma(s); if (s.cfg.listo) guarda(); pinta(); pintaHoja(); },
@@ -918,7 +919,7 @@ document.addEventListener('input', ev => {
     if (j[1] > j[0]) { if (com) s.cfg.comida = [...j]; else { s.cfg.horas[n] = [...j]; hoja.dia = +n; } guarda(); pinta(); }
     $('#horaMal').hidden = !malas(hoja); $('#horaMal').textContent = hoja.j.c && hoja.j.c[1] <= hoja.j.c[0] ? x.comidaMal : x.horaMal; $('#todosD').innerHTML = todosD(hoja); clearTimeout(relojHora);
     if (com && j[1] > j[0]) relojHora = setTimeout(avisaComida, 900);
-    if (!com && j[1] > j[0]) relojHora = setTimeout(() => { const t = C.ahora().d, m = s.cit.filter(c => c.cli && c.d >= t && C.diaSem(c.d) === +n && (c.h < j[0] || c.h + c.dur > j[1])).length; if (m && hoja?.k === 'horario') avisa(aviso?.b.length && $('#aviso').className === 'si' ? `${aviso.t}. ${x.fueraDe(m)}` : x.fueraDe(m), aviso?.b); }, 900);
+    if (!com && j[1] > j[0]) relojHora = setTimeout(() => { const t = C.ahora().d, m = s.cit.filter(c => c.cli && c.d >= t && C.diaSem(c.d) === +n && (c.h < j[0] || c.h + c.dur > j[1])).length; if (m && hoja?.k === 'horario') { const ya = aviso && $('#aviso').className === 'si' && Date.now() - aviso.en < 1500; avisa(ya ? `${aviso.t}. ${x.fueraDe(m)}` : x.fueraDe(m), ya ? aviso.b : null); } }, 900);
     return;
   }
   if (i.dataset.eq) { if (i.value.trim()) { s.eq.find(q => q.id === i.dataset.eq).n = i.value.trim(); guarda(); pinta(); } return; }
