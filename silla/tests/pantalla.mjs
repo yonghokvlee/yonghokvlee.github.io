@@ -162,9 +162,9 @@ await Promise.all([
     const p = await abre(); await p.click('footer [data-a=nueva]'); await p.fill('[data-m=hora]', '23:30'); await p.fill('#nom', 'Zoila'); await p.click('[data-a=srv][data-v=acrilico]'); await p.click('[data-a=guardar]'); await p.waitForTimeout(80); const c = (await p.lee()).cit.at(-1); assert.equal(c.h, 1410);
     await p.click('.semana [data-d="2026-12-24"]'); assert.match(await p.innerText(`.cita.ayer[data-c="${c.id}"]`), /Zoila[^]*Desde anoche/);
   }),
-  caso('el precio se pone al apuntar, no cambia la lista por su cuenta y sale en las cuentas aunque la cita no haya pasado', async () => {
+  caso('el primer precio de un servicio pasa a la lista y lo dice, los demás no la cambian, y sale en las cuentas aunque la cita no haya pasado', async () => {
     const p = await abre({ vacia: true }); await p.click('[data-a=paso]'); await p.click('[data-a=oficio][data-v=unas]'); await p.click('[data-a=empezar]'); await p.click('.brocha'); await p.click('.hr:not(.poco) >> nth=-1'); await p.fill('#nom', 'Zoila'); await p.click('[data-a=srv] >> nth=0'); await p.fill('[data-m="c.q"]', '90'); await p.click('[data-a=guardar]'); await p.waitForTimeout(80);
-    assert.equal((await p.lee()).srv[0].q, 0); assert.equal((await p.lee()).cit[0].q, 90); assert.match(await p.innerText('#aviso'), /^Apuntada: Zoila/); await p.click('[data-a=ajustes]'); await p.click('[data-v=numeros]'); assert.match(await p.innerText('.cuerpo'), /Por venir: 1 cita, Q90/); await p.click('.cabeza .ico >> nth=0'); await p.waitForSelector('.h-ajustes');
+    assert.equal((await p.lee()).srv[0].q, 90); assert.equal((await p.lee()).cit[0].q, 90); assert.match(await p.innerText('#aviso'), /^Apuntada: Zoila.*queda en Q90 en su lista/); await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Ana lunes 9 gel 70'); await p.click('.accion .fuerte'); await p.waitForTimeout(80); assert.equal((await p.lee()).srv[0].q, 90); await p.click('#aviso [data-v="0"]'); await p.waitForTimeout(80); await p.click('[data-a=ajustes]'); await p.click('[data-v=numeros]'); assert.match(await p.innerText('.cuerpo'), /Por venir: 1 cita, Q90/); await p.click('.cabeza .ico >> nth=0'); await p.waitForSelector('.h-ajustes');
     await p.click('[data-v=horario]'); await p.fill('[data-j="1,1"]', '19:00'); await p.click('[data-a=todosDias]'); const h = (await p.lee()).cfg.horas; assert.ok(h.slice(1).every(q => q[1] === 1140)); assert.ok(!h[0]);
   }),
   caso('agenda dañada: lo dice, no guarda nada hasta escoger, y se puede seguir con lo leído', async () => {
@@ -378,6 +378,14 @@ await Promise.all([
     await p.click('.nav [data-a=clientela]'); await p.click('.gente >> text=Lesvia').catch(() => p.click('text=Lesvia')); await p.click('[data-a=edPer]'); await p.fill('[data-m="p.n"]', 'Lesbia Tzoc'); await p.click('.accion .fuerte'); await p.clock.runFor(400); await p.click('text=Juntarlas'); await p.waitForTimeout(80);
     let s = await p.lee(); assert.deepEqual([s.cli.length, new Set(s.cit.map(c => c.cli)).size, s.cit.length], [1, 1, 2]); await p.click('#aviso [data-v="0"]'); await p.waitForTimeout(80); assert.equal((await p.lee()).cli.length, 2);
     await p.click('.nav [data-a=ajustes]'); await p.click('[data-v=servicios]'); await p.click('[data-a=srvEd] >> nth=0'); await p.fill('[data-m="q.dur"]', '60180'); await p.click('[data-a=srvOk]'); assert.match(await p.innerText('.accion'), /12 horas/);
+  }),
+  caso('la semana en dinero, el primer precio queda en la lista, ya vino antes de la hora y el horario mal puesto no se queda', async () => {
+    const p = await abre({ vacia: true }), va = async t => { await p.click('footer [data-a=nueva]'); await p.fill('#nom', t); await p.click('.accion .fuerte'); await p.waitForTimeout(80); };
+    await p.click('[data-a=paso]'); await p.click('[data-a=oficio][data-v=cabello]'); await p.click('[data-a=empezar]');
+    await va('Rosa lunes 21 10 corte 75'); assert.match(await p.innerText('#aviso'), /Corte queda en Q75/); await va('Ana hoy 5 corte'); let s = await p.lee(); assert.equal(s.cit.at(-1).q, 75);
+    await p.click('.cita >> text=Ana'); await p.click('text=Ya vino'); await p.waitForTimeout(80); assert.equal((await p.lee()).cit.at(-1).e, 'vino'); await p.click('.cabeza [data-a=cerrar]');
+    await p.click('.nav [data-a=semana]'); await p.click('[data-a=ganado]'); assert.match(await p.innerText('#hoja'), /Q75[\s\S]*Q75 de Q150[\s\S]*Rosa[\s\S]*Ana/); await p.click('[data-a=mandaCitas]'); assert.match(await p.inputValue('textarea'), /Rosa, Corte, Q75[\s\S]*Recibido: Q75/); await p.click('.cabeza [data-a=cerrar] >> nth=-1'); await p.clock.runFor(400); assert.equal(await p.locator('#hoja .papel').count(), 0);
+    await p.click('.nav [data-a=ajustes]'); await p.click('[data-v=horario]'); const i = p.locator('#hoja input[type=time]').nth(1), v = await i.inputValue(); await i.fill('19:00'); await i.fill('07:00'); await p.click('.cabeza [data-a=cerrar]'); assert.equal((await p.lee()).cfg.horas[1][1], +v.slice(0, 2) * 60 + +v.slice(3));
   }),
 ]);
 await b.close(); sv.cierra(); console.log(`${bien} bien`); if (ERR.length) { console.error(ERR.join('\n')); process.exit(1); }

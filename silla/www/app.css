@@ -489,3 +489,6 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 .portada .oficios { grid-template-columns: 2fr 3fr; } .diasT { margin-top: 8px; } .diasT h2 { margin-bottom: 4px; } @media (max-width: 340px) { .oficios h2 small { display: none; } }
 .cuales { flex-basis: 100%; } .cuales p { font-size: 14px; font-weight: 600; margin: 4px 0; } .cuales .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 2px; padding: 0 16px; } .cuales .chip { flex: none; min-height: 44px; } .luego { margin: -16px 0 24px; width: 100%; text-align: left; }
 .avisar .nom .liga { min-height: 0; padding: 0; margin-top: 2px; text-decoration: underline; } .cierre strong[data-a] { cursor: pointer; }
+.diaG { margin: 18px 0 0; } .diaG button { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; font: inherit; font-weight: 600; text-align: left; } .diaG svg { width: 18px; height: 18px; }
+.sem .renglon em { margin-left: auto; padding-left: 8px; font-style: normal; font-size: 14px; font-variant-numeric: tabular-nums; flex: none; }
+@keyframes late { 40% { background: #F9D9CF; } } .late .tabla > * { animation: late .9s; } .avisoH { margin: 6px 0; } @media (prefers-reduced-motion: reduce) { .late .tabla > * { animation: none; } }

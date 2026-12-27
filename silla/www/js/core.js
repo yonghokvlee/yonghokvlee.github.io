@@ -98,7 +98,7 @@ export function tabla(s, c, t) {
   const g = hacen(s, c.srv), quienes = g.length ? c.eq ? [c.eq] : g.map(q => q.id) : [''], l = ocupado(s, c.d).filter(x => x.id !== c.id), hs = new Set([j[0]]);
   for (let h = sube(j[0], 30); h < j[1]; h += 30) hs.add(h);
   if (c.d === t.d && t.h > j[0] && t.h < j[1]) hs.add(sube(t.h, 5)); // quien llega sin cita se sienta ahora
-  for (const x of l) { const f = x.h + x.dur; if (f > j[0] && f < j[1] && f % 15 === 0) hs.add(f); }
+  for (const x of l) { const f = x.h + x.dur; if (f > j[0] && f < j[1] && f % 15 === 0) { hs.add(f); if (f % 30 && f + 30 < j[1] && !l.some(q => q.h < f + 30 && q.h + q.dur > f)) hs.add(f + 30); } } // las mismas horas que ofrece el mensaje
   return [...hs].sort((a, b) => a - b).filter(h => c.d !== t.d || h > t.h - 10).map(h => {
     const en = quienes.map(q => l.find(x => ocupa(x, q) && x.h <= h && h < x.h + x.dur)), min = Math.max(0, ...quienes.map((q, i) => en[i] ? 0 : Math.min(j[1], ...l.filter(x => ocupa(x, q) && x.h > h).map(x => x.h)) - h));
     return min ? { h, min } : { h, con: en[0], fin: en[0].h + en[0].dur };
@@ -218,7 +218,7 @@ export function serie(s, c, semanas, veces) {
 
 export const porAvisar = (s, d) => delDia(s, d).filter(c => c.cli);
 
-const r2 = n => Math.round(n * 100) / 100, cerrada = c => c.e === 'vino' || c.e === 'falto';
+export const r2 = n => Math.round(n * 100) / 100; const cerrada = c => c.e === 'vino' || c.e === 'falto';
 export const suma = l => r2(l.filter(vale).reduce((t, c) => t + (c.q || 0), 0));
 
 /* Anticipos. Cada pago guarda el día en que se recibió: así corregir uno no cambia lo que ya se cerró otro día. */
