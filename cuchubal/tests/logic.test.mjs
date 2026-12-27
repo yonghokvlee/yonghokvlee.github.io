@@ -277,3 +277,23 @@ test("cada 14 días, y fechas de la lista", () => {
   eq(iso({ freq: "d", start: "2027-01-08" }, 3), ["2027-01-08", "2027-01-22", "2027-02-05"]); assert.equal(L.startFor("d", "2027-02-05", 2), "2027-01-08");
   const r = read("Cuchubal Q300 quincenal\n1 Edgar 8 ene\n2 Walter 22 ene\n3 Tere 5 feb"); eq([r.freq, r.start, r.rows[2].fecha], ["d", "2027-01-08", "2027-02-05"]); eq([read("Cuchubal Q200 mensual empezó en marzo\nAna\nBeto").start, read("CUCHUBAL FAMILIA LÓPEZ Q100, desde el sábado 6 de marzo\nAna\nBeto").name], ["2026-03-31", "Cuchubal Familia López"]);
 });
+
+test("quien no pagó no sale como pagado", () => {
+  const f = s => readList(s, now).rows.map(x => [x.name, x.paid]);
+  eq(f("Cuchubal Q100 semanal\n1. Uno no pagó\n2. Dos ✅\n3. Tres (no pagó)\n4. Leo (pago pendiente)\n5. Ana ya pagó"), [["Uno", false], ["Dos", true], ["Tres", false], ["Leo", false], ["Ana", true]]);
+  eq(f("Q100 weekly\n1. Ana not paid\n2. Bob hasn't paid\n3. Cy paid"), [["Ana", false], ["Bob", false], ["Cy", true]]); eq(f("Q100 매주\n1. 아나 안 냈음\n2. 베토 냈음"), [["아나", false], ["베토", true]]);
+});
+test("números de emoji, tachados y cada dos viernes", () => {
+  eq(readList(["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟", "1️⃣1️⃣"].map((n, i) => `${n} ${"Ana Beto Caro Dany Eva Fito Gina Hugo Inés Jorge Karla".split(" ")[i]}`).join("\n"), now).rows.map(x => x.name).join(), "Ana,Beto,Caro,Dany,Eva,Fito,Gina,Hugo,Inés,Jorge,Karla");
+  const t = readList("Lista Q100 semanal\n1. Ana\n2. ~Luis~ Carmen\n3. Beto", now); eq([t.rows.map(x => x.name), t.skipped], [["Ana", "Carmen", "Beto"], ["Luis"]]);
+  for (const s of ["cada 2 viernes", "cada dos viernes", "every other Friday", "격주 금요일"]) { const r = readList(`Cuchubal guías Q500 ${s}\n1. Ana\n2. Beto`, now); eq([r.name, r.freq, L.parseDate(r.start).getDay(), r.amount], ["Cuchubal guías", "d", 5, 500], s); }
+  eq([readList("Cuchubal Mes Q200 semanal\n1. Ana\n2. Beto", now)].map(r => [r.name, r.freq]), [["Cuchubal Mes", "s"]]); eq(L.toNumber("0.333"), .33);
+});
+test("lo de antes de usar la app conserva su cuota", () => { const g = mk(undefined, { round: 2, from: 2 }); L.setFee(g, 500, "mal"); L.setFee(g, 600, "este"); eq(L.catchUp(g), 1000); const p = L.join(g, "Rosa", true); eq(L.oldDebt(g, p.id), 1000); });
+test("corregir la cuota con dos pagos la reparte entre los dos", () => { const g = mk(["Ana", "Ana", "Beto"]); L.add(g, "p0", [{ r: 0, a: 100 }]); L.add(g, "p0", [{ r: 0, a: 100 }]); L.setFee(g, 500, "mal"); eq(g.pays.map(x => x.a), [500, 500]); });
+test("los avisos se redactan al mandarlos", () => {
+  const g = mk(["Ana", "Luis", "Marta", "Beto", "Caro"], { sent: 1 }); g.ord = [...g.turns]; L.swap(g, 2, 4); g.changes.push({ k: "orden" }); L.retirar(g, "p1") || L.leave(g, "p1"); g.people.find(p => p.id === "p2").name = "Martina";
+  const s = sheetText(g, es), linea = s.split("\n").find(x => /Cambio de turnos/.test(x)); assert.match(linea, /Caro recibe el 15 dic y Martina el 15 ene/, s); assert.match(s, /2\. Caro.*15 dic/); assert.match(sheetText(g, LANGS.ko), /순서 변경: Caro/);
+});
+test("quien se va y lo reemplazan: se sabe cuánto había puesto", () => { const g = mk(undefined, { round: 2, from: 2 }); eq(L.puesto(g, "p3").a, 200); eq(L.puesto(g, "p0").a, 0); const p = L.replace(g, "p3", "Wendy"); assert.match(accountText(g, "p3", es), /puso Q200/); eq(L.puesto(g, p.id).a, 0); assert.ok(L.cleanBackup({ app: "cuchubal", v: 2, groups: [g] })); });
+test("no queda una sola persona y mover la fecha queda anotado", () => { const g = mk(["Ana", "Beto", "Ana"]); eq(L.salir(g, "p1"), null); eq(L.canLeave(g, "p1"), false); L.moverFecha(g, "2026-12-15"); eq(g.hechos.at(-1).c, "fecha"); assert.match(hechoText(g, g.hechos.at(-1), es), /30 nov pasó al 15 dic/); });
