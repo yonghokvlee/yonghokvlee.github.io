@@ -9,13 +9,14 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Enlace, Icono, T } from './src/base';
 import { Barra, type Seccion } from './src/Barra';
 import { useAtras } from './src/atras';
-import { Calcular, type Cuenta } from './src/Calcular';
+import { Calcular } from './src/Calcular';
 import { MisCargas } from './src/Cargas';
 import { Precios } from './src/Precios';
 import { Intro } from './src/Intro';
 import { Consulta } from './src/Consulta';
 import { Hoy } from './src/Hoy';
 import { FUENTE, useCargas, useDatos, usePrefs } from './src/datos';
+import { nombreDe } from './src/logica';
 import { preguntarMovimiento } from './src/movimiento';
 import { Ajustes, Lugar } from './src/Lugar';
 import { C, F, M } from './src/tema';
@@ -28,7 +29,7 @@ export default function App() {
   const { datos: d, leidos, sinRed, bajar } = useDatos(), { prefs: p, cambiar } = usePrefs(), [hoja, setHoja] = useState<'' | 'lugar' | 'ajustes'>(''), [mira, setMira] = useState(false), [sec, setSec] = useState<Seccion>('hoy'), cargas = useCargas();
   const rollo = useRef<ScrollViewInstance>(null);
   useEffect(() => { preguntarMovimiento().then(() => setMira(true)); }, []);
-  const [cuenta, contar] = useState<Cuenta>({ dinero: '100', km: '100' }), ir = (x: Seccion) => { setSec(x); rollo.current?.scrollTo({ y: 0, animated: false }); };
+  const ir = (x: Seccion) => { setSec(x); rollo.current?.scrollTo({ y: 0, animated: false }); };
   useAtras(sec !== 'hoy', () => ir('hoy'));
   const listo = (letra || !!error) && !!p && mira && leidos;
   useEffect(() => { if (listo) SplashScreen.hideAsync().catch(() => {}); }, [listo]);
@@ -40,14 +41,14 @@ export default function App() {
     <ScrollView ref={rollo} keyboardShouldPersistTaps="handled" contentContainerStyle={s.cuerpo}>
       <View style={[s.cabeza, !p.elegido && { backgroundColor: C.ambar }]}>
         <Pressable testID="abrir-lugar" accessibilityRole="button" accessibilityLabel={`${p.mun}. ${t.cambiar}`} onPress={() => setHoja('lugar')} style={s.lugar}>
-          {!p.elegido && <T testID="donde">{t.donde}</T>}<T style={s.mun}>{p.mun}</T><Icono de="abajo" tam={20} />
+          {!p.elegido && <T testID="donde">{t.donde}</T>}<T style={s.mun}>{nombreDe(d, p)}</T><Icono de="abajo" tam={20} />
         </Pressable>
         <Pressable testID="abrir-ajustes" accessibilityRole="button" onPress={() => setHoja('ajustes')} style={s.idioma}><T style={s.idiomaT}>{t.ajustesT}</T></Pressable>
       </View>
       {sec === 'hoy' ? <Hoy d={d} sinRed={sinRed} bajar={bajar} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} rodar={(y) => rollo.current?.scrollTo({ y: y + 48, animated: true })} />
         : sec === 'revisar' ? <Consulta d={d} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
         : sec === 'precios' ? <Precios d={d} p={p} t={t} cambiar={cambiar} />
-        : sec === 'calcular' ? <Calcular d={d} p={p} t={t} cambiar={cambiar} cuenta={cuenta} contar={contar} />
+        : sec === 'calcular' ? <Calcular d={d} p={p} t={t} cambiar={cambiar} />
         : <MisCargas p={p} t={t} cargas={cargas} ir={ir} />}
       {sec === 'hoy' && <Enlace testID="fuente" url={FUENTE} style={s.pie}><T style={s.pieT}>{t.manejo} {t.fuente} <T style={[s.pieT, { textDecorationLine: 'underline' }]}>{t.verFuente}</T></T></Enlace>}
     </ScrollView>

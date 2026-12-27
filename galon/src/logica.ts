@@ -91,6 +91,8 @@ export function numero(x: string): number {
   const antes = y.slice(0, i), cola = y.slice(i + 1), mixto = /[.,]/.test(antes) && !antes.includes(y[i]);
   return Number(!mixto && (antes.includes(y[i]) || (cola.length === 3 && Number(antes) > 0)) ? solo(y) : `${solo(antes) || 0}.${cola || 0}`);
 }
+/** El municipio; con su departamento cuando hay otro que se llama igual, como San José. */
+export const nombreDe = (d: Datos, l: Lugar) => (Object.values(d.referencia.municipios).filter((x) => x.some((m) => m[0] === l.mun)).length > 1 ? `${l.mun}, ${l.dep}` : l.mun);
 /** Dinero con separador de miles. */
 export const plata = (n: number) => `Q${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 /** Contra lo usual: más barato, igual o más caro. El mismo criterio en todas las pantallas. */

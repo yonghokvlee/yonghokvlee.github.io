@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAtras } from './atras';
 import { Boton, Icono, Opciones, Renglon, T } from './base';
 import { buscar, type Datos, type Idioma, type Lugar as Sitio } from './logica';
-import { FUENTE, AUTOS, TANQUE, URL_PRIVACIDAD, type Prefs } from './datos';
+import { autoDe, FUENTE, AUTOS, TANQUE, URL_PRIVACIDAD, type Prefs } from './datos';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
@@ -28,13 +28,13 @@ export function Lugar({ d, p, t, cambiar, cerrar }: { d: Datos; p: Prefs; t: Tex
 }
 /** Tanque, idioma, privacidad y créditos. */
 export function Ajustes({ p, t, cambiar, cerrar }: { p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cerrar: () => void }) {
-  const [creditos, setCreditos] = useState(false), mover = (n: number) => cambiar({ tanque: Math.min(TANQUE.max, Math.max(TANQUE.min, p.tanque + n)) });
+  const [creditos, setCreditos] = useState(false), [gal, setGal] = useState(String(p.tanque)), poner = (n: number) => { const tanque = Math.min(TANQUE.max, Math.max(TANQUE.min, n)); cambiar({ tanque }); setGal(String(tanque)); }, mover = (n: number) => poner(p.tanque + n);
   return <Hoja id="ajustes-hoja" titulo={t.ajustesT} t={t} cerrar={cerrar}><ScrollView style={{ flex: 1 }}>
     <View style={s.bloque}><T style={s.fuerte}>{t.tam}</T>
-      <Opciones activa={p.tanque} elegir={(tanque) => cambiar({ tanque })} lista={AUTOS.map(([k, gal]) => ({ k: gal, id: `auto-${k}`, texto: t.autos[k] }))} />
+      <Opciones activa={autoDe(p.tanque)} elegir={poner} lista={AUTOS.map(([k, gal]) => ({ k: gal, id: `auto-${k}`, texto: t.autos[k] }))} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
         <Pressable testID="menos" accessibilityRole="button" accessibilityLabel={`${t.tam} -1`} onPress={() => mover(-1)} style={s.paso}><Icono de="menos" /></Pressable>
-        <T testID="galones" style={s.gal}>{t.tanqueDe(p.tanque)}</T>
+        <TextInput testID="galones" value={gal} onChangeText={(x) => { const n = x.replace(/\D/g, ''); setGal(n); if (Number(n) >= TANQUE.min && Number(n) <= TANQUE.max) cambiar({ tanque: Number(n) }); }} onBlur={() => setGal(String(p.tanque))} keyboardType="number-pad" selectTextOnFocus maxLength={2} accessibilityLabel={t.tam} maxFontSizeMultiplier={1.2} style={s.gal} /><T style={s.fuerte}>{t.tanqueDe(p.tanque).replace(/^\d+ ?/, '')}</T>
         <Pressable testID="mas" accessibilityRole="button" accessibilityLabel={`${t.tam} +1`} onPress={() => mover(1)} style={s.paso}><Icono de="mas" /></Pressable>
       </View></View>
     <View style={s.bloque}><T style={s.fuerte}>{t.idiomaT}</T><Opciones lista={IDIOMAS} activa={p.idioma} elegir={(idioma) => cambiar({ idioma })} /></View>
@@ -48,7 +48,7 @@ const s = StyleSheet.create({
   bloque: { paddingVertical: 14, borderBottomWidth: 1, borderColor: C.linea },
   fuerte: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 26 },
   paso: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: C.tinta, borderRadius: 3 },
-  gal: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 30, minWidth: 100, textAlign: 'center' },
+  gal: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 30, width: 64, minHeight: 48, textAlign: 'center', color: C.tinta, borderWidth: 1.5, borderColor: C.tinta, borderRadius: 3, backgroundColor: C.blanco, padding: 0, outlineStyle: 'solid', outlineWidth: 0 },
   buscar: { minHeight: 52, outlineStyle: 'solid', outlineWidth: 0, borderBottomWidth: 2, borderColor: C.tinta, paddingHorizontal: 0, fontSize: 20, fontFamily: F.medio, color: C.tinta, marginBottom: 4 },
   mun: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: 1, borderColor: C.linea },
   grupo: { fontFamily: F.fuerte, fontSize: 17, lineHeight: 22, color: C.gris, paddingTop: 16, paddingBottom: 4 },

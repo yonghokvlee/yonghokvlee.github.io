@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAtras } from './atras';
 import { Opciones, T } from './base';
-import { AUTOS, type Prefs } from './datos';
+import { AUTOS, autoDe, type Prefs } from './datos';
 import { COMUNES, IDIOMAS, Lugar } from './Lugar';
 import { fecha, frescura, q, veredicto, type Comb, type Datos, type Servicio } from './logica';
 import { useCorrido } from './movimiento';
@@ -26,7 +26,7 @@ export function Intro({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cam
       </> : <>
         <T accessibilityRole="header" style={[s.titulo, bajo ? { marginTop: 8, fontSize: 28, lineHeight: 33 } : { marginTop: 20, marginBottom: 6 }]}>{titulo}</T>
         <Pregunta rotulo={t.donde}><Opciones oscuro activa={aqui < 0 ? 9 : aqui} elegir={(k) => (k === 9 ? setLugar(true) : cambiar(sitios[k]))} lista={[...sitios.map((x, k) => ({ k, id: `sitio-${k}`, texto: x.mun === 'Quetzaltenango' ? 'Xela' : x.mun === 'Guatemala' ? t.capital : x.mun })), { k: 9, id: 'sitio-otro', texto: aqui < 0 ? p.mun : t.otroMun }]} /></Pregunta>
-        <Pregunta rotulo={t.tuCarro}><Opciones oscuro activa={p.tanque} elegir={(tanque) => cambiar({ tanque })} lista={AUTOS.map(([k, gal]) => ({ k: gal, id: `auto-${k}`, texto: t.autos[k] }))} /></Pregunta>
+        <Pregunta rotulo={t.tuCarro}><Opciones oscuro activa={autoDe(p.tanque)} elegir={(tanque) => cambiar({ tanque })} lista={AUTOS.map(([k, gal]) => ({ k: gal, id: `auto-${k}`, texto: t.autos[k] }))} /></Pregunta>
         <Pregunta rotulo={t.combustible}><Opciones<Comb> oscuro activa={p.comb} elegir={(comb) => cambiar({ comb })} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} /></Pregunta>
         <Pregunta rotulo={t.tuServicio}><Opciones<Servicio> oscuro activa={p.servicio} elegir={(servicio) => cambiar({ servicio })} lista={[{ k: 'a', id: 'serv-a', texto: t.auto }, { k: 'c', id: 'serv-c', texto: t.completo }]} /></Pregunta>
       </>}
