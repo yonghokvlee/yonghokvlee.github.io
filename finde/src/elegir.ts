@@ -94,7 +94,7 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
 /** Minutos entre que se abre la app y cierra el lugar. Una cita o lo que no dice a qué hora cierra no cuenta. */
 const queda = ({ evento: e, periodo: p }: Plan, c: Contexto) => (c.fecha !== c.hoy || e.puntual || !p.a ? Infinity : minutos(p.a) - c.ahora);
 /** Solo recomendamos lo que tiene hora publicada, no le queda muy grande al peque y, si llueve, sabemos que es bajo techo. Lo demás va en la lista de abajo. */
-const recomendable = (x: Plan, c: Contexto) => !!x.periodo.de && prudente(x.evento, c.zona, c.hoy) && !(queda(x, c) < RATO + 2 * (x.lejos ?? 0)) && !(c.lluvia && !x.evento.techo) && !((c.edad ?? 6) < Math.max(x.evento.desdeAntes ?? 0, (x.evento.ideal?.[0] ?? 0) - (c.edad === null ? 0 : 2)));
+const recomendable = (x: Plan, c: Contexto) => !!x.periodo.de && prudente(x.evento, c.zona, c.hoy) && !(queda(x, c) < RATO + 2 * (x.lejos ?? 0)) && !(c.lluvia && !x.evento.techo && !x.evento.enMall) && !((c.edad ?? 6) < Math.max(x.evento.desdeAntes ?? 0, (x.evento.ideal?.[0] ?? 0) - (c.edad === null ? 0 : 2)));
 /** Cuántos días se recuerda lo que ya salió: lo que nunca ha salido es nuevo para la familia. */
 export const MEMORIA = 120;
 /** Un lugar de siempre descansa unas tres semanas después de salir; un evento de varios días, una semana. El mismo día no cuenta: los tres no cambian al reabrir. */

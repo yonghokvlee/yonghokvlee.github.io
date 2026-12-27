@@ -25,6 +25,7 @@ export type Evento = {
   /** Entrar no cuesta, pero todo lo que se hace ahí se paga: no sale con «Gratis». */ adentro?: boolean;
   /** Cuando el lugar solo da el precio en dólares, por persona. */ dolares?: number;
   /** Qué es lo que hay que confirmar, si la fuente se contradice. */ duda?: Texto;
+  /** Está dentro de un centro comercial, pero la fuente no dice si es techado: con lluvia también se propone y se avisa. */ enMall?: boolean;
   /** El precio es el más bajo: hay otros más altos. */ minimo?: boolean;
   /** Lo que paga cada extranjero cuando es distinto. */ extranjero?: number;
   /** Desde esta edad el niño paga como adulto. */ ninoHasta?: number;
@@ -117,7 +118,7 @@ export function errores(e: any): string[] {
   if (e.alerta !== undefined && !(fechaOk(e.alerta?.hasta) && Array.isArray(e.alerta.para) && e.alerta.fuente?.nombre && https(e.alerta.fuente.url) && textoOk(e.alerta.texto))) m.push('alerta incompleta');
   if (e.aparte !== undefined && !textoOk(e.aparte)) m.push('aparte incompleto');
   if (e.notaHasta !== undefined && !fechaOk(e.notaHasta)) m.push('notaHasta inválida');
-  if ([e.previa, e.minimo, e.notaDuda].some((x) => x !== undefined && typeof x !== 'boolean')) m.push('previa o minimo inválido');
+  if ([e.previa, e.minimo, e.notaDuda, e.enMall].some((x) => x !== undefined && typeof x !== 'boolean')) m.push('previa o minimo inválido');
   if ([e.extranjero, e.ninoHasta].some((x) => x !== undefined && !(typeof x === 'number' && x >= 0))) m.push('extranjero o ninoHasta inválido');
   if (e.publicado !== undefined && !fechaOk(e.publicado)) m.push('publicado inválido');
   if (e.ideal !== undefined && !(Array.isArray(e.ideal) && e.ideal.length === 2 && e.ideal[0] <= e.ideal[1])) m.push('ideal inválido');

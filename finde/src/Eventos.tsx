@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { deUnDia, lugares, paraEllos as sirve, porCentro, type Agendado } from './agenda';
 import { Boton, Ficha, rutas, T } from './base';
 import type { Prefs } from './datos';
-import { DEPTOS, REGION, type Plan } from './elegir';
+import { AQUI, DEPTOS, REGION, type Plan } from './elegir';
 import type { Evento, Idioma } from './logica';
 import { TiraDias } from './TiraDias';
 import { Rejilla } from './Rejilla';
@@ -43,7 +43,8 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
       {!d.conFecha.length && !d.varios.length && !d.siempre.length ? <T>{t.enEsteDia}</T> : null}
       {!d.conFecha.length && !d.varios.length && d.siempre.length ? <T>{t.sinEventosDia}</T> : null}
       {otroDepto ? <>{d.siempre.length && d.conFecha.length + d.varios.length ? <T>{t.eventosAbajo}</T> : null}{deEseDia}{d.conFecha.length + d.varios.length ? <T role="heading" style={s.dia}>{t.eventosDia}</T> : null}</> : null}
-      <Rejilla lista={[...d.conFecha, ...d.varios]} conFoto={foto} dibujar={(x, o) => tarjeta(x, elegido!, { ...o, sinFoto: rep.has(x.evento.id) })} />
+      {/* Fuera de la capital, lo de su zona no queda debajo de las fotos de lejos. */}
+      {[(x: Plan) => otroDepto && (x.lejos ?? 0) <= AQUI, (x: Plan) => !(otroDepto && (x.lejos ?? 0) <= AQUI)].map((si, k) => <Rejilla key={k} lista={[...d.conFecha, ...d.varios].filter(si)} conFoto={foto} dibujar={(x, o) => tarjeta(x, elegido!, { ...o, sinFoto: rep.has(x.evento.id) })} />)}
       {otroDepto ? null : deEseDia}
       {paraGrandes(otros)}
     </View>;

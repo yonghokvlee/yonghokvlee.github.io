@@ -32,7 +32,7 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, edades, guardadoPara, a
         {grande && e.gancho ? <T testID={`gancho-${e.id}`} numberOfLines={3}>{e.gancho[i]}</T> : null}
         {cuando ? <T testID={`cuando-${e.id}`} numberOfLines={2} style={[s.dato, s.fuerte, grande && { fontSize: 16, lineHeight: 22, color: e.dudoso ? C.tinta : C.verde, fontFamily: F.fuerte, marginTop: 2 }]}>{cuando}</T> : null}
         {precio || aviso ? <T style={[s.dato, s.fuerte]}>{[precio, aviso].filter(Boolean).join(fila ? '\u00a0· ' : '\n')}</T> : null}
-        {alerta(e, hoy) ? <T testID={`alerta-corta-${e.id}`} style={[s.dato, s.alerta]}>{alerta(e, hoy)![i]}</T> : null}
+        {alerta(e, hoy) ? <T testID={`alerta-corta-${e.id}`} style={[s.dato, s.alerta]}>{fila ? t.sitioCorto : alerta(e, hoy)![i]}</T> : null}
         {guardadoPara ? <T testID={`para-${e.id}`} style={[s.dato, s.fuerte]}>{t.guardadoPara(guardadoPara)}</T> : null}
         <T testID={`lugar-${e.id}`} numberOfLines={4} style={s.dato}>{grande ? `${sitio}, ${e.zona}${km ? ` · ${km}` : ''}` : `${sitio}\u00a0· ${e.zona}${km ? `, ${plan.lejos ? km : km.toLowerCase()}` : ''}`}</T>
       </View>

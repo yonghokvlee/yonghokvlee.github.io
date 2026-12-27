@@ -599,11 +599,6 @@
       "verificado": "2026-12-26",
       "peques": true,
       "techo": false,
-      "nota": {
-        "es": "Llevá tu DPI vigente para entrar.",
-        "en": "Bring your ID (DPI) to get in.",
-        "ko": "들어가려면 신분증(DPI)이 있어야 해요."
-      },
       "fijo": true,
       "ideal": [
         2,
@@ -5756,11 +5751,6 @@
       },
       "foto": "parque",
       "publicado": "2026-07-24",
-      "nota": {
-        "es": "Llevá tu DPI vigente para entrar.",
-        "en": "Bring your ID (DPI) to get in.",
-        "ko": "들어가려면 신분증(DPI)이 있어야 해요."
-      },
       "duda": {
         "es": "Llevá tu DPI y confirmá antes de ir",
         "en": "Bring your ID (DPI) and check before you go",
@@ -6512,11 +6502,6 @@
       },
       "foto": "puente",
       "publicado": "2025-06-19",
-      "nota": {
-        "es": "Llevá tu DPI vigente para entrar.",
-        "en": "Bring your ID (DPI) to get in.",
-        "ko": "들어가려면 신분증(DPI)이 있어야 해요."
-      },
       "duda": {
         "es": "Llevá tu DPI y confirmá antes de ir",
         "en": "Bring your ID (DPI) and check before you go",
@@ -9449,7 +9434,8 @@
         "en": "These are the mall’s hours; the play area doesn’t list its own. Call first",
         "ko": "쇼핑몰 운영 시간이에요. 놀이 공간 시간은 따로 안내가 없으니 먼저 전화해 보세요"
       },
-      "icono": "bloques"
+      "icono": "bloques",
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -9536,7 +9522,8 @@
           "nombre": "Prensa Libre, 22/12/2026",
           "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
         }
-      }
+      },
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -9621,7 +9608,8 @@
           "nombre": "Prensa Libre, 22/12/2026",
           "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
         }
-      }
+      },
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -9687,7 +9675,8 @@
         "en": "These are the mall’s hours; the play area doesn’t list its own. Call first",
         "ko": "쇼핑몰 운영 시간이에요. 놀이 공간 시간은 따로 안내가 없으니 먼저 전화해 보세요"
       },
-      "icono": "bloques"
+      "icono": "bloques",
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -9917,7 +9906,7 @@
       "edad": null,
       "techo": null,
       "ideal": [
-        2,
+        1,
         8
       ],
       "fuente": {
@@ -9996,7 +9985,8 @@
         "en": "These are the mall’s hours; the play area doesn’t list its own. Call first",
         "ko": "쇼핑몰 운영 시간이에요. 놀이 공간 시간은 따로 안내가 없으니 먼저 전화해 보세요"
       },
-      "icono": "bloques"
+      "icono": "bloques",
+      "enMall": true
     }
   ]
 }
