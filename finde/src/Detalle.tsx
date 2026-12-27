@@ -50,6 +50,7 @@ export function Detalle({ plan, fecha, hoy, edades, i, t, guardado, alGuardar, a
           <View style={{ marginTop: 8 }}>
             {e.telefono ? <Boton renglon testID={`llamar-${e.id}`} texto={`${t.llamar} ${e.telefono.slice(4, 8)}-${e.telefono.slice(8)}`} etiqueta={`${t.llamar}: ${e.lugar}`} url={`tel:${e.telefono}`} /> : null}
             {e.instagram ? <Boton renglon testID={`insta-${e.id}`} texto={t.enInstagram} etiqueta={`Instagram: ${e.lugar}`} url={e.instagram} /> : null}
+            {!e.telefono && porConfirmar(e, hoy, p) ? <T style={{ color: C.gris, marginBottom: 6 }}>{t.sinTelefono}</T> : null}
             {!e.telefono && !e.instagram ? <Boton renglon testID={`buscar-${e.id}`} texto={t.buscar} etiqueta={`${t.buscar}: ${e.titulo[i]}, ${sitio}`} url={enGoogle(e.titulo.es, e.lugar)} /> : null}
             <Boton renglon testID={`fuente-${e.id}`} texto={t.original} etiqueta={`${t.original}: ${e.fuente.nombre}`} url={e.fuente.url} />
             <Boton renglon testID={`compartir-${e.id}`} texto={t.compartir} etiqueta={`${t.compartir}: ${e.titulo[i]}`} url={`https://wa.me/?text=${encodeURIComponent(mensaje)}`} />

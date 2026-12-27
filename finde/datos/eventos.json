@@ -7640,9 +7640,9 @@
       },
       "publicado": "2026-12-23",
       "nota": {
-        "es": "El adulto sin carné del IRTRA paga Q100; niños de 1 m a 1.40 m, Q50; de menos de 1 m, gratis. Los juegos se pagan aparte.",
-        "en": "Adults without an IRTRA card pay Q100; children from 1 m to 1.40 m, Q50; under 1 m, free. Rides cost extra.",
-        "ko": "IRTRA 카드가 없는 어른은 Q100, 키 1m~1.4m 아이는 Q50, 1m 미만은 무료예요. 놀이기구는 따로 내요."
+        "es": "El adulto sin carné del IRTRA paga Q100; niños de 1 m a 1.40 m, Q50; de menos de 1 m, gratis. Los juegos se pagan aparte. No encontramos cuánto cuestan.",
+        "en": "Adults without an IRTRA card pay Q100; children from 1 m to 1.40 m, Q50; under 1 m, free. Rides cost extra. We couldn’t find how much.",
+        "ko": "IRTRA 카드가 없는 어른은 Q100, 키 1m~1.4m 아이는 Q50, 1m 미만은 무료예요. 놀이기구는 따로 내요. 얼마인지는 찾지 못했어요."
       },
       "adulto": 100,
       "libreHasta": 3,
@@ -8799,6 +8799,461 @@
           "Zacapa"
         ]
       }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "chicovix",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Centro Turístico Chicovix",
+        "en": "Chicovix pools",
+        "ko": "치코빅스 물놀이장"
+      },
+      "gancho": {
+        "es": "Piscina para niños y juegos",
+        "en": "Kids’ pool and a playground",
+        "ko": "어린이 수영장과 놀이터"
+      },
+      "lugar": "Chicovix, La Estancia",
+      "zona": "Cantel, Quetzaltenango",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "05:00",
+          "a": "21:00"
+        }
+      ],
+      "precio": 5,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/centro-turistico-chicovix-cantel-quetzaltenango/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-10-03",
+      "nota": {
+        "es": "Q5 por persona, con piscinas. El baño termal se paga aparte: Q15 la hora, Q40 el familiar.",
+        "en": "Q5 per person, pools included. Hot baths cost extra: Q15 an hour, Q40 for a family one.",
+        "ko": "1인당 Q5에 수영장 포함. 온천탕은 한 시간 Q15, 가족탕 Q40을 따로 내요."
+      },
+      "adulto": 5,
+      "telefono": "+50257243660",
+      "aparte": {
+        "es": "carro (Q5)",
+        "en": "car (Q5)",
+        "ko": "차 (Q5)"
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "chajil-siwan",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Parque Ecológico Chajil Siwan",
+        "en": "Chajil Siwan park",
+        "ko": "차힐 시완 생태공원"
+      },
+      "gancho": {
+        "es": "Bosque y juegos infantiles",
+        "en": "Forest and a playground",
+        "ko": "숲과 놀이터"
+      },
+      "lugar": "Parque Ecológico Chajil Siwan, calle Morazán",
+      "zona": "Totonicapán",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 10,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        1,
+        10
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/parque-ecologico-chajil-siwan/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-08-04",
+      "adulto": 10,
+      "extranjero": 15
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "acuatico-guastatoya",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque Acuático de Guastatoya",
+        "en": "Guastatoya water park",
+        "ko": "과스타토야 워터파크"
+      },
+      "gancho": {
+        "es": "Piscina de niños con toboganes",
+        "en": "A kids’ pool with slides",
+        "ko": "미끄럼틀 있는 어린이 수영장"
+      },
+      "lugar": "Parque Acuático, km 73.5 de la ruta al Atlántico",
+      "zona": "Guastatoya",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 20,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/parque-acuatico-de-guastatoya/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-08-05",
+      "nota": {
+        "es": "Q30 adultos y Q20 de 2 a 12 años.",
+        "en": "Q30 adults, Q20 ages 2 to 12.",
+        "ko": "어른 Q30, 2~12세 Q20."
+      },
+      "adulto": 30
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "splash-golfo",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque Acuático Splash",
+        "en": "Splash water park",
+        "ko": "스플래시 워터파크"
+      },
+      "gancho": {
+        "es": "Piscinas y toboganes",
+        "en": "Pools and slides",
+        "ko": "수영장과 물 미끄럼틀"
+      },
+      "lugar": "Parque Acuático Splash",
+      "zona": "San José del Golfo",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 30,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        3,
+        12
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/parque-acuatico-splash/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-09-26",
+      "adulto": 50
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "aquaventura",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Aquaventura",
+        "en": "Aquaventura water park",
+        "ko": "아쿠아벤투라 워터파크"
+      },
+      "gancho": {
+        "es": "Piscina para bebés y toboganes",
+        "en": "A baby pool and kids’ slides",
+        "ko": "아기 수영장과 어린이 미끄럼틀"
+      },
+      "lugar": "Aquaventura",
+      "zona": "Escuintla",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 70,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        1,
+        10
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/aquaventura/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-07-27",
+      "adulto": 70,
+      "alerta": {
+        "hasta": "2027-01-21",
+        "texto": {
+          "es": "Hay estado de sitio en el departamento: puede haber retenes o calles cerradas",
+          "en": "A state of siege is in force in this department: expect checkpoints or closed roads",
+          "ko": "이 지역은 계엄 중이라 검문이나 도로 통제가 있을 수 있어요"
+        },
+        "para": [
+          "Escuintla",
+          "Santa Lucía Cotzumalguapa",
+          "Puerto San José"
+        ]
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "viejo-oeste",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque acuático El Viejo Oeste",
+        "en": "El Viejo Oeste water park",
+        "ko": "엘 비에호 오에스테 워터파크"
+      },
+      "gancho": {
+        "es": "Juegos de agua y una piscina río",
+        "en": "Water games and a river pool",
+        "ko": "물놀이터와 흐르는 수영장"
+      },
+      "lugar": "El Viejo Oeste, km 77 de la autopista a Puerto Quetzal",
+      "zona": "Masagua, Escuintla",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 70,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        12
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/parque-acuatico-el-viejo-oeste/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-07-27",
+      "adulto": 70,
+      "alerta": {
+        "hasta": "2027-01-21",
+        "texto": {
+          "es": "Hay estado de sitio en el departamento: puede haber retenes o calles cerradas",
+          "en": "A state of siege is in force in this department: expect checkpoints or closed roads",
+          "ko": "이 지역은 계엄 중이라 검문이나 도로 통제가 있을 수 있어요"
+        },
+        "para": [
+          "Escuintla",
+          "Santa Lucía Cotzumalguapa",
+          "Puerto San José"
+        ]
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "laguna-lemoa",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Laguna de Lemoa",
+        "en": "Lemoa lagoon",
+        "ko": "레모아 호수"
+      },
+      "gancho": {
+        "es": "Laguna con juegos infantiles",
+        "en": "A lagoon with a playground",
+        "ko": "놀이터가 있는 호숫가"
+      },
+      "lugar": "Laguna de Lemoa, aldea San Sebastián",
+      "zona": "Santa Cruz del Quiché",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        1,
+        10
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/laguna-lemoa/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-07-30"
     }
   ]
 }

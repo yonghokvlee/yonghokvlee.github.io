@@ -15,7 +15,7 @@ export const DEPTOS: Record<string, [number, number]> = {
   Salamá: [15.104, -90.318], 'San Marcos': [14.965, -91.795], 'Santa Cruz del Quiché': [15.030, -91.149], 'Santa Lucía Cotzumalguapa': [14.333, -91.023], Sololá: [14.774, -91.183], Totonicapán: [14.911, -91.361], Zacapa: [14.972, -89.530],
 };
 /** Municipios donde hay algún lugar, pero que no se ofrecen al elegir la zona. */
-const SITIOS: Record<string, [number, number]> = { 'San Juan Ostuncalco': [14.868, -91.621], 'San Pedro Sacatepéquez, San Marcos': [14.966, -91.777], 'Santa Ana Huista': [15.682, -91.816], 'San Martín Zapotitlán, Retalhuleu': [14.606, -91.604], 'Guanagazapa, Escuintla': [14.087, -90.585], 'El Progreso, Jutiapa': [14.355, -89.849], 'Estanzuela, Zacapa': [14.998, -89.573] };
+const SITIOS: Record<string, [number, number]> = { 'Cantel, Quetzaltenango': [14.811, -91.455], 'Masagua, Escuintla': [14.201, -90.860], 'San José del Golfo': [14.763, -90.376], 'San Juan Ostuncalco': [14.868, -91.621], 'San Pedro Sacatepéquez, San Marcos': [14.966, -91.777], 'Santa Ana Huista': [15.682, -91.816], 'San Martín Zapotitlán, Retalhuleu': [14.606, -91.604], 'Guanagazapa, Escuintla': [14.087, -90.585], 'El Progreso, Jutiapa': [14.355, -89.849], 'Estanzuela, Zacapa': [14.998, -89.573] };
 const PUNTOS = { ...ZONAS, ...DEPTOS, ...SITIOS };
 /** Lo guardaba una versión anterior: viven en otro departamento, sin decir en cuál. */
 export const FUERA = 'fuera';
@@ -37,7 +37,7 @@ export function aMano(eventos: Evento[], zona: string | null): Evento[] {
 /** Para quien vive en otro departamento: cuántos lugares hay por ahí y cuál es el más cercano. */
 export function region(eventos: Evento[], zona: string | null, hoy: string): { cerca: number; proximo: Evento; lejos: number; /** Queda más cerca, pero hay un aviso oficial y no se propone. */ evitado: Evento | null } | null {
   if (!zona || !(zona in DEPTOS)) return null;
-  const todos = eventos.filter((e) => e.fijo).map((e) => ({ e, k: km(zona, e.zona) ?? Infinity })).sort((a, b) => a.k - b.k), v = todos.filter((x) => prudente(x.e, zona, hoy));
+  const todos = eventos.filter((e) => e.fijo && e.cuando.some((p) => p.de)).map((e) => ({ e, k: km(zona, e.zona) ?? Infinity })).sort((a, b) => a.k - b.k), v = todos.filter((x) => prudente(x.e, zona, hoy));
   return v.length ? { cerca: v.filter((x) => x.k <= AQUI).length, proximo: v[0].e, lejos: Math.round(v[0].k), evitado: todos[0].k < v[0].k ? todos[0].e : null } : null;
 }
 export type Perfil = { /** La del menor, si son varios: manda para saber desde cuándo le sirve. */ edad: number | null; /** Las de todos, de menor a mayor. */ edades?: number[]; zona: string | null; siesta: string | null; gratis: boolean };
