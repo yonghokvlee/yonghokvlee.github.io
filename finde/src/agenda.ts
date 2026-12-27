@@ -15,7 +15,7 @@ export function siguiente(e: Evento, c: Contexto): Plan & { fecha: string } | nu
   }
   return null;
 }
-const contexto = (p: Perfil, hoy: string, ahora: number): Contexto => ({ edad: p.edad, zona: p.zona, gratis: p.gratis, siesta: null, hoy, ahora, fecha: hoy, lluvia: false });
+const contexto = (p: Perfil, hoy: string, ahora: number): Contexto => ({ edad: p.edad, edades: p.edades, zona: p.zona, gratis: p.gratis, siesta: null, hoy, ahora, fecha: hoy, lluvia: false });
 /** Lo que le queda grande al peque va después de lo que ya es para su edad. */
 const grande = (e: Evento, p: Perfil) => +(p.edad !== null && p.edad < desdeEdad(e));
 /** Todos los eventos con fecha, del más próximo al más lejano. Los lugares que abren todo el año no entran. */

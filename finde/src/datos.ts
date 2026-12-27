@@ -3,15 +3,15 @@ import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import incluida from '../datos/eventos.json';
 import { AGENDA_URL } from './config';
-import { FUERA, ZONAS, type Perfil } from './elegir';
+import { conEdades, FUERA, ZONAS, type Perfil } from './elegir';
 import { leerAgenda, type Agenda, type Evento, type Idioma } from './logica';
 
 const K_AGENDA = 'finde:agenda', K_PREFS = 'finde:prefs';
 /** Cómo estaba un plan cuando se guardó, para poder decir si cambió o desapareció. */
 export type Copia = Pick<Evento, 'titulo' | 'lugar' | 'cuando'>;
 export const copia = ({ titulo, lugar, cuando }: Evento): Copia => ({ titulo, lugar, cuando });
-export type Prefs = Perfil & { idioma: Idioma; guardados: string[]; copias: Record<string, Copia>; /** Para qué día guardaron cada plan. */ fechas: Record<string, string[]>; /** El día en que dijeron que llueve; al siguiente ya no cuenta. */ lluvia: string | null; vistos: Record<string, string[]>; /** Planes que la familia apartó y hasta qué día no se sugieren. */ fuera: Record<string, string>; /** El primer plan propuesto para cada día del fin de semana. */ prometidos: Record<string, string>; /** 3 = ya pasó la portada. */ paso: number };
-const INICIAL: Prefs = { idioma: 'es', edad: null, zona: null, siesta: null, gratis: false, guardados: [], copias: {}, fechas: {}, lluvia: null, vistos: {}, fuera: {}, prometidos: {}, paso: 0 };
+export type Prefs = Perfil & { edades: number[]; idioma: Idioma; guardados: string[]; copias: Record<string, Copia>; /** Para qué día guardaron cada plan. */ fechas: Record<string, string[]>; /** El día en que dijeron que llueve; al siguiente ya no cuenta. */ lluvia: string | null; vistos: Record<string, string[]>; /** Planes que la familia apartó y hasta qué día no se sugieren. */ fuera: Record<string, string>; /** El primer plan propuesto para cada día del fin de semana. */ prometidos: Record<string, string>; /** 3 = ya pasó la portada. */ paso: number };
+const INICIAL: Prefs = { idioma: 'es', edad: null, edades: [], zona: null, siesta: null, gratis: false, guardados: [], copias: {}, fechas: {}, lluvia: null, vistos: {}, fuera: {}, prometidos: {}, paso: 0 };
 const lista = (x: unknown): string[] => (Array.isArray(x) ? x.filter((g): g is string => typeof g === 'string') : []);
 const base = leerAgenda(incluida)!;
 const json = async (k: string) => { try { return JSON.parse((await AsyncStorage.getItem(k)) ?? 'null'); } catch { return null; } };
@@ -42,7 +42,7 @@ export function usePrefs() {
   useEffect(() => {
     json(K_PREFS).then((x) => setPrefs({
       idioma: ['es', 'en', 'ko'].includes(x?.idioma) ? x.idioma : INICIAL.idioma,
-      edad: typeof x?.edad === 'number' ? Math.min(x.edad, 6) : null,
+      ...conEdades(Array.isArray(x?.edades) && x.edades.length ? x.edades.filter((n: unknown): n is number => typeof n === 'number' && n >= 0 && n <= 6) : typeof x?.edad === 'number' ? [Math.min(x.edad, 6)] : []),
       zona: typeof x?.zona === 'string' && (x.zona in ZONAS || x.zona === FUERA) ? x.zona : null,
       siesta: /^\d\d-\d\d$/.test(x?.siesta ?? '') ? x.siesta : null,
       gratis: x?.gratis === true,

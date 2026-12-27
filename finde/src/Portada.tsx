@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Boton, Ficha, T } from './base';
 import { Edades } from './Edades';
 import type { Prefs } from './datos';
-import { FUERA, ZONAS } from './elegir';
+import { conEdades, FUERA, ZONAS } from './elegir';
 import { Foto } from './Foto';
 import type { Foto as Nombre } from './fotos';
 import { Idiomas } from './Idiomas';
@@ -30,7 +30,7 @@ export function Portada({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Part
       <T role="heading" testID="lema" style={[s.titulo, mini && { fontSize: 25, lineHeight: 30 }]}>{t.lema}</T>
       <T style={{ fontSize: 15, lineHeight: 21, color: C.verde, marginTop: 4 }}>{t.introQue}</T>
       <T style={[s.rotulo, mini && { marginTop: 8 }]}>{t.edadCorta}</T>
-      <Edades edad={prefs.edad} alElegir={(edad) => cambiar({ edad })} id="p-edad" t={t} />
+      <Edades edades={prefs.edades} alElegir={(v) => cambiar(conEdades(v))} id="p-edad" t={t} />
       <Pressable testID="elegir-zona" accessibilityRole="button" aria-expanded={zonas} onPress={() => setZonas(!zonas)} style={s.zona}><T style={{ fontSize: 15, color: C.verde }}>{t.zonaCorta}</T><T numberOfLines={1} style={{ fontFamily: F.fuerte, flexShrink: 1 }}>{prefs.zona === FUERA ? t.fueraCapital : prefs.zona ?? t.elegir}  {zonas ? '−' : '+'}</T></Pressable>
       <Boton testID="empezar" fuerte texto={t.empezar} onPress={() => cambiar({ paso: 3 })} />
     </View>

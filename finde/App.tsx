@@ -9,13 +9,13 @@ import { useAtras } from './src/atras';
 import { Boton, Ficha, T } from './src/base';
 import { copia, useAgenda, usePrefs, type Copia, type Prefs } from './src/datos';
 import { Portada } from './src/Portada';
-import { textoEdad } from './src/Edades';
+import { textoEdad, textoEdades } from './src/Edades';
 import { Detalle } from './src/Detalle';
 import { Rejilla } from './src/Rejilla';
 import { Eventos, LISTA, Vieja, type Lista } from './src/Eventos';
 import { porVenir } from './src/agenda';
 import { diasGuardados } from './src/guardados';
-import { elegirDia, finde, FUERA, km, MEMORIA, otroDia, type Contexto, type Plan } from './src/elegir';
+import { edadPrecio, elegirDia, finde, FUERA, km, MEMORIA, otroDia, type Contexto, type Plan } from './src/elegir';
 import { agendaVieja, anunciosDe, diaSemana, hoyGuate, periodoEn, proximaVez, sinDatosDelDia, sumar, type Evento, desdeEdad } from './src/logica';
 import { Dibujo } from './src/Dibujo';
 import { TiraDias } from './src/TiraDias';
@@ -51,7 +51,7 @@ function Inicio() {
     return { tres, otro: tres.length < 3 ? otroDia(recomendables, c) : null, pagados: pagados && tres.length > 0, sabados: fecha === base ? finde(recomendables, p, base).filter((x) => !lluvia || x.plan.evento.techo) : [] };
   }, [prefs, recomendables, fecha, base, hoy, ahora, lluvia, saltados, regreso]);
   // Lo que se saltó vale para esa búsqueda: con otro día, otro filtro u otra edad se empieza de nuevo.
-  const busca = prefs ? [fecha, prefs.gratis, lluvia, prefs.edad, prefs.zona, prefs.siesta].join() : '';
+  const busca = prefs ? [fecha, prefs.gratis, lluvia, prefs.edades.join('-'), prefs.zona, prefs.siesta].join() : '';
   useEffect(() => { setSaltados([]); setRegreso(null); }, [busca]);
   // El aviso para deshacer se quita solo.
   useEffect(() => { if (!quitados.length) return; const k = setTimeout(() => setQuitados([]), 10_000); return () => clearTimeout(k); }, [quitados]);
@@ -88,8 +88,8 @@ function Inicio() {
   const idos = prefs.guardados.filter((id) => !guard.some((x) => x.e.id === id)).map((id) => ({ id, c: prefs.copias[id] ?? agenda.eventos.find((e) => e.id === id) })), cita = (x: Copia) => { const e = { cuando: x.cuando } as Evento, f = proximaVez(e, hoy, ahora), p = f ? periodoEn(e, f) : null; return `${f} ${p?.de} ${p?.a} ${x.lugar}`; }, cambio = (e: Evento) => !e.fijo && !!prefs.copias[e.id] && cita(prefs.copias[e.id]) !== cita(e);
   /** Si la fuente nunca dijo cuándo termina, tampoco decimos que terminó. */
   const pie = (id: string, fin: string) => { const e = agenda.eventos.find((x) => x.id === id); return e && (e.dudoso || e.fijo) ? t.sinSaber : fin && fin <= hoy ? t.termino : t.seFue; };
-  const tarjeta = (plan: Plan, f: string, o: Opciones = {}) => <Tarjeta key={plan.evento.id} {...o} {...guarda(plan.evento.id, f)} plan={plan} fecha={f} hoy={hoy} ahora={ahora} edad={prefs.edad} i={i} t={t} alAbrir={() => { setDetalle({ plan, fecha: f }); if (cambio(plan.evento)) cambiar({ copias: { ...prefs.copias, [plan.evento.id]: copia(plan.evento) } }); }} />;
-  const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona && prefs.zona !== FUERA && (CORTAS[prefs.zona] ?? prefs.zona.replace('Zona ', 'Z'))].filter(Boolean).join(' · ');
+  const tarjeta = (plan: Plan, f: string, o: Opciones = {}) => <Tarjeta key={plan.evento.id} {...o} {...guarda(plan.evento.id, f)} plan={plan} fecha={f} hoy={hoy} ahora={ahora} edad={prefs.edad} edadPago={edadPrecio(prefs)} i={i} t={t} alAbrir={() => { setDetalle({ plan, fecha: f }); if (cambio(plan.evento)) cambiar({ copias: { ...prefs.copias, [plan.evento.id]: copia(plan.evento) } }); }} />;
+  const perfil = [prefs.edades.length > 0 && textoEdades(prefs.edades, t), prefs.zona && prefs.zona !== FUERA && (CORTAS[prefs.zona] ?? prefs.zona.replace('Zona ', 'Z'))].filter(Boolean).join(' · ');
   const agendados = porVenir(agenda.eventos, prefs, hoy, ahora), pronto = agendados.filter((x) => !vieja && !x.largo && x.fecha > fecha && !(lluvia && !x.plan.evento.techo) && !(prefs.edad !== null && prefs.edad < desdeEdad(x.plan.evento)) && !tres.some((y) => y.evento.id === x.plan.evento.id)).slice(0, 3), delFinde = pronto.length < 3 ? sabados.filter((x) => !tres.some((y) => y.evento.id === x.plan.evento.id)) : [], sinFoto = repetidas([...tres.map((x) => x.evento), ...delFinde.map((x) => x.plan.evento), ...pronto.map((x) => x.plan.evento)]);
   const [primero, ...resto] = tres;
   // Si llega una agenda nueva con la hoja abierta, la hoja muestra lo nuevo; si el plan ya no está, se cierra.
@@ -115,7 +115,7 @@ function Inicio() {
         </View> : null}
       </View> : vista === 'eventos' ? <Eventos eventos={agenda.eventos} lista={agendados} vieja={vieja ? agenda.actualizado : null} hoy={hoy} ahora={ahora} prefs={prefs} cambiar={cambiar} tarjeta={tarjeta} estado={lista} alCambiar={(x) => setLista({ ...lista, ...x })} i={i} t={t} /> : <View>
         <TiraDias id="dia" hoy={hoy} elegido={fecha} alElegir={setElegida} i={i} t={t} />
-        <T role="heading" testID="titulo-dia" style={s.sobre}>{prefs.edad === 0 ? t.tituloBebe(cuando) : t.titulo(cuando, prefs.edad === null ? null : textoEdad(prefs.edad, t))}</T>
+        <T role="heading" testID="titulo-dia" style={s.sobre}>{prefs.edades.length > 1 ? t.tituloVarios(cuando, textoEdades(prefs.edades, t)) : prefs.edad === 0 ? t.tituloBebe(cuando) : t.titulo(cuando, prefs.edad === null ? null : textoEdad(prefs.edad, t))}</T>
         {vieja ? <Vieja f={agenda.actualizado} hoy={hoy} i={i} t={t} /> : null}
         <View style={s.filtros}>
           <Ficha testID="gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />
@@ -143,7 +143,7 @@ function Inicio() {
     <View testID="barra" style={[s.barra, { paddingBottom: m.bottom }]}><View style={[s.ancho, { flexDirection: 'row' }]}>
       {([['hoy', t.hoy], ['eventos', t.eventos], ['guardados', t.guardados]] as [Vista, string][]).map(([v, n]) => <Pressable key={v} testID={v === 'guardados' ? v : `ver-${v}`} accessibilityRole="tab" accessibilityState={{ selected: v === vista }} aria-selected={v === vista} onPress={() => ir(v)} style={s.pestana}><Dibujo cual={v === vista ? `${v}Lleno` : v} lado={24} color={v === vista ? C.verde : C.gris} /><T numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontSize: 13, lineHeight: 17, fontFamily: v === vista ? F.fuerte : F.texto, color: v === vista ? C.verde : C.gris }}>{n}</T></Pressable>)}
     </View></View>
-    {abierto ? <Detalle {...abierto} edad={prefs.edad} {...guarda(abierto.plan.evento.id, abierto.fecha)} apartado={(prefs.fuera[abierto.plan.evento.id] ?? '') >= sumar(hoy, 8)} alApartar={(n) => aparta(abierto.plan.evento.id, n)} hoy={hoy} i={i} t={t} cerrar={() => setDetalle(null)} /> : null}
+    {abierto ? <Detalle {...abierto} edad={edadPrecio(prefs)} {...guarda(abierto.plan.evento.id, abierto.fecha)} apartado={(prefs.fuera[abierto.plan.evento.id] ?? '') >= sumar(hoy, 8)} alApartar={(n) => aparta(abierto.plan.evento.id, n)} hoy={hoy} i={i} t={t} cerrar={() => setDetalle(null)} /> : null}
     <Ajustes licencias={licencias} setLicencias={setLicencias} visible={ajustes} cerrar={() => setAjustes(false)} prefs={prefs} cambiar={cambiar} t={t} />
   </View>;
 }

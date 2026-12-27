@@ -5,7 +5,7 @@ import { PRIVACIDAD_URL } from './config';
 import { Edades } from './Edades';
 import { Licencias } from './Licencias';
 import type { Prefs } from './datos';
-import { FUERA, ZONAS } from './elegir';
+import { conEdades, FUERA, ZONAS } from './elegir';
 import { C, F } from './tema';
 import type { Textos } from './textos';
 export const IDIOMAS = { es: 'Español', en: 'English', ko: '한국어' };
@@ -16,8 +16,8 @@ export function Ajustes({ licencias, setLicencias, visible, cerrar, prefs, cambi
   return <Hoja visible={visible} cerrar={cierra} alVolver={licencias ? () => setLicencias(false) : cierra} etiqueta={t.listo} testID="ajustes" style={{ padding: 20, paddingBottom: m.bottom + 14 }}>
       {licencias ? <Licencias volver={() => setLicencias(false)} t={t} /> : <><ScrollView contentContainerStyle={{ paddingBottom: 12 }}>
         <T style={[s.h, { marginTop: 0 }]}>{t.edadPeque}</T>
-        <Edades edad={prefs.edad} alElegir={(edad) => cambiar({ edad })} id="edad" fondo={C.hoja} t={t} />
-        <View style={[s.f, { marginTop: 8 }]}><Ficha texto={t.cualquiera} activa={prefs.edad === null} onPress={() => cambiar({ edad: null })} /></View>
+        <Edades edades={prefs.edades} alElegir={(v) => cambiar(conEdades(v))} id="edad" fondo={C.hoja} t={t} />
+        <View style={[s.f, { marginTop: 8 }]}><Ficha texto={t.cualquiera} activa={prefs.edad === null} onPress={() => cambiar(conEdades([]))} /></View>
         <T style={s.h}>{t.zona}</T>
         <View style={s.f}><Ficha texto={t.sinZona} activa={!prefs.zona} onPress={() => cambiar({ zona: null })} />{Object.keys(ZONAS).map((z) => <Ficha key={z} ancho={60} testID={`zona-${z}`} texto={z.replace('Zona ', 'Z')} activa={prefs.zona === z} onPress={() => cambiar({ zona: z })} />)}<Ficha testID="zona-fuera" texto={t.fueraCapital} activa={prefs.zona === FUERA} onPress={() => cambiar({ zona: FUERA })} /></View>
         <T style={{ color: C.gris, fontSize: 14, marginTop: 8 }}>{t.soloCapital}</T>

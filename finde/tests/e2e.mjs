@@ -161,6 +161,10 @@ const casos = {
     await p.goBack(); assert.match(await p.getByTestId('titulo-dia').innerText(), /Sábado/); await p.goBack(); assert.match(await p.getByTestId('titulo-dia').innerText(), /Hoy/); await p.getByTestId('ver-eventos').click(); await p.getByText('Hoy, sábado, 26 de diciembre').waitFor(); assert.deepEqual(errores, []);
   },
   async 'atrás en las licencias regresa a los ajustes'() { const { p } = await abrir(); await p.getByTestId('perfil').click(); await p.getByTestId('licencias').click(); await p.getByTestId('licencias').waitFor({ state: 'detached' }); await p.goBack(); await p.getByTestId('cerrar-ajustes').waitFor(); await p.goBack(); await p.getByTestId('ajustes').waitFor({ state: 'detached' }); },
+  async 'se pueden marcar varios hermanos y manda el menor'() {
+    const { p, errores } = await abrir({ prefs: null, escala: 2 }); await p.getByTestId('p-edad-5').click(); await p.getByTestId('p-edad-2').click(); await p.getByTestId('empezar').click(); assert.match(await p.getByTestId('titulo-dia').innerText(), /peques de 2 y 5 años/); assert.match(await p.getByTestId('perfil').innerText(), /2 y 5 años/); assert.equal((await picks(p)).length, 3); await p.screenshot({ path: 'pruebas/hermanos.png' });
+    await p.reload(); assert.match(await p.getByTestId('titulo-dia').innerText(), /2 y 5/); await p.getByTestId('perfil').click(); await p.getByTestId('edad-2').click(); await p.getByTestId('cerrar-ajustes').click(); assert.match(await p.getByTestId('titulo-dia').innerText(), /peque de 5 años/); assert.deepEqual(errores, []);
+  },
   async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId('perfil').click(); await p.getByTestId(`idioma-${i}`).click(); await p.getByTestId('cerrar-ajustes').click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
 };
 let mal = 0;

@@ -14,11 +14,14 @@ export function km(a: string, b: string): number | null {
   const x = ZONAS[a], y = ZONAS[b];
   return x && y ? Math.hypot((x[0] - y[0]) * 110.6, (x[1] - y[1]) * 107.7) : null;
 }
-export type Perfil = { edad: number | null; zona: string | null; siesta: string | null; gratis: boolean };
+export type Perfil = { /** La del menor, si son varios: manda para saber desde cuándo le sirve. */ edad: number | null; /** Las de todos, de menor a mayor. */ edades?: number[]; zona: string | null; siesta: string | null; gratis: boolean };
 export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde medianoche. */ ahora: number; lluvia: boolean; /** El primero que ya se les propuso para un día que viene: se respeta cuando llega. */ prometidos?: Record<string, string>; /** Qué salió entre los tres cada día. */ vistos?: Record<string, string[]>; /** Regresaron a esta idea: va de primera. */ primero?: string | null; /** Lo que la familia apartó, y hasta qué día. */ fuera?: Record<string, string> };
 export type Razon = 'tuZona' | 'cerca' | 'techo' | 'siesta' | 'ultimo' | 'soloHoy' | 'peques' | 'nuevo';
 export type Plan = { evento: Evento; periodo: Periodo; razones: Razon[]; puntos: number; /** Kilómetros aproximados entre el centro de las dos zonas. */ lejos?: number };
 
+/** Con varios hermanos el precio se dice por niño, sin contar el descuento del más chiquito. */
+export const edadPrecio = (p: Pick<Perfil, 'edad' | 'edades'>) => ((p.edades?.length ?? 0) > 1 ? null : p.edad);
+export const conEdades = (v: number[]) => { const edades = [...new Set(v)].sort((a, b) => a - b); return { edades, edad: edades[0] ?? null }; };
 export const minutos = (h: string) => +h.slice(0, 2) * 60 + +h.slice(3);
 const RATO = 60; // lo mínimo que vale la pena quedarse
 const YA = 120; // lo que abre dentro de este rato todavía es un plan para salir ahora
@@ -40,9 +43,10 @@ export function espera(p: Periodo, c: Pick<Contexto, 'fecha' | 'hoy' | 'ahora'>)
   const [x, y] = p.pausa?.map(minutos) ?? [0, 0];
   return Math.max(0, minutos(p.de) - c.ahora, c.ahora >= x && c.ahora < y ? y - c.ahora : 0);
 }
+const ninos = (c: Perfil) => (c.edades?.length ? c.edades : c.edad === null ? [] : [c.edad]);
 export function evaluar(e: Evento, c: Contexto): Plan | null {
   const p = periodoEn(e, c.fecha);
-  if (!p || (c.gratis && (e.precio !== 0 || e.adulto || e.adentro)) || (c.edad !== null && e.edad && (c.edad < e.edad[0] || c.edad > e.edad[1])) || !alcanza(e, p, c)) return null;
+  if (!p || (c.gratis && (e.precio !== 0 || e.adulto || e.adentro)) || (e.edad && ninos(c).some((n) => n < e.edad![0] || n > e.edad![1])) || !alcanza(e, p, c)) return null;
   const r: Razon[] = [], d = c.zona ? km(c.zona, e.zona) : null;
   let n = 0;
   const ultima = !e.fijo && !proxima(e, sumar(c.fecha, 1));
@@ -53,8 +57,8 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
   if (c.lluvia) { n += e.techo ? 3 : e.techo === false ? -8 : -1; if (e.techo) r.push('techo'); }
   if (e.peques) { n += 3; r.push('peques'); }
   if (c.siesta && p.de) r.push('siesta');
-  if (c.edad !== null && e.ideal) n += c.edad < e.ideal[0] ? -5 * (e.ideal[0] - c.edad) : c.edad > e.ideal[1] ? -4 : 1; // primero lo que ya es para su edad
-  if (e.precio === 0) n += 1.5; else if (e.precio === null) n -= e.compra ? 0.5 : 2; else n -= Math.min(3, (entreDos(e, c.edad) ?? e.precio * 2) / 40); // sin precio publicado toca preguntar; lo caro no va de primero
+  if (c.edad !== null && e.ideal) n += c.edad < e.ideal[0] ? -5 * (e.ideal[0] - c.edad) : Math.max(...ninos(c)) > e.ideal[1] ? -4 : 1; // primero lo que ya es para su edad
+  if (e.precio === 0) n += 1.5; else if (e.precio === null) n -= e.compra ? 0.5 : 2; else n -= Math.min(3, (entreDos(e, edadPrecio(c)) ?? e.precio * 2) / 40); // sin precio publicado toca preguntar; lo caro no va de primero
   n += p.de ? 1 : -3;
   if (e.publicado) n -= 4;
   if (e.instagram) n += 1.5; // lo que más piden: ver la publicación de un toque
