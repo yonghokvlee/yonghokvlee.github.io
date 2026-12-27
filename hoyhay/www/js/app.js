@@ -178,7 +178,7 @@ function laLista() {
   }
   // Siempre en el mismo orden: lo marcado se queda en su lugar.
   const orden = Object.keys(n), lugar = (x) => { const k = orden.indexOf(x.id || x.ing); return k < 0 ? 99 : k; };
-  return [...l.map((x, k) => [lugar(x), k, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]), ...S.otros.map((o, k) => ({ clave: `otro/${k}`, txt: o.txt, ing: leerCosa(o.txt).id, ok: o.ok, otro: k })).filter((o) => !l.some((x) => mismo(x, o.txt)))]; // "tortillas" sin cantidad no sale dos veces si una receta ya las pide
+  return [...l.map((x, k) => [lugar(x), k, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]), ...S.otros.map((o, k) => ({ clave: `otro/${k}`, txt: o.txt, ing: leerCosa(o.txt).id, ok: o.ok, otro: k })).filter((o) => !l.some((x) => (o.ok || !x.ok) && mismo(x, o.txt)))]; // "tortillas" sin cantidad no sale dos veces si una receta ya las pide
 }
 const pedido = (id) => S.pedidos.find((p) => suPlato(p) === id);
 // Lo que escribieron sin cantidad y una comida ya pide.
@@ -213,7 +213,7 @@ function deAyer() {
 
 function hoy() {
   const f = dia(), d = clave(f), id = S.diario[d], m = manana();
-  if (noCocinan(d)) return `<div class="vista"><div class="vacio"><h1>${m ? t().mananaNo : t().hoyNo}</h1><button class="boton suave" data-a="siempreSi" data-v="${d}">${t().siempreSi}</button></div>${otroDia(clave(sumar(f, 1))) + deAyer()}</div>${nav()}`;
+  if (noCocinan(d)) return `<div class="vista"><div class="vacio"><h1>${m ? t().mananaNo : t().hoyNo}</h1><button class="boton suave" data-a="siempreSi" data-v="${d}">${t().siempreSi}</button></div>${otroDia(clave(sumar(f, 1))) + (m ? deEstaNoche() : deAyer())}<button class="enlace verde" data-a="nuestras">${t().suyas}</button></div>${nav()}`;
   if (!PLATOS[id]) {
     const l = lasTres(), antes = PLATOS[S.diario[clave(sumar(f, -1))]]?.g, fam = (x) => PARECE[x] || x;
     const hubo = !V.g && !V.ya.length && antes && !['otro', 'fuera'].includes(antes) && !l.some((x) => fam(PLATOS[x].g) === fam(antes));
@@ -441,7 +441,7 @@ function agregarSuya() {
 function ponerNombre(x) {
   const o = suya(), otra = conNombre(x);
   if (!o || x === o.n) return;
-  if (otra && otra !== o.id) { V.barra = { pasos: 0, txt: t().yaEsta(nombre(otra)) }; return; }
+  if (otra && otra !== o.id) { V.barra = { pasos: 0, txt: t().yaSeLlama(nombre(otra)) }; return; }
   o.n = x; propio(o); guardar();
 }
 const suya = () => S.propias.find((x) => x.id === V.plato);
@@ -593,7 +593,7 @@ const A = {
   paso(v) { alternar(V.pasos, Number(v)); pintar(); },
   cambiar(d) { V.elegir = d; V.ge = null; entrar(); },
   poner(id) { const antes = copia(), d = V.elegir, iba = S.diario[d] || S.plan[d], otro = Object.entries(d >= hoyD() ? laSemana() : {}).find(([x, y]) => x !== d && y === id)?.[0]; decidir(d, id); avisa(d, antes, iba || otro && laSemana()[otro]); guardar(); history.back(); },
-  trocar(d) { const antes = copia(), a = V.elegir, id = laSemana()[d]; const s = sobra(a), h = clave(dia()), iba = S.diario[a] || S.plan[a]; mover(a, d); if (a === h || s) decidir(a, id); if (d === h && iba) decidir(d, iba); if (S.plan[a]) { S.diario[a] = S.plan[a]; delete S.plan[a]; } avisa(a, antes, s || !iba ? laSemana()[d] : iba); if (noCocinan(d)) V.barra.txt += `\n${queDia(d)[0].toUpperCase() + queDia(d).slice(1)}: ${t().noCocinan.toLowerCase()}.`; guardar(); history.back(); },
+  trocar(d) { const antes = copia(), a = V.elegir, id = laSemana()[d]; const s = sobra(a), h = clave(dia()), iba = S.diario[a] || S.plan[a]; mover(a, d); if (!S.diario[a] && !S.plan[a]) S.plan[a] = laSemana()[a]; if (a === h || s) decidir(a, id); if (d === h && iba) decidir(d, iba); if (S.plan[a]) { S.diario[a] = S.plan[a]; delete S.plan[a]; } avisa(a, antes, s || !iba ? laSemana()[d] : iba); if (noCocinan(d)) V.barra.txt += `\n${queDia(d)[0].toUpperCase() + queDia(d).slice(1)}: ${t().noCocinan.toLowerCase()}.`; guardar(); history.back(); },
   sacarSemana() { // los otros días siguen escogidos, pero ya no se compran
     const antes = copia(), h = clave(dia());
     S.pedidos = S.pedidos.filter((p) => p.d <= h || p.plato);
