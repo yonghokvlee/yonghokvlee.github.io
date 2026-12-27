@@ -82,7 +82,7 @@ export const pagado = (x: Carga) => r2(x.precio * x.gal);
 /** Los galones y las diferencias se suman ya redondeados, para que cuadren con los que se ven en cada nota. Lo gastado en el mes de `hoy` (AAAA-MM-DD) y cuánto fue contra la referencia. */
 export function resumen(l: Carga[], hoy: string) {
   const m = l.filter((x) => x.gal > 0 && x.f.slice(0, 7) === hoy.slice(0, 7));
-  return { n: m.length, total: r2(m.reduce((a, x) => a + pagado(x), 0)), gal: r2(m.reduce((a, x) => a + r2(x.gal), 0)), dif: r2(m.reduce((a, x) => a + (x.justo ? r2((x.precio - x.justo) * x.gal) : 0), 0)), comparadas: m.filter((x) => x.justo).length };
+  return { n: m.length, total: r2(m.reduce((a, x) => a + pagado(x), 0)), gal: r2(m.reduce((a, x) => a + r2(x.gal), 0)), dif: r2(m.reduce((a, x) => a + (x.justo ? r2(porGal(x.precio - x.justo, x.gal)) : 0), 0)), comparadas: m.filter((x) => x.justo).length };
 }
 /** Lee 45.50, 45,50, 1,000, 1,234.50 y 1.234,50. Con tres cifras después del signo son miles; con una o dos, centavos; con más, es un dedazo. Lo que no es número cuenta como cero, y lo negativo también. */
 export function numero(x: string): number {
@@ -153,6 +153,8 @@ export const raro = (v: Veredicto, precio: number) => Math.abs(precio / v.justo 
 /** ¿Demasiado barato para ese combustible? En los informes de 2026 ninguna gasolinera estuvo Q5 abajo del promedio de su departamento: casi siempre quedó marcado otro combustible o se fue un dedo. */
 export const muyBajo = (v: Veredicto) => v.dif < -5;
 
+/** La diferencia por esos galones, con los centavos ya redondeados: la misma cuenta en todas las pantallas. */
+export const porGal = (dif: number, gal: number) => (Math.round(dif * 100) * gal) / 100;
 export const q = (n: number) => plata(Math.abs(n));
 const MES = { es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
 /** Los espacios son duros: una fecha no se parte en dos renglones. */

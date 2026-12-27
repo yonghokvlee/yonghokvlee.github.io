@@ -52,7 +52,7 @@ export function Precios({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; c
   return <View testID="precios" style={{ flexGrow: 1 }}>
     <View style={s.pantalla}>
       <Opciones<Comb> oscuro activa={p.comb} elegir={(comb) => cambiar({ comb })} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
-      {p.servicio === 'c' && <View testID="en-completo" style={{ paddingTop: 10 }}><T accessibilityRole="header" style={s.fuerte}>{t.soloAuto}</T><T style={s.linea}>{t.enCompleto(q(co.techo), co.estimado ? t.estimadoAl(fecha(co.fecha, p.idioma)) : fecha(co.fecha, p.idioma))}</T></View>}
+      {p.servicio === 'c' && <View testID="en-completo" style={{ paddingTop: 10 }}><T style={s.fuerte}>{t.enCompleto(q(co.techo), co.estimado ? t.estimadoAl(fecha(co.fecha, p.idioma)) : fecha(co.fecha, p.idioma))}</T><T accessibilityRole="header" style={[s.linea, { marginTop: 6 }]}>{t.soloAuto}</T></View>}
       <Grafica d={d} p={p} t={t} />
     </View>
     {h && <View style={[s.bloque, s.raya]}><T testID="suele">{t.suele(h.de10, h.veces, h.va === 'sube')}</T></View>}

@@ -40,7 +40,7 @@ export function Ajustes({ p, t, cambiar, cerrar }: { p: Prefs; t: Textos; cambia
         <Pressable testID="mas" accessibilityRole="button" accessibilityLabel={`${t.tam} +1`} onPress={() => mover(1)} style={s.paso}><Icono de="mas" /></Pressable>
       </View>{!leer(gal) && <T testID="falta-tanque" accessibilityLiveRegion="polite" style={{ color: C.alto, marginTop: 6 }}>{t.tanqueMal}</T>}</View>
     <View style={s.bloque}><T style={s.fuerte}>{t.idiomaT}</T><Opciones lista={IDIOMAS} activa={p.idioma} elegir={(idioma) => cambiar({ idioma })} /></View>
-    <View style={s.bloque}><T style={s.fuerte}>{t.deDonde}</T><T testID="de-donde">{t.fuente}</T></View>
+    <View style={s.bloque}><T style={s.fuerte}>{t.deDonde}</T><T testID="de-donde">{t.fuente}</T><T testID="como-sale">{t.comoSale}</T></View>
     <View><Renglon testID="ajustes-fuente" url={FUENTE} texto={t.verFuente} /><Renglon testID="privacidad" onPress={() => setPriv(!priv)} texto={t.privacidad} />{priv && <View style={{ paddingVertical: 12, gap: 10 }}><T testID="privacidad-texto">{t.privacidadT}</T><Enlace testID="privacidad-web" url={URL_PRIVACIDAD} style={{ minHeight: 44, justifyContent: 'center' }}><T style={{ textDecorationLine: 'underline' }}>{t.privacidadWeb}</T></Enlace></View>}<Renglon testID="ver-creditos" onPress={() => { setCreditos(!creditos); if (!creditos) setTimeout(() => rollo.current?.scrollToEnd({ animated: true }), 80); }} texto={t.licencias} />{creditos && <T testID="creditos" style={[s.dep, { paddingVertical: 12 }]}>{t.creditos}</T>}</View>
   </ScrollView></Hoja>;
 }

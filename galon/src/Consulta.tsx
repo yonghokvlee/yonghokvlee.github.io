@@ -4,7 +4,7 @@ import { useAtras } from './atras';
 import type { Seccion } from './Barra';
 import { Bomba, Boton, Icono, Opciones, T, Tapa, todo } from './base';
 import { galDe, limpio, montoDe, nombreGas, type Cargas, type Prefs } from './datos';
-import { esDe, estaciones, fecha, frescura, hoyEs, movida, muyBajo, nombreDe, pagado, plata, q, raro, sinTilde, veredicto, type Comb, type Datos, type Servicio } from './logica';
+import { esDe, estaciones, fecha, frescura, hoyEs, movida, muyBajo, nombreDe, pagado, plata, porGal, q, raro, sinTilde, veredicto, type Comb, type Datos, type Servicio } from './logica';
 import { Medidor } from './Medidor';
 import { C, F, M, NIVEL } from './tema';
 import type { Textos } from './textos';
@@ -20,7 +20,7 @@ export function Consulta({ deNotas, d, p, t, cambiar, cargas, ir }: { deNotas: b
   const asentada = useRef(false);
   useEffect(() => { asentada.current = false; if (!listo) return; const x = setTimeout(() => { asentada.current = true; }, 700); return () => clearTimeout(x); }, [listo]);
   const tecla = (k: string) => { setSupuesto(false); setN((x) => (k === '<' ? x.slice(0, -1) : k === 'ok' ? (x.length > 1 ? x.padEnd(4, '0') : x) : x.length < 4 && (x || k !== '0') ? x + k : x)); };
-  const conocidas = cargas.lista.flatMap((x) => (x.est && esDe(d, p.dep, x) ? [x.est] : [])).filter((x, i, l) => l.findIndex((y) => sinTilde(y) === sinTilde(x)) === i).slice(0, 3).sort(), sabe = (m: string) => conocidas.some((x) => sinTilde(x) === sinTilde(m)), visto = `${n.slice(0, 2).padEnd(2, '-')}.${n.slice(2).padEnd(2, '-')}`;
+  const conocidas = cargas.lista.flatMap((x) => (x.est && !MARCAS.includes(x.est) && esDe(d, p.dep, x) ? [x.est] : [])).filter((x, i, l) => l.findIndex((y) => sinTilde(y) === sinTilde(x)) === i).slice(0, 3).sort(), sabe = (m: string) => conocidas.some((x) => sinTilde(x) === sinTilde(m)), visto = `${n.slice(0, 2).padEnd(2, '-')}.${n.slice(2).padEnd(2, '-')}`;
   useAtras(listo, () => limpiar());
   // Quien anota seguido no marca otra vez el mismo precio; quien viene a apuntar un gasto y no vio el precio puede usar lo usual
   const previo = cargas.lista.find((x) => !x.supuesto && x.comb === p.comb && (x.serv ?? p.servicio) === p.servicio && esDe(d, p.dep, x) && Date.parse(hoyEs(Date.now())) - Date.parse(x.f) <= 7 * 864e5), atajo = previo ? previo.precio : deNotas && fr.estado !== 'viejo' ? v.techo : 0;
@@ -34,7 +34,7 @@ export function Consulta({ deNotas, d, p, t, cambiar, cargas, ir }: { deNotas: b
   // Una gasolinera ya conocida se queda en su municipio, aunque arriba esté elegido otro
   const lugarDe = (m: string) => (MARCAS.includes(m) || m === OTRA ? undefined : cargas.lista.find((x) => x.est && sinTilde(x.est) === sinTilde(m) && esDe(d, p.dep, x))?.mun ?? (p.dep === 'Guatemala' ? estaciones(d, p.comb, p.servicio, Date.now()).find((e) => e[1].replace(/^Gasolinera /, '') === m)?.[3] : undefined)) ?? p.mun;
   const guardar = (m: string) => { const est = m === OTRA ? '' : m, mun = lugarDe(m), ya = cargas.lista.find((x) => !x.gal && !x.supuesto === !supuesto && x.f === hoyEs(Date.now()) && x.est === est && x.precio === precio && x.comb === p.comb && x.serv === p.servicio && x.mun === mun); setNota({ id: ya?.id ?? cargas.anotar({ comb: p.comb, dep: p.dep, mun, precio, justo: fr.estado === 'viejo' ? 0 : v.techo, serv: p.servicio, est, gal: 0, ...(supuesto ? { supuesto } : {}) }), marca: m, ya: !!ya }); };
-  const ubicar = (x: string) => { const lugar = x.trim(); setSitio(x); cargas.completar(nota!.id, { est: nota!.marca === OTRA ? lugar : [nota!.marca, lugar].filter(Boolean).join(', ') }); };
+  const ubicar = (x: string) => { const lugar = x.trim(); setSitio(x); cargas.completar(nota!.id, { est: nota!.marca === OTRA || sinTilde(lugar).includes(sinTilde(nota!.marca)) ? lugar : [nota!.marca, lugar].filter(Boolean).join(', ') }); };
   // Ya anotado cuánto echó, la diferencia se dice por eso y no por un tanque lleno: así coincide con Mis notas
   const llenar = (gal: number, texto: string) => { setPuesto({ id: nota!.id, x: sitio.trim() }); setEchado(gal); cargas.completar(nota!.id, { gal }); setEcho(texto); };
   // Deshacer quita primero el monto y después la nota, salvo que ya estuviera anotada de antes
@@ -48,7 +48,7 @@ export function Consulta({ deNotas, d, p, t, cambiar, cargas, ir }: { deNotas: b
   // Un toque en la marca guarda el precio; el lugar y lo que echó se agregan después, si quiere
   const anotar = !nota ? <View testID="anotar" style={{ gap: 10 }}>
     <T accessibilityRole="header" style={s.titulo}>{t.enCual}</T>
-    <View style={s.marcas}>{[...conocidas, ...MARCAS.filter((m) => !sabe(m)), ...sueltas, OTRA].map((m) => <Pressable key={m} testID={`en-${m}`} accessibilityRole="button" accessibilityLabel={`${t.guardar}, ${m === OTRA ? t.otraMarca : m}`} onPress={() => { if (asentada.current) guardar(m); }} style={({ pressed }) => [s.marca, { maxWidth: '100%' }, pressed && { backgroundColor: C.ambar }]}><T numberOfLines={2}>{m === OTRA ? t.otraMarca : m}</T></Pressable>)}</View>
+    <View style={s.marcas}>{[...MARCAS.filter((m) => !sabe(m)), ...conocidas, ...sueltas, OTRA].map((m) => <Pressable key={m} testID={`en-${m}`} accessibilityRole="button" accessibilityLabel={`${t.guardar}, ${m === OTRA ? t.otraMarca : m}`} onPress={() => { if (asentada.current) guardar(m); }} style={({ pressed }) => [s.marca, { maxWidth: '100%' }, pressed && { backgroundColor: C.ambar }]}><T numberOfLines={2}>{m === OTRA ? t.otraMarca : m}</T></Pressable>)}</View>
     <View style={[s.fila, { marginTop: 4 }]}>{otroPrecio}</View>
   </View> : <View testID="guardado" accessibilityLiveRegion="polite" style={{ gap: 12 }}>
     <View style={[s.fila, { alignItems: 'center' }]}><Icono de="listo" tam={24} color={C.bajo} /><T numberOfLines={echo ? undefined : 2} style={[s.titulo, { flex: 1, minWidth: 0 }]}>{t.guardado}: {nota.marca === OTRA ? nombreGas({ est: dicho }, t) : [nota.marca, dicho].filter(Boolean).join(', ')}{echo ? `, ${echo}` : ''}</T>
@@ -59,6 +59,7 @@ export function Consulta({ deNotas, d, p, t, cambiar, cargas, ir }: { deNotas: b
     {nota.marca === OTRA && nombrar}
     {!echo && <><T style={{ fontFamily: F.fuerte }}>{t.cuanto}</T><View style={s.marcas}><Pressable testID="echo-lleno" accessibilityRole="button" onPress={() => llenar(p.tanque, t.tanqueDe(p.tanque))} style={s.marca}><T>{t.lleno}, {t.tanqueDe(p.tanque)}</T></Pressable>{montos.map((x) => <Pressable key={x} testID={`echo-${x}`} accessibilityRole="button" onPress={() => llenar(galDe(x, precio), enQ(x))} style={s.marca}><T>{enQ(x)}</T></Pressable>)}</View>
     {!!monto && !montoDe(monto) && <T testID="falta-monto" accessibilityLiveRegion="polite" style={{ color: C.alto }}>{t.montoMal}</T>}
+    {galDe(montoDe(monto) || 0, precio) > p.tanque * 1.25 && <T testID="no-cabria" accessibilityLiveRegion="polite" style={{ color: C.alto }}>{t.noCabe(String(Math.round(galDe(montoDe(monto) || 0, precio) * 100) / 100), t.tanqueDe(p.tanque))}</T>}
     <View style={s.fila}><View style={s.caja}><T style={s.titulo}>Q</T><TextInput testID="echo-otro" onClick={(e) => todo(e.currentTarget, monto.length)} value={monto} onChangeText={escribir} onSubmitEditing={confirmar} returnKeyType="done" keyboardType="decimal-pad" selectTextOnFocus placeholder={t.otraCantidad} placeholderTextColor={C.gris} accessibilityLabel={t.otraCantidad} maxFontSizeMultiplier={1.2} style={s.entrada} /></View>{!!monto && <Boton testID="echo-guardar" fuerte texto={t.guardarlo} onPress={confirmar} />}</View></>}
     <View style={s.fila}><Boton testID="ver-cargas" texto={aHoy && !echo ? t.verMias : t.verCargas} onPress={() => ir(aHoy && !echo ? 'hoy' : 'cargas')} />{otroPrecio}</View>
   </View>;
@@ -68,7 +69,9 @@ export function Consulta({ deNotas, d, p, t, cambiar, cargas, ir }: { deNotas: b
       {nota ? <T testID="que-es" style={[s.rotulo, { flex: undefined, paddingTop: 10 }]}>{t.comb[p.comb]}, {(p.servicio === 'c' ? t.completo : t.auto).toLowerCase()}</T> : <><Opciones<Comb> oscuro activa={p.comb} elegir={(comb) => { cambiar({ comb }); setNota(null); setCierto(false); }} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
       <Opciones<Servicio> oscuro activa={p.servicio} elegir={(servicio) => { cambiar({ servicio }); setNota(null); setCierto(false); }} lista={[{ k: 'a', id: 'serv-a', texto: t.auto }, { k: 'c', id: 'serv-c', texto: t.completo }]} /></>}
       {!listo && <T accessibilityRole="header" style={s.pregunta}>{t.marca}</T>}
-      <View style={s.renglon}><Bomba bajo={chico} id="visor" texto={visto} lee={`Q${visto}`} /><T style={s.rotulo}>{listo ? t.tuyo[p.servicio] : fr.estado === 'viejo' ? t.ultimoOficial(fecha(v.fecha, p.idioma)) : t.hasta(q(v.limite))}</T></View>
+      <View style={s.renglon}><Bomba bajo={chico} id="visor" texto={visto} lee={`Q${visto}`} /><View style={{ flex: 1 }}><T style={[s.rotulo, { flex: undefined }]}>{listo ? t.tuyo[p.servicio] : fr.estado === 'viejo' ? t.ultimoOficial(fecha(v.fecha, p.idioma)) : t.hasta(q(v.limite))}</T>
+        {/* Un dedazo en la última cifra se arregla sin marcar todo otra vez */}
+        {listo && !nota && !mal && <Pressable testID="un-digito" accessibilityRole="button" onPress={() => { if (asentada.current) { setSupuesto(false); setN(n.slice(0, 3)); } }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={[s.enlace, { color: C.blanco }]}>{t.corregir}</T></Pressable>}</View></View>
       {!listo && atajo > 0 && <Pressable testID="atajo" accessibilityRole="button" onPress={() => { setSupuesto(!previo); setN(String(Math.round(atajo * 100))); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={{ color: C.blanco, textDecorationLine: 'underline' }}>{previo ? t.repetir(q(atajo)) : t.sinPrecio(q(atajo))}</T></Pressable>}
     </View>
     {!listo ? <View style={s.teclado}>{TECLAS.map((f, i) => <View key={i} style={[s.filaT, i > 0 && { borderTopWidth: 1 }]}>{f.map((k, j) =>
@@ -83,7 +86,7 @@ export function Consulta({ deNotas, d, p, t, cambiar, cargas, ir }: { deNotas: b
       : <View testID={`nivel-${v.nivel}`} accessibilityLiveRegion="polite">
         <View style={[s.veredicto, { backgroundColor: NIVEL[v.nivel].fondo }]}>
           <View style={holgado ? { alignItems: 'center', gap: 8, paddingTop: 8 } : s.renglon}>{holgado && <Medidor k={1.35} dif={v.dif} nivel={v.nivel} color={tono} />}<T testID="respuesta" maxFontSizeMultiplier={1.1} style={[s.nivel, { color: tono }, holgado ? s.nivelGrande : { flex: 1 }]}>{t.nivel[v.nivel]}</T>{!holgado && <Medidor dif={v.dif} nivel={v.nivel} color={tono} />}</View>
-          <T testID="tanque" style={{ color: tono, fontSize: 20, lineHeight: 26, fontFamily: F.fuerte }}>{Math.abs(v.dif) < 0.1 || (v.nivel === 'normal' && v.dif > 0) ? t.igual : nota && echo ? (v.dif > 0 ? t.masEso : t.menosEso)(q(v.dif * echado)) : (v.dif > 0 ? t.mas : t.menos)(q(v.dif * p.tanque), t.tanqueDe(p.tanque))}</T>
+          <T testID="tanque" style={{ color: tono, fontSize: 20, lineHeight: 26, fontFamily: F.fuerte }}>{Math.abs(v.dif) < 0.1 || (v.nivel === 'normal' && v.dif > 0) ? t.igual : nota && echo ? (v.dif > 0 ? t.masEso : t.menosEso)(q(porGal(v.dif, echado))) : (v.dif > 0 ? t.mas : t.menos)(q(porGal(v.dif, p.tanque)), t.tanqueDe(p.tanque))}</T>
         </View>
         <View style={s.cuerpo}>
           {!nota && <T testID="nota" style={s.nota}>{t.nota(nombreDe(d, p, t.ciudad), q(v.techo), fecha(v.fecha, p.idioma), v.estimado)}{fr.estado === 'espera' || movida(d, p.comb) ? <T testID="aviso" style={s.nota}> {fr.estado === 'espera' ? t.esperaNuevo : t.espera}</T> : null}</T>}
