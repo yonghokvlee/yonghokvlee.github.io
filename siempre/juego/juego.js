@@ -85,8 +85,8 @@ const L = {
     toque: 'Toque la bolsa para soltarlo',
     vierta: 'No suelte: vacíe el canasto',
     saque: {
-      gato: n => (n > 1 ? `Saque a los ${n} gatos` : 'Falta un gato'),
-      gallina: n => (n > 1 ? `Saque a las ${n} gallinas` : 'Falta una gallina'),
+      gato: n => (n > 1 ? `Saque a los ${n} gatos` : 'Saque al último gato'),
+      gallina: n => (n > 1 ? `Saque a las ${n} gallinas` : 'Saque a la última gallina'),
     },
     colado: { gato: '¡Se metieron los gatos!', gallina: '¡Se metieron las gallinas!' },
     fotos: 'Las fotos',
@@ -3512,7 +3512,8 @@ function guia() {
       flechita(!portada && g.jefe && y < 250 - baj ? Math.max(b.x, g.come ? 164 : 146) : b.x, y);
     }
   }
-  if (mano && g.fase === 'mete' && !letra && !g.viaje && faltan() && g.w.carga > 3) txt(L.faltan(faltan()), BX, g.boca - 60, 36, '#ffd23f');
+  if (mano && g.fase === 'mete' && !letra && !g.viaje && faltan() && g.w.carga > 3)
+    txt(L.faltan(faltan()), BX, Math.max(g.boca - 60, 150), 36, '#ffd23f');
   if (
     g.fase === 'mete' &&
     !g.cartel &&
@@ -3786,7 +3787,7 @@ dedo({
         g.no = 0.9;
         g.noX = px;
         S.toc();
-        return flota(L.faltan(faltan()), BX, g.boca - 60, 34);
+        return flota(L.faltan(faltan()), BX, Math.max(g.boca - 60, 210), 34);
       }
       ponMano(px, py);
     }

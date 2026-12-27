@@ -19,8 +19,8 @@ export function anotar(a, n, estado, p, forma = null, como = null) {
   if (c) a.r[n].push(c);
   return a;
 }
-// Cuántos invitados trae una bolsa: 1 porque lo pedido llegó entero, 1 si nada se dañó y 1 por cada «¿y esto?».
-export const valor = (cosas, seDano) => 1 + (!seDano && cosas.every(c => c.sana) ? 1 : 0) + cosas.filter(c => c.extra && c.sana).length;
+// Cuántos invitados trae una bolsa: 1 porque lo pedido llegó entero, 1 si nada se dañó y 2 por cada extra: aunque algo se dañe al meterlo, vale la pena.
+export const valor = (cosas, seDano) => 1 + (!seDano && cosas.every(c => c.sana) ? 1 : 0) + 2 * cosas.filter(c => c.extra && c.sana).length;
 export const siguienteRota = (a, i) => deFiesta(a, i).findIndex(v => !v || v[0] !== ENTERO);
 const K = 'cabe.avance';
 export const leer = () => {
