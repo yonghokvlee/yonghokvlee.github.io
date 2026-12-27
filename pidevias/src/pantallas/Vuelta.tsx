@@ -63,17 +63,17 @@ export function Vuelta(p: Props & { /** la que se dejó a medias */ ronda?: Rond
   const mal = dicho !== null && !bien, junto = mal && (it.f === 'texto' || it.f === 'senal'), dijo = mal ? elegida(it, dicho, i) : null, corto = mal && !!TRUCOS[it.id] && razon !== n, vuelve = mal && cola.slice(n + 1).some((x) => x.id === it.id) ? `. ${t('vuelveLuego')}` : '';
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <Avance malas={malas} w={w} n={n + (dicho !== null ? 1 : 0)} de={cola.length} prende={prende} lic={e.lic} va={new Set(cola.slice(0, n + 1).map((x) => x.id)).size} son={items.length} oculta={repe && soloRepes} alSalir={alSalir} />
+      <Avance malas={malas} w={w} n={n + (dicho !== null ? 1 : 0)} de={cola.length} prende={prende} lic={e.lic} va={new Set(cola.slice(0, n + 1).map((x) => x.id)).size} son={items.length} oculta={repe} alSalir={alSalir} />
       {repe && <Tx testID="otra-vez" t={15} p="m" c={C.gris} centro style={{ marginTop: 2 }}>{!soloRepes ? t('otraVez') : quedan > 1 ? t('otraFaltan', { n: quedan }) : t('otraUltima')}</Tx>}
       <View style={{ flex: 1 }}><Pregunta key={`${it.id}-${n}`} it={it} vez={vez} idioma={i} w={w} h={repe ? h - 28 : h} prende={prende} dicho={dicho} corregida={junto} otra={conOtras(it.id)} alDecir={decir} /></View>
       {dicho !== null && (mal || lenta) && <Animated.View style={[s.panel, !junto && s.encima, { backgroundColor: bien ? C.verde : '#fff', borderTopColor: bien ? C.verde : C.rojo, transform: [{ translateY: sube.interpolate({ inputRange: [0, 1], outputRange: [360, 0] }) }] }]}>
         <Tx t={23} p="g" c={bien ? '#fff' : C.rojo} style={{ marginBottom: 6 }}>{bien ? t('cabal') : t('casi')}</Tx>
-        {dijo && <Tx t={15} c={C.gris} style={{ marginBottom: 5 }}>{t('elegiste', { n: dijo })}</Tx>}
+        {dijo && <Tx t={16} c={C.tinta} style={{ marginBottom: 5 }}>{t('elegiste', { n: dijo })}</Tx>}
         {(it.f === 'cruce' || (!bien && it.f !== 'calle')) && <View style={{ marginBottom: 4 }}><Respuesta it={it} i={i} t={19} c={bien ? '#fff' : C.verde} /></View>}
         {!bien && <Truco id={it.id} i={i} st={{ marginVertical: 5 }} />}{/* Si hay un truco para acordarse, basta con eso: la explicación y el artículo se abren al tocar. */}
-        {corto && <Pressable testID="ver-porque" accessibilityRole="button" onPress={() => setRazon(n)} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', marginBottom: 4 }}><Tx t={15.5} c={C.gris}><Tx t={15.5} p="m" c={C.gris} style={{ textDecorationLine: 'underline' }}>{t('verPorque')}</Tx>{vuelve}</Tx></Pressable>}
+        {corto && <Pressable testID="ver-porque" accessibilityRole="button" onPress={() => setRazon(n)} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', marginBottom: 4 }}><Tx t={16} c={C.tinta}><Tx t={16} p="m" c={C.verde} style={{ textDecorationLine: 'underline' }}>{t('verPorque')}</Tx>{vuelve}</Tx></Pressable>}
         {!corto && <><Tx t={16.5} c={bien ? '#EAF5EF' : C.tinta}>{porque(it, i)}</Tx>
-        <View style={{ marginBottom: 8 }}><Articulo it={it} i={i} c={bien ? '#CFE6DA' : C.gris} mas={vuelve} /></View></>}
+        <View style={{ marginBottom: 8 }}><Articulo it={it} i={i} c={bien ? '#CFE6DA' : C.tinta} mas={vuelve} /></View></>}
         <Boton id="seguir" t={t('seguir')} tono={bien ? 'claro' : 'verde'} alTocar={seguir} />
       </Animated.View>}
     </View>

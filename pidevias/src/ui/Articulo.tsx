@@ -13,10 +13,10 @@ import { correcta, porque } from './Pregunta.tsx';
 export function Articulo({ it, i, c = C.gris, mas = '' }: { it: Item; i: Idioma; c?: string; mas?: string }) {
   const [ve, setVe] = useState(false), rollo = useRef<ComponentRef<typeof ScrollView>>(null), texto = ARTICULOS[it.a], nombre = fuente(i, it.a);
   useAtras(ve, () => setVe(false));
-  if (!texto) return <Tx t={13.5} c={c} style={{ marginTop: 5 }}>{nombre + mas}</Tx>;
+  if (!texto) return <Tx t={15} c={c} style={{ marginTop: 5 }}>{nombre + mas}</Tx>;
   const partes = partir(texto), una = clave(partes, `${correcta(it, 'es')} ${porque(it, 'es')}`, it.id);
   return (<>
-    <Pressable testID="articulo" accessibilityRole="button" accessibilityHint={tx(i, 'leeLey')} onPress={() => setVe(true)} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}><Tx t={14.5} c={c}><Tx t={14.5} p="m" c={c} style={{ textDecorationLine: 'underline' }}>{nombre}</Tx>{mas}</Tx></Pressable>
+    <Pressable testID="articulo" accessibilityRole="button" accessibilityHint={tx(i, 'leeLey')} onPress={() => setVe(true)} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}><Tx t={15} c={c}><Tx t={15} p="m" c={c} style={{ textDecorationLine: 'underline' }}>{nombre}</Tx>{mas}</Tx></Pressable>
     <Modal visible={ve} transparent animationType="slide" onRequestClose={() => setVe(false)}>
       <Pressable accessibilityLabel={tx(i, 'cerrar')} onPress={() => { calmar(500); setVe(false); }} style={{ flex: 1, backgroundColor: 'rgba(16,24,20,.5)' }} />
       <View style={{ maxHeight: '72%', backgroundColor: '#fff', borderTopWidth: 5, borderTopColor: C.verde, paddingTop: 16, paddingBottom: 14 }}>
