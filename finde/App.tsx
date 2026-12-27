@@ -72,6 +72,7 @@ function Inicio() {
   /** Hoy y la lista siguen el mismo día; el de hoy, en la lista, es «Todo». */
   const irDia = (d: string | null) => { setElegida(d); setLista((x) => ({ ...x, dia: d === base ? null : d })); };
   useAtras([fecha !== base && (() => irDia(null)), ...saltados.map(() => volver), vista !== 'hoy' && (() => setVista('hoy')), ajustes && (() => setAjustes(false)), ajustes && licencias && (() => setLicencias(false)), !!detalle && (() => setDetalle(null))]);
+  const ultimoGuardar = useRef({ id: '', t: 0 });
   if (!prefs) return <View style={{ flex: 1, backgroundColor: C.blanco }} />;
   const i = prefs.idioma, t = TEXTOS[i];
   if (prefs.paso < 3) return <View style={{ flex: 1 }} testID="listo"><StatusBar style="dark" /><Portada prefs={prefs} cambiar={cambiar} t={t} /></View>;
@@ -83,6 +84,7 @@ function Inicio() {
   const guarda = (id: string, dia?: string) => {
     const e = agenda.eventos.find((x) => x.id === id), dias = e && prefs.guardados.includes(id) ? diasGuardados(e, prefs.fechas, hoy, ahora) : [], uno = !!dia, si = uno ? dias.includes(dia) : prefs.guardados.includes(id);
     return { guardado: si, guardadoPara: dia && !si && dias.length ? dias.map((f) => diaFila(f, hoy, inicial(f, i), i)).join(', ') : undefined, alGuardar: () => {
+      if (Date.now() - ultimoGuardar.current.t < 500 && ultimoGuardar.current.id === id + dia) return; ultimoGuardar.current = { id: id + dia, t: Date.now() }; // dos toques seguidos no lo guardan y lo quitan
       const { [id]: _, ...copias } = prefs.copias, { [id]: __, ...fechas } = prefs.fechas, quedan = si ? (uno ? dias.filter((f) => f !== dia) : []) : dia ? [...dias, dia] : dias, sigue = !si || quedan.length > 0;
       setQuitados(si ? [...quitados, { nombre: `${e?.titulo[i] ?? prefs.copias[id]?.titulo[i] ?? ''}${e ? `, ${e.zona}` : ''}${dia ? `, ${diaFila(dia, hoy, inicial(dia, i), i)}` : ''}`, guardados: prefs.guardados, copias: prefs.copias, fechas: prefs.fechas }] : []);
       cambiar({ guardados: [...prefs.guardados.filter((x) => x !== id), ...(sigue ? [id] : [])], copias: sigue && e ? { ...copias, [id]: prefs.copias[id] ?? copia(e) } : copias, fechas: quedan.length ? { ...fechas, [id]: quedan } : fechas });

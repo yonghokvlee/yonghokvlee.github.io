@@ -5948,10 +5948,10 @@
       },
       "foto": "puente",
       "publicado": "2026-08-25",
-      "nota": {
-        "es": "Entrar es gratis. Parqueo Q15; las atracciones se pagan aparte.",
-        "en": "Entry is free. Parking is Q15; rides cost extra.",
-        "ko": "입장은 무료예요. 주차 Q15, 놀이 시설은 따로 내요."
+      "aparte": {
+        "es": "parqueo (Q15) y atracciones",
+        "en": "parking (Q15) and rides",
+        "ko": "주차 (Q15), 놀이 시설"
       }
     },
     {

@@ -156,6 +156,9 @@ const casos = {
     await p.getByTestId('guardados').click(); assert.equal(await veces(), 2); await p.getByTestId(`guardar-${id}`).first().click(); assert.equal(await veces(), 1); await p.getByTestId(`guardar-${id}`).first().click(); assert.equal(await veces(), 0);
     await p.getByTestId('deshacer').click(); assert.equal(await veces(), 1); await p.getByTestId('deshacer').click(); assert.equal(await veces(), 2); assert.equal(await p.getByTestId('deshacer').count(), 0);
   },
+  async 'dos toques seguidos en guardar lo dejan guardado'() {
+    const { p } = await abrir(), [id] = await picks(p), b = p.getByTestId(`guardar-${id}`).first(); await b.dblclick(); await p.waitForTimeout(200); assert.equal(await b.getAttribute('aria-pressed'), 'true');
+  },
   async 'la lista se puede ver por día y llega con el día que ya veían'() {
     const { p, errores } = await abrir({ escala: 2, prefs: { idioma: 'es', edad: 3, zona: 'Zona 10', paso: 3 } }); await p.getByTestId('dia-2027-01-02').click(); await p.getByTestId('ver-eventos').click(); await p.getByTestId('un-dia').getByText('Sábado, 2 de enero').waitFor(); await p.getByTestId('abrir-iv-reyes-0102').waitFor(); await p.waitForTimeout(200); await p.screenshot({ path: 'pruebas/un-dia.png' });
     await p.goBack(); assert.match(await p.getByTestId('titulo-dia').innerText(), /Sábado/); await p.goBack(); assert.match(await p.getByTestId('titulo-dia').innerText(), /Hoy/); await p.getByTestId('ver-eventos').click(); await p.getByText('Hoy, sábado, 26 de diciembre').waitFor(); assert.deepEqual(errores, []);

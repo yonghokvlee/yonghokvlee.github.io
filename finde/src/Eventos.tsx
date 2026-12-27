@@ -30,22 +30,26 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
   </View> : null);
   const otroDepto = !!prefs.zona && prefs.zona in DEPTOS; // los eventos con fecha son de la capital: primero lo que tienen cerca
   const deAqui = otroDepto ? siempre.filter((x) => (x.lejos ?? 0) <= REGION) : siempre, deLejos = siempre.filter((x) => !deAqui.includes(x));
+  const masLejos = (l: ReactNode[]) => (l.length ? <View testID="lejanos" style={{ marginTop: 16 }}><Boton renglon testID="abrir-lejanos" texto={t.masLejos(l.length)} onPress={() => setAbierto(abierto === 'lejanos' ? '' : 'lejanos')} />
+    {abierto === 'lejanos' ? l.slice(0, hasta) : null}{abierto === 'lejanos' && l.length > hasta ? <Boton testID="otra-tanda-lejos" texto={t.verMas} onPress={() => alCambiar({ hasta: hasta + TANDA })} /> : null}</View> : null);
   const deSiempre = deAqui.length ? <View testID="siempre"><T role="heading" style={s.dia}>{t.siempre}</T>
     {deAqui.slice(0, hasta).map((x) => tarjeta(x, x.fecha, { forma: 'fila', conDia: true, sinFoto: sinFoto.has(x.evento.id) }))}
     {deAqui.length > hasta ? <Boton testID="otra-tanda" texto={t.verMas} onPress={() => alCambiar({ hasta: hasta + TANDA })} /> : null}
   </View> : null;
   const unDia = () => {
     const x = deUnDia(vieja ? eventos.filter((e) => e.fijo) : eventos, prefs, elegido!, hoy, ahora), si = (l: Plan[]) => l.filter((y) => paraEllos(y.evento)), d = { conFecha: si(x.conFecha), varios: si(x.varios), siempre: si(x.siempre) }, otros = [...x.conFecha, ...x.varios, ...x.siempre].filter((y) => !paraEllos(y.evento)), rep = repetidas([...d.conFecha, ...d.varios, ...d.siempre].map((x) => x.evento)), foto = (x: Plan) => tieneFoto(x.evento) && !!x.periodo.de && !rep.has(x.evento.id);
-    const deEseDia = d.siempre.length ? <><T role="heading" style={s.dia}>{t.siempre}</T>
-        {d.siempre.slice(0, hasta).map((x) => tarjeta(x, elegido!, { forma: 'fila', sinFoto: rep.has(x.evento.id) }))}
-        {d.siempre.length > hasta ? <Boton testID="otra-tanda" texto={t.verMas} onPress={() => alCambiar({ hasta: hasta + TANDA })} /> : null}</> : null;
+    const cerca = d.siempre.filter((x) => !otroDepto || (x.lejos ?? 0) <= REGION), lejos = d.siempre.filter((x) => !cerca.includes(x));
+    const deEseDia = cerca.length ? <><T role="heading" style={s.dia}>{t.siempre}</T>
+        {cerca.slice(0, hasta).map((x) => tarjeta(x, elegido!, { forma: 'fila', sinFoto: rep.has(x.evento.id) }))}
+        {cerca.length > hasta ? <Boton testID="otra-tanda" texto={t.verMas} onPress={() => alCambiar({ hasta: hasta + TANDA })} /> : null}</> : null;
     return <View testID="un-dia"><T role="heading" style={s.dia}>{fechaLarga(elegido!, i)}</T>
       {!d.conFecha.length && !d.varios.length && !d.siempre.length ? <T>{t.enEsteDia}</T> : null}
       {!d.conFecha.length && !d.varios.length && d.siempre.length ? <T>{t.sinEventosDia}</T> : null}
-      {otroDepto ? <>{d.siempre.length && d.conFecha.length + d.varios.length ? <T>{t.eventosAbajo}</T> : null}{deEseDia}{d.conFecha.length + d.varios.length ? <T role="heading" style={s.dia}>{t.eventosDia}</T> : null}</> : null}
+      {otroDepto ? <>{cerca.length && d.conFecha.length + d.varios.length ? <T>{t.eventosAbajo}</T> : null}{deEseDia}{d.conFecha.length + d.varios.length ? <T role="heading" style={s.dia}>{t.eventosDia}</T> : null}</> : null}
       {/* Fuera de la capital, lo de su zona no queda debajo de las fotos de lejos. */}
       {[(x: Plan) => otroDepto && (x.lejos ?? 0) <= AQUI, (x: Plan) => !(otroDepto && (x.lejos ?? 0) <= AQUI)].map((si, k) => <Rejilla key={k} lista={[...d.conFecha, ...d.varios].filter(si)} conFoto={foto} dibujar={(x, o) => tarjeta(x, elegido!, { ...o, sinFoto: rep.has(x.evento.id) })} />)}
       {otroDepto ? null : deEseDia}
+      {masLejos(lejos.map((x) => tarjeta(x, elegido!, { forma: 'fila', sinFoto: true })))}
       {paraGrandes(otros)}
     </View>;
   };
@@ -85,7 +89,7 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
       </> : null}
       {!lista.length && !vieja ? <T testID="sin-eventos" style={{ marginTop: 16 }}>{t.sinEventos}</T> : null}
       {otroDepto ? null : deSiempre}
-      {deLejos.length ? <View testID="lejanos" style={{ marginTop: 16 }}><Boton renglon testID="abrir-lejanos" texto={t.masLejos(deLejos.length)} onPress={() => setAbierto(abierto === 'lejanos' ? '' : 'lejanos')} />{abierto === 'lejanos' ? deLejos.slice(0, hasta).map((x) => tarjeta(x, x.fecha, { forma: 'fila', conDia: true, sinFoto: true })) : null}{abierto === 'lejanos' && deLejos.length > hasta ? <Boton testID="otra-tanda-lejos" texto={t.verMas} onPress={() => alCambiar({ hasta: hasta + TANDA })} /> : null}</View> : null}
+      {masLejos(deLejos.map((x) => tarjeta(x, x.fecha, { forma: 'fila', conDia: true, sinFoto: true })))}
       {paraGrandes([...(vieja && !antes ? [] : mayores.map((x) => ({ ...x.plan, fecha: x.fecha }))), ...todos.filter((x) => !paraEllos(x.evento))], true)}
     </>}
     <T style={[s.chico, { marginTop: 20 }]}>{t.ambientes}</T>
