@@ -1,6 +1,6 @@
 // Dibuja la hoja. acomodar() decide dónde va cada cosa y devuelve páginas con trazos simples;
 // lienzo() las pinta en pantalla y pdf() las escribe en el archivo. Por eso lo que se ve es lo que llega.
-import { plata, conEste, conTodo, cant, importe, totales, letras, leeMonto, entero, normal } from './core.js';
+import { plata, ajeno, conEste, conTodo, cant, importe, totales, letras, leeMonto, entero, normal } from './core.js';
 import { HOJA, conUnidad, plazo, impuesto, fecha, pct } from './textos.js';
 import { COBERTURA } from './cobertura.js';
 export const TINTAS = { negro: '#15171C', azul: '#1B3C8C', verde: '#1D5740', vino: '#7B1E33', cobre: '#8F4A1E', rosa: '#A62A63' };
@@ -46,14 +46,15 @@ function grabado(nombre, cx, cy, R) {
 }
 
 // La hoja mide lo que un teléfono: 400 puntos de ancho y el alto que pida el contenido. Se lee en WhatsApp sin acercar, y al imprimirla se agranda.
-const AN = 400, AL = 518, ALCOT = 360, ALMAX = 900;
+const AN = 360, AL = 518, ALCOT = 360, ALMAX = 900;
 // 55551234 → 5555 1234, como se dicta en Guatemala
 const telef = s => String(s || '').trim().replace(/^(\d{4})(\d{4})$/, '$1 $2');
 // Cómo se llama el plazo en la hoja: un tiempo, una fecha, o las palabras de la persona
 export const rotulo = (v, neg, L) => v?.f || v?.t && neg.of === 'even' && /\d/.test(v.t) ? neg.of === 'even' ? L.entE : L.entF : v?.t ? L.entT : L.ent;
 export function acomodar(d, neg) {
+  if (ajeno(d)) d = { ...d, tot: undefined, antes: 0 };
   const L = HOJA[d.idioma], $ = c => plata(c, d.mon), color = TINTAS[neg.tinta] || TINTAS.negro, rec = d.tipo === 'rec', CLARO = mezcla(color, '#ffffff', .93), SOBRE = mezcla(color, '#ffffff', .84);
-  const W = AN, M = 26, X = W - M, PIE = 44, pags = []; let p, y, zn = ''; // zn: a qué parte de la hoja pertenece cada texto, para poder tocarlo y cambiarlo
+  const W = AN, M = 26, X = W - M, pies = partir(d.tipo === 'rec' ? HOJA[d.idioma].pieRec : HOJA[d.idioma].pieCot, 'R', 11.5, AN - 52), PIE = 30 + 14 * pies.length, pags = []; let p, y, zn = ''; // zn: a qué parte de la hoja pertenece cada texto, para poder tocarlo y cambiarlo
   d = { ...d, cli: { ...d.cli, n: tramos(d.cli.n || '', 'R').map(o => o.s).join('').replace(/\s+/g, ' ').trim() } }; // sin dibujitos, y sin el hueco que dejan
   const tx = (x, yy, s, f = 'R', z = 12.5, c = TX, a = 'l') => { if (s !== '' && s != null) p.push({ t: 'x', x, y: yy, s: String(s), f, z, c, a, q: zn }); };
   const ln = (x1, yy, x2, g = 0.5, c = RAYA) => p.push({ t: 'l', x1, y1: yy, x2, y2: yy, g, c }), re = (x, yy, w, alto, c) => p.push({ t: 'r', x, y: yy, w, h: alto, c });
@@ -132,7 +133,7 @@ export function acomodar(d, neg) {
     y = yf + 62 + 13 * partir(neg.nombre || L.firma, 'R', 10.5, 160).length;
   }
   p.H = Math.ceil(Math.max(rec ? AL : ALCOT, y + PIE + 6));
-  zn = null; pags.forEach((q, i) => { p = q; const b = p.H - 20; ln(M, b - 15, X); tx(M, b, rec ? L.pieRec : L.pieCot, 'R', cabe(rec ? L.pieRec : L.pieCot, 'R', 11.5, X - M - (pags.length > 1 ? 70 : 0)), TX); if (pags.length > 1) tx(X, b, L.pag(i + 1, pags.length), 'R', 9.5, GRIS, 'r'); });
+  zn = null; pags.forEach((q, i) => { p = q; const b = p.H - 20 - 14 * (pies.length - 1); ln(M, b - 15, X); pies.forEach((s, k) => tx(M, b + 14 * k, s, 'R', 11.5, TX)); if (pags.length > 1) tx(X, b - 21, L.pag(i + 1, pags.length), 'R', 10, GRIS, 'r'); });
   return { W, H: pags[0].H, pags };
 }
 

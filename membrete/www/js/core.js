@@ -119,7 +119,7 @@ export function leeLista(txt) {
     const con = d.match(/^(.*?\p{L})[\s:=–-]+(\d[\d.,]*)\s*(sacos?|sacks?|bags?|bolsas?|cajas?|box(?:es)?|quintal(?:es)?|libras?|pounds?|galon(?:es)?|gal[oó]n|gallons?|docenas?|dozen|horas?|hours?|d[ií]as?|days?|semanas?|weeks?|mes(?:es)?|months?|viajes?|loads?|personas?|pcs|piezas?|unidades|units?|포대|상자|개월|개|장|명|시간|일|주)\s*[x×*]\s*(\d[\d.,]*)(?:\s*(?:quetzales|c\/u|each|원))?\.?$/iu);
     if (con && leeCant(con[2]) && leeMonto(con[4])) return { d: con[1][0].toUpperCase() + con[1].slice(1), c: leeCant(con[2]), p: leeMonto(con[4]), ...(!/^(pcs|piezas?|unidades|units?|장|개)$/i.test(con[3]) && { w: con[3] }) };
     const f = d.match(new RegExp(`^(.*?\\D)[\\s:=–-]*(${S}\\s*[1-9]\\d{0,2}(?: \\d{3})+(?:[.,]\\d{1,2})?|(?:${S})?\\s*\\d[\\d.,]*)${fin}`, 'iu'));
-    if (f && f[1].trim().length > 1 && !(/\d\s*(?:m|mts?|cm|mm|pulg|ft|in)\s*[x×*]\s*$/i.test(f[1]) && !/[QL$₡₩]/.test(f[2])) && !(/[\d/x×*]\s*$/i.test(f[1]) && !/[QL$₡₩]/.test(f[2]) && (/(^|[^\d.,\p{L}])\d{1,3}\s+$/u.test(f[1]) && /^\s*\d{3}(\D|$)/.test(f[2]) || /[/×*]\s*$|\dx?\s*x\s*$/i.test(f[1])))) { p = / de\s*$/i.test(f[1]) && !/[QL$₡₩.,]/.test(f[2]) ? null : leeMonto(f[2]); /* «Block de 15» es la medida, no el precio */ if (p != null) d = f[1].replace(/[\s:=–-]+$/, '').replace(/\s+(a|de|at|@)$/i, '').replace(/(\p{L})\s+[x×*]$/u, '$1'); }
+    if (f && f[1].trim().length > 1 && !(/\d\s*(?:m|mts?|cm|mm|pulg|ft|in)\s*[x×*]\s*$/i.test(f[1]) && !/[QL$₡₩]/.test(f[2])) && !(/[\d/x×*]\s*$/i.test(f[1]) && !/[QL$₡₩]/.test(f[2]) && (/(^|[^\d.,\p{L}])\d{1,3}\s+$/u.test(f[1]) && /^\s*\d{3}(\D|$)/.test(f[2]) || /[/×*]\s*$|\dx?\s*x\s*$/i.test(f[1])))) { p = / (?:de|talla|size|no\.?|n[uú]mero|modelo|calibre|dise[nñ]o|사이즈)\s*$/i.test(f[1]) && !/[QL$₡₩.,]/.test(f[2]) ? null : leeMonto(f[2]); /* «Block de 15» es la medida, no el precio */ if (p != null) d = f[1].replace(/[\s:=–-]+$/, '').replace(/\s+(a|de|at|@)$/i, '').replace(/(\p{L})\s+[x×*]$/u, '$1'); }
     const q = d.match(/^(\d+(?:[.,]\d+)?)\s*(?:x\s+)?(?=\p{L}{2})(.+)$/iu);
     if (q && p != null) { c = leeCant(q[1]) || 1; d = q[2].trim(); }
     // «3 months Office cleaning», «10 m2 alfombra»: la medida va aparte. «2 cajas de registro» no: ahí la caja es la cosa
@@ -154,3 +154,7 @@ export const busca = (lista, q, campo) => { q = normal(q); if (!q) return lista;
 // Con un recibo en «antes», lo que se recibió hasta ese recibo: por fecha, y el mismo día por número
 export const recibido = (docs, cot, antes) => docs.filter(r => r.tipo === 'rec' && r.de === cot.id && (r.env || r.hecho) && (!antes || r.fecha < antes.fecha || r.fecha === antes.fecha && r.num < antes.num)).reduce((a, r) => a + (r.monto || 0), 0);
 export const vacia = d => !d.cli.n.trim() && !(d.lineas || []).length && !d.trabajo?.trim() && !d.monto && !d.concepto?.trim() && !d.nota?.trim();
+
+export const mismo = (a, b) => { a = normal(a); b = normal(b); return a === b || Math.min(a.length, b.length) > 2 && (a.startsWith(b) || b.startsWith(a)); };
+// Pagó otra persona, no el cliente de la cotización (un equipo, una familia): su recibo no lleva la cuenta de todos
+export const ajeno = d => d.tipo === 'rec' && !!d.de && !!d.cliDe?.trim() && !!d.cli.n.trim() && !mismo(d.cliDe, d.cli.n);
