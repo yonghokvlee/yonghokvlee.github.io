@@ -7,7 +7,7 @@ import type { Estado } from '../guardado.ts';
 import { da, primeras, puntos } from '../motor.ts';
 import { diasPara, minutosPorDia } from '../plan.ts';
 import { C, F } from '../tema.ts';
-import { DIA, fuente, PASOS, PRACTICA, PRECIOS, rato, TELEFONOS, tx } from '../textos.ts';
+import { DIA, fuente, PASOS, PRACTICA, PRECIOS, rato, SEDES, TELEFONOS, tx } from '../textos.ts';
 import { Barra, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
 import { Calendario } from '../ui/Calendario.tsx';
 export type Parte = 'guantera' | 'multas' | 'choque' | 'fecha' | 'pasos' | 'milic';
@@ -69,7 +69,7 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
     <View style={e.todo}><Barra t={t('pasosT')} alSalir={alSalir} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}>
         <Tx testID="total" t={16.5} p="m" c={C.verde} style={{ marginTop: 2, marginBottom: 6 }}>{t('pasosTotal')}</Tx>
-        {DIA.map((p, k) => <Fragment key={k}>{k === 6 && <Tx t={18} p="g" style={{ marginTop: 20 }}>{t('casos')}</Tx>}<Pressable testID={`paso-${k}`} accessibilityRole="button" accessibilityState={{ expanded: abierto === k }} onPress={() => setAbierto(abierto === k ? -1 : k)}><Paso n={k < 6 ? k + 1 : undefined} a={p[i][0]} b={abierto === k ? (k === 2 && est.lic !== 'C' ? PRACTICA[i] : p[i][1]) : undefined} abre={abierto !== k} /></Pressable></Fragment>)}
+        {DIA.map((p, k) => <Fragment key={k}>{k === 6 && <Tx t={18} p="g" style={{ marginTop: 20 }}>{t('casos')}</Tx>}<Pressable testID={`paso-${k}`} accessibilityRole="button" accessibilityState={{ expanded: abierto === k }} onPress={() => setAbierto(abierto === k ? -1 : k)}><Paso n={k < 6 ? k + 1 : undefined} a={p[i][0]} b={abierto === k ? (k === 2 && est.lic !== 'C' ? PRACTICA[i] : p[i][1]) : undefined} abre={abierto !== k} /></Pressable>{abierto === k && SEDES[k] && <Pressable testID="sedes" accessibilityRole="link" onPress={() => { Linking.openURL(SEDES[k]).catch(() => {}); }} style={{ minHeight: 48, marginLeft: 36, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}><Tx t={16} p="m" c={C.verde}>{t('verSedes')}</Tx><Icono n="arrow-right" s={18} c={C.verde} /></Pressable>}</Fragment>)}
         <Tx t={14} c={C.gris} style={{ marginTop: 14 }}>{t('pasosFuente')}</Tx>
       </ScrollView></View>
   );
