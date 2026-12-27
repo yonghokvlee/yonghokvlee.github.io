@@ -166,7 +166,7 @@ function Inicio() {
     <View testID="barra" style={[s.barra, { paddingBottom: m.bottom }]}><View style={[s.ancho, { flexDirection: 'row' }]}>
       {([['hoy', t.hoy], ['eventos', t.eventos], ['guardados', t.guardados]] as [Vista, string][]).map(([v, n]) => <Pressable key={v} testID={v === 'guardados' ? v : `ver-${v}`} accessibilityRole="tab" accessibilityState={{ selected: v === vista }} aria-selected={v === vista} onPress={() => ir(v)} style={s.pestana}><Dibujo cual={v === vista ? `${v}Lleno` : v} lado={24} color={v === vista ? C.verde : C.gris} /><T numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontSize: 13, lineHeight: 17, fontFamily: v === vista ? F.fuerte : F.texto, color: v === vista ? C.verde : C.gris }}>{n}</T></Pressable>)}
     </View></View>
-    {abierto ? <Detalle {...abierto} edades={prefs.edades} adultos={prefs.adultos} {...guarda(abierto.plan.evento.id, abierto.fecha)} apartado={(prefs.fuera[abierto.plan.evento.id] ?? '') >= sumar(hoy, 8)} alApartar={(n) => aparta(abierto.plan.evento.id, n)} hoy={hoy} i={i} t={t} cerrar={() => setDetalle(null)} /> : null}
+    {abierto ? <Detalle {...abierto} edades={prefs.edades} adultos={prefs.adultos} alVan={(adultos) => cambiar({ adultos })} {...guarda(abierto.plan.evento.id, abierto.fecha)} apartado={(prefs.fuera[abierto.plan.evento.id] ?? '') >= sumar(hoy, 8)} alApartar={(n) => aparta(abierto.plan.evento.id, n)} hoy={hoy} i={i} t={t} cerrar={() => setDetalle(null)} /> : null}
     <Ajustes licencias={licencias} setLicencias={setLicencias} visible={ajustes} cerrar={() => setAjustes(false)} prefs={prefs} cambiar={cambiar} t={t} />
   </View>;
 }

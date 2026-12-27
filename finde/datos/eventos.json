@@ -671,9 +671,9 @@
       "peques": true,
       "techo": false,
       "nota": {
-        "es": "En la Granjita, de 11 a 13 se cepillan cabras por Q5 más.",
-        "en": "At the petting farm you can brush goats from 11 to 1 for Q5 more.",
-        "ko": "꼬마 농장에서는 11시~13시에 Q5를 더 내면 염소를 빗질할 수 있어요."
+        "es": "El precio de niño es de 2 a 12 años; no publican el de los más chiquitos. En la Granjita, de 11 a 13 se cepillan cabras por Q5 más.",
+        "en": "The child price is for ages 2 to 12; they don’t list one for younger kids. At the petting farm you can brush goats from 11 to 1 for Q5 more.",
+        "ko": "아이 요금은 2~12세예요. 더 어린 아이 요금은 나와 있지 않아요. 꼬마 농장에서는 11시~13시에 Q5를 더 내면 염소를 빗질할 수 있어요."
       },
       "instagram": "https://www.instagram.com/zoolaaurora/",
       "fijo": true,
@@ -6794,7 +6794,7 @@
       "techo": false,
       "fijo": true,
       "ideal": [
-        2,
+        1,
         10
       ],
       "gancho": {
@@ -6984,9 +6984,9 @@
         "ko": "세로 데 라 크루스"
       },
       "gancho": {
-        "es": "La vista de toda Antigua",
-        "en": "A view over all of Antigua",
-        "ko": "안티구아가 한눈에"
+        "es": "Se sube en carro o por 300 gradas",
+        "en": "Drive up, or climb 300 steps",
+        "ko": "차로 오르거나 계단 300개"
       },
       "lugar": "Cerro de la Cruz",
       "zona": "Antigua Guatemala",
