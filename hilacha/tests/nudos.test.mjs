@@ -28,3 +28,15 @@ test('el camino de la pista llega al golpe prometido y el número de la punta di
     assert.ok(e.ver(e.mascara(via)).gana, 'después del golpe grande todavía se termina');
   }
 });
+
+// El WebView de Android 11 es Chrome 83: estas formas de escribir lo dejan en blanco al abrir.
+test('sin sintaxis más nueva que Chrome 83', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs'), d = new URL('../www/js/', import.meta.url);
+  for (const f of readdirSync(d)) assert.ok(!/\?\?=|\|\|=|&&=|\.replaceAll\(|\.findLast\(|structuredClone|Object\.hasOwn/.test(readFileSync(new URL(f, d), 'utf8')), f);
+});
+// Un dato que sale dos veces en la misma frase tiene que cambiarse las dos.
+test('los avisos no dejan llaves a la vista', async () => {
+  const { readFileSync } = await import('node:fs'), linea = readFileSync(new URL('../www/js/app.js', import.meta.url), 'utf8').match(/const t = \(k, o = \{\}\) => (.*);/)[1];
+  const t = new Function('T', 'lang', 'k', 'o', `return ${linea}`);
+  for (const lang of Object.keys(T)) for (const k in T[lang]) if (typeof T[lang][k] === 'string') { const o = Object.fromEntries([...T[lang][k].matchAll(/\{(\w+)\}/g)].map((m) => [m[1], 'x'])); assert.ok(!/[{}]/.test(t(T, lang, k, o)), lang + ' ' + k); }
+});

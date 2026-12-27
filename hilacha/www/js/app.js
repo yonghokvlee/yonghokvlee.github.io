@@ -116,7 +116,7 @@ const alcanza = (u) => { const vio = new Set(), f = (j) => { const k = [...j].so
 /** Cuántos jalones faltan antes del que suelta todo. */
 const quedan = () => { const k = J.jal.join(); if (J.quedK !== k && !J.perdida) { const c = camino(J.n, J.est, J.jal, J.meta); const q = c ? c.length - 1 : 0; J.quedK = k; J.qued = J.quedN < J.jal.length && J.quedN > 0 ? Math.min(q, J.qued) : q; J.quedN = J.jal.length; } /* por un camino más largo la cuenta se queda, no sube */ return J.qued || 0; };
 /** Botones llenos: lo andado del camino, aunque haya que jalar más hilos que los que salen al final. */
-const llenos = () => { const T = (J.total ??= Math.max(1, (camino(J.n, J.est, [], J.meta)?.length || 2) - 1)); return Math.max(0, Math.min(J.meta - 1, Math.ceil(((T - quedan()) / T) * (J.meta - 1)))); };
+const llenos = () => { const T = J.total = J.total || Math.max(1, (camino(J.n, J.est, [], J.meta)?.length || 2) - 1); return Math.max(0, Math.min(J.meta - 1, Math.ceil(((T - quedan()) / T) * (J.meta - 1)))); };
 const estrellaDe = () => { if (!guiaEst()) return null; const k = J.jal.join(); if (J.estK !== k && !J.perdida) { J.estK = k; if (J.est1 === undefined || J.est1 === null || !alcanza(J.est1)) { const c = camino(J.n, J.est, J.jal, J.meta); J.est1 = c?.length ? c[c.length - 1] : null; } } return J.est1 ?? null; };
 /** ¿Ese jalón deja el nivel sin salida? */
 const pierde = (i) => { const j = [...J.jal, i], n = J.n; if (J.hecho) return pista(n, J.est, j) === null && !reposo(n, j).every((v, k) => v >= n.hilos[k].largo); return J.meta > 0 && (J.vale[i] || 0) < J.meta && !camino(n, J.est, j, J.meta); };
