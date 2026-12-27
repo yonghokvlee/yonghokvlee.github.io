@@ -47,7 +47,7 @@ export function viaje(z) {
     const fin = x + 1000 >= largo - 1300, [n, donde, malas = []] = FIG[fin ? 'desfile' : plan[k % plan.length]](), alto = modo === 'salta' ? 0 : 200 + az() * 300, G = malas.length ? F.filter((f) => f !== 'coco') : F, f = G[(k + Math.floor(k / 3)) % G.length]; // junto a una verdura no va el coco: se confunden
     for (let i = 0; i < n; i++) { const [a, h] = donde(i); frutas.push([f, x + a, h + alto]); }
     malas.forEach(([a, h], i) => verduras.push([V[(k + i) % V.length], x + a, h + alto]));
-    if (k === 4 || k === 8 || k === 12) doradas.push([x + 260, modo === 'salta' ? 430 : alto + 480]);
+    if (k === 4 || k === 8 || k === 12) doradas.push([x + 260, modo === 'salta' ? 385 : alto + 350]);
     x += 780 + az() * 220; k++;
   }
   const suelo = modo === 'salta' ? [[0, 0], [largo, 0]] : [[0, -30], [largo, -30]];

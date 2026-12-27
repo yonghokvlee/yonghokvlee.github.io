@@ -22,7 +22,7 @@ export const orden = (z) => { const l = arboles(z); const r = [...l.slice(0, 10)
 // Lo próximo por hacer: primero lo que sigue en el camino y, si no hay, el jefe o el viaje.
 export function siguiente(id) {
   const z = regionDe(id), l = orden(z).filter((k) => !hecho(k) && abierta(k)), i = orden(z).indexOf(id);
-  if (l.includes(`r${z}c`)) return `r${z}c`; if (hecho(`r${z}c`) && l.includes(`r${z}v`)) return `r${z}v`;
+  const antes = l.find((k) => orden(z).indexOf(k) < orden(z).indexOf(`r${z}c`)); if (l.includes(`r${z}c`)) return antes || `r${z}c`; /* el jefe va después de los árboles que quedaron atrás */ if (hecho(`r${z}c`) && l.includes(`r${z}v`)) return `r${z}v`;
   return l.find((k) => orden(z).indexOf(k) > i) || l[0] || null;
 }
 export const falta = (id) => { if (id === 'sinfin') return ['jefe', 0]; const z = regionDe(id), q = id.slice(2); if (q === 'c') return ['arboles', PARA_JEFE - cuantos(z)]; if (q === 'v' || (q[0] === 'a' && reto(z, +q.slice(1) - 1))) return ['jefe', 0]; const i = +q.slice(1) - 1; return ['arboles', Math.max(1, (i === 1 ? 1 : i - 1) - cuantos(z))]; };

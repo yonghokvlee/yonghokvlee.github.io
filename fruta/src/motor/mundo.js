@@ -465,7 +465,7 @@ function pisar(m, s, vy) {
   j.estado = 'suelo'; j.sup = s; j.vy = 0; j.tSuelo = 0; j.flota = 0; j.doble = false;
   if (s.flex) s.vh += vy * 0.35;
   if (s.tipo === 'suelo') { m.pisoSuelo = true; if (m.tocoRama && m.nivel.caidas) { m.caidas = (m.caidas || 0) + 1; m.tocoRama = false; } } else m.tocoRama = true;
-  if (s.tipo === 'rama' && !s.quiebra && (!m.cima || s.p[0][1] < m.cima.p[0][1])) { m.cima = s; if (s.meta && m.nivel.objetivo === 'cima') terminar(m); if (m.nivel.resorte && s.p[0][1] < -450) { if (!m.resorte) ev(m, 'resorteListo', {}); m.resorte = true; } }
+  if (s.tipo === 'rama' && !s.quiebra && (!m.cima || s.p[0][1] < m.cima.p[0][1])) { m.cima = s; if (s.meta && m.nivel.objetivo === 'cima') { if (m.colg.some((c) => c.dorada && !c.tomado && !c.fuera && Math.hypot(c.x - m.j.x, c.y - m.j.y) < 700) && !m.ultima) { m.listas = 1; } else if (!m.ultima) terminar(m); } if (m.nivel.resorte && s.p[0][1] < -450) { if (!m.resorte) ev(m, 'resorteListo', {}); m.resorte = true; } }
   if (s.quiebra && !s.roto) { s.roto = 0.001; ev(m, 'cruje', { s }); }
 }
 
@@ -790,6 +790,10 @@ function moverAndantes(m, dt) {
 // Los pepinos corren con la canasta: aprietan cuando uno se acerca, pero se cansan.
 function moverFuga(m, dt) {
   const j = m.j, fin = m.nivel.x1 - 160;
+  if (m.nivel.region === 1) { // de vez en cuando el último suelta un coco que rueda: hay que saltarlo
+    const f = m.fuga.find((q) => !q.atrapado && !q.cansado && q.x - j.x > 300 && q.x - j.x < 800); m.tCoco = (m.tCoco ?? 3) - (f ? dt : 0);
+    if (f && m.tCoco <= 0) { m.tCoco = 2.6; m.tiros.push({ x: f.x - 30, y: f.y, vx: -70, vy: 0, g: 0, max: 0, vida: 5, tipo: 'coco', rueda: true }); ev(m, 'sueltaCoco', { x: f.x, y: f.y - 90, n: (m.nCoco = (m.nCoco || 0) + 1) }); }
+  }
   for (const f of m.fuga) {
     if (f.atrapado) continue;
     const gap = f.x - j.x;

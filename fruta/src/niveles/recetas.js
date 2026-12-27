@@ -108,7 +108,7 @@ export const RECETAS = {
     ['suelo', ['noria', 'ascensores', 'travesia', 'pendulos'], 'Piso de nubes', 'Cloud Floor', '구름 바닥'],
     ['sombra', ['ascensores', 'espiral', 'escalones', 'corriente'], 'Te va siguiendo', 'Right Behind You', '바로 뒤에', { corto: 1, per: 2.7 }],
     ['orden', ['ascensores', 'pozo'], 'Escalera de sueños', 'Dream Ladder', '꿈의 사다리'],
-    ['carrera', ['hongos', 'ascensores', 'escalones', 'pendulos'], 'El perezoso corre', 'The Sloth Runs', '나무늘보가 뛴다'],
+    ['carrera', ['hongos', 'ascensores', 'escalones', 'pendulos'], '¿Quién corre más?', 'Who’s Faster?', '누가 더 빠를까'],
     ['vuelos', ['pendulos', 'espiral'], 'Tres suspiros', 'Three Sighs', '한숨 세 번'],
     ['cajas', ['cajas', 'ascensores', 'cajas', 'hongos'], 'Tormenta de cocos', 'Coconut Storm', '코코넛 소나기'],
     ['marea', ['ascensores', 'espiral', 'corriente', 'pozo', 'noria', 'escalones', 'travesia'], 'Se acaba el cielo', 'Running Out of Sky', '하늘이 끝나 가요', { v: 94, tipo: 'niebla' }],

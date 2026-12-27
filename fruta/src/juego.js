@@ -235,7 +235,7 @@ export class Juego {
       case 'recoge': son('agarre', { tono: 7, v: 0.6 }); e.estallido('estrella', v.x, v.y - 20, 4, 160, { color: 0xffffff, d: 0.35, e0: 0.7 }); this.ui.salta(); break;
       case 'comboFin': if (!G.vistos.racha && !m.vigia) { G.vistos.racha = 1; this.ui.nota(L.x.rachaBaja); } if (v.combo > 4) son(`voz_${animal}_yupi`, { v: 0.6 }); break;
       case 'comboRoto': if (m.nivel.viaje && (G.vistos.sinX = (G.vistos.sinX || 0) + 1) < 3) this.ui.nota(L.x.sinX, true); if (m.nivel.torre && m.sueltas.length > 1) e.letrero(L.x.torreCae, m.j.x, m.j.y - 150, { tam: 44, color: 0xff8a6a, d: 1.1 }); else if (m.sueltas.length) e.letrero('−1', m.j.x, m.j.y - 130, { tam: 46, color: 0xff8a6a, d: 1.1 }); son('frutas_ruedan', { v: 0.7 }); break;
-      case 'casi': son('viaje_salto', { v: 0.5, tono: 4 }); e.letrero(`${L.x.casi} +150`, v.x, v.y - 40, { tam: 26, color: 0xb8ffb0, d: 0.8 }); if (!G.vistos.casi) { G.vistos.casi = 1; this.ui.nota(L.x.verduraNo); } break;
+      case 'casi': son('viaje_salto', { v: 0.5, tono: 4 }); e.letrero(`${L.x.casi} +150`, v.x, v.y - 40, { tam: 26, color: 0xb8ffb0, d: 0.8 }); if (!G.vistos.casi && !hecho('r1a9')) { G.vistos.casi = 1; this.ui.nota(L.x.verduraNo); } break;
       case 'propina': this.apuntaGanado(); son('hoja', { v: 0.7 }); this.ui.cartel(L.x.ganado, L.x.propinaQue, 20); this.ui.eCartel.classList.add('espera', 'alto'); this.ui.cuenta(); break;
       case 'pedidoSi': son('pedido_si', { v: 0.8 }); this.ui.pedido(m, 1); break;
       case 'cansada': if (!v.era && !v.c.dorada && !m.ultima && !m.terminado && m.nivel.tipo === 'arbol' && !G.vistos.cansada) { G.vistos.cansada = 1; this.ui.nota(L.x.seLaComio, true); } break;
@@ -277,6 +277,7 @@ export class Juego {
       case 'toc': son('coco_golpe', { v: 0.9, tono: v.n * 3 }); break;
       case 'aLaDorada': son('zas', { v: 0.6, tono: 3 }); e.estallido('estrella', v.x, v.y, 12, 420, { color: 0xffe14d, d: 0.5, roce: 2 }); break;
       case 'jefeAvisa': son('sudor', { v: 0.8, tono: -4 }); if ((G.vistos.pisa = (G.vistos.pisa || 0) + 1) < 5) e.letrero(L.x.pisa, v.x, v.y - 40, { tam: 44, color: 0xffb04a, d: 0.9 }); break;
+      case 'sueltaCoco': son('coco_rompe', { v: 0.6, tono: 3 }); if (v.n < 3) e.letrero(L.x.pisa, v.x - 60, v.y - 40, { tam: 34, color: 0xffb04a, d: 1 }); break;
       case 'jefePisa': son('jefe_golpe', { v: 0.9, tono: -6 }); toque('golpe', v); e.cam.golpe = 1; e.estallido('humo', v.x, v.y, 16, 420, { color: 0xf6e7c8, d: 0.6, e0: 0.9, e1: 2, a: 0.7, dir: -1.57, abre: 3.4 }); break;
       case 'pinataAdios': son('viento', { v: 0.3 }); break;
       case 'cansancio': son('sudor', { v: 0.6 }); e.letrero(L.x.seCanso, v.f.x, v.f.y - 150, { tam: 34, color: 0xffe14d, d: 1.5 }); break;

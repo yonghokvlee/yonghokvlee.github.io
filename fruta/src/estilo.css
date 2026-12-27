@@ -269,9 +269,11 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
   .franja .barra { position: absolute !important; left: 43%; bottom: -13px; width: 30%; margin: 0 !important; }
   .franja .ico { width: 44px; height: 44px; } .combo { font-size: 26px; } .combo i { width: 40px; height: 9px; }
   .cartel.alto { bottom: auto; top: calc(var(--st) + 92px); } .cartel.alto.espera { max-width: 62vw; left: 42%; } .cartel.alto.espera .t { font-size: 24px; } .cartel.alto.espera p { font-size: 18px; }
-  .extra { top: calc(var(--st) + 92px); } .franja .pts.cero { visibility: hidden; }
+  .extra { top: calc(var(--st) + 100px); } .franja .pts.cero { visibility: hidden; }
 }
 .gorros .no:not(.ya) { opacity: .35; }
 .cuenta.meta { color: #b8ffb0; }
 .saltaCuento.listo { top: auto; bottom: calc(var(--sb) + 7vh); right: 50%; transform: translateX(50%); font-size: 24px; padding: 11px 30px 14px; background: #ff8a2a; color: #fff; border: 4px solid var(--tinta); }
 .franja .vaso { margin-left: 5px !important; }
+.flecha.oro::before { background: #ffd83a; }
+.tri { position: relative; width: 52px; height: 48px; flex: none; margin-right: 11px; } .tri img { width: 44px; height: 44px; object-fit: contain; } .tri i { position: absolute; right: -4px; bottom: -4px; font: 400 17px Titulo; color: #7a3f9a; background: #fff4dc; border-radius: 9px; padding: 0 5px 2px; } .tri.sol { background: radial-gradient(#fff4dc 45%, #ffd83a 47% 68%, transparent 70%); } .tri.sol img { width: 30px; margin: 2px 11px; }
