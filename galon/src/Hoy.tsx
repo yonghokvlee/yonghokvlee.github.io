@@ -5,7 +5,7 @@ import { Bomba, Boton, Enlace, Flecha, Icono, Opciones, Renglon, T } from './bas
 import { nombreGas, rindeDe, type Cargas, type Prefs } from './datos';
 import { useAtras } from './atras';
 import { dondeEstoy } from './donde';
-import { atiendenIgual, cabeceraCerca, contra, convienen, direccion, esDe, estaciones, fecha, frescura, km, mias, movida, noticia, plata, precioDe, q, rango, semana, vecinos, veredicto, type Aqui, type Comb, type Datos, type Estacion, type Rumbo, type Servicio } from './logica';
+import { atiendenIgual, cabeceraCerca, contra, convienen, direccion, esDe, estaciones, fecha, frescura, km, mias, movida, nombreDe, noticia, plata, precioDe, q, rango, semana, vecinos, veredicto, type Aqui, type Comb, type Datos, type Estacion, type Rumbo, type Servicio } from './logica';
 import { Mapa } from './Mapa';
 import { useCorrido } from './movimiento';
 import { C, F, M } from './tema';
@@ -38,7 +38,7 @@ export function Hoy({ d, sinRed, bajar, p, t, cambiar, cargas, ir, rodar }: { ro
   const tengo = mias(d, p.dep, cargas.lista, p.comb, p.servicio).length > 0, tuyas = <Mias d={d} p={p} t={t} cargas={cargas} ir={ir} />;
   return <View testID="hoy" style={{ flexGrow: 1 }}>
     <View style={s.tablero}>
-      {aCapital && <Pressable testID="volver-depto" accessibilityRole="button" onPress={() => { setACapital(false); ir('hoy'); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={[s.claro, { textDecorationLine: 'underline' }]}>{t.verDepto(p.dep)}</T></Pressable>}
+      {aCapital && <Pressable testID="volver-depto" accessibilityRole="button" onPress={() => { setACapital(false); ir('hoy'); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={[s.claro, { textDecorationLine: 'underline' }]}>{t.verDepto(nombreDe(d, p))}</T></Pressable>}
       <Opciones<Comb> oscuro activa={p.comb} elegir={(comb) => cambiar({ comb })} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
       <Opciones<Servicio> oscuro activa={p.servicio} elegir={(servicio) => cambiar({ servicio })} lista={[{ k: 'a', id: 'serv-a', texto: t.auto }, { k: 'c', id: 'serv-c', texto: t.completo }]} />
       {viejo ? <View testID="sin-datos" style={{ paddingVertical: 14, gap: 4 }}><T accessibilityRole="header" style={s.titular}>{t.sinLimite}</T><T style={s.claro}>{fr.ley ? t.ley : t.viejoAviso(fecha(v.fecha, p.idioma), fr.dias)}</T>{!fr.ley && <T testID="ultimo" style={[s.claro, { fontFamily: F.fuerte }]}>{t.ultimo(q(v.techo))}</T>}
@@ -64,7 +64,7 @@ export function Hoy({ d, sinRed, bajar, p, t, cambiar, cargas, ir, rodar }: { ro
     {(enCapital || viejo) && tengo && <View style={s.cuerpo}>{tuyas}</View>}
     <View style={[s.cuerpo, { paddingTop: 6, paddingBottom: 18 }]}>
       {!enCapital && !viejo && <Renglon testID="cerca-mapa" texto={t.verMapa} url={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`gasolineras en ${p.mun}, ${p.dep}, Guatemala`)}`} />}
-      {p.dep !== 'Guatemala' && !viejo && <Renglon testID="a-capital" texto={aCapital ? t.verDepto(p.dep) : t.verCapital} onPress={() => { setACapital(!aCapital); cambiar({ area: '' }); ir('hoy'); }} />}
+      {p.dep !== 'Guatemala' && !viejo && <Renglon testID="a-capital" texto={aCapital ? t.verDepto(nombreDe(d, p)) : t.verCapital} onPress={() => { setACapital(!aCapital); cambiar({ area: '' }); ir('hoy'); }} />}
       {!viejo && <Renglon testID="compartir" texto={t.compartir} onPress={() => { Share.share({ message: t.mensaje(t.comb[p.comb], l.mun, q(v.limite), fecha(v.fecha, p.idioma)) }).catch(() => {}); }} />}
       {viejo && <Renglon testID="ir-precios-viejos" texto={t.verGrafica} onPress={() => ir('precios')} />}
     </View>
