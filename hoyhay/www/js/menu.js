@@ -83,7 +83,7 @@ export function semana({ desde, comidas, nuevas = [], diario, plan = {}, ...mas 
 const ENTERO = new Set(['huevo', 'chorizo', 'mojarra', 'tortilla', 'tostada', 'platano', 'atun', 'panfr', 'panham', 'pache', 'tamal']);
 export const cantidad = (id, q, medida, gente) => {
   const x = q * gente / 4;
-  if (medida === 'lb' || medida === 't') return Math.max(.25, Math.round(x * 4) / 4);
+  if (medida === 'lb' || medida === 't') return Math.max(.25, Math.ceil(x * 4 - .2) / 4); // nunca de menos
   if (medida === 'b') return Math.max(.5, Math.ceil(x * 2 - .01) / 2);
   if (medida || ENTERO.has(id) || x > 2) return Math.max(1, Math.ceil(x - .01));
   return Math.max(.5, Math.ceil(x * 2 - .01) / 2);

@@ -7,7 +7,7 @@ import { CREDITOS } from './creditos.js';
 const C = {
   pepian: { t: 100, g: 'pollo', n: ['Pepián', 'Pepián (seed and chile stew)', '페피안'], i: [['pollo', 3, 'lb'], ['tomate', 6], ['miltomate', .5, 'lb'], ['guaque', 2], ['pasa', 1], ['canela', 1], ['pepitoria', .25, 'lb'], ['ajonjoli', .25, 'lb'], ['papa', 3], ['guisquil', 1], ['ejote', .5, 'lb'], ['cebolla', 1], ['ajo', 2, 'd'], ['arroz', 1.5, 't'], ['tortilla', 12]], p: [
     ["Cocé el pollo en 2 litros de agua con sal, 30 minutos. Sacalo y guardá el caldo.", "Simmer the chicken in 2 litres of salted water for 30 minutes. Take it out and keep the broth.", "닭고기를 소금물 2리터에 30분 삶아 꺼내고 국물은 남겨 둬요."],
-    ["Dorá la pepitoria y el ajonjolí en una sartén seca, sin dejar de mover. Aparte, tostá la canela, una tortilla y los chiles sin semilla: los chiles, solo unos segundos. Remojalos 10 minutos en caldo.", "Toast the pumpkin and sesame seeds in a dry pan, stirring all the time. Separately, toast the cinnamon, one tortilla and the seeded chiles: the chiles for a few seconds only. Soak them in broth for 10 minutes.", "마른 팬에 호박씨와 참깨를 계속 저으며 볶아요. 계피, 토르티야 1장, 씨를 뺀 고추는 따로 구워요. 고추는 몇 초만 굽고 국물에 10분 불려요."],
+    ["Dorá la pepitoria y el ajonjolí en una sartén seca, sin dejar de mover. Aparte, tostá la canela, la tortilla y los chiles sin semilla: los chiles, solo unos segundos. Remojalos 10 minutos en caldo.", "Toast the pumpkin and sesame seeds in a dry pan, stirring all the time. Separately, toast the cinnamon, the tortilla and the seeded chiles: the chiles for a few seconds only. Soak them in broth for 10 minutes.", "마른 팬에 호박씨와 참깨를 계속 저으며 볶아요. 계피, 토르티야 1장, 씨를 뺀 고추는 따로 구워요. 고추는 몇 초만 굽고 국물에 10분 불려요."],
     ["Asá el tomate, el miltomate, la cebolla y el ajo hasta que se manchen. Licuá todo con 2 tazas de caldo tibio, por partes, y colalo.", "Char the tomatoes, tomatillos, onion and garlic. Blend everything with 2 cups of lukewarm broth, in batches, and strain.", "토마토, 토마티요, 양파, 마늘을 거뭇하게 구워요. 모두 미지근한 국물 2컵과 나눠 갈아 체에 걸러요."],
     ["Hervilo a fuego bajo con el pollo, la papa, el güisquil y el ejote, 25 minutos. Movelo para que no se pegue. Mientras, hacé el arroz y serví.", "Simmer on low with the chicken, potatoes, chayote and green beans for 25 minutes, stirring so it doesn’t stick. Meanwhile, cook the rice. Serve with rice.", "닭고기, 감자, 차요테, 껍질콩을 넣고 약한 불에 25분 끓여요. 눌어붙지 않게 저어요. 밥과 내요."],
   ] },
@@ -53,7 +53,7 @@ const C = {
     ["Abrí los panes y rellenalos con lechuga, pollo y repollo.", "Split the rolls and fill with lettuce, chicken and slaw.", "빵을 갈라 상추, 닭고기, 양배추를 채워요."],
   ] },
   hamburguesas: { t: 30, g: 'molida', n: ['Hamburguesas', 'Burgers', '햄버거'], i: [['molida', 1.5, 'lb'], ['panham', 4], ['queso', .25, 'lb'], ['tomate', 2], ['lechuga', .5], ['cebolla', 1], ['papa', 4]], p: [
-    ["Salá la carne y hacé 4 tortas delgadas, más anchas que el pan.", "Salt the beef and shape 4 thin patties, wider than the buns.", "고기에 소금을 치고 빵보다 넓고 얇게 4장 빚어요."],
+    ["Salá la carne y hacé una torta delgada por pan, más ancha que el pan.", "Salt the beef and shape one thin patty per bun, a little wider than it.", "고기에 소금을 치고 빵보다 넓고 얇게, 빵 수만큼 빚어요."],
     ["Freí las papas en tiras hasta que doren.", "Fry the potatoes in sticks until golden.", "감자를 길게 썰어 노릇하게 튀겨요."],
     ["Freí la carne a fuego alto, 4 minutos por lado, hasta que por dentro no esté rosada. Poné el queso al final.", "Fry the beef on high, 4 minutes a side, until no longer pink inside. Add the cheese at the end.", "고기를 센 불에 앞뒤로 4분씩, 속에 분홍빛이 없을 때까지 굽고 끝에 치즈를 올려요."],
     ["Calentá los panes y armá con lechuga, tomate y cebolla.", "Warm the buns and build with lettuce, tomato and onion.", "빵을 데워 상추, 토마토, 양파와 쌓아요."],
@@ -92,7 +92,7 @@ const N = '(\\d+ \\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?|medi[ao]|half an?|half
 const valor = (x) => (/^(medi|half)/.test(x) ? .5 : /^una?$/.test(x) ? 1 : x.split(' ').reduce((s, y) => { const [a, b] = y.split('/'); return s + a / (b || 1); }, 0));
 const ING_DE = (x) => Object.keys(ING).find((y) => ING[y].slice(0, 5).some((z) => llano(z) === x));
 // Separa lo escrito en renglones. La coma de "1,5 libras" no separa.
-export const partir = (x) => x.replace(/(\d),(\d{3})(?!\d)/g, (m, a, b) => (a === '0' ? `0.${b}` : a + b)).replace(/(\d),(\d)/g, '$1.$2').replace(/,\s*(\d+ (?:garraf[oó]n|bolsa|libra|paquete|caja|botella|lata|unidad|docena|litro|manojo|bag|pack|box|bottle|can)(?:e?s)?)\s*(?=$|[,;\n])/gi, ' $1').replace(/,\s*(Q\.?\s?\d)/g, ' $1').split(/[,;\n]/).map((y) => y.trim()).filter((y, k, l) => y && l.findIndex((z) => llano(z) === llano(y)) === k);
+export const partir = (x) => x.replace(/(\d),(\d{3})(?!\d)/g, (m, a, b) => (a === '0' ? `0.${b}` : a + b)).replace(/(\d),(\d)/g, '$1.$2').replace(/,\s*(\d+ (?:garraf[oó]n|bolsa|libra|paquete|caja|botella|lata|unidad|docena|litro|manojo|bag|pack|box|bottle|can)(?:e?s)?)\s*(?=$|[,;\n])/gi, ' $1').replace(/,\s*(Q\.?\s?\d)/g, ' $1').replace(/([^,;\n]*),\s*(\d+)\s*(?=$|[,;\n])/g, (_, a, b) => `${a}${/\d/.test(a) ? ' x' : ' '}${b}`).split(/[,;\n]/).map((y) => y.trim()).filter((y, k, l) => y && l.findIndex((z) => llano(z) === llano(y)) === k);
 // { id, q, u, forma }: qué es, cuánto y en qué medida. Vale "1 1/2 libras de papas", "3 tomates" y "tomates 3".
 // `forma` es el renglón con {} donde va el número, para poder cambiarlo con las personas.
 export function leerCosa(txt) {

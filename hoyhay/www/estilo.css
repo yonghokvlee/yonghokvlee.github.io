@@ -228,6 +228,8 @@ html[lang=ko] .vista>.foto .sinfoto b{font-size:36px;line-height:1.15}
 .cosa span{min-width:0}.cosa small{display:block;color:var(--gris);font-size:15px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}html[lang=ko] .cosa small{font-size:13px}
 .lista .cosa[aria-pressed=true] small{text-decoration:none}.lista .cosa em{white-space:nowrap;flex:none}
 .fila{display:flex;border-bottom:1px solid var(--raya)}.fila .cosa{border:0;flex:1;min-width:0}.quita{width:44px;display:grid;place-items:center;color:var(--gris);flex:none}.quita svg{width:18px;height:18px}
-.ancla{position:relative;height:0;z-index:3;flex:none}.ancla .barra{position:absolute;left:0;right:0;bottom:0}.vista.conbarra::after{content:"";flex:none;height:60px}
+.ancla{position:relative;height:0;z-index:3;flex:none}.ancla .barra{position:absolute;left:0;right:0;bottom:0}.vista.conbarra::after{content:"";display:block;flex:none;height:60px;margin-bottom:-60px}
 .vacia{aspect-ratio:1;border:1.5px dashed #c5cab4;border-radius:10px;display:grid;place-items:center;color:var(--gris);margin-bottom:2px;width:100%}
 .fila .agrega{flex:1;margin:8px 0}.revisa{margin-top:16px}.quita{width:44px;min-height:44px}
+.nadie{flex:1;padding:14px 0}.nadie small{display:block;color:var(--gris)}
+@media (max-height:700px){.opciones .opcion strong,.opciones .opcion small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.opciones .opcion small{font-size:15px;line-height:1.15;margin-top:3px}}

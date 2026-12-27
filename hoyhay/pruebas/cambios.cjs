@@ -45,5 +45,13 @@ const assert = require('node:assert/strict');
   assert.equal((await S()).diario['2026-12-30'], undefined); assert.match(await texto('.ayer:not(.sigue)'), /no cocinaron/);
   // Lo anotado a mano se corrige.
   await toca('.opcion'); await toca('nav [data-v=lista]'); await escribe('otro', '2 cartones de huevos'); await toca('[data-a=edita]'); await escribe('edita', '3 cartones de huevos'); assert.deepEqual((await S()).otros.map((x) => x.txt), ['3 cartones de huevos']);
+  // Escoger para otro día no compra nada; ponerlo en la lista sí, y al llegar el día ya está decidido.
+  ({ p, toca, S, pasa, texto, escribe } = await casa(['caldo_res', 'pollo_crema', 'lentejas', 'espagueti', 'pollo_frito', 'carne_asada']));
+  await toca('.opcion'); const cuenta = await texto('nav i'); await toca('nav [data-v=semana]'); await toca('.dia [data-a=cambiar] >> nth=3'); await toca('[data-a=trocar] >> nth=2'); assert.equal(await texto('nav i'), cuenta);
+  await toca('.dia [data-a=abrir] >> nth=1'); const plato = await texto('.titulo h1'); await toca('[data-a=alista]'); await toca('[data-a=atras]'); await toca('nav [data-v=lista]'); await toca('.cosa'); await toca('.cosa[aria-pressed=false]'); await pasa(24); await toca('nav [data-v=hoy]'); assert.equal(await texto('.dice h1'), plato); await toca('nav [data-v=lista]'); await toca('.cosa[aria-pressed=false]'); await toca('.cosa[aria-pressed=false]'); const compro = (await S()).despensa;
+  // Si no la hicieron, lo comprado no se gasta y pasa a un día.
+  await pasa(24); await toca('nav [data-v=lista]'); await toca('[data-a=regresa] >> nth=1'); for (const [k, y] of Object.entries(compro)) assert.ok((await S()).despensa[k]?.q >= y.q - .01, k); assert.ok(Object.entries((await S()).pedidos).length > 0);
+  // Hoy no cocinan: se ve en Hoy y en la semana.
+  await toca('nav [data-v=hoy]'); if (await p.locator('[data-a=cambiarla]').count()) await toca('[data-a=cambiarla]'); else await toca('.opcion').then(() => toca('[data-a=cambiarla]')); await toca('[data-a=nada]'); assert.match(await texto('h1'), /Hoy no cocinan/); await toca('nav [data-v=semana]'); assert.match(await texto('.nadie'), /No cocinan/);
   assert.deepEqual(fallas, []); console.log('bien'); await b.close();
 })().catch((e) => { console.log(e.stack.slice(0, 900)); process.exit(1); });
