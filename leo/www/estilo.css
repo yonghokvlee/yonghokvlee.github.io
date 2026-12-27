@@ -300,3 +300,5 @@ button.lema { background: none; border: 0; min-height: 44px; } .oye-l::before { 
 .voz-p { position: absolute; right: 10px; bottom: 12px; width: 48px; height: 48px; display: grid; place-items: center; background: var(--papel); border: 3px solid var(--anil); z-index: 12; } .voz-p svg { width: 28px; height: 28px; fill: none; stroke: var(--anil); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; } .voz-p svg path:first-child { fill: var(--anil); } .voz-p[aria-pressed=true] .tacha, .voz-p[aria-pressed=false] .ondas { display: none; }
 .cubierta .dos .enlace.enlace { color: var(--anil); font-size: clamp(15px, 4.3vw, 18px); font-weight: 700; }
 .panel-p .guia, .cuadro .guia { animation: guia-p .55s 4; } @keyframes guia-p { 50% { box-shadow: 0 0 0 4px var(--papel), 0 0 0 11px var(--anil); } }
+.cubierta .lema.lema { color: var(--anil); font-size: 16.5px; }
+.mias-v { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 10px; } .mias-v button { flex: none; background: var(--papel); color: var(--anil); border: 3px solid var(--anil); padding: 3px 12px 8px; min-height: 48px; font: 400 21px/1 Leer, sans-serif; }
