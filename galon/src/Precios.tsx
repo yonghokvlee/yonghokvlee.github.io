@@ -42,6 +42,7 @@ function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
     </View>
     <Opciones oscuro activa={largo} elegir={setLargo} lista={t.periodo.map((texto, k) => ({ k, id: `periodo-${k}`, texto }))} />
     <T testID="grafica-cambio" style={s.fuerte}>{p.servicio === 'c' ? `${t.auto}: ` : ''}{t.hoyVs(q(dif), dif, corta((i === l.length - 1 ? l[0] : a).f), corta(hoy.f))}</T>
+    {i === l.length - 1 && l.length > 1 && <T testID="grafica-semana" style={[s.linea, { color: C.blanco }]}>{t.semanaPasada(q(Math.round((hoy.v - l.at(-2)!.v) * 100) / 100), Math.round((hoy.v - l.at(-2)!.v) * 100) / 100)}</T>}
     {p.servicio === 'a' && <T testID="grafica-rango" style={s.linea}>{t.entre(q(min), q(max))}</T>}
     <T style={s.linea}>{l.some((o) => o.est) ? t.trazoEst : t.tocaGrafica}</T>
   </View>;
