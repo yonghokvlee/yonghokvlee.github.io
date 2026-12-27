@@ -168,7 +168,7 @@ details{border-top:1px solid var(--linea)}summary{min-height:48px;display:flex;a
 .rejilla td{cursor:cell}.marco{position:relative}#tabla.mas .marco::after{content:"";position:absolute;top:0;bottom:0;right:-20px;width:18px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--ld4))}
 #b-guardar[data-paso=duda]{background:var(--marca-r);color:var(--ld5)}#b-guardar[data-paso=mirar]{background:var(--margen);color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta)}
 #fondo{height:1px}
-.listo h1{overflow-wrap:anywhere}.listo .chapa{justify-self:start;margin:0 0 -8px}
+.listo h1{overflow-wrap:anywhere}.listo .chapa{max-width:100%;min-width:0;justify-self:start;margin:0 0 -8px}
 .zona{display:grid;gap:12px}
 @media(max-width:699px){.ancho.amplio{padding-top:16px;gap:14px}.ancho.amplio h2{font-size:20px}.rejilla tbody td,.rejilla thead th{padding-inline:7px}.rejilla td canvas{height:22px;max-width:170px}.rejilla td span{font-size:15px}.rejilla tr>th:first-child{width:34px;min-width:34px}.rejilla tbody th button{width:34px}.rejilla td{max-width:190px}.rejilla td span{overflow:hidden;text-overflow:ellipsis}.rejilla .fija{left:34px}.rejilla td.fija{max-width:124px}.rejilla td.fija canvas{max-width:110px}.rejilla td.fija span{white-space:normal;line-height:1.2}}
 @media(min-width:900px){#tabla.mas .marco::after{right:0}}

@@ -481,7 +481,7 @@
         if (had && /<f\b/.test(had.inner)) { rec[c] = "=" ; continue; }
         if (modelF.has(c)) { row.cells.set(c, { attrs: A(), inner: `<f>${esc(corre(c, r, vals, translate(modelF.get(c), r - d.lastRow)))}</f>` }); log.formulas++; rec[c] = "="; continue; }
         let raw = col ? vals[c] : undefined;
-        if (col && col.seq && seqNext !== null) { const cur = had && valueOf(book, had); raw = typeof cur === "number" ? cur : seqNext; seqNext = raw + 1; }
+        if (col && col.seq && seqNext !== null && (vals[c] === undefined || vals[c] === "")) { const cur = had && valueOf(book, had); raw = typeof cur === "number" ? cur : seqNext; seqNext = raw + 1; }
         const v = col ? toCell(col, raw, book.d1904) : null;
         if (!v) { if (!had && s) row.cells.set(c, { attrs: A(), inner: "" }); continue; }
         if (v.kind === "d" && !(book.styles[+(s || 0)] || {}).date) s = String(dateStyle());
@@ -533,6 +533,8 @@
     for (const r of sh.rows) for (const [c, cell] of r.cells) { const f = formulaOf(sh, r.r, c); if (f && !f.special) cell._f = f.text; } for (const r of sh.rows) for (const cell of r.cells.values()) if (cell._f !== undefined) { const f = cell._f; delete cell._f; cell.inner = cell.inner.replace(/<f\b[^>]*?(?:\/>|>[\s\S]*?<\/f>)/, () => `<f>${esc(f)}</f>`); } sh.shared = {};
     // 바로 아래 줄의 잔액 수식이 지울 줄의 잔액을 이어받고 있으면, 지울 줄의 윗줄에서 이어받게 한다
     if (a - 1 > d.headerRow) for (const [c, cell] of sh.byR.get(z + 1)?.cells || []) { const m = /<f>([\s\S]*?)<\/f>/.exec(cell.inner); if (!m) continue; const f = unesc(m[1]), re = new RegExp("(^|[^A-Z$!:])" + colName(c) + z + "(?![\\d:])", "g"), g = f.replace(re, (x, y) => y + colName(c) + (a - 1)); if (g !== f) cell.inner = cell.inner.replace(m[0], () => `<f>${esc(g)}</f>`); }
+    // 표 아래가 비어 있고 "SUM(F4:F500)"처럼 넉넉히 잡은 범위면, 줄을 지워도 끝을 그대로 둔다
+    const fin = Math.max(...sh.rows.filter((r) => [...r.cells.values()].some((c) => c.inner)).map((r) => r.r)); if (fin <= d.lastRow) for (const r of sh.rows) if (r.r < a) for (const cell of r.cells.values()) { const m = /<f>([\s\S]*?)<\/f>/.exec(cell.inner); if (!m || !/:/.test(m[1])) continue; const g = mapRefs(unesc(m[1]), (x, y, i) => (y === null || y <= d.lastRow || (i.prefix && !i.prefix.includes(name)) ? null : [x, y + k])); if (g !== unesc(m[1])) cell.inner = cell.inner.replace(m[0], () => `<f>${esc(g)}</f>`); }
     sh.rows = sh.rows.filter((r) => r.r < a || r.r > z); sh.byR = new Map(sh.rows.map((r) => [r.r, r])); insertRows(book, name, z + 1, -k); escribe(book, sh); return { k, a };
   }
   // 새 줄에 복사될 수식들: 표의 마지막 줄에 있는 것
