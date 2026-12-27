@@ -1,5 +1,5 @@
 // La bolsa a medias: se guarda sola para que una llamada, el botón de casa o cerrar la app no borren lo que ya se metió.
-const K = { fiesta: 'cabe.bolsa', hoy: 'cabe.bolsahoy' };
+const K = { fiesta: 'cabe.bolsa', hoy: 'cabe.bolsahoy', otra: 'cabe.bolsaotra' };
 export const VERSION = 1;
 const red = v => Math.round(v * 1000) / 1000;
 const una = c => [
@@ -35,7 +35,8 @@ export function retrato(g, llevada, reto) {
     if (g[k]) s[k] = g[k]; // prettier-ignore
   return s;
 }
-const cual = hoy => (hoy ? K.hoy : K.fiesta);
+// 1: la de hoy. 2: una que se repite desde la foto, para no borrar la que iba a medias.
+const cual = hoy => (hoy === 2 ? K.otra : hoy ? K.hoy : K.fiesta);
 export const guardar = (s, hoy) => {
   try {
     s ? localStorage.setItem(cual(hoy), JSON.stringify(s)) : localStorage.removeItem(cual(hoy));

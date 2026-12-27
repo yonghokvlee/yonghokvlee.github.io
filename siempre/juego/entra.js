@@ -24,18 +24,20 @@ export const activa = g => g.fase === 'mete' && faltan(g) > 0;
 export function baja(g, px, py) {
   if (!activa(g)) return false;
   g.toco = 1;
-  if (g.cu && py > 580 && py < 680 && g.cu.l.length > 1 && !g.cu.cae) {
+  if (g.cu && py > 580 && py < 690 && g.cu.l.length > 1 && !g.cu.cae) {
     // tocó una de la fila: esa es la que se cuelga
     const n = Math.min(4, g.cu.l.length - 1),
       i = Math.round((px - BX) / 78 + (n - 1) / 2);
     if (i >= 0 && i < n) {
       g.cu.l.unshift(g.cu.l.splice(i + 1, 1)[0]);
+      g.cu.sube = 0.6;
+      g.cu.sola = 1; // se suelta sola al pasar por encima
       S.toc();
       return true;
     }
   }
   if (g.cu) soltar(g);
-  else if (g.cn) g.cn.dedo = { px, x: g.cn.meta };
+  else if (g.cn) g.cn.dedo = { px, x: g.cn.meta, t: 0 };
   else {
     let me = null;
     for (const c of colados(g))
@@ -65,7 +67,10 @@ export function mueve(g, px, py) {
   return true;
 }
 export function sube(g) {
-  if (g.cn) g.cn.dedo = null;
+  if (g.cn?.dedo) {
+    if (g.cn.dedo.t < 0.35) g.cn.toque = 0.42; // con un toque también echa un par
+    g.cn.dedo = null;
+  }
   if (g.co?.c) {
     // con un toque también salen: se jala sola un ratito
     if (g.co.lejos < 12) {
@@ -79,9 +84,11 @@ export function sube(g) {
 const ritmo = q => 1.95 + 0.15 * Math.min(6, q.n);
 const punta = (g, q) => {
   const v = g.rara === 'viento' ? 1.25 : 1,
-    a = 0.62 * v * Math.sin(q.t),
+    s = A.sil(q.l[0] || q.cae?.k || 'pan'),
+    am = Math.min(0.62 * v, Math.asin(lim((BX - s.w * 0.5) / (LAZO - 20 + s.h * 0.42), 0.2, 1))), // que no se salga de la pantalla
+    a = am * Math.sin(q.t),
     l = LAZO - 20 - 190 * q.sube;
-  return { a, x: BX + Math.sin(a) * l, y: POSTE + Math.cos(a) * l, vx: Math.cos(a) * l * 0.62 * v * Math.cos(q.t) * ritmo(q) };
+  return { a, x: BX + Math.sin(a) * l, y: POSTE + Math.cos(a) * l, vx: Math.cos(a) * l * am * Math.cos(q.t) * ritmo(q) };
 };
 function soltar(g) {
   const q = g.cu;
@@ -100,6 +107,10 @@ function colgadas(g, dt) {
   if (g.roto) q.l.length = 0;
   if (van(g)) q.t += dt * ritmo(q);
   if (!q.cae && van(g)) q.sube = Math.max(0, q.sube - dt * 3.2);
+  if (q.sola && !q.cae && !q.sube && Math.abs(punta(g, q).x - BX) < 24) {
+    q.sola = 0;
+    soltar(g);
+  }
   const o = q.cae;
   if (!o) return;
   o.vy += 1500 * dt;
@@ -133,7 +144,9 @@ function canasto(g, dt) {
   if (!q) return;
   if (g.roto) q.l.length = 0;
   q.x += (q.meta - q.x) * (1 - Math.exp(-14 * dt));
-  const vierte = q.dedo && q.l.length && van(g);
+  if (q.dedo) q.dedo.t += dt;
+  if (q.toque > 0) q.toque -= dt;
+  const vierte = (q.dedo || q.toque > 0) && q.l.length && van(g);
   q.lado = q.x > BX + 6 ? -1 : q.x < BX - 6 ? 1 : q.lado || 1; // siempre echa hacia el centro
   q.r += ((vierte ? 1 : 0) - q.r) * (1 - Math.exp(-9 * dt));
   q.va = q.l.length || q.cae.length ? 0 : Math.min(1, (q.va || 0) + dt * 2.5);

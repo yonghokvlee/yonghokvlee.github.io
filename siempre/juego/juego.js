@@ -67,15 +67,15 @@ const L = {
     aplaste: 'Hoy se vale aplastar',
     lento: '¡Más despacio!',
     suave: '¡Suave, suave!',
-    pica: 'Píquela abajo: que salga el agua',
+    pica: 'Pique la bolsa: que salga el agua',
     masabajo: 'Píquela más abajo',
     pincho: '¡Lo pinchó!',
     mitad: n => `¡Tronó! Cuentan ${n}`,
     total3: n => `Hoy: ${n} cosas`,
-    meta: n => `Meta: ${n}`,
+    meta: n => `Meta de las 3 bolsas: ${n}`,
     logro: '¡Llegó a la meta!',
     mejor: n => `Su récord: ${n}`,
-    gira: 'Tuérzala: haga círculos',
+    gira: 'Tuérzala: deje el dedo puesto',
     suelta: 'Levante la bolsa y suéltela',
     tira: 'Tírelo a la bolsa',
     alto: '¡Más alto!',
@@ -117,7 +117,7 @@ const L = {
     empuja: '¡Empuje con la mano!',
     cabe: '¡SÍ CUPO!',
     uno: '¿Y ESTO?',
-    con: n => `Con esto, +${n}`,
+    con: n => `Extra: +${n}`,
     unos: n => `¿Y ESTOS ${n}?`,
     tronó: '¡TRONÓ!',
     otra: 'Repetir',
@@ -170,15 +170,15 @@ const L = {
     aplaste: 'Squash all you want today',
     lento: 'Easy, slow down!',
     suave: 'Gently!',
-    pica: 'Poke low holes to let the water out',
+    pica: 'Poke the bag to let the water out',
     masabajo: 'Poke lower',
     pincho: 'You poked it!',
     mitad: n => `It burst! ${n} still count`,
     total3: n => `Today: ${n} things`,
-    meta: n => `Goal: ${n}`,
+    meta: n => `Goal for all 3 bags: ${n}`,
     logro: 'Goal reached!',
     mejor: n => `Your best: ${n}`,
-    gira: 'Twist it: draw circles',
+    gira: 'Twist it: press and hold',
     suelta: 'Lift the bag, then let it drop',
     tira: 'Flick it into the bag',
     alto: 'Higher!',
@@ -217,7 +217,7 @@ const L = {
     empuja: 'Push it down!',
     cabe: 'IT FITS!',
     uno: 'THIS TOO?',
-    con: n => `With this, +${n}`,
+    con: n => `Bonus: +${n}`,
     unos: n => `THESE ${n} TOO?`,
     tronó: 'IT BURST!',
     otra: 'Try again',
@@ -272,15 +272,15 @@ const L = {
     aplaste: '오늘은 막 눌러도 돼요',
     lento: '천천히요!',
     suave: '살살요!',
-    pica: '아래쪽을 콕 찔러 물을 빼요',
+    pica: '봉지를 콕 찔러 물을 빼요',
     masabajo: '더 아래를 찔러요',
     pincho: '찔렀어요!',
     mitad: n => `터졌어요! ${n}개만 세요`,
     total3: n => `오늘 ${n}개`,
-    meta: n => `목표 ${n}개`,
+    meta: n => `봉지 3개로 모두 ${n}개 담기`,
     logro: '목표 달성!',
     mejor: n => `최고 기록 ${n}개`,
-    gira: '빙글빙글 돌려서 비틀어요',
+    gira: '꾹 누르고 있으면 비틀려요',
     suelta: '봉지를 들었다가 툭 놓으세요',
     tira: '봉지로 휙 던져요',
     alto: '더 높이요!',
@@ -320,7 +320,7 @@ const L = {
     empuja: '손으로 눌러요!',
     cabe: '다 들어갔다!',
     uno: '이것도 넣어요?',
-    con: n => `이것까지 넣으면 +${n}`,
+    con: n => `덤으로 넣으면 +${n}`,
     unos: n => `${n}개 더 넣어요?`,
     tronó: '터졌다!',
     otra: '다시 담기',
@@ -501,7 +501,7 @@ const BX = W / 2,
 const avance = AV.leer();
 AV.retomar(avance);
 let estreno = null,
-  nivel = avance.n,
+  nivel = (avance.f == null && G.leer(2, s => !s.casa && avance.r[s.n])?.n) ?? avance.n, // cerró a media repetición: sigue ahí
   modo = 'juego',
   portada = true,
   reto = null, // la bolsa de hoy, si se está jugando
@@ -512,7 +512,8 @@ let estreno = null,
   mano = null,
   letra = null,
   resto = 0;
-let dAlto = 0,
+let dedoEn = null, // dónde está el dedo, si está puesto
+  dAlto = 0,
   baj = 56;
 const SIL = {};
 const orilla = k => {
@@ -638,9 +639,10 @@ function arma(n, tope, jefe, come) {
   if (come) me.l.splice((Math.random() * 3) | 0, 0, come);
   return Object.assign(me.l, { jefe, come });
 }
+const ranura = () => (reto ? 1 : nivel !== avance.n ? 2 : 0);
 function cliente() {
   const B = reto || bolsa(nivel),
-    media = nivel || reto ? G.leer(!!reto, s => (reto ? s.d === reto.d && s.i === reto.i : s.n === nivel) && s.cs.every(c => C[c[0]])) : null,
+    media = nivel || reto ? G.leer(ranura(), s => (reto ? s.d === reto.d && s.i === reto.i : s.n === nivel) && s.cs.every(c => C[c[0]])) : null,
     es = (estreno = !media && B.nueva && B.nueva !== B.j ? B.nueva : null),
     [an, bo] = FORMA[B.f],
     l = media
@@ -718,7 +720,9 @@ function cliente() {
     let y = bo + 90;
     if (nivel > 1)
       while (l.length > (B.e === 'canasto' ? 15 : B.e ? 5 : 4)) {
-        const i = l.findIndex(k => k !== l.jefe && k !== l.come && k !== es && !COME[k]);
+        const sirve = k => k !== l.jefe && k !== l.come && k !== es && !COME[k],
+          firme = l.findIndex(k => sirve(k) && !FRAGIL[k] && (PASA[k]?.[0] ?? 9) >= 0.6), // abajo va lo que aguanta
+          i = firme < 0 ? l.findIndex(sirve) : firme;
         if (i < 0) break;
         const [k] = l.splice(i, 1),
           c = nace(cosa(k, 0));
@@ -775,7 +779,7 @@ function repone(s, l) {
   if (s.cn) E.nueva(g, 'canasto', [...s.cn]);
   if (s.co) E.nueva(g, 'saca', Object.assign([], { colado: s.co }));
   if (s.ci) V.lluvia(g, [...s.ci]);
-  for (const k in s) if (!/^(v|n|d|i|jefe|come|l|cs|cinta|cu|cn|ci|co|gatos|sa|pi|gi|rasga|pared)$/.test(k)) g[k] = s[k];
+  for (const k in s) if (!/^(v|n|d|i|jefe|come|l|cs|cinta|cu|cn|ci|co|gatos|sa|pi|gi|rasga|pared|casa)$/.test(k)) g[k] = s[k];
   g.rasga = s.rasga.map(([a, y]) => ({ s: a, y, t: 1 }));
   g.gatos = (s.gatos || []).map(([k, colado]) => ({ c: { k, chico: 1 }, x: BX, y: g.boca, t: 1, k: C[k][1] / 112, i: C[k][0], colado, ok: 1, g: 9 }));
   g.tRoto = 2;
@@ -789,7 +793,12 @@ function repone(s, l) {
   if (g.fase === 'cupo') g.tf = 0.8;
   S.pieza(((nivel / POR_FIESTA) | 0) % S.piezas);
 }
-const guardaBolsa = () => modo === 'juego' && g && (nivel || reto) && G.guardar(G.retrato(g, m?.c, reto), !!reto);
+const guardaBolsa = casa => {
+  if (modo !== 'juego' || !g || !(nivel || reto)) return;
+  const s = G.retrato(g, m?.c, reto);
+  if (s && casa) s.casa = 1;
+  G.guardar(s, ranura());
+};
 for (const [e, d] of [
   ['pagehide', window],
   ['visibilitychange', document],
@@ -1045,7 +1054,13 @@ function ofrecer() {
     o1 = EXTRA.filter(k => !tiene.includes(k) && !cerrada(k)),
     o2 = o1.filter(k => !dadas.includes(k)),
     op = o2.length ? o2 : o1;
-  if (op.length && nivel > 0 && !g.roto && g.dados.length < 4 && (g.perdio || 0) + g.w.cs.filter(c => !sano(c)).length < 3) {
+  if (
+    op.length &&
+    nivel > 0 &&
+    !g.roto &&
+    g.dados.length < (nivel < 3 ? 1 : nivel < POR_FIESTA ? 2 : 3) &&
+    (g.perdio || 0) + g.w.cs.filter(c => !sano(c)).length < 3
+  ) {
     // a quien maltrata el mandado no le ofrecen más
     const nv = op.filter(k => !vistas[k]),
       c = cosa(de(nv.length ? nv : op), 1);
@@ -1093,7 +1108,7 @@ function amarrar() {
 }
 // Guarda cómo quedó esta bolsa y qué sigue: otra bolsa o la foto.
 function apuntar(estado, gana, forma) {
-  G.olvidar();
+  G.olvidar(ranura());
   const i = (nivel / POR_FIESTA) | 0,
     ya = avance.r[nivel],
     antes = AV.invitados(avance, i);
@@ -1206,7 +1221,7 @@ function trueno() {
   chispas(BX, 350, 50, { v: 800, d: 1.4 });
   chispas(BX, 380, 34, { v: 760, d: 1.8, s: 4, g: 500, c: ['#a9e9f7b0', '#d9f8ffc0', '#6fcfe6a0'] });
   g.trono = 1;
-  G.olvidar(!!reto);
+  G.olvidar(ranura());
   if (reto) {
     const n = (g.w.cs.length / 2) | 0; // lo que tronó cuenta a la mitad
     HOY.usar(diario, reto.d);
@@ -1748,7 +1763,7 @@ function desperto() {
   fallos++;
   g.fase = 'fin';
   g.desperto = 1;
-  G.olvidar(!!reto);
+  G.olvidar(ranura());
   g.cinta = [];
   g.vuela = [];
   g.tf = 0;
@@ -1840,7 +1855,7 @@ M.prestar({
     if (c.k === g.jefe && !c.extra) {
       c.ap = (c.ap || 0) + 0.6;
       if (c.ap > RINDE) romper(c, L.pincho);
-    } else if (/corazon|balon|leche|tomate|huevo|pato|gato|gallina/.test(c.k)) romper(c);
+    } else if (nivel >= 12 && /corazon|balon|leche|tomate|huevo|pato|gato|gallina/.test(c.k)) romper(c);
   },
   // torcida a la fuerza: aprieta lo pedido
   sufre(n) {
@@ -1960,6 +1975,7 @@ function simular(dt) {
       if (rasgar()) return;
       if (mano?.dur > 0.12) asentar();
       if (g.gi) g.gi.pide = 0;
+      if (mano && !mano.sola) g.regresa = 0.8; // si no quitó el dedo, la mano vuelve sola
       mano = null; // el susto le quita la mano: nunca truena en el mismo empujón
     }
   }
@@ -1968,7 +1984,7 @@ function simular(dt) {
       quieta = Math.abs(q.y - (g.yAnt ?? q.y)) < 0.8;
     g.yAnt = q.y;
     g.alto = q;
-    const sale = q.y < g.boca - (g.fase === 'cupo' ? 56 : 38);
+    const sale = q.y < g.boca - (g.fase === 'cupo' ? 56 : mano && g.ata > 0.1 ? 50 : 38); // lo que ya iba cerrando no se pierde por un pelito
     g.asoma = sale;
     g.tSac = sale ? (g.tSac || 0) + (mano || g.sa?.dedo || g.sa?.cae ? 0 : dt) : 0;
     if (g.fase === 'cupo') {
@@ -2018,6 +2034,11 @@ function simular(dt) {
     }
   }
   if (g.pausa > 0) g.pausa -= dt;
+  if (g.regresa > 0 && (g.regresa -= dt) <= 0 && dedoEn && !mano && !m && g.fase === 'mete' && !M.manda(g)) {
+    ponMano(dedoEn.px, dedoEn.py, 1);
+  }
+  if (mano?.sola && (mano.sola -= dt) <= 0) soltarMano();
+  if (g.cuidado > 0) g.cuidado -= dt;
   if (g.culpa > 0 || g.golpeo > 0)
     for (const c of [...w.cs]) {
       const jefe = c.k === g.jefe && !c.extra,
@@ -2042,6 +2063,11 @@ function simular(dt) {
       const rx = PASA[c.k];
       if (!rx || c.ya || (c.k === g.jefe && !c.extra) || !c.ps.some(p => Math.hypot(p.x - mano.x, p.y - mano.y) < mano.r + R + 5)) continue;
       const antes = c.ap || 0;
+      if (c.avisa > 0 && nivel < 24) {
+        c.avisa -= dt; // un respiro para aflojar
+        g.cuidado = 0.3;
+        continue;
+      }
       c.ap =
         antes +
         dt *
@@ -2052,6 +2078,8 @@ function simular(dt) {
         S.crujir();
         temblar(4);
         c.tiembla = 0.2;
+        if (!c.aviso1) c.avisa = c.aviso1 = 0.7;
+        g.cuidado = 0.9;
       }
       if (c.ap > rx[0]) romper(c);
     }
@@ -2618,7 +2646,7 @@ function cuadro(dt) {
       if (c.k === g.jefe && !g.roto && !c.extra) {
         const pe = lim(Math.max((c.ap || 0) / RINDE, (c.mor || 0) / hambre()), 0, 1);
         if (pe > 0.25) c.tiembla = Math.max(c.tiembla || 0, mano ? 0.1 : 0);
-        brillo(c.x, c.y, sil(c.k).w * 0.62, pe);
+        brillo(c.x, c.y, sil(c.k).w * 0.62, g.fase === 'mete' ? pe : 0); // ya cerrada y entera, no se pone roja
       }
       pinta(c);
       if (
@@ -2730,8 +2758,8 @@ function cuadro(dt) {
       if (!letra && g.cinta[0]) {
         const mas = reto ? 0 : llegan(valor([...g.w.cs, g.cinta[0]])) - llegan(vale());
         if (reto && g.w.cs.length > 1) txt(L.mitades, BX, 584, 21, '#ffb4a0');
-        const y = (reto ? 550 : 556) + 4 * Math.sin(T * 6),
-          s = reto && g.cinta.length > 1 ? L.unos(g.cinta.length) : mas > 0 ? L.con(mas + llegan(vale())) : L.uno;
+        const y = (reto ? 550 : 568) + 4 * Math.sin(T * 6),
+          s = reto && g.cinta.length > 1 ? L.unos(g.cinta.length) : mas > 0 ? L.con(mas) : L.uno;
         txt(s, mas > 0 ? BX - 18 : BX, y, 32, '#fff');
         if (mas > 0) {
           x.font = '32px Poetsen, DoHyeon';
@@ -3199,9 +3227,40 @@ const casa = (px, py) => {
   x.closePath();
   x.fill();
 };
+// Pone la mano arriba de las cosas, donde está el dedo. Con el dedo muy abajo, empuja lo que se mueva.
+function ponMano(px, py, otraVez) {
+  dAlto = otraVez ? py - Math.max(20, cima(g.w) - 30) : py < 570 ? 0 : py - 170;
+  py -= dAlto;
+  const lx = g.w.ancho - 14;
+  px = lim(px, BX - lx, BX + lx);
+  g.toco = 1;
+  g.regresa = 0;
+  mano = {
+    den: py < 570 && nivel && !reto && !otraVez ? enBolsa(px, py + dAlto) : null,
+    t0: T,
+    y0: py,
+    x: px,
+    y: Math.max(-40, Math.min(py - 14, cima(g.w) - 50)),
+    fx: px,
+    fy: py - 14,
+    r: 36,
+    lado: px < BX - 30 ? -1 : 1,
+  };
+}
+function soltarMano() {
+  if (!mano) return;
+  if (g.rara === 'hule' && g.fase === 'mete' && (mano.dur || 0) > 0.12) {
+    // el hule regresa todo de un brinco
+    g.ata = 0;
+    S.resorte();
+    for (const c of g.w.cs) for (const p of c.ps) p.vy -= 880;
+  }
+  if ((mano.dur || 0) > 0.12 && modo === 'juego') asentar(); // un toquecito no aplasta nada: hay que empujar de verdad
+  mano = null;
+}
 const aCasa = () => {
   S.toc();
-  guardaBolsa();
+  guardaBolsa(1);
   reto = null;
   va = letra = mano = m = null;
   portada = true;
@@ -3347,10 +3406,11 @@ function guia() {
     E.guia(g, T, { L, letra, baj });
   }
   const callada = g.rara === 'calla' && !portada && !(g.cohetero?.bum > 0.2);
-  const al = !callada && !(portada && nivel) && (g.asoma || portada) && !faltan() && g.fase === 'mete' && !M.manda(g);
-  if (al && (!mano || mano.dur > 1.4)) {
+  const al = !callada && !(portada && nivel) && (g.asoma || portada) && !faltan() && g.fase === 'mete' && !M.manda(g),
+    apenas = g.sa && g.sa.n > 0 && g.asoma && g.tSac > 2 && !faltan(); // algo quedó apenas en la orilla: se señala
+  if ((al || apenas) && (!mano || mano.dur > 1.4)) {
     const b = senalada(); // si lleva rato empujando y algo sigue afuera, le dice qué
-    if (b && !g.w.cs.some(c => c.encima && !c.ya) && (portada || (nivel < 3 && g.tAso > 0.7) || g.tAso > 1.6)) {
+    if (b && !g.w.cs.some(c => c.encima && !c.ya) && (portada || apenas || (nivel < 3 && g.tAso > 0.7) || g.tAso > 1.6)) {
       const y = b.y - 34 + 9 * Math.sin(T * 9);
       flechita(!portada && g.jefe && y < 250 - baj ? Math.max(b.x, g.come ? 164 : 146) : b.x, y);
     }
@@ -3381,7 +3441,7 @@ function guia() {
   const sufre =
     mano &&
     g.fase === 'mete' &&
-    (g.tenso > 0.66 || g.gracia > 0 || (!g.roto && (g.w.cs.find(c => c.k === g.jefe && !c.extra)?.ap || 0) > RINDE * 0.5));
+    (g.tenso > 0.66 || g.gracia > 0 || g.cuidado > 0 || (!g.roto && (g.w.cs.find(c => c.k === g.jefe && !c.extra)?.ap || 0) > RINDE * 0.5));
   if (sufre && !letra) txt(L.suave, BX, 640, 36, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });
   else if (mano && nivel < 4 && g.fase === 'mete' && g.ata > 0.12 && !g.asoma && !g.roto && !letra)
     txt(L.aguante, BX, 640, 36, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 20) });
@@ -3455,7 +3515,7 @@ const conHoy = () => ALBUM.cuantas(avance) > 0; // después de la primera fiesta
 const otra = () => !portada && modo === 'juego' && g.roto && g.fase === 'mete' && !g.extra && g.tRoto > 0.8 && !g.viaje;
 const sacable = () =>
   !portada && !reto && modo === 'juego' && g.fase === 'mete' && g.asoma && g.tSac > 1.5 && g.extra > 0 && g.w.cs.some(c => c.extra);
-const quitar = () => g.w.cs.find(c => c.extra && !c.ya && c.k === g.dados.at(-1)) || g.w.cs.find(c => c.extra);
+const quitar = () => g.w.cs.filter(c => c.extra).at(-1); // lo último que entró, aunque se haya roto
 function sacar(c = quitar()) {
   if (g.w.cs.includes(c)) g.w.cs.splice(g.w.cs.indexOf(c), 1);
   S.resorte();
@@ -3505,6 +3565,8 @@ const quitarPortada = () => {
 dedo({
   baja(px, py) {
     if (!g) return;
+    dedoEn = { px, py: py - baj };
+    if (mano?.sola) soltarMano();
     if (modo === 'album') return ALBUM.baja(px, py);
     if (modo === 'hoy') {
       const q = HOY.toca(px, py);
@@ -3599,7 +3661,7 @@ dedo({
       if (Math.abs(px - BX) < 100 && Math.abs(py - 739) < 30) return amarrar();
       if (Math.abs(px - BX) < 130 && Math.abs(py - 664) < 44) {
         fallos++;
-        G.olvidar();
+        G.olvidar(ranura());
         return cliente();
       }
       return;
@@ -3608,29 +3670,12 @@ dedo({
     {
       if (g.fase === 'cupo') return;
       if (py >= 570 && g.cinta.length) return;
-      dAlto = py < 570 ? 0 : py - 170;
-      py -= dAlto;
-      {
-        const lx = g.w.ancho - 14;
-        px = lim(px, BX - lx, BX + lx);
-      }
-      g.toco = 1;
-      const den = py < 570 && nivel && !reto ? enBolsa(px, py + dAlto) : null;
-      mano = {
-        den,
-        y0: py,
-        x: px,
-        y: Math.min(py - 14, cima(g.w) - 50),
-        fx: px,
-        fy: py - 14,
-        r: 36,
-        lado: px < BX - 30 ? -1 : 1,
-      };
-      mano.y = Math.max(mano.y, -40);
+      ponMano(px, py);
     }
   },
   mueve(px, py) {
     if (!g) return;
+    if (dedoEn) dedoEn = { px, py: py - baj };
     if (modo === 'album') return ALBUM.mueve(px, py);
     py -= baj;
     if (m) {
@@ -3642,6 +3687,7 @@ dedo({
     }
     if (V.mueveDedo(g, px)) return;
     if (E.mueve(g, px, py) || M.mueve(g, px, py)) return;
+    if (mano?.sola) return;
     if (mano?.den && g.fase === 'mete') {
       const sube = mano.y0 - py;
       if (sube > 26) return agarrar(mano.den, px, py);
@@ -3653,6 +3699,7 @@ dedo({
     }
   },
   sube(qx, qy) {
+    dedoEn = null;
     if (modo === 'album') {
       const q = ALBUM.sube();
       if (q === null) return;
@@ -3669,21 +3716,24 @@ dedo({
         g.pulsa = null;
         if (Math.hypot(qx - a, qy - baj - b) < 16) {
           fallos++;
-          G.olvidar(!!reto);
+          G.olvidar(ranura());
           return cliente();
         }
       }
     }
-    if (mano) {
-      if (g.rara === 'hule' && g.fase === 'mete' && (mano.dur || 0) > 0.12) {
-        // el hule regresa todo de un brinco
-        g.ata = 0;
-        S.resorte();
-        for (const c of g.w.cs) for (const p of c.ps) p.vy -= 880;
+    if (mano && !mano.sola && g.fase === 'mete' && T - mano.t0 < 0.25) {
+      const c = mano.den;
+      if (c && g.w.cs.some(q => q.encima === c && !q.ya)) {
+        agarrar(c, qx, 150); // con un toque también quita lo que está encima
+        c.y = 150;
+      } else if (!reto && nivel < POR_FIESTA && g.rara !== 'hule') {
+        // en la primera fiesta, un toque empuja solo un ratito
+        mano.sola = 0.55;
+        mano.den = null;
+        mano.fy = Math.max(mano.fy, cima(g.w) + 56);
       }
-      if ((mano.dur || 0) > 0.12 && modo === 'juego') asentar(); // un toquecito no aplasta nada: hay que empujar de verdad
-      mano = null;
     }
+    if (!mano?.sola) soltarMano();
     if (!m) return;
     const { c, ix, iy, px, py, ras } = m;
     m = null;

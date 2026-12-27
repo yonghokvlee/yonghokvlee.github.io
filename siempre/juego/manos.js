@@ -30,7 +30,7 @@ export function baja(g, px, py) {
   g.gesto = 0;
   if (g.pi) return (picar(g, px, py), true);
   if (g.gi) {
-    g.gi.dedo = { px, py, an: null, y0: py, vuelta: 0, rueda: Math.hypot(px - BX, py - 646) < 84 };
+    g.gi.dedo = { px, py, an: null, y0: py, vuelta: 0, rueda: 1, t: 0 };
     g.gi.abajo = 1;
   } else if (!g.sa.cae && !g.sa.sola) g.sa.dedo = { py: py + g.sa.h, y0: py, t: 0 };
   return true;
@@ -48,11 +48,6 @@ export function mueve(g, px, py) {
       let e = an - d.an;
       e -= Math.round(e / 6.283) * 6.283;
       d.vuelta += Math.abs(e);
-      if (d.y0 !== undefined && py - d.y0 > 60 && d.vuelta < 0.6) {
-        A.no(px); // empuja derecho para abajo: aquí se tuerce
-        g.gesto = 1;
-        d.y0 = undefined;
-      }
       if (Math.abs(e) < 1.5) {
         d.suma = lim((d.suma || 0) * 0.9 + e, -2, 2);
         if (Math.abs(d.suma) > 0.5 && Math.sign(e) === Math.sign(d.suma)) {
@@ -67,10 +62,6 @@ export function mueve(g, px, py) {
     return true;
   }
   if (g.sa?.dedo) {
-    if (py - g.sa.dedo.py > 24) {
-      g.gesto = 1; // está empujando para abajo: aquí se levanta
-      A.no(px);
-    }
     const h = lim((g.sa.dedo.py - py) * 1.15, 0, ALTO);
     if (((h / 25) | 0) !== ((g.sa.h / 25) | 0)) S.toc();
     g.sa.h = h;
@@ -80,11 +71,11 @@ export function mueve(g, px, py) {
 }
 export function sube(g) {
   if (g.gi) {
-    if (g.gi.dedo && !g.gi.dedo.rueda && !(Math.abs(g.gi.dedo.suma || 0) > 0.3 || g.gi.pide > 0.2)) g.gesto = 1; // tocó o empujó: aquí se tuerce
+    if (g.gi.dedo?.t < 0.3 && !(g.gi.susto > 0)) g.gi.toque = 0.45; // con un toque tuerce un poquito sola
     g.gi.dedo = g.gi.abajo = null;
   }
-  if (g.sa?.dedo && g.sa.h < 8 && !g.gesto) {
-    // un toque: se levanta sola un poco y cae
+  if (g.sa?.dedo && g.sa.h < 8) {
+    // un toque, o empujar para abajo como en las otras: se levanta sola un poco y cae
     g.sa.dedo = null;
     g.sa.sola = 0.01;
     return;
@@ -171,8 +162,10 @@ function torcer(g, dt) {
   const w = g.w,
     alto = (q.top ??= g.boca - 60);
   if (!q.a && !q.pide) q.top = Math.min(g.boca - 60, A.cima() - 24);
-  // con solo dejar el dedo en la rueda también tuerce, despacio
-  if (q.dedo?.rueda && q.dedo.vuelta < 0.6 && !(q.susto > 0)) {
+  // con solo dejar el dedo puesto también tuerce, despacio
+  if (q.dedo) q.dedo.t += dt;
+  if (q.toque > 0) q.toque -= dt;
+  if ((q.dedo?.rueda && q.dedo.vuelta < 0.6 && !(q.susto > 0)) || q.toque > 0) {
     q.pide = Math.max(q.pide || 0, dt * 5.5);
     q.lado ||= 1;
   }
@@ -223,6 +216,7 @@ const HOYOS = 5;
 function picar(g, px, py) {
   const q = g.pi,
     an = g.w.ancho - 6;
+  if (py > PISO + 30 && py < PISO + 230) py = PISO - 24; // tocó el letrero de abajo
   if (py < g.boca - 20 || py > PISO + 30 || Math.abs(px - BX) > an + 40) return void ((g.gesto = 1), A.no(px));
   px = lim(px, BX - an, BX + an);
   py = lim(py, g.boca + 10, PISO - 16);
@@ -456,6 +450,31 @@ export function encima(g, T, { C, sil, brillo, L }) {
     dib(C[c.k][0], o.x, o.y, sil(c.k).w * mez(0.95, 0.8, o.t / DURA), { r: o.r });
   }
 }
+// Una mano que señala: la punta del dedo queda en (px, py).
+const indice = (px, py, e = 1) => {
+  x.save();
+  x.translate(px, py);
+  x.rotate(-0.25);
+  x.scale(e, e);
+  x.beginPath();
+  x.roundRect(-9, -6, 18, 46, 9);
+  x.roundRect(-9, 24, 44, 34, 12);
+  x.lineJoin = 'round';
+  x.lineWidth = 8;
+  x.strokeStyle = '#2a1c3a';
+  x.stroke();
+  x.fillStyle = '#ffd9b0';
+  x.fill();
+  x.lineWidth = 2.5;
+  x.strokeStyle = '#c98f62';
+  x.beginPath();
+  for (const i of [13, 24]) {
+    x.moveTo(i, 30);
+    x.lineTo(i, 44);
+  }
+  x.stroke();
+  x.restore();
+};
 export function guia(g, T, { L, letra, baj }) {
   if (g.cartel || letra) return;
   if (g.gesto > 0) g.gesto -= 0.016;
@@ -511,7 +530,7 @@ export function guia(g, T, { L, letra, baj }) {
       x.rotate(a);
       flecha(46, -1.1, -0.2, 8, '#2a1c3a');
       x.rotate(-a);
-      punto(Math.cos(a) * 46, Math.sin(a) * 46, 16);
+      indice(0, -4 + 4 * Math.sin(T * 6));
     }
     x.restore();
     if (q.fuerza > 0.85) txt(L.lento, BX, 566, 32, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });

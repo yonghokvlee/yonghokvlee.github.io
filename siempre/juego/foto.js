@@ -112,6 +112,15 @@ function percance(como, px, py, sa, e) {
   // se vino con el gato en la cabeza
   (como.h || []).forEach((h, i) => dib(C[h][0], px, py - 142 - i * 28 - sa + (1 - e) * 90, 50, { ay: 1, r: 0.06 * Math.sin(f.t * 3 + i) }));
 }
+// En la mesa las cosas van paradas: apenas ladeadas, aunque en la bolsa fueran de cabeza.
+const derecha = M => {
+  if (!M) return M;
+  const a = Math.atan2(M[2], M[0]),
+    g = lim(a, -0.22, 0.22) - a,
+    c = Math.cos(g),
+    s = Math.sin(g);
+  return [c * M[0] - s * M[2], c * M[1] - s * M[3], s * M[0] + c * M[2], s * M[1] + c * M[3]];
+};
 function escena(dt) {
   const { F, r, C, sil } = f;
   dib(F.calle, BX - 40, 260, 900);
@@ -210,7 +219,7 @@ function escena(dt) {
     }
     x.fillStyle = '#5a163440';
     x.beginPath();
-    const M = v?.[2] || [1, 0, 0, 1],
+    const M = derecha(v?.[2]) || [1, 0, 0, 1],
       bajo = ((Math.abs(M[2]) * s.w + Math.abs(M[3]) * s.h) * an) / s.w / 2;
     x.ellipse(p.x, p.y + Math.min(40, bajo * 0.92), an * 0.4, 9, 0, 0, 7);
     x.fill();
@@ -220,7 +229,7 @@ function escena(dt) {
       dib(C[j][0], p.x, py, an, { sx: 1 + b, sy: 1 - b });
       x.filter = 'none';
       x.globalAlpha = 1;
-    } else dib(C[K][0], p.x, py, an, { sx: 1 + b, sy: 1 - b, M: v[2] });
+    } else dib(C[K][0], p.x, py, an, { sx: 1 + b, sy: 1 - b, M: derecha(v[2]) });
     if (mal && e >= 1) txt('✕', p.x + 30, p.y - 28, 34, '#ff5a3a');
   });
 }
