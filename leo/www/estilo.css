@@ -296,3 +296,6 @@ button.lema { background: none; border: 0; min-height: 44px; } .oye-l::before { 
 .viaje .silabas button { touch-action: none; } .alzada { z-index: 20; position: relative; pointer-events: none; }
 .amigo ~ .amigo { width: 17%; } 
 @media (min-height: 640px) { .viaje .dicho-v { min-height: 2.5em; } }
+
+.voz-p { position: absolute; right: 10px; bottom: 12px; width: 48px; height: 48px; display: grid; place-items: center; background: var(--papel); border: 3px solid var(--anil); z-index: 12; } .voz-p svg { width: 28px; height: 28px; fill: none; stroke: var(--anil); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; } .voz-p svg path:first-child { fill: var(--anil); } .voz-p[aria-pressed=true] .tacha, .voz-p[aria-pressed=false] .ondas { display: none; }
+.cubierta .dos .enlace.enlace { color: var(--anil); font-size: clamp(15px, 4.3vw, 18px); font-weight: 700; }

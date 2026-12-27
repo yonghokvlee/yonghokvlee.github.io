@@ -26,6 +26,7 @@ const D = {
   regalo: ["¡Un regalo para usted! Lea y elija.", "A gift for you! Read and choose.", "선물이에요! 읽고 골라 보세요."],
   amigo: ["¡Un amigo nuevo! Tóquelo, y le da una idea.", "A new friend! Tap for an idea.", "새 친구예요! 누르면 도움을 줘요."],
   bien: ["¡Eso es!", "That's it!", "맞았어요!"], falta: ["Esta todavía le falta. Puede armarla en otro viaje.", "Not found yet. You can build it on another trip.", "아직 못 찾은 낱말이에요. 다른 여행에서 만들 수 있어요."],
+  meta: ["Allá, al final del camino, hay fiesta.", "There’s a party at the end of the road.", "이 길 끝에서 파티가 열려요."],
   puesta: ["Esa sílaba ya está arriba.", "That syllable is already up there.", "그 음절은 이미 넣었어요."],
   si1: ["¡Funcionó!", "It worked!", "됐어요!"], si2: ["¡Qué buena idea!", "What a good idea!", "좋은 생각이에요!"], si3: ["¡Eso no me lo esperaba!", "I didn't expect that!", "이건 생각도 못 했어요!"],
   no1: ["¡Uy, así no!", "Oops, not like that!", "앗, 이건 아니네요!"], no2: ["¿Y si prueba otra cosa?", "How about something else?", "다른 것을 해 볼까요?"],
@@ -35,4 +36,4 @@ const D = {
 export const dicho = (k, idioma, w = "") => D[k]?.[{ en: 1, ko: 2 }[idioma] || 0].replace("#", w) || "";
 
 // Cuando algo no sirvió, abajo del porqué se sigue leyendo qué hacía falta.
-export const conTema = (k, tema, idioma) => D[tema] && /^no(ayuda|existe|\d)$/.test(k) ? dicho(tema, idioma) : "";
+export const conTema = (k, tema, idioma) => D[tema] && /^(no(ayuda|existe|\d)|amigo|arme|meta)$/.test(k) ? dicho(tema, idioma) : "";

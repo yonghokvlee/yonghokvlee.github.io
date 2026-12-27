@@ -2,7 +2,7 @@
 import { UNIDADES } from "./datos.js";
 const L = s => s.split(" ");
 // Palabras que solo salen en el viaje.
-const NUEVAS = [["palo", "pa lo"], ["nave", "na ve"], ["capa", "ca pa"], ["cuna", "cu na"], ["jarra", "ja rra"], ["cometa", "co me ta"], ["manta", "man ta"]];
+const NUEVAS = [["palo", "pa lo"], ["papa", "pa pa"], ["nave", "na ve"], ["capa", "ca pa"], ["cuna", "cu na"], ["jarra", "ja rra"], ["cometa", "co me ta"], ["manta", "man ta"]];
 const cp = e => [...e].map(c => c.codePointAt(0).toString(16)).join("-");
 export const COSAS = Object.fromEntries([...UNIDADES.flatMap(u => u.palabras.map(p => [p.t, { t: p.t, s: p.s, img: cp(p.e) }])), ...NUEVAS.map(([t, s]) => [t, { t, s: L(s), img: "v-" + t }])]);
 for (const [t, s, f] of [["bosque", "bos que"], ["calle", "ca lle"], ["milpa", "mil pa"], ["desierto", "de sier to"]]) COSAS[t] = { t, s: L(s), img: "fiesta/" + t }; // lugares a donde se va
@@ -12,7 +12,7 @@ export const PROPS = Object.entries({
   flota: "barco cubo canasta pelota balón palo cuna bota", vuela: "globo barrilete nube avión mariposa paloma águila dragón hada pájaro búho nave capa cometa ala", nada: "foca pato delfín ballena tortuga pez pingüino rana sirena",
   salta: "cama sofá", rompe: "toro moto tren camión dinosaurio elefante gorila martillo auto", palanca: "palo", monta: "mula burro caballo vaca camello jirafa elefante canguro dinosaurio cebra",
   luz: "luna sol vela foco farol estrella fuego rayo cometa nave", abre: "llave", ruido: "gallo nota piano guitarra flauta trompeta violín saxofón teléfono reloj loro perro león robot mano",
-  come: "sopa pera tomate pepino elote pan melón pastel tarta taco queso ensalada pescado pez banano sandía miel naranja uva piña mango helado huevo manzana cereza arroz cebolla tortilla chocolate fresa coco limón zanahoria hongo ajo kiwi chile ayote poporopo castaña",
+  come: "sopa papa pera tomate pepino elote pan melón pastel tarta taco queso ensalada pescado pez banano sandía miel naranja uva piña mango helado huevo manzana cereza arroz cebolla tortilla chocolate fresa coco limón zanahoria hongo ajo kiwi chile ayote poporopo castaña",
   fresco: "vaso helado agua sandía limón melón coco soda uva piña mango nube sombrero gorra ducha árbol kiwi jarra", tapa: "sombrero gorra casco casa hoja canasta abrigo hotel tienda mochila capa manta caja", calor: "fuego abrigo camisa café sopa chocolate cama sol té ropa pantalón vela casa manta blusa",
   flor: "flor rosa miel girasol clavel planta ramo", alegra: "globo payaso pelota helado paquete yoyo muñeco pastel barrilete perro chocolate guitarra balón mamá papá amigos bebé conejo mono loro robot flor queso sopa",
   va: "moto tren taxi tuctuc camión auto bicicleta caballo burro mula avión camello nave cebra ala"
@@ -41,7 +41,7 @@ export const resuelve = (tipo, w) => (PROPS[w] || []).find(p => L(TIPOS[tipo].si
 export function arma(e) { const r = []; const va = a => { const w = a.join(""); if (COSAS[w]?.s.length === a.length) r.push(w); if (a.length < 3) for (const s of e.s) if (!a.includes(s)) va([...a, s]); }; va([]); return r; }
 export const maneras = e => arma(e).filter(w => resuelve(e.tipo, w));
 // Palabras de verdad que no tienen dibujo: salen escritas en un letrero.
-export const LETRERO = new Set(L("nulo cota rasa ñata aula beso cabo callo caso casta cava coma cono cura fuera gira giro laca lana lava lema llavero loba loto maja mala mantel mero metano mola morro mucama musa nabo nata pala palomar paro paso pata pecas pelo pepita peña picas pita piñata rabo raro roma romano rota roto saca sola solapa solo sono sotano soya tapa tara tarro tomo uso velo vena veto yate lave toca toco tape tapan tapia talón tilo caro paca mami canas mica mota tosa quepa robe trompe"));
+export const LETRERO = new Set(L("sota cala topa nulo cota rasa ñata aula beso cabo callo caso casta cava coma cono cura fuera gira giro laca lana lava lema llavero loba loto maja mala mantel mero metano mola morro mucama musa nabo nata pala palomar paro paso pata pecas pelo pepita peña picas pita piñata rabo raro roma romano rota roto saca sola solapa solo sono sotano soya tapa tara tarro tomo uso velo vena veto yate lave toca toco tape tapan tapia talón tilo caro paca mami canas mica mota tosa quepa robe trompe"));
 // Una sílaba sola que ya es palabra.
 export const MONO = new Set(L("yo ya te no si sí la lo me se tu tú su mi mí de da ve va le es un"));
 // A dónde se puede ir después: la palabra que se lee y el fondo donde termina el viaje.
