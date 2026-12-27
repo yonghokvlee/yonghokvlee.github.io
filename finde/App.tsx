@@ -71,16 +71,16 @@ function Inicio() {
   if (!prefs) return <View style={{ flex: 1, backgroundColor: C.blanco }} />;
   const i = prefs.idioma, t = TEXTOS[i];
   if (prefs.paso < 3) return <View style={{ flex: 1 }} testID="listo"><StatusBar style="dark" /><Portada prefs={prefs} cambiar={cambiar} t={t} /></View>;
-  const aparta = (id: string, dias: number) => { const { [id]: _, ...fuera } = prefs.fuera; cambiar({ fuera: dias ? { ...fuera, [id]: sumar(hoy, dias) } : fuera }); };
+  const aparta = (id: string, dias: number) => { const { [id]: _, ...fuera } = prefs.fuera; cambiar({ fuera: dias ? { ...fuera, [id]: sumar(hoy, dias) } : fuera, fueron: [...prefs.fueron.filter((x) => x !== id), ...(dias === 60 ? [id] : [])] }); };
   const otra = (id: string) => { setSaltados([...saltados, id]); setRegreso(null); };
   /** Desde Hoy se llega a la lista con el día que ya venían viendo. */
-  const ir = (v: Vista) => { if (v === vista) hoja.current?.scrollTo({ y: 0, animated: true }); if (v === 'eventos' && vista !== 'eventos') setLista({ ...lista, dia: vista === 'hoy' ? (fecha === base ? null : fecha) : lista.dia }); setVista(v); };
+  const ir = (v: Vista) => { setQuitados([]); if (v === vista) hoja.current?.scrollTo({ y: 0, animated: true }); if (v === 'eventos' && vista !== 'eventos') setLista({ ...lista, dia: vista === 'hoy' ? (fecha === base ? null : fecha) : lista.dia }); setVista(v); };
   /** El marcador vale para el día que dice la tarjeta; si lo guardaron para otro, se dice cuál. */
   const guarda = (id: string, dia?: string) => {
     const e = agenda.eventos.find((x) => x.id === id), dias = e && prefs.guardados.includes(id) ? diasGuardados(e, prefs.fechas, hoy, ahora) : [], uno = !!dia, si = uno ? dias.includes(dia) : prefs.guardados.includes(id);
     return { guardado: si, guardadoPara: dia && !si && dias.length ? dias.map((f) => diaFila(f, hoy, inicial(f, i), i)).join(', ') : undefined, alGuardar: () => {
       const { [id]: _, ...copias } = prefs.copias, { [id]: __, ...fechas } = prefs.fechas, quedan = si ? (uno ? dias.filter((f) => f !== dia) : []) : dia ? [...dias, dia] : dias, sigue = !si || quedan.length > 0;
-      setQuitados(si ? [...quitados, { nombre: `${e?.titulo[i] ?? prefs.copias[id]?.titulo[i] ?? ''}${e ? `, ${e.zona}` : ''}`, guardados: prefs.guardados, copias: prefs.copias, fechas: prefs.fechas }] : []);
+      setQuitados(si ? [...quitados, { nombre: `${e?.titulo[i] ?? prefs.copias[id]?.titulo[i] ?? ''}${e ? `, ${e.zona}` : ''}${dia ? `, ${diaFila(dia, hoy, inicial(dia, i), i)}` : ''}`, guardados: prefs.guardados, copias: prefs.copias, fechas: prefs.fechas }] : []);
       cambiar({ guardados: [...prefs.guardados.filter((x) => x !== id), ...(sigue ? [id] : [])], copias: sigue && e ? { ...copias, [id]: prefs.copias[id] ?? copia(e) } : copias, fechas: quedan.length ? { ...fechas, [id]: quedan } : fechas });
     } };
   };
@@ -90,9 +90,9 @@ function Inicio() {
   const idos = prefs.guardados.filter((id) => !guard.some((x) => x.e.id === id)).map((id) => ({ id, c: prefs.copias[id] ?? agenda.eventos.find((e) => e.id === id) })), cita = (x: Copia) => { const e = { cuando: x.cuando } as Evento, f = proximaVez(e, hoy, ahora), p = f ? periodoEn(e, f) : null; return `${f} ${p?.de} ${p?.a} ${x.lugar}`; }, cambio = (e: Evento) => !e.fijo && !!prefs.copias[e.id] && cita(prefs.copias[e.id]) !== cita(e);
   /** Si la fuente nunca dijo cuándo termina, tampoco decimos que terminó. */
   const pie = (id: string, fin: string) => { const e = agenda.eventos.find((x) => x.id === id); return e && (e.dudoso || e.fijo) ? t.sinSaber : fin && fin <= hoy ? t.termino : t.seFue; };
-  const tarjeta = (plan: Plan, f: string, o: Opciones = {}) => <Tarjeta key={plan.evento.id} {...o} {...guarda(plan.evento.id, f)} plan={plan} fecha={f} hoy={hoy} ahora={ahora} edad={prefs.edad} edades={prefs.edades} apartado={vista !== 'hoy' && prefs.fuera[plan.evento.id] > hoy} i={i} t={t} alAbrir={() => { setDetalle({ plan, fecha: f }); if (cambio(plan.evento)) cambiar({ copias: { ...prefs.copias, [plan.evento.id]: copia(plan.evento) } }); }} />;
+  const tarjeta = (plan: Plan, f: string, o: Opciones = {}) => <Tarjeta key={plan.evento.id} {...o} {...guarda(plan.evento.id, f)} plan={plan} fecha={f} hoy={hoy} ahora={ahora} edad={prefs.edad} edades={prefs.edades} apartado={vista !== 'hoy' && prefs.fuera[plan.evento.id] > hoy ? (prefs.fueron.includes(plan.evento.id) ? t.yaFueron : t.apartadoCorto) : null} i={i} t={t} alAbrir={() => { setDetalle({ plan, fecha: f }); if (cambio(plan.evento)) cambiar({ copias: { ...prefs.copias, [plan.evento.id]: copia(plan.evento) } }); }} />;
   const perfil = [prefs.edades.length > 3 ? t.nPeques(prefs.edades.length) : prefs.edades.length > 0 && textoEdades(prefs.edades, t), prefs.zona && prefs.zona !== FUERA && (CORTAS[prefs.zona] ?? prefs.zona.replace('Zona ', 'Z'))].filter(Boolean).join(' · ');
-  const agendados = porVenir(agenda.eventos, prefs, hoy, ahora), pronto = agendados.filter((x) => !vieja && !x.largo && x.fecha > fecha && !(prefs.fuera[x.plan.evento.id] >= x.fecha) && !(lluvia && !x.plan.evento.techo) && !(prefs.edad !== null && prefs.edad < desdeEdad(x.plan.evento)) && !tres.some((y) => y.evento.id === x.plan.evento.id)).slice(0, 3), delFinde = pronto.length < 3 ? sabados.filter((x) => !tres.some((y) => y.evento.id === x.plan.evento.id)) : [], sinFoto = repetidas([...tres.map((x) => x.evento), ...delFinde.map((x) => x.plan.evento), ...pronto.map((x) => x.plan.evento)]);
+  const agendados = porVenir(agenda.eventos, prefs, hoy, ahora), pronto = agendados.filter((x) => !vieja && !x.largo && x.fecha > fecha && !(prefs.fuera[x.plan.evento.id] >= x.fecha) && !(lluvia && !x.plan.evento.techo) && !(prefs.edad !== null && prefs.edad < desdeEdad(x.plan.evento)) && !tres.some((y) => y.evento.id === x.plan.evento.id)).slice(0, 3), delFinde = pronto.length < 3 ? sabados.filter((x) => !tres.some((y) => y.evento.id === x.plan.evento.id)) : [], mismos = delFinde.length ? pronto.filter((x) => sabados.some((y) => y.fecha === x.fecha)) : [], esteFinde = [...delFinde, ...mismos].sort((a, b) => a.fecha.localeCompare(b.fecha)), vienen = pronto.filter((x) => !mismos.includes(x)), sinFoto = repetidas([...tres.map((x) => x.evento), ...delFinde.map((x) => x.plan.evento), ...pronto.map((x) => x.plan.evento)]);
   const [primero, ...resto] = tres;
   // Si llega una agenda nueva con la hoja abierta, la hoja muestra lo nuevo; si el plan ya no está, se cierra.
   const actual = detalle && agenda.eventos.find((e) => e.id === detalle.plan.evento.id), dia = actual && detalle ? (periodoEn(actual, detalle.fecha) ? detalle.fecha : proximaVez(actual, hoy, ahora)) : null, abierto = detalle && actual && dia ? { plan: { ...detalle.plan, evento: actual, periodo: periodoEn(actual, dia)! }, fecha: dia } : null;
@@ -132,11 +132,11 @@ function Inicio() {
         {otro ? <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="otro-dia" fuerte texto={t.mejor(nombreDia(otro, i), fechaCorta(otro, i))} onPress={() => setElegida(otro)} /></View> : null}
         {tres.length < 3 && prefs.gratis && !pagados ? <Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /> : null}
         {tres.length ? <Espacio p={ad} i={i} t={t} lugar="tres" /> : null}
-        {delFinde.length ? <View testID="finde" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{delFinde.some((x) => diaSemana(x.fecha) === 6) ? t.finde : t.domingo}</T>
-          {delFinde.map((x) => tarjeta(x.plan, x.fecha, { forma: 'fila', conDia: true, sinFoto: sinFoto.has(x.plan.evento.id) }))}
+        {esteFinde.length ? <View testID="finde" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{esteFinde.some((x) => diaSemana(x.fecha) === 6) ? t.finde : t.domingo}</T>
+          {esteFinde.map((x) => tarjeta(x.plan, x.fecha, { forma: 'fila', conDia: true, sinFoto: sinFoto.has(x.plan.evento.id) }))}
         </View> : null}
-        {fecha === base && pronto.length ? <View testID="vienen" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{t.vienen}</T>
-          {pronto.map((x) => tarjeta(x.plan, x.fecha, { forma: 'fila', conDia: true, sinFoto: sinFoto.has(x.plan.evento.id) }))}
+        {fecha === base && vienen.length ? <View testID="vienen" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{t.vienen}</T>
+          {vienen.map((x) => tarjeta(x.plan, x.fecha, { forma: 'fila', conDia: true, sinFoto: sinFoto.has(x.plan.evento.id) }))}
         </View> : null}
         <Boton renglon testID="todos-eventos" texto={t.verTodo} onPress={() => ir('eventos')} />
         <T style={s.aviso}>{t.actualizada} {fechaCorta(agenda.actualizado, i, hoy)}. {t.aviso} {t.ambientes}</T>

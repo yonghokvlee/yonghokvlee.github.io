@@ -15,7 +15,7 @@ export function km(a: string, b: string): number | null {
   return x && y ? Math.hypot((x[0] - y[0]) * 110.6, (x[1] - y[1]) * 107.7) : null;
 }
 export type Perfil = { /** La del menor, si son varios: manda para saber desde cuándo le sirve. */ edad: number | null; /** Las de todos, de menor a mayor. */ edades?: number[]; zona: string | null; siesta: string | null; gratis: boolean };
-export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde medianoche. */ ahora: number; lluvia: boolean; /** El primero que ya se les propuso para un día que viene: se respeta cuando llega. */ prometidos?: Record<string, string>; /** Qué salió entre los tres cada día. */ vistos?: Record<string, string[]>; /** Regresaron a esta idea: va de primera. */ primero?: string | null; /** Lo que la familia apartó, y hasta qué día. */ fuera?: Record<string, string> };
+export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde medianoche. */ ahora: number; lluvia: boolean; /** Para las listas: entra todo lo que todavía les puede servir, aunque hoy le quede grande a alguno. */ lista?: boolean; /** El primero que ya se les propuso para un día que viene: se respeta cuando llega. */ prometidos?: Record<string, string>; /** Qué salió entre los tres cada día. */ vistos?: Record<string, string[]>; /** Regresaron a esta idea: va de primera. */ primero?: string | null; /** Lo que la familia apartó, y hasta qué día. */ fuera?: Record<string, string> };
 export type Razon = 'tuZona' | 'cerca' | 'techo' | 'siesta' | 'ultimo' | 'soloHoy' | 'peques' | 'nuevo';
 export type Plan = { evento: Evento; periodo: Periodo; razones: Razon[]; puntos: number; /** Kilómetros aproximados entre el centro de las dos zonas. */ lejos?: number };
 
@@ -46,7 +46,7 @@ const antiguo = (e: Evento, hoy: string) => !!e.publicado && diasEntre(e.publica
 const ninos = (c: Perfil) => (c.edades?.length ? c.edades : c.edad === null ? [] : [c.edad]);
 export function evaluar(e: Evento, c: Contexto): Plan | null {
   const p = periodoEn(e, c.fecha);
-  if (!p || (c.gratis && (e.precio !== 0 || e.adulto || e.adentro)) || (e.edad && ninos(c).some((n) => n < e.edad![0] || n > e.edad![1])) || !alcanza(e, p, c)) return null;
+  if (!p || (c.gratis && (e.precio !== 0 || e.adulto || e.adentro)) || (e.edad && (c.lista ? ninos(c).length > 0 && ninos(c).every((n) => n > e.edad![1]) : ninos(c).some((n) => n < e.edad![0] || n > e.edad![1]))) || !alcanza(e, p, c)) return null;
   const r: Razon[] = [], d = c.zona ? km(c.zona, e.zona) : null;
   let n = 0;
   const ultima = !e.fijo && !proxima(e, sumar(c.fecha, 1));
@@ -117,8 +117,8 @@ export function finde(eventos: Evento[], c: Contexto, desde: string): { fecha: s
   }
   return van;
 }
-/** Próximo día, dentro de una semana, con tres planes. */
+/** Próximo día, dentro de una semana, con tres planes y los mismos filtros; si no hay, el primero que tenga más que este. */
 export function otroDia(eventos: Evento[], c: Contexto): string | null {
-  for (let i = 1; i <= 7; i++) { const fecha = sumar(c.fecha, i); if (elegir(eventos, { ...c, fecha, lluvia: false }).length === 3) return fecha; }
-  return null;
+  const dias = Array.from({ length: 7 }, (_, k) => sumar(c.fecha, k + 1)).map((fecha) => ({ fecha, n: elegir(eventos, { ...c, fecha }).length })), aqui = elegir(eventos, c).length;
+  return (dias.find((x) => x.n === 3) ?? dias.find((x) => x.n > aqui))?.fecha ?? null;
 }

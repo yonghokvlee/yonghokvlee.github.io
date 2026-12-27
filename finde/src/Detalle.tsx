@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Boton, enGoogle, Ficha, Guardar, Hoja, rutas, T } from './base';
@@ -21,12 +22,14 @@ function Credito({ e, t }: { e: Evento; t: Textos }) {
 }
 /** Todo sobre un plan en una hoja: cuándo, dónde, cuánto y cada enlace una sola vez. */
 export function Detalle({ plan, fecha, hoy, edades, i, t, guardado, alGuardar, apartado, alApartar, cerrar }: { plan: Plan; fecha: string; hoy: string; edades: number[]; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; /** Ya se pidió no sugerirlo. */ apartado: boolean; /** Días sin sugerirlo; 0 lo devuelve. */ alApartar: (dias: number) => void; cerrar: () => void }) {
+  const tocado = useRef(0), aparta = (dias: number) => { if (Date.now() - tocado.current < 700) return; tocado.current = Date.now(); alApartar(dias); }; // dos toques seguidos no lo deshacen: el botón de regreso sale en el mismo lugar
   const m = useSafeAreaInsets(), { evento: e, periodo: p } = plan, sitio = `${e.lugar}, ${e.zona}`, r = rutas(sitio), hora = horario(p, e, t, hoy), total = familia(e, edades), precio = [precioDe(e, t, edades.length === 1 ? edades[0] : null), edades.length > 1 && total ? t.losDos(total, edades.length) : '', e.aparte ? t.aparte(e.aparte[i]) : '', e.extranjero && i !== 'es' ? t.extranjero(e.extranjero) : ''].filter(Boolean).join(' · ');
   const ultimo = e.cuando.reduce((a, x) => (x.hasta > a ? x.hasta : a), ''), sigue = !e.fijo && !e.dudoso && ultimo > fecha ? `${t.hasta} ${fechaCorta(ultimo, i)}` : null;
   // Lo mismo que se advierte en la pantalla viaja con el mensaje y con el recordatorio.
   const nota = notaDe(e, hoy, p), viejo = [notaVieja(e, hoy) ? t.deEl(mesAnio(e.publicado!, i)) : '', sinRevisar(e, hoy) ? t.viejo(fechaCorta(e.verificado, i, hoy)) : ''].filter(Boolean), dudas = viejo.length ? viejo.join(' ') : porConfirmar(e, hoy, p) ? `${t.confirma}.` : '', alerta = [dudas, nota?.[i]].filter(Boolean).join(' ');
   const paraQuien = e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : e.ideal ? t.creemos(...e.ideal) : t.edadNo, costo = [precio, e.previa ? t.previa : ''].filter(Boolean).join(' · ');
-  const mensaje = `${e.titulo[i]}\n${fechaLarga(fecha, i)}\n${[hora, sigue].filter(Boolean).join(' · ')}\n${sitio}\n${r.maps}\n${costo}\n${e.edad || desdeEdad(e) ? `${e.edad ? `${t.edad}: ${paraQuien}` : t.desdeEdad(desdeEdad(e))}\n` : ''}${(e.fijo ? dudas : alerta) ? `${e.fijo ? dudas : alerta}\n` : ''}${e.fuente.url}\n${t.visto}`;
+  const avisa = e.fijo && (nota?.[i].length ?? 0) > 120 ? dudas : alerta; // de un lugar de siempre, solo las notas cortas: el mensaje se lee de un vistazo
+  const mensaje = `${e.titulo[i]}\n${fechaLarga(fecha, i)}\n${[hora, sigue].filter(Boolean).join(' · ')}\n${sitio}\n${r.maps}\n${costo}\n${e.edad || desdeEdad(e) ? `${e.edad ? `${t.edad}: ${paraQuien}` : paraQuien.split('. ')[0]}\n` : ''}${avisa ? `${avisa}\n` : ''}${e.fuente.url}\n${t.visto}`;
   const datos: [string, string][] = [[t.cuando, [`${fechaLarga(fecha, i)}`, hora, sigue].filter(Boolean).join('\n')], [t.donde, `${sitio}${plan.lejos ? ` · ${t.recta(plan.lejos)}` : ''}`], [t.precio, precio], [t.edad, paraQuien], [t.fuente, `${e.fuente.nombre} · ${t.revisado(fechaCorta(e.verificado, i, hoy))}`]];
   const foto = fotoDe(e), hay = !!(foto || e.imagen);
   return <Hoja visible cerrar={cerrar} etiqueta={t.cerrar} testID={`detalle-${e.id}`}>
@@ -54,8 +57,8 @@ export function Detalle({ plan, fecha, hoy, edades, i, t, guardado, alGuardar, a
             {e.reserva ? <Boton renglon texto={t.reservar} url={e.reserva} /> : null}
             {CONTACTO ? <Boton renglon texto={t.reportar} url={CONTACTO} /> : null}
           </View>
-          {apartado ? <View testID="apartado" style={{ marginTop: 14 }}><T>{t.apartado}</T><Boton testID={`devolver-${e.id}`} texto={t.deVuelta} onPress={() => alApartar(0)} /></View>
-            : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>{e.fijo || e.cuando.some((x) => x.desde <= hoy) ? <Ficha testID={`fuimos-${e.id}`} texto={t.fuimos} activa={false} onPress={() => alApartar(60)} /> : null}<Ficha testID={`nova-${e.id}`} texto={t.noVa} activa={false} onPress={() => alApartar(365)} /></View>}
+          {apartado ? <View testID="apartado" style={{ marginTop: 14 }}><T>{t.apartado}</T><Boton testID={`devolver-${e.id}`} texto={t.deVuelta} onPress={() => aparta(0)} /></View>
+            : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>{e.fijo || e.cuando.some((x) => x.desde <= hoy) ? <Ficha testID={`fuimos-${e.id}`} texto={t.fuimos} activa={false} onPress={() => aparta(60)} /> : null}<Ficha testID={`nova-${e.id}`} texto={t.noVa} activa={false} onPress={() => aparta(365)} /></View>}
           <View style={{ marginTop: 16 }}><Credito e={e} t={t} /></View>
         </View>
       </ScrollView>

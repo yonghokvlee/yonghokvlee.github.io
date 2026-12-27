@@ -183,6 +183,18 @@ const casos = {
   async 'al recargar con algo abierto, atrás no se queda sin hacer nada'() {
     const { p } = await abrir(); const id = (await picks(p))[0]; await p.getByTestId(`abrir-${id}`).click(); await p.waitForTimeout(100); await p.reload(); await p.getByTestId('listo').waitFor(); await p.waitForTimeout(400); assert.ok(!(await p.evaluate(() => history.state?.finde)));
   },
+  async 'tocar muy rápido no saca de la app'() {
+    const { p, errores } = await abrir(); await p.getByTestId('dia-2027-01-02').click(); await p.getByTestId('ver-eventos').click(); await p.getByTestId('ver-hoy').click(); await p.getByTestId('perfil').click(); await p.waitForTimeout(300);
+    // Tres toques sin dejar que el navegador termine de regresar: antes dejaba la pantalla en blanco.
+    await p.evaluate(async () => { for (const x of ['cerrar-ajustes', 'ver-eventos', 'abrir-']) { document.querySelector(`[data-testid^="${x}"]`)?.click(); await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } }).catch(() => {});
+    await p.waitForTimeout(300); await p.goBack(); await p.waitForTimeout(200); await p.getByTestId('ver-eventos').click(); await p.getByTestId('guardados').click(); await p.getByTestId('ver-hoy').click(); await p.waitForTimeout(500);
+    assert.ok(p.url().startsWith(srv.url)); assert.equal(await p.getByTestId('titulo-dia').count(), 1); assert.deepEqual(errores, []);
+  },
+  async 'con lluvia propone un día que sí tiene algo bajo techo'() { const { p } = await abrir({ fecha: '2026-12-29T10:00:00-06:00' }); await p.getByTestId('lluvia').click(); await p.getByTestId('dia-2026-12-31').click(); assert.equal((await picks(p)).length, 0); await p.getByTestId('otro-dia').click(); assert.ok((await picks(p)).length); },
+  async 'por mall separa lo de grandes, y dos toques en ya fuimos no lo deshacen'() {
+    const { p } = await abrir({ fecha: '2026-12-29T10:00:00-06:00', prefs: { paso: 3, edad: 1, guardados: ['zoo-aurora'] } }); await p.getByTestId('ver-eventos').click(); await p.getByTestId('por-lugar').click(); await p.getByTestId('abrir-centro-Ciudad Cayalá').click(); assert.match(await p.getByTestId('centro-Ciudad Cayalá').innerText(), /Para más grandes \([2-9]/);
+    await p.getByTestId('guardados').click(); await p.getByTestId('abrir-zoo-aurora').click(); await p.getByTestId('fuimos-zoo-aurora').scrollIntoViewIfNeeded(); await p.getByTestId('fuimos-zoo-aurora').click(); await p.getByTestId('devolver-zoo-aurora').click(); await p.getByTestId('apartado').waitFor(); await p.getByTestId('cerrar-detalle').click(); assert.match(await p.getByTestId('evento-zoo-aurora').innerText(), /Ya fueron/);
+  },
   async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId('perfil').click(); await p.getByTestId(`idioma-${i}`).click(); await p.getByTestId('cerrar-ajustes').click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
 };
 let mal = 0;

@@ -12,13 +12,13 @@ export type Forma = 'grande' | 'cuadro' | 'fila';
 export type Opciones = { forma?: Forma; /** Pasar a otra idea y regresar: van sobre la foto, en un lugar fijo, para poder tocar varias veces seguidas. */ alOtra?: () => void; alVolver?: () => void; /** Lugar entre los elegidos del día. */ numero?: number; conDia?: boolean; /** Alto de la foto entre su ancho. */ alto?: number; /** La foto ya salió antes en la misma lista. */ sinFoto?: boolean };
 /** Un plan en tres renglones: cuándo, cuánto y dónde. Al tocarlo se abre la hoja con todo lo demás. */
 export function Tarjeta({ plan, fecha, hoy, ahora, edad, edades, guardadoPara, apartado, i, t, guardado, alGuardar, alAbrir, forma = 'cuadro', numero, conDia, alto = 1, sinFoto, alOtra, alVolver }: Opciones & {
-  plan: Plan; fecha: string; hoy: string; ahora: number; edad: number | null; edades: number[]; /** Lo guardaron, pero para otro día. */ guardadoPara?: string; /** Dijeron que ya fueron o que no es para ellos. */ apartado?: boolean; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; alAbrir: () => void;
+  plan: Plan; fecha: string; hoy: string; ahora: number; edad: number | null; edades: number[]; /** Lo guardaron, pero para otro día. */ guardadoPara?: string; /** Dijeron que ya fueron o que no es para ellos: así lo dice la tarjeta. */ apartado?: string | null; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; alAbrir: () => void;
 }) {
   const { height } = useWindowDimensions(), portada = Math.min(260, Math.max(96, height * 0.44 - 170)), { evento: e, periodo: p } = plan, grande = forma === 'grande', fila = forma === 'fila', sitio = e.lugar.split(',')[0];
   const dia = conDia && fecha !== hoy ? diaFila(fecha, hoy, inicial(fecha, i), i) : null, hora = cuandoIr(p, e, { fecha, hoy, ahora }, t), cuando = [dia, hora].filter(Boolean).join(' · ').replace(/(\d\d:\d\d) (a|to) (?=\d)/g, '$1\u00a0$2\u00a0');
   const firme = seguro(e, hoy, p), unico = (['soloHoy', 'ultimo'] as const).find((r) => plan.razones.includes(r));
   const fin = e.cuando.reduce((a, x) => (x.hasta > a ? x.hasta : a), '');
-  const aviso = [(edad === null ? desdeEdad(e) > 2 : edad < desdeEdad(e)) ? `${t.desdeEdad(desdeEdad(e))}${grande && edad !== null ? `. ${edad === 0 ? t.paraBebe : t.noSuEdad(edades.length < 2)}` : ''}` : null, grande && (plan.lejos ?? 0) >= 20 ? t.quedaLejos : null, !numero && !e.fijo && !e.dudoso && fin > fecha ? `${t.hasta[0].toUpperCase()}${t.hasta.slice(1)} ${fechaCorta(fin, i)}` : null, apartado ? t.apartadoCorto : null, e.previa ? t.previa : null, porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : numero && unico ? t.r[unico] : null].filter(Boolean).join(fila ? ' · ' : '\n');
+  const aviso = [(edad === null ? desdeEdad(e) > 2 : edad < desdeEdad(e)) ? `${t.desdeEdad(desdeEdad(e))}${grande && edad !== null ? `. ${edad === 0 ? t.paraBebe : t.noSuEdad(edades.length < 2)}` : ''}` : null, grande && (plan.lejos ?? 0) >= 20 ? t.quedaLejos : null, !numero && !e.fijo && !e.dudoso && fin > fecha ? `${t.hasta[0].toUpperCase()}${t.hasta.slice(1)} ${fechaCorta(fin, i)}` : null, apartado, e.previa ? t.previa : null, porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : numero && unico ? t.r[unico] : null].filter(Boolean).join(fila ? '\u00a0· ' : '\n');
   const precio = cuesta(e, edades, t);
   const suya = sinFoto ? null : fotoDe(e), foto = suya && fila && !DEL_LUGAR[suya] ? null : suya, imagen = sinFoto ? undefined : e.imagen, hay = !!(foto || imagen), boton = <Guardar id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} sobre={!fila} />;
   const directo = !!(e.telefono || e.instagram), porDonde = e.telefono ? t.llamar : directo ? t.preguntar : t.buscar;
@@ -31,9 +31,9 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, edades, guardadoPara, a
         <T numberOfLines={4} style={[s.titulo, grande && s.tituloGrande]}>{e.titulo[i]}</T>
         {grande && e.gancho ? <T testID={`gancho-${e.id}`} numberOfLines={3}>{e.gancho[i]}</T> : null}
         {cuando ? <T testID={`cuando-${e.id}`} numberOfLines={2} style={[s.dato, s.fuerte, grande && { fontSize: 16, lineHeight: 22, color: C.verde, fontFamily: F.fuerte, marginTop: 2 }]}>{cuando}</T> : null}
-        {precio || aviso ? <T style={[s.dato, s.fuerte]}>{[precio, aviso].filter(Boolean).join(fila ? ' · ' : '\n')}</T> : null}
+        {precio || aviso ? <T style={[s.dato, s.fuerte]}>{[precio, aviso].filter(Boolean).join(fila ? '\u00a0· ' : '\n')}</T> : null}
         {guardadoPara ? <T testID={`para-${e.id}`} style={[s.dato, s.fuerte]}>{t.guardadoPara(guardadoPara)}</T> : null}
-        <T testID={`lugar-${e.id}`} numberOfLines={4} style={s.dato}>{grande ? `${sitio}, ${e.zona}${km ? ` · ${km}` : ''}` : `${sitio} · ${e.zona}${km ? `, ${plan.lejos ? km : km.toLowerCase()}` : ''}`}</T>
+        <T testID={`lugar-${e.id}`} numberOfLines={4} style={s.dato}>{grande ? `${sitio}, ${e.zona}${km ? ` · ${km}` : ''}` : `${sitio}\u00a0· ${e.zona}${km ? `, ${plan.lejos ? km : km.toLowerCase()}` : ''}`}</T>
       </View>
     </Pressable>
     {grande ? etiqueta : null}

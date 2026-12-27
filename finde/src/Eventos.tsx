@@ -1,6 +1,6 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { deUnDia, grande, lugares, porCentro, type Agendado } from './agenda';
+import { deUnDia, lugares, paraEllos as sirve, porCentro, type Agendado } from './agenda';
 import { Boton, Ficha, rutas, T } from './base';
 import type { Prefs } from './datos';
 import type { Plan } from './elegir';
@@ -20,7 +20,7 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
   eventos: Evento[]; lista: Agendado[]; /** Desde cuándo no llega una agenda nueva; null si está al día. */ vieja: string | null; hoy: string; ahora: number; prefs: Prefs; cambiar: (p: Partial<Prefs>) => void; tarjeta: (p: Plan, fecha: string, o?: Opciones) => ReactNode; estado: Lista; alCambiar: (x: Partial<Lista>) => void; i: Idioma; t: Textos;
 }) {
   const [abierto, setAbierto] = useState(''), { centros, hasta, antes } = estado, elegido = estado.dia && estado.dia >= hoy ? estado.dia : null;
-  const paraEllos = (e: Evento) => grande(e, prefs) < 2; // a quien le faltan dos años o más lo ve aparte, al final
+  const paraEllos = (e: Evento) => sirve(e, prefs);
   const mayores = lista.filter((x) => !paraEllos(x.plan.evento)), cortos = lista.filter((x) => paraEllos(x.plan.evento) && (!x.largo || x.fecha === hoy)), largos = lista.filter((x) => paraEllos(x.plan.evento) && x.largo && x.fecha !== hoy), dias = [...new Set(cortos.map((x) => x.fecha))];
   const todos = lugares(eventos, prefs, hoy, ahora), siempre = todos.filter((x) => paraEllos(x.evento)), sinFoto = repetidas([...cortos, ...largos].map((x) => x.plan.evento).concat(siempre.map((x) => x.evento)));
   const conFoto = (x: Agendado) => tieneFoto(x.plan.evento) && !!x.plan.periodo.de && !sinFoto.has(x.plan.evento.id);
@@ -50,11 +50,11 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
     {centros ? null : <View style={{ marginTop: 12 }}><TiraDias id="ev-dia" hoy={hoy} elegido={elegido} todos={() => alCambiar({ dia: null })} alElegir={(dia) => alCambiar({ dia })} i={i} t={t} /></View>}
     {vieja ? <View style={{ marginTop: 14 }}><Vieja f={vieja} hoy={hoy} i={i} t={t} /></View> : null}
     {centros ? <View style={{ marginTop: 8 }}>{porCentro(eventos, prefs, hoy, ahora).sort((a, b) => +!a.planes.length - +!b.planes.length).map((x) => {
-      const si = abierto === x.nombre, r = rutas(`${x.nombre}, ${x.zona}`), rep = repetidas(x.planes.map((p) => p.evento));
+      const si = abierto === x.nombre, suyos = x.planes.filter((p) => paraEllos(p.evento)), otros = x.planes.filter((p) => !paraEllos(p.evento)), r = rutas(`${x.nombre}, ${x.zona}`), rep = repetidas(x.planes.map((p) => p.evento));
       return <View key={x.nombre} testID={`centro-${x.nombre}`} style={s.centro}>
         <Pressable testID={`abrir-centro-${x.nombre}`} accessibilityRole="button" aria-expanded={si} accessibilityState={{ expanded: si }} onPress={() => setAbierto(si ? '' : x.nombre)} style={s.cabeza}>
           <View style={{ flex: 1 }}><T style={s.nombre}>{x.nombre}</T><T style={s.chico}>{x.zona}{x.lejos ? ` · ≈${Math.round(x.lejos)} km` : ''}</T></View>
-          <T style={[s.chico, x.planes.length ? s.cuantos : null]}>{!x.planes.length && x.otraEdad ? t.nadaEdad : !x.planes.length && prefs.gratis ? t.nadaGratis : t.nPlanes(x.planes.length)}</T><T style={{ width: 14, textAlign: 'center' }}>{si ? '−' : '+'}</T>
+          <T style={[s.chico, suyos.length ? s.cuantos : null, { flexShrink: 1, textAlign: 'right' }]}>{!suyos.length && otros.length ? t.mayores(otros.length) : !x.planes.length && x.otraEdad ? t.nadaEdad : !x.planes.length && prefs.gratis ? t.nadaGratis : t.nPlanes(suyos.length)}</T><T style={{ width: 14, textAlign: 'center' }}>{si ? '−' : '+'}</T>
         </Pressable>
         {si ? <View style={{ paddingBottom: 8 }}>
           <View style={[s.fila, { marginBottom: 16 }]}>
@@ -62,7 +62,8 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
             <Boton borde testID={`mapa-centro-${x.nombre}`} chico texto="Google Maps" etiqueta={`${t.mapa}, Google Maps: ${x.nombre}`} url={r.maps} />
             <Boton borde testID={`waze-centro-${x.nombre}`} chico texto="Waze" etiqueta={`${t.mapa}, Waze: ${x.nombre}`} url={r.waze} />
           </View>
-          <Rejilla lista={x.planes} conFoto={(p) => tieneFoto(p.evento) && !rep.has(p.evento.id)} dibujar={(p, o) => tarjeta(p, p.fecha, { ...o, conDia: true, sinFoto: rep.has(p.evento.id) })} />
+          <Rejilla lista={suyos} conFoto={(p) => tieneFoto(p.evento) && !rep.has(p.evento.id)} dibujar={(p, o) => tarjeta(p, p.fecha, { ...o, conDia: true, sinFoto: rep.has(p.evento.id) })} />
+          {otros.length ? <><T style={{ fontFamily: F.medio, marginTop: 8 }}>{t.mayores(otros.length)}</T>{otros.map((p) => tarjeta(p, p.fecha, { forma: 'fila', conDia: true, sinFoto: true }))}</> : null}
         </View> : null}
       </View>;
     })}</View> : elegido ? unDia() : <>

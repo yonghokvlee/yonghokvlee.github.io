@@ -5143,7 +5143,8 @@
         "es": "juegos",
         "en": "rides",
         "ko": "놀이기구"
-      }
+      },
+      "libreHasta": 2
     },
     {
       "verificado": "2026-12-23",
@@ -5591,7 +5592,12 @@
         "ko": "한 명 Q20, 차 한 대 Q20이에요. Guatemala.com에 따르면 연말 휴일에도 열어요."
       },
       "foto": "arbol",
-      "adulto": 20
+      "adulto": 20,
+      "aparte": {
+        "es": "parqueo (Q20)",
+        "en": "parking (Q20)",
+        "ko": "주차 (Q20)"
+      }
     },
     {
       "verificado": "2026-12-23",
@@ -6766,7 +6772,8 @@
       "verificado": "2026-12-26",
       "foto": "cabras",
       "previa": true,
-      "icono": "animales"
+      "icono": "animales",
+      "telefono": "+50224630463"
     },
     {
       "id": "finca-azotea",
