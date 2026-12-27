@@ -125,3 +125,4 @@ button.pregunta{display:flex;align-items:center;justify-content:center;gap:8px}b
 .zoom.mas img{width:170%}
 .todav{padding:16px 20px 0}.pto{font-style:normal}.parb{display:flex;gap:10px}.parb .pri{flex:1.6;width:auto;padding:0 10px}.parb .sec{flex:1}.pre>b{overflow-wrap:anywhere}
 .puestos button{display:flex;justify-content:space-between;width:100%;min-height:48px;align-items:center;border-bottom:1px solid #CDD0CB;text-align:left}.meses b{font:800 26px/1.1 var(--n);color:var(--tinta)}
+#app .nota.sinm{margin:0;padding:6px 0 0}
