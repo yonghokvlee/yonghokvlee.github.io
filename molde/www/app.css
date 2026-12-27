@@ -172,3 +172,4 @@ body.conhoja{overflow:hidden}#hoja .panel{overscroll-behavior:contain}
 .titmis{display:flex;align-items:baseline;justify-content:space-between}
 #aviso{pointer-events:none;z-index:5}#aviso button{pointer-events:auto}#hoja{position:relative;z-index:4}
 .total .mueve{border-bottom:0}
+.prendas{min-height:100dvh;align-content:start}footer .salio{background:var(--fondo);padding:6px 0;border-radius:6px}

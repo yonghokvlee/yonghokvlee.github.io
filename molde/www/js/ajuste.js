@@ -146,7 +146,7 @@ export function cambioContorno(base, r) {
     const c = p.costura, xs = []; for (let i = 0; i < c.length; i++) { const [a, b] = [c[i], c[(i + 1) % c.length]]; if ((a[1] <= y) !== (b[1] <= y)) xs.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])); } return xs.length ? Math.max(...xs) - Math.min(...xs) : null;
   };
   let menor = 0; for (let k = 1; k < 24; k++) {
-    let s = 0; for (const [a, b] of pares) { const ys = a.lados.filter(l => l.n === 'costado').flatMap(l => l.p.map(q => q[1])), en = a.lados.find(l => l.n === 'entrepierna'); if (!ys.length) continue; const y0 = Math.min(...ys), y1 = en ? Math.min(...en.p.map(q => q[1])) : Math.max(...ys), y = y0 + (y1 - y0) * k / 24, A = ancho(a, y), B = ancho(b, y); if (A !== null && B !== null) s += 2 * (B - A); }
+    let s = 0; for (const [a, b] of pares) { const ys = a.lados.filter(l => l.n === 'costado').flatMap(l => l.p.map(q => q[1])), en = a.lados.find(l => l.n === 'entrepierna'); if (!ys.length) continue; const y0 = Math.min(...ys), y1 = en ? Math.min(...en.p.map(q => q[1])) : Math.min(Math.max(...ys), ...[a, b].flatMap(z => z.lados.filter(l => l.n === 'ruedo').flatMap(l => l.p.map(q => q[1])))) /* un ruedo más alto acorta, no quita ancho */, y = y0 + (y1 - y0) * k / 24, A = ancho(a, y), B = ancho(b, y); if (A !== null && B !== null) s += 2 * (B - A); }
     menor = Math.min(menor, s);
   } return menor;
 }

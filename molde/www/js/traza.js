@@ -26,7 +26,7 @@ export function dibujo(p, S, i, { txt, mar = [], marcas = '', ancho = 340, alto 
   if (s && i === 0) nuevos.unshift({ x: q.pts[s.de].x, y: q.pts[s.de].y, l: s.de + 1 });
   // se acerca a la esquina de partida cuando lo que se dibuja es chico
   const todos = s ? [s.de, ...s.ids].map(z => xy(q.pts[z])) : nuevos.length ? nuevos.map(xy) : [[q.w, q.h]], vx = caja ? q.w : Math.min(q.w, Math.max(...todos.map(a => a[0])) * 1.12, q.w), vy = caja ? q.h : Math.min(q.h, Math.max(Math.max(...todos.map(a => a[1])) * 1.12, q.h * 0.3)), VX = Math.max(vx, Math.min(q.w, vy * 0.55));
-  const f = Math.max(VX / (ancho / 13.5 - 6.6), vy / (alto / 13.5 - 3.6)), A = f * 4.1, T = f * 2, R = f * 2.5, B = f * 1.6, m = `${n1(-A)} ${n1(-T)} ${n1(VX + A + R)} ${n1(vy + T + B)}`;
+  const letras = Math.max(0, ...nuevos.map(a => `${a.l}  ↓ ${txt(a.y)}`.length)), izq = Math.max(4.1, letras * 0.46 + 0.9), f = Math.max(VX / (ancho / 13.5 - 2.5 - izq), vy / (alto / 13.5 - 3.6)), A = f * izq, T = f * 2, R = f * 2.5, B = f * 1.6, m = `${n1(-A)} ${n1(-T)} ${n1(VX + A + R)} ${n1(vy + T + B)}`;
   const pol = a => a.map(z => z.map(n1).join(' ')).join('L'), rot = (x, y, s, c = 'tm', an = 'middle') => `<text class="${c}" x="${n1(x)}" y="${n1(y + f * 0.35)}" font-size="${n1(f)}" text-anchor="${an}">${s}</text>`;
   const hechas = caja ? [] : S.slice(0, fin ? S.length : i), linea = o => { const L = []; for (let z = donde(q.pts[o.de]), h = donde(q.pts[o.ids.at(-1)]), k = 0; k <= C.length; k++, z = (z + 1) % C.length) { L.push(C[z]); if (k && z === h) break; } return pol(L); };
   let g = `<rect class="tq" width="${n1(q.w)}" height="${n1(q.h)}"/>`;
