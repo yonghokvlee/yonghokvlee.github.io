@@ -312,7 +312,7 @@ export const OTRAS: Record<string, string> = {
   o22: '¿Puede una motocicleta sujetarse a otro vehículo en marcha?',
   o13: 'Un vehículo pesado estacionado en pendiente debe quedar asegurado, además, con…',
   o14: 'Las dimensiones de su vehículo no permiten virar de la forma normal. ¿Qué puede hacer?',
-  o34: 'En una vía dividida por un arriate central, el conductor utiliza…',
+  o34: 'En una vía dividida por un arriate central, ¿por cuál calzada se circula?',
   o35: 'Los carriles auxiliares paralelos a la calzada principal sirven…',
   o36: 'Para virar a la izquierda desde una vía de un solo sentido, el vehículo se posiciona…',
   o37: 'El mecanismo del embrague…',

@@ -17,7 +17,7 @@ export function rotuloDe(p: Paso, e: Estado, t: T): [string, string] {
   if (p.k === 'examen') return [t('examenHacer'), t('examenSub')];
   if (p.k === 'repaso') return [t('repasoN', { n: p.items.length }), t('repasoSub')];
   const v = p.h.preguntas.filter((x) => e.mem[x.id]).length, x = p.h.t[deTres(e.idioma)];
-  return v && (e.leidos?.includes(p.h.id) || rondaDe(e, p.h.id, numDia(new Date()))) ? [t('temaSeguir', { n: p.h.n }), t('hojaSigue', { x, n: faltanDe(e.mem, p.h, numDia(new Date())) })] : [t('temaIr', { n: p.h.n }), t('hojaSub', { x, m: minutosHoja(p.h) })];
+  return v && (e.leidos?.includes(p.h.id) || rondaDe(e, p.h.id, numDia(new Date()))) ? [t('temaSeguir', { n: p.h.n }), t('hojaSigue', { x, n: faltanDe(e.mem, p.h, numDia(new Date())) })] : [t(!v && e.lee?.[p.h.id] ? 'temaSeguir' : 'temaIr', { n: p.h.n }), t('hojaSub', { x, m: minutosHoja(p.h) })];
 }
 /** Cuánto falta para la meta: un solo dato, el que importa. */
 export function rumbo(e: Estado, hoy: number) {
@@ -48,7 +48,7 @@ export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memoriz
       <View style={{ flexGrow: 1, backgroundColor: C.verde, paddingTop: arriba + 6, paddingBottom: h > 660 ? 18 : 10, paddingHorizontal: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}><Pressable testID="ir-dia" accessibilityRole="button" onPress={() => ir('fecha')} style={{ flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icono n="calendar" s={22} c="#fff" /><Tx t={16} p="m" c="#fff" style={{ flexShrink: 1, paddingTop: 2 }} numberOfLines={1}>{d === null || d < 0 ? t('fecha') : d === 0 ? t('examenHoy') : d === 1 ? t('examenManana') : t('examenEn', { n: d })}</Tx></Pressable><Pressable testID="ir-mas" accessibilityRole="button" accessibilityLabel={t('mas')} onPress={() => ir('mas')} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Icono n="dots" s={26} c="#fff" g={3} /></Pressable><Pressable testID="ajustes" accessibilityRole="button" accessibilityLabel={t('ajustes')} onPress={() => ir('ajustes')} style={{ width: 48, height: 48, marginRight: -11, alignItems: 'center', justifyContent: 'center' }}><Icono n="settings" s={25} c="#fff" /></Pressable></View>
         <View style={{ flexGrow: 1, justifyContent: 'center', paddingVertical: h > 660 ? 8 : 0 }}>
-          {(h > 660 || primera) && <Placa claro t={t(primera || (toca && !cumplio && sin === toca.preguntas.length) ? 'empezaAqui' : cumplio ? 'hoyListo' : 'seguiAqui')} />}
+          {(h > 660 || primera) && <Placa claro t={t((primera || (toca && !cumplio && sin === toca.preguntas.length)) && !(toca && e.lee?.[toca.id]) ? 'empezaAqui' : cumplio ? 'hoyListo' : 'seguiAqui')} />}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: h > 660 ? 12 : 4, marginBottom: h > 660 ? 16 : 10 }}>
             <View style={{ width: lado + 10, height: lado + 10, borderRadius: 12, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>{toca ? <Emblema h={toca} s={lado} /> : <Icono n={paso.k === 'repaso' ? 'refresh' : 'clipboard-check'} s={lado * 0.62} c={C.verde} g={2.2} />}</View>
             <View style={{ flex: 1 }}><Tx t={w < 380 ? 25 : 28} p="g" c="#fff" style={{ lineHeight: w < 380 ? 29 : 32, letterSpacing: -0.4 }}>{titulo}</Tx><Tx t={15.5} p="m" c="#CFE6DA" style={{ marginTop: 2 }}>{meta}</Tx></View>
