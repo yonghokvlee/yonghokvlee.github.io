@@ -1,6 +1,7 @@
 // Cambios a mano, varias tallas y DXF: nada se cruza, lo que se une vuelve a medir igual y el archivo conserva los milímetros.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { ORDEN, PRENDAS, TALLAS, crear, medidasIniciales, tela, deForro, RANGO, chocan, dibujoTela } from '../www/js/moldes.js';
+import { terminadas } from '../www/js/terminado.js';
 import { aplicar, asas, cabe, descuadres, emparejar, medida, mitades, neta, partir } from '../www/js/ajuste.js'; import { juntar, pdfMolde, pdfPliego } from '../www/js/hojas.js'; import { dxf, abrir } from '../www/js/dxf.js';
 import { seCruza, area, caja, largo } from '../www/js/geom.js'; import { azar } from './util.mjs';
 const deTalla = (g, tipo, v, o = {}) => crear(g, medidasIniciales(g, tipo, v, o), o, { tipo, v });
@@ -133,6 +134,16 @@ test('un pantalón más chico no pide más tela que uno más grande', () => {
       const m = { ...medidasIniciales('pantalonVestir', tipo, 'M', {}), cadera: c, cintura: c * 0.79 };
       const z = tela(crear('pantalonVestir', m, {}, { tipo, v: 'M' }));
       assert.ok(z.largo >= antes - 50, `${tipo} ${c}: ${z.largo} después de ${antes}`); antes = Math.max(antes, z.largo);
+    }
+  }
+});
+
+test('la prenda cosida crece con la talla', () => {
+  for (const g of ORDEN) for (const tipo of PRENDAS[g].tipos) {
+    const antes = {};
+    for (const v of tipo === 'nino' ? [80, 90, 100, 110, 120, 130, 140, 150, 160] : TALLAS) {
+      const m = medidasIniciales(g, tipo, v, {});
+      for (const { k, v: x } of terminadas(g, deTalla(g, tipo, v), m)) { if (k !== 'tEntre') assert.ok(!(x < antes[k] - 9), `${g} ${tipo} ${v} ${k}: ${x} después de ${antes[k]}`); antes[k] = x; }
     }
   }
 });

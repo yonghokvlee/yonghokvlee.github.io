@@ -165,3 +165,5 @@ body.conhoja{overflow:hidden}#hoja .panel{overscroll-behavior:contain}
 .panel>.pri+.sec,.panel>.sec+.pri,.panel>.pri+.pri{margin-top:12px}
 .palp{padding-left:24px}.palp li{margin-bottom:14px}.palp li::marker{font-weight:700}.palp b{display:block}
 .datos .lk{min-height:44px;font-size:15px;font-weight:500;text-align:inherit;color:var(--suave)}.gente button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:380px){.ancha th+th,.ancha td+td{min-width:42px;padding-left:5px}.ancha table{font-size:15px}.ancha tr>:first-child{max-width:104px}}
+#hoja .nm.aviso{margin:4px 0 10px}#hoja .nm.aviso:empty{display:none}

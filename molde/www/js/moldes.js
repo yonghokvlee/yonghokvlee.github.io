@@ -263,7 +263,7 @@ export const PRENDAS = {
     adulto: 'mujer', nivel: 2, tipos: ['nino', 'mujer', 'hombre'], medidas: ['cintura', 'cadera', 'tiro', 'largo'], largoDe: 'pierna', opciones: { corte: ['largo', 'corto'], ancho: ['normal', 'flojo'] },
     crear(m, o, ctx) {
       const e = o.ancho === 'flojo' ? holgar(160, 0.16, m.cadera) : holgar(100, 0.1, m.cadera);
-      const nino = ctx.tipo === 'nino', panal = nino && ctx.v <= 92 ? 20 : 0;
+      const nino = ctx.tipo === 'nino', panal = nino ? Math.min(1, Math.max(0, (110 - ctx.v) / 22)) * 20 : 0; // se va quitando poco a poco
       const base = Math.max(m.cadera, m.cintura), H = base + e, D = m.tiro * 1.06 + 15 + panal, Fq = H / 4 - 10, Bq = H / 4 + 10, cf = m.cadera * 0.066, cb = m.cadera * 0.124, sube = m.cadera * 0.034; // el tiro completo, de cintura a cintura, debe pasar unos 2 cm del cuerpo
       const l = Math.max(m.largo, D + 50), corto = o.corte === 'corto' || l < D + (nino ? 170 : 300);
       const ruedoT = corto ? (Fq + cf + Bq + cb) * 0.94 : Math.max(m.cadera * (o.ancho === 'flojo' ? 0.5 : 0.42), nino ? 240 : 340);
@@ -392,7 +392,7 @@ export const PRENDAS = {
         L(esc, MC, 'escote'), L(recta([c.nw, 0], c.S), MC, 'hombro'), L(sisa, MC, 'sisa'), L(lad, MC, 'costado'), L(w, MC, 'cintura'), L(recta([0, l], [0, bajo]), atras ? 20 : 0, atras ? 'cierre' : 'doblez'),
       ], { copias: atras ? 2 : 1, doblez: !atras, hilo: [[wq * 0.5, c.ad * 0.75], [wq * 0.5, l - 15]], piquetes: [enSisa(sisa), aMitad(lad)] });
       const F = cu('delantero', c.escF, c.sisaF, c.fd, false), B = cu('trasero', c.escE, c.sisaE, c.bd, true), cin = 4 * largo(F.lados[4].p), piezas = [F, B];
-      if (con) { const mg = cuerpo('nino', 80 + Math.max(0, (m.pecho / 10 - 51)) * 2.9).brazo * 3 + 20; piezas.push(manga(c, { manga: mg }, { alto: 0.26, embebido: 10, larga: false, puno: 0, ruedo: 20 })); }
+      if (con) { const mg = mangaNino(cuerpo('nino', 80 + Math.max(0, (m.pecho / 10 - 51)) * 2.9).brazo) * 10; piezas.push(manga(c, { manga: mg }, { alto: 0.26, embebido: 10, larga: false, puno: 0, ruedo: 20 })); }
       const orilla = con ? [] : [{ ...rect('bies', (largo(c.sisaF) + largo(c.sisaE)) * 0.97 + 2 * MC, 2 * MC + 20, 2, 'bies'), sigue: ['sisa', 0.97] }];
       const zip = Math.round((l + 80) / 50) * 50;
       // atrás van dos paños: la costura del centro deja la abertura del zíper
@@ -645,12 +645,14 @@ export const DEL_CUELLO = TORSO.filter(x => !['vestido', 'vestidoRecto', 'jumper
 
 // Sin mangas no se pregunta el largo de la manga
 export const medidasDe = (prenda, o = {}, tipo) => { const P = PRENDAS[prenda], sin = (o.mangas ?? P.opciones.mangas?.[0]) === 'sin'; return P.medidas.filter(k => !(sin && k === 'manga') && !(tipo && tipo !== 'mujer' && P.deMujer?.includes(k))); };
+// Con la manga muy corta la copa se aplana y el brazo sale más ancho que en la talla siguiente: a los chiquitos les toca un poco más de largo
+const mangaNino = brazo => Math.max(brazo * 0.3 + 2, brazo * 0.155 + 8.7);
 export function medidasIniciales(prenda, tipo, v, op = {}) {
   const P = PRENDAS[prenda], c = cuerpo(tipo, v), r = {};
   for (const k of P.medidas) {
     if (tipo !== 'mujer' && P.deMujer?.includes(k)) continue;
     if (k === 'largo') r.largo = ['pantalon', 'licra'].includes(prenda) && op.corte === 'corto' ? Math.round((c.tiro + (c.pierna - c.tiro) * (tipo === 'nino' ? 0.3 : 0.33))) : Math.round(c[P.largoDe] * (P.largoK || 1));
-    else if (k === 'manga') r.manga = (op.mangas || P.mangaDe) === 'larga' || P.mangaLarga ? c.brazo : Math.round((c.brazo * 0.3 + (tipo === 'nino' ? 2 : 4)) * 2) / 2;
+    else if (k === 'manga') r.manga = (op.mangas || P.mangaDe) === 'larga' || P.mangaLarga ? c.brazo : Math.round((tipo === 'nino' ? mangaNino(c.brazo) : c.brazo * 0.3 + 4) * 2) / 2;
     else r[k] = c[k];
   }
   return r;
