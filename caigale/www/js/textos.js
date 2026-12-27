@@ -42,6 +42,9 @@
     f_cumple: ['Acompáñenos al cumpleaños de', 'Come celebrate', '생일 파티에 초대합니다'], f_xv: ['Acompáñenos a mis', 'Please join me for my', '열다섯 살 잔치에 초대합니다'], f_bautizo: ['Acompáñenos al bautizo de', 'Join us for the baptism of', '세례식에 초대합니다'],
     f_comunion: ['Acompáñenos a la primera comunión de', 'Join us for the first communion of', '첫영성체에 초대합니다'], f_baby: ['Baby shower de', 'Baby shower for', '아기를 함께 기다려요'], f_boda: ['¡Nos casamos!', 'We’re getting married', '저희 결혼합니다'],
     f_comida: ['Lo invitamos a', 'Join us for', '같이 밥 먹어요'], f_otra: ['Lo esperamos', 'You’re invited', '초대합니다'],
+    t_aniv: ['Aniversario', 'Anniversary', '결혼기념일'], f_aniv: ['Acompáñenos al aniversario de', 'Join us for the anniversary of', '결혼기념일에 초대합니다'], ej_aniv: ['Marta y Julio', 'Martha & Jim', '마르타와 훌리오'], l_aniv: ['¿De quiénes es?', 'Whose anniversary is it?', '누구의 기념일인가요?'],
+    ya_listas: ['Ya estaban en la lista: {x}', 'Already on the list: {x}', '이미 명단에 있어요: {x}'], ya_cosa: ['Ya está en la lista: {x}', 'Already on the list: {x}', '이미 목록에 있어요: {x}'], se_queda1: ['Se queda 1 niño de antes.', 'Keeping the 1 kid from before.', '아이 1명은 그대로 둬요.'],
+    anotar_1: ['Anotar 1', 'Add 1 reply', '답장 1개 추가'], si_cambia: ['Sí, cambiar', 'Yes, change it', '네, 바꿔요'], borrada: ['Fiesta borrada', 'Party deleted', '파티를 지웠어요'],
     cumple_n: ['cumple {n}', 'turns {n}', '{n}번째 생일'],
     ej_cumple: ['Sofía', 'Sofia', '소피아'], ej_xv: ['Valeria', 'Valeria', '발레리아'], ej_bautizo: ['Mateo José', 'Matthew', '마테오'], ej_comunion: ['Daniela', 'Daniela', '다니엘라'], ej_baby: ['Lucía y Diego', 'Lucy & Diego', '루시아와 디에고'], ej_boda: ['Ana y Luis', 'Ana & Luis', '아나와 루이스'], ej_comida: ['Churrasco', 'Cookout', '바비큐'], ej_otra: ['Fin de año', 'New Year’s Eve', '송년회'],
     ej_lugar: ['Salón Las Orquídeas, zona 11', 'Our place, 12 Oak Street', '우리 집 마당'],
@@ -78,7 +81,7 @@
     aviso: ['Avisar al grupo', 'Update the group', '단체방에 알리기'], recordar: ['Recordar a quienes no contestan', 'Nudge those who haven’t replied', '답 없는 분께 다시 묻기'],
     a_lista: ['Quién viene y qué trae', 'Who’s coming and what they bring', '누가 오고 무엇을 가져오나'], a_falta: ['Lo que falta traer', 'What’s still needed', '아직 필요한 것'], a_dia: ['Recordatorio de la fiesta', 'Party reminder', '파티 다시 알리기'],
     m_lista: ['Ya confirmaron {n}:', '{n} confirmed so far:', '지금까지 {n}명이 와요:'], m_falta: ['Todavía nos falta que alguien traiga:', 'We still need someone to bring:', '아직 가져올 분이 필요해요:'], m_record: ['Hola, nos falta saber si vienen: {x}. ¿Nos confirman aquí?', 'Hi! We haven’t heard from {x}. Can you let us know here?', '안녕하세요. {x} 님, 오실 수 있는지 여기서 알려 주세요.'], m_dia: ['¡Los esperamos! {c}, en {l}.', 'See you there! {c}, at {l}.', '곧 만나요! {c}, {l}.'], m_resp: ['Respondan aquí:', 'Reply here:', '여기서 답해 주세요:'],
-    editar: ['Editar invitación', 'Edit invitation', '초대장 고치기'], borrar: ['Borrar esta fiesta', 'Delete this party', '이 파티 지우기'], borrar_s: ['¿Borrar la invitación y todas las respuestas? No se puede deshacer.', 'Delete the invitation and every reply? This can’t be undone.', '초대장과 받은 답을 모두 지울까요? 되돌릴 수 없어요.'], borrar_si: ['Sí, borrar', 'Yes, delete', '네, 지워요'],
+    editar: ['Editar invitación', 'Edit invitation', '초대장 고치기'], borrar: ['Borrar esta fiesta', 'Delete this party', '이 파티 지우기'], borrar_s: ['¿Borrar “{x}” y todas sus respuestas?', 'Delete “{x}” and all its replies?', '“{x}” 초대장과 받은 답을 모두 지울까요?'], borrar_si: ['Sí, borrar', 'Yes, delete', '네, 지워요'],
     reenviar: ['Cambiaron los datos de la fiesta. Mande otra vez la invitación para que todos confirmen.', 'The party details changed. Send the invitation again so everyone can reconfirm.', '파티 정보가 바뀌었어요. 초대장을 다시 보내서 모두 확인하게 해 주세요.'],
     no_guarda: ['Este teléfono no dejó guardar. Libere espacio e intente otra vez.', 'This phone couldn’t save. Free some space and try again.', '이 폰에 저장하지 못했어요. 공간을 비우고 다시 해 주세요.'], foto_mal: ['No se pudo abrir esa foto. Pruebe con otra.', 'Couldn’t open that photo. Try another.', '사진을 열지 못했어요. 다른 사진으로 해 보세요.'],
     deshacer: ['Deshacer', 'Undo', '되돌리기'], quitado: ['{x} ya no está en la lista', '{x} was removed', '{x} 님을 명단에서 뺐어요'], quitada: ['Mensaje quitado', 'Message removed', '메시지를 뺐어요'], guardado: ['Guardado', 'Saved', '저장했어요'],
@@ -121,7 +124,7 @@
     cumple: [['Pastel', 'Cake', '케이크'], ['Piñata', 'Piñata', '피냐타'], ['Dulces', 'Candy', '사탕'], ['Aguas gaseosas', 'Soft drinks', '음료수'], ['Hielo', 'Ice', '얼음'], ['Sillas', 'Chairs', '의자'], ['Mesas', 'Tables', '탁자'], ['Bocina', 'Speaker', '스피커'], ['Boquitas', 'Snacks', '간식']],
     baby: [['Pañales', 'Diapers', '기저귀'], ['Toallitas', 'Wipes', '물티슈'], ['Boquitas', 'Snacks', '간식'], ['Pastel', 'Cake', '케이크'], ['Aguas gaseosas', 'Soft drinks', '음료수'], ['Sillas', 'Chairs', '의자']]
   };
-  ['xv', 'bautizo', 'comunion', 'boda'].forEach(function (k) { COSAS[k] = [['Pastel', 'Cake', '케이크'], ['Flores', 'Flowers', '꽃'], ['Recuerdos', 'Party favors', '답례품'], ['Boquitas', 'Snacks', '간식'], ['Bebidas', 'Drinks', '음료'], ['Tamales', 'Tamales', '타말레스'], ['Bocina', 'Speaker', '스피커']]; });
+  ['xv', 'bautizo', 'comunion', 'boda', 'aniv'].forEach(function (k) { COSAS[k] = [['Pastel', 'Cake', '케이크'], ['Flores', 'Flowers', '꽃'], ['Recuerdos', 'Party favors', '답례품'], ['Boquitas', 'Snacks', '간식'], ['Bebidas', 'Drinks', '음료'], ['Tamales', 'Tamales', '타말레스'], ['Bocina', 'Speaker', '스피커']]; });
   var I = { es: 0, en: 1, ko: 2 };
   function t(k, vars, idi) {
     var f = T[k]; if (!f) return k; var s = f[I[idi || raiz.IDIOMA] || 0];

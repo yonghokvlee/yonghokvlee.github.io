@@ -7,8 +7,10 @@
   var NUM = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, veinte: 20,
     one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, '한': 1, '두': 2, '세': 3, '네': 4, '다섯': 5, '여섯': 6, '일곱': 7, '여덟': 8 };
   var N = '(\\d{1,3}|' + Object.keys(NUM).sort(function (a, b) { return b.length - a.length; }).join('|') + ')(?!\\w|:\\d)';
-  function n(x) { return x == null ? 0 : Math.min(200, NUM[x] || parseInt(x, 10) || 0); }
+  function n(x) { return x == null ? 0 : Math.min(999, NUM[x] || parseInt(x, 10) || 0); }
   function llano(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[\u2018\u2019\u00b4]/g, "'").toLowerCase(); }
+  /* Para nombres la ñ sí cuenta: Toño no es Tono. */
+  function nombre(s) { return llano(String(s).normalize('NFC').replace(/ñ/gi, '\u0001')).replace(/\u0001/g, 'ñ').replace(/\s+/g, ' ').trim(); }
   function re(s) { return new RegExp(s); }
 
   /* "[26/12, 2:55 p. m.] Ana: hola"  ·  "26/12/26, 14:55 - Ana: hola" */
@@ -18,7 +20,16 @@
   function renglon(l) {
     var m = /^\s*([\p{L}][\p{L}'.]*(?: [\p{L}][\p{L}'.]*){0,4}?),?\s+((?:s[ií]|no|tal vez|quiz[aá]s?|vienen?|van?|llegan?|yes|maybe|is coming|can't|can’t)(?=[\s.,!]|$).*)$/iu.exec(l);
     if (!m || /^(?:yo|nosotr\w+|ahi|aqui|alla|creo|claro|que|pues|ya|gracias|hola|buen\w*|much\w*|ok|okay|dale|por|para|eso|asi|con|en|al?|si|no|tal|quizas?|como|cuando|donde|todos|ellos|ellas|el (?:si|no)|igual|tambien|entonces|perfecto|we|i|they|it|so|of|sure|hi|hey|maybe)\b/.test(llano(m[1]).trim()) || COLA.test(llano(m[1]))) return null;
-    return { n: m[1].trim(), o: l.trim(), t: m[2].replace(/\bvienen\b|\bvan\b|\bllegan\b/gi, 'vamos').replace(/\b(?:viene|va|llega)\b/gi, 'voy').replace(/\bsus\b/gi, 'mis').replace(/\bsu\b/gi, 'mi').replace(/^is coming/i, 'yes, coming') };
+    return { n: m[1].replace(/\s+(?:tambi[eé]n|ya|s[ií])$/i, '').trim(), o: l.trim(), t: m[2].replace(/\bvienen\b|\bvan\b|\bllegan\b/gi, 'vamos').replace(/\b(?:viene|va|llega)\b/gi, 'voy').replace(/\bsus\b/gi, 'mis').replace(/\bsu\b/gi, 'mi').replace(/^is coming/i, 'yes, coming') };
+  }
+  /* "Ana si vamos 5, Chepe no puede, Lupita somos 3": cada pedazo trae su nombre y su respuesta. */
+  function porComas(l) {
+    if (/https?/.test(l)) return null; var q = l.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean), out = []; if (q.length < 2) return null;
+    for (var i = 0; i < q.length; i++) {
+      var o = renglon(q[i]), v = o ? null : varias(q[i]), m = o || v ? null : /^([\p{L}][\p{L}'.]*(?: [\p{L}][\p{L}'.]*){0,3}?)\s+((?:somos|vamos|llegamos)\s+\S.*)$/iu.exec(q[i]);
+      if (o) out.push(o); else if (v) out = out.concat(v); else if (m && !COLA.test(llano(m[1])) && !/^(?:yo|nosotr\w+|al|ya|solo|total|mejor|perdon\w*|disculp\w*|primero|entonces|que|pues|bueno|mi|mis|claro|creo|hoy|manana|aqui|ahi)\b/.test(llano(m[1]))) out.push({ n: m[1].trim(), t: m[2], o: q[i] }); else return null;
+    }
+    return out;
   }
   /* "doña Marta 3, el muchacho del agua también viene": varias personas en un renglón. */
   function varias(l) {
@@ -36,6 +47,7 @@
   function mensajes(t) {
     var vs, vk, out = [], hora = false, act = null;
     String(t).split(/\r?\n/).forEach(function (l) {
+      l = l.replace(/\b(somos|vamos|llegamos)(\d)/gi, '$1 $2');
       var m = CAB.exec(l), p;
       if (m) {
         hora = true; p = /^~?\s*([^:\n]{1,120}):\s?(.*)$/.exec(m[1]);
@@ -45,7 +57,7 @@
         p = /^\s*([^:]{2,120}):\s+(.+)$/.exec(l);
         if (p && !/https?$/i.test(p[1])) out.push(act = { n: p[1].trim(), t: p[2] }); else if (act && /#[ri]=|https?:/.test(l)) act.t += '\n' + l;
         else if ((p = /^\s*([\p{L}][\p{L}'. ]{1,50}?)\s*[,=-]\s*(\d{1,2})\s*$/u.exec(l)) && !sentido(p[1]) && !COLA.test(llano(p[1]))) out.push(act = { n: p[1].trim(), t: 'somos ' + p[2], o: l.trim() });
-        else if ((vs = varias(l))) { for (vk = 0; vk < vs.length; vk++) out.push(vs[vk]); act = null; }
+        else if ((vs = porComas(l) || varias(l))) { for (vk = 0; vk < vs.length; vk++) out.push(vs[vk]); act = null; }
         else out.push(act = renglon(l) || { n: '', t: l });
       }
     });
@@ -80,10 +92,11 @@
   }
   var UNO = '(?:espos[oa]|novi[oa]|mama|papa|madre|padre|herman[oa]|pareja|marido|mujer|senora?|suegr[oa]|cunad[oa]|abuel[oa]|ti[oa]|prim[oa]|hij[oa]|amig[oa]|sobrin[oa]|niet[oa]|wife|husband|partner|girlfriend|boyfriend|mom|dad|mother|father|son|daughter|brother|sister|friend)';
   var CRIO = '(?:ninos?|ninas?|patoj[oa]s?|hij[oa]s?|nen[eao]s?|chiquitos?|bebes?|kids?|children|child|아이|애들)';
+  var GENTES = '(?:cuat[ea]s?|compas?|compañer[oa]s?|companer[oa]s?|amig[oa]s?|prim[oa]s?|herman[oa]s?|sobrin[oa]s?|niet[oa]s?|personas?|invitad[oa]s?|acompanantes?|gente|patoj[oa]s?|ninos?|ninas?|hij[oa]s?)';
   function limpia(txt) {
     var s = ' ' + llano(txt).replace(/https?:\S+/g, ' ').replace(/\s+/g, ' ') + ' ';
     /* Lo que llevan no se cuenta como gente: "llevo el pastel de 3 pisos". */
-    return s.replace(/\b(?:llev(?:o|amos|are|aremos)|traigo|pongo|ponemos)\b(?! (?:a |mis? |con ))[^,.;!]*?(?=[,.;!]|$| y (?:somos|vamos|voy|llego|llegamos)\b)/g, ' ');
+    return s.replace(/\b(?:llev(?:o|amos|are|aremos)|traigo|pongo|ponemos)\b(?! (?:a |mis? |con |(?:un|una|dos|tres|cuatro|cinco|seis|\d{1,2}) (?:cuat[ea]s?|compas?|companer[oa]s?|amig[oa]s?|prim[oa]s?|herman[oa]s?|sobrin[oa]s?|niet[oa]s?|personas?|invitad[oa]s?|acompanantes?|patoj[oa]s?|ninos?|ninas?|hij[oa]s?)\b))[^,.;!]*?(?=[,.;!]|$| y (?:somos|vamos|voy|llego|llegamos)\b)/g, ' ');
   }
   function gente(txt) {
     var s = limpia(txt), m, k = 0, a = 0, tot = 0;
@@ -104,6 +117,9 @@
     /* Si se corrige en el mismo mensaje, vale el último número: "éramos 5 pero solo vamos 3". */
     var co = re('(?:\\bsolo (?:vamos |somos |llegamos )?|o sea,? |\\bahora (?:somos )?|now it\'?s |mejor )' + N).exec(s) || /했는데.*?(\d{1,2}|한|두|세|네|다섯)\s?명/.exec(s);
     if (co && tot) { tot = n(co[1]); k = 0; } else if (co && !tot) { tot = n(co[1]); m = co; }
+    /* "llevo 2 cuates": son gente. */
+    if (!tot && !k && (m = re('\\bllev(?:o|are)\\s+' + N + ' ' + GENTES).exec(s))) return { a: n(m[1]) + 1, k: 0, claro: false, u: 1 };
+    if (!tot && !k && /\b(?:voy|llego|ire|llegare|vengo)\b[^,.\d]{0,12}\bsol(?:o|a|ito|ita)\b(?! (?:por|un|una|con|a)\b)/.test(s) && !/\bno (?:voy|llego|ire|llegare|vengo)\b/.test(s)) return { a: 1, k: 0, claro: true, exp: true };
     /* "llego con 3": quien escribe más tres. */
     if (!tot && !k && (m = re('\\b(?:llego|voy|ire|llegare|asistire|caigo|cuent\\w+ conmigo|coming|yo)\\b[^.,\\d]{0,14}\\b(?:con|with|y|mas) (?:mis |los |las |otr[oa]s )?' + N).exec(s))) return { a: n(m[1]) + 1, k: 0, claro: false, u: 1 };
     if (tot > 0) {
@@ -161,7 +177,7 @@
   /* Lo que dice que trae: "llevo hielo, tamales y pastel" son tres cosas. `sale` es el pedazo del mensaje que habla de eso. */
   function trozo(txt) {
     var m = /\b(?:llev(?:o|amos|are|aremos|aré)|traigo|pongo|ponemos)\s+(?:yo\s+)?([^\n.;!?]{3,140})/i.exec(txt) || /(?:i['’]?ll|we['’]?ll|can) bring\s+([^\n.;!?]{3,140})/i.exec(txt); if (!m) return null;
-    if (/^(?:a |mis? |nuestr\w+ |my |our )/i.test(m[1])) return null;
+    if (/^(?:a |mis? |nuestr\w+ |my |our )/i.test(m[1]) || new RegExp('^(?:un|una|dos|tres|cuatro|cinco|seis|\\d{1,2}) ' + GENTES + '\\b').test(llano(m[1]))) return null;
     var par = m[1].replace(/\bplatos y vasos\b/i, 'platos&vasos').replace(/\bplates and cups\b/i, 'plates&cups').split(/(,\s*(?:y |and )?| y | e | and )/i), out = [], largo = 0, i;
     for (i = 0; i < par.length; i += 2) {
       var c = par[i].trim(), l = llano(c);
@@ -179,7 +195,7 @@
     var orden = [], por = {}, preg = [], ms = mensajes(t);
     function pone(k, x) { if (!(k in por)) orden.push(k); por[k] = x; }
     ms.forEach(function (m, i) {
-      var c = /#r=([A-Za-z0-9_-]{8,})/.exec(m.t), k = m.n ? 'n' + llano(m.n) : 's' + i, r;
+      var c = /#r=([A-Za-z0-9_-]{8,})/.exec(m.t), k = m.n ? 'n' + nombre(m.n) : 's' + i, r;
       if (c) {
         r = raiz.Enlace.leerRespuesta(c[1]);
         if (r) { r.enlace = true; r.h = m.h || ''; if (!m.n) k = 'g' + r.ev + r.g; var v = por[k]; if (v && v.enlace && v.g !== r.g) k = 'g' + r.ev + r.g; if (!(por[k] && por[k].enlace && por[k].ts > r.ts)) pone(k, r); return; }
@@ -203,5 +219,5 @@
     });
     var sal = orden.map(function (k) { return por[k]; }); sal.preguntas = preg; return sal;
   }
-  raiz.Leer = { leer: leer, llano: llano, mensajes: mensajes, sentido: sentido, gente: gente };
+  raiz.Leer = { leer: leer, nombre: nombre, llano: llano, mensajes: mensajes, sentido: sentido, gente: gente };
 })(typeof window === 'undefined' ? globalThis : window);

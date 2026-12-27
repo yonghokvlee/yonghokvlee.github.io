@@ -18,7 +18,7 @@
     (raiz.crypto || {}).getRandomValues ? raiz.crypto.getRandomValues(v) : v.forEach(function (_, i) { v[i] = Math.random() * 256; });
     for (var i = 0; i < n; i++) r += a[v[i] % 32]; return r;
   }
-  var TIPOS = ['cumple', 'xv', 'bautizo', 'comunion', 'baby', 'boda', 'comida', 'otra'];
+  var TIPOS = ['cumple', 'xv', 'bautizo', 'comunion', 'baby', 'boda', 'comida', 'otra', 'aniv'];
   var DIS = ['numero', 'picado', 'serpentina', 'disco', 'mantel', 'rosas', 'agua', 'tendedero', 'foto', 'trigo', 'futbol', 'dino'];
   var IDI = ['es', 'en', 'ko'], RES = ['si', 'tal', 'no'];
   function fechaOk(d) { return /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(new Date(d + 'T12:00:00')); }

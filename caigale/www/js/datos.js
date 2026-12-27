@@ -28,7 +28,13 @@
     f.inv.forEach(function (p) { c.g[p.r].push(p); if (p.r === 'si') { if (p.u) { c.u += p.a; c.k += p.k; } else { c.a += p.a; c.k += p.k; } } else if (p.r === 'tal') c.tal += Math.max(1, p.a + p.k); });
     c.n = c.a + c.k + c.u; return c;
   }
-  function cosa(s) { s = Leer.llano(s).replace(/\s*[,(:].*$/, '').replace(/^\s*(?:\d+|un|una|unas|unos|dos|tres)?\s*(?:ollas?|libras?|bolsas?|cajas?|docenas?|litros?|paquetes?|platos?|bandejas?|bags?|boxes|box|pounds?|dozen|trays?|pots?) (?:de|of) /, '').replace(/^\s*(?:\d+|un|una|unos|unas|el|la|los|las|mi|mis|a|some|the)\s+/, '').trim(); return /^(?:(?:las? )?aguas?|aguas? gaseosas?|gaseosas?|refrescos?|sodas?|bebidas?|drinks|soft drinks|음료수?)$/.test(s) ? 'bebidas' : s; }
+  var DIC = null;
+  /* "Hielo", "Ice" y "얼음" son lo mismo aunque la invitación cambie de idioma. */
+  function cosa(s) {
+    if (!DIC) { DIC = {}; var C = (raiz.Textos || {}).COSAS || {}; Object.keys(C).forEach(function (k) { C[k].forEach(function (c) { c.forEach(function (x) { DIC[cosa1(x)] = cosa1(c[0]); }); }); }); }
+    s = cosa1(s); return DIC[s] || s;
+  }
+  function cosa1(s) { s = Leer.llano(s).replace(/\s*[,(:].*$/, '').replace(/^\s*(?:\d+|un|una|unas|unos|dos|tres)?\s*(?:ollas?|libras?|bolsas?|cajas?|docenas?|litros?|paquetes?|platos?|bandejas?|bags?|boxes|box|pounds?|dozen|trays?|pots?) (?:de|of) /, '').replace(/^\s*(?:\d+|un|una|unos|unas|el|la|los|las|mi|mis|a|some|the)\s+/, '').trim(); return /^(?:(?:las? )?aguas?|aguas? gaseosas?|gaseosas?|refrescos?|sodas?|bebidas?|drinks|soft drinks|음료수?)$/.test(s) ? 'bebidas' : s; }
   function igual(a, b) { a = cosa(a); b = cosa(b); return a === b || a + 's' === b || b + 's' === a || a + 'es' === b || b + 'es' === a; }
   /* Lo pedido más lo que ofrecieron sin que se pidiera. */
   function cosas(f) {
@@ -39,19 +45,22 @@
     });
     return l;
   }
+  function nombreN(s) { return Leer.nombre(s).replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim(); }
   function llanoN(s) { return Leer.llano(s).replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim(); }
   /* A quién corresponde una respuesta: mismo teléfono, mismo nombre, o el único
      pendiente de la lista con ese primer nombre. */
   function quien(f, r) {
-    var p, x = llanoN(r.n);
+    var p, x = nombreN(r.n);
     if (r.g && (p = f.inv.filter(function (i) { return i.g === r.g; })[0])) return p;
     if (!x) return null;
-    p = f.inv.filter(function (i) { return llanoN(i.n) === x && !(i.g && r.g); }); if (p.length === 1) return p[0]; if (p.length > 1) return null;
+    p = f.inv.filter(function (i) { return nombreN(i.n) === x && !(i.g && r.g); }); if (p.length === 1) return p[0]; if (p.length > 1) return null;
     p = f.inv.filter(function (i) { return i.r === '?' && parecido(i.n, r.n); });
     return p.length === 1 ? p[0] : null;
   }
+  /* "Mamá" y "Lesbia mamá de Ian" no son la misma. */
+  var FAM = /^(?:mama|papa|mami|papi|tia|tio|don|dona|sra?|senora?|seno|abuel[oa]|suegr[oa]|prim[oa]|herman[oa]|espos[oa]|familia|fam|de|del|la|el|los|las|mi|y|mom|dad|aunt|uncle|the|family)$/;
   /* "Rosa" y "Tía Rosa": todas las palabras de uno están en el otro. */
-  function parecido(a, b) { a = llanoN(a).split(' '); b = llanoN(b).split(' '); if (a.length > b.length) { var c = a; a = b; b = c; } return !!a[0] && a.every(function (w) { return b.indexOf(w) >= 0; }); }
+  function parecido(a, b) { a = llanoN(a).split(' '); b = llanoN(b).split(' '); if (a.join() !== b.join() && [a, b].some(function (l) { return l.every(function (w) { return FAM.test(w); }); })) return false; if (a.length > b.length) { var c = a; a = b; b = c; } return !!a[0] && a.every(function (w) { return b.indexOf(w) >= 0; }); }
   /* ¿Podría ser alguien que ya contestó? "Glenda Pérez" y "Glenda". Se pregunta, no se adivina. */
   function posibles(f, r) { if (!llanoN(r.n) || quien(f, r)) return []; return f.inv.filter(function (i) { return parecido(i.n, r.n) && !(i.g && r.g); }).slice(0, 4); }
   /* Fecha del mensaje copiado. El teléfono puede ponerla día/mes o mes/día: se toma la que no quede en el futuro. */
@@ -73,11 +82,13 @@
     var n = p.a + p.k; if (n > 0 && ((r.sin && !r.tocada) || (r.u && n === r.a + r.k))) { o.a = p.a; o.k = p.k; o.u = p.u; }
     if (!o.t.length) o.t = (p.t || []).slice(); if (!o.nota) o.nota = p.nota || ''; return o;
   }
+  /* Quien avisa que no viene deja de contar como llegado. */
+  function noVino(p) { delete p.ya; delete p.yaD; delete p.eraR; delete p.eraV; }
   function anota(f, r, p) {
     if (p !== 0) p = p || quien(f, r); if (p && r.enlace !== undefined && r.g && p.g === r.g && r.ts && p.ts && r.ts < p.ts) return null;
     if (!p) { p = { id: Enlace.id(6) }; f.inv.push(p); }
-    if (r.g) p.g = r.g; if (!p.n || (r.n.length > p.n.length && llanoN(r.n) !== llanoN(p.n))) p.n = r.n; var o = junta(p.r && p.r !== '?' ? p : null, r); p.r = o.r; p.a = o.a; p.k = o.k; p.u = o.u; p.t = o.t; p.nota = o.nota; if (r.ts) p.ts = r.ts; if (vieja(f, r) && r.r !== 'no') p.viejo = true; else delete p.viejo; delete p.man;
+    if (r.g) p.g = r.g; if (!p.n || (r.n.length > p.n.length && llanoN(r.n) !== llanoN(p.n))) p.n = r.n; var o = junta(p.r && p.r !== '?' ? p : null, r); p.r = o.r; p.a = o.a; p.k = o.k; p.u = o.u; p.t = o.t; p.nota = o.nota; if (r.ts) p.ts = r.ts; if (vieja(f, r) && r.r !== 'no') p.viejo = true; else delete p.viejo; delete p.man; if (p.r === 'no') noVino(p);
     return p;
   }
-  raiz.Datos = { todo: todo, guarda: guarda, foto: foto, mia: mia, una: una, cuenta: cuenta, cosas: cosas, pone_al_dia: pone_al_dia, borrador: borrador, parecido: parecido, quien: quien, anota: anota, junta: junta, posibles: posibles, firma: firma, igual: igual };
+  raiz.Datos = { todo: todo, guarda: guarda, foto: foto, mia: mia, una: una, cuenta: cuenta, cosas: cosas, pone_al_dia: pone_al_dia, borrador: borrador, parecido: parecido, quien: quien, anota: anota, noVino: noVino, junta: junta, posibles: posibles, firma: firma, igual: igual };
 })(window);

@@ -9,10 +9,10 @@
   var fotoImg = {};      /* fotos ya abiertas */
   var invitado = null;   /* lo que contesta el invitado */
   var chat = null;       /* solo en la prueba */
-  var TIPO_DIS = { cumple: 'numero', xv: 'rosas', bautizo: 'agua', comunion: 'trigo', baby: 'tendedero', boda: 'rosas', comida: 'mantel', otra: 'serpentina' };
+  var TIPO_DIS = { cumple: 'numero', xv: 'rosas', bautizo: 'agua', comunion: 'trigo', baby: 'tendedero', boda: 'rosas', aniv: 'rosas', comida: 'mantel', otra: 'serpentina' };
   var ORDEN = {
     cumple: ['numero', 'dino', 'futbol', 'picado', 'serpentina', 'disco', 'foto', 'mantel'], xv: ['rosas', 'foto', 'disco', 'picado'], bautizo: ['agua', 'rosas', 'foto', 'picado'], comunion: ['trigo', 'agua', 'rosas', 'foto'],
-    baby: ['tendedero', 'picado', 'serpentina', 'foto'], boda: ['rosas', 'foto', 'picado', 'serpentina'], comida: ['mantel', 'picado', 'serpentina'], otra: ['serpentina', 'picado', 'disco', 'mantel', 'futbol', 'foto']
+    baby: ['tendedero', 'picado', 'serpentina', 'foto'], boda: ['rosas', 'foto', 'picado', 'serpentina'], aniv: ['rosas', 'foto', 'disco', 'picado', 'serpentina'], comida: ['mantel', 'picado', 'serpentina'], otra: ['serpentina', 'picado', 'disco', 'mantel', 'futbol', 'foto']
   };
   var PAISES = [['502', 'Guatemala', 8, 8, 'GT'], ['1', 'USA / Canadá', 10, 10, 'US'], ['52', 'México', 10, 10, 'MX'], ['503', 'El Salvador', 8, 8, 'SV'], ['504', 'Honduras', 8, 8, 'HN'], ['505', 'Nicaragua', 8, 8, 'NI'], ['506', 'Costa Rica', 8, 8, 'CR'], ['507', 'Panamá', 7, 8, 'PA'], ['57', 'Colombia', 10, 10, 'CO'], ['34', 'España', 9, 9, 'ES'], ['82', '대한민국', 9, 11, 'KR'], ['', '+', 8, 15]];
 
@@ -127,12 +127,12 @@
 
   /* ---------- crear ---------- */
   V.tipos = function () {
-    return barra(t('que')) + '<main class="tipos">' + E.TIPOS.map(function (k) { var f = { id: 't', tipo: k, dis: TIPO_DIS[k], v: { boda: 1 }[k] || 0, idioma: IDIOMA, edad: k === 'cumple' ? '7' : '' }; return '<button data-a="tipo" data-v="' + k + '">' + lien('t' + k, f, 1) + '<span>' + t('t_' + k) + '</span></button>'; }).join('') + '</main>';
+    return barra(t('que')) + '<main class="tipos">' + ['cumple', 'xv', 'bautizo', 'comunion', 'baby', 'boda', 'aniv', 'comida', 'otra'].map(function (k) { var f = { id: 't', tipo: k, dis: TIPO_DIS[k], v: { boda: 1, aniv: 2 }[k] || 0, idioma: IDIOMA, edad: k === 'cumple' ? '7' : '' }; return '<button data-a="tipo" data-v="' + k + '">' + lien('t' + k, f, 1) + '<span>' + t('t_' + k) + '</span></button>'; }).join('') + '</main>';
   };
   function campo(id, et, inp, op) { return '<div class="campo" id="c-' + id + '"><label for="' + id + '">' + et + (op ? ' <small>' + t('opcional') + '</small>' : '') + '</label>' + inp + '<p class="mal" id="m-' + id + '" hidden></p></div>'; }
   function entra(id, extra) { return '<input id="' + id + '" data-f="' + id + '" value="' + esc(b[id]) + '" ' + (extra || '') + '>'; }
   V.crear = function () {
-    var et = b.tipo === 'cumple' ? 'l_nombre' : b.tipo === 'baby' ? 'l_baby' : b.tipo === 'boda' ? 'l_boda' : (b.tipo === 'comida' || b.tipo === 'otra') ? 'l_comida' : 'l_festejado';
+    var et = b.tipo === 'cumple' ? 'l_nombre' : b.tipo === 'baby' ? 'l_baby' : b.tipo === 'boda' ? 'l_boda' : b.tipo === 'aniv' ? 'l_aniv' : (b.tipo === 'comida' || b.tipo === 'otra') ? 'l_comida' : 'l_festejado';
     var formal = /^(xv|bautizo|comunion|boda)$/.test(b.tipo), det = b.nota || b.ropa || b.antes || b.mapa || b.frase || ruta.det;
     return barra(t('t_' + b.tipo), '<div class="chiquita" aria-hidden="true">' + lien('b2', b, 1) + '</div>') + '<main class="crear"><div class="vista"' + (b.dis === 'foto' ? ' data-a="abre-foto"' : ' data-a="ir-datos"') + '>' + lien('b', b, 1) + '</div><div class="forma">' +
       '<div class="tira" role="group" aria-label="' + t('diseno') + '">' + ORDEN[b.tipo].map(function (d) { return '<button data-a="dis" data-v="' + d + '" aria-pressed="' + (b.dis === d) + '">' + lien('d-' + d, Object.assign({}, b, { id: 'x', dis: d, v: b.tipo === 'boda' && d === 'rosas' ? 1 : 0, nombre: '', lugar: '', dia: '', hora: '', frase: '', edad: b.tipo === 'cumple' ? '7' : '' }), 1) + '<span>' + t('d_' + d) + '</span></button>'; }).join('') + '</div><div id="disenos">' + disenos() + '</div>' +
@@ -169,7 +169,7 @@
     }).join('') + '</ul><form class="enlinea" data-s="otra"><label class="oculto" for="otra">' + t('otra_cosa') + '</label><input id="otra" maxlength="60" autocomplete="off" placeholder="' + t('ej_cosa') + '"><button class="chico">' + t('agregar') + '</button></form></main>' +
       '<div class="abajo">' + (b.cosas.length ? '<button class="grande" data-a="traer-si">' + t(b._ed ? 'guardar' : 'si_traer') + '</button>' : '<button class="grande" data-a="traer-no">' + t('nada') + '</button>') + '</div>';
   };
-  function contador(a, v, n, et, min, cas, max) { return '<span class="cont"><button type="button" data-a="' + a + '" data-v="' + esc(v) + '" data-d="-1"' + (n <= (min == null ? 1 : min) ? ' disabled' : '') + ' aria-label="' + t('menos') + '">' + icono('menos') + '</button>' + (cas ? '<input class="num" inputmode="numeric" maxlength="4" data-num="' + a + '" data-v="' + esc(v) + '" id="num-' + a + '-' + esc(v) + '" aria-label="' + (cas === true ? t('cuantos') : cas) + '" value="' + n + '">' : '<output aria-live="polite">' + n + (et ? '<small> ' + et + '</small>' : '') + '</output>') + '<button type="button" data-a="' + a + '" data-v="' + esc(v) + '" data-d="1"' + (max != null && n >= max ? ' disabled' : '') + ' aria-label="' + t('mas') + '">' + icono('mas') + '</button></span>'; }
+  function contador(a, v, n, et, min, cas, max) { return '<span class="cont"><button type="button" data-a="' + a + '" data-v="' + esc(v) + '" data-d="-1"' + (n <= (min == null ? 1 : min) ? ' disabled' : '') + ' aria-label="' + t('menos') + '">' + icono('menos') + '</button>' + (cas ? '<input class="num" inputmode="numeric" maxlength="6" data-num="' + a + '" data-v="' + esc(v) + '" id="num-' + a + '-' + esc(v) + '" aria-label="' + (cas === true ? t('cuantos') : cas) + '" value="' + n + '">' : '<output aria-live="polite">' + n + (et ? '<small> ' + et + '</small>' : '') + '</output>') + '<button type="button" data-a="' + a + '" data-v="' + esc(v) + '" data-d="1"' + (max != null && n >= max ? ' disabled' : '') + ' aria-label="' + t('mas') + '">' + icono('mas') + '</button></span>'; }
 
   /* ---------- mandar ---------- */
   function corto(u) { return esc(u.replace('https://', '').slice(0, 34)) + '…'; }
@@ -186,7 +186,7 @@
   function queCambio(f) { var q = f.que || [], i = f.idioma; if (!q.length) return t('msg_cambio', 0, i); return t(q.length > 1 ? 'cambio2' : 'cambio1', { x: lista(q.map(function (k) { return t('c_' + k, 0, i); }), i) }, i).replace(/^./, function (c) { return c.toUpperCase(); }).replace(/(날짜|장소)이 /, '$1가 '); }
   function textoMsg(f) {
     var i = f.idioma, d = textoCartel(f);
-    return (f.cambio ? queCambio(f) + '\n' : '') + titulo(f) + (d.edadTxt ? ', ' + t(+f.edad === 1 ? 'edad_1' : 'edad_m', { n: f.edad }, i) : '') + '\n' + (d.misa ? d.misa + '\n' : '') + d.cuando + '\n' + d.lugar + (f.ropa ? '\n' + t('l_ropa', 0, i) + ': ' + f.ropa : '') + '\n\n' + t(f.cambio ? f.suave ? 'msg3' : 'msg2' : 'msg', 0, i);
+    return (f.cambio ? queCambio(f) + '\n' : '') + titulo(f) + (d.edadTxt ? ', ' + t(+f.edad === 1 ? 'edad_1' : 'edad_m', { n: f.edad }, i) : '') + '\n' + (d.misa ? d.misa + '\n' : '') + d.cuando + '\n' + d.lugar + (f.ropa ? '\n' + t('l_ropa', 0, i) + ': ' + f.ropa : '') + (E.limpio(f.nota, 200) ? '\n' + E.limpio(f.nota, 200) : '') + '\n\n' + t(f.cambio ? f.suave ? 'msg3' : 'msg2' : 'msg', 0, i);
   }
   V.mandar = function () {
     var f = D.una(ruta.id), d = D.todo(), p = f.tel ? paisDe(f.tel) : [d.pais, d.tel];
@@ -244,7 +244,7 @@
     function grupo(k, et) { var g = c.g[k].slice().sort(function (a, b) { return a.n.localeCompare(b.n, IDIOMA); }); if (!g.length) return ''; return '<section class="grupo"><h2>' + t(et) + (k === 'si' ? '' : ' <span>' + (k === 'tal' ? c.tal : g.length) + (IDIOMA === 'ko' ? '명' : '') + '</span>') + '</h2>' + (k === 'si' && llega ? '<p class="nota">' + t('llegada') + '</p>' : '') + '<ul class="gente">' + g.map(function (p) { var s = [p.viejo ? t('reconf') : '', k === '?' && enRev(f, p) ? t('por_rev') : '', (k === 'si' && p.k && !p.u) || (k === 'tal' && p.k && !p.u) ? gente(p.a, p.k) : '', p.t && p.t.length && /si|tal/.test(k) ? t('trae', { x: lista(p.t.map(tcm()), IDIOMA) }) : ''].filter(Boolean).join(' · '); return '<li data-n="' + esc(Leer.llano(p.n)) + '">' + (/si|tal/.test(k) && llega ? '<button class="ya" data-a="ya" data-id="' + p.id + '" aria-pressed="' + !!p.ya + '" aria-label="' + esc(t('llego', { x: p.n })) + '"><i>' + icono('check') + '</i></button>' : '') + '<button data-a="persona" data-id="' + p.id + '"><span><b>' + esc(p.n) + '</b>' + (s ? '<span>' + esc(s) + '</span>' : '') + (p.nota ? '<q>' + esc(p.nota) + '</q>' : '') + '</span>' + (k === 'si' || k === 'tal' ? '<em>' + Math.max(1, p.a + p.k) + '</em>' : icono('flecha')) + '</button></li>'; }).join('') + '</ul></section>'; }
     return '<div class="tope" ' + pone(f) + '><header class="barra"><button data-a="casa" class="redondo" aria-label="' + t('inicio') + '">' + icono('atras') + '</button><span></span><button class="redondo" data-a="editar" aria-label="' + t('editar') + '">' + icono('lapiz') + '</button></header>' +
       '<div class="res"><div><h1>' + esc(nombreF(f)) + '</h1><p>' + X.dia(f.dia, IDIOMA) + ', ' + X.hora(f.hora, IDIOMA) + '<br>' + (d < 0 ? t('paso') : d === 0 ? t('hoy') : d === 1 ? t('manana') : t('faltan_d', { n: d })) + '</p></div><button data-a="a-mandar" aria-label="' + t('mandar') + '">' + lien('f', f) + '</button></div>' +
-      '<p class="cuantos' + (c.n > 999 ? ' muchos' : '') + '"><b>' + c.n + myong() + '</b><span>' + t(c.n === 1 ? 'personas_1' : 'personas') + (c.n ? '<small>' + (c.k ? [gente(c.a, c.k), c.u ? t('sin_det', { n: c.u }) : ''].filter(Boolean).join(', ') : '') + '</small>' : '') + (c.tal ? '<small>' + t('y_tal', { n: c.tal }) + '</small>' : '') + (vj ? '<small><b>' + t('reconf_n', { n: c.n - vj, m: c.n }) + '</b></small>' : '') + (llega && c.n ? '<small><b>' + t('llegaron', { n: ya, m: c.n }) + '</b></small>' : '') + '</span></p>' +
+      '<p class="cuantos' + (c.n > 999 ? ' muchos' : '') + (c.n > 99 ? ' ancho' : '') + '"><b>' + c.n + myong() + '</b><span>' + t(c.n === 1 ? 'personas_1' : 'personas') + (c.n ? '<small>' + (c.k ? [gente(c.a, c.k), c.u ? t('sin_det', { n: c.u }) : ''].filter(Boolean).join(', ') : '') + '</small>' : '') + (c.tal ? '<small>' + t('y_tal', { n: c.tal }) + '</small>' : '') + (vj ? '<small><b>' + t('reconf_n', { n: c.n - vj, m: c.n }) + '</b></small>' : '') + (llega && c.n ? '<small><b>' + t('llegaron', { n: ya, m: c.n }) + '</b></small>' : '') + '</span></p>' +
       '<div class="acc"><button data-a="a-mandar">' + icono('enviar') + t('mandar') + '</button><button data-a="pegar">' + icono('mas') + t('ag_resp') + '</button></div></div>' +
       '<main class="cuerpo">' + (f.antesDe && (f.suave || !f.inv.length || f.inv.some(function (p) { return p.viejo || p.r === '?'; })) ? '<button class="pend aviso2" data-a="a-mandar"><span>' + t(f.suave ? 'reenviar2' : 'reenviar') + '</span>' + icono('flecha') + '</button>' : '') + pend(f, c, co) + (nada && !(f.rev || []).length ? '<div class="vacio"><h2>' + t('vacio_t') + '</h2><p>' + t('vacio') + '</p><p>' + t('vacio_2') + '</p><button class="chico" data-a="nombres">' + t('lista_n') + '</button></div>' : '') +
       (f.inv.length > 11 ? '<label class="oculto" for="busca">' + t('busca') + '</label><input id="busca" type="search" autocomplete="off" placeholder="' + t('busca') + '"><p class="nota" id="nadie" hidden>' + t('nadie') + '</p>' : '') +
@@ -290,7 +290,8 @@
   });
   var ta = 0, quieto = 0, ult = null, deshace = null;
   function callaAviso() { clearTimeout(ta); $('#aviso').className = ''; deshace = null; }
-  function aviso(s, deshacer) { var a = $('#aviso'); deshace = deshacer || null; a.innerHTML = '<span>' + esc(s) + (deshacer ? '<button data-a="deshacer">' + t('deshacer') + '</button>' : '') + '</span>'; a.style.bottom = $('.hoja') ? ($('.hoja .pega') ? '96px' : '') : $('.abajo') ? '98px' : ''; a.className = 've'; clearTimeout(ta); ta = setTimeout(function () { a.className = ''; deshace = null; }, deshacer ? 8000 : 3200); }
+  function aviso(s, deshacer) { var a = $('#aviso'); deshace = deshacer || null; a.innerHTML = '<span>' + esc(s) + (deshacer ? '<button data-a="deshacer">' + t('deshacer') + '</button>' : '') + '</span>'; a.style.bottom = $('.hoja') ? ($('.hoja .pega') ? '96px' : '') : $('.abajo') ? '98px' : ''; a.className = 've'; clearTimeout(ta); ta = setTimeout(function () { var q = $('span', a).getBoundingClientRect(); if (deshacer) ido = { t: q.top, h: Date.now() + 900 }; a.className = ''; deshace = null; }, deshacer ? 8000 : 3200); }
+  var ido = null;
 
   var quitados = [];
   /* Si quitó a varios seguidos, cada "Deshacer" devuelve al último. */
@@ -329,8 +330,12 @@
   function dup(f, r) { var l = r.es ? [] : D.posibles(f, r); return l.length ? l : null; }
   function quienEs(f, r) { return r.pid ? f.inv.filter(function (x) { return x.id === r.pid; })[0] : r.pid === 0 ? null : D.quien(f, r); }
   /* Si ya estaba anotado y el mensaje no dice cuántos son, se propone el número que ya tenía. */
+  function suelta(r) {
+    if (r.a0 && !r.tocada) { r.a = r.a0[0]; r.k = r.a0[1]; r.u = r.a0[2]; r.duda = r.a0[3]; } else if (r.quek) { r.a += r.k; r.k = 0; r.u = r.a > 1 ? 1 : 0; }
+    r.a0 = null; r.igualq = 0; r.quek = 0;
+  }
   function encaja(f, r) { var q = r.n && quienEs(f, r); if (q && r.sin && !r.tocada && /si|tal/.test(r.r) && q.a + q.k > 0) { if (!r.a0) r.a0 = [r.a, r.k, r.u, r.duda]; r.a = q.a; r.k = q.k; r.u = q.u; r.igualq = 1; if (r.solo) r.duda = false; }
-    else if (q && r.u && !r.k && !r.tocada && q.k > 0 && !q.u && r.r !== 'no' && r.a > q.k) { r.quek = r.k = q.k; r.a -= q.k; r.u = 0; } }
+    else if (q && r.u && !r.k && !r.tocada && q.k > 0 && !q.u && r.r !== 'no' && r.a > q.k) { if (!r.a0) r.a0 = [r.a, r.k, r.u, r.duda]; r.quek = r.k = q.k; r.a -= q.k; r.u = 0; } }
   /* Lo que se está revisando se guarda aparte: si el teléfono cierra la app, vuelve en "Por revisar". */
   function respalda(f) { try { localStorage.setItem('caigale.l', JSON.stringify({ id: f.id, de: !!leidas.deRev, l: limpiaRev(leidas, true) })); } catch (_) {} }
   function rescata() {
@@ -346,11 +351,11 @@
       var q = r.n && r.r && quienEs(f, r), sino = [['si', 'viene1'], ['tal', 'talvez'], ['no', 'nopuede1']];
       return '<li class="' + (r.ok ? 'on' : '') + '"><button class="marca2" data-a="l-ok" data-v="' + i + '" aria-pressed="' + !!r.ok + '" aria-label="' + esc(r.n || t('sin_nombre')) + '"><i>' + icono('check') + '</i></button><div>' + (r.dice ? '<q>' + esc(r.dice) + '</q>' : '') + '<input data-l="' + i + '" id="l' + i + '" aria-label="' + t('nombre') + '" value="' + esc(r.n) + '" placeholder="' + (r._tel ? esc(r._tel) + ' · ' : '') + t('sin_nombre') + '" maxlength="80">' +
         '<div class="mini"><select data-lr="' + i + '" id="lr' + i + '" aria-label="' + t('g_viene') + '">' + (r.r ? '' : '<option value="">' + t('g_viene') + '</option>') + sino.map(function (o) { return '<option value="' + o[0] + '"' + (r.r === o[0] ? ' selected' : '') + '>' + t(o[1]) + '</option>'; }).join('') + '</select>' + (r.r === 'si' || r.r === 'tal' ? contador('l-n', i, r.cero ? '?' : (r.a + r.k) + (r.duda ? '?' : ''), '', 1, true) : '') + '</div>' +
-        (r._falta && !(r._falta === 'elija_r' ? r.r : r.n) ? '<small class="ojo">' + t(r._falta) + '</small>' : '') + (r._d ? '<p class="misma">' + t('misma') + '</p><div class="dosb">' + r._d.map(function (q) { return '<button class="chico" data-a="l-es" data-v="' + i + '" data-d="' + q.id + '">' + esc(q.n) + ' (' + estado(q) + ')</button>'; }).join('') + '<button class="chico" data-a="l-es" data-v="' + i + '" data-d="0">' + t('misma_no') + '</button></div>' : '') +
-        (r.duda && r.r && r.r !== 'no' ? '<small class="ojo">' + t(r.cero ? 'raro' : 'cuantos_son') + '</small>' + (r.cero || r._d || !r.n ? '' : '<button class="chico son" data-a="l-ok" data-v="' + i + '">' + icono('check') + t('si_son', { n: r.a + r.k }) + '</button>') : '') + (r.igualq && !r.tocada ? '<small>' + t('sinc') + '</small>' : '') + (r.k && !r.u ? '<small>' + gente(r.a, r.k) + (r.quek ? '. ' + t('se_queda', { n: r.quek }) : '') + '</small>' : '') + (r.t.length ? '<small>' + esc(t('trae', { x: lista(r.t.map(tcm()), IDIOMA) })) + '</small>' : '') + (r.es ? '<small>' + (r.pid && q ? t('es_q', { x: esc(q.n) + ' (' + estado(q) + ')' }) : t('es_nueva')) + '</small><button class="liga" data-a="l-otra" data-v="' + i + '">' + t('cambiar_q') + '</button>' : q && Leer.llano(q.n).trim() !== Leer.llano(r.n).trim() ? '<small>' + t('es_q', { x: esc(q.n) }) + '</small>' + (r.pid ? '' : '<button class="liga" data-a="l-es" data-v="' + i + '" data-d="0">' + t('no_es') + '</button>') : '') + (q && q.r !== '?' ? '<small>' + t(q.man ? 'corregida' : 'ya_esta') + ' (' + estado(q) + ')' + '</small>' : '') + (r.ok ? '' : '<button class="liga" data-a="l-x" data-v="' + i + '">' + t('descarta') + '</button>') + '</div></li>';
+        (r._falta && !(r._falta === 'elija_r' ? r.r : r.n) ? '<small class="ojo fa">' + t(r._falta) + '</small>' : '') + (r._d ? '<p class="misma">' + t('misma') + '</p><div class="dosb">' + r._d.map(function (q) { return '<button class="chico" data-a="l-es" data-v="' + i + '" data-d="' + q.id + '">' + esc(q.n) + ' (' + estado(q) + ')</button>'; }).join('') + '<button class="chico" data-a="l-es" data-v="' + i + '" data-d="0">' + t('misma_no') + '</button></div>' : '') +
+        (r.duda && r.r && r.r !== 'no' ? '<small class="ojo">' + t(r.cero ? 'raro' : 'cuantos_son') + '</small>' + (r.cero || r._d || !r.n ? '' : '<button class="chico son" data-a="l-ok" data-v="' + i + '">' + icono('check') + t('si_son', { n: r.a + r.k }) + '</button>') : '') + (q && q.man && !r.ok && !r.duda && !r._d && !r.cero ? '<button class="chico son" data-a="l-ok" data-v="' + i + '">' + icono('check') + t('si_cambia') + '</button>' : '') + (r.igualq && !r.tocada ? '<small>' + t('sinc') + '</small>' : '') + (r.k && !r.u ? '<small>' + gente(r.a, r.k) + (r.quek ? '. ' + t(r.quek === 1 ? 'se_queda1' : 'se_queda', { n: r.quek }) : '') + '</small>' : '') + (r.t.length ? '<small>' + esc(t('trae', { x: lista(r.t.map(tcm()), IDIOMA) })) + '</small>' : '') + (r.es ? '<small>' + (r.pid && q ? t('es_q', { x: esc(q.n) + ' (' + estado(q) + ')' }) : t('es_nueva')) + '</small><button class="liga" data-a="l-otra" data-v="' + i + '">' + t('cambiar_q') + '</button>' : q && Leer.nombre(q.n) !== Leer.nombre(r.n) ? '<small>' + t('es_q', { x: esc(q.n) }) + '</small>' + (r.pid ? '' : '<button class="liga" data-a="l-es" data-v="' + i + '" data-d="0">' + t('no_es') + '</button>') : q && q.r !== '?' && !r.enlace ? '<button class="liga" data-a="l-es" data-v="' + i + '" data-d="0">' + t('no_es') + '</button>' : '') + (q && q.r !== '?' ? '<small>' + t(q.man ? 'corregida' : 'ya_esta') + ' (' + estado(q) + ')' + '</small>' : '') + (r.ok ? '' : '<button class="liga" data-a="l-x" data-v="' + i + '">' + t('descarta') + '</button>') + '</div></li>';
     }
     var g = [[], [], []]; leidas.forEach(function (r, i) { g[r._g].push(fila(r, i)); }); var hay = g[1].length + g[2].length;
-    hoja(t('encontre'), (leidas.quitada && leidas.quitada.length ? '<p class="quitada">' + t('quitada') + (leidas.quitada.length > 1 ? ' (' + leidas.quitada.length + ')' : '') + ' <button class="liga" data-a="l-vuelve">' + t('deshacer') + '</button></p>' : '') + (leidas.ya ? '<p class="nota">' + t('ya_leidas', { n: leidas.ya }) + '</p>' : '') + [[1, 'dudosos'], [2, 'no_entendi'], [0, 'claras']].map(function (k) { return g[k[0]].length ? (hay ? '<h3>' + t(k[1]) + ' <span>' + g[k[0]].length + '</span></h3>' : '') + '<ul class="leidas">' + g[k[0]].join('') + '</ul>' : ''; }).join('') + (leidas.preguntas && leidas.preguntas.length ? '<p class="nota">' + t('preg') + '<br>' + leidas.preguntas.map(esc).join('<br>') + '</p>' : '') + (hay ? '<p class="nota">' + t('y_quedan') + '</p>' : '') + '<div class="pega"><p class="mal" id="sinmarca" role="alert" hidden>' + t('marque') + '</p><button class="grande" data-a="l-todo">' + (n ? t(n === 1 ? 'anotar' : 'anotar_n', { n: n }) : t(leidas.length ? 'anotar' : 'listo')) + '</button></div>').dataset.leidas = 1;
+    hoja(t('encontre'), (leidas.quitada && leidas.quitada.length ? '<p class="quitada">' + t('quitada') + (leidas.quitada.length > 1 ? ' (' + leidas.quitada.length + ')' : '') + ' <button class="liga" data-a="l-vuelve">' + t('deshacer') + '</button></p>' : '') + (leidas.ya ? '<p class="nota">' + t('ya_leidas', { n: leidas.ya }) + '</p>' : '') + [[1, 'dudosos'], [2, 'no_entendi'], [0, 'claras']].map(function (k) { return g[k[0]].length ? (hay ? '<h3>' + t(k[1]) + ' <span>' + g[k[0]].length + '</span></h3>' : '') + '<ul class="leidas">' + g[k[0]].join('') + '</ul>' : ''; }).join('') + (leidas.preguntas && leidas.preguntas.length ? '<p class="nota">' + t('preg') + '<br>' + leidas.preguntas.map(esc).join('<br>') + '</p>' : '') + (hay ? '<p class="nota">' + t('y_quedan') + '</p>' : '') + '<div class="pega"><p class="mal" id="sinmarca" role="alert" hidden>' + t('marque') + '</p><button class="grande" data-a="l-todo">' + (n ? t(n === 1 ? 'anotar_1' : 'anotar_n', { n: n }) : t(leidas.length ? 'anotar' : 'listo')) + '</button></div>').dataset.leidas = 1;
   }
 
   /* ---------- invitado ---------- */
@@ -406,7 +411,7 @@
   window.caigaleRecibe = recibe;
 
   /* ---------- acciones ---------- */
-  function nueva(tipo) { var a = b && !b._ed && b.id && !D.una(b.id) ? b : null; b = { id: E.id(6), tipo: tipo, dis: TIPO_DIS[tipo], v: { boda: 1 }[tipo] || 0, idioma: IDIOMA, nombre: '', edad: '', dia: '', hora: '', lugar: '', mapa: '', misa: '', ropa: '', nota: '', antes: '', frase: '', pide: false, cosas: [], tel: '', inv: [], fy: .3 };
+  function nueva(tipo) { var a = b && !b._ed && b.id && !D.una(b.id) ? b : null; b = { id: E.id(6), tipo: tipo, dis: TIPO_DIS[tipo], v: { boda: 1, aniv: 2 }[tipo] || 0, idioma: IDIOMA, nombre: '', edad: '', dia: '', hora: '', lugar: '', mapa: '', misa: '', ropa: '', nota: '', antes: '', frase: '', pide: false, cosas: [], tel: '', inv: [], fy: .3 };
     /* Si volvió a escoger el tipo de fiesta, lo que ya había escrito sigue ahí. */
     if (a) { ['nombre', 'dia', 'hora', 'lugar', 'mapa', 'ropa', 'nota', 'antes', 'idioma'].concat(a.tipo === tipo ? ['edad', 'misa', 'frase', 'dis', 'v', 'cosas', 'pide', 'fy', 'id'] : []).forEach(function (k) { if (a[k] !== undefined) b[k] = a[k]; }); } }
   function borra() { if (b && (b.nombre || b.lugar || b.dia)) D.borrador({ b: b }); }
@@ -432,14 +437,14 @@
     nueva: function () { ir('tipos'); }, tipo: function (e) { nueva(e.dataset.v); ir('crear'); },
     dis: function (e) { b.dis = e.dataset.v; refresca(); }, col: function (e) { b.v = +e.dataset.v; refresca(); },
     fy: function (e) { b.fy = Math.max(0, Math.min(1, (b.fy == null ? .3 : b.fy) - e.dataset.v * .15)); refresca(); },
-    detalles: function () { var y = scrollY; ruta.det = 1; pinta(); scrollTo(0, y); },
+    detalles: function () { var y = scrollY, e = $('.campo .mal:not([hidden])'); ruta.det = 1; pinta(); if (e) valida(); scrollTo(0, y); },
     'crear-ok': function () {
       /* Si todavía no llegó a los datos, primero se los enseña; los avisos en rojo vienen después. */
       if (!b._ed && !b.nombre && !b.dia && !b.hora && !b.lugar && !ruta.baja && $('#c-nombre').getBoundingClientRect().top > innerHeight * .55) { ruta.baja = 1; $('#c-nombre').scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
       if (!valida()) return; if (b._ed) sigue(); else ir('traer');
     },
     'ed-cosas': function () { if (valida()) ir('traer'); }, 'ed-si': function () { cierra(); if (ruta.p === 'traer') vuelcaOtra(); if (ruta.p === 'traer' || valida()) sigue(); }, 'ed-no': function () { D.borrador(null); b = null; cierra(); while (pila.length && ruta.p !== 'fiesta') ruta = pila.pop(); pinta(); },
-    cosa: function (e) { var n = e.dataset.v, i = b.cosas.findIndex(function (c) { return c.n === n; }); if (i < 0) b.cosas.push({ n: n, c: 1 }); else { b.cosas.splice(i, 1); (b._prop = b._prop || []).push(n); } borra(); var y = scrollY; pinta(); scrollTo(0, y); },
+    cosa: function (e) { var n = e.dataset.v, i = b.cosas.findIndex(function (c) { return c.n === n; }); var otro = i < 0 && b.cosas.filter(function (c) { return D.igual(c.n, n); })[0]; if (otro) { aviso(t('ya_cosa', { x: otro.n })); return; } if (i < 0) b.cosas.push({ n: n, c: 1 }); else { b.cosas.splice(i, 1); (b._prop = b._prop || []).push(n); } borra(); var y = scrollY; pinta(); scrollTo(0, y); },
     cc: function (e) { var c = b.cosas.filter(function (x) { return x.n === e.dataset.v; })[0]; c.c = Math.max(1, Math.min(20, c.c + +e.dataset.d)); var y = scrollY; pinta(); scrollTo(0, y); },
     'traer-si': function () { vuelcaOtra(); b.pide = b.cosas.length > 0; sigue(); }, 'traer-no': function () { vuelcaOtra(); b.pide = b.cosas.length > 0; sigue(); },
     'ver-inv': function () { var f = D.una(ruta.id); nuevoInvitado(E.leerInvitacion(E.invitacion(f)), true); ir('invitado'); },
@@ -452,9 +457,11 @@
     nombres: function () { hoja(t('lista_n'), '<p class="nota">' + t('lista_n2') + '</p><label class="oculto" for="noms">' + t('lista_n') + '</label><textarea id="noms" rows="8"></textarea><p class="mal" id="m-noms" role="alert" hidden>' + t('ponga_n') + '</p><button class="grande" data-a="nombres-ok">' + t('agregar') + '</button>'); $('#noms').focus(); },
     'nombres-ok': function () {
       var f = D.una(ruta.id), ya = [], nus = [], n = 0, tx = $('#noms').value; if (!E.limpio(tx, 80)) { var m = $('#m-noms'); m.hidden = false; $('#noms').focus(); return; }
+      /* Si lo que pegó son mensajes copiados del chat, se leen como respuestas. */
+      if (Leer.mensajes(tx).some(function (m) { return m.h; })) { hojaPegar(tx); A.leer(); return; }
       /* "Toño, Lencho y Mincho": en una lista con comas, la "y" también separa. */
-      tx.split(/\n/).map(function (l) { return /[,;]/.test(l) ? l.split(/[,;]/).map(function (q) { return /^\s*(?:(?:la|los|las) )?(?:familia|fam\b|los|las)/i.test(q) ? q : q.replace(/\s+(?:y|e|and)\s+/gi, ', '); }).join(',') : l; }).join('\n').split(/[\n,;]+/).forEach(function (l) { l = E.limpio(l.replace(/^[\s\-•*\d.)]+/, ''), 80); if (!l) return; if (f.inv.some(function (p) { return Leer.llano(p.n).trim() === Leer.llano(l).trim(); })) { ya.push(l); return; } n++; var ni = E.id(6); nus.push(ni); f.inv.push({ id: ni, n: l, r: '?', a: 0, k: 0, t: [] }); });
-      guarda(); cierra(); repinta(); if (!bien) return; aviso([n ? t(n > 1 ? 'agregados' : 'agregado1', { n: n }) : '', ya.length ? t('ya_lista', { x: lista(ya, IDIOMA) }) : ''].filter(Boolean).join('. '), n ? function () { var x = D.una(f.id); x.inv = x.inv.filter(function (p) { return nus.indexOf(p.id) < 0; }); } : null);
+      tx.split(/\n/).map(function (l) { return /[,;]/.test(l) ? l.split(/[,;]/).map(function (q) { return /^\s*(?:(?:la|los|las) )?(?:familia|fam\b|los|las)/i.test(q) ? q : q.replace(/\s+(?:y|e|and)\s+(?!(?:su |sus |la |los |las )?(?:familia|fam\b|hij|niñ|nin|espos|novi|compañ|señora|family|kids))/gi, ', '); }).join(',') : l; }).join('\n').split(/[\n,;]+/).forEach(function (l) { l = E.limpio(l.replace(/^[\s\-•*\d.)]+/, ''), 80); var nu = /^(.*\p{L}\S*)\s+\(?(\d{1,2})\)?$/u.exec(l), cu = nu && !/(?:zona|mesa|grado|casa|lote|sector)$/i.test(nu[1]) ? +nu[2] : 0; if (cu) l = nu[1]; if (!l) return; if (f.inv.some(function (p) { return Leer.nombre(p.n) === Leer.nombre(l); })) { ya.push(l); return; } n++; var ni = E.id(6); nus.push(ni); f.inv.push({ id: ni, n: l, r: '?', a: cu, u: cu > 1 ? 1 : 0, k: 0, t: [] }); });
+      guarda(); cierra(); repinta(); if (!bien) return; aviso([n ? t(n > 1 ? 'agregados' : 'agregado1', { n: n }) : '', ya.length ? t(ya.length > 1 ? 'ya_listas' : 'ya_lista', { x: lista(ya, IDIOMA) }) : ''].filter(Boolean).join('. '), n ? function () { var x = D.una(f.id); x.inv = x.inv.filter(function (p) { return nus.indexOf(p.id) < 0; }); } : null);
     },
     leer: function () {
       var x = $('#peg').value, f = D.una(ruta.id), todas = Leer.leer(x), v = f.vistos || [], ya = 0;
@@ -464,20 +471,20 @@
       function prepara(r) { r.n0 = r.n; var nom = !!r.n && !/^\+?[\d\s()-]+$/.test(r.n), q; if (!nom) { r._tel = r.n; r.n = ''; } q = nom && D.quien(f, r); encaja(f, r); r._g = !r.r ? 2 : r.duda || !nom || (q && q.man) ? 1 : 0; r.ok = !r._g; }
     },
     revisar: function () { var f = D.una(ruta.id); leidas = JSON.parse(JSON.stringify(f.rev || [])); leidas.deRev = true; hojaLeidas(f); },
-    'l-es': function (e) { var r = leidas[e.dataset.v], f = D.una(ruta.id); r.es = 1; r.pid = e.dataset.d === '0' ? 0 : e.dataset.d; encaja(f, r); r.ok = !r.duda && !!r.n && !r.cero; manten(function () { hojaLeidas(f); }); },
+    'l-es': function (e) { var r = leidas[e.dataset.v], f = D.una(ruta.id); suelta(r); r.es = 1; r.pid = e.dataset.d === '0' ? 0 : e.dataset.d; encaja(f, r); r.ok = !r.duda && !!r.n && !r.cero; manten(function () { hojaLeidas(f); }); },
     'l-x': function (e) {
       var i = +e.dataset.v, r = leidas.splice(i, 1)[0], f = D.una(ruta.id), deRev = leidas.deRev; visto(f, r); if (deRev) f.rev = limpiaRev(leidas, true); guarda();
       if (leidas.length) { (leidas.quitada = leidas.quitada || []).push([i, r]); manten(function () { hojaLeidas(f); }); return; }
       leidas = null; sueltaRespaldo(); cierra(); repinta(); aviso(t('quitada'), function () { f = D.una(f.id); f.rev = (f.rev || []).concat(limpiaRev([r])); });
     },
-    'l-otra': function (e) { var r = leidas[e.dataset.v]; delete r.es; delete r.pid; r.ok = false; if (r.igualq && !r.tocada) { r.igualq = 0; r.a = 1; r.k = 0; r.u = 0; } manten(function () { hojaLeidas(D.una(ruta.id)); }); },
+    'l-otra': function (e) { var r = leidas[e.dataset.v]; delete r.es; delete r.pid; r.ok = false; suelta(r); manten(function () { hojaLeidas(D.una(ruta.id)); }); },
     'l-vuelve': function () { var q = leidas.quitada.pop(); leidas.splice(Math.min(q[0], leidas.length), 0, q[1]); manten(function () { hojaLeidas(D.una(ruta.id)); }); },
     ya: function (e) { var f = D.una(ruta.id), p = f.inv.filter(function (x) { return x.id === e.dataset.id; })[0], q = ($('#busca') || {}).value; p.ya = !p.ya; callaAviso(); if (p.ya) { p.eraV = p.viejo; p.eraR = p.r; p.r = 'si'; if (!(p.a + p.k)) p.a = 1; delete p.viejo; } else { if (p.eraV) p.viejo = true; if (p.eraR) p.r = p.eraR; delete p.eraV; delete p.eraR; } guarda(); repinta(); if (q) { $('#busca').value = q; filtra(q); } },
     'l-ok': function (e) { var r = leidas[e.dataset.v]; if (r._d) return; if (r.cero && !r.ok) { $('#sinmarca').hidden = true; $('#num-l-n-' + e.dataset.v).focus(); return; } if (!r.ok && (!r.n || !r.r)) { r._falta = r.n ? 'elija_r' : 'falta_nombre'; manten(function () { hojaLeidas(D.una(ruta.id)); }); $((r.n ? '#lr' : '#l') + e.dataset.v).focus(); return; } r.ok = !r.ok; if (r.ok) r.duda = false; manten(function () { hojaLeidas(D.una(ruta.id)); }); },
     'l-n': function (e) { var r = leidas[e.dataset.v], d = +e.dataset.d; r.tocada = 1; r.cero = false; r.duda = false; r.ok = !!r.n && !!r.r; pon(r, 'n', r.a + r.k + d); manten(function () { hojaLeidas(D.una(ruta.id)); }); },
     'l-todo': function () {
       var f = D.una(ruta.id); if (leidas.some(function (r) { return r.ok && (r._enc || dup(f, r)); })) { leidas.forEach(function (r) { r._enc = 0; }); hojaLeidas(f); return; }
-      var l = leidas.filter(function (r) { return r.ok && r.n && r.r; }), antes = JSON.stringify({ i: f.inv, r: f.rev || [] }), deRev = leidas.deRev; if (!l.length && leidas.length) { var np = $('#sinmarca'); np.hidden = false; np.scrollIntoView({ block: 'nearest' }); return; } var q = leidas.filter(function (r) { return l.indexOf(r) < 0; });
+      var l = leidas.filter(function (r) { return r.ok && r.n && r.r; }), antes = JSON.stringify({ i: f.inv, r: f.rev || [] }), deRev = leidas.deRev; if (!l.length && leidas.length && leidas.every(function (r) { return !r.n || !r.r || r.cero; })) { leidas.forEach(function (r) { r._falta = !r.r && r.n ? 'elija_r' : !r.n ? 'falta_nombre' : ''; }); hojaLeidas(f); var pr = $('.fa') || $('.ojo'); if (pr) pr.closest('li').scrollIntoView({ block: 'center' }); return; } if (!l.length && leidas.length) { var np = $('#sinmarca'); np.hidden = false; np.scrollIntoView({ block: 'nearest' }); return; } var q = leidas.filter(function (r) { return l.indexOf(r) < 0; });
       var todas = limpiaRev(leidas, true), usados = [];
       l.forEach(function (r) { var p = quienEs(f, r); if (p && usados.indexOf(p.id) >= 0) p = r.pid = 0; p = D.anota(f, r, p || (r.pid === 0 ? 0 : undefined)); if (p) usados.push(p.id); visto(f, r); if (p && D.firma(r)) p.fir = (p.fir || []).concat(D.firma(r)); }); q.forEach(function (r) { visto(f, r); });
       f.rev = (leidas.deRev ? [] : f.rev || []).concat(limpiaRev(q)); leidas = null; sueltaRespaldo(); guarda(); cierra(); repinta(); if (l.length) { var id = f.id; if (bien) aviso(l.length === 1 ? (l[0].r === 'no' ? t('anot_no', { x: l[0].n }) : t('anotado', { n: l[0].n })) : t('anotados', { n: l.length }), function () { var x = D.una(id), y = JSON.parse(antes); x.inv = y.i; x.rev = (deRev ? [] : y.r).concat(todas); }); }
@@ -492,12 +499,12 @@
       per.n = E.limpio($('#pn').value, 80); if (!per.n) { var m = $('#m-pn'); m.textContent = t('falta_nombre'); m.hidden = false; $('#pn').focus({ preventScroll: true }); $('#pn').scrollIntoView({ block: 'center' }); return; }
       var ot = $('#pot'), x = ot ? E.limpio(ot.value, 60) : ''; if (x && !per.t.some(function (z) { return D.igual(z, x); })) per.t.push(x);
       var f = D.una(ruta.id), nv = per._nueva, yo = f.inv.filter(function (x) { return x.id === per.id; })[0];
-      var ig = f.inv.filter(function (x) { return x.id !== per.id && (nv ? D.parecido(x.n, per.n) : Leer.llano(x.n).trim() === Leer.llano(per.n).trim() && yo && yo.n !== per.n); });
+      var ig = f.inv.filter(function (x) { return x.id !== per.id && (nv ? D.parecido(x.n, per.n) : Leer.nombre(x.n) === Leer.nombre(per.n) && yo && yo.n !== per.n); });
       if (ig.length && !per._es) {
         if (!nv) { per._es = 'otra'; $('#m-pn').textContent = t('mismo_n'); $('#m-pn').hidden = false; $('#pn').scrollIntoView({ block: 'center' }); return; }
         $('#iguales').innerHTML = '<p class="misma">' + t('misma') + '</p><div class="dosb">' + ig.slice(0, 4).map(function (q) { return '<button class="chico" data-a="p-es" data-v="' + q.id + '">' + esc(q.n) + ' (' + estado(q) + ')</button>'; }).join('') + '<button class="chico" data-a="p-es" data-v="otra">' + t('misma_no') + '</button></div>'; $('#iguales').scrollIntoView({ block: 'center' }); return;
       }
-      if (/si|tal/.test(per.r) && !(per.a + per.k)) per.a = 1;
+      if (/si|tal/.test(per.r) && !(per.a + per.k)) per.a = 1; if (per.r === 'no') D.noVino(per);
       if (yo && yo.viejo && (per._rec || per.r !== yo.r || per.a !== yo.a || per.k !== yo.k)) delete per.viejo;
       var rec = per._rec; Object.keys(per).forEach(function (k) { if (k[0] === '_') delete per[k]; }); per.man = 1;
       if (yo) f.inv = f.inv.map(function (x) { return x.id === per.id ? per : x; }); else { per.id = E.id(6); f.inv.push(per); }
@@ -510,8 +517,8 @@
     grupo: function () { hojaAvisos(t('aviso')); },
     av: function (e) { var f = D.una(ruta.id), a = avisos(f)[e.dataset.v]; if (a[0] === 'a_cambio') salio(f); mandaTexto(a[1]); },
     'av-c': function (e) { var f = D.una(ruta.id), a = avisos(f)[e.dataset.v]; if (a[0] === 'a_cambio') salio(f); copia(a[1]); }, 'abre-foto': function () { var a = $('#arch'); if (a) a.click(); },
-    borrar: function () { hoja(t('borrar'), '<p>' + t('borrar_s') + '</p><button class="grande peligro" data-a="borrar-si">' + t('borrar_si') + '</button><button class="grande claro" data-a="cierra">' + t('cancelar') + '</button>'); },
-    'borrar-si': function () { var d = D.todo(), id = ruta.id; d.fiestas = d.fiestas.filter(function (f) { return f.id !== id; }); D.foto(id, ''); guarda(); cierra(); inicio(); },
+    borrar: function () { hoja(t('borrar'), '<p>' + t('borrar_s', { x: esc(nombreF(D.una(ruta.id))), n: D.una(ruta.id).inv.length }) + '</p><button class="grande peligro" data-a="borrar-si">' + t('borrar_si') + '</button><button class="grande claro" data-a="cierra">' + t('cancelar') + '</button>'); },
+    'borrar-si': function () { var d = D.todo(), id = ruta.id, fb = D.una(id), fo = D.foto(id); d.fiestas = d.fiestas.filter(function (f) { return f.id !== id; }); D.foto(id, ''); guarda(); cierra(); inicio(); aviso(t('borrada'), function () { D.todo().fiestas.push(fb); if (fo) D.foto(id, fo); }); },
     'g-r': function (e) { var p = !invitado.r; invitado.r = e.dataset.v; manG(); if (p) window.scrollTo({ top: $('#gv').getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); }, 'g-n': function (e) { var g = invitado, k = e.dataset.v; g[k] = Math.max(0, Math.min(60, g[k] + +e.dataset.d)); if (!(g.a + g.k)) g.a = 1; manG(); },
     'g-t': function (e) { var g = invitado, i = g.t.indexOf(e.dataset.v); if (i < 0) g.t.push(e.dataset.v); else g.t.splice(i, 1); manG(); }, 'g-idi': function (e) { invitado.idi = e.dataset.v; manG(); },
     'g-manda': function () { var g = invitado; g.n = E.limpio(g.n, 60); if (!g.n) { var m = $('#m-gn'); m.textContent = t('g_falta', 0, g.idi); m.hidden = false; $('#gn').setAttribute('aria-invalid', 'true'); $('#gn').focus(); return; } mandaRespGuarda(g); },
@@ -532,11 +539,16 @@
   }
   function tcm(i) { return function (n) { return min1(tc(n, i)); }; }
   function vuelcaOtra() {
-    var o = $('#otra'), n = o ? E.limpio(o.value, 60) : ''; if (o) o.value = ''; if (!n) return;
+    var o = $('#otra'), n = o ? E.limpio(o.value.replace(/^\s*-+\s*/, ''), 60) : ''; if (o) o.value = ''; if (!n) return;
+    /* "frijoles, arroz y 20 sillas" son tres cosas; "Arroz, 2 ollas" es una. */
+    var par = /^\d/.test(n) ? [n] : n.split(/,(?!\s*\d)\s*/); if (par.length > 1) par = par.join('\n').replace(/\s+(?:y|and)\s+(?=[^\n]*$)/i, '\n').split('\n');
+    par.forEach(function (x) { x = x.trim(); if (x) unaCosa(x); });
+  }
+  function unaCosa(n) {
     /* Lo que ya está en la lista de ideas se marca ahí, no en otro renglón. */
     var su = X.COSAS[b.tipo].map(function (c) { return c[X.I[b.idioma]]; }).filter(function (c) { return !/\d/.test(n) && Leer.llano(c).trim() === Leer.llano(n).trim(); })[0]; if (su) n = su;
     /* "10 sillas" con Sillas ya marcada: se queda el renglón que dice cuántas. */
-    var ya = b.cosas.filter(function (c) { return D.igual(c.n, n); })[0]; if (ya) { if (/\d/.test(n)) ya.n = n; return; } b.cosas.push({ n: n, c: 1 });
+    var ya = b.cosas.filter(function (c) { return D.igual(c.n, n); })[0]; if (ya) { if (/\d/.test(n)) ya.n = n; else setTimeout(function () { aviso(t('ya_cosa', { x: ya.n })); }, 0); return; } b.cosas.push({ n: n, c: 1 });
   }
   function sigue() { callaAviso();
     /* Si cambió el día, la hora o el lugar, quienes ya dijeron que sí tienen que volver a confirmar. */
@@ -563,7 +575,10 @@
   function enfoca(r, k) { if (!k || !k[0]) return; var x = $$('[data-a="' + k[0] + '"]', r).filter(function (e) { return e.dataset.v === k[1] && e.dataset.d === k[2]; })[0]; if (x) x.focus({ preventScroll: true }); }
   function manten(fn) { var p = $('.panel'), y = p ? p.scrollTop : 0, a = document.activeElement, k = a && a.dataset ? [a.dataset.a, a.dataset.v, a.dataset.d] : 0, id = a && a.id, s0 = null, v0 = a && a.value; try { s0 = a.selectionStart; } catch (_) {} fn(); $('.hoja').classList.add('sin'); $('.panel').scrollTop = y; var z = id && document.getElementById(id); if (z && z !== a) { if (/pot|pn/.test(id)) z.value = v0; z.focus({ preventScroll: true }); try { if (s0 != null) z.setSelectionRange(s0, s0); } catch (_) {} if (z.className === 'num') z.select(); } else enfoca($('.hoja'), k); }
 
-  document.addEventListener('click', function (ev) { var e = ev.target.closest && ev.target.closest('[data-a]'); if (!e || e.disabled) return; 
+  document.addEventListener('click', function (ev) { var e = ev.target.closest && ev.target.closest('[data-a]'); if (!e || e.disabled) return;
+    /* Si "Deshacer" se acaba de ir, el toque no debe caer en lo que había debajo. */
+    if (ido && ev.detail && Date.now() < ido.h && ev.clientY >= ido.t) { ido = null; return; }
+
     /* Un doble toque en el botón de una hoja no debe abrir lo que quedó debajo. */
     var mismo = ult && Math.abs(ev.clientX - ult[0]) < 30 && Math.abs(ev.clientY - ult[1]) < 30; ult = [ev.clientX, ev.clientY];
     if (mismo && ev.detail && Date.now() < quieto) return; var f = A[e.dataset.a]; if (f) { D.pone_al_dia(); ev.preventDefault(); f(e); } });
@@ -580,7 +595,7 @@
     if (e.id === 'pn') $('#m-pn').hidden = true; if (/^(dia|hora)$/.test(e.id)) ['dia', 'hora', 'antes'].forEach(function (k) { var q = $('#m-' + k); if (q) q.hidden = true; $('#' + k) && $('#' + k).removeAttribute('aria-invalid'); });
     if (e.id === 'busca') filtra(e.value); if (e.id === 'tel' && $('#m-tel')) { $('#m-tel').hidden = true; e.removeAttribute('aria-invalid'); }
     if (d.g && invitado) { invitado[d.g] = e.value; if (d.g === 'n') { $('#m-gn').hidden = true; e.removeAttribute('aria-invalid'); } }
-    if (d.l && leidas) { var r = leidas[d.l], antes = r.ok; r.n = E.limpio(e.value, 80); r.ok = !!r.n && !!r.r && !r.duda; if (antes !== r.ok) { var li = e.closest('li'); li.className = r.ok ? 'on' : ''; $('.marca2', li).setAttribute('aria-pressed', r.ok); var n = leidas.filter(function (x) { return x.ok; }).length, bt = $('[data-a=l-todo]'); bt.textContent = t('anotar_n', { n: n });  } }
+    if (d.l && leidas) { var r = leidas[d.l], antes = r.ok, fa = $('.fa', e.closest('li')); if (fa && e.value.trim()) fa.hidden = true; r.n = E.limpio(e.value, 80); r.ok = !!r.n && !!r.r && !r.duda; if (antes !== r.ok) { var li = e.closest('li'); li.className = r.ok ? 'on' : ''; $('.marca2', li).setAttribute('aria-pressed', r.ok); var n = leidas.filter(function (x) { return x.ok; }).length, bt = $('[data-a=l-todo]'); bt.textContent = n ? t(n === 1 ? 'anotar_1' : 'anotar_n', { n: n }) : t('anotar'); if (r.ok) $('#sinmarca').hidden = true;  } }
   });
   document.addEventListener('focusin', function (ev) { if (ev.target.className === 'num') ev.target.select(); });
   document.addEventListener('change', function (ev) {
@@ -593,7 +608,7 @@ var v = entero(q.value), k = q.dataset.v; var gm = q.dataset.num === 'g-n', max 
     var ln = ev.target.dataset.l;
     if (ln && leidas) {
       /* Al decir quién es, se ve de una vez cuántos quedarían. */
-      var y = leidas[ln], yf = D.una(ruta.id), yn = y.a + y.k; if (y.a0 && !y.tocada) { y.a = y.a0[0]; y.k = y.a0[1]; y.u = y.a0[2]; y.duda = y.a0[3]; y.a0 = null; y.igualq = 0; } if (y.n) encaja(yf, y); y._enc = yn !== y.a + y.k; y.ok = !!y.n && !!y.r && !y.duda;
+      var y = leidas[ln], yf = D.una(ruta.id), yn = y.a + y.k; suelta(y); if (y.n) encaja(yf, y); y._enc = yn !== y.a + y.k || !!(y.n && quienEs(yf, y)); y.ok = !!y.n && !!y.r && !y.duda;
       setTimeout(function () { if (leidas) manten(function () { hojaLeidas(yf); }); }, 260); return;
     }
     var lr = ev.target.dataset.lr;
