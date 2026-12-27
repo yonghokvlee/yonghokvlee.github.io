@@ -26,7 +26,7 @@
     function abrir(d) {
       const yo = () => abrir(d), L = enCarpeta(d); if (!L.length) return inicio(); S.donde = yo; atras(inicio); pieCon();
       poner(el("div", { class: "tapa " + X.colorDe((d.tipos || [""])[0] || d.nombre) }, el("div", { class: "ancho" }, el("h1", { textContent: X.corto(d.nombre) }), el("p", { textContent: [d.nombre, S.destinos.some((o) => o !== d && o.nombre === d.nombre) && d.hoja, t("filas", { n: enExcel(d) ?? L.reduce((a, x) => a + x.filas.length, 0) })].filter(Boolean).join(", ") }))), el("div", { class: "ancho biblio" }, d.bytes ? el("div", { class: "botones" }, !d.handle && el("button", { id: "b-bajar", class: "gran", onclick: () => descargar(d) }, icono("bajar"), t("bajar")), el("button", { id: "b-enviar", class: "seg", onclick: () => enviar(d) }, icono("enviar"), t("enviar"))) : null, el("ul", { class: "docs" }, L.map(item)),
-        d.bytes && !d.handle && el("button", { id: "b-nombre", class: "plano", textContent: t("renombrar"), onclick: (e) => renombrar(d, e.currentTarget) }), S.destino !== d && el("button", { id: "b-aqui", class: "plano", textContent: t("aqui"), onclick: () => { X.elegirDestino(d); inicio(); } })));
+        d.bytes && !d.handle && el("button", { id: "b-nombre", class: "plano", textContent: t("renombrar"), onclick: (e) => renombrar(d, e.currentTarget) }), S.destino !== d && el("button", { id: "b-aqui", class: "plano", textContent: t("aqui"), onclick: () => { X.elegirDestino(d, true); inicio(); } })));
     }
     // Las filas que de verdad tiene el Excel: borrar un documento de aquí no las quita de allá
     const enExcel = (d) => { if (!d.bytes || d.handle) return null; try { return root.XL.describe(root.XL.open(d.bytes), d.hoja, d.fila || undefined).count; } catch { return null; } };

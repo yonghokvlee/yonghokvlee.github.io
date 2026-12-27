@@ -47,7 +47,9 @@
   const subDestino = (d) => (!d ? t("nuevoSub") : (d.tipo === "pc" ? "PC, " : "") + t("hoja").toLowerCase() + " " + d.hoja);
   const descDe = (d) => (d.tipo === "pc" ? d.desc : XL.describe(XL.open(d.bytes), d.hoja, d.fila || undefined));
   const guardarDestinos = () => G.poner("destinos", S.destinos.filter((d) => d.tipo !== "pc"));
-  const elegirDestino = (d) => { S.destino = d; G.poner("elegido", d ? d.id : ""); };
+  const elegirDestino = (d, mano) => { S.destino = d; G.poner("elegido", d ? d.id : ""); if (mano !== undefined) { S.mano = !!mano; G.poner("mano", S.mano); } };
+  // 사람이 고른 곳은 앱이 바꾸지 않는다. 고른 적이 없으면 마지막에 쓴 엑셀을 따라간다
+  const sigueA = (d) => { if (!S.mano || !S.destino) elegirDestino(d); };
 
   const minutos = (celdas) => Math.max(1, Math.round(celdas * 3.5 / 60)); // 칸 하나를 손으로 치는 데 3.5초로 본 추정
   // ---------- 첫 화면 ----------
@@ -123,7 +125,7 @@
 
   // ---------- 넣을 곳 고르기 ----------
   function destinos() {
-    S.donde = destinos; atras(inicio); pieCon(); const de = (d) => el("button", { class: "opcion", "aria-pressed": String((S.destino && S.destino.id) === (d && d.id) || (!S.destino && !d)), onclick: () => { elegirDestino(d); inicio(); } }, el("b", { textContent: nombreDestino(d) }), el("span", { class: "ayuda", textContent: subDestino(d) }));
+    S.donde = destinos; atras(inicio); pieCon(); const de = (d) => el("button", { class: "opcion", "aria-pressed": String((S.destino && S.destino.id) === (d && d.id) || (!S.destino && !d)), onclick: () => { elegirDestino(d, !!d); inicio(); } }, el("b", { textContent: nombreDestino(d) }), el("span", { class: "ayuda", textContent: subDestino(d) }));
     const lista = S.destinos.filter((d) => !d.oculto).concat(S.enlaces);
     poner(el("div", { class: "ancho" }, el("h2", { textContent: t("destino") }), el("div", { class: "opciones" }, lista.map((d) => el("div", {}, de(d), el("div", { class: "dos" }, masHojas(d) && el("button", { class: "plano ayuda", textContent: t("otraHoja"), onclick: () => elegirHoja({ nombre: d.nombre, book: XL.open(d.bytes), volver: destinos, usar: (hoja, fila) => { usarHoja(d, hoja, fila); inicio(); } }) }), d.tipo !== "pc" && el("button", { class: "plano ayuda", textContent: t("olvidar"), onclick: (e) => { const b = e.currentTarget; if (!b.dataset.si) { b.dataset.si = 1; b.textContent = t(d.propio ? "olvidarSi" : "olvidarSi2"); return; } const y = scrollY, i = S.destinos.indexOf(d), era = S.destino === d; if (i < 0) return; const tiene = S.docs.some((x) => x.destino === d.id); if (tiene) d.oculto = true; else S.destinos = S.destinos.filter((x) => x !== d); if (era) elegirDestino(null); guardarDestinos(); destinos(); scrollTo(0, y); aviso(t("olvidado", { f: d.nombre }), 8000, [t("deshacer"), () => { if (tiene) delete d.oculto; else S.destinos.splice(i, 0, d); if (era) elegirDestino(d); guardarDestinos(); destinos(); }]); } })))), de(null),
       el("button", { id: "b-abrir", class: "opcion", onclick: abrirExcel }, el("b", { textContent: t(DIRECTO.hay() ? "abrirD" : "abrir", { a: aparato() }) }), el("span", { class: "ayuda", textContent: t(DIRECTO.hay() ? "abrirDSub" : "abrirSub") })),
@@ -134,8 +136,8 @@
   const masHojas = (d) => { if (d.tipo === "pc" || d.propio || !d.bytes) return false; try { return XL.open(d.bytes).sheets.filter((s) => !s.hidden).length > 1; } catch { return false; } };
   const hermanas = (d) => S.destinos.filter((x) => x !== d && d.libro && x.libro === d.libro), sincro = (d) => { for (const x of hermanas(d)) x.bytes = d.bytes; };
   function usarHoja(d, hoja, fila) {
-    const ya = [d, ...hermanas(d)].find((x) => x.hoja === hoja); if (ya) { delete ya.oculto; if (fila) ya.fila = fila; guardarDestinos(); elegirDestino(ya); return ya; }
-    d.libro = d.libro || d.id; const x = { id: G.id(), tipo: "archivo", nombre: d.nombre, hoja, fila, bytes: d.bytes, libro: d.libro, ...(d.handle ? { handle: d.handle } : {}) }; S.destinos.unshift(x); guardarDestinos(); elegirDestino(x); return x;
+    const ya = [d, ...hermanas(d)].find((x) => x.hoja === hoja); if (ya) { delete ya.oculto; if (fila) ya.fila = fila; guardarDestinos(); elegirDestino(ya, true); return ya; }
+    d.libro = d.libro || d.id; const x = { id: G.id(), tipo: "archivo", nombre: d.nombre, hoja, fila, bytes: d.bytes, libro: d.libro, ...(d.handle ? { handle: d.handle } : {}) }; S.destinos.unshift(x); guardarDestinos(); elegirDestino(x, true); return x;
   }
   // 앱에서 받은 "(actualizado)" 파일이나 같은 파일을 다시 열면 새 서류철을 만들지 않고 하던 곳에 잇는다
   function yaAbierto(f, bytes, book, handle) {
@@ -147,12 +149,12 @@
       S.donde = ayudaPc; atras(destinos); pieCon(); return poner(el("div", { class: "ancho" }, el("h2", { textContent: t("pc") }), el("ol", { class: "pasos" }, t("pcDirecto").map((x) => el("li", { textContent: x.replace("{w}", location.host) }))), el("p", { class: "ayuda", textContent: t("pcDirectoSub") }), DIRECTO.hay() ? el("button", { id: "b-directo", class: "gran", textContent: t("pcElegir"), onclick: abrirExcel }) : null));
     }
     S.donde = ayudaPc; atras(destinos); const n = await G.conectar(), dk = await PC.instalacion();
-    poner(el("div", { class: "ancho" }, el("h2", { textContent: t("pc") }), n ? el("ol", { class: "pasos" }, t("pcPasos").map((x) => el("li", { textContent: x }))) : el("p", { class: "nota", textContent: t("pcSinCuenta") }), dk && el("button", { class: "gran", textContent: t(dk.estado === "installed" ? "pcAbrir" : "pcInstalar"), onclick: () => dk.hacer().catch((e) => aviso(motivo(e))) }), el("p", { class: "ayuda", textContent: t("pcDatos") }), el("h2", { textContent: S.enlaces.length ? t("destino") : t("pcNinguno") }), S.enlaces.map((d) => el("button", { class: "opcion", onclick: () => { elegirDestino(d); inicio(); } }, el("b", { textContent: d.nombre }), el("span", { class: "ayuda", textContent: subDestino(d) })))));
+    poner(el("div", { class: "ancho" }, el("h2", { textContent: t("pc") }), n ? el("ol", { class: "pasos" }, t("pcPasos").map((x) => el("li", { textContent: x }))) : el("p", { class: "nota", textContent: t("pcSinCuenta") }), dk && el("button", { class: "gran", textContent: t(dk.estado === "installed" ? "pcAbrir" : "pcInstalar"), onclick: () => dk.hacer().catch((e) => aviso(motivo(e))) }), el("p", { class: "ayuda", textContent: t("pcDatos") }), el("h2", { textContent: S.enlaces.length ? t("destino") : t("pcNinguno") }), S.enlaces.map((d) => el("button", { class: "opcion", onclick: () => { elegirDestino(d, !!d); inicio(); } }, el("b", { textContent: d.nombre }), el("span", { class: "ayuda", textContent: subDestino(d) })))));
   }
   // 고른 파일에 바로 쓸 수 있는 브라우저면 파일 자체를 연결한다. 아니면 읽기만 한다
   async function abrirExcel() { if (!DIRECTO.hay()) return $("archivo").click(); try { const h = await DIRECTO.elegir(); if (h) await abrirArchivo(await h.getFile(), h); } catch (e) { console.error(e); $("archivo").click(); } }
   async function abrirArchivo(f, handle) {
-    try { const bytes = new Uint8Array(await f.arrayBuffer()), book = XL.open(bytes); elegirHoja({ nombre: f.name, book, bytes, volver: destinos, usar: (hoja, fila) => { const era = yaAbierto(f, bytes, book, handle); if (era) { era.bytes = bytes; if (handle) era.handle = handle; sincro(era); usarHoja(era, hoja, fila); } else { const d = { id: G.id(), tipo: "archivo", nombre: f.name.replace(/(?:\s*\(actualizado\))+(?=(?:\s*\(\d+\))?\.xls[xm]$)/i, ""), hoja, fila, bytes, ...(handle ? { handle } : {}) }; S.destinos.unshift(d); guardarDestinos(); elegirDestino(d); } if (S.pendiente) { const p = S.pendiente; S.pendiente = null; p(); } else inicio(); } }); } catch (e) { aviso(motivo(e)); }
+    try { const bytes = new Uint8Array(await f.arrayBuffer()), book = XL.open(bytes); elegirHoja({ nombre: f.name, book, bytes, volver: destinos, usar: (hoja, fila) => { const era = yaAbierto(f, bytes, book, handle); if (era) { era.bytes = bytes; if (handle) era.handle = handle; sincro(era); usarHoja(era, hoja, fila); } else { const d = { id: G.id(), tipo: "archivo", nombre: f.name.replace(/(?:\s*\(actualizado\))+(?=(?:\s*\(\d+\))?\.xls[xm]$)/i, ""), hoja, fila, bytes, ...(handle ? { handle } : {}) }; S.destinos.unshift(d); guardarDestinos(); elegirDestino(d, true); } if (S.pendiente) { const p = S.pendiente; S.pendiente = null; p(); } else inicio(); } }); } catch (e) { aviso(motivo(e)); }
   }
   // 탭과 제목 줄 고르기. PC 화면도 같이 쓴다
   function elegirHoja({ nombre, book, volver, usar }) {
@@ -233,7 +235,7 @@
       const mon = ARCHIVO.moneda(cajas.map((c) => c.text)), otraMon = (x) => !!(x.propio && x.moneda && mon && x.moneda !== mon); let cambio = "", mejor = null;
       if (d && (!vale() || pocas() || (d.propio && tipo && d.tipos && d.tipos.length && !d.tipos.includes(tipo) && !manda) || otraMon(d))) {
         const antes = { d, desc, mem, m }, sirve = vale(), cerca = cabe(), nuevo = await de(null), otro = ARCHIVO.mejor(S.destinos.filter((x) => !x.oculto && !otraMon(x) && (!tipo || !x.tipos || !x.tipos.length || x.tipos.includes(tipo))), d, titulos(nuevo), descDe);
-        ({ d, desc, mem, m } = otro ? await de(otro) : nuevo); if (!vale() && otro) ({ d, desc, mem, m } = nuevo); if (!vale()) ({ d, desc, mem, m } = antes); else { cambio = { id: antes.d.id, sirve: sirve && (!antes.d.propio || (cerca >= .5 && !(S.tanda && S.tanda.docs))) }; }
+        ({ d, desc, mem, m } = otro ? await de(otro) : nuevo); if (!vale() && otro) ({ d, desc, mem, m } = nuevo); if (!vale()) ({ d, desc, mem, m } = antes); else { cambio = { id: antes.d.id, sirve: sirve && (!antes.d.propio || (cerca >= .5 && !(S.tanda && S.tanda.docs))) }; sigueA(d); }
       } else if (!d && !op.muestra) mejor = ARCHIVO.mejor(S.destinos.filter((x) => !x.oculto && !otraMon(x) && (!tipo || !x.tipos || !x.tipos.length || x.tipos.includes(tipo))), null, rotulos(), descDe);
       if (!vale()) { S.sobra = cajas; return nada(); } if (!sigue()) return;
       const hs = cajas.map((b) => Math.hypot(b.q[3][0] - b.q[0][0], b.q[3][1] - b.q[0][1])).sort((a, b) => a - b), med = hs[hs.length >> 1], conf = cajas.reduce((s, b) => s + b.conf, 0) / cajas.length;
@@ -476,7 +478,7 @@
       : [el("p", { class: "ayuda", textContent: t("mapaSub") }), ...filas.filter((h) => h.label).map((h) => el("div", { class: "mapa" }, el("span", { textContent: h.label }), el("select", { "aria-label": h.label, onchange: (e) => cambiar(h, e.target.value) }, el("option", { value: "", textContent: t("noPoner") }), r.cols.map((c) => el("option", { value: c.c, textContent: c.name, selected: c.c === h.col })))))]));
   }
   function aNuevo(r) { const desc = TABLA.nuevo(r.cajas, t("columnaN")), m = TABLA.map(r.cajas, desc, {}); if (!m.rows.length) return; S.r = nuevaRevision({ m, desc, cajas: r.cajas, mem: {}, destino: null, muestra: false, pega: r.pega }); guardarBorrador(); revisar(); }
-  async function aOtro(r, d) { const desc = descDe(d), mem = (await G.leer("mem." + d.id)) || {}; mem.dateOrder = mem.dateOrder || r.mem.dateOrder; const m = TABLA.map(r.cajas, desc, mem); if (!m.rows.length) return; ponMoneda(m, desc, r.cajas); if (!S.destino) elegirDestino(d); S.r = nuevaRevision({ m, desc, cajas: r.cajas, mem, destino: d, muestra: false, pega: r.pega }); guardarBorrador(); revisar(); }
+  async function aOtro(r, d) { const desc = descDe(d), mem = (await G.leer("mem." + d.id)) || {}; mem.dateOrder = mem.dateOrder || r.mem.dateOrder; const m = TABLA.map(r.cajas, desc, mem); if (!m.rows.length) return; ponMoneda(m, desc, r.cajas); sigueA(d); S.r = nuevaRevision({ m, desc, cajas: r.cajas, mem, destino: d, muestra: false, pega: r.pega }); guardarBorrador(); revisar(); }
   // 이 서류만 다른 엑셀에 넣고 싶을 때
   function cambiarDestino(r) {
     S.donde = () => cambiarDestino(r); atras(revisar); pieCon(); const L = S.destinos.filter((d) => !d.oculto).concat(S.enlaces), op = (d) => el("button", { class: "opcion", "aria-pressed": String((r.destino ? r.destino.id : null) === (d ? d.id : null)), onclick: async () => { if ((r.destino || null) === d) return revisar(); if (d) await aOtro(r, d); else aNuevo(r); if (S.r === r) { aviso(t("noCabe")); revisar(); } } }, el("b", { textContent: nombreDestino(d) }), el("span", { class: "ayuda", textContent: subDestino(d) }));
@@ -536,7 +538,7 @@
       const filas = filasDe(r).map((f) => Object.fromEntries(r.cols.map((c) => [c.c, f[c.c].text]).filter(([, v]) => v !== ""))); let d = r.destino, res; const cambios = filasDe(r).filter((f) => precioAntes(r, f)).length;
       if (!d) {
         renumera(r); const cols = r.desc.columns, tabla = filasDe(r).map((f) => cols.map((c) => f[c.c].text)), nombre = nombreNuevo(conMoneda(r, ARCHIVO.tipo(r.cajas.map((c) => c.text), S.lang))); const bytes = XL.create(t("hojaNueva"), cols.map((c) => c.name), tabla, cols.map((c) => c.type));
-        d = { id: G.id(), tipo: "archivo", nombre, hoja: t("hojaNueva"), fila: 1, bytes, propio: true, moneda: monedaDe(r) }; res = { start: 2, end: tabla.length + 1 }; if (!r.muestra) { S.destinos.unshift(d); if (!S.destino) elegirDestino(d); }
+        d = { id: G.id(), tipo: "archivo", nombre, hoja: t("hojaNueva"), fila: 1, bytes, propio: true, moneda: monedaDe(r) }; res = { start: 2, end: tabla.length + 1 }; if (!r.muestra) { S.destinos.unshift(d); sigueA(d); }
       } else if (d.tipo === "pc") {
         const n = await G.conectar(); if (!n) throw new Error(t("pcSinCuenta")); await n.doc("job_" + r.id).set({ tipo: "job", id: r.id, enlace: d.id, nombre: d.nombre, hoja: d.hoja, filas, estado: "espera", at: Date.now() }); res = { trabajo: r.id };
       } else {
@@ -614,7 +616,7 @@
   }
   (async () => {
     let l; try { l = localStorage.getItem("fe.idioma"); } catch { /* 저장이 막힌 기기 */ } idioma(TEXTOS.T[l] ? l : TEXTOS.T[(navigator.language || "es").slice(0, 2)] ? navigator.language.slice(0, 2) : "es");
-    (vioIntro() ? inicio : intro)(); const [ds, sel, hist, total, docs, sinFotos] = await Promise.all([G.leer("destinos"), G.leer("elegido"), G.leer("hist"), G.leer("total"), G.leer("docs"), G.leer("sinFotos"), G.leer("cola").then((c) => { S.cola = c || []; })]); S.docs = docs || []; S.sinFotos = !!sinFotos; S.total = total || S.total; S.destinos = ds || []; S.elegido = sel || ""; S.destino = S.destinos.find((d) => d.id === sel) || null; S.hist = hist || []; await leerBorrador(); if (S.donde === inicio) inicio();
+    (vioIntro() ? inicio : intro)(); const [ds, sel, hist, total, docs, sinFotos] = await Promise.all([G.leer("destinos"), G.leer("elegido"), G.leer("hist"), G.leer("total"), G.leer("docs"), G.leer("sinFotos"), G.leer("cola").then((c) => { S.cola = c || []; })]); S.docs = docs || []; S.sinFotos = !!sinFotos; S.total = total || S.total; S.destinos = ds || []; S.elegido = sel || ""; S.destino = S.destinos.find((d) => d.id === sel) || null; S.mano = !!(await G.leer("mano")) && !!S.destino; S.hist = hist || []; await leerBorrador(); if (S.donde === inicio) inicio();
     const pc = await PC.escritorio(); if (pc) return PC.iniciar(pc, { el, poner, t: (...a) => t(...a), aviso, motivo, elegirHoja, atras, pieCon, S }); nube();
     // 읽기 도구를 이미 받아 둔 기기면 사진을 찍는 동안 미리 켜 둔다. 처음이면 데이터 요금이 들지 않는 연결에서만 화면이 다 그려진 뒤에 받는다
     let ya = false; try { ya = !!localStorage.getItem("fe.lector"); } catch { /* 저장이 막힌 기기 */ } if (ya || gratis()) setTimeout(preparar, ya ? 300 : 1500);
