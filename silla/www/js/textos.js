@@ -3,6 +3,7 @@ import { PAISES, cliente, servicio, entre } from './core.js';
 
 export const T = {
   es: {
+    antesDe: n => `Deshacer lo de ${n}`, cualDe: n => `¿Cuál es «${n}»?`, cuantoT: '¿Cuánto tarda?', notaCliPh: 'Alergias, gustos', guardarPer: 'Guardar',
     seQuito: t => `Se quitó la cita de ${t}`, cobroSigue: q => `El cobro sigue en ${q}. Si cobró más, cámbielo arriba.`, atiendenDos: '¿Atienden dos? Agregar a quién atiende', mandarCitas: 'Mandar estas citas a alguien', recibidoDe: (a, b) => `Recibido ${a} de ${b}`, varios1: 'Puede marcar varios', atiendeDe: 'Atiende de',
     comoAntes: t => `Quedó como antes: ${t}`, sinCambios1: 'guardado',
     atiendeDia: n => `Sí atiendo los ${/s$/.test(n) ? n : n + 's'}`, yaAtiendeDia: (n, a, b) => `Los ${/s$/.test(n) ? n : n + 's'} atiende de ${a} a ${b}`, hoyCerrado: 'Hoy no atiende. Este es el próximo día con espacio.', mejorHoy: 'Es para hoy', anterior: 'Deshacer lo anterior', enTotal: q => `${q} en total`, comoLinea: q => `Todo aquí, en una línea. Por ejemplo: ${q}`, diasT: 'Días que atiende', esOtraPer: 'Es otra persona',
@@ -21,7 +22,7 @@ export const T = {
     mandarEspacios: 'Mandar espacios', espacios: 'Espacios libres', espaciosSub: 'Para contestar «¿tiene espacio?»', sinEspacios: 'Ya no hay espacio para este servicio en las próximas tres semanas.',
     copiar: 'Copiar', copiado: 'Copiado', whatsapp: 'WhatsApp',
     quien: 'Nombre', quienPh: 'Escriba un nombre', nuevoCli: n => `«${n}» se agrega a su clientela`, tel: 'WhatsApp', telPh: 'Opcional', que: '¿Qué se va a hacer?', cuando: 'Día y hora', otraHora: 'Otra hora', masDias: 'Otro día',
-    minutos: 'Minutos', precio: 'Precio', nota: 'Nota', notaPh: 'Color, diseño, alergias', mas: 'Tiempo, anticipo y nota', guardar: 'Guardar cita', guardarCambio: 'Guardar cambios',
+    minutos: 'Minutos', precio: 'Precio', nota: 'Nota', notaPh: 'Color, diseño', mas: 'Tiempo, anticipo y nota', guardar: 'Guardar cita', guardarCambio: 'Guardar cambios',
     faltaNombre: 'Falta el nombre', faltaHora: 'Falta la hora', choca: (n, h) => `A esa hora ya está ${n} (${h})`, fuera: 'Queda fuera de su horario', 
     falto1: n => n === 1 ? 'Faltó 1 vez' : `Faltó ${n} veces`, sinLugar: 'Ese día ya no hay espacio para este servicio', cierraDia: 'Ese día no atiende',
     apuntada: 'Cita apuntada', confirmar: 'Mandar confirmación', quitada: 'Cita borrada', deshacer: 'Deshacer', movida: 'Cambios guardados',
@@ -57,6 +58,7 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrílico', retoque: 'Retoque', mani: 'Manicure', pedi: 'Pedicure', corte: 'Corte', tinte: 'Tinte', secado: 'Secado', trata: 'Tratamiento', mechas: 'Mechas', alisado: 'Alisado', peinado: 'Peinado', corteh: 'Corte', barba: 'Barba', corteb: 'Corte y barba', ext: 'Extensiones', retoquep: 'Retoque de pestañas', cejas: 'Cejas', lifting: 'Lifting' },
   },
   en: {
+    antesDe: n => `Also undo ${n}`, cualDe: n => `Which one is “${n}”?`, cuantoT: 'How long does it take?', notaCliPh: 'Allergies, preferences', guardarPer: 'Save',
     seQuito: t => `Removed ${t}’s appointment`, cobroSigue: q => `The payment is still ${q}. If you charged more, change it above.`, atiendenDos: 'Two of you? Add who does the work', mandarCitas: 'Send these appointments to someone', recibidoDe: (a, b) => `Received ${a} of ${b}`, varios1: 'You can pick several', atiendeDe: 'Open from',
     comoAntes: t => `Back as it was: ${t}`, sinCambios1: 'saved',
     atiendeDia: n => `I do work ${n}s`, yaAtiendeDia: (n, a, b) => `${n[0].toUpperCase() + n.slice(1)}s: open ${a} to ${b}`, hoyCerrado: 'You’re off today. This is the next day with room.', mejorHoy: 'It’s for today', anterior: 'Undo the one before', enTotal: q => `${q} total`, comoLinea: q => `All here, on one line. For example: ${q}`, diasT: 'Days you work', esOtraPer: 'Someone else',
@@ -75,7 +77,7 @@ export const T = {
     mandarEspacios: 'Send openings', espacios: 'Openings', espaciosSub: 'For when they ask “any openings?”', sinEspacios: 'No openings for this service in the next three weeks.',
     copiar: 'Copy', copiado: 'Copied', whatsapp: 'WhatsApp',
     quien: 'Name', quienPh: 'Client’s name', nuevoCli: n => `“${n}” will be added as a new client`, tel: 'WhatsApp', telPh: 'Optional', que: 'What are they having done?', cuando: 'Day and time', otraHora: 'Another time', masDias: 'Another day',
-    minutos: 'Minutes', precio: 'Price', nota: 'Notes', notaPh: 'Color, design, allergies', mas: 'Time, deposit and notes', guardar: 'Save appointment', guardarCambio: 'Save changes',
+    minutos: 'Minutes', precio: 'Price', nota: 'Notes', notaPh: 'Color, design', mas: 'Time, deposit and notes', guardar: 'Save appointment', guardarCambio: 'Save changes',
     faltaNombre: 'Add a name', faltaHora: 'Pick a time', choca: (n, h) => `You already have ${n} then (${h})`, fuera: 'That’s outside your hours', 
     falto1: n => n === 1 ? '1 no-show' : `${n} no-shows`, sinLugar: 'No room for this service that day', cierraDia: 'You’re off that day',
     apuntada: 'Appointment saved', confirmar: 'Send confirmation', quitada: 'Appointment deleted', deshacer: 'Undo', movida: 'Changes saved',
@@ -111,6 +113,7 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrylics', retoque: 'Fill', mani: 'Manicure', pedi: 'Pedicure', corte: 'Haircut', tinte: 'Color', secado: 'Blowout', trata: 'Treatment', mechas: 'Highlights', alisado: 'Straightening', peinado: 'Updo', corteh: 'Haircut', barba: 'Beard trim', corteb: 'Cut and beard', ext: 'Lash extensions', retoquep: 'Lash fill', cejas: 'Brows', lifting: 'Lash lift' },
   },
   ko: {
+    antesDe: n => `${n} 님 것도 되돌리기`, cualDe: n => `‘${n}’ 중 어떤 시술인가요?`, cuantoT: '얼마나 걸리나요?', notaCliPh: '알레르기, 취향', guardarPer: '저장',
     seQuito: t => `${t} 님 예약을 뺐어요`, cobroSigue: q => `받은 돈은 ${q} 그대로예요. 더 받으셨으면 위에서 고쳐 주세요.`, atiendenDos: '두 분이 일하세요? 직원 추가', mandarCitas: '이 예약들 보내기', recibidoDe: (a, b) => `${b} 중 ${a} 받음`, varios1: '여러 개를 골라도 돼요', atiendeDe: '영업시간',
     comoAntes: t => `전으로 되돌렸어요: ${t}`, sinCambios1: '저장했어요',
     atiendeDia: n => `${n}에도 영업해요`, yaAtiendeDia: (n, a, b) => `${n} 영업시간: ${a}~${b}`, hoyCerrado: '오늘은 휴무라서 자리가 있는 다음 날을 열었어요.', mejorHoy: '오늘 예약이에요', anterior: '그 전 일도 되돌리기', enTotal: q => `모두 ${q}`, comoLinea: q => `여기에 한 줄로 쓰세요. 예: ${q}`, diasT: '영업하는 요일', esOtraPer: '다른 분이에요',
@@ -129,7 +132,7 @@ export const T = {
     mandarEspacios: '빈 시간 보내기', espacios: '빈 시간', espaciosSub: '“언제 돼요?” 하고 물어보면 바로 답장하세요', sinEspacios: '앞으로 3주 동안은 이 시술을 넣을 시간이 없어요.',
     copiar: '복사', copiado: '복사했어요', whatsapp: 'WhatsApp',
     quien: '이름', quienPh: '손님 이름', nuevoCli: n => `‘${n}’ 님을 새 손님으로 저장해요`, tel: 'WhatsApp', telPh: '없어도 돼요', que: '어떤 시술이에요?', cuando: '날짜와 시간', otraHora: '다른 시간', masDias: '다른 날',
-    minutos: '분', precio: '가격', nota: '메모', notaPh: '색상, 디자인, 알레르기', mas: '시간, 예약금, 메모', guardar: '예약 저장', guardarCambio: '저장',
+    minutos: '분', precio: '가격', nota: '메모', notaPh: '색상, 디자인', mas: '시간, 예약금, 메모', guardar: '예약 저장', guardarCambio: '저장',
     faltaNombre: '이름을 적어 주세요', faltaHora: '시간을 골라 주세요', choca: (n, h) => `그 시간엔 이미 ${n} 예약이 있어요 (${h})`, fuera: '영업시간이 아니에요', 
     falto1: n => `노쇼 ${n}번`, sinLugar: '그날은 이 시술을 넣을 시간이 없어요', cierraDia: '그날은 휴무예요',
     apuntada: '예약을 저장했어요', confirmar: '예약 확인 보내기', quitada: '예약을 삭제했어요', deshacer: '되돌리기', movida: '저장했어요',

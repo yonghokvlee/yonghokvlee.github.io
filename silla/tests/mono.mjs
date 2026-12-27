@@ -17,7 +17,7 @@ while (Date.now() < fin) {
       return /undefined|NaN|\[object/.exec(document.body.innerText)?.[0] || '';
     }, [k * 10 + v, 300]).catch(e => 'se cayó: ' + e.message.split('\n')[0]); n += 300; if (r) no(r);
     const s = await p.evaluate(() => ['a', 'b'].map(k => localStorage.getItem('silla-' + k)).filter(Boolean)); for (const t of s) { const o = C.abre(t); if (!o) { no('guardado roto'); continue; } for (const c of o.s.cit) if (!Number.isFinite(c.h) || !(c.dur > 0) || !/^\d{4}-\d\d-\d\d$/.test(c.d) || !Number.isFinite(+c.q || 0) || (c.cli ? !C.cliente(o.s, c.cli) : !c.blk)) no('cita mala: ' + JSON.stringify(c)); if (new Set(o.s.cit.map(c => c.id)).size !== o.s.cit.length) no('cita repetida'); }
-    await p.reload(); await p.waitForTimeout(30); if (!await p.locator('#app header').count()) no('no abre después de recargar');
+    await p.reload(); await p.waitForTimeout(30); const listo = s.map(t => C.abre(t)).filter(Boolean).sort((a, b) => b.s.rev - a.s.rev)[0]?.s.cfg.listo; if (!await p.locator(listo === false ? '.portada' : '#app header').count()) no('no abre después de recargar');
   }
   await cx.close();
 }

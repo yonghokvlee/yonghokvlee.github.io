@@ -179,7 +179,7 @@ await Promise.all([
     for (const h of [568, 720]) {
       const p = await abre({ h, w: 320 }); await p.click('footer [data-a=nueva]'); await p.click('.hr:not(.oc):not(.poco)'); await p.fill('#nom', 'Zoila'); await p.click('[data-a=guardar]'); await p.waitForSelector('#aviso.si'); await p.clock.runFor(700);
       const r = async q => p.locator(q).first().boundingBox(), a = await r('#aviso'), m = await r('.pie [data-a=espacios]'), v = await r('.nav'); assert.ok(a.y + a.height <= m.y + 1, `${a.y + a.height} ${m.y}`); assert.ok(m.y + m.height <= v.y + 1);
-      const c = await r(`.cita[data-c="${(await p.lee()).cit.at(-1).id}"]`), pie = await r('#aviso'); assert.ok(c.y + 24 < pie.y, `la cita nueva se ve ${c.y} ${pie.y}`); await p.click('.nav [data-a=clientela]'); assert.equal(await p.locator('#aviso.si [data-a=aviso]').count(), 2); await p.clock.runFor(9500); assert.equal(await p.locator('#aviso.si').count(), 0);
+      const c = await r(`.cita[data-c="${(await p.lee()).cit.at(-1).id}"]`), pie = await r('#aviso'); assert.ok(c.y + 24 < pie.y, `la cita nueva se ve ${c.y} ${pie.y}`); await p.click('.nav [data-a=clientela]'); assert.equal(await p.locator('#aviso.si').count(), 0); await p.clock.runFor(9500); assert.equal(await p.locator('#aviso.si').count(), 0);
     }
   }),
   caso('si no se puede guardar, queda dicho en la pantalla hasta que se guarde', async () => {
@@ -360,6 +360,14 @@ await Promise.all([
     await p.click(q, { position: { x: 40, y: 12 } }); await p.click('[data-a=editar]'); await p.fill('[data-m="c.q"]', '1,250'); await p.click('.accion .fuerte'); await p.waitForTimeout(80); await p.click(q, { position: { x: 40, y: 12 } }); await p.click('[data-a=editar]'); await p.click('[data-a=srv][data-v=mani]'); const v = await ve(); await p.click('.accion .fuerte'); await p.waitForTimeout(80);
     const n = await ve(); assert.deepEqual([v.q, n.q], [1250, 1325]); await p.click('#aviso [data-v="0"]'); assert.deepEqual((await ve()).srv, ['pedi']); await p.click('#aviso [data-v="0"]'); assert.equal((await ve()).q, c.q); await p.click('#aviso [data-v="0"]'); const z = await ve(); assert.deepEqual([z.d, z.h, z.dur], [c.d, c.h, c.dur]);
     await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'hola soy Wendy Caal quiero gel el sabado a las 10 y media'); assert.match(await p.innerText('.accion'), /Wendy Caal · sáb 26 dic, 10:30 am · Gel/);
+  }),
+  caso('lo de un día pasado, «¿cuál es pestañas?», cuánto tarda y la alergia que pasa a la ficha', async () => {
+    const p = await abre({ vacia: true }), esc = async t => { await p.click('footer [data-a=nueva]'); await p.fill('#nom', t); return p.innerText('.accion'); }, sal = async () => { await p.click('.cabeza [data-a=cerrar]'); await p.clock.runFor(400); };
+    await p.click('[data-a=paso]'); await p.click('[data-a=oficio][data-v=pestanas]'); await p.click('[data-a=oficio][data-v=barberia]'); await p.click('[data-a=empezar]'); await p.click('.semana [data-d="2026-12-22"]'); await p.click('footer [data-a=nueva]'); assert.match(await p.innerText('.dcual'), /22 de diciembre/); await sal();
+    assert.match(await esc('Pedro martes 22 11 corte 40'), /Pedro · mar 22 dic, 11:00 am · Corte · Q40/); await sal(); assert.match(await esc('Beto mañana 10 corte 40 con Manuel'), /Beto · Mañana, jue 24, 10:00 am · Corte · Q40/); await sal();
+    assert.match(await esc('dani jueves 11 pestañas y cejas 225'), /¿Cuál es «pestañas»\?/); await p.click('[data-a=srvCual][data-v] >> nth=0'); await p.fill('[data-m="c.nota"]', 'Alergia al pegamento').catch(async () => { await p.click('summary'); await p.fill('[data-m="c.nota"]', 'Alergia al pegamento'); }); await p.click('.accion .fuerte'); await p.waitForTimeout(80);
+    let s = await p.lee(), c = s.cit.at(-1); assert.deepEqual([c.srv.length, c.q, s.cli.at(-1).nota], [2, 225, 'Alergia al pegamento']);
+    assert.match(await esc('Juana viernes 9 trenzas'), /¿Cuánto tarda\?/); await p.click('[data-a=tarda][data-v="120"]'); await p.click('.accion .fuerte'); await p.waitForTimeout(80); s = await p.lee(); c = s.cit.at(-1); assert.deepEqual([c.dur, c.nota], [120, 'Trenzas']);
   }),
 ]);
 await b.close(); sv.cierra(); console.log(`${bien} bien`); if (ERR.length) { console.error(ERR.join('\n')); process.exit(1); }
