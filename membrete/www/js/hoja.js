@@ -1,9 +1,9 @@
 // Dibuja la hoja. acomodar() decide dónde va cada cosa y devuelve páginas con trazos simples;
 // lienzo() las pinta en pantalla y pdf() las escribe en el archivo. Por eso lo que se ve es lo que llega.
-import { plata, conEste, cant, importe, totales, letras, leeMonto, entero, normal } from './core.js';
+import { plata, conEste, conTodo, cant, importe, totales, letras, leeMonto, entero, normal } from './core.js';
 import { HOJA, conUnidad, plazo, impuesto, fecha, pct } from './textos.js';
 import { COBERTURA } from './cobertura.js';
-export const TINTAS = { negro: '#15171C', azul: '#1B3C8C', verde: '#1D5740', vino: '#7B1E33', cobre: '#8F4A1E' };
+export const TINTAS = { negro: '#15171C', azul: '#1B3C8C', verde: '#1D5740', vino: '#7B1E33', cobre: '#8F4A1E', rosa: '#A62A63' };
 const GRIS = '#5E646C', RAYA = '#C9CDD2', TX = '#15171C';
 const esta = (k, cp) => { const r = COBERTURA[k]; let a = 0, b = r.length - 1; while (a <= b) { const m = (a + b) >> 1; if (cp < r[m][0]) b = m - 1; else if (cp > r[m][1]) a = m + 1; else return true; } return false; };
 const COREANA = { R: 'KR', S: 'KS', T1: 'KS', TN: 'KS', T2: 'KR', T3: 'KS' };
@@ -19,7 +19,7 @@ const mideTramo = (s, f, z) => { const c = ctx(); c.font = `100px ${familia(f)}`
 export const medir = (s, f, z) => tramos(s, f).reduce((a, t) => a + mideTramo(t.s, t.f, z), 0);
 export async function cargar(txt = '') { const co = tramos(txt, 'R').some(t => t.f === 'KR'); await Promise.all(['R', 'S', 'TN', 'T1', 'T2', 'T3', ...(co ? ['KR', 'KS'] : [])].map(f => document.fonts.load(`16px ${familia(f)}`, f[0] === 'K' ? '가' : 'a'))); }
 // Lo que dice debajo de un renglón opcional: cuánto sería el total con él. Cuando el cliente ya eligió, solo que no se suma
-export function opcional(d, l) { const L = HOJA[d.idioma], x = l.p == null || l.vez === undefined || d.elige || d.reci ? 0 : plata(conEste(d, d.lineas.indexOf(l)), d.mon); return !x ? L.opc : l.vez && d.lineas.some(y => y.d === l.vez && !y.op) ? L.opcVez(l.vez, x) : L.opcMas(x); }
+export function opcional(d, l) { const L = HOJA[d.idioma], x = l.p == null || l.vez === undefined || d.elige || d.reci ? 0 : plata(conEste(d, d.lineas.indexOf(l)), d.mon); const u = x && l === d.lineas.filter(y => y.op && y.p != null).at(-1) ? conTodo(d) : 0; return (!x ? L.opc : l.vez && d.lineas.some(y => y.d === l.vez && !y.op) ? L.opcVez(l.vez, x) : L.opcMas(x)) + (u ? `. ${L.opcTodo(plata(u, d.mon))}` : ''); }
 function partir(s, f, z, w) {
   const o = [];
   for (const par of String(s).split('\n')) {
@@ -50,7 +50,7 @@ const AN = 400, AL = 518, ALCOT = 360, ALMAX = 900;
 // 55551234 → 5555 1234, como se dicta en Guatemala
 const telef = s => String(s || '').trim().replace(/^(\d{4})(\d{4})$/, '$1 $2');
 // Cómo se llama el plazo en la hoja: un tiempo, una fecha, o las palabras de la persona
-export const rotulo = (v, neg, L) => v?.f ? neg.of === 'even' ? L.entE : L.entF : v?.t ? L.entT : L.ent;
+export const rotulo = (v, neg, L) => v?.f || v?.t && neg.of === 'even' && /\d/.test(v.t) ? neg.of === 'even' ? L.entE : L.entF : v?.t ? L.entT : L.ent;
 export function acomodar(d, neg) {
   const L = HOJA[d.idioma], $ = c => plata(c, d.mon), color = TINTAS[neg.tinta] || TINTAS.negro, rec = d.tipo === 'rec', CLARO = mezcla(color, '#ffffff', .93), SOBRE = mezcla(color, '#ffffff', .84);
   const W = AN, M = 26, X = W - M, PIE = 44, pags = []; let p, y, zn = ''; // zn: a qué parte de la hoja pertenece cada texto, para poder tocarlo y cambiarlo
