@@ -53,9 +53,10 @@ export function enLasAgujas(prenda, colores, tono, px) {
   const limpiar = () => { for (let i = 0; i < D.length; i += 4) { const l = a[i] * 3; d[i] = CRUDA[l]; d[i + 1] = CRUDA[l + 1]; d[i + 2] = CRUDA[l + 2]; d[i + 3] = D[i + 3]; } va = colores.map(() => 0); };
   limpiar();
   return { n, teje(av) {
-    const hasta = av.map((a) => Math.round(a * 255)), clave = hasta.join(); if (clave === listo) return c;
+    // El color entra con un borde suave: a medias se ve teñida, no rota.
+    const S = 72, hasta = av.map((a) => Math.round(a * (255 + S) / 3) * 3), clave = hasta.join(); if (clave === listo) return c;
     if (hasta.some((h, k) => h < va[k])) limpiar();
-    hasta.forEach((h, k) => { for (let q = va[k]; q < h; q++) for (const i of orden[k][q + 1] || []) { d[i] = D[i]; d[i + 1] = D[i + 1]; d[i + 2] = D[i + 2]; } va[k] = h; }); listo = clave;
+    hasta.forEach((h, k) => { if (h !== va[k]) for (let q = Math.max(0, va[k] - S); q < Math.min(256, h); q++) { const m = Math.min(1, (h - q) / S); for (const i of orden[k][q]) { const l = a[i] * 3; d[i] = CRUDA[l] + (D[i] - CRUDA[l]) * m; d[i + 1] = CRUDA[l + 1] + (D[i + 1] - CRUDA[l + 1]) * m; d[i + 2] = CRUDA[l + 2] + (D[i + 2] - CRUDA[l + 2]) * m; } } va[k] = h; }); listo = clave;
     g.clearRect(0, 0, n, n); g.putImageData(im, 0, 0);
     return c;
   } };
