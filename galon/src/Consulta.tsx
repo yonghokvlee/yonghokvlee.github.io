@@ -83,7 +83,7 @@ export function Consulta({ deNotas, d, p, t, cambiar, cargas, ir }: { deNotas: b
           <T testID="tanque" style={{ color: tono, fontSize: 20, lineHeight: 26, fontFamily: F.fuerte }}>{Math.abs(v.dif) < 0.1 || (v.nivel === 'normal' && v.dif > 0) ? t.igual : nota && echo ? (v.dif > 0 ? t.masEso : t.menosEso)(q(v.dif * echado)) : (v.dif > 0 ? t.mas : t.menos)(q(v.dif * p.tanque), t.tanqueDe(p.tanque))}</T>
         </View>
         <View style={s.cuerpo}>
-          {!nota && <T testID="nota" style={s.nota}>{t.nota(nombreDe(d, p), q(v.techo), fecha(v.fecha, p.idioma), v.estimado)}{fr.estado === 'espera' || movida(d, p.comb) ? <T testID="aviso" style={s.nota}> {fr.estado === 'espera' ? t.esperaNuevo : t.espera}</T> : null}</T>}
+          {!nota && <T testID="nota" style={s.nota}>{t.nota(nombreDe(d, p, t.ciudad), q(v.techo), fecha(v.fecha, p.idioma), v.estimado)}{fr.estado === 'espera' || movida(d, p.comb) ? <T testID="aviso" style={s.nota}> {fr.estado === 'espera' ? t.esperaNuevo : t.espera}</T> : null}</T>}
           {anotar}
         </View>
       </View>}

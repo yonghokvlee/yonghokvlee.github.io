@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { atiendenIgual, avisoDe, buscar, cabeceraCerca, convienen, dias, estaciones, frescura, km, leerDatos, mias, noticia, numero, porMes, porRumbo, precioDe, rango, raro, resumen, RUMBOS, semana, serie, suele, usualAl, vecinos, veredicto, type Datos } from '../src/logica.ts';
+import { otroMes, atiendenIgual, avisoDe, buscar, cabeceraCerca, convienen, dias, estaciones, frescura, km, leerDatos, mias, noticia, numero, porMes, porRumbo, precioDe, rango, raro, resumen, RUMBOS, semana, serie, suele, usualAl, vecinos, veredicto, type Datos } from '../src/logica.ts';
 
 const real: Datos = JSON.parse(readFileSync(new URL('../datos/precios.json', import.meta.url), 'utf8'));
 const copia = (): any => structuredClone(real);
@@ -135,6 +135,7 @@ test('las gasolineras de la persona se ordenan contra lo usual de cada día', ()
   // Un precio visto sin echar no cuenta como gasto
   assert.deepEqual([resumen([x(1, 'Uno', 30, 29)], '2026-12-02').n, resumen([x(1, 'Uno', 30, 29, { gal: 10 })], '2026-12-02').total], [0, 300]);
 });
+test('la misma fecha un mes antes o después', () => { assert.deepEqual([otroMes('2026-12-27', -1), otroMes('2026-11-27', 1), otroMes('2026-03-31', -1), otroMes('2026-01-15', -1), otroMes('2026-12-31', 1)], ['2026-11-27', '2026-12-27', '2026-02-28', '2025-12-15', '2027-01-31']); });
 test('un informe vencido deja de dar límite', () => {
   const u = Object.keys(real.capital).sort().at(-1)!, en = (n: number) => frescura({ ...real, cambia: undefined }, Date.parse(u + 'T18:00:00Z') + n * 864e5).estado;
   assert.deepEqual([0, 6, 7, 9, 10, 20].map(en), ['nuevo', 'nuevo', 'espera', 'espera', 'viejo', 'viejo']);

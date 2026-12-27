@@ -95,7 +95,10 @@ export function numero(x: string): number {
   return Number(!mixto && (antes.includes(y[i]) || (cola.length === 3 && Number(antes) > 0)) ? solo(y) : `${solo(antes) || 0}.${cola || 0}`);
 }
 /** El municipio; con su departamento cuando hay otro que se llama igual, como San José. */
-export const nombreDe = (d: Datos, l: Lugar) => (Object.values(d.referencia.municipios).filter((x) => x.some((m) => m[0] === l.mun)).length > 1 ? `${l.mun}, ${l.dep}` : l.mun);
+/** La misma fecha n meses antes o después; el 31 pasa al último día si el mes es más corto. */
+export const otroMes = (f: string, n: number) => { const [a, m, dd] = f.split('-').map(Number), fin = new Date(Date.UTC(a, m + n, 0)).getUTCDate(); return new Date(Date.UTC(a, m - 1 + n, Math.min(dd, fin))).toISOString().slice(0, 10); };
+/** Con `ciudad`, la capital lleva su nombre completo: «Guatemala» solo se leía como todo el país. */
+export const nombreDe = (d: Datos, l: Lugar, ciudad?: string) => (ciudad && l.dep === 'Guatemala' && l.mun === 'Guatemala' ? ciudad : Object.values(d.referencia.municipios).filter((x) => x.some((m) => m[0] === l.mun)).length > 1 ? `${l.mun}, ${l.dep}` : l.mun);
 /** Dinero con separador de miles. */
 export const plata = (n: number) => `Q${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 /** Contra lo usual: más barato, igual o más caro. El mismo criterio en todas las pantallas. */
@@ -150,7 +153,7 @@ export const raro = (v: Veredicto, precio: number) => Math.abs(precio / v.justo 
 /** ¿Demasiado barato para ese combustible? En los informes de 2026 ninguna gasolinera estuvo Q5 abajo del promedio de su departamento: casi siempre quedó marcado otro combustible o se fue un dedo. */
 export const muyBajo = (v: Veredicto) => v.dif < -5;
 
-export const q = (n: number) => `Q${Math.abs(n).toFixed(2)}`;
+export const q = (n: number) => plata(Math.abs(n));
 const MES = { es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
 /** Los espacios son duros: una fecha no se parte en dos renglones. */
 export function fecha(f: string, i: Idioma, conAno = false) {

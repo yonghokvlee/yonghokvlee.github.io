@@ -42,8 +42,8 @@ export default function App() {
     <StatusBar style="dark" />
     <ScrollView ref={rollo} scrollEventThrottle={50} onScroll={(e) => { const y = e.nativeEvent.contentOffset.y; if (Math.abs(y - corrido.current) > 1) alRodar.current?.(); corrido.current = y; }} keyboardShouldPersistTaps="handled" contentContainerStyle={s.cuerpo}>
       <View style={[s.cabeza, !p.elegido && { backgroundColor: C.ambar }]}>
-        <Pressable testID="abrir-lugar" accessibilityRole="button" accessibilityLabel={`${p.mun}. ${t.cambiar}`} onPress={() => setHoja('lugar')} style={s.lugar}>
-          {!p.elegido && <T testID="donde">{t.donde}</T>}<T style={s.mun}>{nombreDe(d, p)}</T><Icono de="abajo" tam={20} />
+        <Pressable testID="abrir-lugar" accessibilityRole="button" accessibilityLabel={`${nombreDe(d, p, t.ciudad)}. ${t.cambiar}`} onPress={() => setHoja('lugar')} style={s.lugar}>
+          {!p.elegido && <T testID="donde">{t.donde}</T>}<T style={s.mun}>{nombreDe(d, p, t.ciudad)}</T><Icono de="abajo" tam={20} />
         </Pressable>
         <Pressable testID="abrir-ajustes" accessibilityRole="button" onPress={() => setHoja('ajustes')} style={s.idioma}><T style={s.idiomaT}>{t.ajustesT}</T></Pressable>
       </View>
