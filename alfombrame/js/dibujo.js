@@ -158,6 +158,27 @@ const Dibujo = (() => {
     return { C, d2 };
   }
 
+  /* un color vivo que ocupa poco (la punta roja de un pico) se pierde entre los demás:
+     se le da su propio tono y, a cambio, se juntan los dos tonos más parecidos */
+  function acentos(P, dentro, C, d2) {
+    for (let v = 0; v < 3; v++) {
+      const B = Array.from({ length: 12 }, () => [0, 0, 0, 0]), A = new Float32Array(C.length);
+      for (const i of dentro) {
+        let q = 0, m = 1e9; for (let j = 0; j < C.length; j++) { const e = d2(i, C[j]); if (e < m) { m = e; q = j; } }
+        A[q]++;
+        const a = P[1][i], b = P[2][i]; if (Math.hypot(a, b) < 0.075 || Math.hypot(a - C[q][1], b - C[q][2]) < 0.08) continue;
+        const h = B[Math.floor((Math.atan2(b, a) / Math.PI + 1) * 6) % 12]; h[0] += P[0][i]; h[1] += a; h[2] += b; h[3]++;
+      }
+      const h = B.reduce((x, y) => y[3] > x[3] ? y : x); if (h[3] < dentro.length * 0.0012) break;
+      let x = 0, y = 1, m = 1e9;
+      for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) {
+        const e = (1.5 * (C[i][0] - C[j][0]) ** 2 + 4 * ((C[i][1] - C[j][1]) ** 2 + (C[i][2] - C[j][2]) ** 2)) * Math.min(A[i], A[j]); if (e < m) { m = e; x = i; y = j; }
+      }
+      const s = A[x] + A[y] || 1; C[x] = C[x].map((c, z) => (c * A[x] + C[y][z] * A[y]) / s); C[y] = [h[0] / h[3], h[1] / h[3], h[2] / h[3]];
+    }
+    C.sort((a, b) => b[0] - a[0]);
+  }
+
   /* quita del recorte los pedazos sueltos: gente u objetos del fondo que quedaron a medias */
   function sinPedazos(m, an, al) {
     const n = an * al, de = new Int32Array(n), cola = new Int32Array(n), areas = [0];
@@ -205,7 +226,7 @@ const Dibujo = (() => {
 
     const G = P[0].slice();
     let L = alisar(P[0], G, an, al, 4, 0.0012);
-    P[1] = alisar(P[1], G, an, al, 7, 0.0012); P[2] = alisar(P[2], G, an, al, 7, 0.0012);
+    const rc = claro ? 7 : 3; P[1] = alisar(P[1], G, an, al, rc, 0.0012); P[2] = alisar(P[2], G, an, al, rc, 0.0012);
     /* resalta ojos, boca y nariz: luz menos la luz de alrededor */
     const cerca = caja(caja(L, an, al, 24), an, al, 24);
     const dif = new Float32Array(n); for (let i = 0; i < n; i++) dif[i] = Math.abs(L[i] - cerca[i]);
@@ -236,6 +257,7 @@ const Dibujo = (() => {
     let vivos = claro ? [] : dentro.filter(i => Math.hypot(P[1][i], P[2][i]) > 0.075); if (vivos.length > n * 0.3) vivos = [];
     if (!claro) vivos = vivos.concat(dentro.filter(i => raro(i) > corteR));
     const { C, d2 } = agrupar(P, dentro.concat(arriba, arriba, vivos, vivos, vivos), k, claro ? 2.2 : 4);
+    if (!claro) acentos(P, dentro, C, d2);
     const clase = new Uint8Array(n);
     for (const i of dentro) { let b = 0, q2 = 1e9; for (let q = 0; q < k; q++) { const v = d2(i, C[q]); if (v < q2) { q2 = v; b = q; } } clase[i] = b; }
     if (fondo) for (const i of fuera) clase[i] = 255;
@@ -250,6 +272,8 @@ const Dibujo = (() => {
     const c0 = Math.hypot(a, b), g0 = Math.atan2(b, a) * 180 / Math.PI;
     if (c0 < 0.1 && g0 > -50 && g0 < 52 && L > 0.3) { const m = Math.min(1, Math.max(0, (c0 - (gente ? 0.016 : 0.036)) / 0.016)), q = 58 * Math.PI / 180, v = Math.max(c0, 0.05); a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b); }
     const c = Math.hypot(a, b), f = c < 0.012 ? 1 : gente ? Math.min(1.7, Math.max(1, 0.15 / c)) : 1 + Math.min(1, Math.max(0, (c - 0.02) / 0.03)) * (Math.min(1.7, Math.max(1, 0.15 / c)) - 1);
+    /* el amarillo oscuro se lee verde oliva: se aclara */
+    if (!gente && c > 0.11 && g0 > 84 && g0 < 114 && L > 0.4) L += 0.7 * Math.max(0, 0.86 - L);
     return rgbDeLab(Math.min(0.97, 0.14 + L * 0.85), a * f, b * f);
   }
 
