@@ -246,3 +246,4 @@ nav{border-top:1px solid var(--raya)}.co.vieja i{opacity:1;filter:none;backgroun
 .gr2{font-size:.9em}.cielo .hh+.gr2{font-weight:500}
 @media(min-height:601px) and (max-height:660px){.bandas>div{flex-basis:43px}.bandas>div>button{min-height:43px}.hoja .teclas button{height:48px}.hoja .teclas .pri{height:auto;margin:5px 12px 8px 0}.pide .qh .lk{min-height:34px}}
 .eh[hidden]{display:none}.inicio .mapa{padding-bottom:20px}.pz .n{text-align:right;align-items:flex-end}.pz .n small{display:block}
+.mt1{gap:12px}.mt1 b{white-space:nowrap}.mt1 span{text-align:right;line-height:1.2}
