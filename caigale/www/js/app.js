@@ -355,7 +355,7 @@
   function eligeR(x, v) {
     var f = D.una(ruta.id), antes = x.r, q; x.r = v; if (v && v !== 'no' && !(x.a + x.k)) x.a = 1; suelta(x); if (x.n) encaja(f, x);
     q = x.n && quienEs(f, x); if (!antes && q && /si|tal/.test(v) && !x.tocada && q.a + q.k > 1 && q.a + q.k !== x.a + x.k) x.duda = true;
-    if (v === 'no') x.duda = false; x.ok = !!x.r && !!x.n && !x.duda; manten(function () { hojaLeidas(D.una(ruta.id)); });
+    if (!antes && x.dn && !x.tocada) x.duda = true; if (v === 'no') x.duda = false; x.ok = !!x.r && !!x.n && !x.duda; manten(function () { hojaLeidas(D.una(ruta.id)); });
   }
   function respalda(f) { try { localStorage.setItem('caigale.l', JSON.stringify({ id: f.id, de: !!leidas.deRev, l: limpiaRev(leidas, true) })); } catch (_) {} }
   function rescata() {
@@ -514,10 +514,10 @@
     'l-r': function (e) { eligeR(leidas[e.dataset.v], e.dataset.d); },
     'l-todo': function () {
       var f = D.una(ruta.id); if (leidas.some(function (r) { return r.ok && (r._enc || dup(f, r)); })) { leidas.forEach(function (r) { r._enc = 0; }); hojaLeidas(f); return; }
-      var l = leidas.filter(function (r) { return r.ok && r.n && r.r; }), antes = JSON.stringify({ i: f.inv, r: f.rev || [] }), deRev = leidas.deRev; if (!l.length && leidas.length && leidas.every(function (r) { return !r.n || !r.r || r.cero; })) { leidas.forEach(function (r) { r._falta = !r.r && r.n ? 'elija_r' : !r.n ? 'falta_nombre' : ''; }); hojaLeidas(f); var pr = $('.fa') || $('.ojo'); if (pr) pr.closest('li').scrollIntoView({ block: 'center' }); return; } if (!l.length && leidas.length) { var np = $('#sinmarca'); np.hidden = false; np.scrollIntoView({ block: 'nearest' }); return; } var q = leidas.filter(function (r) { return l.indexOf(r) < 0; });
+      var l = leidas.filter(function (r) { return r.ok && r.n && r.r; }), antes = JSON.stringify({ i: f.inv, r: f.rev || [] }), deRev = leidas.deRev; if (!l.length && leidas.length && leidas.some(function (r) { return !r.n || !r.r; })) { leidas.forEach(function (r) { r._falta = !r.r && r.n ? 'elija_r' : !r.n ? 'falta_nombre' : ''; }); hojaLeidas(f); var pr = $('.fa') || $('.ojo'); if (pr) pr.closest('li').scrollIntoView({ block: 'center' }); return; } if (!l.length && leidas.length) { var np = $('#sinmarca'); np.hidden = false; np.scrollIntoView({ block: 'nearest' }); return; } var q = leidas.filter(function (r) { return l.indexOf(r) < 0; });
       var todas = limpiaRev(leidas, true), usados = [];
       l.forEach(function (r) { var p = quienEs(f, r); if (p && usados.indexOf(p.id) >= 0) p = r.pid = 0; p = D.anota(f, r, p || (r.pid === 0 ? 0 : undefined)); if (p) usados.push(p.id); visto(f, r); if (p && D.firma(r)) p.fir = (p.fir || []).concat(D.firma(r)); }); q.forEach(function (r) { visto(f, r); });
-      f.rev = (leidas.deRev ? [] : f.rev || []).concat(limpiaRev(q)); leidas = null; sueltaRespaldo(); guarda(); cierra(); repinta(); if (l.length) { var id = f.id; if (bien) aviso(l.length === 1 ? (l[0].r === 'no' ? t('anot_no', { x: l[0].n }) : t('anotado', { n: l[0].n })) : t('anotados', { n: l.length }), function () { var x = D.una(id), y = JSON.parse(antes); x.inv = y.i; x.rev = (deRev ? [] : y.r).concat(todas); }); }
+      f.rev = (leidas.deRev ? [] : f.rev || []).concat(limpiaRev(q)); leidas = null; sueltaRespaldo(); guarda(); cierra(); repinta(); if (l.length) { var id = f.id; if (bien) aviso((l.length === 1 ? (l[0].r === 'no' ? t('anot_no', { x: l[0].n }) : t('anotado', { n: l[0].n })) : t('anotados', { n: l.length })) + (q.length ? '. ' + t('quedan_r', { n: q.length }) : ''), function () { var x = D.una(id), y = JSON.parse(antes); x.inv = y.i; x.rev = (deRev ? [] : y.r).concat(todas); }); }
     },
     persona: function (e) { var p = D.una(ruta.id).inv.filter(function (x) { return x.id === e.dataset.id; })[0]; hojaPersona(JSON.parse(JSON.stringify(p))); },
     'p-r': function (e) { per.n = $('#pn').value; if (per.r !== e.dataset.v) per.nota = ''; per.r = e.dataset.v; per._toc = 1; if (/si|tal/.test(per.r) && !(per.a + per.k)) per.a = 1; manten(function () { hojaPersona(per, per._nueva); }); },
