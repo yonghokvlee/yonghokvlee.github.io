@@ -61,5 +61,10 @@ const assert = require('node:assert/strict');
   await toca('nav [data-v=hoy]'); await toca('.opcion'); await toca('nav [data-v=lista]'); await toca('.cosa'); const [k0, y0] = Object.entries((await S()).despensa)[0]; await toca('nav [data-v=hoy]'); await toca('[data-a=abrir] >> nth=1');
   await toca(`[data-a=tengo][data-v=${k0}]`); await toca(`[data-a=tengo][data-v=${k0}]`); assert.equal((await S()).despensa[k0].q, y0.q);
   await pasa(24); await toca('nav [data-v=hoy]'); await toca('.ayer:not(.sigue) [data-a=cambiar]'); await toca('[data-a=nada]'); assert.equal((await S()).despensa[k0].q, y0.q); assert.equal((await S()).idos.length, 0);
+  // La x saca de la lista sin decir que lo hay en casa. Cambiar hoy por un día sin cocinar cambia los dos.
+  ({ p, toca, S, pasa, texto, escribe } = await casa(['caldo_res', 'pollo_crema', 'lentejas', 'espagueti', 'pollo_frito', 'carne_asada']));
+  await toca('.opcion'); await toca('nav [data-v=lista]'); await toca('[data-a=noCompro]'); assert.match(await texto('.tenia'), /Quitaste/); assert.deepEqual(Object.keys((await S()).dijo), []); await toca('[data-a=faltaba]'); assert.equal((await S()).pedidos[0].fuera.length, 0);
+  await toca('[data-a=cuantos]'); await p.fill('[data-f=cuantos] input', '40'); await p.keyboard.press('Enter'); assert.equal((await S()).gente, 40);
+  await toca('nav [data-v=semana]'); const deHoy = await texto('.dia strong'); await toca('.dia [data-a=cambiar] >> nth=2'); await toca('[data-a=nada]'); await toca('.dia [data-a=cambiar] >> nth=2'); await toca('[data-a=trocar]'); assert.equal(await p.locator('.dia strong').nth(2).innerText(), deHoy); assert.match(await texto('.dia strong'), /No cocinan/);
   assert.deepEqual(fallas, []); console.log('bien'); await b.close();
 })().catch((e) => { console.log(e.stack.slice(0, 900)); process.exit(1); });

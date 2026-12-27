@@ -234,3 +234,4 @@ html[lang=ko] .vista>.foto .sinfoto b{font-size:36px;line-height:1.15}
 .nadie{flex:1;padding:14px 0}.nadie small{display:block;color:var(--gris)}
 @media (max-height:700px){.opciones .opcion strong,.opciones .opcion small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.opciones .opcion small{font-size:15px;line-height:1.15;margin-top:3px}}
 .boton[aria-disabled=true]{opacity:.45}
+.gente .cuantas{width:auto;min-width:92px;background:none;border:0;box-shadow:none;color:var(--tinta);font-weight:700;padding:0 6px;min-height:44px;border-radius:8px}.gente form input{width:84px;height:44px;font:inherit;font-weight:700;text-align:center;border:2px solid var(--hoja);border-radius:10px}
