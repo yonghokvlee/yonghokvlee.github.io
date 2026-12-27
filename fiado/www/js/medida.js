@@ -3,7 +3,7 @@
 import { norm, partir, montos, numero, conocida, PRODUCTO, MEDIDA, NOMBRES } from './parse.js';
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const MESES = 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|sept?iembre|octubre|noviembre|diciembre', MONTHS = 'january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec';
-const NUM = 'un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|\\d+', LB = 'libras?|lbs?|kilos?|litros?|onzas?|pounds?';
+const NUM = 'un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|\\d+', LB = 'libras?|lbs?|kilos?|litros?|onzas?|metros?|yardas?|galones|gal[oó]n|quintal(?:es)?|pounds?';
 const G = s => new RegExp(s.replace(/B</g, '(?<![\\p{L}\\d.])').replace(/>B/g, '(?![\\p{L}\\d]|\\.\\d)'), 'giu');
 const v = x => numero(partir(x), 0)?.v ?? (/^un[oa]?$/i.test(x) ? 1 : 0), DIA = 864e5;
 // Días que han pasado desde el 24, el 15/11 o el 15 de noviembre más reciente

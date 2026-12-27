@@ -150,9 +150,10 @@ export function frase(db, ahora = Date.now()) {
 // En cuántos días suele pagar: cada pago cubre primero lo más viejo. Con menos de dos pagos todavía no se sabe.
 export function sueleTardar(db, cid) {
   const M = movsDe(db, cid), F = M.filter(m => m.tipo === 'fio').map(m => ({ ...m, q: m.c })), P = M.filter(m => m.tipo === 'pago' && !m.devol && !m.ajuste); if (P.length < 2) return null;
+  // Un abono del mismo día a algo que sigue sin pagarse no dice todavía cómo paga
   let q = 0, d = 0;
   for (const p of P) { let r = p.c; for (const f of F) { if (!r || f.t > p.t) break; const u = Math.min(f.q, r); f.q -= u; r -= u; if (!f.inicial) { q += u; d += u * Math.round((hoy0(new Date(p.t)) - hoy0(new Date(f.t))) / DIA); } } }
-  return q ? Math.round(d / q) : null;
+  const n = q ? Math.round(d / q) : null; return n === 0 && F.reduce((a, f) => a + f.q, 0) > q ? null : n;
 }
 // Lo apuntado un día, y el día anterior o siguiente en que se apuntó algo
 export const delDia = (db, d) => db.movs.filter(m => !m.anulado && !m.inicial && hoy0(new Date(m.t)) === d).sort((a, b) => b.t - a.t);

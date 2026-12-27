@@ -23,9 +23,11 @@ export function varios(n, idioma) {
   n = enCada(n, w => /és$/i.test(w) ? w.slice(0, -2) + 'eses' : /[aeo]$/i.test(w) ? w + 's' : /l$/i.test(w) ? w + 'es' : w);
   return n.replace(/^(\S+)/, w => /és$/i.test(w) ? w.slice(0, -2) + 'eses' : /s$/i.test(w) ? w : /z$/i.test(w) ? w.slice(0, -1) + 'ces' : /[aeiouáéó]$/i.test(w) ? w + 's' : w.replace(/[áéíóú](?=[nrls]$)/i, v => quita[v.toLowerCase()] || v) + 'es');
 }
+// "12.5 cable", pero "2.5 libras de queso"
+export const enPlural = (n, k, idioma) => Number.isInteger(k) || /^(libra|kilo|litro|onza|metro|yarda|gal[oó]n|quintal|pound|meter|yard|gallon|ounce)/i.test(n) ? varios(n, idioma) : n;
 export function linea(x, k, idioma) {
   if (k === 1) return { n: x.n, q: 1, c: x.u, p: x.p };
-  return { n: /[가-힣]/.test(x.n) ? `${x.n} ${k}개` : `${k} ${varios(x.n, idioma)}`, q: k, u: x.u, c: x.u * k, p: x.p };
+  return { n: /[가-힣]/.test(x.n) ? `${x.n} ${k}개` : `${k} ${enPlural(x.n, k, idioma)}`, q: k, u: x.u, c: Math.round(x.u * k), p: x.p };
 }
 // Con qué empieza cada negocio, mientras no se sabe qué vende. El orden es el mismo en los tres idiomas.
 export const GIROS = {
@@ -53,6 +55,7 @@ export function surtido(db, cid, n = 8) {
   for (const m of db.movs.slice(-2000)) {
     if (m.anulado || m.inicial || m.tipo !== 'fio') continue;
     if (m.items) for (const x of m.items) if (x.valor || x.solo) { const k = llaveDe(x.n), y = F.get(k); if (y) { y.v += m.cid === cid ? 12 : 1; if (m.cid === cid) y.mio++; } else V.set(k, { k, p: k, n: x.q > 1 ? uno(sinNum(x.n)) : solo(x.n), u: 0, v: .4, mio: 0, t: m.t }); } else if (x.q > 1 && !x.u && x.c % x.q) { const k = llaveDe(x.p || x.n); V.set(k, { k, p: k, n: uno(sinNum(x.n)), u: 0, v: .4, mio: 0, t: m.t }); } // "6 aguacates por 20": eso no dice a cómo da uno
+      else if (x.u && x.q > 1 && !Number.isInteger(x.q)) pon(uno(x.n.replace(/^[\d.,½¼¾]+\s+/, '')), x.u, 1, m, x.p);
       else x.q > 0 && Number.isInteger(x.q) ? pon(x.n, x.u || Math.round(x.c / x.q), x.q, m, x.p) : pon(x.n, x.c, 1, m);
     // Un monto con una sola cosa anotada; si se puso con "Solo el monto" no se sabe cuántas eran
     else if (m.nota && !m.suelto && !/[\d,]|\s(y|and)\s/.test(sinCod(m.nota)) && sinNum(m.nota).toLowerCase() === solo(m.nota).toLowerCase()) pon(m.nota, m.c, 1, m);

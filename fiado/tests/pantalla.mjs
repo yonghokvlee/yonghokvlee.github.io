@@ -328,4 +328,26 @@ for (const idioma of ['es', 'en', 'ko']) { const p = await sesion(); await p.eva
   await di(p, 'zulma maria del carmen del rosario xol de caal'); await pausa(p); await revisar(p, '154-largo'); assert.match(await T(), /Xol de Caal/i); await cierra(p);
   await p.close(); }
 
+// 25. Ronda 5 de la noche: apodos, cantidades con punto, lo que yo debo, nombre de la cosa, precios al volver
+{ const p = await sesion({ t: '2026-12-27T10:00:00-06:00' }), db = () => p.evaluate(() => JSON.parse(localStorage.apuntemelo)), T = () => p.textContent('.pliego'), av = () => p.textContent('#aviso'), ult = async () => (await db()).movs.at(-1), busca = async q => { await p.click('[data-a=otraCosa]'); await p.fill('#bq', q); await pausa(p); await p.keyboard.press('Enter'); await pausa(p); };
+  await di(p, 'Taller de Doña Candelaria Tzoc, Zunil'); await pausa(p); await revisar(p, '160-taller'); assert.match(await T(), /Taller de Doña Candelaria Tzoc Zunil/);
+  await busca('flete de maíz a Tecún Umán 1,500 quetzales'); assert.match(await p.textContent('.lleva'), /Tecún Umán\s*Q1,500/i);
+  // el nombre mal escrito se corrige en la hoja del precio
+  await busca('cavle 8.75'); await p.click('.lleva [data-a=aComo]:has-text("Cavle")'); await pausa(p); await p.fill('[data-nk]', 'Cable'); await revisar(p, '161-nombre'); await p.click('[data-a=precioSi]'); await pausa(p); assert.match(await p.textContent('.lleva'), /Cable\s*Q8\.75/); assert.doesNotMatch(await p.textContent('.pliego'), /Cavle/);
+  // 12.5 de cable
+  await p.click('.lleva div:has-text("Cable") .cua'); await pausa(p); for (const k of '12.5') await p.click(`[data-a=tec][data-i="${k}"]`); await revisar(p, '162-punto'); await p.click('[data-a=cuantosSi]'); await pausa(p); assert.match(await p.textContent('.lleva'), /Q109\.38/); await revisar(p, '163-medio'); await p.click('[data-a=llevaSi]'); await pausa(p); assert.equal((await ult()).c, 160938);
+  await p.click('#lista button:has-text("Candelaria")'); await pausa(p); assert.doesNotMatch(await p.textContent('.est'), /12\.5|109/); await p.click('.pliego .libro [data-a=ver]'); await pausa(p); await p.click('[data-a=cambia]'); await pausa(p); await revisar(p, '163-cambiar'); assert.match(await p.textContent('.lleva'), /12\.5\s*Cable\s*Q109\.38/); await cierra(p);
+  // deshacer se puede volver a hacer
+  await p.click('#aviso button'); await pausa(p); assert.equal((await db()).movs.length, 0); await p.click('#aviso button'); await pausa(p); assert.equal((await db()).movs.length, 1);
+  // lo que yo debo no se apunta como pago
+  await di(p, 'yo le debo 900 a la gasolinera'); await pausa(p); await revisar(p, '164-yo-debo'); assert.match(await av(), /lo que le deben a usted/); assert.equal((await db()).movs.length, 1);
+  await di(p, 'Neto me debe 300 litros de diésel'); await revisar(p, '165-litros'); assert.match(await T(), /Falta un precio/); await cierra(p);
+  await di(p, 'Señora Casa Blanca pan 5'); await ap(p); await pausa(p); await di(p, 'casa blanca pago 2'); await revisar(p, '166-apodo'); assert.match(await T(), /Señora Casa Blanca/); await ap(p); await pausa(p); assert.equal((await ult()).tipo, 'pago'); assert.equal((await ult()).nota, '');
+  // el precio nuevo para todos se ve al volver a la cuenta
+  await p.click('#lista button:has-text("Casa Blanca")'); await pausa(p); await p.click('.pliego .libro [data-a=ver]:has-text("Pan")'); await pausa(p); await p.click('[data-a=cambia]'); await pausa(p); await p.click('.lleva [data-a=aComo]'); await pausa(p); await p.click('[data-a=tec][data-i="7"]'); await p.click('[data-a=precioSi][data-i=todos]'); await pausa(p); await p.click('.p-cli .fijo [data-a=cerrar]'); await pausa(p); await revisar(p, '167-vuelve'); if (await p.locator('.p-cli .est').count()) assert.match(await p.textContent('.est'), /Pan\s*Q7/);
+  // límite con letras
+  await p.click('.p-cli button:has-text("Sus datos")'); await pausa(p); if (await p.locator('[data-a=masD]').count()) await p.click('[data-a=masD]'); await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true)); await p.fill('#dl', 'abc'); await p.click('#fd .bt.v'); await pausa(p); await revisar(p, '168-limite'); assert.match(await T(), /Escriba solo la cantidad/); await cierra(p);
+  await p.click('[data-a=ajustes]'); await pausa(p); await revisar(p, '169-ajustes'); await p.click('.giro button:has-text("Comedor")'); await pausa(p); assert.equal((await db()).giro, 'comedor'); await cierra(p);
+  await p.close(); }
+
 await b.close(); srv.close(); console.log(fallas.length ? 'FALLAS\n' + [...new Set(fallas)].join('\n') : 'todo bien'); process.exit(fallas.length ? 1 : 0);
