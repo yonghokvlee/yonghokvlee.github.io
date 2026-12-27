@@ -107,7 +107,7 @@ export function Inicio({ repasar, retomar, datos, dia, ir, abrirTema, ubicar, si
             {es.map((l, t) => <View key={t} style={{ marginBottom: 14 }}><T style={{ fontFamily: F.m, fontSize: 18, lineHeight: 24 }}>{tr(MATERIAS[m].temas[t])}</T>
             {l.map((v, s) => <Pressable key={s} testID={`sub-${m}-${t}-${s}`} accessibilityRole="button" accessibilityLabel={`${SUBTEMAS[m][t][s]}. ${tr(ESTADO[v])}`} onPress={() => abrirTema({ m, t, s })} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, opacity: pressed ? 0.6 : 1, borderBottomWidth: 1, borderColor: C.linea })}><Cuadro v={v} /><T style={{ flex: 1, fontSize: 18, lineHeight: 24 }}>{SUBTEMAS[m][t][s]}</T><Icono d={I.sigue} color={C.gris} tam={16} /></Pressable>)}</View>)}</View> : null}
         </View>; })}
-      <T style={{ paddingTop: 16, fontSize: 16, lineHeight: 22, color: C.gris }}>{tr('En cada prueba necesitás 61 o más. Los temas salen de las guías del SUN; la USAC no publica las preguntas reales, así que saberlos ayuda, pero no garantiza que ganés.')}</T>
+      <T style={{ paddingTop: 16, fontSize: 16, lineHeight: 22, color: C.gris }}>{tr('En cada prueba necesitás 61 puntos o más. Los temas salen de las guías del SUN; la USAC no publica las preguntas reales, así que saberlos ayuda, pero no garantiza que ganés.')}</T>
     </View></View>
   </ScrollView>;
 }
