@@ -14,6 +14,10 @@ export const TONOS = [
   { base: '#35CFC6', claro: '#D9FFFB', oscuro: '#0B6E70', paso: 5, franjas: [10, 2] }, // el del globo
 ];
 export const tono = (c) => TONOS[c];
+/** El mismo color lavado, para el hilo que ya se jaló y espera. */
+const lavado = (h) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.55 + 255 * 0.45).toString(16).padStart(2, '0')).join('');
+const PALIDOS = TONOS.map((t) => t.franjas ? t : { base: lavado(t.base), claro: lavado(t.claro), oscuro: lavado(t.oscuro) });
+export const palido = (c) => PALIDOS[c];
 export const GROSOR = 19;
 
 export function mezclilla(lado = 256, { base, pana } = { base: [31, 52, 88] }) {

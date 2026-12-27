@@ -1,7 +1,7 @@
 import './antes.js';
 import { ARCO, GLOBO, enMarcha, carretesDe, golpes, tope, valores, camino, ANCHO, ALTO, PASO, HOLGURA, FRENO, curva, preparar, reposo, ocupados, puedeJalar, salidos, FRENO_GATO, traba, listo, estudiar, pista } from './nucleo.js';
 import { CAMPANA, DIARIOS } from './niveles.js';
-import { TONOS, tono, GROSOR, mezclilla, hebra, encima, boton, alfiler, gata, carrete, pespunte, remache, encaje, motivos, lazo, pinza, ovillo, corteAqui, tijeras } from './pintura.js';
+import { TONOS, tono, palido, GROSOR, mezclilla, hebra, encima, boton, alfiler, gata, carrete, pespunte, remache, encaje, motivos, lazo, pinza, ovillo, corteAqui, tijeras } from './pintura.js';
 import { pintarPrenda, enLasAgujas, piezaDe } from './prendas.js';
 import { cargar, cargarMapa, dibujo } from './lana.js';
 import { CAPS, capDe, capNum, prendaDe, recuerdoDe, DIBUJOS, cosasDe, cosaDe, postalDe, pintarPostal, DE_PORTADA, color, recorte, recorteCrudo, tejido, pintarLugar, nudoDe as pieDe } from './mundo.js';
@@ -166,7 +166,7 @@ function quebrar(k) { if (quieto) return; const l = [...capa.querySelectorAll('.
 function devolver() {
   const n = J.n, i = J.jal.at(-1), solos = golpes(n, J.jal).at(-1), sin = !J.est.ver(J.est.mascara(J.jal)).gana, c = T[lang].col[C(n.hilos[i].color)];
   // El mismo hilo no quiebra dos agujas, y la primera vez que faltan carretes solo se explica.
-  const primera = conAgujas() && (J.idx !== null && J.idx < 10 ? !J.malas : !D.vistos.agu1); if (primera) D.vistos.agu1 = 1; // hasta el nivel 10, el primer error de cada nivel solo avisa
+  const primera = conAgujas() && !J.malas; // el primer error de cada nivel solo avisa
   const clave = i, gratis = primera || J.errores?.has(clave) || (sin && !D.vistos.car); (J.errores = J.errores || new Set()).add(clave); if (sin) D.vistos.car = 1;
   const cuenta = conAgujas() && !gratis; if (cuenta) J.fallos++;
   if (cuenta && J.fallos >= AGUJAS) { J.fallos = 0; J.errores = null; regresar([]); S.nones(); vibra([60, 60, 60]); J.tiembla = 1; avisar(t('sinAgujas'), 4200); quebrar(AGUJAS); return; }
@@ -176,7 +176,7 @@ function devolver() {
   // Si en los primeros niveles se traba dos veces, la pista se ofrece sola.
   if ((J.malas = (J.malas || 0) + 1) > 1 && J.idx !== null && J.idx < 10) { J.ofrecida = true; setTimeout(() => $('#pis')?.parentElement.classList.add('late'), 60); }
   if (cuenta) { const p = punto(n.hilos[i], J.vis[i]); J.textos.push({ x: Math.max(70, Math.min(ANCHO - 70, p[0])), y: p[1], t: 0, s: t('menosAguja') }); }
-  avisar(t(primera ? 'agu1' : sin ? (n.par[i] !== undefined ? 'pierdeMono' : 'pierdeCar') : debajo.length && solos > 1 && solos < J.meta ? 'pierdeFalta' : debajo.length && solos === 1 ? 'pierdeUno' : debajo.length ? 'pierdeBajo' : solos ? 'pierdeSolo' : 'perdida', { n: J.meta, k: solos, c }) + (cuenta && J.fallos === AGUJAS - 1 ? ` <b>${t('ultimaAguja')}</b>` : cuenta ? ` <b>${t('quedanAg', { n: AGUJAS - J.fallos })}</b>` : '')); if (cuenta) quebrar(1); // el porqué se queda hasta el siguiente toque
+  avisar(t(sin ? (n.par[i] !== undefined ? 'pierdeMono' : 'pierdeCar') : debajo.length && solos > 1 && solos < J.meta ? 'pierdeFalta' : debajo.length && solos === 1 ? 'pierdeUno' : debajo.length ? 'pierdeBajo' : solos ? 'pierdeSolo' : 'perdida', { n: J.meta, k: solos, c }) + (primera ? ` <b>${t('agu1')}</b>` : cuenta && J.fallos === AGUJAS - 1 ? ` <b>${t('ultimaAguja')}</b>` : cuenta ? ` <b>${t('quedanAg', { n: AGUJAS - J.fallos })}</b>` : '')); if (cuenta) quebrar(1); // el porqué se queda hasta el siguiente toque
   if (sin) J.tiembla = 1;
 }
 /** La pista enseña los toques que siguen, numerados, y explica el primero. */
@@ -202,7 +202,7 @@ function sitios(n, plan) {
   for (const i of plan) {
     const h = n.hilos[i], fin = h.largo - 26; let mejor = null, md = -1;
     for (let s = Math.min(fin, J.pos[i] + 22); s <= fin; s += 7) {
-      const p = punto(h, s); let d = 60; for (const q of puestos) d = Math.min(d, Math.hypot(q[0] - p[0], q[1] - p[1]) - 12); for (const o of otros) if (o.id !== i) for (const q of o.q) d = Math.min(d, Math.hypot(q[0] - p[0], q[1] - p[1]));
+      const p = punto(h, s); let d = 60; for (const q of puestos) d = Math.min(d, Math.hypot(q[0] - p[0], q[1] - p[1]) - 12); for (const o of otros) if (o.id !== i) { const f = n.hilos[o.id].pts.at(-1); d = Math.min(d, Math.hypot(f[0] - p[0], f[1] - p[1]) - 9); for (const q of o.q) d = Math.min(d, Math.hypot(q[0] - p[0], q[1] - p[1])); }
       if (d > md) { md = d; mejor = p; } if (d >= 34) break;
     }
     puestos.push(mejor || punto(h, h.largo / 2));
@@ -358,6 +358,9 @@ function hebraAlAire(P, Q, tn, w, fase, tenso) {
 let capaT = null, visto = null, dibujados = '';
 const enCosa = (h) => { const v = J.tiron[h.id]; if (v !== undefined) return Math.sin(v * 48) * (1 - v / 0.3) * 2.6; const m = J.marcas[h.id]; return m && m.t < 0.35 ? Math.sin(m.t * 70) * (1 - m.t / 0.35) * 2.4 : 0; };
 const brilloDe = (h) => { const b = J.brillo[h.id] || 0; return Math.max(0, J.sugerido === h.id ? 0.25 + 0.25 * Math.sin(reloj * 6) : b > 1.6 ? 0.4 + 0.3 * Math.sin(b * 9) : b * 0.47); };
+/** Los que ya se jalaron y esperan se ven pálidos: así no se confunden con los que faltan. */
+const espera = (h) => J.van.includes(h.id) && !!J.marcas[h.id] && !J.corre[h.id] && !J.fin;
+const tonoDe = (h) => espera(h) ? palido(CH(h)) : tono(CH(h));
 function cajaDe(h, a, b, m = 24) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const n = h.pts.length - 1; for (let i = Math.max(0, Math.floor(a / PASO)); i <= Math.min(n, Math.ceil(b / PASO)); i++) { const [x, y] = h.pts[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return [x0 - m, y0 - m, x1 + m, y1 + m]; }
 function pintarZona(c, z) {
   const { n } = J, dentro = (p, m = 0) => !z || (p[0] > z[0] - m && p[0] < z[2] + m && p[1] > z[1] - m && p[1] < z[3] + m);
@@ -367,8 +370,8 @@ function pintarZona(c, z) {
   c.setTransform(dpr * esc, 0, 0, dpr * esc, ox * dpr, oy * dpr);
   const tramos = (h) => { const a = J.vis[h.id] / PASO, N = h.pts.length - 1; if (!z) return [[a, N]]; const t = []; let ini = null; for (let i = Math.floor(a); i <= N; i++) { const d = dentro(h.pts[i], 26); if (d && ini === null) ini = Math.max(a, i); if (!d && ini !== null) { t.push([ini, i]); ini = null; } } if (ini !== null) t.push([ini, N]); return t; };
   for (const h of n.hilos) if (J.vis[h.id] < h.largo && dentro(h.pts.at(-1), 30)) { const f = h.pts.at(-1); c.fillStyle = 'rgba(75,40,95,0.15)'; c.beginPath(); c.arc(f[0], f[1] + 2, 13, 0, 7); c.fill(); }
-  for (const h of n.hilos) if (J.vis[h.id] < h.largo) { const e = enCosa(h); c.save(); if (e) c.translate(e, e * 0.4); for (const [a, b] of tramos(h)) hebra(c, h.pts, a, b, tono(CH(h)), GROSOR, { brillo: brilloDe(h) }); c.restore(); }
-  for (const [a, sa, b, sb] of n.nivel.x) if (J.vis[a] <= sa + 12 && J.vis[b] < sb + 12 && dentro(punto(n.hilos[a], sa), 30)) { encima(c, n.hilos[a].pts, sa / PASO, 5, J.vis[a] / PASO, tono(CH(n.hilos[a])), GROSOR, brilloDe(n.hilos[a]), true); }
+  for (const h of n.hilos) if (J.vis[h.id] < h.largo) { const e = enCosa(h); c.save(); if (e) c.translate(e, e * 0.4); for (const [a, b] of tramos(h)) hebra(c, h.pts, a, b, tonoDe(h), GROSOR, { brillo: brilloDe(h) }); c.restore(); }
+  for (const [a, sa, b, sb] of n.nivel.x) if (J.vis[a] <= sa + 12 && J.vis[b] < sb + 12 && dentro(punto(n.hilos[a], sa), 30)) { encima(c, n.hilos[a].pts, sa / PASO, 5, J.vis[a] / PASO, tonoDe(n.hilos[a]), GROSOR, brilloDe(n.hilos[a]), true); }
   for (const h of n.hilos) if (J.vis[h.id] < h.largo && dentro(h.pts.at(-1), 30)) { const f = h.pts.at(-1); boton(c, f[0], f[1], 11.5, CH(h)); }
   for (const [i, s, k] of n.nivel.p || []) if (J.vis[i] < s && !(J.cosido[k] > 0)) { const p = punto(n.hilos[i], s); if (dentro(p, 40)) alfiler(c, p[0], p[1], C(k)); }
   c.restore();
@@ -380,10 +383,10 @@ function repararCapa() {
   if (!visto || visto.J !== J || clave !== dibujados || visto.fondo !== fondo || J.entrada !== null || n.hilos.some((h) => J.vis[h.id] < visto.vis[h.id] - 0.01)) pintarZona(c, null);
   else for (const h of n.hilos) {
     const i = h.id, vivo = enCosa(h) || brilloDe(h) ? 1 : 0;
-    if (vivo || visto.vivo[i]) pintarZona(c, cajaDe(h, J.vis[i], h.largo));
+    if (vivo || visto.vivo[i] || visto.esp[i] !== espera(h)) pintarZona(c, cajaDe(h, J.vis[i], h.largo));
     if (J.vis[i] > visto.vis[i]) pintarZona(c, cajaDe(h, visto.vis[i] - 8, J.vis[i] + 12));
   }
-  dibujados = clave; visto = { J, fondo, vis: [...J.vis], vivo: n.hilos.map((h) => (enCosa(h) || brilloDe(h) ? 1 : 0)) };
+  dibujados = clave; visto = { J, fondo, vis: [...J.vis], vivo: n.hilos.map((h) => (enCosa(h) || brilloDe(h) ? 1 : 0)), esp: n.hilos.map(espera) };
 }
 /** Signos de interrogación sobre los colores escondidos y estrellas que corren por el hilo dorado. */
 function pintarSorpresas() {
@@ -443,6 +446,7 @@ function pintarNudo() {
   }
   pintarReglas(); pintarSorpresas(); pintarFalla();
   if (J.sugerido !== null && J.plan) [...J.sit].reverse().forEach((p, r) => { const k = J.plan.length - r, clave = J.llega && k === J.plan.length; if (k > 3 && !clave) return; g.fillStyle = 'rgba(75,40,95,0.25)'; g.beginPath(); g.arc(p[0] + 1, p[1] + 3, 15, 0, 7); g.fill(); g.fillStyle = clave ? '#ffc93c' : k === 1 ? '#fff' : '#c9d2e0'; g.beginPath(); g.arc(p[0], p[1], 14, 0, 7); g.fill(); g.fillStyle = '#4b2f5c'; g.font = '700 19px Bola'; g.textAlign = 'center'; g.textBaseline = 'middle'; if (clave) estrella(p[0], p[1] - 0.5, 9); else g.fillText(k + (J.paso || 0), p[0], p[1] + 1); g.textBaseline = 'alphabetic'; });
+  if (J.sugerido !== null && J.llega && J.plan?.length === 1) { const f = n.hilos[J.plan[0]].pts.at(-1); g.fillStyle = '#FFC93C'; g.beginPath(); g.arc(f[0], f[1], 10.5, 0, 7); g.fill(); g.fillStyle = '#4b2f5c'; estrella(f[0], f[1], 7); } // en las dos puntas: que no parezca del vecino
   if (!J.fin && J.entrada === null && conNumeros()) for (const k of new Set([...Object.keys(J.vale), ...(estrellaDe() !== null ? [String(estrellaDe())] : [])])) if (!J.van.includes(+k) && (guiaEst() ? +k === estrellaDe() || (J.jal.length && J.vale[k] >= J.meta) : J.vale[k] > 1) && !(J.sugerido !== null && J.plan?.includes(+k)) && !(J.guia === +k && !guion() && !guiaEst())) {
     // Etiqueta de la punta: crece con cada hilo que queda esperando.
     const h = n.hilos[k], a = punto(h, J.vis[k]), b = punto(h, Math.min(h.largo, J.vis[k] + 10)), d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, v = J.vale[k] || 1, lista = v >= J.meta, u = J.sube[k] ?? 1, e = (1 + (u < 0.45 ? Math.sin((u / 0.45) * Math.PI) * 0.5 : 0)) * (lista && !quieto ? 1 + Math.sin(reloj * 7) * 0.06 : 1), R = 17 + Math.min(v, 7) * 1.7;
@@ -547,7 +551,7 @@ function pintarPrendaArriba() {
   if (J.fin) {
     // Primero la prenda sola y en grande; después vuela a la gata, que la estrena.
     const e = 1 - (1 - J.fin) ** 3, T1 = tamFin(), A = altoFin(), u = J.estrena ? Math.max(0, Math.min(1, ((J.meneo || 0) - ESTRENO) / 0.6)) : 0, f = u * u * (3 - 2 * u); if (u) { if (!J.miau) { J.miau = 1; if (J.dia === null) S.miau(); } gataFinal(u); if (u === 1) return; }
-    const T2 = T1 * (1 - 0.35 * f), yf = finY() + (A - T1) * 0.4; tt = t0 + (T2 - t0) * e; x = (W - tt) / 2; y = y0 + (yf + (finY() + A * 0.33 - yf) * f - y0) * e; alfa = 1 - Math.max(0, u - 0.55) / 0.45; rot = quieto ? 0 : Math.sin((J.meneo || 0) * 2.4) * 0.05 * e * (1 - f); }
+    const T2 = T1 * (1 - 0.55 * f), yf = finY() + (A - T1) * 0.4; tt = t0 + (T2 - t0) * e; x = (W - tt) / 2; y = y0 + (yf + (finY() + A * 0.5 - yf) * f - y0) * e; alfa = 1 - Math.min(1, Math.max(0, u - 0.35) / 0.4); rot = quieto ? 0 : Math.sin((J.meneo || 0) * 2.4) * 0.05 * e * (1 - f); }
   if (J.pulso) J.pulso = Math.max(0, J.pulso - 0.045); const pu = quieto ? 1 : 1 + 0.09 * Math.sin((J.pulso || 0) * Math.PI);
   g.save(); g.globalAlpha = alfa; g.translate(x + tt / 2, y); g.rotate(rot); if (pu !== 1) { g.translate(0, tt / 2); g.scale(pu, pu); g.translate(0, -tt / 2); } g.drawImage(prendaLista(Math.ceil((J.fin ? tamFin() : tg) * dpr)), -tt * 0.53, -tt * 0.02, tt * 1.06, tt * 1.06); g.restore();
   pintarVuelos(y0, t0);
