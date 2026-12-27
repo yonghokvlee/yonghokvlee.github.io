@@ -56,7 +56,7 @@ export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memoriz
           <Boton grande tono="claro" id="arrancar" t={boton} icono="arrow-right" alTocar={seguir} />
           {!primera && e.dia && <View testID="meta-hoy" style={{ marginTop: h > 660 ? 14 : 9 }}><View style={{ height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,.25)', overflow: 'hidden' }}><View style={{ height: 7, borderRadius: 4, width: `${Math.min(100, (100 * van) / e.dia.meta)}%`, backgroundColor: C.ambar }} /></View><Tx t={15} p="m" c="#fff" style={{ marginTop: 6 }}>{flojo && van >= e.dia.meta ? t('hoyFlojo', { n: e.notas.at(-1)!.n }) : !cumplio ? t('hoyMeta', { n: van, de: e.dia.meta }) : manana ? t('mananaN', { n: manana }) : t('mananaNada')}</Tx></View>}
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7, marginTop: 6, marginBottom: -20 }}><Tx testID="puntos" t={primera ? 24 : w < 350 ? 30 : 36} p="g" c="#fff" style={{ letterSpacing: -1 }}>{bien}</Tx><Tx t={w < 350 ? 14.5 : 16} p="m" c="#fff">{t('acertadas', { de })}</Tx></View>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7, marginTop: 6, marginBottom: -20 }}><Tx testID="puntos" t={primera ? 24 : w < 350 ? 30 : 36} p="g" c="#fff" style={{ letterSpacing: -1 }}>{bien}</Tx><Tx t={w < 350 ? 14.5 : 16} p="m" c="#fff">{t(bien === 1 ? 'acertadaUna' : 'acertadas', { de })}</Tx></View>
         <Marcador p={p} lic={e.lic} idioma={i} w={w - 40} prende={prende} />
         {!primera && <Tx testID="vistas" t={15} p="m" c="#fff" style={{ marginTop: h > 660 ? 8 : 4, lineHeight: 19 }}>{pts < DICE ? t('metaBien', { n: Math.ceil(de * 0.75) }) : t(w < 380 ? 'valenCorto' : 'valen', { n: va })}</Tx>}
       </View>

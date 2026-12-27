@@ -38,7 +38,7 @@ const T = {
   licencias: ['Licencias de terceros', 'Third-party licenses', '오픈소스 라이선스'], licenciasSub: ['Letra, iconos y código que usa la app', 'Fonts, icons and code used in the app', '앱에 쓰인 글꼴, 아이콘, 코드'],
     
   
-  licTitulo: ['¿Qué licencia vas a sacar?', 'Which license are you getting?', '어떤 면허를 따세요?'], licC: ['Carro, licencia C', 'Car, license C', '승용차, C종'], licM: ['Moto, licencia M', 'Motorcycle, license M', '오토바이, M종'], licA: ['Bus y carga pesada, licencia A', 'Bus and heavy cargo, license A', '버스·대형 화물, A종'], licB: ['Taxi y carga liviana, licencia B', 'Taxi and light cargo, license B', '택시·소형 화물, B종'],
+  licTitulo: ['¿Qué licencia vas a sacar?', 'Which license are you getting?', '어떤 면허를 따세요?'], pideB: ['Más de 23 años y 2 con licencia', 'Over 23, with 2 years licensed', '23세 초과, 면허 경력 2년 필요'], pideA: ['Más de 25 años y 3 con licencia', 'Over 25, with 3 years licensed', '25세 초과, 면허 경력 3년 필요'], acertadaUna: ['acertada, de {de}', 'right, out of {de}', '문제 맞힘 / {de}'], licC: ['Carro, licencia C', 'Car, license C', '승용차, C종'], licM: ['Moto, licencia M', 'Motorcycle, license M', '오토바이, M종'], licA: ['Bus y carga pesada, licencia A', 'Bus and heavy cargo, license A', '버스·대형 화물, A종'], licB: ['Taxi y carga liviana, licencia B', 'Taxi and light cargo, license B', '택시·소형 화물, B종'],
   consejo: ['Tomar fotos y llamar al seguro es un consejo nuestro.', 'Taking photos and calling your insurer is our own advice.', '사진 찍기와 보험사 연락은 저희가 드리는 조언이에요.'],
   cruzaste: ['¡Llegaste a 75!', 'You reached 75!', '75점에 닿았어요!'], 
      empezar: ['Empezar', 'Start', '시작하기'],   privacidad: ['Privacidad', 'Privacy', '개인정보'], privacidadSub: ['No recopilamos datos', 'We don’t collect any data', '정보를 모으지 않아요'],

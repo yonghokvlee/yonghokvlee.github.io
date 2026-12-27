@@ -33,7 +33,7 @@ export const HOJAS: Hoja[] = [
       ['amarillaD', ['Amarilla cortada: rebasás si el otro carril está libre', 'Broken yellow: pass if the other lane is clear', '노란 점선: 맞은편이 비면 추월할 수 있어요']],
       ['doble', ['Doble continua: no rebasa nadie', 'Double solid: nobody passes', '실선 두 줄: 양쪽 다 추월 금지']],
       ['mixtaD', ['Continua y cortada: manda la de tu lado. Aquí sí rebasás.', 'Solid and broken: go by the one on your side. Here you may pass.', '실선과 점선: 내 쪽 선을 따라요. 여기서는 추월할 수 있어요']],
-      ['dobleD', ['Doble cortada: carril reversible', 'Double broken: reversible lane', '점선 두 줄: 가변 차로']],
+      ['dobleD', ['Doble cortada: carril reversible, cambia según la hora', 'Double broken: reversible lane, changes by time of day', '점선 두 줄: 가변 차로, 시간마다 방향이 바뀜']],
       ['chevron', ['Puntas de flecha: guardá distancia', 'Arrowheads: keep your distance', '화살촉 무늬: 앞차와 거리를 둬요']],
       ['blanca', ['Blanca continua: van con vos, no cambiés de carril', 'Solid white: same direction, stay in your lane', '흰 실선: 같은 방향. 차로를 바꾸면 안 돼요']],
       ['blancaD', ['Blanca cortada: podés cambiar de carril', 'Broken white: you may change lanes', '흰 점선: 차로를 바꿔도 돼요']],
