@@ -124,4 +124,24 @@ Object.assign(casos, {
   },
   "합계: 저장한 뒤 값을 고치면 청구 금액도 고친 만큼 달라진다"() { const A = require("../app/archivo.js"), x = { cols: [{ n: "Importe", t: "number", k: "amount" }], filas: [["100.00"], ["50.00"]], otros: {}, base: 150, gran: 140 }; assert.equal(A.resumen(x).total, 140); x.filas[0][0] = "110.00"; assert.equal(A.resumen(x).total, 150); },
 });
+// 셋째 바퀴에서 가상 인물이 찾은 모양들. 서류의 이름과 숫자는 모두 지어낸 것이다
+const linea = (y, ...cs) => cs.map(([t, x]) => { const w = t.length * 11; return { text: t, conf: .99, q: [[x, y], [x + w, y], [x + w, y + 20], [x, y + 20]], chars: [...t].map((ch, i) => ({ ch, p: .99, x: (i + .5) / t.length })) }; }), papel = (...L) => L.flatMap((l, i) => linea(100 + i * 34, ...l));
+const nuevas = (cajas) => { const d = TABLA.nuevo(cajas, "Col"), m = TABLA.map(cajas, d, {}), k = (n) => d.columns.find((c) => TABLA.concept(c.name) === n)?.c; return m.rows.map((r) => ["desc", "qty", "amount"].map((n) => r[k(n)]?.text || "").join("|")); };
+Object.assign(casos, {
+  "영수증: 품명이 윗줄에 있으면 숫자 줄마다 바로 위의 이름을 붙인다"() {
+    const f = nuevas(papel([["TIENDA EL ROBLE", 200]], [["DESCRIPCION", 60]], [["CANT", 100], ["PRECIO", 300], ["TOTAL", 500]], [["ACEITE VEGETAL", 60], ["GALON", 330]], [["3", 100], ["89.90", 300], ["269.70", 500]], [["ARROZ LARGO 25LB", 60]], [["2", 100], ["132.75", 300], ["265.50", 500]], [["HARINA DE MAIZ", 60]], [["6", 100], ["27.45", 300], ["164.70", 500]], [["ARTICULOS", 60], ["11", 540]], [["TOTAL", 60], ["Q 699.90", 480]]));
+    assert.deepEqual(f, ["ACEITE VEGETAL GALON|3|269.7", "ARROZ LARGO 25LB|2|265.5", "HARINA DE MAIZ|6|164.7"]);
+  },
+  "영수증: 품명 앞의 숫자는 수량이고, 금액까지 한 덩어리로 읽힌 줄도 나눈다"() {
+    const f = nuevas(papel([["PAN DEL VALLE", 200]], [["Cant Producto", 60], ["Valor", 520]], [["60 Pan dulce", 60], ["45.00", 520]], [["40 Pan de yema", 60], ["50.00", 520]], [["2 Pastel de tres leches 1/4 178.00", 60]], [["24 Champurrada", 60], ["42.00", 520]], [["Total", 60], ["Q. 315.00", 500]]));
+    assert.deepEqual(f, ["Pan dulce|60|45", "Pan de yema|40|50", "Pastel de tres leches 1/4|2|178", "Champurrada|24|42"]);
+  },
+  "열 짝짓기: 할인 비율과 할인 금액, 결제 방법과 상호를 섞지 않는다"() {
+    const s = (a, n, type = "number") => TABLA.labelScore(a, { name: n, type }); assert(s("Desc. %", "Descuento Q") < .7); assert(s("Pago", "A quién se pagó", "text") < .5); assert(s("Pago", "Cómo se pagó", "text") >= .7);
+  },
+  "한 서류를 한 줄로 적는 장부에는 여러 줄을 합계 한 줄로 모은다"() {
+    const C = require(A("cuadre.js")), cols = [{ c: 1, name: "Fecha", type: "date" }, { c: 2, name: "Proveedor", type: "text" }, { c: 3, name: "Total", type: "number" }], r = (docs) => ({ desc: { columns: cols }, m: { rows: docs.map(([p, v]) => ({ 1: { text: "2026-12-03", flags: [] }, 2: { text: p, flags: [] }, 3: { text: v, num: +v, flags: [] } })), sums: [] }, cajas: [] });
+    const u = C.unir(r([["Sol", "10.50"], ["Sol", "20.00"]]), cols); assert.equal(u.rows.length, 1); assert.equal(u.unida, 2); assert.equal(+u.rows[0][3].text, 30.5); assert.equal(u.rows[0][2].text, "Sol"); assert.equal(C.unir(r([["Sol", "10.50"], ["Luna", "20.00"]]), cols), null);
+  },
+});
 (async () => { let mal = 0; for (const [n, f] of Object.entries(casos)) { try { await f(); console.log("통과", n); } catch (e) { mal++; console.log("실패", n, "\n  ", e.message); } } process.exit(mal ? 1 : 0); })();

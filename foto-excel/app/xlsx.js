@@ -427,6 +427,21 @@
     x = x.replace(m[0], () => `<cellXfs${setAttr(m[1], "count", n + 1)}>${m[2]}<xf numFmtId="${id}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>`); book.files[book.stylesPath] = enc.encode(x); book.styles.push(id === 14 ? { id, date: true } : { id, pct: true }); return (book[K] = n);
   }
   // rows: [{ [열번호]: 화면값 }]
+  // "잔량 = 윗줄 잔량 + 들어온 것 - 나간 것"이 자재마다 이어지는 표: 새 줄의 자재가 윗줄과 다르면 윗줄이 아니라 그 자재의 마지막 줄에서 잇는다. 처음 나온 자재면 첫 줄의 수식을 쓴다
+  const CLAVE = /c[oó]digo|\bcode\b|\bsku\b|art[ií]culo|producto|material|insumo|cuenta|moneda|estilo|품번|품명|자재|코드/i;
+  function seguido(book, sh, d, modelF) {
+    const de = (r, c) => { const x = sh.byR.get(r)?.cells.get(c), v = x ? valueOf(book, x) : null; return blank(v) ? "" : normKey(String(v)); }, plan = new Map(), ref = (c, r) => new RegExp("(^|[^A-Z$!])" + colName(c) + r + "(?!\\d)", "g");
+    for (const c of modelF.keys()) {
+      const F = []; for (let r = d.headerRow + 1; r <= d.lastRow; r++) { const f = formulaOf(sh, r, c); if (f && !f.special) F.push({ r, t: f.text, arriba: ref(c, r - 1).test(f.text) }); }
+      const S = F.filter((x) => x.arriba); if (S.length < 2 || !S.some((x) => x.r === d.lastRow)) continue;
+      const k = d.columns.find((x) => x.type !== "number" && x.type !== "date" && x.type !== "formula" && CLAVE.test(x.name) && S.every((y) => de(y.r, x.c) && de(y.r, x.c) === de(y.r - 1, x.c))); if (k) plan.set(c, { k: k.c, cero: F.find((x) => !x.arriba) });
+    }
+    const nuevas = new Map();
+    return (c, r, vals, normal) => {
+      const p = plan.get(c); if (!p) return normal; const mio = normKey(String(vals[p.k] ?? "")); nuevas.set(r, new Map([...(nuevas.get(r) || []), [p.k, mio]])); if (!mio) return normal; const en = (q) => nuevas.get(q)?.get(p.k) ?? de(q, p.k);
+      if (en(r - 1) === mio) return normal; let q = r - 2; while (q > d.headerRow && en(q) !== mio) q--; if (q > d.headerRow) return normal.replace(ref(c, r - 1), (m, a) => a + colName(c) + q); return p.cero ? translate(p.cero.t, r - p.cero.r) : normal;
+    };
+  }
   function append(book, name, headerRow, rows, tipos) {
     if (!rows.length) throw new XlsxError("no_rows");
     const d = describe(book, name, headerRow), sh = parseSheet(book, name);
@@ -446,7 +461,7 @@
     const dateStyle = () => estilo(book, 14), pctStyle = () => estilo(book, 10);
     let seqNext = null; const seq = d.columns.find((c) => c.seq);
     if (seq && model) seqNext = valueOf(book, model.cells.get(seq.c)) + 1;
-    const written = [];
+    const written = [], corre = seguido(book, sh, d, modelF, name);
     rows.forEach((vals, i) => {
       const r = start + i; let row = sh.byR.get(r);
       if (!row) {
@@ -464,7 +479,7 @@
         if (s === undefined || (+s === 0 && model)) s = (model && attr(model.cells.get(c)?.attrs, "s")) ?? s;
         const A = (extra) => `r="${ref}"${s ? ` s="${s}"` : ""}${extra || ""}`;
         if (had && /<f\b/.test(had.inner)) { rec[c] = "=" ; continue; }
-        if (modelF.has(c)) { row.cells.set(c, { attrs: A(), inner: `<f>${esc(translate(modelF.get(c), r - d.lastRow))}</f>` }); log.formulas++; rec[c] = "="; continue; }
+        if (modelF.has(c)) { row.cells.set(c, { attrs: A(), inner: `<f>${esc(corre(c, r, vals, translate(modelF.get(c), r - d.lastRow)))}</f>` }); log.formulas++; rec[c] = "="; continue; }
         let raw = col ? vals[c] : undefined;
         if (col && col.seq && seqNext !== null) { const cur = had && valueOf(book, had); raw = typeof cur === "number" ? cur : seqNext; seqNext = raw + 1; }
         const v = col ? toCell(col, raw, book.d1904) : null;
@@ -516,6 +531,8 @@
     for (const r of sh.rows) if (r.r >= a && r.r <= z) for (const c of r.cells.keys()) { const f = formulaOf(sh, r.r, c); if (f && f.special) throw new XlsxError("cannot_shift", "array"); }
     // 지울 줄의 공유 수식을 다른 줄이 쓰고 있을 수 있으니 먼저 모두 푼다
     for (const r of sh.rows) for (const [c, cell] of r.cells) { const f = formulaOf(sh, r.r, c); if (f && !f.special) cell._f = f.text; } for (const r of sh.rows) for (const cell of r.cells.values()) if (cell._f !== undefined) { const f = cell._f; delete cell._f; cell.inner = cell.inner.replace(/<f\b[^>]*?(?:\/>|>[\s\S]*?<\/f>)/, () => `<f>${esc(f)}</f>`); } sh.shared = {};
+    // 바로 아래 줄의 잔액 수식이 지울 줄의 잔액을 이어받고 있으면, 지울 줄의 윗줄에서 이어받게 한다
+    if (a - 1 > d.headerRow) for (const [c, cell] of sh.byR.get(z + 1)?.cells || []) { const m = /<f>([\s\S]*?)<\/f>/.exec(cell.inner); if (!m) continue; const f = unesc(m[1]), re = new RegExp("(^|[^A-Z$!:])" + colName(c) + z + "(?![\\d:])", "g"), g = f.replace(re, (x, y) => y + colName(c) + (a - 1)); if (g !== f) cell.inner = cell.inner.replace(m[0], () => `<f>${esc(g)}</f>`); }
     sh.rows = sh.rows.filter((r) => r.r < a || r.r > z); sh.byR = new Map(sh.rows.map((r) => [r.r, r])); insertRows(book, name, z + 1, -k); escribe(book, sh); return { k, a };
   }
   // 새 줄에 복사될 수식들: 표의 마지막 줄에 있는 것
