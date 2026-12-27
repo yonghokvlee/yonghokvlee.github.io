@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 import { Opciones, T } from './base';
-import { galonDe, limpio, rindeDe, type Prefs } from './datos';
+import { galonDe, limpio, montoDe, rindeDe, type Prefs } from './datos';
 import { fecha, numero, plata, q, veredicto, type Comb, type Datos } from './logica';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
@@ -9,13 +9,13 @@ import type { Textos } from './textos';
 const Campo = ({ id, rotulo, antes, despues, valor, poner }: { id: string; rotulo: string; antes?: string; despues?: string; valor: string; poner: (x: string) => void }) => { const caja = useRef<TextInputInstance>(null); return <Pressable accessible={false} tabIndex={-1} onPress={() => caja.current?.focus()} style={s.campo}>
   <T style={{ flex: 1 }}>{rotulo}</T>
   <View style={s.caja}>{antes && <T style={s.unidad}>{antes}</T>}
-  <TextInput ref={caja} testID={id} value={valor} onChangeText={(x) => poner(limpio(x))} keyboardType="decimal-pad" selectTextOnFocus maxLength={8} maxFontSizeMultiplier={1.2} accessibilityLabel={[rotulo, antes, despues].filter(Boolean).join(' ')} style={s.entrada} /></View>{despues && <T style={s.unidad}>{despues}</T>}
+  <TextInput ref={caja} testID={id} value={valor} onChangeText={(x) => poner(limpio(x))} keyboardType="decimal-pad" selectTextOnFocus maxLength={12} maxFontSizeMultiplier={1.2} accessibilityLabel={[rotulo, antes, despues].filter(Boolean).join(' ')} style={s.entrada} /></View>{despues && <T style={s.unidad}>{despues}</T>}
 </Pressable>; };
 // Las notas no se quitan al escribir: el campo de abajo se movía justo cuando la persona iba a tocarlo
 const miles = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export function Calcular({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void }) {
   const { dinero, km } = p, [rinde, setRinde] = useState(String(rindeDe(p)));
-  const v = veredicto(d, p, p.comb, p.servicio, 30), de = [v.fecha, p.dep, p.mun, p.comb, p.servicio].join('/'), propio = p.propio?.de === de ? p.propio.x : null, texto = propio ?? v.techo.toFixed(2), precio = galonDe(texto), r = numero(rinde), gal = precio ? numero(dinero) / precio : 0, viaje = r ? numero(km) / r : 0;
+  const v = veredicto(d, p, p.comb, p.servicio, 30), de = [v.fecha, p.dep, p.mun, p.comb, p.servicio].join('/'), propio = p.propio?.de === de ? p.propio.x : null, texto = propio ?? v.techo.toFixed(2), precio = galonDe(texto), r = numero(rinde), gal = precio ? montoDe(dinero) / precio : 0, viaje = r ? numero(km) / r : 0;
   // El precio escrito se queda mientras valga la comparación: con otro informe, lugar o combustible vuelve lo usual
   const poner = (x: string) => cambiar({ propio: { x, de } });
   // El aviso va debajo del campo que hay que corregir
@@ -28,7 +28,7 @@ export function Calcular({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; 
     {!r ? falta('calc-rinde') : <T aria-hidden={!!p.rinde} style={[s.gris, !!p.rinde && { opacity: 0 }]}>{t.rindeNota}</T>}
     <T accessibilityRole="header" style={s.titulo}>{t.alcanza}</T>
     <Campo id="calc-dinero" rotulo={t.dinero} antes="Q" valor={dinero} poner={(x) => cambiar({ dinero: x })} />
-    {!numero(dinero) && falta('calc-dinero')}
+    {!montoDe(dinero) && falta('calc-dinero', t.montoMal)}
     {gal && r ? <View accessibilityLiveRegion="polite" style={s.resultado}><T style={s.claro}>{t.alcanzaPara}</T><T testID="calc-km" style={s.grande}>{t.resKm(Math.round(gal * r).toLocaleString('en-US'))}</T><T testID="calc-galones" style={s.claro}>{t.resGal(miles(gal))}</T></View> : null}
     <T accessibilityRole="header" style={s.titulo}>{t.viaje}</T>
     <Campo id="calc-viaje" rotulo={t.km} despues="km" valor={km} poner={(x) => cambiar({ km: x })} />

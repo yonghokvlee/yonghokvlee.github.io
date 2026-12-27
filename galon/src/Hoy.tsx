@@ -81,6 +81,9 @@ function Capital({ d, p, t, l, lista, ahorro, an, cambiar, rodar }: { rodar: (y:
   const alla = gana?.trato ? otro?.orden[0] : uno?.trato ? uno.orden[0] : null, cerquita = gana?.trato && alla?.km != null && alla.km <= (mejor!.km ?? 0) - 0.1 ? alla : null, atenta = !gana?.trato && !gana?.vale && alla?.km != null ? alla : null, nombre = (e: Estacion) => llamada(e, t);
   // Si la más cercana no es la que más conviene, se dice cuál es, en vez de afirmar que no vale la pena
   const mas = mejor && !gana!.vale && !gana!.trato ? gana!.orden.reduce((a, b) => ((b.neto ?? -1e9) > (a.neto ?? -1e9) ? b : a)) : null, otraMas = mas && mas !== mejor && mas.neto! - (mejor!.neto ?? 0) >= 0.5 ? mas : null;
+  // Atrás quita el rumbo elegido antes de salir
+  useAtras(!!area, () => cambiar({ area: '' }));
+  const sinTuMun = l.dep === p.dep && !union.some((e) => e[3] === p.mun);
   const ubicar = async () => { if (yo) { setYo(null); setBusca(''); return; } setBusca('si'); setLejos(null); const x = await dondeEstoy(); if (x && convienen(union, p.comb, x, usual, p.tanque, rindeDe(p), 0).orden.every((o) => o.km === null || o.km > LEJOS)) { setLejos(cabeceraCerca(x)); setBusca(''); return; } setYo(x); setBusca(x ? '' : 'no'); if (x) cambiar({ area: '' }); };
   const lugarLista = useRef(0), alRumbo = (r: string) => { cambiar({ area: r }); setTimeout(() => rodar(lugarLista.current - 150), 60); };
   const pasado = frescura(d, Date.now()).estado === 'espera'; let n = 0;
@@ -94,11 +97,12 @@ function Capital({ d, p, t, l, lista, ahorro, an, cambiar, rodar }: { rodar: (y:
         : tratan.length ? <View testID="atienden" style={s.aviso}><T style={s.grande}>{pasado ? t.atendian(tratan.length, fecha(d.baratas!.fecha, p.idioma)) : t.atienden(tratan.length)}</T><T style={s.claro}>{pasado ? t.atendianSub : t.atiendenSub}</T></View>
         : <View testID="ahorro" style={s.ahorro}><T style={[s.grande, ahorra && { color: C.bajoClaro }]}>{!ahorra ? t.pareja : pasado ? t.ahorroPasado(q(ahorro), fecha(d.baratas!.fecha, p.idioma)) : t.ahorro(q(ahorro))}</T><T style={s.claro}>{ahorra ? t.ahorroSub(p.tanque, l.dep === p.dep ? '' : p.mun) : t.parejaSub}</T></View>}
       <Pressable testID="cerca" accessibilityRole="button" onPress={ubicar} style={({ pressed }) => [yo ? s.quitar : s.cerca, pressed && { opacity: 0.8 }]}><T style={yo ? s.quitarT : s.cercaT}>{busca === 'si' ? t.buscando : yo ? t.sinCerca : t.cercaTrato}</T></Pressable>
-      {busca === 'no' && <T testID="sin-ubicacion" style={[s.claro, { paddingHorizontal: M, marginBottom: 8 }]}>{t.sinUbicacion}</T>}
+      {busca === 'no' && <T testID="sin-ubicacion" style={[s.claro, { paddingHorizontal: M, marginBottom: 8 }]}>{sinTuMun ? t.sinUbicacionLejos : t.sinUbicacion}</T>}
       {lejos && <View testID="lejos" style={{ paddingHorizontal: M, marginBottom: 10 }}><T style={s.claro}>{t.lejos}</T>{lejos.dep !== p.dep && <Pressable testID="cambiar-a" accessibilityRole="button" onPress={() => cambiar({ ...lejos, area: '', elegido: true })} style={{ minHeight: 44, justifyContent: 'center' }}><T style={[s.claro, { fontFamily: F.fuerte, textDecorationLine: 'underline' }]}>{t.cambiarA(lejos.mun)}</T></Pressable>}</View>}
       {mapa}
     </View>
     <View testID="baratas" onLayout={(e) => { lugarLista.current = e.nativeEvent.layout.y; }} style={s.cuerpo}>
+      {sinTuMun && <T testID="no-aqui" style={{ marginTop: 16 }}>{t.sinTuMun(p.mun)}</T>}
       {(gana && !gana.trato ? [...grupos].reverse() : grupos).map((g) => { const de = area ? g.orden.filter((x) => x.e[7] === area).sort((a, b) => precioDe(a.e, p.comb) - precioDe(b.e, p.comb)) : g.orden, k = String(g.trato), tope = grupos.length > 1 ? 4 : 5, ver = de.slice(0, abierto[k] || area ? 99 : tope); return de.length ? <View key={k} testID={g.trato ? 'grupo-trato' : 'grupo-solas'} style={{ marginBottom: 18 }}>
         <T accessibilityRole="header" style={s.titulo}>{g.trato ? t.listaTrato : area ? (grupos.length > 1 ? t.listaAuto : t.listaDe)(t.rumbos[area as Rumbo]) : yo ? (g.vale ? t.listaConviene : grupos.length > 1 ? t.listaCercaAuto : t.listaCerca) : t.listaTodas}</T>
         <T style={s.gris}>{p.servicio === 'c' ? `${t.preciosCompleto} ` : ''}{t.listaSub(fecha(d.baratas!.fecha, p.idioma))}</T>
