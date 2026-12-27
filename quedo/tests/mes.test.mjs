@@ -43,5 +43,5 @@ test('la primera gasolina no se reparte sola, y el plan sale solo con una semana
 
 test('echar antes de acabar el tanque junta lo que quedaba, sin cobrar dos veces ni perder nada', () => {
   const S = C.nuevo('es', 'GTQ'); rato(S, '2026-12-01', { m: { e: 120, min: 240 } }, { ech: 70, dura: 2 }); rato(S, '2026-12-03', { m: { e: 70, min: 240 } }, { ech: 50, dura: 2 }); rato(S, '2026-12-04', { m: { e: 90, min: 240 } });
-  assert.deepEqual(C.gasolina(S), [35, 42.5, 42.5]); assert.equal(C.quedaGas(S, '2026-12-04'), 42.5); assert.equal(C.quedaGas(S, '2026-12-05'), 0);
+  assert.deepEqual(C.gasolina(S), [35, 43, 42]); assert.equal(C.quedaGas(S, '2026-12-04'), 42); assert.equal(C.quedaGas(S, '2026-12-05'), 0);
 });

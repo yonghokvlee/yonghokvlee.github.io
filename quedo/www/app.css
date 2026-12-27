@@ -231,3 +231,5 @@ nav{border-top:1px solid var(--raya)}.co.vieja i{opacity:1;filter:none;backgroun
 #aviso.ab{pointer-events:auto}.detr .n{justify-content:flex-end}.cols i.gx.mal{background:#A3201B}.cols em.mal{color:#A3201B}.ques{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ques button{min-height:44px;padding:0 14px;border-radius:5px;box-shadow:inset 0 0 0 1.5px currentColor;font-weight:600;width:auto;flex:none}.ques [aria-pressed=true]{background:var(--sobre);color:var(--cielo)}
 .hoyv .lin{border-top:0;border-bottom:1px solid var(--raya);margin-bottom:6px;font-weight:650}.hoyv .lin .n{font-size:32px}.planea .dif{min-height:2.7em}.bandas .gas.act>button .n{font-size:38px}
 @media(max-height:600px){.ques{margin-top:6px;gap:6px}.ques button{min-height:40px;padding:0 10px}}
+
+.habia{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:0 20px;min-height:44px;font-size:16px;text-align:left;border-top:1px solid #16191c22}.habia u{font-weight:700;text-underline-offset:4px;flex:none}.sg{display:block;text-align:right;padding:0 20px 6px;font-size:15px}.junto .det.ho .op{grid-template-columns:repeat(7,1fr)}.nota.sint{margin:0 0 6px}
