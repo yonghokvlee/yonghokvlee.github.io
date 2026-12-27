@@ -1,5 +1,5 @@
 // Los textos que salen por WhatsApp. Dicen siempre lo mismo que la pantalla: quién puso, quién falta y qué se debe.
-import { DAY, due, lack, put, debts, person, receiver, turnDate, pot, money, finished, daysLeft, owedTo, account, received, shorts, toHand, gave, covered, pendingList, seats, tally, gone, fee, overdue, avisado, poniendose, resta, porDevolver, dicho, deHoy, debeme, demas, shares, parseDate, moved, limpia as enPaz } from "./logic.js";
+import { DAY, due, lack, put, debts, person, receiver, turnDate, pot, money, finished, daysLeft, owedTo, account, received, shorts, toHand, gave, covered, pendingList, seats, tally, gone, fee, overdue, avisado, poniendose, resta, porDevolver, dicho, deHoy, debeme, demas, shares, parseDate, moved, limpia as enPaz, devuelta } from "./logic.js";
 /** Los teléfonos viejos escriben "31 dic." con punto, y al final de una oración quedarían dos. */
 export const limpia = s => s.replace(/(\p{L}{3})\.(?=[\s,]|$)/gu, "$1");
 /** Con año cuando falta o pasó casi un año: en un cuchubal largo, "31 dic" puede ser dos fechas. */
@@ -129,7 +129,7 @@ export function remindText(g, id, t) {
 /** Cada pago con su fecha: "Q200 el 25 dic, Q300 el 24 dic". Es lo que resuelve un "yo ya pagué". */
 export const paysText = (x, t) => { const a = x.pays.filter(p => p.at); return a.length ? a.map(p => (p.by || p.own || p.net >= 0 ? t.on : t.marcado)(money(p.a), corta(p.at, t)) + (p.own || p.net >= 0 ? ` (${t.desc})` : [p.de && t.pusoDe(p.de), p.note].filter(Boolean).length ? ` (${[p.de && t.pusoDe(p.de), p.note].filter(Boolean).join(", ")})` : "")).join(", ") : money(x.put); };
 /** Los turnos que alguien dejó sin poner antes de salirse. */
-export const sinPagar = (g, id) => { const s = (g.salidas || []).find(x => x.id === id), l = []; if (s && !g.turns.includes(id)) for (let r = Math.max(g.from || 0, person(g, id).desde || 0); r < s.r; r++) if (!put(g, id, r)) l.push(r); return l; };
+export const sinPagar = (g, id) => { const s = (g.salidas || []).find(x => x.id === id), l = []; if (s && !g.turns.includes(id)) for (let r = Math.max(g.from || 0, person(g, id).desde || 0); r < s.r; r++) if (!put(g, id, r) && !devuelta(g, id, r)) l.push(r); return l; };
 /** La cuenta completa de una persona, para que la compare con la suya. */
 export function accountText(g, id, t) {
   const p = person(g, id), L = [(p.yo ? t.acctYo : t.acctHead)(p.name, g.name)];

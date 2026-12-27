@@ -8,7 +8,7 @@ const ok = (c, m) => { console.log(c ? "✓" : "✗", m); bad ||= !c; };
 ok(await ev("Capacitor.isNativePlatform()"), "nativo");
 if (await ev("!!document.querySelector('[data-a=\"lang:es\"]')")) await a("lang:es");
 await a("new"); await ev(`(()=>{const e=document.querySelector("#who");e.value="Cuchubal oficina Q500 quincenal\\n1. Ana 5555 1234\\n2. Luis\\n3. Marta\\n4. Don Beto";e.dispatchEvent(new Event("input",{bubbles:true}))})()`);
-await tap("form .go"); ok(await ev("document.querySelector('[data-d=amount]').value") === "500", "leyó la cuota"); await a("draw"); await wait(4000); ok(await ev("document.querySelectorAll('.turns li:not(.tapado)').length") === 4, "sorteo");
+await tap("form .go"); ok(await ev("document.querySelector('[data-d=amount]').value") === "500", "leyó la cuota"); const boton = "document.querySelector('[data-a=draw]').textContent", antes = await ev(boton); await a("draw"); if (await ev("!!document.querySelector('dialog .go')")) await tap("dialog .go"); await wait(4000); ok(await ev(boton) !== antes, "el sorteo se hizo"); ok(await ev("document.querySelectorAll('.turns li:not(.tapado)').length") === 4, "sorteo");
 await a("create"); await wait(1500); ok(await ev("!!document.querySelector('dialog')"), "ofrece avisos una vez"); await tap("dialog .go"); await wait(2500);
 const n = await ev("capacitorExports.registerPlugin('LocalNotifications').getPending().then(r=>r.notifications.length)"); ok(n >= 7 && n <= 8, "avisos solo en días de cobro: " + n);
 await a("group"); ok(await ev("document.querySelectorAll('.mem li').length") === 4, "cuatro personas sin internet"); for (const i of [0, 1, 2]) await a("pay:p" + i);

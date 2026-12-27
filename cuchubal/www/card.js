@@ -49,10 +49,10 @@ export function drawCard(cv, g, t, { names = true } = {}) {
       if (end) txt(o ? money(gave(o)) : "", X + cw, B, 46, C.ink, 800, SW, "right", 34); else if (puso) tick(c, X + cw - 50, B - 17, 46, C.ok); else if (ve) txt(t.cap(t.porConf), X + cw, B, 46, C.soft, 500, SW, "right", 34); else if (dice) txt(t.missing(money(falta)), X + cw, B, 46, late ? C.due : C.soft, late ? 800 : 500, SW, "right", 34); else if (names && parte) txt(t.putP(money(parte)), X + cw, B, 44, C.soft, 500, SW, "right", 34);
     } else {
       // Lo de antes y lo de este turno van en renglones aparte: juntos en una sola cantidad, cada quien entiende otra cosa.
-      const st = ve || (dv && !dice) ? t.cap(t.porConf) : dice ? t.missing(money(falta)) : names && parte ? t.putP(money(parte)) : o ? money(gave(o)) : "", dt = day(g, i, t), z2 = z * .86, viejo = d ? t.cap(debtText(g, d, t)) : ""; 
+      const ancho = mxd => (puso ? mxd - 44 : mxd), st = ve || (dv && !dice) ? t.cap(t.porConf) : dice ? t.missing(money(falta)) : names && parte ? t.putP(money(parte)) : o ? money(gave(o)) : "", dt = day(g, i, t), z2 = z * .86, viejo = d ? t.cap(debtText(g, d, t)) : ""; 
       const w = i === g.round ? 800 : 500, mx = cw - z * 1.4 - (d ? 0 : 44), dosL = alta && dosR(quien, mx, z * .85, w), D = d ? 36 : 0; if (dosL) { const [a, ...q2] = wrap(quien, z * .85, mx, w); txt(a, x, b - 50 - D, z * .85, C.ink, w, mx); txt(q2.join(" "), x, b - 14 - D, z * .85, C.ink, w, mx, "left", z * .7); }
       else txt(quien, x, d ? b - 50 : b - 14, z, C.ink, w, d || puso ? mx : cw - z * 1.4, "left", z * .7); // lo que debe de antes va en su propio renglón: al lado del nombre lo cortaba
-      if (d) txt(viejo, x, b - 14, z2, mora ? C.due : C.soft, mora ? 800 : 500, mx - 44, "left", z * .6); if (puso) tick(c, X + cw - 34, b + (d ? 14 : -20), 30, C.ok);
+      if (d) txt(viejo, x, b - 14, z2, mora ? C.due : C.soft, mora ? 800 : 500, ancho(mx), "left", z * .6); if (puso) tick(c, X + cw - 34, b + (d ? 14 : -20), 30, C.ok);
       const dw = txt(dt, x, b + 21, z2, C.soft, 500, cw * .4, "left", z * .6); if (st) txt(st, X + cw, b + 21, z2, late && !ve ? C.due : C.soft, late && !ve ? 800 : 500, cw - z * 1.4 - dw - 14, "right", z * .65);
     }
     c.fillStyle = C.line; c.fillRect(X, Y + rh - 2, cw, 2);

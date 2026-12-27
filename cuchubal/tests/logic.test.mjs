@@ -358,3 +358,11 @@ test("décima ronda: quien recibe no pone, Turno 1 - Rosa y dinero devuelto", ()
   const h = mk(["Ana", "Beto", "Caro"]); L.toggle(h, "p0"); L.toggle(h, "p1"); L.close(h, 150); L.unpay(h, "p1", h.pays.find(p => p.id === "p1").k); eq([h.out[0].mine, L.covered(h, 0)], [50, 50]);
   const d = mk(["Ana", "Beto", "Caro", "Dany"]); for (const p of d.people) L.toggle(d, p.id); L.close(d, 400); L.retirar(d, "p3"); L.devolver(d, L.porDevolver(d)[0], ["p0"], false); eq([L.devolvio(d, "p0"), L.devolvio(d)], [100, 100]);
 });
+test("ronda once: fechas de pago, María, relevos y fechas que ya pasaron", () => {
+  const r = readList("Café Q250 quincenal\n1. Marielos Tzul 5512-3409 pagó 15 dic\n2. Kevin 4471 2290\n3. Aury Cano pagó 14/12\n4. Eva pagó 100", now); eq(r.rows.map(x => [x.name, x.paid, x.part]), [["Marielos Tzul", true, 0], ["Kevin", false, 0], ["Aury Cano", true, 0], ["Eva", false, 100]]);
+  eq(names(readList("Q200 mensual\n1 María José\n2 María\n3 Ana", now)), ["María José", "María", "Ana"]); eq(names(readList("Q500 mensual\n1. Ana\n2. Beto\nJosé debe Q500\nLuis pagó Q500", now)), ["Ana", "Beto", "José", "Luis"]);
+  const k = readList("Q500 보름마다\n1. Ana (받음)\n2. Beto\n3. Julio 밀린 돈 Q500", now).rows[2]; eq([k.late, k.mismo], [500, undefined]);
+  const g = mk(undefined, { freq: "s", start: "2026-12-12", round: 2, from: 2 }); L.moverFecha(g, "2027-01-02"); eq([0, 1, 2].map(i => L.isoDate(L.turnDate(g, i))), ["2026-12-12", "2026-12-19", "2027-01-02"]);
+  const h = mk(["Ana", "Leo", "Eva"]); for (const p of h.people) L.toggle(h, p.id); L.close(h, 300); const n = L.replace(h, "p0", "Rosa"); L.reopen(h); eq([L.swap(h, 0, 1), L.past(h).includes(n)], [false, false]);
+  const d = mk(["Uno", "Dos", "Tres"]); for (const p of d.people) L.toggle(d, p.id); L.close(d, 300); L.retirar(d, "p2"); L.devolver(d, L.porDevolver(d)[0], ["p0"], false); eq(L.conDevuelto(d), ["p2"]);
+});

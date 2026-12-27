@@ -47,7 +47,7 @@ export function startFor(freq, d, k = 0) {
 /** Mueve la fecha del turno de ahora y de los que siguen. Los que ya se entregaron con la app conservan la suya. */
 export function moverFecha(g, v) {
   const r = g.round, antes = (g.fechas || []).find(x => r - 1 < x.hasta) || g; g.fechas = (g.fechas || []).filter(x => x.hasta < r);
-  if (r > (g.from || 0)) g.fechas.push({ hasta: r, start: antes.start, ...(antes.day ? { day: antes.day } : {}) });
+  if (r > 0) g.fechas.push({ hasta: r, start: antes.start, ...(antes.day ? { day: antes.day } : {}) });
   const de = isoDate(turnDate(g, r)); g.start = startFor(g.freq, v, r); if (g.freq === "m") g.day = parseDate(v).getDate();
   const f = isoDate(turnDate(g, r)); if (f !== de) hecho(g, { c: "fecha", r, de, f });
 }
@@ -97,7 +97,9 @@ export const covered = (g, r) => Math.max(0, r2(dado(g, r) - received(g, r)));
 /** Lo que salió por el turno r, menos lo que ya regresó porque alguien se salió (dev). */
 const dado = (g, r) => r2((g.out[r]?.a || 0) - (g.out[r]?.dev || 0));
 /** Lo que quien organiza puso por alguien que después se salió: ya no lo debe nadie de la lista y lo tiene quien recibió ese turno. */
-export const demas = g => { const l = []; for (let r = g.from || 0; r < Math.min(g.round, g.turns.length); r++) { const a = Math.min(covered(g, r), r2(dado(g, r) - pot(g, r))); if (a > .001) l.push({ r, a, p: receiver(g, r), por: (g.salidas || []).filter(x => r < x.r && put(g, x.id, r) < fee(g, r)).map(x => person(g, x.id)).filter((x, i, m) => m.indexOf(x) === i) }); } return l; };
+export const demas = g => { const l = []; for (let r = g.from || 0; r < Math.min(g.round, g.turns.length); r++) { const a = Math.min(covered(g, r), r2(dado(g, r) - pot(g, r))); if (a > .001) l.push({ r, a, p: receiver(g, r), por: (g.salidas || []).filter(x => r < x.r && put(g, x.id, r) < fee(g, r) && !devuelta(g, x.id, r)).map(x => person(g, x.id)).filter((x, i, m) => m.indexOf(x) === i) }); } return l; };
+/** Esa cuota sí se puso, y después se le devolvió. */
+export const devuelta = (g, id, r) => g.pays.some(p => p.id === id && p.r === r && p.off && p.sale);
 /** Ya le regresaron esa parte a quien organiza. */
 export function regresa(g, r, now = Date.now()) { const x = demas(g).find(y => y.r === r); if (!x) return; g.out[r].dev = r2((g.out[r].dev || 0) + x.a); hecho(g, { c: "regreso", id: x.p.id, r, a: x.a, at: now }); }
 /** Nadie le debe nada a nadie. */
@@ -197,6 +199,8 @@ export function close(g, cash, now = Date.now(), discount = false, by = 0) {
 }
 /** Lo que de verdad se le puso en la mano. */
 export const gave = o => r2(o.a - (o.own || 0) - (o.net || 0));
+/** Quien recibió el último turno ya le devolvió su parte a alguien que se salió después: esa entrega ya no se deshace. */
+export const conDevuelto = g => (g.salidas || []).filter(x => x.r >= g.round).map(x => x.id).filter(id => (g.hechos || []).some(h => h.c === "salida" && h.id === id && h.de.some(y => y.ok && y.id === g.turns[g.round - 1])));
 export function reopen(g) {
   if (g.round <= (g.from || 0)) return;
   g.round--; hecho(g, { c: "vuelta", id: g.turns[g.round], r: g.round, a: gave(g.out[g.round]) }); delete g.out[g.round]; g.pays = g.pays.filter(p => p.net !== g.round && (p.r !== g.round || !p.own)); g.changes = (g.changes || []).filter(c => c.r !== g.round); g.told = (g.told || []).filter(r => r !== g.round);
@@ -214,7 +218,7 @@ export function handOver(g, r, now = Date.now(), cuanto, by) { const x = toHand(
 
 /** Cambia dos turnos entre sí. Los que ya recibieron no se mueven. */
 export function swap(g, i, j) {
-  if (i === j || Math.min(i, j) < g.round || Math.max(i, j) >= g.turns.length || g.turns[i] === g.turns[j]) return false;
+  if (i === j || Math.min(i, j) < g.round || Math.max(i, j) >= g.turns.length || g.turns[i] === g.turns[j] || (Math.min(i, j) === g.round && (later(g, g.turns[i]) || later(g, g.turns[j])))) return false;
   (g.swaps ??= []).push({ at: Date.now(), a: g.turns[i], r: j, b: g.turns[j], q: i });
   [g.turns[i], g.turns[j]] = [g.turns[j], g.turns[i]]; for (const p of g.people) { acomoda(g, p.id); jala(g, p.id); } return true; /* si quien recibe no pone, lo que ya había puesto pasa a su próxima cuota */
 }
@@ -324,7 +328,7 @@ export function seats(g) {
   });
 }
 /** Quienes estuvieron y ya no: su cuenta se sigue pudiendo ver y mandar. */
-export const past = g => { const s = new Set(seats(g).flatMap(x => [x.p, x.q])); return g.people.filter(p => !s.has(p)); };
+export const past = g => { const s = new Set(seats(g).flatMap(x => [x.p, x.q])); return g.people.filter(p => !s.has(p) && !later(g, p.id)); };
 /** Los que ya no están y todavía deben de cuando estaban. */
 export const gone = g => { const s = new Set(seats(g).map(x => x.q)); return debts(g).filter(d => !s.has(d.p)); };
 
