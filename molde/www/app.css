@@ -167,3 +167,4 @@ body.conhoja{overflow:hidden}#hoja .panel{overscroll-behavior:contain}
 .datos .lk{min-height:44px;font-size:15px;font-weight:500;text-align:inherit;color:var(--suave)}.gente button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:380px){.ancha th+th,.ancha td+td{min-width:42px;padding-left:5px}.ancha table{font-size:15px}.ancha tr>:first-child{max-width:104px}}
 #hoja .nm.aviso{margin:4px 0 10px}#hoja .nm.aviso:empty{display:none}
+.alfinal{text-align:center;margin-top:18px}footer .salio{grid-column:1/-1;flex-basis:100%;margin:0 0 2px;text-align:center}footer.dos .sec{margin:0}

@@ -6,6 +6,11 @@ appId: com.yonghokvlee.moldecabal
 - tapOn: {text: "Español", retryTapIfNoChange: true} # el emulador a veces pierde el primer toque
 - extendedWaitUntil: {visible: "Saltar", timeout: 30000}
 - tapOn: {text: "Saltar", retryTapIfNoChange: true}
+- waitForAnimationToEnd
+- runFlow: # si el emulador iba lento, el segundo toque cayó en Ajustes, que queda en el mismo lugar
+    when: {visible: "Copia de sus moldes"}
+    commands:
+      - tapOn: "Cerrar"
 - extendedWaitUntil: {visible: "¿Qué va a coser?.*", timeout: 60000}
 - tapOn: "Ajustes"
 - tapOn: "Centímetros"
