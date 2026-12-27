@@ -67,7 +67,9 @@ function Adentro() {
   useEffect(() => { const s = BackHandler.addEventListener('hardwareBackPress', () => { if (!dentro.current) return false; vuelve.current(); return true; }); return () => s.remove(); }, []);
   useEffect(() => { if (Platform.OS !== 'web') return; const f = () => { if (cerrarEncima()) { try { window.history.pushState(null, ''); } catch { /* marco sin historial */ } } else vuelve.current(); }; window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f); }, []);
   useEffect(() => { if (Platform.OS === 'web' && adentro) try { window.history.pushState(null, ''); } catch { /* marco sin historial */ } }, [adentro, d]);
-  const paso = useMemo(() => (e ? siguientePaso(e.mem, e.lic, hoy, azar(Date.now()), diasPara(e.examen, hoy), ultimaNota(e)?.d === hoy) : null), [e?.mem, e?.lic, e?.examen, e?.notas, hoy]);
+  const toca = useMemo(() => (e ? siguientePaso(e.mem, e.lic, hoy, azar(Date.now()), diasPara(e.examen, hoy), ultimaNota(e)?.d === hoy) : null), [e?.mem, e?.lic, e?.examen, e?.notas, hoy]);
+  // Si hoy se dejó un tema a medias, ese es el que sigue, aunque no sea el primero de la lista.
+  const paso = useMemo<Paso | null>(() => { if (!e || toca?.k !== 'hoja') return toca; const id = Object.keys(e.rondas ?? {}).reverse().find((x) => rondaDe(e, x, hoy)), h = id && hojasDe(e.lic).find((x) => x.id === id); return h ? { k: 'hoja', h } : toca; }, [toca, e?.rondas, e?.lic, hoy]);
   if (!e || !letras || !paso) return <View style={{ flex: 1, backgroundColor: C.verde }} />;
   const ir = (a: Ir) => { const de = d.p === 'mas' ? 'mas' : 'inicio'; setD(a === 'guantera' || a === 'fecha' || a === 'pasos' ? { p: 'guantera', hoja: a, de } : a === 'fuentes' ? { p: a, de: 'mas' } : a === 'examen' ? { p: a, de: d.p === 'temas' ? 'temas' : undefined } : { p: a }); };
   /** Sigue la parte que quedó a medias, en la misma pregunta. */

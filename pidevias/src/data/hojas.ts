@@ -57,7 +57,7 @@ export const HOJAS: Hoja[] = [
       [['Vista', 'Sight', '시력'], ['Borrosa y con menos campo', 'Blurry, with a narrower field', '흐려지고 시야가 좁아져요']], [['Reacción', 'Reaction', '반응'], ['Tardás más', 'You take longer', '느려져요']], [['Euforia', 'Euphoria', '들뜸'], ['Creés que hay menos peligro', 'You think there’s less danger', '위험을 작게 느껴요']],
     ] },
     { k: 'tabla', t: ['Manejar ebrio, aunque no choqués', 'Driving drunk, even with no crash', '음주 운전 (사고가 없어도)'], f: [
-      [['1 a 2', '1 to 2', '1~2'], ['Años sin licencia', 'Years of suspension', '년 면허 정지']], ['Q5,000', ['Multa mínima. Llega a Q25,000.', 'Minimum fine. Goes up to Q25,000.', '최소 벌금. 최고 Q25,000']], [['El doble', 'Double', '두 배'], ['Si es bus o carga: 2 a 4 años, desde Q10,000', 'For a bus or cargo: 2 to 4 years, from Q10,000', '버스나 화물차는 2~4년, Q10,000부터']], [['Todo', 'All', '전부'], ['Consignan licencia, tarjeta, vehículo y hasta al conductor', 'They take the license, registration card, vehicle and even the driver', '면허, 등록증, 차를 압수하고 운전자까지 데려가요']],
+      [['1 a 2', '1 to 2', '1~2년'], ['Años sin licencia', 'Years of suspension', '면허 정지 기간']], ['Q5,000', ['Multa mínima. Llega a Q25,000.', 'Minimum fine. Goes up to Q25,000.', '최소 벌금. 최고 Q25,000']], [['El doble', 'Double', '두 배'], ['Si es bus o carga: 2 a 4 años, desde Q10,000', 'For a bus or cargo: 2 to 4 years, from Q10,000', '버스나 화물차는 2~4년, Q10,000부터']], [['Todo', 'All', '전부'], ['Consignan licencia, tarjeta, vehículo y hasta al conductor', 'They take the license, registration card, vehicle and even the driver', '면허, 등록증, 차를 압수하고 운전자까지 데려가요']],
     ] },
     { k: 'tabla', t: ['Lo que distrae las manos y el oído', 'What keeps your hands and ears busy', '손과 귀를 빼앗는 것'], f: [
       [['Teléfono', 'Phone', '휴대폰'], ['En la mano, nunca. Solo con manos libres.', 'Never in your hand. Hands-free only.', '손에 들면 안 돼요. 핸즈프리만 돼요']], [['Audífonos', 'Earphones', '이어폰'], ['Prohibidos, aunque sea bajito', 'Forbidden, even at low volume', '소리가 작아도 금지']],
@@ -175,7 +175,7 @@ export const HOJAS: Hoja[] = [
   ] },
   { id: 'adentro', t: ['Pasajeros, niños y carga', 'Passengers, children, cargo', '승객, 아이, 짐'], icono: 'users', items: 't11 t12 n11 t10 g11 g5 g6 d7 g13 b16 t13 d10 d9 c12 o12', p: [
     { k: 'tabla', f: [
-      ['70 %', ['Más posibilidad de vivir con cinturón', 'Better odds of surviving with a seat belt', '안전벨트를 매면 높아지는 생존 가능성']], ['8', ['Años: hasta ahí, silla para niños', 'Years: use a child seat until then', '살까지 어린이 카시트']], ['12', ['Personas en palangana corta y 16 en larga, solo donde no hay buses', 'People in a short pickup bed, 16 in a long one, only where there are no buses', '명: 짧은 짐칸. 긴 짐칸은 16명. 버스가 없는 곳에서만']], [['Rojo', 'Red', '빨강'], ['Bandera en la carga que sobresale de día', 'Flag on cargo that sticks out by day', '낮에 튀어나온 짐에 다는 깃발']],
+      ['70 %', ['Más posibilidad de vivir con cinturón', 'Better odds of surviving with a seat belt', '안전벨트를 매면 높아지는 생존 가능성']], [['8', '8', '8살'], ['Años: hasta ahí, silla para niños', 'Years: use a child seat until then', '이때까지는 어린이 카시트']], ['12', ['Personas en palangana corta y 16 en larga, solo donde no hay buses', 'People in a short pickup bed, 16 in a long one, only where there are no buses', '명: 짧은 짐칸. 긴 짐칸은 16명. 버스가 없는 곳에서만']], [['Rojo', 'Red', '빨강'], ['Bandera en la carga que sobresale de día', 'Flag on cargo that sticks out by day', '낮에 튀어나온 짐에 다는 깃발']],
     ] },
     { k: 'truco', x: ['¿Quién responde por los pasajeros, el cinturón y la carga? Siempre el conductor. El Reglamento deja ir sin cinturón a las embarazadas y a quien retrocede.', 'Who answers for passengers, seat belts and cargo? Always the driver. The rules let pregnant women, and drivers backing up, go without a belt.', '승객, 안전벨트, 짐은 언제나 운전자 책임이에요. 임산부와 후진 중인 운전자는 안전벨트 예외예요.'] },
   ] },
@@ -191,7 +191,7 @@ export const HOJAS: Hoja[] = [
     ] },
     { k: 'tabla', t: ['Otras multas y plazos', 'Other fines and terms', '그 밖의 범칙금과 기간'], f: [
       ['Q1,000', ['Dañar una señal o insultar al agente', 'Damaging a sign or insulting an officer', '표지판 훼손, 경찰 모욕']], [['Q25 mil', 'Q25,000', 'Q25,000'], ['Carreras en la calle, por conductor', 'Street racing, per driver', '길거리 경주, 운전자마다']],
-      [['1 a 5', '1 to 5', '1~5'], ['Años que dura la licencia', 'Years a license lasts', '년: 면허 기간']], ['25 %', ['Descuento si pagás en 5 días hábiles', 'Discount if you pay within 5 business days', '할인: 영업일 5일 안에 내면']], ['3', ['Multas en un año: te la pueden suspender', 'Fines in a year: it can be suspended', '번: 1년에 이만큼 걸리면 정지될 수 있어요']],
+      [['1 a 5', '1 to 5', '1~5년'], ['Años que dura la licencia', 'Years a license lasts', '면허 기간']], ['25 %', ['Descuento si pagás en 5 días hábiles', 'Discount if you pay within 5 business days', '할인: 영업일 5일 안에 내면']], [['3', '3', '3번'], ['Multas en un año: te la pueden suspender', 'Fines in a year: it can be suspended', '1년에 이만큼 걸리면 정지될 수 있어요']],
     ] },
     { k: 'truco', x: ['La licencia la da el Departamento de Tránsito de la PNC, nunca la municipalidad. La policía municipal (PMT) solo manda en su municipio.', 'Licenses come from the PNC’s Traffic Department, never the town hall. The town traffic police (PMT) only have authority in their own town.', '면허는 경찰(PNC) 교통국이 줘요. 시청은 못 줘요. 시 교통경찰(PMT)은 그 시 안에서만 권한이 있어요.'] },
   ] },

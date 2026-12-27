@@ -10,15 +10,17 @@ import { tx } from '../textos.ts';
 import { Barra, Boton, Elige, Tx } from '../ui/Base.tsx';
 import { Senal } from '../ui/Senal.tsx';
 const CUANTAS = 15;
+/** El grupo que se estaba viendo, para volver a él después de practicar. */
+let ultimo: Clase = 'regla';
 /** Todas las señales juntas, por lo que hacen: mandar, avisar o guiar. Al tocar una se ve grande con lo que pide. */
 export function Senales({ e, w, hoy, alSalir, practicar }: { e: Estado; w: number; hoy: number; alSalir: () => void; practicar: (items: Item[]) => void }) {
-  const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [c, setC] = useState<Clase>('regla'), [ve, setVe] = useState<string | null>(null), lado = Math.floor((w - 40 - 20) / 3), s = ve ? senal(ve) : null;
+  const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [c, setC] = useState<Clase>(ultimo), [ve, setVe] = useState<string | null>(null), lado = Math.floor((w - 40 - 20) / 3), s = ve ? senal(ve) : null;
   useAtras(!!ve, () => setVe(null));
   // Primero las que no se saben; las del grupo que se está viendo.
   const van = () => { const x = revolver(itemsDe(e.lic, 'vertical').filter((y) => y.f === 'senal' && senal(y.senal).c === c), azar(Date.now())), sabe = (y: Item) => nivel(e.mem, y.id, hoy) === 'sabida'; return [...x.filter((y) => !sabe(y)), ...x.filter(sabe)].slice(0, CUANTAS); };
   return (
-    <View style={{ flex: 1, backgroundColor: '#fff' }}><Barra t={t('senales')} alSalir={alSalir} />
-      <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}><Elige<Clase> id="clase" v={c} ops={(['regla', 'peligro', 'info'] as const).map((k) => [k, t(`sen_${k}`)])} alElegir={setC} /></View>
+    <View style={{ flex: 1, backgroundColor: '#fff' }}><Barra t={t('senales')} alSalir={() => { ultimo = 'regla'; alSalir(); }} />
+      <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}><Elige<Clase> id="clase" v={c} ops={(['regla', 'peligro', 'info'] as const).map((k) => [k, t(`sen_${k}`)])} alElegir={(k) => { ultimo = k; setC(k); }} /></View>
       <ScrollView key={c} testID="senales" contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 18, paddingHorizontal: 20, paddingTop: 6, paddingBottom: 20 }}>
         {SENALES.filter((x) => x.c === c).map((x) => <Pressable key={x.id} testID={`senal-${x.id}`} accessibilityRole="button" onPress={() => setVe(x.id)} style={({ pressed }) => ({ width: lado, alignItems: 'center', gap: 6, opacity: pressed ? 0.6 : 1 })}><Senal id={x.id} s={Math.min(92, lado - 6)} /><Tx t={14} p="m" centro style={{ lineHeight: 17.5 }}>{x.n.es}</Tx>{i !== 'es' && <Tx t={13} c={C.gris} centro style={{ lineHeight: 16, marginTop: -3 }}>{x.n[i]}</Tx>}</Pressable>)}
       </ScrollView>

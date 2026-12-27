@@ -18,7 +18,7 @@ import { Senal } from '../ui/Senal.tsx';
 import { rotuloDe, rumbo } from './Inicio.tsx';
 
 /** El avance es una calle: el carro va por donde vas y, al lado, el número de pregunta. */
-function Avance({ w, n, va, de, son, malas, prende, lic, alSalir }: { /** cuáles salieron mal, en orden */ malas: boolean[]; /** la pregunta que se ve, sin contar las que vuelven */ va: number; /** cuántas distintas son: no crece al fallar */ son: number; lic: Licencia; w: number; n: number; de: number; prende: boolean; alSalir: () => void }) {
+function Avance({ w, n, va, de, son, malas, oculta, prende, lic, alSalir }: { /** cuáles salieron mal, en orden */ malas: boolean[]; /** la pregunta que se ve, sin contar las que vuelven */ va: number; /** cuántas distintas son: no crece al fallar */ son: number; /** al final solo quedan las que se repiten, y abajo ya dice cuántas */ oculta?: boolean; lic: Licencia; w: number; n: number; de: number; prende: boolean; alSalir: () => void }) {
   const largo = w - 58 - 78, x = useRef(new Animated.Value(0)).current, mio = MIO[lic], paso = (largo - 46) / de;
   useEffect(() => { Animated.timing(x, { toValue: n * paso, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start(); }, [n, paso, x]);
   return (
@@ -28,7 +28,7 @@ function Avance({ w, n, va, de, son, malas, prende, lic, alSalir }: { /** cuále
         <View style={{ flexDirection: 'row', paddingHorizontal: 9, gap: de > 16 ? 4 : 7 }}>{Array.from({ length: de }, (_, i) => <View key={i} style={{ flex: 1, height: 3, backgroundColor: i < n ? (malas[i] ? '#FF6B5E' : C.ambar) : 'rgba(255,255,255,.6)' }} />)}</View>
         <Animated.View style={{ position: 'absolute', left: 2, width: 42, height: 30, alignItems: 'center', justifyContent: 'center', transform: [{ translateX: x }, { rotate: '90deg' }] }}><Vehiculo k={mio.k} color={mio.color} escala={mio.k === 'bus' ? 0.48 : 0.72} prende={prende} /></Animated.View>
       </View>
-      <View style={{ flex: 1, alignItems: 'center' }}><Tx testID="cuenta" t={18} p="g" c={C.verde} maxFontSizeMultiplier={1.1} style={{ paddingTop: 3 }}>{`${va}/${son}`}</Tx></View>
+      <View style={{ flex: 1, alignItems: 'center' }}><Tx testID="cuenta" t={18} p="g" c={C.verde} maxFontSizeMultiplier={1.1} style={{ paddingTop: 3 }}>{oculta ? '' : `${va}/${son}`}</Tx></View>
     </View>
   );
 }
@@ -61,7 +61,7 @@ export function Vuelta(p: Props & { /** la que se dejó a medias */ ronda?: Rond
   const mal = dicho !== null && !bien, junto = mal && (it.f === 'texto' || it.f === 'senal'), dijo = mal ? elegida(it, dicho, i) : null;
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <Avance malas={malas} w={w} n={n + (dicho !== null ? 1 : 0)} de={cola.length} prende={prende} lic={e.lic} va={new Set(cola.slice(0, n + 1).map((x) => x.id)).size} son={items.length} alSalir={alSalir} />
+      <Avance malas={malas} w={w} n={n + (dicho !== null ? 1 : 0)} de={cola.length} prende={prende} lic={e.lic} va={new Set(cola.slice(0, n + 1).map((x) => x.id)).size} son={items.length} oculta={repe && soloRepes} alSalir={alSalir} />
       {repe && <Tx testID="otra-vez" t={15} p="m" c={C.gris} centro style={{ marginTop: 2 }}>{!soloRepes ? t('otraVez') : quedan > 1 ? t('otraFaltan', { n: quedan }) : t('otraUltima')}</Tx>}
       <View style={{ flex: 1 }}><Pregunta key={`${it.id}-${n}`} it={it} vez={vez} idioma={i} w={w} h={repe ? h - 28 : h} prende={prende} dicho={dicho} corregida={junto} otra={conOtras(it.id)} alDecir={decir} /></View>
       {dicho !== null && (mal || lenta) && <Animated.View style={[s.panel, !junto && s.encima, { backgroundColor: bien ? C.verde : '#fff', borderTopColor: bien ? C.verde : C.rojo, transform: [{ translateY: sube.interpolate({ inputRange: [0, 1], outputRange: [360, 0] }) }] }]}>

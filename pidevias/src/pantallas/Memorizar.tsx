@@ -29,7 +29,7 @@ export function Memorizar({ e, items, w, h, prende, hoy, cambiar, alSalir, conte
     <View style={{ flex: 1, backgroundColor: C.verde }}>
       <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 20 }}>
         <View style={{ alignSelf: 'flex-start', borderRadius: 14, padding: 14, backgroundColor: '#fff', marginBottom: 18 }}><Icono n="cards" s={50} c={C.verde} g={2.1} /></View>
-        <Tx testID="fichas-fin" t={w < 380 ? 38 : 44} p="g" c={C.ambar} style={{ letterSpacing: -1 }}>{t(malas.length > items.length / 3 ? 'fichasCasi' : 'fichasFin')}</Tx>
+        <Tx testID="fichas-fin" t={w < 380 ? 38 : 44} p="g" c={C.ambar} style={{ letterSpacing: -1 }}>{t(malas.length > items.length * 0.6 ? 'fichasVuelven' : malas.length > items.length / 3 ? 'fichasCasi' : 'fichasFin')}</Tx>
         <Tx t={18} p="m" c="#fff" style={{ marginTop: 8 }}>{t('fichasA', { a: items.length - malas.length, b: items.length })}</Tx>
         <Tx t={16.5} c="#fff" style={{ marginTop: 18 }}>{t('fichasAhora')}</Tx><Tx t={15.5} c="#CFE6DA" style={{ marginTop: 10 }}>{t('fichasOtroDia')}</Tx>
       </View>

@@ -36,13 +36,13 @@ export function Examen({ armar, ...r }: Fijos & { armar: (aparte: boolean) => It
 /** Sale en español, como el examen real; la traducción se pide con un botón. Se marca y pasa sola a la siguiente; se puede volver atrás. Cada respuesta queda guardada, así que salir no pierde nada. */
 function Prueba({ e, w, h, prende, hoy, cambiar, alSalir, repasar, verTemas, leer }: Fijos) {
   const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [p] = useState(e.prueba!), [items] = useState(() => p.ids.map(item).filter(Boolean));
-  const [resp, setResp] = useState(p.r), [n, setN] = useState(Math.min(p.r.length, items.length - 1)), [fin, setFin] = useState(false), [trad, setTrad] = useState(false), [antes] = useState(ultimaNota(e)?.n ?? null), espera = useRef<ReturnType<typeof setTimeout> | null>(null), ya = resp[n];
+  const [resp, setResp] = useState(p.r), [n, setN] = useState(Math.min(p.r.length, items.length - 1)), [fin, setFin] = useState(false), [trad, setTrad] = useState(false), [antes] = useState(ultimaNota(e)?.n ?? null), espera = useRef<ReturnType<typeof setTimeout> | null>(null), /** cuándo salió la pregunta: el segundo toque de un toque doble no la contesta */ salio = useRef(0), ya = resp[n];
   const nota = Math.round((100 * resp.filter((r) => r.ok).length) / items.length);
   useEffect(() => () => { if (espera.current) clearTimeout(espera.current); }, []);
   const decir = (d: Dicho, ok: boolean) => {
-    if (espera.current || d === null) return; const y = [...resp]; y[n] = { d, ok }; setResp(y); cambiar((x) => ({ ...x, prueba: { ...p, r: y } }));
+    if (espera.current || d === null || Date.now() - salio.current < 350) return; const y = [...resp]; y[n] = { d, ok }; setResp(y); cambiar((x) => ({ ...x, prueba: { ...p, r: y } }));
     espera.current = setTimeout(() => {
-      espera.current = null; if (n + 1 < items.length) return setN(n + 1);
+      espera.current = null; salio.current = Date.now(); if (n + 1 < items.length) return setN(n + 1);
       const final = Math.round((100 * y.filter((r) => r.ok).length) / items.length);
       // Las nuevas no entran a la memoria: así no salen en los repasos y siguen siendo nuevas.
       if (p.aparte) cambiar((x) => ({ ...x, prueba: undefined, aparte: { ...x.aparte, [p.lic]: { n: final, antes: ultimaNota(x)?.n ?? null, d: hoy, f: items.flatMap((it, k): [string, number][] => (y[k].ok ? [] : [[it.id, Number(y[k].d)]])) } } }));
