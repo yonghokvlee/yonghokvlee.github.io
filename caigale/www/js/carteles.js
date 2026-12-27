@@ -55,6 +55,8 @@
       if (una) { lin = [txt]; break; }
       if (t <= o.tam * (o.parte || .72)) { lin = partir(ctx, txt, o.ancho, o.lineas || 2); if (lin && lin.length * t * (o.inter || 1.05) <= (o.alto || 1e9)) break; lin = null; }
     }
+    /* Un nombre muy largo entra en más líneas y más chico antes que cortado. */
+    for (var tt = min * 1.3; !lin && !o.unaLinea && tt >= min * .62; tt -= 2) { ctx.font = est + ' ' + tt + 'px ' + o.letra; lin = partir(ctx, txt, o.ancho, 4); if (lin && lin.length * tt * (o.inter || 1.05) > (o.alto || min * 3)) lin = null; if (lin) t = tt; }
     if (!lin) {
       t = min; ctx.font = est + ' ' + t + 'px ' + o.letra;
       var s = String(txt); while (s.length > 1 && ctx.measureText(s + '…').width > o.ancho) s = s.slice(0, -1);
@@ -573,7 +575,7 @@
   function muestra(dis, v) { var c = (D[dis] || D.numero).col[v]; return dis === 'numero' ? [c[0], c[2]] : dis === 'picado' ? [c[0], c[2]] : dis === 'serpentina' ? [c[0], c[2]] : dis === 'disco' ? [c[1], c[2]] : dis === 'mantel' ? [c[0], c[2]] : dis === 'rosas' ? [c[0], c[4]] : dis === 'agua' ? [c[1], c[3]] : dis === 'tendedero' ? [c[0], c[4]] : dis === 'futbol' ? [c[0], '#ffffff'] : dis === 'dino' ? [c[3], c[4]] : [c[0], c[1]]; }
   function letras(txt) {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    var t = 'Aé1' + (txt || '');
+    var t = 'Aé14' + (txt || '');
     var q = ['60px Shrikhand', '600 60px Bodoni', 'italic 500 60px Bodoni', '60px Pinyon', '60px Limelight', '700 60px Corben', '600 60px Redhat'];
     if (hangul(t)) q.push('60px Gasoek', '60px SongMyung');
     return Promise.all(q.map(function (f) { return document.fonts.load(f, t).catch(function () {}); }));
