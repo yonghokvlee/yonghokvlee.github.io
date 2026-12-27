@@ -207,8 +207,9 @@ function exprimir(m, c) { // lo que pasa con cada fruta durante la fiesta
   if (q && (z === 2 || m.serie % 2 === 0)) { m.enCadena = true; cosechar(m, q, false); ev(m, 'cadena', { x: c.x, y: c.y, x1: q.x, y1: q.y }); m.enCadena = false; }
 }
 function desatar(m) { m.sabor = sabor(m); m.fiestas = (m.fiestas || 0) + 1; if (m.hab.bomba) for (const q of m.colg) if (q.clase === 'verdura' && !q.fuera && Math.hypot(q.x - m.j.x, q.y - m.j.y) < 1000) { q.fuera = 1e9; m.puntos += 300; ev(m, 'boing', { c: q, verdura: q.verdura, pts: 300, x: q.x, y: q.y }); if (m.cor !== undefined) m.cuentaCor++; } m.jugo = 0; m.solo = false; m.frenesi = F.frenesi * corto(m) * (m.hab.fiesta || 1); m.serie = 0; m.j.efecto = null; m.j.tEfecto = 0; ev(m, 'frenesi', { x: m.j.x, y: m.j.y - 60, z: m.sabor }); if (m.sabor === 5) barrer(m, m.j.x, m.j.y, 900); if (m.sabor === 3) { m.lluvia = m.frenesi; m.lluviaDe = 'mango'; } }
-const corto = (m) => m.nivel.id === 'r1a1' ? 0.42 : lim(m.total / 27, 0.62, 1); // en un árbol chico el frenesí no se come el árbol entero
-const alarga = (m, s) => { if (m.nivel.id === 'r1a1') return; m.frenesi = Math.min(F.frenesiMax * corto(m) * (m.hab.fiesta || 1), m.frenesi + s * corto(m)); };
+const breve = (m) => m.nivel.id === 'r1a1' || m.nivel.id === 'r1a2'; // en los dos primeros, el vaso ayuda pero no termina el árbol solo
+const corto = (m) => breve(m) ? 0.42 : lim(m.total / 27, 0.62, 1); // en un árbol chico el frenesí no se come el árbol entero
+const alarga = (m, s) => { if (breve(m)) return; m.frenesi = Math.min(F.frenesiMax * corto(m) * (m.hab.fiesta || 1), m.frenesi + s * corto(m)); };
 
 // En el frenesí el tiro llega exacto a una fruta que falte: la palanca elige hacia qué lado; sin palanca, a la más cercana.
 const ORO = 950; // en la propina, hasta aquí alcanza el salto a la dorada
