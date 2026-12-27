@@ -21,7 +21,8 @@ export async function pon(cli, d, archivo) {
   const cual = await new Promise((ok, mal) => c.toBlob(b => b ? ok(b) : mal(new Error('foto')), 'image/jpeg', .82)), t = Date.now();
   await pide('readwrite', o => o.put({ id: `${t}-${Math.random().toString(36).slice(2, 7)}`, cli, d, t, cual })); olvida(cli);
 }
-export async function quita(cli, id) { await pide('readwrite', o => o.delete(id)); olvida(cli); }
+export async function quita(cli, id) { const f = await pide('readonly', o => o.get(id)); await pide('readwrite', o => o.delete(id)); olvida(cli); return f; }
+export async function regresa(f) { await pide('readwrite', o => o.put(f)); olvida(f.cli); }
 /** Pasa las fotos de una ficha a otra (todas, o solo esas) y dice cuáles pasó, para poder regresarlas. */
 export async function pasa(de1, a, solo) { try { const l = (await pide('readonly', o => o.index('cli').getAll(de1))).filter(f => !solo || solo.includes(f.id)); if (l.length) await pide('readwrite', o => { let q; for (const f of l) q = o.put({ ...f, cli: a }); return q; }); olvida(de1); olvida(a); return l.map(f => f.id); } catch { return []; } }
 export async function borraDe(cli) { try { for (const f of await de(cli)) await pide('readwrite', o => o.delete(f.id)); } catch { /* nada que borrar */ } olvida(cli); }

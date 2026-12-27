@@ -3,7 +3,8 @@ import { PAISES, cliente, servicio, entre } from './core.js';
 
 export const T = {
   es: {
-    quedaPrecio: (n, q) => `${n} queda en ${q} en su lista`, antesDe: n => `Deshacer lo de ${n}`, yaVinoHoy: 'Ya vino', noVinoL: 'no vino', tocaUna: 'Toque una hora aquí arriba', eqCambio: (a, b) => `${a} → ${b}`,
+    faltaPrecio: l => `sin contar ${l}, que no tiene precio`, masEnSem: n => `Ver las ${n} en Semana`, bajo: n => `Se descargó ${n}. Mándelo por WhatsApp o correo; en el otro teléfono se abre aquí mismo, en Copia de seguridad.`, cabenDe: t => `Salen los ratos donde caben ${t} seguidos.`, diaReabre: d => `${d}: vuelve a atender`, horasAntes: 'El horario quedó como antes', fotoBorrada: 'Foto borrada',
+    quedaPrecio: (n, q) => `${n} queda en ${q} en su lista`, antesDe: n => `Deshacer lo de ${n}`, yaVinoHoy: 'Ya vino', noVinoL: 'no vino', tocaUna: 'Toque una hora', eqCambio: (a, b) => `${a} → ${b}`,
     minMax: 'Son más de 12 horas. Revise los minutos', noCabeDia: (n, d) => `${n} dura ${d} y no cabe en su horario.`, cambiaMin: 'Cambiar los minutos', juntar: 'Juntarlas', yaHayCli: n => `Ya hay otra ficha de ${n}`, juntas: n => `${n}: quedó una sola ficha`, pasaA: (n, h) => `Pasar a ${n}, ${h}`, esEsta: n => `¿Es ${n}?`, apuntarH: h => `Apuntarle a las ${h}`, enLista: n => `${n}, como estaba en la lista de espera`, cualDe: n => `¿Cuál es «${n}»?`, cuantoT: '¿Cuánto tarda?', notaCliPh: 'Alergias, gustos', guardarPer: 'Guardar',
     seQuito: t => `Se quitó la cita de ${t}`, cobroSigue: q => `El cobro sigue en ${q}. Si cobró más, cámbielo arriba.`, atiendenDos: '¿Atienden dos? Agregar a quién atiende', mandarCitas: 'Mandar estas citas a alguien', recibidoDe: (a, b) => `Recibido ${a} de ${b}`, varios1: 'Puede marcar varios', atiendeDe: 'Atiende de',
     comoAntes: t => `Quedó como antes: ${t}`, sinCambios1: 'guardado',
@@ -59,7 +60,8 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrílico', retoque: 'Retoque', mani: 'Manicure', pedi: 'Pedicure', corte: 'Corte', tinte: 'Tinte', secado: 'Secado', trata: 'Tratamiento', mechas: 'Mechas', alisado: 'Alisado', peinado: 'Peinado', trenza: 'Trenzas', corteh: 'Corte', barba: 'Barba', corteb: 'Corte y barba', ext: 'Extensiones', retoquep: 'Retoque de pestañas', cejas: 'Cejas', lifting: 'Lifting' },
   },
   en: {
-    quedaPrecio: (n, q) => `${n} is now ${q} on your list`, antesDe: n => `Also undo ${n}`, yaVinoHoy: 'Already came', noVinoL: 'no-show', tocaUna: 'Tap a time up here', eqCambio: (a, b) => `${a} → ${b}`,
+    faltaPrecio: l => `not counting ${l}, no price yet`, masEnSem: n => `See all ${n} in Week`, bajo: n => `Downloaded ${n}. Send it by text or email; open it on the other phone right here, under Backup.`, cabenDe: t => `Showing openings of ${t} or more.`, diaReabre: d => `${d}: open again`, horasAntes: 'Hours are back as they were', fotoBorrada: 'Photo deleted',
+    quedaPrecio: (n, q) => `${n} is now ${q} on your list`, antesDe: n => `Also undo ${n}`, yaVinoHoy: 'Already came', noVinoL: 'no-show', tocaUna: 'Tap a time', eqCambio: (a, b) => `${a} → ${b}`,
     minMax: 'That is over 12 hours. Check the minutes', noCabeDia: (n, d) => `${n} takes ${d}, longer than your day.`, cambiaMin: 'Change the minutes', juntar: 'Merge them', yaHayCli: n => `There is already a ${n}`, juntas: n => `${n}: now one record`, pasaA: (n, h) => `Move to ${n}, ${h}`, esEsta: n => `Is this ${n}?`, apuntarH: h => `Book at ${h}`, enLista: n => `${n}, waitlist as before`, cualDe: n => `Which one is “${n}”?`, cuantoT: 'How long does it take?', notaCliPh: 'Allergies, preferences', guardarPer: 'Save',
     seQuito: t => `Removed ${t}’s appointment`, cobroSigue: q => `The payment is still ${q}. If you charged more, change it above.`, atiendenDos: 'Two of you? Add who does the work', mandarCitas: 'Send these appointments to someone', recibidoDe: (a, b) => `Received ${a} of ${b}`, varios1: 'You can pick several', atiendeDe: 'Open from',
     comoAntes: t => `Back as it was: ${t}`, sinCambios1: 'saved',
@@ -115,7 +117,8 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrylics', retoque: 'Fill', mani: 'Manicure', pedi: 'Pedicure', corte: 'Haircut', tinte: 'Color', secado: 'Blowout', trata: 'Treatment', mechas: 'Highlights', alisado: 'Straightening', peinado: 'Updo', trenza: 'Braids', corteh: 'Haircut', barba: 'Beard trim', corteb: 'Cut and beard', ext: 'Lash extensions', retoquep: 'Lash fill', cejas: 'Brows', lifting: 'Lash lift' },
   },
   ko: {
-    quedaPrecio: (n, q) => `가격표의 ${n}도 ${q}로 적어 뒀어요`, antesDe: n => `${n} 님 것도 되돌리기`, yaVinoHoy: '이미 왔어요', noVinoL: '안 옴', tocaUna: '위에서 시간을 눌러 주세요', eqCambio: (a, b) => `${a} → ${b}`,
+    faltaPrecio: l => `${l} 가격은 빠짐`, masEnSem: n => `${n}건 모두 주간에서 보기`, bajo: n => `${n} 파일을 내려받았어요. 카톡이나 메일로 보내고, 다른 휴대폰에서도 여기 백업에서 열면 돼요.`, cabenDe: t => `${t} 넘게 비어 있는 시간만 나와요.`, diaReabre: d => `${d} 다시 영업해요`, horasAntes: '영업시간을 전으로 되돌렸어요', fotoBorrada: '사진을 지웠어요',
+    quedaPrecio: (n, q) => `가격표의 ${n}도 ${q}로 적어 뒀어요`, antesDe: n => `${n} 님 것도 되돌리기`, yaVinoHoy: '이미 왔어요', noVinoL: '안 옴', tocaUna: '시간을 눌러 주세요', eqCambio: (a, b) => `${a} → ${b}`,
     minMax: '12시간이 넘어요. 분을 확인해 주세요', noCabeDia: (n, d) => `${n}은(는) ${d} 걸려서 영업시간 안에 넣을 수 없어요.`, cambiaMin: '시간 고치기', juntar: '하나로 합치기', yaHayCli: n => `${n} 님이 이미 있어요`, juntas: n => `${n} 님을 하나로 합쳤어요`, pasaA: (n, h) => `${n}, ${h}로 옮기기`, esEsta: n => `${n} 님인가요?`, apuntarH: h => `${h}에 예약 적기`, enLista: n => `${n} 님 대기를 전으로 되돌렸어요`, cualDe: n => `‘${n}’ 중 어떤 시술인가요?`, cuantoT: '얼마나 걸리나요?', notaCliPh: '알레르기, 취향', guardarPer: '저장',
     seQuito: t => `${t} 님 예약을 뺐어요`, cobroSigue: q => `받은 돈은 ${q} 그대로예요. 더 받으셨으면 위에서 고쳐 주세요.`, atiendenDos: '두 분이 일하세요? 직원 추가', mandarCitas: '이 예약들 보내기', recibidoDe: (a, b) => `${b} 중 ${a} 받음`, varios1: '여러 개를 골라도 돼요', atiendeDe: '영업시간',
     comoAntes: t => `전으로 되돌렸어요: ${t}`, sinCambios1: '저장했어요',
