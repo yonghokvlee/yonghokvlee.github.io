@@ -15,7 +15,7 @@
     $('nombre').placeholder = T('nombre'); $('nombre').setAttribute('aria-label', T('nombre')); $('sonido').setAttribute('aria-label', T('sonido'));
     $('idiomas').setAttribute('aria-label', T('idioma')); $('colores').setAttribute('aria-label', T('colores'));
     if (!est.haciendo) $('textoHacer').textContent = T(est.vale ? 'verVideo' : 'hacer');
-    ideas();
+    if (est.foto && !est.ejemplo) rotulo(); ideas();
   }
   /* si había un mensaje de la foto anterior, queda a un toque */
   function ideas() {
@@ -74,15 +74,15 @@
      Si se cierra la página o entra una llamada, no hay que empezar otra vez. */
   const almacen = {
     abre() { return new Promise((s, n) => { const p = indexedDB.open('alfombrame', 1); p.onupgradeneeded = () => p.result.createObjectStore('x'); p.onsuccess = () => s(p.result); p.onerror = p.onblocked = n; }); },
-    async lee() { try { const d = await this.abre(); return await new Promise((s, n) => { const q = d.transaction('x').objectStore('x').get('ultima'); q.onsuccess = () => { d.close(); s(q.result); }; q.onerror = n; }); } catch (e) { return null; } },
-    async pon(v) { try { const d = await this.abre(), t = d.transaction('x', 'readwrite'); t.objectStore('x').put(v, 'ultima'); t.oncomplete = () => d.close(); } catch (e) { /* sin memoria */ } },
+    async lee(que = 'ultima') { try { const d = await this.abre(); return await new Promise((s, n) => { const q = d.transaction('x').objectStore('x').get(que); q.onsuccess = () => { d.close(); s(q.result); }; q.onerror = n; }); } catch (e) { return null; } },
+    async pon(v, que = 'ultima') { try { const d = await this.abre(), t = d.transaction('x', 'readwrite'); t.objectStore('x').put(v, que); t.oncomplete = () => d.close(); } catch (e) { /* sin memoria */ } },
   };
   let anota, blob = null;
   function recordar() {
     if (est.ejemplo) return; clearTimeout(anota);
     anota = setTimeout(async () => {
       const f = est.foto; if (!blob || blob.de !== f) { const b = await new Promise(s => f.toBlob(s, 'image/jpeg', 0.92)); if (!b || est.foto !== f) return; blob = { de: f, b: await b.arrayBuffer() }; }
-      almacen.pon({ foto: blob.b, corte: est.corte, liso: est.liso, gente: est.gente, cosa: est.cosa, combo: est.combo || est.auto, elegido: est.elegido, texto: est.texto, hecho: est.hecho, antes: est.antes });
+      almacen.pon({ foto: blob.b, corte: est.corte, liso: est.liso, gente: est.gente, cosa: est.cosa, combo: est.combo || est.auto, elegido: est.elegido, texto: est.texto, hecho: est.hecho, antes: est.antes, vale: est.vale && est.sello });
     }, 120);
   }
   async function ofrecer() { const u = await almacen.lee(); $('seguir').hidden = !u; }
@@ -109,6 +109,8 @@
     document.documentElement.style.setProperty('--tinte', b); document.documentElement.style.setProperty('--sobre', claro(b) ? '#1B1C1F' : '#fff');
     document.querySelectorAll('#colores button').forEach(e => { e.setAttribute('aria-pressed', e.dataset.c === p.combo); }); recordar();
   }
+  /* sin persona ni mascota no hay fondo que quitar: el botón no lo promete */
+  const rotulo = () => { $('encuadrar').textContent = T(est.gente || est.cosa ? 'encuadrar' : 'soloEncuadre'); };
   const leyendo = v => { $('espera').hidden = !v; app.classList.toggle('leyendo', v); };
   const respira = () => new Promise(s => requestAnimationFrame(() => setTimeout(s, 20)));
   async function abrir(archivo, u) {
@@ -121,8 +123,9 @@
     $('espera').textContent = T('leyendo'); leyendo(true); corriendo = false; callar(); await respira();
     /* después de un video hecho, otra foto es para otra persona: el mensaje empieza vacío */
     if (u) { est.elegido = u.elegido; $('nombre').value = est.texto = u.texto; est.antes = est.antes || u.antes; ideas(); } else if (est.hecho) { if (est.texto) est.antes = est.texto; $('nombre').value = est.texto = ''; ideas(); } est.hecho = !!(u && u.hecho); contar();
-    est.foto = c; est.movido = !!u; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.cosa = u ? u.cosa : Objetos.buscar(c); const solo = est.cosa && est.cosa.solo; if (!u && est.cosa) est.liso = solo; est.corte = u ? u.corte : Dibujo.encuadre(c, solo ? est.cosa : null, est.cosa); est.lect = Dibujo.leer(c, est.corte, est.liso, { gente: u ? u.gente : undefined, cosa: est.cosa }); est.gente = est.lect.claro; if (est.liso === undefined) est.liso = est.lect.persona;
-    await tender(); leyendo(false); corriendo = true; irA(0);
+    est.foto = c; est.movido = !!u; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.cosa = u ? u.cosa : Objetos.buscar(c); const solo = est.cosa && est.cosa.solo; if (!u && est.cosa) est.liso = solo; est.corte = u ? u.corte : Dibujo.encuadre(c, solo ? est.cosa : null, est.cosa); est.lect = Dibujo.leer(c, est.corte, est.liso, { gente: u ? u.gente : undefined, cosa: est.cosa }); est.gente = est.lect.claro; rotulo(); if (est.liso === undefined) est.liso = est.lect.persona;
+    await tender(); if (u && u.vale) { const v = await almacen.lee('video'); if (v && v.sello === u.vale) { est.video = new Blob([v.datos], { type: v.tipo }); est.sello = v.sello; listo(); } }
+    leyendo(false); corriendo = true; irA(0);
   }
   const pedir = () => { ponSonido(quiereSonido()); $('archivo').value = ''; $('archivo').click(); };
   $('elegir').onclick = $('otra').onclick = pedir;
@@ -143,10 +146,12 @@
     for (let i = 0; i < 16000; i++) { const v = r() * 255 | 0; g.strokeStyle = `rgba(${v},${v},${v},.5)`; const x = r() * 256, y = r() * 256, a = r() * 6.3, l = 2 + r() * 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
     return (trama = rg.createPattern(c, 'repeat'));
   }
+  /* lo que ya se calculó para la vista previa sirve al aceptar */
+  let hecha = null; function lectura() { const c = [k.x, k.y, k.an, $('liso').checked].join(); if (!hecha || hecha.c !== c || hecha.f !== est.foto) hecha = { c, f: est.foto, l: Dibujo.leer(est.foto, k, $('liso').checked, est) }; return hecha.l; }
   /* al soltar la foto se ve cómo quedará en aserrín */
   function previa() {
     if ($('encuadre').hidden || dedos.size) return;
-    const l = Dibujo.leer(est.foto, k, $('liso').checked, est), p = Dibujo.plano(l, { combo: est.combo || est.auto, texto: '' }), F = Dibujo.FOTO, d = rg.createImageData(F.an, F.al), c = Dibujo.lienzo(F.an, F.al);
+    const l = lectura(), p = Dibujo.plano(l, { combo: est.combo || est.auto, texto: '' }), F = Dibujo.FOTO, d = rg.createImageData(F.an, F.al), c = Dibujo.lienzo(F.an, F.al);
     for (let y = 0; y < F.al; y++) for (let x = 0; x < F.an; x++) { const v = p.colores[p.idx[(y + F.y) * Dibujo.AN + x + F.x]], i = (y * F.an + x) * 4; d.data[i] = v[0]; d.data[i + 1] = v[1]; d.data[i + 2] = v[2]; d.data[i + 3] = 255; }
     c.getContext('2d').putImageData(d, 0, 0); rg.drawImage(c, 0, 0, 640, 800);
     rg.globalCompositeOperation = 'overlay'; rg.fillStyle = grano(); rg.fillRect(0, 0, 640, 800); rg.globalCompositeOperation = 'source-over';
@@ -178,7 +183,7 @@
   $('bien').onclick = async () => {
     $('encuadre').hidden = true; $('espera').textContent = T('leyendo'); leyendo(true); await respira();
     clearTimeout(pausa); est.corte = k; est.movido = movido; est.liso = $('liso').checked;
-    est.lect = Dibujo.leer(est.foto, k, est.liso, est); est.combo = est.auto; await tender(); leyendo(false); corriendo = true; irA(10.9);
+    est.lect = lectura(); est.combo = est.auto; await tender(); leyendo(false); corriendo = true; irA(10.9);
   };
 
   /* ---------- video ---------- */
@@ -194,16 +199,19 @@
     c.width = est.ancho || 720; c.height = Math.round(c.width * 8 / 9) * 2;
     try {
       est.video = await Video.hacer({ calle, dura: Calle.DURA, aac: bytes(D.pista), son, avance, corte: est.haciendo });
-      est.hecho = true; recordar();
-      const v = $('peli'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(est.video);
-      const puede = navigator.canShare && navigator.canShare({ files: [new File([est.video], nombreArchivo(), { type: est.video.type })] });
-      $('mandar').hidden = !puede; $('guardar').classList.toggle('solo', !puede);
-      est.vale = true; mostrar();
+      est.hecho = true; est.sello = Date.now(); listo(); mostrar();
+      const s = est.sello, video = est.video; video.arrayBuffer().then(datos => almacen.pon({ sello: s, tipo: video.type, datos }, 'video')).then(recordar).catch(() => {});
     } catch (e) { if (e.name !== 'AbortError') { console.error(e); avisar(T('noVideo')); } }
     if (candado) candado.release().catch(() => {});
     est.haciendo = null; $('barra').style.width = 0; $('textoHacer').textContent = T(est.vale ? 'verVideo' : 'hacer'); $('panel').querySelectorAll('button,input').forEach(e => { e.disabled = false; }); $('encuadrar').parentNode.hidden = false; $('filaCancelar').hidden = true;
     medida(); if (corriendo) irA(10.9);
   };
+  /* hay video: queda en el teléfono aunque se cierre la página */
+  function listo() {
+    const v = $('peli'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(est.video);
+    const puede = navigator.canShare && navigator.canShare({ files: [new File([est.video], nombreArchivo(), { type: est.video.type })] });
+    $('mandar').hidden = !puede; $('guardar').classList.toggle('solo', !puede); est.vale = true; if (!est.haciendo) $('textoHacer').textContent = T('verVideo');
+  }
   function mostrar() { const v = $('peli'); $('final').hidden = false; entrar(); corriendo = false; callar(); v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); }
   $('cancelar').onclick = () => { if (est.haciendo) est.haciendo.ya = true; };
   $('mandar').onclick = async () => { try { await navigator.share({ files: [new File([est.video], nombreArchivo(), { type: est.video.type })], text: est.texto || T('frase') }); } catch (e) { if (e.name !== 'AbortError') guardar(); } };

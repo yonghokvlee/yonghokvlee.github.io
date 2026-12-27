@@ -76,6 +76,9 @@ const Dibujo = (() => {
     return Recorte.persona(e);
   }
 
+  /* la foto entera se mira una sola vez */
+  const enteras = new WeakMap(), entera = foto => { let m = enteras.get(foto); if (!m) enteras.set(foto, m = mascara(foto, { x: 0, y: 0, an: foto.width, al: foto.height })); return m; };
+
   /* Busca a la persona y propone el encuadre: cara y hombros, no el cuerpo entero. */
   function encuadre(foto, cosa, nadie) {
     const W = foto.width, H = foto.height;
@@ -90,7 +93,7 @@ const Dibujo = (() => {
       const poner = (d, largo, marco, total) => { const a = d < total * 0.03, z = d + largo > total * 0.97; return a && !z ? 0 : z && !a ? total - marco : d + largo / 2 - marco / 2; };
       return { an, al, x: poner(b.x, b.an, an, W), y: b.y + b.al > H * 0.97 ? H - al : poner(b.y, b.al, al, H) };
     }
-    const m = nadie ? new Float32Array(65536) : mascara(foto, { x: 0, y: 0, an: W, al: H });
+    const m = nadie ? new Float32Array(65536) : entera(foto);
     let total = 0, x0 = 256, x1 = 0, y0 = 256;
     const fila = new Float32Array(256);
     for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) if (m[y * 256 + x] > 0.6) { total++; fila[y]++; }
@@ -219,14 +222,17 @@ const Dibujo = (() => {
 
     /* el recorte se busca sólo en la parte que sí tiene foto */
     const qx = Math.max(0, c.x), qy = Math.max(0, c.y), q = { x: qx, y: qy, an: Math.min(foto.width, c.x + c.an) - qx, al: Math.min(foto.height, c.y + c.al) - qy };
-    const m = cosa ? null : mascara(foto, q), M = new Float32Array(n);
+    const m = cosa ? null : mascara(foto, q), E = !cosa && q.an * q.al < 0.8 * foto.width * foto.height ? entera(foto) : null, M = new Float32Array(n);
     let hay = 0, duda = 0;
     for (let y = 0; y < al; y++) for (let x = 0; x < an; x++) {
       const fx = (c.x + x / (an - 1) * c.an - q.x) / q.an * 255, fy = (c.y + y / (al - 1) * c.al - q.y) / q.al * 255; if (fx < 0 || fy < 0 || fx > 255 || fy > 255) continue;
       if (cosa) { const w = Objetos.en(cosa, c.x + x / an * c.an, c.y + y / al * c.al); M[y * an + x] = w; if (w > 0.5) hay++; continue; }
       const a = fx | 0, b = fy | 0, a1 = Math.min(255, a + 1), b1 = Math.min(255, b + 1), u = fx - a, v = fy - b;
       const w = (m[b * 256 + a] * (1 - u) + m[b * 256 + a1] * u) * (1 - v) + (m[b1 * 256 + a] * (1 - u) + m[b1 * 256 + a1] * u) * v;
-      M[y * an + x] = w; if (w > 0.5) hay++; if (w > 0.12 && w < 0.88) duda++;
+      if (w > 0.5) hay++; if (w > 0.12 && w < 0.88) duda++;
+      /* de lejos se distinguen un brazo estirado o un sombrero que de cerca se toman por fondo */
+      let l = 0; if (E) { const X = Math.min(254.99, (c.x + x / (an - 1) * c.an) / foto.width * 255), Y = Math.min(254.99, (c.y + y / (al - 1) * c.al) / foto.height * 255), i = X | 0, j = Y | 0, s = X - i, t = Y - j; l = 0.95 * ((E[j * 256 + i] * (1 - s) + E[j * 256 + i + 1] * s) * (1 - t) + (E[j * 256 + 256 + i] * (1 - s) + E[j * 256 + 257 + i] * s) * t); }
+      M[y * an + x] = Math.max(w, Math.min(0.95, (l - 0.56) * 5));
     }
     /* si el recorte no está claro, mejor usar la foto entera */
     const claro = cosa ? false : gente === undefined ? hay > 0.1 * n && duda < 0.42 * hay : gente;
@@ -288,17 +294,17 @@ const Dibujo = (() => {
     for (const i of dentro) { let b = 0, q2 = 1e9; for (let q = 0; q < k; q++) { const v = d2(i, C[q]); if (v < q2) { q2 = v; b = q; } } clase[i] = b; }
     if (fondo) for (const i of fuera) clase[i] = 255;
     const area = C.map((_, q) => { let s = 0; for (let i = 0; i < n; i++) if (clase[i] === q) s++; return s / dentro.length; });
-    return { an, al, clase, C, area, persona, claro, fondo };
+    return { an, al, clase, C, area, persona, claro, fondo, pelo: !!cosa && persona };
   }
 
   /* color de la foto → color de aserrín teñido */
-  function tenir([L, a, b], gente = true) {
+  function tenir([L, a, b], gente = true, pelo) {
     /* la piel rosada o gris se ve enferma en aserrín: se lleva hacia el tono madera.
        Sin gente sólo se corrige el pelo anaranjado; lo blanco y lo gris se quedan como son */
     const c0 = Math.hypot(a, b), g0 = Math.atan2(b, a) * 180 / Math.PI;
     if (c0 < 0.1 && g0 > -50 && g0 < 52 && L > (gente ? 0.2 : 0.3)) { const m = Math.min(1, Math.max(0, (c0 - (gente ? 0.016 : 0.036)) / 0.016)), q = 58 * Math.PI / 180, v = Math.max(c0, 0.05); a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b); }
     /* la piel morena y el pelo café claro traen muy poco color y quedarían grises: se les da su café */
-    if (c0 > 0.009 && c0 < 0.05 && g0 > 14 && g0 < 80 && L > 0.24 && L < (gente ? 0.56 : 0.86)) {
+    if ((gente || pelo) && c0 > 0.009 && c0 < 0.05 && g0 > 14 && g0 < 80 && L > 0.24 && L < (gente ? 0.56 : 0.86)) {
       const m = Math.min(1, (c0 - 0.009) / 0.006), v = Math.max(c0, gente ? 0.039 : Math.min(0.07, c0 * 3)), q = (g0 + (55 - g0) * 0.6) * Math.PI / 180; a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b);
     }
     const c = Math.hypot(a, b), f = c < 0.012 ? 1 : gente ? Math.min(1.7, Math.max(1, 0.15 / c)) : 1 + Math.min(1, Math.max(0, (c - 0.02) / 0.03)) * (Math.min(1.7, Math.max(1, 0.15 / c)) - 1);
@@ -311,7 +317,7 @@ const Dibujo = (() => {
     let mejor = 'turquesa', top = -1;
     for (const [n, c] of Object.entries(COMBOS)) {
       const f = lab(...hexRgb(c[0])); let s = 0;
-      lect.C.forEach((q, i) => { const v = lab(...tenir(q, lect.claro)); s += lect.area[i] * Math.min(0.32, Math.hypot(1.2 * (v[0] - f[0]), v[1] - f[1], v[2] - f[2])); });
+      lect.C.forEach((q, i) => { const v = lab(...tenir(q, lect.claro, lect.pelo)); s += lect.area[i] * Math.min(0.32, Math.hypot(1.2 * (v[0] - f[0]), v[1] - f[1], v[2] - f[2])); });
       if (s > top) { top = s; mejor = n; }
     }
     return mejor;
@@ -418,7 +424,7 @@ const Dibujo = (() => {
       for (const i of emoji) for (let y = -4; y <= 4; y += 2) for (let x = -4; x <= 4; x += 2) { const j = i + y * AN + x; if (x * x + y * y < 21 && idx[j] === 1) idx[j] = 2; }
     }
     const colores = [[222, 184, 128], hexRgb(cols[1]), hexRgb(cols[2]), hexRgb(cols[0])];
-    const tonos = C.map(c => tenir(c, lect.claro));
+    const tonos = C.map(c => tenir(c, lect.claro, lect.pelo));
     if (!fondo) colores[3] = tonos.shift();
     colores.push(...tonos, hexRgb(cols[3]), ...extra);
     /* caja que ocupa cada capa, para saber por dónde pasa el colador */

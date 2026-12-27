@@ -2044,7 +2044,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 const TEXTOS = {
   es: {
     lema: 'Tu foto, hecha alfombra de aserrín en un video', elegir: 'Elegir una foto', privado: 'Tu foto no sale de tu teléfono',
-    nombre: 'Nombre o mensaje', ideas: ['Feliz cumple', 'Te quiero', 'Gracias, mamá'], colores: 'Color', encuadrar: 'Encuadre y fondo', otra: 'Otra foto',
+    nombre: 'Nombre o mensaje', ideas: ['Feliz cumple', 'Te quiero', 'Gracias, mamá'], colores: 'Color', encuadrar: 'Encuadre y fondo', soloEncuadre: 'Encuadre', otra: 'Otra foto',
     hacer: 'Hacer mi video', haciendo: 'Haciendo tu video', cancelar: 'Cancelar', mandar: 'Mandar', guardar: 'Guardar', listo: 'Tu video está listo', editar: 'Cambiar algo',
     mover: 'Mové la foto con el dedo. Con dos dedos, acercala.', fondo: 'Quitar el fondo', bien: 'Así está bien', acercar: 'Acercar',
     leyendo: 'Cortando los moldes…', noFoto: 'No pude abrir esa foto. Probá con otra o con una captura de pantalla.', noWeb: 'Este navegador no puede dibujar la alfombra. Abrila en Chrome actualizado.',
@@ -2052,7 +2052,7 @@ const TEXTOS = {
   },
   en: {
     lema: 'Your photo becomes a sawdust carpet, on video', elegir: 'Choose a photo', privado: 'Your photo never leaves your phone',
-    nombre: 'Name or message', ideas: ['Happy birthday', 'Love you', 'Thanks, Mom'], colores: 'Color', encuadrar: 'Crop & background', otra: 'New photo',
+    nombre: 'Name or message', ideas: ['Happy birthday', 'Love you', 'Thanks, Mom'], colores: 'Color', encuadrar: 'Crop & background', soloEncuadre: 'Crop', otra: 'New photo',
     hacer: 'Make my video', haciendo: 'Making your video', cancelar: 'Cancel', mandar: 'Send', guardar: 'Save', listo: 'Your video is ready', editar: 'Change something',
     mover: 'Drag the photo. Pinch to zoom.', fondo: 'Remove background', bien: 'Looks good', acercar: 'Zoom',
     leyendo: 'Cutting the stencils…', noFoto: 'That photo would not open. Try another one, or a screenshot of it.', noWeb: 'This browser can’t draw the carpet. Try an up-to-date Chrome.',
@@ -2060,7 +2060,7 @@ const TEXTOS = {
   },
   ko: {
     lema: '내 사진이 톱밥 카펫이 되는 영상', elegir: '사진 고르기', privado: '사진은 휴대폰 밖으로 나가지 않아요',
-    nombre: '이름이나 한마디', ideas: ['생일 축하해', '사랑해', '엄마 고마워요'], colores: '색', encuadrar: '자리와 배경', otra: '다른 사진',
+    nombre: '이름이나 한마디', ideas: ['생일 축하해', '사랑해', '엄마 고마워요'], colores: '색', encuadrar: '자리와 배경', soloEncuadre: '자리 맞추기', otra: '다른 사진',
     hacer: '영상 만들기', haciendo: '영상을 만드는 중', cancelar: '취소', mandar: '보내기', guardar: '저장', listo: '영상이 다 됐어요', editar: '고치기',
     mover: '손가락으로 옮기고, 두 손가락으로 키워 보세요.', fondo: '배경 지우기', bien: '이대로 할게요', acercar: '크게',
     leyendo: '본을 뜨고 있어요…', noFoto: '이 사진은 열리지 않아요. 다른 사진이나 화면 캡처로 해 보세요.', noWeb: '이 브라우저에서는 그릴 수 없어요. 최신 크롬에서 열어 주세요.',
@@ -2435,6 +2435,9 @@ const Dibujo = (() => {
     return Recorte.persona(e);
   }
 
+  /* la foto entera se mira una sola vez */
+  const enteras = new WeakMap(), entera = foto => { let m = enteras.get(foto); if (!m) enteras.set(foto, m = mascara(foto, { x: 0, y: 0, an: foto.width, al: foto.height })); return m; };
+
   /* Busca a la persona y propone el encuadre: cara y hombros, no el cuerpo entero. */
   function encuadre(foto, cosa, nadie) {
     const W = foto.width, H = foto.height;
@@ -2449,7 +2452,7 @@ const Dibujo = (() => {
       const poner = (d, largo, marco, total) => { const a = d < total * 0.03, z = d + largo > total * 0.97; return a && !z ? 0 : z && !a ? total - marco : d + largo / 2 - marco / 2; };
       return { an, al, x: poner(b.x, b.an, an, W), y: b.y + b.al > H * 0.97 ? H - al : poner(b.y, b.al, al, H) };
     }
-    const m = nadie ? new Float32Array(65536) : mascara(foto, { x: 0, y: 0, an: W, al: H });
+    const m = nadie ? new Float32Array(65536) : entera(foto);
     let total = 0, x0 = 256, x1 = 0, y0 = 256;
     const fila = new Float32Array(256);
     for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) if (m[y * 256 + x] > 0.6) { total++; fila[y]++; }
@@ -2578,14 +2581,17 @@ const Dibujo = (() => {
 
     /* el recorte se busca sólo en la parte que sí tiene foto */
     const qx = Math.max(0, c.x), qy = Math.max(0, c.y), q = { x: qx, y: qy, an: Math.min(foto.width, c.x + c.an) - qx, al: Math.min(foto.height, c.y + c.al) - qy };
-    const m = cosa ? null : mascara(foto, q), M = new Float32Array(n);
+    const m = cosa ? null : mascara(foto, q), E = !cosa && q.an * q.al < 0.8 * foto.width * foto.height ? entera(foto) : null, M = new Float32Array(n);
     let hay = 0, duda = 0;
     for (let y = 0; y < al; y++) for (let x = 0; x < an; x++) {
       const fx = (c.x + x / (an - 1) * c.an - q.x) / q.an * 255, fy = (c.y + y / (al - 1) * c.al - q.y) / q.al * 255; if (fx < 0 || fy < 0 || fx > 255 || fy > 255) continue;
       if (cosa) { const w = Objetos.en(cosa, c.x + x / an * c.an, c.y + y / al * c.al); M[y * an + x] = w; if (w > 0.5) hay++; continue; }
       const a = fx | 0, b = fy | 0, a1 = Math.min(255, a + 1), b1 = Math.min(255, b + 1), u = fx - a, v = fy - b;
       const w = (m[b * 256 + a] * (1 - u) + m[b * 256 + a1] * u) * (1 - v) + (m[b1 * 256 + a] * (1 - u) + m[b1 * 256 + a1] * u) * v;
-      M[y * an + x] = w; if (w > 0.5) hay++; if (w > 0.12 && w < 0.88) duda++;
+      if (w > 0.5) hay++; if (w > 0.12 && w < 0.88) duda++;
+      /* de lejos se distinguen un brazo estirado o un sombrero que de cerca se toman por fondo */
+      let l = 0; if (E) { const X = Math.min(254.99, (c.x + x / (an - 1) * c.an) / foto.width * 255), Y = Math.min(254.99, (c.y + y / (al - 1) * c.al) / foto.height * 255), i = X | 0, j = Y | 0, s = X - i, t = Y - j; l = 0.95 * ((E[j * 256 + i] * (1 - s) + E[j * 256 + i + 1] * s) * (1 - t) + (E[j * 256 + 256 + i] * (1 - s) + E[j * 256 + 257 + i] * s) * t); }
+      M[y * an + x] = Math.max(w, Math.min(0.95, (l - 0.56) * 5));
     }
     /* si el recorte no está claro, mejor usar la foto entera */
     const claro = cosa ? false : gente === undefined ? hay > 0.1 * n && duda < 0.42 * hay : gente;
@@ -2647,17 +2653,17 @@ const Dibujo = (() => {
     for (const i of dentro) { let b = 0, q2 = 1e9; for (let q = 0; q < k; q++) { const v = d2(i, C[q]); if (v < q2) { q2 = v; b = q; } } clase[i] = b; }
     if (fondo) for (const i of fuera) clase[i] = 255;
     const area = C.map((_, q) => { let s = 0; for (let i = 0; i < n; i++) if (clase[i] === q) s++; return s / dentro.length; });
-    return { an, al, clase, C, area, persona, claro, fondo };
+    return { an, al, clase, C, area, persona, claro, fondo, pelo: !!cosa && persona };
   }
 
   /* color de la foto → color de aserrín teñido */
-  function tenir([L, a, b], gente = true) {
+  function tenir([L, a, b], gente = true, pelo) {
     /* la piel rosada o gris se ve enferma en aserrín: se lleva hacia el tono madera.
        Sin gente sólo se corrige el pelo anaranjado; lo blanco y lo gris se quedan como son */
     const c0 = Math.hypot(a, b), g0 = Math.atan2(b, a) * 180 / Math.PI;
     if (c0 < 0.1 && g0 > -50 && g0 < 52 && L > (gente ? 0.2 : 0.3)) { const m = Math.min(1, Math.max(0, (c0 - (gente ? 0.016 : 0.036)) / 0.016)), q = 58 * Math.PI / 180, v = Math.max(c0, 0.05); a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b); }
     /* la piel morena y el pelo café claro traen muy poco color y quedarían grises: se les da su café */
-    if (c0 > 0.009 && c0 < 0.05 && g0 > 14 && g0 < 80 && L > 0.24 && L < (gente ? 0.56 : 0.86)) {
+    if ((gente || pelo) && c0 > 0.009 && c0 < 0.05 && g0 > 14 && g0 < 80 && L > 0.24 && L < (gente ? 0.56 : 0.86)) {
       const m = Math.min(1, (c0 - 0.009) / 0.006), v = Math.max(c0, gente ? 0.039 : Math.min(0.07, c0 * 3)), q = (g0 + (55 - g0) * 0.6) * Math.PI / 180; a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b);
     }
     const c = Math.hypot(a, b), f = c < 0.012 ? 1 : gente ? Math.min(1.7, Math.max(1, 0.15 / c)) : 1 + Math.min(1, Math.max(0, (c - 0.02) / 0.03)) * (Math.min(1.7, Math.max(1, 0.15 / c)) - 1);
@@ -2670,7 +2676,7 @@ const Dibujo = (() => {
     let mejor = 'turquesa', top = -1;
     for (const [n, c] of Object.entries(COMBOS)) {
       const f = lab(...hexRgb(c[0])); let s = 0;
-      lect.C.forEach((q, i) => { const v = lab(...tenir(q, lect.claro)); s += lect.area[i] * Math.min(0.32, Math.hypot(1.2 * (v[0] - f[0]), v[1] - f[1], v[2] - f[2])); });
+      lect.C.forEach((q, i) => { const v = lab(...tenir(q, lect.claro, lect.pelo)); s += lect.area[i] * Math.min(0.32, Math.hypot(1.2 * (v[0] - f[0]), v[1] - f[1], v[2] - f[2])); });
       if (s > top) { top = s; mejor = n; }
     }
     return mejor;
@@ -2777,7 +2783,7 @@ const Dibujo = (() => {
       for (const i of emoji) for (let y = -4; y <= 4; y += 2) for (let x = -4; x <= 4; x += 2) { const j = i + y * AN + x; if (x * x + y * y < 21 && idx[j] === 1) idx[j] = 2; }
     }
     const colores = [[222, 184, 128], hexRgb(cols[1]), hexRgb(cols[2]), hexRgb(cols[0])];
-    const tonos = C.map(c => tenir(c, lect.claro));
+    const tonos = C.map(c => tenir(c, lect.claro, lect.pelo));
     if (!fondo) colores[3] = tonos.shift();
     colores.push(...tonos, hexRgb(cols[3]), ...extra);
     /* caja que ocupa cada capa, para saber por dónde pasa el colador */
@@ -3285,7 +3291,7 @@ const Video = (() => {
     $('nombre').placeholder = T('nombre'); $('nombre').setAttribute('aria-label', T('nombre')); $('sonido').setAttribute('aria-label', T('sonido'));
     $('idiomas').setAttribute('aria-label', T('idioma')); $('colores').setAttribute('aria-label', T('colores'));
     if (!est.haciendo) $('textoHacer').textContent = T(est.vale ? 'verVideo' : 'hacer');
-    ideas();
+    if (est.foto && !est.ejemplo) rotulo(); ideas();
   }
   /* si había un mensaje de la foto anterior, queda a un toque */
   function ideas() {
@@ -3344,15 +3350,15 @@ const Video = (() => {
      Si se cierra la página o entra una llamada, no hay que empezar otra vez. */
   const almacen = {
     abre() { return new Promise((s, n) => { const p = indexedDB.open('alfombrame', 1); p.onupgradeneeded = () => p.result.createObjectStore('x'); p.onsuccess = () => s(p.result); p.onerror = p.onblocked = n; }); },
-    async lee() { try { const d = await this.abre(); return await new Promise((s, n) => { const q = d.transaction('x').objectStore('x').get('ultima'); q.onsuccess = () => { d.close(); s(q.result); }; q.onerror = n; }); } catch (e) { return null; } },
-    async pon(v) { try { const d = await this.abre(), t = d.transaction('x', 'readwrite'); t.objectStore('x').put(v, 'ultima'); t.oncomplete = () => d.close(); } catch (e) { /* sin memoria */ } },
+    async lee(que = 'ultima') { try { const d = await this.abre(); return await new Promise((s, n) => { const q = d.transaction('x').objectStore('x').get(que); q.onsuccess = () => { d.close(); s(q.result); }; q.onerror = n; }); } catch (e) { return null; } },
+    async pon(v, que = 'ultima') { try { const d = await this.abre(), t = d.transaction('x', 'readwrite'); t.objectStore('x').put(v, que); t.oncomplete = () => d.close(); } catch (e) { /* sin memoria */ } },
   };
   let anota, blob = null;
   function recordar() {
     if (est.ejemplo) return; clearTimeout(anota);
     anota = setTimeout(async () => {
       const f = est.foto; if (!blob || blob.de !== f) { const b = await new Promise(s => f.toBlob(s, 'image/jpeg', 0.92)); if (!b || est.foto !== f) return; blob = { de: f, b: await b.arrayBuffer() }; }
-      almacen.pon({ foto: blob.b, corte: est.corte, liso: est.liso, gente: est.gente, cosa: est.cosa, combo: est.combo || est.auto, elegido: est.elegido, texto: est.texto, hecho: est.hecho, antes: est.antes });
+      almacen.pon({ foto: blob.b, corte: est.corte, liso: est.liso, gente: est.gente, cosa: est.cosa, combo: est.combo || est.auto, elegido: est.elegido, texto: est.texto, hecho: est.hecho, antes: est.antes, vale: est.vale && est.sello });
     }, 120);
   }
   async function ofrecer() { const u = await almacen.lee(); $('seguir').hidden = !u; }
@@ -3379,6 +3385,8 @@ const Video = (() => {
     document.documentElement.style.setProperty('--tinte', b); document.documentElement.style.setProperty('--sobre', claro(b) ? '#1B1C1F' : '#fff');
     document.querySelectorAll('#colores button').forEach(e => { e.setAttribute('aria-pressed', e.dataset.c === p.combo); }); recordar();
   }
+  /* sin persona ni mascota no hay fondo que quitar: el botón no lo promete */
+  const rotulo = () => { $('encuadrar').textContent = T(est.gente || est.cosa ? 'encuadrar' : 'soloEncuadre'); };
   const leyendo = v => { $('espera').hidden = !v; app.classList.toggle('leyendo', v); };
   const respira = () => new Promise(s => requestAnimationFrame(() => setTimeout(s, 20)));
   async function abrir(archivo, u) {
@@ -3391,8 +3399,9 @@ const Video = (() => {
     $('espera').textContent = T('leyendo'); leyendo(true); corriendo = false; callar(); await respira();
     /* después de un video hecho, otra foto es para otra persona: el mensaje empieza vacío */
     if (u) { est.elegido = u.elegido; $('nombre').value = est.texto = u.texto; est.antes = est.antes || u.antes; ideas(); } else if (est.hecho) { if (est.texto) est.antes = est.texto; $('nombre').value = est.texto = ''; ideas(); } est.hecho = !!(u && u.hecho); contar();
-    est.foto = c; est.movido = !!u; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.cosa = u ? u.cosa : Objetos.buscar(c); const solo = est.cosa && est.cosa.solo; if (!u && est.cosa) est.liso = solo; est.corte = u ? u.corte : Dibujo.encuadre(c, solo ? est.cosa : null, est.cosa); est.lect = Dibujo.leer(c, est.corte, est.liso, { gente: u ? u.gente : undefined, cosa: est.cosa }); est.gente = est.lect.claro; if (est.liso === undefined) est.liso = est.lect.persona;
-    await tender(); leyendo(false); corriendo = true; irA(0);
+    est.foto = c; est.movido = !!u; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.cosa = u ? u.cosa : Objetos.buscar(c); const solo = est.cosa && est.cosa.solo; if (!u && est.cosa) est.liso = solo; est.corte = u ? u.corte : Dibujo.encuadre(c, solo ? est.cosa : null, est.cosa); est.lect = Dibujo.leer(c, est.corte, est.liso, { gente: u ? u.gente : undefined, cosa: est.cosa }); est.gente = est.lect.claro; rotulo(); if (est.liso === undefined) est.liso = est.lect.persona;
+    await tender(); if (u && u.vale) { const v = await almacen.lee('video'); if (v && v.sello === u.vale) { est.video = new Blob([v.datos], { type: v.tipo }); est.sello = v.sello; listo(); } }
+    leyendo(false); corriendo = true; irA(0);
   }
   const pedir = () => { ponSonido(quiereSonido()); $('archivo').value = ''; $('archivo').click(); };
   $('elegir').onclick = $('otra').onclick = pedir;
@@ -3413,10 +3422,12 @@ const Video = (() => {
     for (let i = 0; i < 16000; i++) { const v = r() * 255 | 0; g.strokeStyle = `rgba(${v},${v},${v},.5)`; const x = r() * 256, y = r() * 256, a = r() * 6.3, l = 2 + r() * 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
     return (trama = rg.createPattern(c, 'repeat'));
   }
+  /* lo que ya se calculó para la vista previa sirve al aceptar */
+  let hecha = null; function lectura() { const c = [k.x, k.y, k.an, $('liso').checked].join(); if (!hecha || hecha.c !== c || hecha.f !== est.foto) hecha = { c, f: est.foto, l: Dibujo.leer(est.foto, k, $('liso').checked, est) }; return hecha.l; }
   /* al soltar la foto se ve cómo quedará en aserrín */
   function previa() {
     if ($('encuadre').hidden || dedos.size) return;
-    const l = Dibujo.leer(est.foto, k, $('liso').checked, est), p = Dibujo.plano(l, { combo: est.combo || est.auto, texto: '' }), F = Dibujo.FOTO, d = rg.createImageData(F.an, F.al), c = Dibujo.lienzo(F.an, F.al);
+    const l = lectura(), p = Dibujo.plano(l, { combo: est.combo || est.auto, texto: '' }), F = Dibujo.FOTO, d = rg.createImageData(F.an, F.al), c = Dibujo.lienzo(F.an, F.al);
     for (let y = 0; y < F.al; y++) for (let x = 0; x < F.an; x++) { const v = p.colores[p.idx[(y + F.y) * Dibujo.AN + x + F.x]], i = (y * F.an + x) * 4; d.data[i] = v[0]; d.data[i + 1] = v[1]; d.data[i + 2] = v[2]; d.data[i + 3] = 255; }
     c.getContext('2d').putImageData(d, 0, 0); rg.drawImage(c, 0, 0, 640, 800);
     rg.globalCompositeOperation = 'overlay'; rg.fillStyle = grano(); rg.fillRect(0, 0, 640, 800); rg.globalCompositeOperation = 'source-over';
@@ -3448,7 +3459,7 @@ const Video = (() => {
   $('bien').onclick = async () => {
     $('encuadre').hidden = true; $('espera').textContent = T('leyendo'); leyendo(true); await respira();
     clearTimeout(pausa); est.corte = k; est.movido = movido; est.liso = $('liso').checked;
-    est.lect = Dibujo.leer(est.foto, k, est.liso, est); est.combo = est.auto; await tender(); leyendo(false); corriendo = true; irA(10.9);
+    est.lect = lectura(); est.combo = est.auto; await tender(); leyendo(false); corriendo = true; irA(10.9);
   };
 
   /* ---------- video ---------- */
@@ -3464,16 +3475,19 @@ const Video = (() => {
     c.width = est.ancho || 720; c.height = Math.round(c.width * 8 / 9) * 2;
     try {
       est.video = await Video.hacer({ calle, dura: Calle.DURA, aac: bytes(D.pista), son, avance, corte: est.haciendo });
-      est.hecho = true; recordar();
-      const v = $('peli'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(est.video);
-      const puede = navigator.canShare && navigator.canShare({ files: [new File([est.video], nombreArchivo(), { type: est.video.type })] });
-      $('mandar').hidden = !puede; $('guardar').classList.toggle('solo', !puede);
-      est.vale = true; mostrar();
+      est.hecho = true; est.sello = Date.now(); listo(); mostrar();
+      const s = est.sello, video = est.video; video.arrayBuffer().then(datos => almacen.pon({ sello: s, tipo: video.type, datos }, 'video')).then(recordar).catch(() => {});
     } catch (e) { if (e.name !== 'AbortError') { console.error(e); avisar(T('noVideo')); } }
     if (candado) candado.release().catch(() => {});
     est.haciendo = null; $('barra').style.width = 0; $('textoHacer').textContent = T(est.vale ? 'verVideo' : 'hacer'); $('panel').querySelectorAll('button,input').forEach(e => { e.disabled = false; }); $('encuadrar').parentNode.hidden = false; $('filaCancelar').hidden = true;
     medida(); if (corriendo) irA(10.9);
   };
+  /* hay video: queda en el teléfono aunque se cierre la página */
+  function listo() {
+    const v = $('peli'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(est.video);
+    const puede = navigator.canShare && navigator.canShare({ files: [new File([est.video], nombreArchivo(), { type: est.video.type })] });
+    $('mandar').hidden = !puede; $('guardar').classList.toggle('solo', !puede); est.vale = true; if (!est.haciendo) $('textoHacer').textContent = T('verVideo');
+  }
   function mostrar() { const v = $('peli'); $('final').hidden = false; entrar(); corriendo = false; callar(); v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); }
   $('cancelar').onclick = () => { if (est.haciendo) est.haciendo.ya = true; };
   $('mandar').onclick = async () => { try { await navigator.share({ files: [new File([est.video], nombreArchivo(), { type: est.video.type })], text: est.texto || T('frase') }); } catch (e) { if (e.name !== 'AbortError') guardar(); } };
