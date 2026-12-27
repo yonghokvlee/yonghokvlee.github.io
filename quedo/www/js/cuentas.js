@@ -62,6 +62,7 @@ export function tanque(S) {
   const parte = (q, n) => n > 1 ? S.moneda ? redondo(S, q / n) : q / n : q;
   let q = 0, n = 0, m = 0, pri = 0, ant = 0; // lo que queda, para cuántos días, y de qué día viene
   return S.dias.map((d, i) => {
+    if (n && !(d.ech && (d.dura || 1) === 1) && d.f && mas(S.dias[pri].f, 35) < d.f) q = n = 0; // después de cinco semanas esa gasolina se gastó en días que no apuntó: no se le cobra a este
     let solo = 0; if (d.ech && n && (d.dura || 1) === 1) solo = d.ech; else if (d.ech) { ant = n ? q : 0; q = ant + d.ech; n = m = Math.max(d.dura || 1, ant ? n : 0); pri = i; }
     const g = !n || solo && d.f && mas(S.dias[pri].f, 14) >= d.f ? 0 : parte(q, n); if (n && (g || !solo)) { q -= g; n--; }
     const z = { queda: n ? parte(q, n) : 0, resto: n ? q : 0 }; return solo ? { g: g + solo, pri: i, ant: g, n: 1, ...z } : { g, pri, ant, n: m, ...z };
@@ -215,6 +216,8 @@ export function lineas(d) {
   const K = ['gas', 'moto', 'fijo', 'otro'].filter(k => d[k] >= .5), v = {}; let f = Math.round(d.ent) - Math.round(d.neto); for (const k of K) f -= v[k] = Math.round(d[k]);
   const a = ['moto', 'fijo', 'gas'].find(k => K.includes(k)) || K[0]; if (a) v[a] += f; return v; // el desgaste es una estimación: ahí caen los redondeos, no en lo que la persona escribió
 }
+// Los de un solo día van como se escribieron, con sus centavos
+export const exactas = d => Object.fromEntries(['gas', 'moto', 'fijo', 'otro'].filter(k => d[k] >= .5).map(k => [k, Math.round(d[k] * 100) / 100]));
 export const otroMes = (m, n) => { const [a, b] = m.split('-').map(Number), d = new Date(a, b - 1 + n, 1, 12); return fecha(d).slice(0, 7); };
 // Este mes frente al anterior. Si el mes no ha terminado, el anterior se corta en el mismo día
 export function contraMes(S, m, hoy) {
