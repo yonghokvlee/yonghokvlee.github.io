@@ -1,0 +1,11 @@
+supuesto | minutos | estancia | primer ajá (min) | días con ajá | aciertos | nota día 30: app / al azar | gana en (de 34) | días pasados de tiempo | criterios que no cumple
+base | 4.5 | 4.9 | 1.7 | 92% | 78% | 72.6 / 70.6 | 34 | 14% | B3 (Rodrigo: acierta 92 %); T1 (María José: usa 75 % de sus 10 min); T1 (Ana Lucía: usa 71 % de sus 12 min)
+olvida el doble de rápido | 4.5 | 4.9 | 1.7 | 92% | 74% | 70.8 / 69.4 | 32 | 14% | B3 (Rodrigo: acierta 91 %); T1 (María José: usa 75 % de sus 10 min); T1 (María José: usa 74 % de sus 10 min)
+olvida la mitad | 4.5 | 4.9 | 1.7 | 91% | 81% | 74.8 / 72.5 | 34 | 13% | B3 (Rodrigo: acierta 94 %); T1 (María José: usa 75 % de sus 10 min); B3 (Rodrigo: acierta 93 %)
+no mejora por tema | 4.5 | 4.9 | 1.7 | 97% | 69% | 58.6 / 57.3 | 33 | 15% | T1 (María José: usa 74 % de sus 10 min); T1 (María José: usa 72 % de sus 10 min); T1 (Rodrigo: usa 75 % de sus 10 min)
+mejora el doble por tema | 4.5 | 4.8 | 1.7 | 80% | 84% | 83.1 / 79.6 | 34 | 12% | B3 (Ixchel: acierta 94 %); T1 (Ana Lucía: usa 73 % de sus 12 min); H2 (Ixchel: 40 % de los días)
+abre la mitad de días | 4.5 | 4.9 | 1.7 | 84% | 74% | 64.0 / 62.5 | 34 | 14% | C2 (Estuardo: 1.2 temas sin ver a los 14 días); T1 (María José: usa 73 % de sus 10 min); H2 (Mynor: 46 % de los días)
+tarda 50 % más | 4.6 | 5.2 | 2.5 | 89% | 76% | 68.2 / 66.5 | 34 | 20% | T2 (Kenneth: se pasa 16 % de los días); H1 (29 de 34 en 3 min; mediana 2.6 min); B3 (Rodrigo: acierta 90 %)
+sigue jugando la mitad | 4.5 | 4.8 | 1.7 | 91% | 77% | 71.7 / 69.6 | 34 | 14% | B3 (Rodrigo: acierta 90 %); T1 (Andrea: usa 69 % de sus 8 min); B3 (Rodrigo: acierta 92 %)
+todo en contra | 4.9 | 5.2 | 2.5 | 80% | 66% | 54.9 / 54.6 | 33 | 26% | B3 (Wilson: acierta 47 %); C2 (Valeria: 3.4 temas sin ver a los 14 días); T1 (Andrea: usa 72 % de sus 8 min)
+Wed Dec 23 18:37:27 UTC 2026

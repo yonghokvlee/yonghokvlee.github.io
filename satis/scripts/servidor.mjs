@@ -1,0 +1,15 @@
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.ttf': 'font/ttf', '.wav': 'audio/wav', '.ico': 'image/x-icon', '.png': 'image/png' };
+export function servir(dir) {
+  return new Promise((ok) => {
+    const s = createServer(async (q, r) => {
+      const ruta = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname));
+      try {
+        const f = join(dir, ruta === '/' ? 'index.html' : ruta);
+        r.writeHead(200, { 'content-type': TIPO[extname(f)] ?? 'application/octet-stream' }).end(await readFile(f));
+      } catch { r.writeHead(404).end(); }
+    }).listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, cerrar: () => s.close() }));
+  });
+}
