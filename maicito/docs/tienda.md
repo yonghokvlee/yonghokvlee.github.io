@@ -17,8 +17,8 @@
 
 ## Español (Guatemala)
 
-- Nombre: `Maicito: lotería con mímica`
-- Descripción corta: `Uno hace la mímica, su lado toca la carta y el otro se la quiere robar.`
+- Nombre: `Maicito: lotería actuada`
+- Descripción corta: `Uno actúa la carta sin hablar, su lado la toca y el otro la quiere robar.`
 
 > Pongan el teléfono en medio de la mesa. Uno ve una carta en secreto y la actúa sin hablar. Su lado tiene cinco segundos para encontrarla; después, el otro lado se la puede robar. Cada lado tiene un solo toque, y gana el primero que haga tres en línea. De 4 a 10 personas, con un solo teléfono.
 >

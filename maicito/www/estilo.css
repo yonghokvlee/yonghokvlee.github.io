@@ -171,6 +171,6 @@ details.nota summary { cursor: pointer; text-decoration: underline; text-underli
 @media (max-height: 600px) { .casa .letrero p { display: none; } }
 @media (max-height: 600px) { .medio .fila.ligas { gap: 0 4px; margin-inline: -14px; } .medio .fila.ligas .liga { font-size: 14px; padding-inline: 6px; } }
 .reglas2 li > b { display: grid; place-items: center; border: 2.5px solid var(--tinta); border-radius: 50%; font: 400 22px/1 var(--t); }
-.aqui.quieto .sale { --alto: 54px; } .aqui.quieto .sale u, .aqui.quieto .sale .nom + div { display: none; } .aqui.quieto .sale .nom { font-size: 24px; } .aqui.quieto .chica b { font-size: 22px; }
+.aqui.quieto .sale { --alto: 54px; } .aqui.quieto .sale .nom + div { display: none; } .aqui.quieto .sale .nom { font-size: 24px; } .aqui.quieto .chica b { font-size: 22px; }
 .btn.corto { flex: 0 1 auto !important; min-height: 48px; padding: 10px 22px; }
 @media (max-height: 600px) { .medio .abanico { display: none; } }
