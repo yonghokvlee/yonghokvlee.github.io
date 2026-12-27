@@ -66,5 +66,11 @@ const assert = require('node:assert/strict');
   await toca('.opcion'); await toca('nav [data-v=lista]'); await toca('[data-a=noCompro]'); assert.match(await texto('.tenia'), /Quitaste/); assert.deepEqual(Object.keys((await S()).dijo), []); await toca('[data-a=faltaba]'); assert.equal((await S()).pedidos[0].fuera.length, 0);
   await toca('[data-a=cuantos]'); await p.fill('[data-f=cuantos] input', '40'); await p.keyboard.press('Enter'); assert.equal((await S()).gente, 40);
   await toca('nav [data-v=semana]'); const deHoy = await texto('.dia strong'); await toca('.dia [data-a=cambiar] >> nth=2'); await toca('[data-a=nada]'); await toca('.dia [data-a=cambiar] >> nth=2'); await toca('[data-a=trocar]'); assert.equal(await p.locator('.dia strong').nth(2).innerText(), deHoy); assert.match(await texto('.dia strong'), /No cocinan/);
+  // Lo que tenían para un plato que al final no cocinaron sigue en casa; la semana dice qué día falta en la lista.
+  ({ p, toca, S, pasa, texto, escribe } = await casa(['caldo_res', 'carne_asada', 'lentejas', 'espagueti', 'pollo_frito', 'huevos_arroz']));
+  await toca('nav [data-v=semana]'); await toca('.dia [data-a=cambiar]'); await toca('[data-a=poner][data-v=carne_asada], [data-a=trocar]:has-text("Churrasco")'); await toca('nav [data-v=hoy]'); await toca('.foto'); await toca('.cosa[data-v=aguacate]'); await toca('[data-a=atras]'); await toca('nav [data-v=semana]'); await toca('[data-a=listaSemana]');
+  await escribe('otro', '0 limones'); assert.match(await texto('.barra'), /cantidad es 0/);
+  await pasa(24); await toca('nav [data-v=hoy]'); await toca('.ayer:not(.sigue) [data-a=cambiar]'); await toca('[data-a=nada]'); assert.ok((await S()).despensa.aguacate.q >= 1);
+  await toca('nav [data-v=semana]'); assert.match(await texto('[data-a=listaSemana]'), /Poner el (lunes|martes|miércoles|jueves|viernes|sábado|domingo) en la lista/);
   assert.deepEqual(fallas, []); console.log('bien'); await b.close();
 })().catch((e) => { console.log(e.stack.slice(0, 900)); process.exit(1); });

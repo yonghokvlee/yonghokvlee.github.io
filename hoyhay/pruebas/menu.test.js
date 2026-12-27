@@ -110,3 +110,9 @@ test('el agua de los pasos cambia con las personas', () => {
   assert.equal(conAgua('con 3 litros de agua', 1, n), 'con 1 litro de agua'); assert.equal(conAgua('con media taza de agua', 8, n), 'con 1 taza de agua');
   assert.equal(conAgua('2 litros y medio de agua', 8, n), '5 litros de agua'); assert.equal(conAgua('물 반 컵을', 8, n), '물 1컵을'); assert.equal(conAgua('half a cup of water', 8, n), '1 cup of water');
 });
+
+test('lo que escriben con medidas de cada idioma se suma, y "y" separa dos cosas', () => {
+  assert.deepEqual(entender('간장 3큰술'), ['soya', 3, 'c']); assert.deepEqual(entender('쌀 1컵반'), ['arroz', 1.5, 't']); assert.deepEqual(entender('양파 반개'), ['cebolla', .5, undefined]); assert.deepEqual(entender('달걀 1판'), ['huevo', 30, undefined]);
+  assert.deepEqual(entender('1 docena de huevos'), ['huevo', 12, undefined]); assert.deepEqual(entender('3 cucharadas salsa de soya'), ['soya', 3, 'c']);
+  assert.deepEqual(partir('miltomate y 3 güisquiles, 1 libra y 1/2 de queso, sal y pimienta'), ['miltomate', '3 güisquiles', '1 libra y 1/2 de queso', 'sal y pimienta']);
+});

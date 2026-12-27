@@ -83,20 +83,22 @@ export function adivinar(nombre) {
 }
 // "2 libras de tomate" se suma con el tomate de los demás platos; lo que no se entiende queda como lo escribieron.
 const llano = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase().trim();
-const UNIDAD = { libra: 'lb', libras: 'lb', lb: 'lb', lbs: 'lb', taza: 't', tazas: 't', cup: 't', cups: 't', manojo: 'm', manojos: 'm', bunch: 'm', bunches: 'm', diente: 'd', dientes: 'd', clove: 'd', cloves: 'd', '컵': 't', '쪽': 'd', '단': 'm', '개': '', '마리': '', '장': '', 'g': 'g', 'kg': 'kg', '그램': 'g', '킬로': 'kg' };
+const UNIDAD = { libra: 'lb', libras: 'lb', lb: 'lb', lbs: 'lb', cucharada: 'c', cucharadas: 'c', tablespoon: 'c', tablespoons: 'c', tbsp: 'c', docena: 'doc', docenas: 'doc', dozen: 'doc', '큰술': 'c', '스푼': 'c', '판': 'pan', '통': '', '모': '', taza: 't', tazas: 't', cup: 't', cups: 't', manojo: 'm', manojos: 'm', bunch: 'm', bunches: 'm', diente: 'd', dientes: 'd', clove: 'd', cloves: 'd', '컵': 't', '쪽': 'd', '단': 'm', '개': '', '마리': '', '장': '', 'g': 'g', 'kg': 'kg', '그램': 'g', '킬로': 'kg' };
 // Cuántos vienen en una libra, más o menos: para sumar "2 libras de papas" con las papas contadas.
 export const POR_PESO = { tomate: 4.5, papa: 3, cebolla: 3, zanahoria: 5, guisquil: 2, chile: 3.5, guicoyito: 3, remolacha: 3.5, arroz: 2.25, harina: 3.5, pan: 4, fideo: 4 };
 const U = Object.keys(UNIDAD).sort((a, b) => b.length - a.length).join('|');
 const MEDIDA = {}; for (const p of Object.values(PLATOS)) for (const [x, , u] of p.i) if (!(x in MEDIDA)) MEDIDA[x] = u || '';
 const N = '(\\d+ \\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?|medi[ao]|half an?|half|una?)';
 const valor = (x) => (/^(medi|half)/.test(x) ? .5 : /^una?$/.test(x) ? 1 : x.split(' ').reduce((s, y) => { const [a, b] = y.split('/'); return s + a / (b || 1); }, 0));
-const ING_DE = (x) => Object.keys(ING).find((y) => ING[y].slice(0, 5).some((z) => llano(z) === x));
+const TAMBIEN = { 'harina de trigo': 'harina', soya: 'soya', 'salsa soya': 'soya', 'salsa de soja': 'soya', cilantro: 'culantro', frijol: 'frijol', frijoles: 'frijol', 'huevos de gallina': 'huevo', '계란': 'huevo', '파': 'cebollin', '소고기': 'res' };
+const ING_DE = (x) => TAMBIEN[x] || Object.keys(ING).find((y) => ING[y].slice(0, 5).some((z) => llano(z) === x));
 // Separa lo escrito en renglones. La coma de "1,5 libras" no separa.
-export const partir = (x) => x.replace(/(\d),(\d{3})(?!\d)/g, (m, a, b) => (a === '0' ? `0.${b}` : a + b)).replace(/(\d),(\d)/g, '$1.$2').replace(/,\s*(\d+ (?:garraf[oó]n|bolsa|libra|paquete|caja|botella|lata|unidad|docena|litro|manojo|bag|pack|box|bottle|can)(?:e?s)?)\s*(?=$|[,;\n])/gi, '\u0001 $1').replace(/,\s*(Q\.?\s?\d|\d+\s*(?=$|[,;\n]))/g, '\u0001 $1').split(/[,;\n]/).map((y) => y.replace(/\u0001/g, ',').trim().replace(/^-\s*(?=\d)/, '')).filter((y, k, l) => y && !/^0+(\.0+)?(\s|$)/.test(y) && l.findIndex((z) => llano(z) === llano(y)) === k);
+const separar = (x) => { const m = x.match(/^(.+\S)\s+(?:y|e|and)\s+(\S.*)$/i); return m && !/(libras?|tazas?|cups?|\d)$/i.test(m[1]) && (/^\d/.test(m[2]) || leerCosa(m[1].trim()).id && leerCosa(m[2]).id) ? [...separar(m[1]), m[2]] : [x]; }; // "miltomate y 3 güisquiles" son dos cosas
+export const partir = (x) => x.replace(/(\d),(\d{3})(?!\d)/g, (m, a, b) => (a === '0' ? `0.${b}` : a + b)).replace(/(\d),(\d)/g, '$1.$2').replace(/,\s*(\d+ (?:garraf[oó]n|bolsa|libra|paquete|caja|botella|lata|unidad|docena|litro|manojo|bag|pack|box|bottle|can)(?:e?s)?)\s*(?=$|[,;\n])/gi, '\u0001 $1').replace(/,\s*(Q\.?\s?\d|\d+\s*(?=$|[,;\n]))/g, '\u0001 $1').split(/[,;\n]/).flatMap(separar).map((y) => y.replace(/\u0001/g, ',').trim().replace(/^-\s*(?=\d)/, '')).filter((y, k, l) => y && !/^0+(\.0+)?(\s|$)/.test(y) && l.findIndex((z) => llano(z) === llano(y)) === k);
 // { id, q, u, forma }: qué es, cuánto y en qué medida. Vale "1 1/2 libras de papas", "3 tomates" y "tomates 3".
 // `forma` es el renglón con {} donde va el número, para poder cambiarlo con las personas.
 export function leerCosa(txt) {
-  const orig = txt.normalize('NFC').replace(/\s*([½¼¾])/g, (_, c) => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4' }[c]}`).trim().replace(/^(libra|taza) y media/i, '1.5 $1');
+  const orig = txt.normalize('NFC').replace(/\s*([½¼¾])/g, (_, c) => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4' }[c]}`).trim().replace(/^(libra|taza) y media/i, '1.5 $1').replace(/(\d+)\s*(컵|큰술|개)\s*반/, (_, n, u) => `${+n + .5}${u}`).replace(/반\s*(컵|큰술|개|통|단)/, '0.5$1').replace(/(^|\s)(한|두|세|네)\s*(컵|큰술|개|통|단|판|마리|쪽|장|모)(?=\s|$)/, (_, e, n, u) => `${e}${'한두세네'.indexOf(n) + 1}${u}`);
   const x = llano(orig).replace(/,(?= \d)/, ' '), fin = x.match(new RegExp(`^(\\D+?)\\s*${N}\\s*(${U})?$`));
   const m = fin ? [0, fin[2], fin[3], fin[1].trim()] : x.match(new RegExp(`^${N}\\s*(?:(${U})(?=\\s))?\\s*(?:de |of )?\\s*(.+)$`));
   if (!m) return { id: ING_DE(x) };
@@ -106,13 +108,14 @@ export function leerCosa(txt) {
 export function entender(txt) {
   let { id, q, u } = leerCosa(txt);
   if (!id || !(q > 0)) return null;
+  if (u === 'doc' || u === 'pan') { q *= u === 'doc' ? 12 : 30; u = ''; }
   if (u === 'kg') { q *= 1000; u = 'g'; }
   if (u === 'g') { q = Math.round(q / 45) / 10; u = 'lb'; }
   if (u === 'lb' && MEDIDA[id] !== 'lb' && POR_PESO[id]) { q = Math.round(q * POR_PESO[id] * 4) / 4; u = MEDIDA[id]; }
   return u === MEDIDA[id] ? [id, q, u || undefined] : null;
 }
 // En qué puesto se compra algo que no está en las recetas: por lo que dice el nombre.
-const PUESTO = [['t', /salsa|sopa de sobre|consome|en polvo|lata|enlatad/], ['c', /carne|pollo|gallina|\bres\b|cerdo|costilla|lomo|chorizo|salchich|jamon|huevo|pescado|camaron|mojarra|meat|chicken|beef|pork|egg|fish|고기|달걀|계란|생선|햄/], ['m', /tomate|papa|cebolla|zanahoria|chile|aguacate|limon|fruta|verdura|hierba|guisquil|ejote|elote|banano|manzana|loroco|chaya|culantro|perejil|fruit|vegetab|채소|과일|감자|양파|당근/], ['t', /leche|azucar|cafe|aceite|\bsal\b|\bpan\b|arroz|pasta|queso|crema|harina|frijol|tortilla|avena|cereal|milk|sugar|coffee|\boil\b|\bsalt\b|bread|rice|우유|설탕|커피|기름|소금|빵|쌀/]];
+const PUESTO = [['t', /salsa|sopa de sobre|consome|en polvo|lata|enlatad/], ['c', /carne|pollo|gallina|\bres\b|cerdo|marrano|chompipe|\bpavo\b|\bpato\b|conejo|turkey|칠면조|오리고기|costilla|lomo|chorizo|salchich|jamon|huevo|pescado|camaron|mojarra|meat|chicken|beef|pork|egg|fish|고기|달걀|계란|생선|햄/], ['m', /tomate|papa|cebolla|zanahoria|chile|aguacate|limon|fruta|verdura|hierba|guisquil|ejote|elote|banano|manzana|loroco|chaya|culantro|perejil|samat|hierbabuena|apazote|albahaca|laurel|tomillo|oregano|fruit|vegetab|채소|과일|감자|양파|당근/], ['t', /leche|azucar|cafe|aceite|\bsal\b|\bpan\b|arroz|pasta|queso|crema|harina|frijol|tortilla|avena|cereal|milk|sugar|coffee|\boil\b|\bsalt\b|bread|rice|우유|설탕|커피|기름|소금|빵|쌀/]];
 export const puestoDe = (txt) => { const id = leerCosa(txt).id; return id ? ING[id][5] : PUESTO.find(([, r]) => r.test(llano(txt)))?.[0]; };
 // `compra`: lo que no se pudo sumar. { k: como lo escribieron, ing, q, forma, gente }
 export const propio = (o) => {
