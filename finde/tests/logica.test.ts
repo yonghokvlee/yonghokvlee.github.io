@@ -207,3 +207,12 @@ test('fuera de la capital siempre hay algo, dicho con su distancia, y a la capit
   for (const zona of ['Zona 1', 'Mixco', null]) assert.ok(!aMano(evs, zona).some((e) => /Cobán|Petén|Jutiapa/.test(e.zona)));
   assert.equal(region(evs, 'Zona 1', hoy), null); assert.equal(region(evs, 'Salamá', hoy)!.cerca, 0);
 });
+
+test('buscar encuentra por tema, lugar o zona, sin tildes y en los tres idiomas', async () => {
+  const { buscar, parecido } = await import('../src/buscar.ts');
+  const p = { edad: 2, edades: [2, 6], zona: 'Zona 6', gratis: true, siesta: null }, ids = (x: string, i: 'es' | 'en' | 'ko' = 'es') => buscar(agenda.eventos, x, p, i, '2027-01-09', 570).map((y) => y.plan.evento.id);
+  for (const [x, i] of [['trenes', 'es'], ['Tren', 'es'], ['train', 'en'], ['기차', 'ko']] as const) assert.ok(ids(x, i).includes('pradera-trencito') && ids(x, i).includes('ferrocarril'), x);
+  assert.ok(ids('cayala').length > 0 && ids('petén').length > 0 && ids('xetulul').includes('xetulul'));
+  assert.deepEqual(ids('   '), []); assert.deepEqual(ids('zzzz'), []);
+  assert.equal(parecido(agenda.eventos[0], 'de la', 'es'), 0);
+});

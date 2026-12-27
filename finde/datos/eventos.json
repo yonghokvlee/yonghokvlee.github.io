@@ -2103,7 +2103,8 @@
         "ko": "기관차 타기 (Q75)"
       },
       "telefono": "+50239941310",
-      "publicado": "2026-03-22"
+      "publicado": "2026-03-22",
+      "icono": "tren"
     },
     {
       "id": "kanajuyu",
@@ -2596,7 +2597,8 @@
         "ko": "꼬마 기차 한 바퀴"
       },
       "foto": "locomotora",
-      "adulto": 20
+      "adulto": 20,
+      "icono": "tren"
     },
     {
       "id": "feria-libro-55",

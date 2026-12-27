@@ -218,6 +218,15 @@ const casos = {
     await p.getByTestId('abrir-las-victorias').click(); assert.match(await p.getByTestId('viejo-las-victorias').innerText(), /los lunes/); await p.getByTestId('cerrar-detalle').click();
     await p.getByTestId('ver-eventos').click(); await p.getByTestId('siempre').waitFor(); assert.match(await p.getByTestId('siempre').innerText(), /Las Victorias/); assert.deepEqual(errores, []);
   },
+  async 'buscar trenes los encuentra, y al borrar vuelve la lista'() {
+    const { p, errores } = await abrir({ fecha: '2027-01-09T09:30:00-06:00', escala: 2, prefs: { paso: 3, edades: [2, 6], zona: 'Zona 6', gratis: true } }); await p.getByTestId('ver-eventos').click();
+    await p.getByTestId('buscar').fill('Trenes'); await p.getByTestId('evento-pradera-trencito').waitFor(); assert.match(await p.getByTestId('evento-ferrocarril').innerText(), /Dom 10/); assert.equal(await p.getByTestId('por-lugar').count(), 0); await p.screenshot({ path: 'pruebas/buscar.png' });
+    await p.getByTestId('buscar').fill('zzzz'); assert.match(await p.getByTestId('hallados').innerText(), /No tenemos nada con «zzzz»/); await p.getByTestId('borrar-busca').click(); await p.getByTestId('por-lugar').waitFor(); assert.deepEqual(errores, []);
+  },
+  async 'al pedir otra idea a media pantalla, la nueva se ve desde arriba'() {
+    const { p } = await abrir({ fecha: '2027-01-09T09:30:00-06:00', prefs: { paso: 3, edades: [2, 5], zona: 'Zona 6' } }); const tope = async () => (await p.getByTestId('titulo-dia').boundingBox()).y, antes = await tope();
+    await p.getByTestId('listo').hover(); await p.mouse.wheel(0, 150); await p.waitForTimeout(200); assert.ok((await tope()) < antes); await p.getByTestId('otra').click(); await p.waitForTimeout(200); assert.equal(await tope(), antes);
+  },
   async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId('perfil').click(); await p.getByTestId(`idioma-${i}`).click(); await p.getByTestId('cerrar-ajustes').click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
 };
 let mal = 0;

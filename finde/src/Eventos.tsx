@@ -1,7 +1,9 @@
 import { Fragment, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { deUnDia, lugares, paraEllos as sirve, porCentro, type Agendado } from './agenda';
 import { Boton, Ficha, rutas, T } from './base';
+import { buscar } from './buscar';
+import { Dibujo } from './Dibujo';
 import type { Prefs } from './datos';
 import { DEPTOS, REGION, type Plan } from './elegir';
 import type { Evento, Idioma } from './logica';
@@ -13,13 +15,14 @@ import { fechaCorta, fechaLarga, type Textos } from './textos';
 
 /** Cómo dejaron la lista: se conserva al cambiar de pestaña. */
 export type Lista = { /** Solo lo de este día. */ dia: string | null; centros: boolean; hasta: number; antes: boolean };
+const SIN_MARCO = (Platform.OS === 'web' ? { outlineStyle: 'none' } : {}) as object; // el foco se ve en todo el recuadro
 const TANDA = 10; // en teléfonos lentos, cincuenta fotos de golpe se traban
 export const LISTA: Lista = { dia: null, centros: false, hasta: TANDA, antes: false };
 /** Todo lo que hay: los eventos por fecha y después los lugares de siempre, o por centro comercial. */
-export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tarjeta, estado, alCambiar, i, t }: {
-  eventos: Evento[]; lista: Agendado[]; /** Desde cuándo no llega una agenda nueva; null si está al día. */ vieja: string | null; hoy: string; ahora: number; prefs: Prefs; cambiar: (p: Partial<Prefs>) => void; tarjeta: (p: Plan, fecha: string, o?: Opciones) => ReactNode; estado: Lista; alCambiar: (x: Partial<Lista>) => void; i: Idioma; t: Textos;
+export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambiar, tarjeta, estado, alCambiar, i, t }: {
+  /** Toda la agenda, también lo que queda lejos: solo para buscar. */ todo: Evento[]; eventos: Evento[]; lista: Agendado[]; /** Desde cuándo no llega una agenda nueva; null si está al día. */ vieja: string | null; hoy: string; ahora: number; prefs: Prefs; cambiar: (p: Partial<Prefs>) => void; tarjeta: (p: Plan, fecha: string, o?: Opciones) => ReactNode; estado: Lista; alCambiar: (x: Partial<Lista>) => void; i: Idioma; t: Textos;
 }) {
-  const [abierto, setAbierto] = useState(''), { centros, hasta, antes } = estado, elegido = estado.dia && estado.dia >= hoy ? estado.dia : null;
+  const [abierto, setAbierto] = useState(''), [texto, setTexto] = useState(''), [escribe, setEscribe] = useState(false), busca = texto.trim(), hallados = busca ? buscar(vieja ? todo.filter((e) => e.fijo) : todo, busca, prefs, i, hoy, ahora) : [], { centros, hasta, antes } = estado, elegido = estado.dia && estado.dia >= hoy ? estado.dia : null;
   const paraEllos = (e: Evento) => sirve(e, prefs);
   const mayores = lista.filter((x) => !paraEllos(x.plan.evento)), cortos = lista.filter((x) => paraEllos(x.plan.evento) && (!x.largo || x.fecha === hoy)), largos = lista.filter((x) => paraEllos(x.plan.evento) && x.largo && x.fecha !== hoy), dias = [...new Set(cortos.map((x) => x.fecha))];
   const todos = lugares(eventos, prefs, hoy, ahora), siempre = todos.filter((x) => paraEllos(x.evento)), sinFoto = repetidas([...cortos, ...largos].map((x) => x.plan.evento).concat(siempre.map((x) => x.evento)));
@@ -56,6 +59,14 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
   };
   return <View testID="eventos">
     <T role="heading" style={s.titulo}>{t.eventos}</T>
+    <View style={[s.busca, escribe && { borderColor: C.verde, borderWidth: 2, paddingLeft: 11 }]}><Dibujo cual="lupa" lado={20} color={C.gris} />
+      <TextInput testID="buscar" onFocus={() => setEscribe(true)} onBlur={() => setEscribe(false)} value={texto} onChangeText={(x) => { setTexto(x); alCambiar({ hasta: TANDA }); }} placeholder={t.buscarAqui} accessibilityLabel={t.buscarAqui} placeholderTextColor={C.gris} autoCorrect={false} returnKeyType="search" maxLength={40} maxFontSizeMultiplier={1.3} style={[s.campo, SIN_MARCO]} />
+      {texto ? <Pressable testID="borrar-busca" accessibilityRole="button" accessibilityLabel={t.borrar} onPress={() => setTexto('')} style={s.borrar}><T maxFontSizeMultiplier={1} style={{ fontSize: 24, lineHeight: 28 }}>×</T></Pressable> : null}
+    </View>
+    {busca ? <View testID="hallados"><T accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>{hallados.length ? t.nEncontrados(hallados.length) : t.nadaBuscado(busca)}</T>
+      {hallados.slice(0, hasta).map((x) => tarjeta(x.plan, x.fecha, { forma: 'fila', conDia: true }))}
+      {hallados.length > hasta ? <Boton testID="mas-hallados" texto={t.verMas} onPress={() => alCambiar({ hasta: hasta + TANDA })} /> : null}
+    </View> : <>
     <View style={s.fila}>
       <Ficha testID="por-fecha" texto={t.porFecha} activa={!centros} onPress={() => alCambiar({ centros: false })} />
       <Ficha testID="por-lugar" texto={t.porLugar} activa={centros} onPress={() => alCambiar({ centros: true })} />
@@ -93,6 +104,7 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
       {masLejos(deLejos.map((x) => tarjeta(x, x.fecha, { forma: 'fila', conDia: true, sinFoto: true })))}
       {paraGrandes([...(vieja && !antes ? [] : mayores.map((x) => ({ ...x.plan, fecha: x.fecha }))), ...todos.filter((x) => !paraEllos(x.evento))], true)}
     </>}
+    </>}
     <T style={[s.chico, { marginTop: 20 }]}>{t.ambientes}</T>
   </View>;
 }
@@ -101,6 +113,9 @@ export const Vieja = ({ f, hoy, i, t }: { f: string; hoy: string; i: Idioma; t: 
 const s = StyleSheet.create({
   vieja: { backgroundColor: C.hoja, borderRadius: 12, padding: 16, marginTop: 4, marginBottom: 14 },
   titulo: { fontFamily: F.fuerte, fontSize: 28, lineHeight: 34, letterSpacing: -0.7, color: C.verde, marginTop: 12, marginBottom: 12 },
+  busca: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: C.gris, paddingLeft: 12, marginBottom: 12 },
+  campo: { flex: 1, minWidth: 0, alignSelf: 'stretch', fontFamily: F.texto, fontSize: 16, color: C.tinta, paddingVertical: 10 },
+  borrar: { width: 48, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
   fila: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   dia: { fontFamily: F.fuerte, fontSize: 18, lineHeight: 24, color: C.verde, marginTop: 24, marginBottom: 10 },
   centro: { borderBottomWidth: 1, borderBottomColor: C.linea },
