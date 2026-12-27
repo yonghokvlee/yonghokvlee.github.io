@@ -29,6 +29,7 @@ export function leeMonto(x, tope = 1e12) {
   let s = String(x ?? '').replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
   const u = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
   const dos = u > 0 && s.includes(s[u] === '.' ? ',' : '.') && s.indexOf(s[u]) === u; // con los dos signos, el último es el decimal: 1,250.505
+  if (u >= 0 && s.length - u - 1 > 3) return null; // 1,115150: dos números revueltos
   if (u >= 0 && (dos || s.length - u - 1 !== 3 || /^0[.,]\d{3}$/.test(s))) s = s.slice(0, u).replace(/[.,]/g, '') + '.' + s.slice(u + 1);
   else if (u >= 0 && !/^\d{1,3}([.,]\d{3})+$/.test(s)) return null; // 3501,250: dos montos pegados, no uno
   else s = s.replace(/[.,]/g, '');
@@ -44,7 +45,8 @@ export function leeCant(x) {
   let s = String(x ?? '').replace(/[½¼¾⅓⅔⅛]/g, c => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8' }[c]}`).trim(); const f = s.match(/^(?:(\d+)(?:\s+|[-+]))?(\d+)\s*\/\s*(\d+)$/); if (f && +f[3]) return (+f[1] || 0) + f[2] / f[3] || null; // 1/3 se guarda entero, no como 0.333
   s = s.replace(/m[²³23]/gi, ''); if (/\/|[-−–]\s*\d|\d[\d.,]*[^\d.,]+\d/.test(s)) return null; // tampoco aquí
   s = s.replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
-  s = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
+  if (/,\d{4,}/.test(s)) return null; // 1,115150: dos números revueltos
+  s = /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
   const n = Math.round(parseFloat(s) * 1000) / 1000; return Number.isFinite(n) && n < 1e7 ? n : null;
 }
 // Los decimales van con punto; un tercio, que no cabe en decimales, se escribe 1/3

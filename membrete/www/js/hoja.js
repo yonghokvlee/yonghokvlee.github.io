@@ -58,7 +58,7 @@ export function acomodar(d, neg) {
   const una = (s, w, z = 10.5) => { const a = partir(s, 'R', z, w); return a.length > 1 ? a[0].slice(0, -1).trimEnd() + '…' : a[0] || ''; };
   const cabe = (s, f, z, w) => { while (medir(s, f, z) > w && z > 9) z -= .5; return z; };
   const numero = `${L[d.tipo]} ${L.no} ${d.num}${d.rev > 1 ? `, ${L.ver} ${d.rev}` : ''}`;
-  p = []; pags.push(p);
+  p = []; pags.push(p); const zona = (q, x, yy, w, alto) => (p.zonas ||= []).push({ q, x, y: yy, w, h: alto });
 
   // ---- Membrete: una franja de su tinta con su propio grabado
   {
@@ -66,7 +66,7 @@ export function acomodar(d, neg) {
     let z = 30 * kz, nl; while ((nl = partir(neg.nombre || '', neg.letra, z, an)).length > (z > 23 * kz ? 1 : 2) && z > 16 * kz) z -= 1; nl = nl.slice(0, 5);
     const giro = neg.giro && !normal(neg.nombre).includes(normal(neg.giro)) ? neg.giro : '', datos = [giro, telef(neg.tel), neg.dir].filter(Boolean).flatMap(s => partir(s, 'R', 12, an).slice(0, 2));
     let q = 30 + z * .74; const base = q + Math.max(0, nl.length - 1) * z * 1.06, B = Math.max(92, base + (datos.length ? 7 + datos.length * 16 : 0) + 22, lg ? 58 + 44 : 0);
-    re(0, 0, W, B, color); for (const s of grabado(neg.nombre || ' ', W - 46, B * .52, 128)) p.push({ t: 'g', d: s, g: .45, c: mezcla(color, '#ffffff', .17) }); re(0, B, W, 170, '#ffffff');
+    re(0, 0, W, B, color); zona('neg', 0, 0, W, B); for (const s of grabado(neg.nombre || ' ', W - 46, B * .52, 128)) p.push({ t: 'g', d: s, g: .45, c: mezcla(color, '#ffffff', .17) }); re(0, B, W, 170, '#ffffff');
     zn = 'neg'; if (!datos.length && nl.length === 1) q = B / 2 + z * .34; nl.forEach((s, i) => tx(M, q + i * z * 1.06, s, neg.letra, z, '#ffffff'));
     let yy = (datos.length ? base : 0) + 7; for (const s of datos) { yy += 16; tx(M, yy, s, 'R', 12, SOBRE); }
     if (lg) { const w = lg.w * k, alto = lg.h * k; re(X - w - 14, B / 2 - alto / 2 - 7, w + 14, alto + 14, '#ffffff'); p.push({ t: 'i', x: X - w - 7, y: B / 2 - alto / 2, w, h: alto, src: lg.src }); }
@@ -111,7 +111,7 @@ export function acomodar(d, neg) {
       for (const [a, b, z] of cs) dato(a, b, z);
       zn = 'nota'; if (nt.length) { y += 6; nt.forEach(s => { y += 17; tx(M, y, s, 'R', 12.5); }); y += 8; }
       zn = 'neg'; if (cu.length) { y += 21; tx(M, y, L.cuenta, 'R', 11, GRIS); cu.forEach(s => { y += 17; tx(M, y, s, 'S', 12.5); }); y += 9; }
-      if (hf) { if (neg.firma) firma(neg.firma, neg.nombre, M, y + 14, 160); zn = ''; if (d.acepta) firma(d.acepta, qa, neg.firma ? X - 164 : M, y + 14, 164); y += hf; }
+      if (hf) { if (neg.firma) { zn = 'firma'; zona(zn, M, y + 8, 160, 74); firma(neg.firma, neg.nombre, M, y + 14, 160); } zn = ''; if (d.acepta) firma(d.acepta, qa, neg.firma ? X - 164 : M, y + 14, 164); y += hf; }
       zn = 'neg'; if (sig.length) { y += 8; sig.forEach(s => { y += 17; tx(M, y, s, 'S', 13, color); }); y += 6; }
     }
   }
@@ -125,7 +125,7 @@ export function acomodar(d, neg) {
     re(0, y, W, panel, CLARO); ln(0, y, W, 1.5, color); const y0 = y; y += 44; tx(M, y, st, 'TN', cabe(st, 'TN', 38, X - M), color); y += 5; le.forEach(r => { y += 16.5; tx(M, y, r, 'R', 12.5); }); y = y0 + panel;
     dato(L.concepto, d.concepto, 'concepto'); if (d.ref && (d.refV > 1 || !String(d.concepto).includes(L.ref(d.ref)))) dato(L.cot, `${L.no} ${d.ref}${d.refV > 1 ? `, ${L.ver} ${d.refV}` : ''}`, 'ref'); dato(L.forma, d.forma ? L.formas[d.forma] : '', 'forma');
     if (d.tot) { for (const [a, b] of [[L.tot, $(d.tot)], ...(d.antes ? [[L.antes, $(d.antes)]] : []), [L.este, st], ...(s > 0 ? [[L.saldo, $(s)]] : s < 0 ? [[L.favor, $(-s)]] : [])]) { const u = a === L.saldo || a === L.favor; zn = !d.de && (a === L.tot || a === L.antes) ? 'parte' : 'monto'; tx(M, y + 19, a, u ? 'S' : 'R', 12, u ? TX : GRIS); tx(X, y + 19, b, u ? 'S' : 'R', 12.5, TX, 'r'); y += 28; ln(M, y, X); } }
-    zn = 'firma'; const yf = Math.max(y + 16, AL - PIE - 94); if (neg.firma) firma(neg.firma, neg.nombre, M, yf, 160); else { ln(M, yf + 53, M + 160, 0.75, TX); partir(neg.nombre || L.firma, 'R', 10.5, 160).forEach((s, i) => tx(M, yf + 67 + i * 13, s, 'R', 10.5, GRIS)); }
+    zn = 'firma'; const yf = Math.max(y + 16, AL - PIE - 94); zona(zn, M, yf - 6, 170, 80); if (neg.firma) firma(neg.firma, neg.nombre, M, yf, 160); else { ln(M, yf + 53, M + 160, 0.75, TX); partir(neg.nombre || L.firma, 'R', 10.5, 160).forEach((s, i) => tx(M, yf + 67 + i * 13, s, 'R', 10.5, GRIS)); }
     if (s <= 0) { const w = Math.max(medir(L.sello, 'T3', 30), medir(fecha(d.fecha, d.idioma), 'R', 8)) + 30; p.push({ t: 's', x: X - w / 2 - 4, y: yf + 36, w, s: L.sello, f: fecha(d.fecha, d.idioma) }); }
     y = yf + 62 + 13 * partir(neg.nombre || L.firma, 'R', 10.5, 160).length;
   }
@@ -136,6 +136,7 @@ export function acomodar(d, neg) {
 
 // Qué parte de la hoja queda bajo el dedo (en puntos de la hoja); '' si no hay nada cerca
 export function queToco(h, n, x, y) {
+  const dentro = h.pags[n].zonas?.find(o => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h); if (dentro) return dentro.q;
   let mejor = 26, z = '';
   for (const o of h.pags[n]) { if (o.t !== 'x' || o.q == null) continue; const w = medir(o.s, o.f, o.z), a = o.a === 'r' ? o.x - w : o.x, dx = Math.max(a - x, x - a - w, 0), dy = Math.max(o.y - o.z - y, y - o.y - 4, 0), k = dy + dx * .12; if (k < mejor) { mejor = k; z = o.q; } }
   return z;
