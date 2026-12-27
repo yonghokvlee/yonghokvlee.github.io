@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { OTRAS } from '../data/otras.ts';
+import { TRUCOS } from '../data/trucos.ts';
+import { useLeible } from '../voz.ts';
 import { MANDA, senal, SENALES } from '../data/senales.ts';
 import type { Idioma, Item } from '../data/tipos.ts';
 import { rotar } from '../geometria.ts';
@@ -26,6 +28,11 @@ export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, corregi
   const [aguja, setAguja] = useState(examen && it.f === 'velo' && typeof dicho === 'number' ? dicho : 0);
   const ops = useMemo(() => (it.f === 'texto' || (it.f === 'senal' && MANDA[it.senal]) ? revolver([0, 1, 2], r) : it.f === 'senal' ? tresSenales(it.senal, it.otras, r) : []), [it, r]);
   const escena = useMemo(() => (it.f === 'cruce' ? rotar(it.c.escena, vez === 0 ? 0 : vez % 4) : null), [it, vez]);
+  const manda0 = it.f === 'senal' ? MANDA[it.senal] : undefined, elige = it.f === 'senal' && !manda0 && vez % 2 === 1;
+  useLeible(listo ? (corregida ? ['Esa no era. La correcta es:', correcta(it, 'es'), TRUCOS[it.id]?.[0] ?? porque(it, 'es')] : [])
+    : it.f === 'texto' ? [(examen || otra) && OTRAS[it.id] || it.txt.es[0], ...(ops as number[]).map((o, k) => `${'ABC'[k]}: ${it.txt.es[1][o]}`)]
+      : it.f === 'senal' ? (elige ? [tx('es', 'cualSenal', { n: senal(it.senal).n.es })] : [tx('es', manda0 ? 'queManda' : 'queSenal'), ...ops.map((o, k) => `${'ABC'[k]}: ${manda0 ? manda0.es[o as number] : senal(o as string).n.es}`)])
+        : it.f === 'cruce' ? [it.c.es[0], tx('es', 'tocaCarro')] : [it.f === 'velo' ? it.v.es[0] : it.k.es[0]]);
   const lado = Math.min(w, h - (ex ? 262 : 236));
   const fila = (k: string | number, bien: boolean, cuerpo: React.ReactNode, i: number) => {
     const mio = dicho === k, ok = listo && bien, mal = listo && mio && !bien;

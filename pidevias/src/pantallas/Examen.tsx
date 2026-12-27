@@ -9,6 +9,7 @@ import { sonar } from '../sonido.ts';
 import { C } from '../tema.ts';
 import { deTres, nomTema, tx } from '../textos.ts';
 import { Articulo } from '../ui/Articulo.tsx';
+import { Escucha } from '../ui/Escucha.tsx';
 import { BotonCasa, Barra, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
 import { elegida, Enunciado, porque, Pregunta, Respuesta, type Dicho } from '../ui/Pregunta.tsx';
 import { calmar } from '../calma.ts';
@@ -59,7 +60,7 @@ function Prueba({ e, w, h, prende, hoy, cambiar, alSalir, repasar, verTemas, lee
   if (fin) return <Resultado mem={e.mem} i={i} items={items} resp={resp} alSalir={alSalir} repasar={repasar} />;
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <View style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}><BotonCasa alTocar={alSalir} /><Tx t={17} p="g" style={{ flex: 1, paddingTop: 2 }}>{t(p.aparte ? 'aparteCorto' : 'examen')}</Tx>{i !== 'es' && <Pressable testID="traducir" accessibilityRole="button" onPress={() => setTrad(!trad)} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 14 }}><Tx t={15.5} p="m" c={C.verde}>{t(trad ? 'sinTrad' : 'conTrad')}</Tx></Pressable>}<Tx t={17} p="m" c={C.gris} style={{ paddingRight: 20, paddingTop: 2 }}>{`${n + 1} / ${items.length}`}</Tx></View>
+      <View style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}><BotonCasa alTocar={alSalir} /><Tx t={17} p="g" numberOfLines={1} style={{ flex: 1, paddingTop: 2 }}>{t(p.aparte ? 'aparteCorto' : 'examen')}</Tx>{i !== 'es' && <Pressable testID="traducir" accessibilityRole="button" onPress={() => setTrad(!trad)} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 5 }}><Tx t={15} p="m" c={C.verde}>{t(trad ? 'sinTrad' : 'conTrad')}</Tx></Pressable>}<Escucha i={i} /><Tx t={17} p="m" c={C.gris} style={{ paddingRight: 18, paddingLeft: 4, paddingTop: 2 }}>{`${n + 1} / ${items.length}`}</Tx></View>
       <View style={{ height: 3, backgroundColor: C.linea }}><View style={{ height: 3, width: `${(100 * Math.max(n, resp.length === items.length ? resp.length : 0)) / items.length}%`, backgroundColor: C.verde }} /></View>
       <View style={{ flex: 1 }}><Pregunta key={n} it={items[n]} vez={p.vez} idioma={trad ? i : 'es'} w={w} h={h - 50} prende={prende} dicho={ya?.d ?? null} examen alDecir={decir} /></View>
       <View style={{ paddingHorizontal: 20, minHeight: 50, flexDirection: 'row', justifyContent: 'space-between' }}>{n > 0 ? <Pressable testID="anterior" accessibilityRole="button" onPress={() => { if (!espera.current) setN(n - 1); }} style={{ minHeight: 48, justifyContent: 'center', paddingRight: 20 }}><Tx t={16.5} p="m" c={C.verde}>{t('anterior')}</Tx></Pressable> : <View />}{ya && n < resp.length && n + 1 < items.length && <Pressable testID="siguiente" accessibilityRole="button" onPress={() => { if (!espera.current) setN(n + 1); }} style={{ minHeight: 48, justifyContent: 'center', paddingLeft: 20 }}><Tx t={16.5} p="m" c={C.verde}>{t('seguir')}</Tx></Pressable>}{n + 1 === items.length && resp.length === items.length && <Pressable testID="entregar" accessibilityRole="button" onPress={entregar} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 20, borderRadius: 10, backgroundColor: C.verde, marginBottom: 8 }}><Tx t={17} p="g" c="#fff">{t('entregar')}</Tx></Pressable>}</View>

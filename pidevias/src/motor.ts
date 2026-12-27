@@ -89,7 +89,7 @@ export const vistas = (m: Memoria, h: HojaLista) => h.preguntas.filter((i) => m[
 /** Un tema largo se contesta en dos partes, para poder parar a la mitad. */
 export const tanda = (x: Item[]) => (x.length > 12 ? x.slice(0, Math.ceil(x.length / 2)) : x);
 /** Lo que toca de una hoja al seguirla: preguntas nuevas y, al final, las que hoy se fallaron y nunca llegaron a salir bien. */
-export const alSeguir = (m: Memoria, h: HojaLista, hoy: number) => [...tanda(h.preguntas.filter((x) => !m[x.id])), ...h.preguntas.filter((x) => m[x.id] && m[x.id].u === hoy && !seguidas(m[x.id])).slice(0, 5)];
+export const alSeguir = (m: Memoria, h: HojaLista, hoy: number) => [...tanda(h.preguntas.filter((x) => !m[x.id])), ...h.preguntas.filter((x) => m[x.id] && /* lo que se falló y quedó pendiente vuelve aquí aunque ya sea otro día */ (m[x.id].u === hoy || h.preguntas.some((y) => !m[y.id])) && !seguidas(m[x.id])).slice(0, 5)];
 /** Cuántas quedan de una hoja, contando las falladas de hoy que vuelven. */
 export const faltanDe = (m: Memoria, h: HojaLista, hoy: number) => { const van = alSeguir(m, h, hoy), nuevas = h.preguntas.filter((x) => !m[x.id]).length; return nuevas + van.filter((x) => m[x.id]).length; };
 /** Cuántas salieron bien la última vez. */

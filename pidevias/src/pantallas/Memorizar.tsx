@@ -3,6 +3,8 @@ import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react
 import type { Estado, Mazo } from '../guardado.ts';
 import type { Item } from '../data/tipos.ts';
 import { calmar } from '../calma.ts';
+import { useLeible } from '../voz.ts';
+import { Escucha } from '../ui/Escucha.tsx';
 import { MANDA, senal } from '../data/senales.ts';
 import { DIAS_FICHA } from '../motor.ts';
 import { sonar } from '../sonido.ts';
@@ -34,6 +36,7 @@ export function Memorizar({ e, items, mazo, van: siguen, hoja, w, h, prende, hoy
     if (!previa) return; const a = previa, ids = (x: Item[]) => x.map((y) => y.id); setPrevia(null); setCola(a.cola); setMalas(a.malas); setN(a.n); setTrad(false); setJunta(false); abierta.current = Date.now(); sube.setValue(1); setVe(true);
     cambiar((x) => ({ ...x, fichas: a.fichas, mazo: { d: hoy, lic: x.lic, ids: ids(items), van: ids(siguen), hoja, cola: ids(a.cola), n: a.n, malas: a.malas } }));
   };
+  useLeible(!it ? [] : ve ? [correcta(it, 'es'), porque(it, 'es')] : [it.f === 'senal' ? tx('es', MANDA[it.senal] ? 'queManda' : 'queSenal') : enunciado(it, 'es')]);
   const fin = n >= cola.length; useEffect(() => { if (fin) { sonar('fin'); calmar(700); } }, [fin]);
   if (fin) return (
     <View style={{ flex: 1, backgroundColor: C.verde }}>
@@ -51,7 +54,7 @@ export function Memorizar({ e, items, mazo, van: siguen, hoja, w, h, prende, hoy
   const bien = s && !manda ? senal(s).n.es : correcta(it, 'es'), bien2 = ex && (s && !manda ? senal(s).n[ex] : correcta(it, ex)), corta = bien.length <= 14, bajo = h < 640, medio = h < 860, g = junta ? 18 : s ? (ve ? 20 : 25) : dice.length > 90 || (ve && medio) ? 21 : dice.length < 60 && !img && !raya && !ve && !bajo ? 31 : bajo ? 22 : 25;
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <View style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}><BotonCasa alTocar={alSalir} /><Tx t={17} p="g" style={{ flex: 1, paddingTop: 2 }}>{t('memorizar')}</Tx>{previa && !ve && <Pressable testID="deshacer" accessibilityRole="button" onPress={deshace} style={{ height: 48, justifyContent: 'center', paddingHorizontal: 14 }}><Tx t={16} p="m" c={C.verde} style={{ paddingTop: 2 }}>{t('deshaz')}</Tx></Pressable>}<Tx testID="cuenta" t={17} p="m" c={C.gris} style={{ paddingRight: 20, paddingTop: 2 }}>{`${van} / ${items.length}`}</Tx></View>
+      <View style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}><BotonCasa alTocar={alSalir} /><Tx t={17} p="g" style={{ flex: 1, paddingTop: 2 }}>{w < 350 && previa && !ve ? '' : t('memorizar')}</Tx>{previa && !ve && <Pressable testID="deshacer" accessibilityRole="button" onPress={deshace} style={{ height: 48, justifyContent: 'center', paddingHorizontal: 14 }}><Tx t={16} p="m" c={C.verde} style={{ paddingTop: 2 }}>{t('deshaz')}</Tx></Pressable>}<Escucha i={i} /><Tx testID="cuenta" t={17} p="m" c={C.gris} style={{ paddingRight: 18, paddingLeft: 4, paddingTop: 2 }}>{`${van} / ${items.length}`}</Tx></View>
       <View style={{ height: 3, backgroundColor: C.linea }}><View style={{ height: 3, width: `${(100 * van) / items.length}%`, backgroundColor: C.verde }} /></View>
       <Pressable testID="ficha" accessibilityRole="button" accessibilityLabel={ve ? bien : t('verRespuesta')} onPress={abrir} style={{ flex: 1 }}>
         <ScrollView key={`${n}${ve}`} onLayout={(ev) => { alto.current = ev.nativeEvent.layout.height; }} onContentSizeChange={(_, y) => { if (ve && alto.current && y > alto.current + 1) setJunta(true); }} showsVerticalScrollIndicator={false} bounces={false} contentContainerStyle={{ flexGrow: 1 }}>

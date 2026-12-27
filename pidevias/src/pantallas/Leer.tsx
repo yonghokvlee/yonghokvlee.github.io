@@ -7,6 +7,10 @@ import { esFicha, hecha, numDia, tanda, type HojaLista } from '../motor.ts';
 import { C } from '../tema.ts';
 import { deTres, tx } from '../textos.ts';
 import { Barra, Boton, Icono, Tx } from '../ui/Base.tsx';
+import { Escucha } from '../ui/Escucha.tsx';
+import { useLeible } from '../voz.ts';
+import type { Pieza } from '../data/hojas.ts';
+import { senal } from '../data/senales.ts';
 import { ENTRE, pedazos, Parte, Titulo } from '../ui/Piezas.tsx';
 type Trozo = { p: number; a: number; b: number };
 const HUECO = 20;
@@ -23,6 +27,14 @@ function repartir(uno: Trozo[], altos: number[], suma: (p: number) => number, al
   for (let b = n; b > 0; b = desde[b]) sale.unshift(uno.slice(desde[b], b).reduce<Trozo[]>((t, x) => { const u = t.at(-1); if (u?.p === x.p) u.b = x.b; else t.push({ ...x }); return t; }, []));
   return sale;
 }
+/** Lo que dice una parte, para leerlo en voz alta. */
+function leible(p: Pieza, a: number, b: number): string[] {
+  if (p.k === 'truco') return [p.x[0]];
+  if (p.k === 'senales') return p.ids.slice(a * 3, b * 3).map((id) => senal(id).n.es);
+  if (p.k === 'tabla') return [...(p.t && !a ? [p.t[0]] : []), ...p.f.slice(a, b).map(([d, x]) => `${typeof d === 'string' ? d : d[0]}: ${x[0]}`)];
+  if (p.k === 'colores') return p.f.slice(a, b).map(([, n, x]) => `${n[0]}: ${x[0]}`);
+  return (p.k === 'cruces' ? p.f.slice(a * 2, b * 2) : p.f.slice(a, b)).map(([, x]) => x[0]);
+}
 /** Un tema en tarjetas: cada una cabe en la pantalla y se pasa con un botón. Al final se contestan sus preguntas. */
 export function Leer({ alLeer, alPasar, sigue, fin, e, h, w, alto, alSalir, contestar: responder, memorizar }: { /** ya se leyó, o se decidió saltarlo */ alLeer: () => void; /** en qué tarjeta va, para volver a ella; sin número, ya terminó de leer */ alPasar: (n?: number) => void; /** en qué pregunta quedó, si hay una parte a medias */ sigue?: string; fin?: boolean; e: Estado; h: HojaLista; w: number; /** alto de la pantalla */ alto: number; alSalir: () => void; contestar: (items: Item[]) => void; memorizar: (fichas: Item[], van: Item[]) => void }) {
   const i = e.idioma, faltan = h.preguntas.filter((x) => !e.mem[x.id]), van = tanda(faltan.length ? faltan : h.preguntas), todas = van.filter(esFicha), /** las que hoy ya se supieron no se repiten al volver */ sinVer = todas.filter((x) => e.fichas?.[x.id]?.[0] !== numDia(new Date())), fichas = sinVer.length ? sinVer : todas, ya = hecha(e.mem, h), nuevo = !Object.keys(e.mem).length;
@@ -31,13 +43,14 @@ export function Leer({ alLeer, alPasar, sigue, fin, e, h, w, alto, alSalir, cont
   const listo = caja > 0 && uno.every((_, k) => altos[k] !== undefined) && h.p.every((p, k) => p.k !== 'tabla' || !p.t || titulos[k] !== undefined);
   const tarjetas = useMemo(() => (listo ? repartir(uno, uno.map((_, k) => altos[k]), (p) => ENTRE[h.p[p].k] - (titulos[p] ?? 0), caja - 36) : []), [listo, uno, altos, titulos, caja, h]);
   const va = Math.min(n, Math.max(0, tarjetas.length - 1)), ultima = listo && va === tarjetas.length - 1, atras = () => (va ? setN(va - 1) : alSalir());
+  useLeible(listo && tarjetas[va] ? tarjetas[va].flatMap((x) => leible(h.p[x.p], x.a, x.b)) : []);
   // Cuenta como leído al llegar a la última tarjeta o al saltar a las preguntas, no al abrirlo.
   useEffect(() => { if (!listo) return; alPasar(va); if (ultima) alLeer(); }, [listo, va, ultima]);
   // El botón de atrás del teléfono también regresa una tarjeta; en la primera, sale del tema.
   useAtras(va > 0, atras);
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <Barra t={h.t[deTres(i)]} alSalir={atras} />
+      <Barra t={h.t[deTres(i)]} alSalir={atras} extra={<Escucha i={i} />} />
       <View testID="avance-tema" accessibilityLabel={`${va + 1}/${tarjetas.length}`} style={{ flexDirection: 'row', gap: 5, height: 5, marginHorizontal: 20 }}>{tarjetas.map((_, k) => <View key={k} style={{ flex: 1, borderRadius: 2.5, backgroundColor: k <= va ? C.verde : '#DDE4DF' }} />)}</View>
       {nuevo && <Tx t={15.5} p="m" c={C.gris} style={{ marginHorizontal: 20, marginTop: 10 }}>{tx(i, 'primeroLee')}</Tx>}
       {/* Vale el alto menor que se haya visto: el botón de la última tarjeta puede ser más alto, y si contara cada cambio el reparto iría y vendría sin parar. */}
