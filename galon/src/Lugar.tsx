@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAtras } from './atras';
 import { Boton, Icono, Opciones, Renglon, T } from './base';
 import { buscar, type Datos, type Idioma, type Lugar as Sitio } from './logica';
 import { FUENTE, AUTOS, TANQUE, URL_PRIVACIDAD, type Prefs } from './datos';
@@ -10,9 +11,12 @@ import type { Textos } from './textos';
 export const IDIOMAS: { k: Idioma; id: string; texto: string }[] = [{ k: 'es', id: 'idioma-es', texto: 'Español' }, { k: 'en', id: 'idioma-en', texto: 'English' }, { k: 'ko', id: 'idioma-ko', texto: '한국어' }];
 /** Los municipios donde carga más gente, para no hacer buscar a la mayoría. */
 export const COMUNES: Sitio[] = [['Guatemala', 'Guatemala'], ['Guatemala', 'Mixco'], ['Guatemala', 'Villa Nueva'], ['Quetzaltenango', 'Quetzaltenango'], ['Escuintla', 'Escuintla'], ['Sacatepéquez', 'Antigua Guatemala'], ['Chimaltenango', 'Chimaltenango'], ['Huehuetenango', 'Huehuetenango'], ['Alta Verapaz', 'Cobán']].map(([dep, mun]) => ({ dep, mun }));
-const Hoja = ({ id, titulo, t, cerrar, children }: { id: string; titulo: string; t: Textos; cerrar: () => void; children: ReactNode }) => <Modal animationType="slide" onRequestClose={cerrar}>
+const Hoja = ({ id, titulo, t, cerrar, children }: { id: string; titulo: string; t: Textos; cerrar: () => void; children: ReactNode }) => {
+  useAtras(true, cerrar);
+  return <Modal animationType="slide" onRequestClose={cerrar}>
   <SafeAreaView testID={id} style={s.todo}><T accessibilityRole="header" style={s.titulo}>{titulo}</T>{children}<View style={{ flexDirection: 'row', paddingVertical: 12 }}><Boton testID="cerrar" fuerte texto={t.cerrar} onPress={cerrar} /></View></SafeAreaView>
 </Modal>;
+};
 /** Se busca por municipio, departamento o apodo, con o sin tildes. Al tocar uno, se elige y se cierra. */
 export function Lugar({ d, p, t, cambiar, cerrar }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cerrar: () => void }) {
   const [b, setB] = useState(''), comun = (x: Sitio) => COMUNES.some((y) => y.dep === x.dep && y.mun === x.mun), lista = b.trim() ? buscar(d, b) : [...COMUNES, ...buscar(d, '').filter((x) => !comun(x))];

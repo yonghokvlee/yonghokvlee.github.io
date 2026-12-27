@@ -9,9 +9,14 @@ import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
 const ARRIBA = 14, ABAJO = 26;
+/** Un precio grande y, al lado, de qué es. */
+const Rotulo = ({ valor, texto, id, chico }: { valor: number; texto: string; id: string; chico?: boolean }) => <View style={s.renglon}>
+  <T testID={`${id}-precio`} accessibilityLabel={q(valor)} maxFontSizeMultiplier={1} style={[s.moneda, chico && s.monedaChica]}>Q<T maxFontSizeMultiplier={1} style={[s.numero, chico && s.numeroChico]}>{valor.toFixed(2)}</T></T>
+  <T testID={`${id}-fecha`} style={s.rotulo}>{texto}</T>
+</View>;
 /** El promedio de cada semana. El dedo, o las flechas del lector de pantalla, pasan de una semana a otra. */
 function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
-  const AL = Math.max(190, Math.min(330, useWindowDimensions().height - 490)), [largo, setLargo] = useState(1), [sel, setSel] = useState<number | null>(null), an = Math.min(520, useWindowDimensions().width) - M * 2, der = an - 34;
+  const AL = Math.max(180, Math.min(330, useWindowDimensions().height - (p.servicio === 'c' ? 590 : 490))), [largo, setLargo] = useState(1), [sel, setSel] = useState<number | null>(null), an = Math.min(520, useWindowDimensions().width) - M * 2, der = an - 34;
   const todo = serie(d, p.dep, p.comb), fin = Date.parse(todo.at(-1)!.f), l = todo.filter((x) => fin - Date.parse(x.f) <= (largo ? 366 : 92) * 864e5);
   useEffect(() => setSel(null), [largo, p.comb, p.dep]);
   const vs = l.map((x) => x.v), min = Math.min(...vs), max = Math.max(...vs), piso = Math.floor(min), techo = Math.max(piso + 2, Math.ceil(max)), t0 = Date.parse(l[0].f);
@@ -21,10 +26,7 @@ function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
   const tramo = (est: boolean) => l.slice(1).map((o, k) => (o.est === est ? `M${x(l[k].f).toFixed(1)} ${y(l[k].v).toFixed(1)} L${x(o.f).toFixed(1)} ${y(o.v).toFixed(1)}` : '')).join(' ');
   const lineas = [piso, (piso + techo) / 2, techo], corta = (f: string) => fecha(f, p.idioma, f.slice(0, 4) !== hoy.f.slice(0, 4));
   return <View testID="grafica">
-    <View style={s.renglon}>
-      <T testID="grafica-precio" accessibilityLabel={q(a.v)} maxFontSizeMultiplier={1} style={s.moneda}>Q<T maxFontSizeMultiplier={1} style={s.numero}>{a.v.toFixed(2)}</T></T>
-      <T testID="grafica-fecha" style={s.rotulo}>{t.promedio(p.dep)}, {a.est ? t.estimadoAl(corta(a.f)) : corta(a.f)}</T>
-    </View>
+    <Rotulo id="grafica" chico={p.servicio === 'c'} valor={a.v} texto={`${t.promedio(p.dep)}, ${a.est ? t.estimadoAl(corta(a.f)) : corta(a.f)}`} />
     <View testID="grafica-toque" accessible accessibilityRole="adjustable" accessibilityLabel={t.tocaGrafica} accessibilityValue={{ text: `${corta(a.f)}, ${q(a.v)}` }} accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => setSel(Math.max(0, Math.min(l.length - 1, i + (e.nativeEvent.actionName === 'increment' ? 1 : -1))))}
       onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderTerminationRequest={() => false} onResponderGrant={(e) => tocar(e.nativeEvent.locationX)} onResponderMove={(e) => tocar(e.nativeEvent.locationX)} style={{ width: an, height: AL }}>
@@ -44,12 +46,12 @@ function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
   </View>;
 }
 export function Precios({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void }) {
-  const [no, setNo] = useState(false), h = frescura(d, Date.now()).estado === 'viejo' ? null : suele(d, p.comb);
+  const [no, setNo] = useState(false), h = frescura(d, Date.now()).estado === 'viejo' ? null : suele(d, p.comb), co = veredicto(d, p, p.comb, 'c', 30);
   const avisos = async (si: boolean) => { const bien = await activarAvisos(si, t.canal, d); setNo(si && !bien); cambiar({ avisos: si && bien }); };
   return <View testID="precios" style={{ flexGrow: 1 }}>
     <View style={s.pantalla}>
       <Opciones<Comb> oscuro activa={p.comb} elegir={(comb) => cambiar({ comb })} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
-      {p.servicio === 'c' && <T testID="en-completo" style={{ color: C.blanco, marginTop: 6 }}>{t.enCompleto(q(veredicto(d, p, p.comb, 'c', 30).techo), fecha(veredicto(d, p, p.comb, 'c', 30).fecha, p.idioma))}</T>}
+      {p.servicio === 'c' && <View testID="en-completo"><Rotulo id="completo" valor={co.techo} texto={t.enCompleto(fecha(co.fecha, p.idioma))} /><T style={s.linea}>{t.soloAuto}</T></View>}
       <Grafica d={d} p={p} t={t} />
     </View>
     {h && <View style={[s.bloque, s.raya]}><T testID="suele">{t.suele(h.de10, h.veces, h.va === 'sube')}</T></View>}
@@ -64,6 +66,8 @@ const s = StyleSheet.create({
   renglon: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   moneda: { fontFamily: F.fuerte, fontSize: 32, lineHeight: 60, color: C.ambar, letterSpacing: 4 },
   numero: { fontFamily: F.bomba, fontSize: 40, lineHeight: 60, letterSpacing: 0, color: C.ambar },
+  monedaChica: { fontSize: 24, lineHeight: 42 },
+  numeroChico: { fontSize: 26, lineHeight: 42 },
   rotulo: { flex: 1, fontSize: 17, lineHeight: 21, color: C.tenue },
   eje: { fontSize: 14, lineHeight: 18, color: C.tenue },
   meses: { position: 'absolute', bottom: 0, left: 0, flexDirection: 'row', justifyContent: 'space-between' },

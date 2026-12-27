@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAtras } from './atras';
 import { Opciones, T } from './base';
 import { AUTOS, type Prefs } from './datos';
 import { COMUNES, IDIOMAS, Lugar } from './Lugar';
@@ -13,7 +14,7 @@ import type { Textos } from './textos';
 /** Solo la primera vez: qué hace la app, con los límites de hoy, y cuatro preguntas ya contestadas con lo más común. */
 export function Intro({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void }) {
   const [i, setI] = useState(0), [lugar, setLugar] = useState(false), bajo = useWindowDimensions().height < 660, [titulo, texto] = t.intro[i], terminar = () => cambiar({ visto: true, elegido: i === 1 });
-  useEffect(() => { const s = BackHandler.addEventListener('hardwareBackPress', () => { if (!i) return false; setI(0); return true; }); return () => s.remove(); }, [i]);
+  useAtras(i > 0, () => setI(0));
   const sitios = COMUNES.slice(0, 4), aqui = sitios.findIndex((x) => x.dep === p.dep && x.mun === p.mun);
   return <SafeAreaView testID="intro" style={{ flex: 1, backgroundColor: C.noche }}>
     <StatusBar style="light" />

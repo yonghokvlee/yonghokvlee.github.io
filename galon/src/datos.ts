@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import incluidos from '../datos/precios.json';
-import { hoyEs, leerDatos, type Carga, type Comb, type Datos, type Idioma, type Lugar, type Servicio } from './logica';
+import { hoyEs, leerDatos, numero, type Carga, type Comb, type Datos, type Idioma, type Lugar, type Servicio } from './logica';
 
 /** Se publica con el sitio: los precios cambian sin subir otra versión a Play. */
 const URL_DATOS = 'https://yonghokvlee.github.io/galon/datos/precios.json';
@@ -65,8 +65,8 @@ export function usePrefs() {
   });
   return { prefs, cambiar };
 }
-/** Lo escrito en un campo de dinero, hasta Q9999.99; si no cabe, se queda lo anterior. */
-export const montoDe = (x: string, antes: string) => { const n = x.replace(/[^\d.]/g, ''); return /^\d{0,4}(\.\d{0,2})?$/.test(n) ? n : antes; };
+/** Lo escrito en un campo de dinero, tal como la persona lo escribe, hasta Q9999.99; si no cabe, se queda lo anterior. */
+export const montoDe = (x: string, antes: string) => { const n = x.replace(/[^\d.,]/g, ''); return numero(n) < 1e4 && /^([\d.,]*[.,]\d{0,3}|\d*)$/.test(n) ? n : antes; };
 /** Galones que alcanzan con ese dinero. */
 export const galDe = (monto: number, precio: number) => Math.round((monto / precio) * 1e4) / 1e4;
 /** Las cargas anotadas, de la más nueva a la más vieja. Se quedan en el teléfono. */

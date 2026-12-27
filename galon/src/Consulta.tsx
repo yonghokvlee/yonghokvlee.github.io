@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'rea
 import type { Seccion } from './Barra';
 import { Bomba, Boton, Icono, Opciones, T } from './base';
 import { galDe, montoDe, type Cargas, type Prefs } from './datos';
-import { fecha, frescura, movida, q, raro, veredicto, type Comb, type Datos, type Servicio } from './logica';
+import { fecha, frescura, movida, numero, plata, q, raro, veredicto, type Comb, type Datos, type Servicio } from './logica';
 import { Medidor } from './Medidor';
 import { C, F, M, NIVEL } from './tema';
 import type { Textos } from './textos';
@@ -13,17 +13,17 @@ const MARCAS = ['Shell', 'Puma', 'Uno', 'Texaco'], OTRA = '+';
 const TECLAS = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['<', '0', 'ok']];
 /** Cuatro toques y sale la respuesta: el punto decimal se pone solo. Con dos o tres cifras, el botón de listo completa con ceros. */
 export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cargas: Cargas; ir: (x: Seccion) => void }) {
-  const [n, setN] = useState(''), [nota, setNota] = useState<{ id: number; marca: string } | null>(null), [echo, setEcho] = useState(''), [monto, setMonto] = useState(''), [sitio, setSitio] = useState(''), alto = useWindowDimensions().height, chico = alto < 660, holgado = alto >= 700;
+  const [n, setN] = useState(''), [nota, setNota] = useState<{ id: number; marca: string } | null>(null), [echo, setEcho] = useState(''), [monto, setMonto] = useState(''), [sitio, setSitio] = useState(''), alto = useWindowDimensions().height, chico = alto < 660, holgado = alto >= 700 && !nota;
   const listo = n.length === 4, precio = Number(n) / 100, v = veredicto(d, p, p.comb, p.servicio, precio), mal = raro(v, precio), fr = frescura(d, Date.now()), tono = NIVEL[v.nivel].texto;
   // La respuesta sale sola al cuarto dígito y «Ver otro precio» queda donde estaba el ✓: un toque de costumbre borraba lo marcado
   const asentada = useRef(false);
   useEffect(() => { asentada.current = false; if (!listo) return; const x = setTimeout(() => { asentada.current = true; }, 700); return () => clearTimeout(x); }, [listo]);
   const tecla = (k: string) => setN((x) => (k === '<' ? x.slice(0, -1) : k === 'ok' ? (x.length > 1 ? x.padEnd(4, '0') : x) : x.length < 4 && (x || k !== '0') ? x + k : x));
-  const conocidas = [...new Set(cargas.lista.flatMap((x) => (x.est ? [x.est] : [])))].slice(0, 3), visto = `${n.slice(0, 2).padEnd(2, '-')}.${n.slice(2).padEnd(2, '-')}`;
+  const conocidas = [...new Set(cargas.lista.flatMap((x) => (x.est && d.referencia.municipios[p.dep]?.some((m) => m[0] === x.mun) ? [x.est] : [])))].slice(0, 3), visto = `${n.slice(0, 2).padEnd(2, '-')}.${n.slice(2).padEnd(2, '-')}`;
   // En la capital «Tus gasolineras» queda debajo de la lista oficial; lo recién guardado se ve antes en las notas
   const aHoy = p.dep !== 'Guatemala', limpiar = () => { setN(''); setNota(null); setSitio(''); setMonto(''); setEcho(''); };
   const guardar = (m: string) => { setNota({ id: cargas.anotar({ comb: p.comb, mun: p.mun, precio, justo: fr.estado === 'viejo' ? 0 : v.techo, serv: p.servicio, est: m === OTRA ? t.otraGas : m, gal: 0 }), marca: m }); };
-  const ubicar = (x: string) => { const y = x.slice(0, 40), lugar = y.trim(); setSitio(y); cargas.completar(nota!.id, { est: nota!.marca === OTRA ? lugar || t.otraGas : [nota!.marca, lugar].filter(Boolean).join(', ') }); };
+  const ubicar = (x: string) => { const lugar = x.trim(); setSitio(x); cargas.completar(nota!.id, { est: nota!.marca === OTRA ? lugar || t.otraGas : [nota!.marca, lugar].filter(Boolean).join(', ') }); };
   const llenar = (gal: number, texto: string) => { cargas.completar(nota!.id, { gal }); setEcho(texto); };
   const otroPrecio = <Boton testID="otro" fuerte texto={t.otro} onPress={() => { if (asentada.current) limpiar(); }} />;
   // Un toque en la marca guarda el precio; el lugar y lo que echó se agregan después, si quiere
@@ -34,9 +34,9 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
   </View> : <View testID="guardado" accessibilityLiveRegion="polite" style={{ gap: 12 }}>
     <View style={[s.fila, { alignItems: 'center' }]}><Icono de="listo" tam={24} color={C.bajo} /><T style={[s.titulo, { flex: 1 }]}>{t.guardado}: {nota.marca === OTRA ? sitio.trim() || t.otraGas : [nota.marca, sitio.trim()].filter(Boolean).join(', ')}{echo ? `, ${echo}` : ''}</T>
       <Pressable testID="dejarlo" accessibilityRole="button" onPress={() => { cargas.quitar(nota.id); setNota(null); setSitio(''); setEcho(''); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={s.enlace}>{t.deshacer}</T></Pressable></View>
-    {(nota.marca === OTRA || MARCAS.includes(nota.marca)) && <View style={s.fila}><View style={s.caja}><TextInput testID="en-sitio" value={sitio} onChangeText={ubicar} placeholder={nota.marca === OTRA ? t.cualNombre : t.porDonde} placeholderTextColor={C.gris} accessibilityLabel={nota.marca === OTRA ? t.cualNombre : t.porDonde} maxFontSizeMultiplier={1.2} style={s.entrada} /></View></View>}
+    {(nota.marca === OTRA || MARCAS.includes(nota.marca)) && <View style={s.fila}><View style={s.caja}><TextInput testID="en-sitio" maxLength={80} value={sitio} onChangeText={ubicar} placeholder={nota.marca === OTRA ? t.cualNombre : t.porDonde} placeholderTextColor={C.gris} accessibilityLabel={nota.marca === OTRA ? t.cualNombre : t.porDonde} maxFontSizeMultiplier={1.2} style={s.entrada} /></View></View>}
     {!echo && <><T style={{ fontFamily: F.fuerte }}>{t.cuanto}</T><View style={s.marcas}><Pressable testID="echo-lleno" accessibilityRole="button" onPress={() => llenar(p.tanque, t.tanqueDe(p.tanque))} style={s.marca}><T>{t.lleno}, {t.tanqueDe(p.tanque)}</T></Pressable>{[50, 100, 200].map((x) => <Pressable key={x} testID={`echo-${x}`} accessibilityRole="button" onPress={() => llenar(galDe(x, precio), `Q${x}`)} style={s.marca}><T>Q{x}</T></Pressable>)}</View>
-    <View style={s.fila}><View style={s.caja}><T style={s.titulo}>Q</T><TextInput testID="echo-otro" value={monto} onChangeText={(x) => setMonto(montoDe(x, monto))} keyboardType="decimal-pad" placeholder={t.otraCantidad} placeholderTextColor={C.gris} accessibilityLabel={t.otraCantidad} maxFontSizeMultiplier={1.2} style={s.entrada} /></View>{Number(monto) > 0 && <Boton testID="echo-guardar" fuerte texto={t.guardarlo} onPress={() => llenar(galDe(Number(monto), precio), `Q${monto}`)} />}</View></>}
+    <View style={s.fila}><View style={s.caja}><T style={s.titulo}>Q</T><TextInput testID="echo-otro" value={monto} onChangeText={(x) => setMonto(montoDe(x, monto))} keyboardType="decimal-pad" placeholder={t.otraCantidad} placeholderTextColor={C.gris} accessibilityLabel={t.otraCantidad} maxFontSizeMultiplier={1.2} style={s.entrada} /></View>{numero(monto) > 0 && <Boton testID="echo-guardar" fuerte texto={t.guardarlo} onPress={() => llenar(galDe(numero(monto), precio), plata(numero(monto)))} />}</View></>}
     <View style={s.fila}><Boton testID="ver-cargas" texto={aHoy ? t.verMias : t.verCargas} onPress={() => ir(aHoy ? 'hoy' : 'cargas')} />{otroPrecio}</View>
   </View>;
   return <View testID="consulta" style={{ flexGrow: 1 }}>

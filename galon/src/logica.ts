@@ -83,6 +83,15 @@ export function resumen(l: Carga[], hoy: string) {
   const m = l.filter((x) => x.gal > 0 && x.f.slice(0, 7) === hoy.slice(0, 7));
   return { n: m.length, total: r2(m.reduce((a, x) => a + pagado(x), 0)), gal: r2(m.reduce((a, x) => a + x.gal, 0)), dif: r2(m.reduce((a, x) => a + (x.justo ? (x.precio - x.justo) * x.gal : 0), 0)), comparadas: m.filter((x) => x.justo).length };
 }
+/** Lee 45.50, 45,50, 1,000, 1,234.50 y 1.234,50. Con tres cifras después del signo son miles; con una o dos, centavos. Lo que no es número cuenta como cero. */
+export function numero(x: string): number {
+  const y = x.replace(/[^\d.,]/g, ''), i = Math.max(y.lastIndexOf('.'), y.lastIndexOf(',')), solo = (z: string) => z.replace(/[.,]/g, '');
+  if (i < 0) return Number(y);
+  const antes = y.slice(0, i), cola = y.slice(i + 1), mixto = /[.,]/.test(antes) && !antes.includes(y[i]);
+  return Number(!mixto && (antes.includes(y[i]) || (cola.length === 3 && Number(antes) > 0)) ? solo(y) : `${solo(antes) || 0}.${cola || 0}`);
+}
+/** Dinero con separador de miles. */
+export const plata = (n: number) => `Q${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 /** Contra lo usual: más barato, igual o más caro. El mismo criterio en todas las pantallas. */
 export const contra = (dif: number) => (dif < -0.05 ? -1 : dif > 0.2 ? 1 : 0);
 /** Primero lo que ubica: municipio si no es la capital, zona, y después la calle. */

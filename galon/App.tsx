@@ -8,7 +8,8 @@ import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Enlace, Icono, T } from './src/base';
 import { Barra, type Seccion } from './src/Barra';
-import { Calcular } from './src/Calcular';
+import { useAtras } from './src/atras';
+import { Calcular, type Cuenta } from './src/Calcular';
 import { MisCargas } from './src/Cargas';
 import { Precios } from './src/Precios';
 import { Intro } from './src/Intro';
@@ -27,12 +28,13 @@ export default function App() {
   const { datos: d, leidos, sinRed, bajar } = useDatos(), { prefs: p, cambiar } = usePrefs(), [hoja, setHoja] = useState<'' | 'lugar' | 'ajustes'>(''), [mira, setMira] = useState(false), [sec, setSec] = useState<Seccion>('hoy'), cargas = useCargas();
   const rollo = useRef<ScrollViewInstance>(null);
   useEffect(() => { preguntarMovimiento().then(() => setMira(true)); }, []);
+  const [cuenta, contar] = useState<Cuenta>({ dinero: '100', km: '100' }), ir = (x: Seccion) => { setSec(x); rollo.current?.scrollTo({ y: 0, animated: false }); };
+  useAtras(sec !== 'hoy', () => ir('hoy'));
   const listo = (letra || !!error) && !!p && mira && leidos;
   useEffect(() => { if (listo) SplashScreen.hideAsync().catch(() => {}); }, [listo]);
   if (!listo) return null;
   const t = TEXTOS[p.idioma];
   if (!p.visto) return <SafeAreaProvider><Intro d={d} p={p} t={t} cambiar={cambiar} /></SafeAreaProvider>;
-  const ir = (x: Seccion) => { setSec(x); rollo.current?.scrollTo({ y: 0, animated: false }); };
   return <SafeAreaProvider><SafeAreaView testID="listo" style={{ flex: 1, backgroundColor: C.papel }}>
     <StatusBar style="dark" />
     <ScrollView ref={rollo} keyboardShouldPersistTaps="handled" contentContainerStyle={s.cuerpo}>
@@ -45,7 +47,7 @@ export default function App() {
       {sec === 'hoy' ? <Hoy d={d} sinRed={sinRed} bajar={bajar} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
         : sec === 'revisar' ? <Consulta d={d} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
         : sec === 'precios' ? <Precios d={d} p={p} t={t} cambiar={cambiar} />
-        : sec === 'calcular' ? <Calcular d={d} p={p} t={t} cambiar={cambiar} />
+        : sec === 'calcular' ? <Calcular d={d} p={p} t={t} cambiar={cambiar} cuenta={cuenta} contar={contar} />
         : <MisCargas p={p} t={t} cargas={cargas} ir={ir} />}
       {sec === 'hoy' && <Enlace testID="fuente" url={FUENTE} style={s.pie}><T style={s.pieT}>{t.manejo} {t.fuente} <T style={[s.pieT, { textDecorationLine: 'underline' }]}>{t.verFuente}</T></T></Enlace>}
     </ScrollView>

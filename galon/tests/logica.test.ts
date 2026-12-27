@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { atiendenIgual, avisoDe, buscar, cabeceraCerca, convienen, dias, estaciones, frescura, km, leerDatos, mias, noticia, porMes, porRumbo, precioDe, rango, raro, resumen, RUMBOS, semana, serie, suele, vecinos, veredicto, type Datos } from '../src/logica.ts';
+import { atiendenIgual, avisoDe, buscar, cabeceraCerca, convienen, dias, estaciones, frescura, km, leerDatos, mias, noticia, numero, porMes, porRumbo, precioDe, rango, raro, resumen, RUMBOS, semana, serie, suele, vecinos, veredicto, type Datos } from '../src/logica.ts';
 
 const real: Datos = JSON.parse(readFileSync(new URL('../datos/precios.json', import.meta.url), 'utf8'));
 const copia = (): any => structuredClone(real);
@@ -144,4 +144,7 @@ test('vecinos: solo diferencias que se notan, con el informe reciente y en los d
   assert.equal(v.fecha, Object.keys(real.capital).sort().at(-1)); assert.equal(v.lista[0].dep, 'Retalhuleu'); assert.ok(v.lista.every((x) => Math.abs(x.dif) >= 0.3));
   assert.equal(vecinos(real, 'Retalhuleu', 0, 'a', dia('2026-12-23')).lista.at(-1)!.dif, -v.lista[0].dif);
   assert.equal(vecinos(real, 'San Marcos', 0, 'a', dia('2026-12-31')).lista.length, 0);
+});
+test('un monto se entiende con coma, con punto y con miles', () => {
+  for (const [x, y] of [['45.50', 45.5], ['45,50', 45.5], ['45,5', 45.5], ['1,000', 1000], ['1.000', 1000], ['1,234.50', 1234.5], ['1.234,50', 1234.5], ['1,234,567', 1234567], ['0,125', 0.125], ['0.125', 0.125], ['.5', 0.5], ['40,', 40], ['', 0], [',', 0], ['Q 28.50', 28.5]] as const) assert.equal(numero(x), y, x);
 });
