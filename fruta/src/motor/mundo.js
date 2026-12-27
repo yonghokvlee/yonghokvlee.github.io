@@ -308,7 +308,7 @@ function cosechar(m, c, justo) {
   if (igual) { m.racha = 1; ev(m, 'repetida', { x: c.x, y: c.y, fruta: c.fruta }); } else if (!otra) m.combo++;
   m.comboMax = Math.max(m.comboMax, m.combo); m.tCombo = 0; if (m.marea?.v && m.combo > 2) m.marea.y += Math.min(m.combo, 12) * 3;
   m.ultimaFruta = m.t; if (m.panza !== undefined) { const si = m.antojo && c.fruta === m.antojo; m.panza = Math.min(1, m.panza + (c.dorada || si ? 1 : m.antojo ? 0.3 : 0.55)); if (si) { m.puntos += 400; ev(m, 'antojo', { x: c.x, y: c.y }); } if (si || !m.antojo) m.antojo = null; }
-  if (m.frenesi > 0) { m.serie++; alarga(m, m.serie < 6 ? 0.25 : 0.05); } else { m.cadenaZas = justo ? m.cadenaZas + 1 : 0; sumarJugo(m, c.dorada ? 0.2 : justo ? 0.17 : 0.04); }
+  if (m.frenesi > 0) { m.serie++; m.serieF = (m.serieF || 0) + 1; alarga(m, m.serie < 6 ? 0.25 : 0.05); } else { m.cadenaZas = justo ? m.cadenaZas + 1 : 0; sumarJugo(m, c.dorada ? 0.2 : justo ? 0.17 : 0.04); }
   const pts = otra ? 0 : c.rebrote ? 20 : c.dorada ? 1000 : punto === 'pasada' ? 20 : f.puntos * Math.min(m.combo, 10) * (justo ? 2 : 1) * (punto === 'lista' ? 2 : 1);
   m.puntos += pts;
   if (c.dorada) m.doradas++;
@@ -495,7 +495,7 @@ function viajar(m, dt) {
   if (u >= 1) { j.viaje = null; j.estado = 'aire'; j.vx = 0; j.vy = 200; j.y -= 6; j.tAire = 9; }
 }
 
-export const pideViaje = (m) => (m.nivel.viaje ? Math.ceil(m.colg.filter((c) => c.clase === 'fruta' && !c.dorada).length * (m.nivel.viaje.modo === 'vuela' ? 0.45 : 0.72)) : 0);
+export const pideViaje = (m) => (m.nivel.viaje ? Math.ceil(m.colg.filter((c) => c.clase === 'fruta' && !c.dorada).length * (m.nivel.viaje.modo === 'vuela' ? 0.5 : 0.62)) : 0);
 // En los viajes el vehículo corre solo: un toque salta (o aletea) y la fruta se recoge al pasar.
 function moverCarro(m, e, dt) {
   const j = m.j, v = m.nivel.viaje, q = alturaEn(m.sup[0], Math.min(j.x, m.nivel.x1)) ?? 0, vuela = v.modo === 'vuela';
@@ -685,6 +685,7 @@ function moverColgantes(m, dt) {
     const d = Math.hypot(c.x + c.dx - hx, (c.y + c.dy - hy) * (c.y > hy ? 0.8 : 1)) - (c.dorada ? 20 : m.nivel.region === 1 && c.clase === 'fruta' && !c.tomado ? 16 : 0); // el sol dorado se agarra de los rayos
     if (c.clase === 'verdura') {
       if (d < 260 && !c.sudor) { c.sudor = 1; ev(m, 'sudor', { c }); } else if (d > 340) c.sudor = 0;
+      if (m.pin?.est === 'esta' && Math.hypot(c.x - m.pin.cx, c.y - m.pin.cy) < 190) { c.cerca = 0; continue; } // detrás de la piñata las verduras no pican: no se ven
       if (d < (m.frenesi > 0 ? 58 : 30) && j.invul <= 0) { morderVerdura(m, c); return; }
       // Pasar rozando una verdura da puntos: el camino corto es el atrevido.
       if (d < 74 && j.estado === 'aire' && j.invul <= 0) c.cerca = 1;
@@ -840,7 +841,7 @@ export function paso(m, e, dt = DT) {
   if (e.salto || Math.abs(e.x) > 0.2) m.tMano = m.t; m.saltoAntes = e.salto; m.ex = Math.abs(e.x) > 0.3 ? e.x : 0;
   if (j.invul > 0) j.invul -= dt;
   if (m.frenesi <= 0) ultimas(m);
-  if (m.frenesi > 0) { if (!j.viaje) m.frenesi -= dt; /* mientras Tuca lo lleva, el jugo espera */ if (m.frenesi <= 0 || m.terminado) { m.frenesi = 0; j.invul = Math.max(j.invul, 0.7); ev(m, 'frenesiFin', { n: m.serie }); } }
+  if (m.frenesi > 0) { if (!j.viaje) m.frenesi -= dt; /* mientras Tuca lo lleva, el jugo espera */ if (m.frenesi <= 0 || m.terminado) { m.frenesi = 0; j.invul = Math.max(j.invul, 0.7); ev(m, 'frenesiFin', { n: m.serieF || 0 }); m.serieF = 0; } }
   if (j.luz > 0) j.luz -= dt;
   if (j.estela > 0) j.estela -= dt;
   if (j.tEfecto > 0) { j.tEfecto -= dt; if (j.tEfecto <= 0) { ev(m, 'finEfecto', { efecto: j.efecto }); j.efecto = null; } }
@@ -1124,10 +1125,11 @@ export function foto(m) {
   const n = {}; for (const k in m) if (typeof m[k] === 'number' && Number.isFinite(m[k]) && !FUERA.includes(k)) n[k] = m[k];
   const cortada = (c) => c.tomado && !c.suelta && !c.robada, j = m.j;
   n.frutas = m.colg.filter((c) => c.clase === 'fruta' && !c.extra && cortada(c)).length;
-  return { n, a: m.animal, salvo: !!m.yaSalvo, c: m.colg.filter(cortada).map((c) => c.i), r: m.colg.filter((c) => c.rebrote).map((c) => c.i), b: m.bloques.filter((b) => b.roto).map((b) => b.i), x: Math.round(j.x), y: Math.round(j.y), de: j.colg ? j.colg.i : -1, mar: m.marea ? [Math.round(m.marea.y), m.marea.t] : 0 };
+  return { n, a: m.animal, salvo: !!m.yaSalvo, c: m.colg.filter(cortada).map((c) => c.i), r: m.colg.filter((c) => c.rebrote).map((c) => c.i), b: m.bloques.filter((b) => b.roto).map((b) => b.i), x: Math.round(j.x), y: Math.round(j.y), de: j.colg ? j.colg.i : -1, mar: m.marea ? [Math.round(m.marea.y), m.marea.t] : 0, v: m.colg.filter((c) => c.clase === 'verdura' && c.fuera > 0).map((c) => [c.i, Math.min(c.fuera, 1e6)]), p: m.pin && ['rota', 'seva', 'fin'].includes(m.pin.est) ? 1 : 0 };
 }
 export function revelar(m, f) {
   Object.assign(m, f.n); m.yaSalvo = f.salvo; for (const i of f.c) if (m.colg[i]) m.colg[i].tomado = true; for (const i of f.r || []) if (m.colg[i]) { m.colg[i].rebrote = true; if (m.colg[i].tomado) m.colg[i].vuelve = 4; } for (const i of f.b) if (m.bloques[i]) m.bloques[i].roto = true;
+  for (const [i, t] of f.v || []) if (m.colg[i]) m.colg[i].fuera = t; if (f.p) m.pin = { est: 'fin', t: 9, x: 0, y: 0, cx: 0, cy: 0, ang: 0, va: 0, golpes: 3, frio: 0, forma: 0, dulces: [], n: 0, dir: 1 };
   m.j.x = f.x; m.j.y = f.y; m.j.invul = 1.5; m.recien = m.t + 6; if (m.marea && f.mar) { m.marea.y = Math.max(f.mar[0], f.y + 600); m.marea.t = f.mar[1]; } // el agua espera un poco a quien vuelve
   if (m.colg[f.de]) enganchar(m, m.colg[f.de]);
 }

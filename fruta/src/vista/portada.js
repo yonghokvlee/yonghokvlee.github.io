@@ -97,10 +97,11 @@ export class Final extends Base {
     this.petalos = []; for (let i = 0; i < 26; i++) { const s = new Sprite(T.hojita); s.tint = [0xffa0c0, 0xffffff, 0xffe14d][i % 3]; this.raiz.addChild(s); this.petalos.push({ s, x: Math.random(), y: Math.random(), v: 0.06 + Math.random() * 0.08 }); }
     this.txt = new Text({ text: '', style: { fontFamily: 'Titulo', fontSize: 27, fill: 0xfff4dc, stroke: { color: 0x4a2618, width: 7, join: 'round' }, align: 'center', wordWrap: true, wordWrapWidth: 390 }, resolution: 2 }); this.txt.anchor.set(0.5); this.raiz.addChild(this.txt); this.medir();
   }
+  sigue() { const q = this.t + (this.mas || 0); if (q < 15 && this.t - (this.tt || 0) > 0.4) this.mas = (Math.floor(q / 5) + 1) * 5 - this.t; } // un toque pasa a la frase que sigue
   medir() { super.medir(); this.g?.position.set(0, this.vh * 0.68); this.txt?.position.set(this.vw / 2, this.vh * 0.24); for (const [s, , c] of this.capas || []) s.y = c === 'cielo' ? 0 : this.vh * 0.72 - s.height; for (const [s, , c] of this.capas || []) if (c === 'cielo') { const k = Math.max(1, this.vh / 1024); s.height = 1024 * k; s.tileScale.set(k); } }
   cuadro(dt) {
     const t = this.t, u = Math.min(1, t / 17), e = u * u * (3 - 2 * u), x = 30 + (this.W - this.vw - 60) * e; this.g.x = -x; for (const [s, f] of this.capas) s.tilePosition.x = -x * f; for (const o of this.bailan) o.f(dt, t);
-    const k = Math.min(3, Math.floor(t / 5)), tx = k < 3 ? L.x.final[k] : L.x.fin; if (this.txt.text !== tx) { this.txt.text = tx; this.tt = t; if (k === 3) { this.txt.style.fontSize = 44; son('flor', { v: 0.9 }); this.fin(); } } this.txt.scale.set(Math.min(1, 0.7 + (t - this.tt) * 2.2));
+    const k = Math.min(3, Math.floor((t + (this.mas || 0)) / 5)), tx = k < 3 ? L.x.final[k] : L.x.fin; if (this.txt.text !== tx) { this.txt.text = tx; this.tt = t; if (k === 3) { this.txt.style.fontSize = 44; son('flor', { v: 0.9 }); this.fin(); } } this.txt.scale.set(Math.min(1, 0.7 + (t - this.tt) * 2.2));
     for (const p of this.petalos) { p.y = (p.y + p.v * dt) % 1; p.s.position.set((p.x + S(t + p.x * 9) * 0.03) * this.vw, p.y * this.vh); p.s.rotation = t * 2 + p.x * 9; }
   }
 }

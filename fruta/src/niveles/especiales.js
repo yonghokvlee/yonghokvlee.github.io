@@ -34,13 +34,20 @@ export const tren = () => nivel({
 export const VIAJES = { 1: ['balsa', 'salta'], 2: ['tuca_vuelo', 'vuela'], 3: ['canoa', 'salta'], 4: ['hamaca', 'vuela'], 5: ['teleferico', 'vuela'], 6: ['vagoneta', 'salta'], 7: ['cohete', 'vuela'] };
 export function viaje(z) {
   const [en, modo] = VIAJES[z], az = azar(z * 991), Z = ZONAS[z + 1], F = [...new Set(Z.F)], V = ZONAS[z].V, frutas = [], verduras = [], doradas = [], largo = 15200 + z * 350; let x = 1100, k = 0;
+  // Cada tramo es una figura distinta y no se repite la de al lado: empieza fácil, se mezcla y cierra con una fila larga.
+  const FIG = {
+    fila: () => [6, (i) => [i * 95, 95]], olas: () => [6, (i) => [i * 95, 120 + Math.abs(Math.sin(i * 0.62)) * 230]], arco: () => [5, (i) => [i * 100, 150 + Math.sin((i / 4) * Math.PI) * 190], [[200, 78]]],
+    doble: () => [4, (i) => [i * 110, i > 1 ? 280 : 100], [[60, 310], [330, 78]]], escalera: () => [6, (i) => [i * 95, 95 + i * 62]], bajada: () => [6, (i) => [i * 95, 400 - i * 60]], rombo: () => [5, (i) => [200 + [-110, 0, 110, 0, 0][i], [230, 330, 230, 130, 230][i]]],
+    vallas: () => [6, (i) => [(i >> 1) * 270 + (i % 2) * 80, 215], [[40, 78], [310, 78], [580, 78]]], columpio: () => [6, (i) => [i * 100, 330 - Math.sin((i / 5) * Math.PI) * 220]], desfile: () => [10, (i) => [i * 85, 95 + (i % 5 === 4 ? 90 : 0)]],
+  };
+  const saco = (l) => { const r = [...l]; for (let i = r.length - 1; i > 0; i--) { const q = Math.floor(az() * (i + 1)); [r[i], r[q]] = [r[q], r[i]]; } return r; };
+  const plan = [...saco(['fila', 'olas', 'escalera']), ...saco(['arco', 'doble', 'rombo', 'columpio']), ...saco(['vallas', 'bajada', 'arco', 'olas']), ...saco(['doble', 'escalera', 'vallas', 'rombo']), ...saco(['columpio', 'bajada', 'doble', 'arco'])];
+  for (let i = 1; i < plan.length - 1; i++) if (plan[i] === plan[i - 1]) [plan[i], plan[i + 1]] = [plan[i + 1], plan[i]];
   while (x < largo - 1300) {
-    const alto = modo === 'salta' ? 150 : 330 + az() * 330, arco = 5, f = F[k % F.length];
-    if (k % 4 === 3) { // subida con verdura abajo
-      verduras.push([V[k % V.length], x + 200, modo === 'salta' ? 78 : alto]); for (let i = 0; i < arco; i++) frutas.push([f, x + i * 100, (modo === 'salta' ? 150 : alto + 60) + Math.sin((i / (arco - 1)) * Math.PI) * 190]);
-    } else if (k % 4 === 1) { verduras.push([V[(k + 1) % V.length], x + 60, alto + (modo === 'salta' ? 210 : 190)], [V[k % V.length], x + 330, modo === 'salta' ? 78 : alto - 190]); for (let i = 0; i < 4; i++) frutas.push([f, x + i * 110, modo === 'salta' ? (i > 1 ? 280 : 100) : alto + (i % 2 ? 24 : -8)]); }
-    else for (let i = 0; i < 6; i++) frutas.push([f, x + i * 95, modo === 'salta' ? (k % 4 === 2 ? 120 + Math.abs(Math.sin(i * 0.62)) * 230 : 95) : alto + Math.sin(i * 0.9 + k) * 120]);
-    if (k === 4 || k === 8 || k === 12) doradas.push([x + 260, modo === 'salta' ? 430 : alto + 260]);
+    const fin = x + 1000 >= largo - 1300, [n, donde, malas = []] = FIG[fin ? 'desfile' : plan[k % plan.length]](), alto = modo === 'salta' ? 0 : 200 + az() * 300, G = malas.length ? F.filter((f) => f !== 'coco') : F, f = G[(k + Math.floor(k / 3)) % G.length]; // junto a una verdura no va el coco: se confunden
+    for (let i = 0; i < n; i++) { const [a, h] = donde(i); frutas.push([f, x + a, h + alto]); }
+    malas.forEach(([a, h], i) => verduras.push([V[(k + i) % V.length], x + a, h + alto]));
+    if (k === 4 || k === 8 || k === 12) doradas.push([x + 260, modo === 'salta' ? 430 : alto + 480]);
     x += 780 + az() * 220; k++;
   }
   const suelo = modo === 'salta' ? [[0, 0], [largo, 0]] : [[0, -30], [largo, -30]];
