@@ -92,9 +92,6 @@ export const Semaforo = ({ cual, s = 100, apagado }: { cual: 0 | 1 | 2; s?: numb
 /** Otros dibujos que acompañan una pregunta. */
 export function Otro({ id, s = 160, prende }: { id: string; s?: number; prende: boolean }) {
   if (id.startsWith('sem')) return <Semaforo s={s} cual={id.includes('Rojo') ? 0 : id.includes('Verde') ? 2 : 1} apagado={id.endsWith('Int') && !prende} />;
-  if (id === 'lineaRoja') return (
-    <Svg width={s * 1.7} height={s} viewBox="0 0 170 100"><Rect width="170" height="100" rx="8" fill="#3E4447" /><Path d="M0 0H162Q170 0 170 8V30H0V8Q0 0 8 0Z" fill="#D3D4CD" /><Path d="M0 15H170M42 0V30M85 0V30M128 0V30" stroke="#BFC1B9" strokeWidth="1" /><Rect y="30" width="170" height="8" fill="#C4161C" /><Path d="M8 88H36M54 88H82M100 88H128M146 88H166" stroke="#F4F4EF" strokeWidth="3" /></Svg>
-  );
   // El carro visto de atrás, con el brazo del piloto por la ventana.
   const piel = '#B9773F', linea = (d: string) => <Path d={d} stroke={piel} strokeWidth="8" strokeLinejoin="round" strokeLinecap="round" fill="none" />, flecha = (d: string) => <Path d={d} stroke="#14201B" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />;
   const brazo = id === 'brazoAbajo' ? <>{linea('M46 43H22V66')}<Circle cx="22" cy="71" r="6.500" fill={piel} /></>

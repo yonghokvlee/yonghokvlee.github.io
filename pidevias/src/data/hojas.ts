@@ -40,11 +40,11 @@ export const HOJAS: Hoja[] = [
       ['alto', ['Blanca ancha: hasta aquí llegás para detenerte', 'Wide white line: stop here', '굵은 흰 선: 여기까지 와서 멈춰요']],
       ['cebra', ['Cebra: nadie se estaciona encima', 'Crosswalk: nobody parks on it', '횡단보도: 그 위에는 누구도 주차 못 해요']],
     ] },
-    { k: 'colores', f: [
-      ['#C4161C', ['Orilla roja', 'Red curb', '빨간 연석'], ['No estacionar, las 24 horas', 'No parking, 24 hours a day', '24시간 주차 금지']],
-      ['#1B5FAA', ['Parqueo azul', 'Blue parking', '파란 주차 칸'], ['Discapacidad, embarazadas y tercera edad', 'People with disabilities, pregnant women, the elderly', '장애인, 임산부, 노인 자리']],
-      ['#F2B51D', ['Cruce amarillo', 'Yellow junction', '노란 교차로'], ['No entrés si adelante no hay lugar', 'Don’t enter if there’s no room ahead', '앞에 자리가 없으면 들어가지 않아요']],
-      ['#3E4246', ['Flecha en tu carril', 'Arrow in your lane', '차로의 화살표'], ['Seguila, aunque te hayás metido por error', 'Follow it, even if you got in by mistake', '잘못 들어왔어도 화살표대로 가요']],
+    { k: 'rayas', f: [
+      ['rojo', ['Orilla roja: no estacionar, las 24 horas', 'Red curb: no parking, 24 hours a day', '빨간 연석: 24시간 주차 금지']],
+      ['azul', ['Parqueo azul: discapacidad, embarazadas y tercera edad', 'Blue parking: people with disabilities, pregnant women, the elderly', '파란 주차 칸: 장애인, 임산부, 노인 자리']],
+      ['cruce', ['Cruce amarillo: no entrés si adelante no hay lugar', 'Yellow junction: don’t enter if there’s no room ahead', '노란 교차로: 앞에 자리가 없으면 들어가지 않아요']],
+      ['flecha', ['Flecha en tu carril: seguila, aunque te hayás metido por error', 'Arrow in your lane: follow it, even if you got in by mistake', '차로의 화살표: 잘못 들어왔어도 화살표대로 가요']],
     ] },
     { k: 'truco', x: ['Continua no se cruza, cortada sí. Todo lo pintado en el pavimento son señales horizontales.', 'Solid: don’t cross. Broken: you can. Anything painted on the road is a “horizontal sign”.', '이어진 선은 넘지 않고, 끊긴 선은 넘어도 돼요. 길바닥에 칠한 것은 모두 “수평 표시”라고 해요.'] },
   ] },
@@ -66,17 +66,17 @@ export const HOJAS: Hoja[] = [
     ] },
   ] },
   { id: 'velocidad', t: ['Velocidad y distancia', 'Speed and distance', '속도와 거리'], icono: 'velMax', items: 'k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 v2 v3 v4 v1 v7 f10 d8 v5 v6 u11', p: [
-    { k: 'tabla', t: ['En la ciudad: subí de 10 en 10', 'In town: go up by tens', '시내: 10씩 올라가요'], f: [
+    { k: 'tabla', t: ['En la ciudad, en km/h: subí de 10 en 10', 'In town, km/h: go up by tens', '시내(km/h): 10씩 올라가요'], f: [
       ['30', ['Zona escolar', 'School zone', '학교 구역']], ['40', ['Vía local', 'Local street', '동네 길']], ['50', ['Arteria secundaria', 'Secondary arterial', '보조 간선도로']], ['60', ['Arteria principal', 'Main arterial', '주 간선도로']], ['80', ['Vía rápida (aquí salta el 70)', 'Expressway (70 is skipped)', '고속화도로 (70은 없어요)']], ['90', ['Autopista', 'Freeway', '고속도로']],
     ] },
-    { k: 'tabla', t: ['Fuera de la ciudad', 'Outside town', '시외'], f: [
+    { k: 'tabla', t: ['Fuera de la ciudad, en km/h', 'Outside town, km/h', '시외(km/h)'], f: [
       ['40', ['Camino, como los de terracería', 'Minor road, such as a dirt road', '비포장길 같은 좁은 길']], ['60', ['Carretera secundaria', 'Secondary highway', '보조 국도']], ['80', ['Carretera principal', 'Main highway', '주요 국도']], ['90', ['Vía rápida: 10 más que en la ciudad', 'Expressway: 10 more than in town', '고속화도로: 시내보다 10 높아요']], ['100', ['Autopista: 10 más que en la ciudad', 'Freeway: 10 more than in town', '고속도로: 시내보다 10 높아요']],
     ] },
     { k: 'tabla', t: ['Para cualquier carro', 'For any car', '모든 승용차'], f: [
-      ['3 s', ['Distancia con el de adelante', 'Gap to the car ahead', '앞차와의 간격']], ['60', ['Mínima en autopista y vía rápida', 'Minimum on freeways and expressways', '고속도로와 고속화도로의 최저 속도']], ['50', ['Máxima con gente en la palangana', 'Maximum with people in the pickup bed', '짐칸에 사람을 태웠을 때 최고 속도']],
+      ['3 s', ['Distancia con el de adelante', 'Gap to the car ahead', '앞차와의 간격']], ['60', ['km/h: la mínima en autopista y vía rápida', 'km/h: the minimum on freeways and expressways', 'km/h: 고속도로와 고속화도로의 최저 속도']], ['50', ['km/h: la máxima con gente en la palangana', 'km/h: the maximum with people in the pickup bed', 'km/h: 짐칸에 사람을 태웠을 때 최고 속도']],
     ] },
     { k: 'tabla', t: ['Pesado o con remolque', 'Heavy vehicle or towing', '대형차나 견인차'], f: [
-      ['−10', ['En la ciudad', 'In town', '시내']], ['−20', ['Afuera. En carretera secundaria, solo −10.', 'Outside town. On secondary highways, only −10.', '시외. 보조 국도는 −10만']], ['7 s', ['Distancia que pide el Manual', 'Gap the Manual asks for', '교재가 권하는 간격']], ['50 m', ['Mínimo en carretera, para que otro pueda rebasar', 'Minimum on the highway, so others can pass', '국도에서 최소 거리. 다른 차가 추월할 수 있게']],
+      ['−10', ['km/h en la ciudad', 'km/h in town', 'km/h, 시내']], ['−20', ['Afuera. En carretera secundaria, solo −10.', 'Outside town. On secondary highways, only −10.', '시외. 보조 국도는 −10만']], ['7 s', ['Distancia que pide el Manual', 'Gap the Manual asks for', '교재가 권하는 간격']], ['50 m', ['Mínimo en carretera, para que otro pueda rebasar', 'Minimum on the highway, so others can pass', '국도에서 최소 거리. 다른 차가 추월할 수 있게']],
     ] },
   ] },
   { id: 'camino', t: ['Señales de curvas y cruces', 'Signs for curves and junctions', '커브와 교차로 표지판'], icono: 'curvas', items: `y1 y2 ${S(CAMINO)}`, p: [
