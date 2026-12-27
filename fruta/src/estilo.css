@@ -35,7 +35,7 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .idiomas { display: flex; gap: 8px; } .idiomas button { min-height: 48px; padding: 4px 14px 6px; border-radius: 15px; font-size: 16px; color: var(--crema); background: rgba(74, 38, 24, .72); } .idiomas button[aria-pressed=true] { background: var(--crema); color: var(--tinta); }
 
 /* Hojas de papel */
-.velo { position: absolute; inset: 0; background: rgba(46, 22, 14, .5); display: grid; place-items: center; padding: calc(var(--st) + 12px) 16px calc(var(--sb) + 12px); overflow: auto; touch-action: pan-y; }
+.velo { position: absolute; inset: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; background: rgba(46, 22, 14, .5); display: grid; place-items: center; padding: calc(var(--st) + 12px) 16px calc(var(--sb) + 12px); overflow: auto; touch-action: pan-y; }
 .papel-g { width: min(100%, 400px); background: var(--crema); border: 5px solid var(--tinta); border-radius: 34px 28px 36px 26px; padding: 20px 20px 22px; box-shadow: 0 9px 0 rgba(46, 22, 14, .4); display: flex; flex-direction: column; gap: 13px; align-items: stretch; animation: entra .32s cubic-bezier(.2, 1.5, .5, 1) both; }
 @keyframes entra { from { transform: translateY(40px) scale(.9); opacity: 0; } }
 .papel-g h2 { font-size: 30px; line-height: 1.05; text-align: center; color: var(--mango); -webkit-text-stroke: 5px var(--tinta); paint-order: stroke fill; text-wrap: balance; }
@@ -216,3 +216,6 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .fin .combo, .fin .vaso { opacity: 0; transition: opacity .2s; } .velo.baila .tabla li.yo { opacity: 0; } .velo.baila .tabla.ya li.yo { opacity: 1; transition: opacity .25s; }
 .sube { transition: transform .25s, left .25s; } .sube.chica { left: 14px; transform: none; font-size: 0; gap: 0; padding: 5px; animation: none; } .sube.chica img { height: 40px; }
 .dedo { position: absolute; left: 0; top: 0; width: 0; height: 0; } .dedo svg { position: absolute; left: -20px; bottom: 0; width: 40px; fill: #ffd84a; stroke: var(--tinta, #3a1c12); stroke-width: 3.5; stroke-linejoin: round; animation: dedo .7s ease-in-out infinite alternate; } @keyframes dedo { to { transform: translateY(-14px); } }
+.sube { pointer-events: auto; } .papel-g { min-width: 0; } .cred { overflow-wrap: anywhere; } .priv h2 { font-family: Texto; font-size: 18px; margin: 12px 0 2px; color: inherit; -webkit-text-stroke: 0; text-align: left; } .priv { white-space: normal; }
+.b.calma { pointer-events: none; opacity: .55; } .b { transition: opacity .2s; } .ajuste { text-align: left; gap: 14px; } .ajuste i { flex: none; }
+:lang(ko) .hoyr, :lang(ko) .hoyn { font-size: 18px; } :lang(ko) .mes { font-size: 16px; } :lang(ko) .mes b { font-size: 15px; } :lang(ko) .enlace { font-size: 19px; }

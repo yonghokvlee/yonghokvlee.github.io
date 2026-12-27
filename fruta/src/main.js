@@ -40,7 +40,7 @@ ui.alFinal = async () => { juego.cerrar(); ui.hudEl.innerHTML = ''; ui.limpiar()
 // La mesa de la región: `sale` recibe true si se sigue directo al próximo árbol.
 ui.verMesa = async (op, sale) => { const quien = G.animal || 'coati'; juego.cerrar(); ui.hudEl.innerHTML = ''; ui.limpiar(); tocar('mapa1'); cambiar(await Mesa.abrir(app, { ...op, animal: quien, hechos: hecho, jefe: hecho(`r${op.z}c`) })); const mesa = escena, toca = (e) => { if (!e.target.closest?.('button')) mesa.toca(e.clientX, e.clientY); }; addEventListener('pointerdown', toca); ui.pieMesa(op, (directo) => ui.telon(async () => { removeEventListener('pointerdown', toca); cambiar(null); await sale(directo); })); };
 ui.alJugar = () => {
-  if (G.animal) return ui.telon(async () => { cambiar(null); await juego.abrir(G.niveles.r1a1?.hecho ? `r${G.mapa || 1}m` : 'r1a1'); });
+  if (G.animal) return ui.telon(async () => { cambiar(null); await juego.abrir(G.niveles.r1a1?.hecho ? `r${G.mapa || 1}m` : 'r1a1'); if (G.recado && G.mapa == G.recado[1]) ui.alLlegar(juego, G.recado, true); });
   ui.telon(async () => { let ido = false; const sigue = () => { if (ido) return; ido = true; ui.telon(elegir); }; const e = await Intro.abrir(app, sigue); cambiar(e); ui.poner('<button style="position:absolute;inset:0;width:100%" aria-label="Seguir"></button>').addEventListener('click', () => { if (e.t > 0.6) sigue(); }); });
 };
 // Botón de atrás del teléfono: cierra lo que esté abierto o pone pausa; desde la portada, sale.
