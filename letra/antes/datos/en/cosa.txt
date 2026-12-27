@@ -1,0 +1,274 @@
+airplane
+alarm clock
+album
+anchor
+antenna
+apron
+arrow
+ashtray
+ax
+backpack
+bag
+ball
+balloon
+bandage
+basket
+battery
+bed
+bell
+belt
+bench
+bicycle
+blanket
+blender
+boat
+book
+bookcase
+bottle
+bowl
+box
+broom
+brush
+bucket
+bus
+button
+cable
+calculator
+calendar
+camera
+candle
+car
+card
+carpet
+chain
+chair
+chalk
+clock
+coat hanger
+coin
+comb
+computer
+couch
+crayon
+cup
+curtain
+cushion
+desk
+diary
+dice
+dictionary
+dish
+dishwasher
+doll
+door
+doorbell
+drawer
+dresser
+drill
+drum
+dryer
+dustpan
+earphones
+earring
+easel
+elevator
+engine
+envelope
+eraser
+extension cord
+eyeglasses
+fan
+faucet
+feather
+fence
+flag
+flashlight
+flute
+football
+fork
+frame
+freezer
+fridge
+frying pan
+furniture
+garbage can
+gate
+gift
+glass
+glasses
+globe
+glove
+glue
+golf ball
+grill
+guitar
+hammer
+hammock
+handbag
+handkerchief
+hanger
+harp
+hat
+headphones
+heater
+helicopter
+helmet
+hook
+hose
+house
+ice skates
+icebox
+incense
+ink
+instrument
+iron
+ironing board
+jacket
+jar
+jeep
+jewelry
+jigsaw puzzle
+jug
+jukebox
+jump rope
+kayak
+kettle
+key
+keyboard
+keychain
+kite
+knife
+ladder
+ladle
+lamp
+laptop
+lawn mower
+leash
+light bulb
+lighter
+lipstick
+lock
+locker
+magazine
+magnet
+mailbox
+map
+marker
+mask
+match
+mattress
+microphone
+microscope
+microwave
+mirror
+money
+mop
+motorcycle
+mug
+nail
+nail clippers
+nail polish
+napkin
+necklace
+necktie
+needle
+net
+newspaper
+nightstand
+notebook
+oar
+office chair
+organ
+ornament
+ottoman
+oven
+oven mitt
+pan
+paper
+paper clip
+pen
+pencil
+phone
+piano
+picture
+pillow
+pin
+plate
+pot
+printer
+purse
+puzzle
+quarter
+quilt
+racket
+radio
+rake
+razor
+refrigerator
+remote control
+ring
+robot
+rocking chair
+rope
+rug
+ruler
+saw
+scale
+scarf
+scissors
+screw
+screwdriver
+sewing machine
+sheet
+shelf
+shoe
+shovel
+sink
+soap
+sofa
+spoon
+stapler
+stove
+suitcase
+sword
+table
+tape
+teapot
+telephone
+telescope
+television
+tent
+tie
+tire
+toaster
+toilet paper
+toothbrush
+towel
+toy
+train
+trash can
+tray
+truck
+trumpet
+umbrella
+vacuum
+vacuum cleaner
+van
+vase
+vending machine
+vest
+video game
+violin
+wagon
+wallet
+washing machine
+watch
+wheel
+wheelbarrow
+wheelchair
+whistle
+window
+wrench
+xylophone
+yo-yo
+zipper

@@ -1,0 +1,185 @@
+accountant
+actor
+actress
+animator
+architect
+artist
+astronaut
+astronomer
+athlete
+attorney
+author
+babysitter
+baker
+banker
+barber
+bartender
+biologist
+bricklayer
+bus driver
+butcher
+cab driver
+carpenter
+cashier
+chef
+chemist
+coach
+comedian
+computer programmer
+cook
+cop
+custodian
+dancer
+delivery driver
+dentist
+dermatologist
+designer
+detective
+director
+dishwasher
+doctor
+driver
+economist
+editor
+electrician
+engineer
+entertainer
+entrepreneur
+executive
+exterminator
+factory worker
+farmer
+fashion designer
+film director
+firefighter
+fireman
+fisherman
+flight attendant
+florist
+garbage collector
+gardener
+geologist
+governor
+graphic designer
+grocer
+guard
+guitarist
+hairdresser
+hairstylist
+handyman
+historian
+host
+housekeeper
+hunter
+illustrator
+inspector
+instructor
+insurance agent
+interior designer
+interpreter
+inventor
+investigator
+janitor
+jeweler
+jockey
+journalist
+judge
+juggler
+juror
+kindergarten teacher
+king
+knight
+landlord
+landscaper
+lawyer
+librarian
+lifeguard
+locksmith
+lumberjack
+magician
+maid
+mail carrier
+manager
+mayor
+mechanic
+miner
+model
+musician
+nanny
+narrator
+neurologist
+news anchor
+notary
+novelist
+nurse
+nutritionist
+oceanographer
+office manager
+officer
+opera singer
+optician
+optometrist
+orthodontist
+painter
+paramedic
+pharmacist
+photographer
+physicist
+pilot
+plumber
+poet
+police officer
+politician
+president
+priest
+professor
+programmer
+psychologist
+queen
+ranger
+rapper
+real estate agent
+receptionist
+referee
+reporter
+researcher
+roofer
+sailor
+salesperson
+scientist
+sculptor
+seamstress
+secretary
+senator
+server
+sheriff
+singer
+soldier
+surgeon
+tailor
+tattoo artist
+taxi driver
+teacher
+technician
+therapist
+translator
+truck driver
+tutor
+umpire
+usher
+valet
+vet
+veterinarian
+vice president
+video editor
+violinist
+vocalist
+waiter
+waitress
+weatherman
+web designer
+welder
+window washer
+wrestler
+writer
+zookeeper

@@ -1,0 +1,13 @@
+{
+  "appId": "com.yonghokvlee.almuerzo",
+  "appName": "¿Y mi almuerzo?",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

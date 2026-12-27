@@ -1,0 +1,4 @@
+// Prueba ciega: palabras escritas como le saldrían a una persona, sin mirar las listas de la app. node tests/ciega.mjs
+import fs from "node:fs"; import { usar, juzgar, norm, inicial } from "../www/juez.js"; import { letrasIdioma } from "../www/reglas.js";
+const A = process.argv[2] || "ciega", o = JSON.parse(fs.readFileSync(new URL(`fuentes/${A}.json`, import.meta.url)));
+for (const i of Object.keys(o)) { await usar(i); const L = letrasIdioma(i); let b = 0, t = 0; const f = []; for (const [c, ws] of Object.entries(o[i])) for (const w of ws.split(",").map(x => x.trim())) { const l = inicial(norm(w)); if (!L.includes(l)) continue; t++; const r = juzgar(c, l, w); if (/bien|casi/.test(r.r) && !(r.r === "casi" && norm(r.w) !== norm(w) && f.push(`${c}:${w}→${r.w}`))) b++; else if (r.r !== "casi") f.push(`${c}:${w}`); } console.log(i, (b / t * 100).toFixed(1) + `% de ${t} aceptadas ·`, f.join(", ")); }

@@ -1,0 +1,201 @@
+alfredo pasta
+almonds
+anchovies
+apple pie
+applesauce
+asparagus
+avocado toast
+bacon
+bagel
+baked beans
+banana bread
+barbecue
+beans
+beef
+biscuit
+bread
+broccoli
+brownie
+burger
+burrito
+butter
+cake
+candy
+carrots
+cereal
+cheese
+cheeseburger
+cheesecake
+chicken
+chili
+chips
+chocolate
+clam chowder
+cookie
+corn
+cornbread
+crackers
+cupcake
+curry
+dark chocolate
+deviled eggs
+dip
+donut
+doughnut
+duck
+dumplings
+eclair
+egg roll
+eggnog
+eggplant
+eggs
+empanada
+enchilada
+english muffin
+fajitas
+falafel
+fish
+french fries
+french toast
+fried chicken
+fried rice
+frosting
+fruit
+fudge
+garlic bread
+gelatin
+ginger
+granola
+grapes
+gravy
+grilled cheese
+guacamole
+gum
+gumbo
+ham
+hamburger
+hash browns
+honey
+hot chocolate
+hot dog
+hummus
+ice cream
+iced tea
+icing
+instant noodles
+irish stew
+jalapeno
+jam
+jambalaya
+jello
+jelly
+jelly beans
+jerky
+juice
+kale
+kebab
+ketchup
+key lime pie
+kidney beans
+kimchi
+kiwi
+lamb
+lasagna
+lemon pie
+lemonade
+lentils
+lettuce
+lobster
+lollipop
+mac and cheese
+macaroni
+marshmallow
+mashed potatoes
+mayonnaise
+meatballs
+meatloaf
+milk
+milkshake
+muffin
+mushroom
+mustard
+naan
+nachos
+noodles
+nougat
+nuggets
+nutmeg
+nuts
+oatmeal
+oil
+olives
+omelet
+onion
+onion rings
+orange
+orange juice
+oysters
+pancakes
+pasta
+peanut butter
+peas
+pepperoni
+pickle
+pie
+pizza
+popcorn
+pork
+potato
+pretzel
+pudding
+pumpkin pie
+quesadilla
+quiche
+raisins
+ramen
+ravioli
+ribs
+rice
+risotto
+roast beef
+rolls
+salad
+salami
+salmon
+salsa
+sandwich
+sausage
+shrimp
+soup
+spaghetti
+steak
+stew
+strawberry
+sugar
+sushi
+syrup
+taco
+tamales
+tea
+toast
+tofu
+tomato
+tortilla
+tuna
+turkey
+vanilla
+vanilla ice cream
+veal
+vegetable soup
+veggie burger
+veggies
+venison
+vinegar
+waffles
+walnuts
+watermelon
+whipped cream
+white rice
+wings
+wrap
+yogurt

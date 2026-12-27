@@ -1,0 +1,7 @@
+// Dibuja el ícono con el mismo monstruo del juego. node scripts/icono.mjs
+import fs from "node:fs"; import { chromium, servir } from "../tests/util.mjs"; const R = new URL("../", import.meta.url), s = await servir(), b = await chromium.launch(), g = await b.newPage(); await g.goto(s.url + "privacidad.html");
+const pinta = async (n, f, frente) => { const d = await g.evaluate(async ([n, frente]) => { const { tragon, rayos } = await import("./pinta.js"), c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"); x.scale(n / 108, n / 108);
+  if (!frente) { x.beginPath(); x.roundRect(0, 0, 108, 108, frente === 0 ? 0 : 24); x.clip(); x.fillStyle = "#ff8a3d"; x.fillRect(0, 0, 108, 108); rayos(x, 54, 60, 120, .16, 0); }
+  const k = frente ? .25 : .36; x.save(); x.translate(54, frente ? 88 : 112); tragon(x, 0, 0, k, { o: 1, asco: 0, feliz: 1, brinco: 0, mira: [0, .1], dientes: 3, enojo: .3 }, 0); x.restore(); return c.toDataURL("image/png"); }, [n, frente]); fs.writeFileSync(new URL(f, R), Buffer.from(d.split(",")[1], "base64")); };
+for (const [d, k] of Object.entries({ mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 })) { await pinta(48 * k, `android-extra/res/ic-${d}.png`); await pinta(108 * k, `android-extra/res/fg-${d}.png`, true); }
+await pinta(512, "android-extra/play-512.png", 0); await pinta(192, "www/icono.png"); await b.close(); s.close();

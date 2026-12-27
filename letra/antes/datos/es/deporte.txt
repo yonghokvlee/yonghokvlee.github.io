@@ -1,0 +1,339 @@
+acrobacia
+adivinanza
+adivinanzas
+aerobics
+aeromodelismo
+aeróbicos
+aguas abiertas
+ahorcado
+aikido
+ajedrez
+alpinismo
+arco y flecha
+arranca cebollas
+artes marciales
+atletismo
+automovilismo
+avioncito
+bachata
+baile
+balero
+ballet
+baloncesto
+balonmano
+balón prisionero
+barajas
+barrilete
+basket
+basquetbol
+basta
+bádminton
+básquet
+básquetbol
+beisbol
+béisbol
+biatlón
+bicicleta
+bicicross
+billar
+bingo
+blackjack
+bmx
+bobsleigh
+boliche
+bolitas de vidrio
+bolos
+boxeo
+boxeo tailandés
+briscas
+buceo
+cacería
+calistenia
+caminata
+canicas
+canoa
+canopy
+canotaje
+capirucho
+capoeira
+carrera
+carrera de costales
+carrera de obstáculos
+carreras
+carreras de caballos
+carreras de cintas
+carreras de encostalados
+cartas
+casita
+caza
+chamusca
+chamuscas
+charadas
+cheerleading
+ciclismo
+ciclismo de montaña
+ciclismo de ruta
+clavados
+columpio
+conquián
+cricket
+críquet
+crossfit
+crucigrama
+cuatro en línea
+cubilete
+curling
+dados
+damas
+damas chinas
+danza
+dardos
+decatlón
+dominó
+duatlón
+ecuestre
+ejercicio
+el ahorcado
+electrizado
+enanos y gigantes
+enduro
+equitación
+escalada
+escalar
+escondidas
+escondite
+esgrima
+espeleología
+esquí
+esquí acuático
+estafeta
+estatuas
+fisicoculturismo
+flag football
+footing
+fórmula 1
+frisbee
+frontenis
+frontón
+futbol
+futbolito
+futbolín
+futsal
+fútbol
+fútbol americano
+fútbol playa
+fútbol sala
+gallinita ciega
+gato
+gimnasia
+gimnasia artística
+gimnasia olímpica
+gimnasia rítmica
+go
+go kart
+golf
+halterofilia
+handball
+handbol
+hapkido
+hípica
+hockey
+hockey sobre césped
+hockey sobre hielo
+hula hoop
+hula hula
+ironman
+jabalina
+jai alai
+jenga
+jiu jitsu
+jiujitsu
+jockey
+jogging
+judo
+juego de cartas
+juego de mesa
+juego de pelota
+juegos olímpicos
+karate
+karting
+kayak
+kárate
+kendo
+kickboxing
+kitesurf
+kung fu
+laberinto
+lacrosse
+lanzamiento de bala
+lanzamiento de disco
+lanzamiento de jabalina
+lanzamiento de martillo
+levantamiento de pesas
+lotería
+lucha
+lucha grecorromana
+lucha libre
+ludo
+malabares
+maratón
+marcha
+marcha olímpica
+mata tiru tirula
+matado
+media maratón
+memoria
+minigolf
+monopolio
+monopoly
+montañismo
+montar a caballo
+motociclismo
+motocross
+mountain bike
+muay thai
+nado
+nado libre
+nado sincronizado
+naipes
+natación
+natación artística
+natación sincronizada
+netball
+ninjutsu
+oca
+ocho loco
+orientación
+origami
+paddle
+paintball
+palo encebado
+pañuelo
+papi fútbol
+papiroflexia
+paracaidismo
+parapente
+parchís
+parkour
+pasa pasa
+patinaje
+patinaje artístico
+patinaje de velocidad
+patinaje sobre hielo
+patineta
+pádel
+pelota
+pelota maya
+pelota vasca
+pentatlón
+pesas
+pesca
+pesca deportiva
+piedra papel o tijera
+pilates
+pimpón
+ping pong
+piñata
+piragüismo
+pole dance
+policías y ladrones
+polo
+póker
+póquer
+puenting
+quemados
+quiniela
+quinielas
+rafting
+rally
+rapel
+raquetbol
+rayuela
+ráquetbol
+relevos
+remo
+rompecabezas
+ronda
+rugby
+ruleta
+rummikub
+rummy
+saltar cuerda
+salto
+salto alto
+salto con garrocha
+salto con pértiga
+salto de altura
+salto de longitud
+salto largo
+salto triple
+sambo
+sandboard
+scrabble
+senderismo
+serpientes y escaleras
+simón dice
+skateboarding
+skeleton
+snooker
+snorkel
+snowboard
+softball
+softbol
+solitario
+sopa de letras
+spinning
+squash
+stop
+sudoku
+sumo
+surf
+taekwondo
+tangram
+tejo
+teléfono descompuesto
+tenis
+tenis de mesa
+tenta
+tetris
+tiro
+tiro al blanco
+tiro al plato
+tiro con arco
+tiro deportivo
+tobogán
+totito
+trampolín
+trekking
+triatlón
+trivia
+trompo
+trotar
+truco
+tute
+ultimate
+ultimate frisbee
+ultramaratón
+uno
+vela
+veo veo
+videojuegos
+volantín
+voleibol
+voleibol de playa
+voleibol sentado
+volibol
+vóleibol
+vóley
+vóley playa
+vuelo en ala delta
+vuelo libre
+waterpolo
+windsurf
+wrestling
+wushu
+yincana
+yoga
+yoyo
+zancos
+zumba

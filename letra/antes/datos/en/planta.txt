@@ -1,0 +1,152 @@
+acacia
+aloe vera
+amaryllis
+apple tree
+ash tree
+aster
+azalea
+bamboo
+banana tree
+basil
+begonia
+birch
+bluebell
+bonsai
+bougainvillea
+buttercup
+cactus
+carnation
+cedar
+cherry tree
+chrysanthemum
+clover
+corn
+cypress
+daffodil
+dahlia
+daisy
+dandelion
+date palm
+dill
+dogwood
+echinacea
+edelweiss
+eggplant
+elderberry
+elm
+eucalyptus
+evergreen
+fern
+ficus
+fig tree
+fir
+forget-me-not
+foxglove
+freesia
+gardenia
+garlic
+geranium
+ginger
+ginkgo
+gladiolus
+grapevine
+grass
+hemlock
+hemp
+hibiscus
+holly
+honeysuckle
+hosta
+hyacinth
+hydrangea
+ice plant
+impatiens
+indian grass
+indigo
+iris
+ironwood
+ivy
+jacaranda
+jade plant
+japanese maple
+jasmine
+juniper
+kale
+kelp
+kentucky bluegrass
+kudzu
+larch
+laurel
+lavender
+lemon tree
+lettuce
+lilac
+lily
+lotus
+magnolia
+mahogany
+mango tree
+maple
+marigold
+mint
+moss
+mushroom
+narcissus
+nasturtium
+nectarine tree
+nettle
+nightshade
+nutmeg
+oak
+oat
+olive tree
+orange tree
+orchid
+oregano
+palm tree
+pansy
+parsley
+peony
+petunia
+pine
+poinsettia
+poison ivy
+poppy
+ragweed
+redwood
+reed
+rhododendron
+rice
+rose
+rosemary
+rubber tree
+sage
+seaweed
+sequoia
+snapdragon
+spider plant
+spruce
+succulent
+sunflower
+sycamore
+teak
+thistle
+thyme
+tobacco
+tomato plant
+tulip
+tumbleweed
+vanilla
+venus flytrap
+verbena
+veronica
+viburnum
+vine
+violet
+walnut tree
+water lily
+weed
+wheat
+wildflower
+willow
+wisteria

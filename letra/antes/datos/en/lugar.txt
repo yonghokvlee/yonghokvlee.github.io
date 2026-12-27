@@ -1,0 +1,250 @@
+Afghanistan
+Africa
+Alabama
+Alaska
+Albania
+Algeria
+Amsterdam
+Argentina
+Arizona
+Arkansas
+Asia
+Athens
+Atlanta
+Australia
+Austria
+Bahamas
+Baltimore
+Bangkok
+Barcelona
+Beijing
+Belgium
+Berlin
+Bolivia
+Boston
+Brazil
+Brussels
+Buenos Aires
+Bulgaria
+Cairo
+California
+Cambodia
+Canada
+Chicago
+Chile
+China
+Colombia
+Colorado
+Connecticut
+Costa Rica
+Croatia
+Cuba
+Dallas
+Delaware
+Denmark
+Denver
+Detroit
+Dominican Republic
+Dubai
+Dublin
+Ecuador
+Edinburgh
+Egypt
+El Paso
+El Salvador
+England
+Estonia
+Ethiopia
+Europe
+Fiji
+Finland
+Florence
+Florida
+Fort Worth
+France
+Frankfurt
+Fresno
+Geneva
+Georgia
+Germany
+Ghana
+Greece
+Greenland
+Guatemala
+Guyana
+Haiti
+Hamburg
+Hanoi
+Havana
+Hawaii
+Helsinki
+Honduras
+Hong Kong
+Houston
+Hungary
+Iceland
+Idaho
+Illinois
+India
+Indiana
+Indonesia
+Iowa
+Iran
+Iraq
+Ireland
+Israel
+Istanbul
+Italy
+Jacksonville
+Jakarta
+Jamaica
+Japan
+Jersey
+Jerusalem
+Johannesburg
+Jordan
+Juneau
+Kabul
+Kansas
+Kansas City
+Kentucky
+Kenya
+Kiev
+Kuwait
+Kyoto
+Laos
+Las Vegas
+Latvia
+Lebanon
+Lima
+Lisbon
+Lithuania
+London
+Los Angeles
+Louisiana
+Luxembourg
+Madagascar
+Madrid
+Maine
+Malaysia
+Manila
+Maryland
+Massachusetts
+Memphis
+Mexico
+Miami
+Michigan
+Milan
+Minnesota
+Mississippi
+Missouri
+Mongolia
+Montana
+Montreal
+Morocco
+Moscow
+Munich
+Nashville
+Nebraska
+Nepal
+Netherlands
+Nevada
+New Jersey
+New Mexico
+New Orleans
+New York
+New Zealand
+Nicaragua
+Nigeria
+North Carolina
+Norway
+Oakland
+Ohio
+Oklahoma
+Omaha
+Oman
+Oregon
+Orlando
+Osaka
+Oslo
+Ottawa
+Oxford
+Pakistan
+Panama
+Paraguay
+Paris
+Pennsylvania
+Peru
+Philadelphia
+Philippines
+Phoenix
+Pittsburgh
+Poland
+Portland
+Portugal
+Prague
+Puerto Rico
+Qatar
+Quebec
+Raleigh
+Reno
+Rhode Island
+Richmond
+Rio de Janeiro
+Romania
+Rome
+Russia
+Rwanda
+San Antonio
+San Diego
+San Francisco
+Saudi Arabia
+Scotland
+Seattle
+Seoul
+Shanghai
+Singapore
+Somalia
+South Africa
+South Korea
+Spain
+Sweden
+Switzerland
+Sydney
+Syria
+Taiwan
+Tampa
+Tennessee
+Texas
+Thailand
+Tokyo
+Toronto
+Tucson
+Tunisia
+Turkey
+Uganda
+Ukraine
+United Kingdom
+United States
+Uruguay
+Utah
+Valencia
+Vancouver
+Vatican City
+Venezuela
+Venice
+Vermont
+Vienna
+Vietnam
+Virginia
+Wales
+Warsaw
+Washington
+Wellington
+West Virginia
+Winnipeg
+Wisconsin
+Wyoming
+Yemen
+Zambia
+Zimbabwe

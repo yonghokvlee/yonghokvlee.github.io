@@ -1,0 +1,554 @@
+abeja
+abejorro
+abejón
+abulón
+ajolote
+alacrán
+albatros
+alce
+almeja
+alpaca
+ameba
+anaconda
+anchoa
+anguila
+antílope
+araña
+ardilla
+arenque
+armadillo
+asno
+atún
+ave
+avestruz
+avispa
+axolote
+azacuán
+azulejo
+águila
+babosa
+babuino
+bacalao
+bagre
+ballena
+barba amarilla
+barbo
+barracuda
+beagle
+becerro
+berberecho
+bicho
+bisonte
+boa
+borrego
+bóxer
+buey
+buitre
+bulldog
+burro
+butute
+búfalo
+búho
+caballito de mar
+caballito del diablo
+caballo
+cabra
+cabrito
+cabro
+cachalote
+cachorro
+cacomixtle
+cadejo
+caimán
+calamar
+camaleón
+camarón
+camello
+canario
+cangrejito
+cangrejo
+canguro
+cantil
+caracol
+caribú
+carnero
+casampulga
+castor
+cebra
+cenzontle
+cerdo
+chacal
+chango
+chapulín
+cherna
+chihuahua
+chiltote
+chimpancé
+chinche
+chinchilla
+chinchintor
+chivito
+chivo
+chocoyo
+chompipe
+chorcha
+chucho
+chumpipe
+ciempiés
+ciervo
+cigarra
+cigüeña
+cisne
+clarinero
+cobra
+coche
+coche de monte
+cochinilla
+cocodrilo
+codorniz
+colibrí
+comadreja
+comején
+conejillo de indias
+conejo
+coral
+coralillo
+corderito
+cordero
+corvina
+cotorra
+cotuza
+coyote
+cóndor
+cucaracha
+cuche
+cuervo
+culebra
+cusuco
+cutete
+cuy
+danta
+dálmata
+delfín
+diablo de tasmania
+dingo
+dinosaurio
+dodo
+dogo
+dorado
+dóberman
+dragón
+dragón de komodo
+dromedario
+elefante
+elefante marino
+emú
+erizo
+erizo de mar
+escarabajo
+escarabajo pelotero
+escolopendra
+escorpión
+escuerzo
+esmerejón
+esponja
+estornino
+estrella de mar
+esturión
+faisán
+felino
+fénec
+fénix
+flamenco
+flamingo
+foca
+fragata
+frailecillo
+gacela
+galápago
+gallareta
+gallina
+gallito
+gallo
+gamba
+gamo
+ganado
+gansa
+ganso
+garceta
+garrapata
+garrobo
+garza
+gata
+gatito
+gato
+gato de monte
+gavilán
+gaviota
+glotón
+golondrina
+golondrina de mar
+gorgojo
+gorila
+gorrión
+grillo
+guacamaya
+guacamayo
+guajolote
+guanaco
+guapote
+guardabarranco
+guepardo
+gurrión
+gusano
+gusano de seda
+güis
+halcón
+halcón peregrino
+hámster
+hiena
+hipocampo
+hipopótamo
+hormiga
+hormiga león
+huemul
+hurón
+husky
+ibis
+iguana
+iguanodonte
+impala
+inambú
+insecto
+irbis
+isópodo
+jabalí
+jaguar
+jaguarundi
+jaguarundí
+jaiba
+jerbo
+jicotea
+jilguero
+jirafa
+jolote
+jolotillo
+juilín
+jurel
+jute
+kiwi
+koala
+krill
+labrador
+ladilla
+lagarta
+lagartija
+lagarto
+lamprea
+langosta
+langostino
+lapa
+larva
+lechuza
+lenguado
+leona
+leopardo
+león
+león marino
+lémur
+libélula
+liebre
+lince
+lirón
+llama
+lobato
+lobo
+lobo gris
+lobo marino
+lombriz
+lora
+loro
+lubina
+luciérnaga
+macaco
+mamut
+manatí
+mandril
+mantarraya
+mantis
+mantis religiosa
+mapache
+mapachín
+mariposa
+mariquita
+marlín
+marmota
+marrano
+marsopa
+masacuata
+masacuate
+mastín
+mazacuata
+medusa
+mejillón
+merluza
+mero
+mico
+micoleón
+milpiés
+mirlo
+mochuelo
+mojarra
+mono
+mono araña
+mono aullador
+mono capuchino
+morena
+morsa
+mosca
+moscardón
+mosco
+mosquito
+mula
+murciélago
+musaraña
+nandú
+narval
+nauyaca
+nécora
+nigua
+novillo
+nutria
+ñandú
+ñu
+oca
+ocelot
+ocelote
+okapi
+olingo
+onza
+orangután
+orca
+ornitorrinco
+oropéndola
+oruga
+osezno
+oso
+oso de anteojos
+oso hormiguero
+oso negro
+oso panda
+oso pardo
+oso perezoso
+oso polar
+ostión
+ostra
+oveja
+pajuil
+paloma
+panda
+pantera
+pantera negra
+papagayo
+pargo
+pastor alemán
+pato
+pavita
+pavo
+pavo ocelado
+pavo real
+pájaro
+pájaro carpintero
+pecarí
+pelibuey
+pelícano
+pepino de mar
+perca
+percebe
+perdiz
+perezoso
+perica
+perico
+periquito
+perra
+perro
+perro de agua
+perro salchicha
+petirrojo
+pez
+pez dorado
+pez espada
+pez gato
+pez globo
+pez león
+pez martillo
+pez payaso
+pez vela
+picaflor
+pichón
+pijije
+pijuy
+pingüino
+piojo
+piraña
+pirarucú
+pitbull
+pitón
+pizote
+platija
+polilla
+pollito
+pollo
+poni
+poodle
+potrillo
+potro
+puerco
+puerco espín
+puercoespín
+pug
+pulga
+pulgón
+pulpo
+puma
+quebrantahuesos
+quelonio
+quetzal
+quetzalcoatlus
+quetzalillo
+quimera
+quirquincho
+quíscalo
+quokka
+rana
+rana arborícola
+ranita
+rapaz
+rape
+rata
+ratoncito
+ratón
+raya
+reinita
+renacuajo
+reno
+reptil
+res
+rémora
+rinoceronte
+roedor
+ronrón
+rottweiler
+rotweiler
+róbalo
+ruiseñor
+sabandija
+salamandra
+salamanquesa
+salmón
+saltamontes
+san bernardo
+sanate
+sanguijuela
+sapillo
+sapito
+sapo
+saraguate
+saraguato
+sardina
+saurópodo
+semental
+sepia
+serpiente
+serpiente de cascabel
+sierra
+sinsonte
+suricata
+surucuá
+tacuacín
+tacuazín
+talapate
+talapo
+talconete
+taltuza
+tapacaminos
+tapir
+tarántula
+tábano
+tecolote
+tejón
+tentenelaire
+tepescuintle
+tepezcuintle
+tepocate
+termita
+ternera
+ternero
+terrier
+tiburón
+tiburón ballena
+tiburón martillo
+tigre
+tigrillo
+tijereta
+tijerilla
+tilapia
+tiranosaurio
+tiranosaurio rex
+tlacuache
+toche
+topo
+tordo
+toro
+torogoz
+tortolita
+tortuga
+tortuga marina
+tórtola
+tritón
+trucha
+tucán
+tuza
+uapití
+unicornio
+uro
+urogallo
+urraca
+vaca
+vampiro
+vaquita
+vaquita marina
+velociraptor
+venadito
+venado
+vencejo
+verraco
+vicuña
+vieira
+vieja
+visón
+viuda negra
+vizcacha
+víbora
+víbora barba amarilla
+víbora de cascabel
+wombat
+xolo
+xoloitzcuintle
+yacaré
+yaguareté
+yaguarundí
+yak
+yegua
+yeguada
+zanate
+zancudo
+zarigüeya
+zángano
+zompopo
+zompopo de mayo
+zopilote
+zorra
+zorrillo
+zorro
+zorzal
