@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
-import { Enlace, Icono, Opciones, T, todo } from './base';
+import { Compartir, Enlace, Icono, Opciones, T, todo } from './base';
 import { galonDe, limpio, montoDe, rindeDe, type Prefs } from './datos';
 import { fecha, numero, plata, q, veredicto, type Comb, type Datos } from './logica';
 import { C, F, M } from './tema';
@@ -21,15 +21,16 @@ export function Calcular({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; 
   // El aviso va debajo del campo que hay que corregir
   const falta = (id: string, texto = t.falta) => <T testID={`falta-${id}`} accessibilityLiveRegion="polite" style={s.falta}>{texto}</T>;
   return <View testID="calcular" style={s.todo}>
+    <View style={{ paddingBottom: 10 }}><Opciones activa={p.cuenta} elegir={(cuenta) => cambiar({ cuenta })} lista={[{ k: 0, id: 'cuenta-0', texto: t.cuentaDinero }, { k: 1, id: 'cuenta-1', texto: t.cuentaViaje }]} /></View>
     <Opciones<Comb> activa={p.comb} elegir={(comb) => { cambiar({ comb }); }} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
     <Campo id="calc-precio" rotulo={`${t.conPrecio}, ${(p.servicio === 'c' ? t.completo : t.auto).toLowerCase()}`} antes="Q" valor={texto} poner={poner} alSalir={() => { if (propio !== null && precio) poner(precio.toFixed(2)); }} />
     {!precio ? falta('calc-precio', t.precioMal) : <T testID="calc-fecha" style={s.gris}>{propio === null ? t.calcFecha(fecha(v.fecha, p.idioma)) : t.loUsual(q(v.techo))}</T>}
     <Campo id="calc-rinde" rotulo={t.rinde} despues={t.porGal} valor={rinde} poner={(x) => { setRinde(x); const n = numero(x); if (n >= 1 && n <= 400) cambiar({ rinde: n }); }} alSalir={() => { if (r) setRinde(String(r)); }} />
     {!r ? falta('calc-rinde', t.rindeMal) : <T aria-hidden={!!p.rinde} style={[s.gris, !!p.rinde && { opacity: 0 }]}>{t.rindeNota}</T>}
-    <T accessibilityRole="header" style={s.titulo}>{t.alcanza}</T>
+    {p.cuenta === 0 ? <><T accessibilityRole="header" style={s.titulo}>{t.alcanza}</T>
     <Campo id="calc-dinero" rotulo={t.dinero} antes="Q" valor={dinero} poner={(x) => cambiar({ dinero: x })} />
     {!montoDe(dinero) && falta('calc-dinero', t.montoMal)}
-    {gal && r ? <View accessibilityLiveRegion="polite" style={s.resultado}><T style={s.claro}>{t.alcanzaPara}</T><T testID="calc-km" style={s.grande}>{t.resKm(Math.round(gal * r).toLocaleString('en-US'))}</T><T testID="calc-galones" style={s.claro}>{t.resGal(miles(gal))}</T></View> : null}
+    {gal && r ? <View accessibilityLiveRegion="polite" style={s.resultado}><T style={s.claro}>{t.alcanzaPara}</T><T testID="calc-km" style={s.grande}>{t.resKm(Math.round(gal * r).toLocaleString('en-US'))}</T><T testID="calc-galones" style={s.claro}>{t.resGal(miles(gal))}</T></View> : null}</> : <>
     <T accessibilityRole="header" style={s.titulo}>{t.viaje}</T>
     <Campo id="calc-viaje" rotulo={t.km} despues="km" valor={km} poner={(x) => cambiar({ km: x })} />
     {!kms && falta('calc-viaje', t.kmMal)}
@@ -39,7 +40,8 @@ export function Calcular({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; 
         <Pressable testID="entre-menos" accessibilityRole="button" accessibilityLabel={`${t.entre2} -1`} disabled={entre < 2} onPress={() => cambiar({ entre: entre - 1 })} style={[s.paso, entre < 2 && { opacity: 0.35 }]}><Icono de="menos" color={C.blanco} /></Pressable>
         <T testID="entre" style={[s.claro, { minWidth: 28, textAlign: 'center', fontFamily: F.fuerte }]}>{entre}</T>
         <Pressable testID="entre-mas" accessibilityRole="button" accessibilityLabel={`${t.entre2} +1`} disabled={entre > 19} onPress={() => cambiar({ entre: entre + 1 })} style={s.paso}><Icono de="mas" color={C.blanco} /></Pressable></View>
-      {entre > 1 && <T testID="cada-uno" style={[s.claro, { fontFamily: F.fuerte, fontSize: 22, lineHeight: 28 }]}>{t.cadaUno(plata((viaje * precio) / entre))}</T>}</View> : null}
+      {entre > 1 && <T testID="cada-uno" style={[s.claro, { fontFamily: F.fuerte, fontSize: 22, lineHeight: 28 }]}>{t.cadaUno(plata((viaje * precio) / entre))}</T>}
+      <Compartir testID="mandar-viaje" estilo="claro" texto={t.compartir} copiado={t.copiado} mensaje={() => `${t.mensajeViaje(km, plata(viaje * precio))}${entre > 1 ? `, ${t.cadaUno(plata((viaje * precio) / entre))}` : ''}`} /></View> : null}</>}
   </View>;
 }
 const s = StyleSheet.create({

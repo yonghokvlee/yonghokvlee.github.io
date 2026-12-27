@@ -26,7 +26,7 @@ function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
   const tramo = (est: boolean) => l.slice(1).map((o, k) => (o.est === est ? `M${x(l[k].f).toFixed(1)} ${y(l[k].v).toFixed(1)} L${x(o.f).toFixed(1)} ${y(o.v).toFixed(1)}` : '')).join(' ');
   const lineas = [piso, (piso + techo) / 2, techo], corta = (f: string) => fecha(f, p.idioma, f.slice(0, 4) !== hoy.f.slice(0, 4));
   return <View testID="grafica">
-    {p.servicio === 'c' ? <T style={s.linea}>{sel === null ? <T testID="grafica-fecha" style={s.linea}>{t.promedio(p.dep)}</T> : <T testID="grafica-fecha" style={s.linea}>{`${t.promedio(p.dep)}, ${a.est ? t.estimadoAl(corta(a.f)) : corta(a.f)}: ${q(a.v)}`}</T>}</T>
+    {p.servicio === 'c' ? <T style={s.linea}>{sel === null ? <T testID="grafica-fecha" style={s.linea}>{t.promedio(p.dep)}</T> : <T testID="grafica-fecha" style={s.linea}>{`${t.auto}, ${a.est ? t.estimadoAl(corta(a.f)) : corta(a.f)}: ${q(a.v)}`}</T>}</T>
       : <Rotulo id="grafica" valor={a.v} texto={`${t.promedio(p.dep)}, ${a.est ? t.estimadoAl(corta(a.f)) : corta(a.f)}`} />}
     <View testID="grafica-toque" accessible accessibilityRole="adjustable" accessibilityLabel={t.tocaGrafica} accessibilityValue={{ text: `${corta(a.f)}, ${q(a.v)}` }} accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => setSel(Math.max(0, Math.min(l.length - 1, i + (e.nativeEvent.actionName === 'increment' ? 1 : -1))))}
@@ -68,7 +68,7 @@ const s = StyleSheet.create({
   moneda: { fontFamily: F.fuerte, fontSize: 32, lineHeight: 60, color: C.ambar, letterSpacing: 4 },
   numero: { fontFamily: F.bomba, fontSize: 40, lineHeight: 60, letterSpacing: 0, color: C.ambar },
   rotulo: { flex: 1, fontSize: 17, lineHeight: 21, color: C.tenue },
-  eje: { fontSize: 14, lineHeight: 18, color: C.tenue },
+  eje: { fontSize: 15, lineHeight: 18, color: C.blanco },
   meses: { position: 'absolute', bottom: 0, left: 0, flexDirection: 'row', justifyContent: 'space-between' },
   fuerte: { fontFamily: F.fuerte, fontSize: 21, lineHeight: 27, color: C.blanco, marginTop: 4 },
   linea: { fontSize: 17, lineHeight: 22, color: C.tenue, marginTop: 2 },

@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type ViewInstance } from 'react-native';
 import { useAtras } from './atras';
 import type { Seccion } from './Barra';
-import { Boton, Icono, Opciones, T, Tapa, todo } from './base';
+import { Boton, Compartir, Icono, Opciones, T, Tapa, todo } from './base';
 import { galDe, galonDe, limpio, montoDe, nombreGas, type Cargas, type Prefs } from './datos';
-import { contra, fecha, hoyEs, nombreDe, otroMes, nombreMes, pagado, plata, porGal, porFecha, porMes, q, resumen, usualAl, usualDe, type Carga, type Comb, type Datos, type Servicio } from './logica';
+import { contra, fecha, frescura, hoyEs, nombreDe, otroMes, nombreMes, pagado, plata, porGal, porFecha, porMes, q, resumen, usualAl, usualDe, veredicto, type Carga, type Comb, type Datos, type Servicio } from './logica';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
 /** Lo gastado en el mes y cada carga. Tocar una la abre para corregir lo pagado o borrarla. */
 export function MisCargas({ d, p, t, cargas, ir, asomar, foco, alRodar }: { foco: number; alRodar: { current: (() => void) | null }; d: Datos; p: Prefs; t: Textos; cargas: Cargas; ir: (x: Seccion, nota?: number) => void; asomar: (x: ViewInstance) => void }) {
-  const [abierta, setAbierta] = useState(0), [alMonto, setAlMonto] = useState(false), [v, setV] = useState({ est: '', precio: '', monto: '' }), [antes, setAntes] = useState<Carga | null>(null), [era, setEra] = useState({ f: '', mes: false, barras: false }), { borradas } = cargas, lista = abierta ? [...cargas.lista].sort((a, b) => porFecha(a.id === abierta ? { ...a, f: era.f } : a, b.id === abierta ? { ...b, f: era.f } : b)) : cargas.lista, m = resumen(lista, hoyEs(Date.now())), meses = porMes(lista, hoyEs(Date.now())), tope = Math.max(1, ...meses.map((x) => x.total)), alto = m.dif > Math.max(0.25, m.gal * 0.2 + 0.01 * m.n), bajo = m.dif <= -Math.max(0.25, m.gal * 0.05), panel = useRef<ViewInstance>(null);
+  const [abierta, setAbierta] = useState(0), [alMonto, setAlMonto] = useState(false), [nueva, setNueva] = useState(0), [v, setV] = useState({ est: '', precio: '', monto: '' }), [antes, setAntes] = useState<Carga | null>(null), [era, setEra] = useState({ f: '', mes: false, barras: false }), { borradas } = cargas, lista = abierta ? [...cargas.lista].sort((a, b) => porFecha(a.id === abierta ? { ...a, f: era.f } : a, b.id === abierta ? { ...b, f: era.f } : b)) : cargas.lista, m = resumen(lista, hoyEs(Date.now())), meses = porMes(lista, hoyEs(Date.now())), tope = Math.max(1, ...meses.map((x) => x.total)), alto = m.dif > Math.max(0.25, m.gal * 0.2 + 0.01 * m.n), bajo = m.dif <= -Math.max(0.25, m.gal * 0.05), panel = useRef<ViewInstance>(null);
   useEffect(() => { if (!abierta) return; const x = setTimeout(() => { if (panel.current) asomar(panel.current); }, 50); return () => clearTimeout(x); }, [abierta]);
   useAtras(!!abierta, () => setAbierta(0));
   // Con una nota abierta, ni el orden ni el resumen de arriba cambian de lugar: moverían los campos bajo el dedo
@@ -22,10 +22,16 @@ export function MisCargas({ d, p, t, cargas, ir, asomar, foco, alRodar }: { foco
   // Lo borrado hace poco se ve entero, para poder recuperar también lo que se borró antes
   const deshacer = (en: number) => borradas.slice(-3).reverse().map((b, i) => (lugar(b) === en ? <View key={b.id} style={s.fila}><T style={{ flex: 1, minWidth: 0 }}>{t.borraste(`${nombreGas(b, t)}, ${fecha(b.f, p.idioma, b.f.slice(0, 4) !== hoy.slice(0, 4))}, ${b.gal ? plata(pagado(b)) : `${t.visto.toLowerCase()} ${q(b.precio)}`}`)}</T><Pressable testID={i ? `deshacer-${i}` : 'deshacer'} accessibilityRole="button" onPress={() => cargas.devolver(b)} style={s.enlace}><T style={s.enlaceT}>{t.deshacer}</T></Pressable></View> : null));
   const abrir = (x: Carga) => { setAbierta(abierta === x.id ? 0 : x.id); setAntes(x); setEra({ f: x.f, mes: hayMes, barras: hayBarras }); setV({ est: x.est ?? '', precio: x.precio.toFixed(2), monto: x.gal ? pagado(x).toFixed(2) : '' }); };
+  // Volver a echar en el mismo lugar copia la nota con fecha de hoy y la abre, para cambiar solo lo que fue distinto
+  const repetir = ({ id: _, f: __, justo: ___, ...x }: Carga) => {
+    const dep = x.dep ?? p.dep, justo = frescura(d, Date.now()).estado === 'viejo' ? 0 : veredicto(d, { dep, mun: x.mun }, x.comb, x.serv ?? 'a', x.precio).techo, id = cargas.anotar({ ...x, justo });
+    setNueva(id); setAlMonto(false); abrir({ ...x, id, justo, f: hoy });
+  };
   // Desde Hoy se llega con la nota ya abierta
   useEffect(() => { const x = lista.find((y) => y.id === foco); if (x) abrir(x); }, []);
   // El mismo tope que en «¿Está caro?»: más de 35 % lejos de lo usual es un dedazo
   const loco = (x: Carga, y: string) => x.justo > 0 && Math.abs(galonDe(y) / x.justo - 1) > 0.35, vale = (x: Carga, y: string) => (loco(x, y) ? 0 : galonDe(y));
+  const delMes = lista.filter((x) => x.gal && x.f.slice(0, 7) === hoy.slice(0, 7));
   const falta = (id: string, texto: string) => <T testID={`falta-${id}`} accessibilityLiveRegion="polite" style={[s.gris, { color: C.alto }]}>{texto}</T>;
   // Un cero es lo mismo que dejarlo vacío: solo precio visto
   const nada = (y: string) => /^0*$/.test(y);
@@ -54,7 +60,7 @@ export function MisCargas({ d, p, t, cargas, ir, asomar, foco, alRodar }: { foco
       </Pressable>
       {abierta === x.id && <View ref={panel} style={s.abierta}>
         {/* Desde Hoy se llega aquí tocando la gasolinera: quien volvió a echar no debe escribir encima de la carga anterior */}
-        {x.gal > 0 && <View testID="es-vieja" style={[s.fila, { flexWrap: 'wrap', justifyContent: 'space-between' }]}><T style={{ fontFamily: F.fuerte }}>{t.corrigiendo(fecha(x.f, p.idioma))}</T><Pressable testID="otra-carga" accessibilityRole="button" onPress={() => ir('revisar', -1)} style={s.enlace}><T style={s.enlaceT}>{t.otraCarga}</T></Pressable></View>}
+        {x.gal > 0 && <View testID="es-vieja" style={[s.fila, { flexWrap: 'wrap', justifyContent: 'space-between' }]}><T style={{ fontFamily: F.fuerte }}>{nueva === x.id ? t.notaNueva : t.corrigiendo(fecha(x.f, p.idioma))}</T>{nueva !== x.id && <Pressable testID="otra-carga" accessibilityRole="button" onPress={() => repetir(x)} style={s.enlace}><T style={s.enlaceT}>{t.otraCarga}</T></Pressable>}</View>}
         <Opciones<Comb> activa={x.comb} elegir={(comb) => cambia(x, { comb })} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `nota-comb-${c}`, texto: t.comb[c] }))} />
         <Opciones<Servicio> activa={x.serv ?? 'a'} elegir={(serv) => cambia(x, { serv })} lista={[{ k: 'a', id: 'nota-serv-a', texto: t.auto }, { k: 'c', id: 'nota-serv-c', texto: t.completo }]} />
         {([['est', t.gasolinera], ['precio', t.conPrecio], ['monto', t.pague]] as const).map(([k, rotulo]) => <View key={k}><View style={[s.fila, k === 'est' && { flexDirection: 'column', alignItems: 'stretch', gap: 4 }]}>
@@ -69,7 +75,7 @@ export function MisCargas({ d, p, t, cargas, ir, asomar, foco, alRodar }: { foco
         <T testID="solo" style={s.gris}>{t.seGuarda}</T>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Boton testID="cerrar-nota" fuerte texto={t.cerrar} onPress={() => setAbierta(0)} /><Pressable testID="quitar" accessibilityRole="button" onPress={() => { cargas.borrar(x); setAbierta(0); }} style={s.enlace}><T style={s.enlaceT}>{t.quitar}</T></Pressable></View>
       </View>}
-    </View>)}{deshacer(-1)}<View style={[s.fila, { marginVertical: 18 }]}><Boton testID="otra-nota" fuerte texto={t.marcarUno} onPress={() => ir('revisar', -1)} /></View></View><Tapa de={`nota${abierta}`} />
+    </View>)}{deshacer(-1)}<View style={[s.fila, { marginVertical: 18 }]}><Boton testID="otra-nota" fuerte texto={t.marcarUno} onPress={() => ir('revisar', -1)} /></View>{delMes.length > 0 && <Compartir testID="mandar-mes" texto={t.mandarMes} copiado={t.copiado} mensaje={() => [`${t.esteMes}: ${plata(m.total)}, ${t.gastado(m.n, String(m.gal))}`, ...delMes.map((x) => `${fecha(x.f, p.idioma)}, ${nombreGas(x, t)}, ${t.comb[x.comb]} ${q(x.precio)}, ${plata(pagado(x))}`)].join('\n')} />}</View><Tapa de={`nota${abierta}`} />
   </View>;
 }
 const s = StyleSheet.create({

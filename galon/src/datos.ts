@@ -11,8 +11,8 @@ export const URL_PRIVACIDAD = 'https://yonghokvlee.github.io/galon/tienda/privac
 /** La página del Ministerio de donde salen los precios. */
 export const FUENTE = 'https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-downstream/precios-combustible-nacionales/';
 const K_DATOS = 'galon:datos', K_PREFS = 'galon:prefs', K_CARGAS = 'galon:cargas';
-export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; auto: number; tanques: Record<number, number>; elegido: boolean; visto: boolean; rinde: number; avisos: boolean; area: string; dinero: string; km: string; entre: number; propio: { x: string; de: string } | null };
-const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, auto: 12, tanques: {}, elegido: false, visto: false, rinde: 0, avisos: false, area: '', dinero: '100', km: '100', entre: 1, propio: null };
+export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; auto: number; tanques: Record<number, number>; elegido: boolean; visto: boolean; rinde: number; avisos: boolean; area: string; dinero: string; km: string; entre: number; /** Qué cuenta se ve en Calcular: 0, para cuánto alcanza; 1, un viaje. */ cuenta: 0 | 1; propio: { x: string; de: string } | null };
+const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, auto: 12, tanques: {}, elegido: false, visto: false, rinde: 0, avisos: false, area: '', dinero: '100', km: '100', entre: 1, cuenta: 0, propio: null };
 export const TANQUE = { min: 1, max: 200 };
 /** Tamaños aproximados para empezar; se ajustan galón por galón en los ajustes. */
 export const AUTOS = [['moto', 3], ['carro', 12], ['pickup', 18], ['camion', 50]] as const;
@@ -57,7 +57,7 @@ export function usePrefs() {
         idioma: ['es', 'en', 'ko'].includes(x?.idioma) ? x.idioma : delTelefono(),
         dep: hay ? x.dep : INICIAL.dep, mun: hay ? x.mun : INICIAL.mun,
         comb: [0, 1, 2].includes(x?.comb) ? x.comb : INICIAL.comb,
-        elegido: x?.elegido === true, rinde: x?.rinde > 0 && x?.rinde <= 400 ? x.rinde : 0, avisos: x?.avisos === true, entre: x?.entre >= 1 && x?.entre <= 20 ? Math.round(x.entre) : 1, visto: x?.visto === true || (x?.visto === undefined && x?.elegido === true), area: typeof x?.area === 'string' ? x.area : '', dinero: typeof x?.dinero === 'string' ? x.dinero : INICIAL.dinero, km: typeof x?.km === 'string' ? x.km : INICIAL.km, propio: typeof x?.propio?.x === 'string' ? x.propio : null,
+        elegido: x?.elegido === true, rinde: x?.rinde > 0 && x?.rinde <= 400 ? x.rinde : 0, avisos: x?.avisos === true, entre: x?.entre >= 1 && x?.entre <= 20 ? Math.round(x.entre) : 1, cuenta: x?.cuenta === 1 ? 1 : 0, visto: x?.visto === true || (x?.visto === undefined && x?.elegido === true), area: typeof x?.area === 'string' ? x.area : '', dinero: typeof x?.dinero === 'string' ? x.dinero : INICIAL.dinero, km: typeof x?.km === 'string' ? x.km : INICIAL.km, propio: typeof x?.propio?.x === 'string' ? x.propio : null,
         servicio: x?.servicio === 'c' ? 'c' : 'a',
         tanque, auto: AUTOS.some(([, g]) => g === x?.auto) ? x.auto : autoDe(tanque), tanques: x?.tanques && typeof x.tanques === 'object' ? x.tanques : {},
       });

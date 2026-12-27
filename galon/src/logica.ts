@@ -117,9 +117,9 @@ export function usualAl(d: Datos, x: Carga, f: string): number {
   return x.justo ? r2(x.justo + de(f) - de(x.f)) : 0;
 }
 /** Las gasolineras que anotó la persona en este departamento, de la más barata a la más cara contra lo usual del día en que vio cada precio. Las de más de dos semanas antes que la última van al final y no compiten: verlas arriba con un precio más alto confundía. */
-export function mias(d: Datos, dep: string, l: Carga[], c: Comb, s: Servicio): { id: number; est: string; precio: number; f: string; dif: number; vieja: boolean }[] {
-  const r = new Map<string, { id: number; est: string; precio: number; f: string; dif: number }>();
-  for (const x of [...l].sort(porFecha)) if (x.est !== undefined && !x.supuesto && esDe(d, dep, x) && x.justo && x.comb === c && (x.serv ?? s) === s && !r.has(sinTilde(x.est))) r.set(sinTilde(x.est), { id: x.id, est: x.est, precio: x.precio, f: x.f, dif: r2(x.precio - x.justo) });
+export function mias(d: Datos, dep: string, l: Carga[], c: Comb, s: Servicio): { id: number; est: string; mun?: string; precio: number; f: string; dif: number; vieja: boolean }[] {
+  const r = new Map<string, { id: number; est: string; mun?: string; precio: number; f: string; dif: number }>();
+  for (const x of [...l].sort(porFecha)) if (x.est !== undefined && !x.supuesto && esDe(d, dep, x) && x.justo && x.comb === c && (x.serv ?? s) === s && !r.has(sinTilde(x.est))) r.set(sinTilde(x.est), { id: x.id, est: x.est, mun: x.mun, precio: x.precio, f: x.f, dif: r2(x.precio - x.justo) });
   const l2 = [...r.values()], u = Math.max(...l2.map((x) => Date.parse(x.f)));
   return l2.map((x) => ({ ...x, vieja: u - Date.parse(x.f) > 14 * 864e5 })).sort((a, b) => Number(a.vieja) - Number(b.vieja) || a.dif - b.dif);
 }

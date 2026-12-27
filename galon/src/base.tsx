@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
+import { Linking, Platform, Pressable, Share, StyleSheet, Text, View, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { C, F } from './tema';
 /** En coreano la línea se corta entre palabras, no en medio de una: un carácter invisible une las sílabas. */
@@ -38,6 +38,12 @@ export const Renglon = ({ texto, onPress, testID, url }: { texto: string; testID
   const dentro = <><T style={{ flex: 1 }}>{texto}</T><Icono de="derecha" tam={20} color={C.gris} /></>;
   return url ? <Enlace url={url} testID={testID} style={s.renglon}>{dentro}</Enlace> : <Pressable testID={testID} accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.renglon, pressed && { opacity: 0.6 }]}>{dentro}</Pressable>;
 };
+/** Manda un texto por donde la persona quiera. Si el navegador no sabe compartir, lo copia y lo dice. */
+export function Compartir({ texto, testID, mensaje, copiado, estilo }: { texto: string; testID: string; mensaje: () => string; copiado: string; estilo?: 'claro' }) {
+  const [ya, setYa] = useState(false), rotulo = ya ? copiado : texto;
+  const mandar = () => { const message = mensaje(); setYa(false); Share.share({ message }).catch((e: { name?: string }) => { if (Platform.OS === 'web' && e?.name !== 'AbortError') navigator.clipboard?.writeText(message).then(() => setYa(true)).catch(() => {}); }); };
+  return estilo ? <Pressable testID={testID} accessibilityRole="button" onPress={mandar} style={{ minHeight: 44, minWidth: 88, justifyContent: 'center', alignSelf: 'flex-start' }}><T style={{ color: C.blanco, textDecorationLine: 'underline' }}>{rotulo}</T></Pressable> : <Renglon testID={testID} texto={rotulo} onPress={mandar} />;
+}
 /** Abre una página fuera de la app. En la web es un enlace de verdad, para que el navegador no lo bloquee. */
 export const Enlace = ({ url, testID, style, children }: { url: string; testID: string; style?: StyleProp<ViewStyle>; children: ReactNode }) => <Pressable testID={testID} accessibilityRole="link" style={style} {...(Platform.OS === 'web' ? { href: url, hrefAttrs: { target: '_blank', rel: 'noopener' } } : { onPress: () => { Linking.openURL(url).catch(() => {}); } })}>{children}</Pressable>;
 /** Un precio con los segmentos apagados detrás, como en la bomba. */

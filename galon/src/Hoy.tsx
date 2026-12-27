@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Seccion } from './Barra';
-import { Bomba, Boton, Enlace, Flecha, Icono, Opciones, Renglon, T } from './base';
+import { Bomba, Boton, Compartir, Enlace, Flecha, Icono, Opciones, Renglon, T } from './base';
 import { nombreGas, rindeDe, type Cargas, type Prefs } from './datos';
 import { useAtras } from './atras';
 import { dondeEstoy } from './donde';
@@ -65,7 +65,7 @@ export function Hoy({ d, sinRed, bajar, p, t, cambiar, cargas, ir, rodar }: { ro
     <View style={[s.cuerpo, { paddingTop: 6, paddingBottom: 18 }]}>
       {!enCapital && !viejo && <Renglon testID="cerca-mapa" texto={t.verMapa} url={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`gasolineras en ${p.mun}, ${p.dep}, Guatemala`)}`} />}
       {p.dep !== 'Guatemala' && !viejo && <Renglon testID="a-capital" texto={aCapital ? t.verDepto(nombreDe(d, p)) : t.verCapital} onPress={() => { setACapital(!aCapital); cambiar({ area: '' }); ir('hoy'); }} />}
-      {!viejo && <Renglon testID="compartir" texto={t.compartir} onPress={() => { Share.share({ message: t.mensaje(t.comb[p.comb], l.mun, q(v.limite), fecha(v.fecha, p.idioma)) }).catch(() => {}); }} />}
+      {!viejo && <Compartir testID="compartir" texto={t.compartir} copiado={t.copiado} mensaje={() => t.mensaje(t.comb[p.comb], l.mun, q(v.limite), fecha(v.fecha, p.idioma))} />}
       {viejo && <Renglon testID="ir-precios-viejos" texto={t.verGrafica} onPress={() => ir('precios')} />}
     </View>
   </View>;
@@ -132,7 +132,7 @@ function Eran({ d, p, t, lista }: { d: Datos; p: Prefs; t: Textos; lista: Estaci
 function Vecinos({ d, p, t, verCapital }: { d: Datos; p: Prefs; t: Textos; verCapital: () => void }) {
   const [todos, setTodos] = useState(false), de = (si: boolean) => vecinos(d, p.dep, p.comb, p.servicio, Date.now(), si, veredicto(d, p, p.comb, p.servicio, 30).techo), { fecha: f, lista } = de(todos), nota = (x: { dif: number }) => Math.abs(x.dif) * p.tanque >= minimo(p.tanque), ver = todos ? lista : lista.filter(nota);
   return ver.length || de(true).lista.length ? <View testID="vecinos" style={{ marginBottom: 20 }}><T accessibilityRole="header" style={s.titulo}>{t.salis}</T>{!ver.length && <T>{t.vecinosIgual}</T>}
-    {ver.map((x, i) => <Pressable key={x.dep} testID={`vecino-${i}`} disabled={!x.enLista} accessibilityRole={x.enLista ? 'button' : undefined} onPress={verCapital} style={s.estacion}><View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{x.dep === 'Guatemala' ? t.laCapital : x.dep}</T><T style={s.gris}>{x.enLista ? t.llenaLista(q(x.precio)) : !nota(x) ? t.llenaIgual : x.dif < 0 ? t.llenaAlla : t.llenaAqui}</T></View><View style={{ alignItems: 'flex-end' }}><T style={[s.precio, { color: !nota(x) ? C.tinta : x.dif < 0 ? C.bajo : C.alto }]}>{!nota(x) ? '' : x.dif < 0 ? t.miaMenos(q(x.dif * p.tanque)) : t.miaMas(q(x.dif * p.tanque))}</T>{nota(x) && <T style={s.gris}>{t.porTanque}</T>}</View>{x.enLista && <Icono de="derecha" tam={20} color={C.gris} />}</Pressable>)}
+    {ver.map((x, i) => <Pressable key={x.dep} testID={`vecino-${i}`} disabled={!x.enLista} accessibilityRole={x.enLista ? 'button' : undefined} onPress={verCapital} style={s.estacion}><View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{x.dep === 'Guatemala' ? t.laCapital : x.dep}</T><T style={s.gris}>{x.enLista ? t.llenaCapital(q(x.precio), q(veredicto(d, { dep: 'Guatemala', mun: 'Guatemala' }, p.comb, p.servicio, 30).techo)) : !nota(x) ? t.llenaIgual : x.dif < 0 ? t.llenaAlla : t.llenaAqui}</T></View><View style={{ alignItems: 'flex-end' }}><T style={[s.precio, { color: !nota(x) ? C.tinta : x.dif < 0 ? C.bajo : C.alto }]}>{!nota(x) ? '' : x.dif < 0 ? (x.enLista ? t.hastaMenos : t.miaMenos)(q(x.dif * p.tanque)) : t.miaMas(q(x.dif * p.tanque))}</T>{nota(x) && <T style={s.gris}>{t.porTanque}</T>}</View>{x.enLista && <Icono de="derecha" tam={20} color={C.gris} />}</Pressable>)}
     <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="todos-deptos" texto={todos ? t.verMenos : t.verDeptos} onPress={() => setTodos(!todos)} /></View>
     {ver.length > 0 && <T style={[s.gris, { marginTop: 8 }]}>{t.salisSub(fecha(f, p.idioma), p.tanque, p.servicio === 'c')}</T>}</View> : null;
 }
@@ -146,7 +146,7 @@ function Mias({ d, p, t, cargas, ir }: { d: Datos; p: Prefs; t: Textos; cargas: 
   const l = mias(d, p.dep, cargas.lista, p.comb, p.servicio).slice(0, 6), nuevas = l.filter((x) => !x.vieja), vista = (x: { dif: number }) => (contra(x.dif) ? x.dif : 0), entre = nuevas.length > 1 ? (vista(nuevas.at(-1)!) - vista(nuevas[0])) * p.tanque : 0, mias0 = cargas.lista.some((x) => x.est !== undefined && esDe(d, p.dep, x)), mismoDia = l.length > 1 && l.every((x) => x.f === l[0].f);
   return <View testID="mias" style={{ marginBottom: 20 }}>
     <T accessibilityRole="header" style={s.titulo}>{l.length ? t.mias : t.miasVacia}</T><T style={l.length ? s.gris : undefined}>{!l.length ? (mias0 ? t.miasOtras : t.miasVaciaSub) : mismoDia ? t.miasOrden : t.miasSub(p.tanque)}</T>{entre >= SE_NOTA && <T testID="mias-gana" style={{ fontFamily: F.fuerte, marginTop: 6 }}>{t.miasGana(nombreGas(l[0], t), q(entre), nombreGas(nuevas.at(-1)!, t))}</T>}
-    {l.map((x, i) => { const n = x.dif * p.tanque, k = contra(x.dif); return <Pressable key={x.est} testID={`mia-${i}`} accessibilityRole="button" onPress={() => ir('cargas', x.id)} style={s.estacion}><View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{nombreGas(x, t)}</T><T style={[s.gris, !mismoDia && { color: k < 0 ? C.bajo : k ? C.alto : C.gris }]}>{fecha(x.f, p.idioma)}{mismoDia ? '' : `, ${k < 0 ? t.enTanque(t.miaMenos(q(n))) : k ? t.enTanque(t.miaMas(q(n))) : t.miaIgual.toLowerCase()}`}</T></View><T style={s.precio}>{q(x.precio)}</T><Icono de="derecha" tam={20} color={C.gris} /></Pressable>; })}
+    {l.map((x, i) => { const n = x.dif * p.tanque, k = contra(x.dif); return <Pressable key={x.est} testID={`mia-${i}`} accessibilityRole="button" onPress={() => ir('cargas', x.id)} style={s.estacion}><View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{nombreGas(x, t)}</T><T style={[s.gris, !mismoDia && !x.vieja && { color: k < 0 ? C.bajo : k ? C.alto : C.gris }]}>{x.mun && x.mun !== p.mun ? `${nombreDe(d, { dep: p.dep, mun: x.mun }, t.ciudad)}, ` : ''}{fecha(x.f, p.idioma)}{mismoDia || x.vieja ? '' : `, ${k < 0 ? t.enTanque(t.miaMenos(q(n))) : k ? t.enTanque(t.miaMas(q(n))) : t.miaIgual.toLowerCase()}`}</T></View><T style={s.precio}>{q(x.precio)}</T><Icono de="derecha" tam={20} color={C.gris} /></Pressable>; })}
     <View style={s.boton}><Boton testID="marcar-uno" fuerte texto={t.marcarUno} onPress={() => ir('revisar')} /></View>
   </View>;
 }
