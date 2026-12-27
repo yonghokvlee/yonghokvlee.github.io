@@ -81,7 +81,7 @@
     if (est.ejemplo) return; clearTimeout(anota);
     anota = setTimeout(async () => {
       const f = est.foto; if (!blob || blob.de !== f) { const b = await new Promise(s => f.toBlob(s, 'image/jpeg', 0.92)); if (!b || est.foto !== f) return; blob = { de: f, b: await b.arrayBuffer() }; }
-      almacen.pon({ foto: blob.b, corte: est.corte, liso: est.liso, gente: est.gente, combo: est.combo || est.auto, elegido: est.elegido, texto: est.texto });
+      almacen.pon({ foto: blob.b, corte: est.corte, liso: est.liso, gente: est.gente, cosa: est.cosa, combo: est.combo || est.auto, elegido: est.elegido, texto: est.texto });
     }, 120);
   }
   async function ofrecer() { const u = await almacen.lee(); $('seguir').hidden = !u; }
@@ -113,7 +113,7 @@
     $('espera').textContent = T('leyendo'); leyendo(true); corriendo = false; callar(); await respira();
     /* después de un video hecho, otra foto es para otra persona: el mensaje empieza vacío */
     if (u) { est.elegido = u.elegido; $('nombre').value = est.texto = u.texto; } else if (est.hecho) { if (est.texto) est.antes = est.texto; $('nombre').value = est.texto = ''; ideas(); } est.hecho = false; contar();
-    est.foto = c; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.corte = u ? u.corte : Dibujo.encuadre(c); est.lect = Dibujo.leer(c, est.corte, est.liso, u ? u.gente : undefined); est.gente = est.lect.claro; if (est.liso === undefined) est.liso = est.lect.persona;
+    est.foto = c; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.cosa = u ? u.cosa : Objetos.buscar(c); est.corte = u ? u.corte : Dibujo.encuadre(c, est.cosa); est.lect = Dibujo.leer(c, est.corte, est.liso, { gente: u ? u.gente : undefined, cosa: est.cosa }); est.gente = est.lect.claro; if (est.liso === undefined) est.liso = est.lect.persona;
     await tender(); leyendo(false); corriendo = true; irA(0);
   }
   const pedir = () => { ponSonido(quiereSonido()); $('archivo').value = ''; $('archivo').click(); };
@@ -132,21 +132,22 @@
   /* al soltar la foto se ve cómo quedará en aserrín */
   function previa() {
     if ($('encuadre').hidden || dedos.size) return;
-    const l = Dibujo.leer(est.foto, k, $('liso').checked, est.gente), p = Dibujo.plano(l, { combo: est.combo || est.auto, texto: '' }), F = Dibujo.FOTO, d = rg.createImageData(F.an, F.al), c = Dibujo.lienzo(F.an, F.al);
+    const l = Dibujo.leer(est.foto, k, $('liso').checked, est), p = Dibujo.plano(l, { combo: est.combo || est.auto, texto: '' }), F = Dibujo.FOTO, d = rg.createImageData(F.an, F.al), c = Dibujo.lienzo(F.an, F.al);
     for (let y = 0; y < F.al; y++) for (let x = 0; x < F.an; x++) { const v = p.colores[p.idx[(y + F.y) * Dibujo.AN + x + F.x]], i = (y * F.an + x) * 4; d.data[i] = v[0]; d.data[i + 1] = v[1]; d.data[i + 2] = v[2]; d.data[i + 3] = 255; }
     c.getContext('2d').putImageData(d, 0, 0); rg.drawImage(c, 0, 0, 640, 800);
   }
-  /* el recorte sólo sabe de personas: si al abrir la foto no vio ninguna, no se ofrece. No cambia al mover el marco. */
+  /* el recorte sabe de personas, mascotas y vehículos: si al abrir la foto no vio nada de eso, no se ofrece. No cambia al mover el marco. */
   $('liso').onchange = previa;
   /* alejando del todo entra la foto completa, con el color de la alfombra alrededor */
   const maxAl = () => Math.max(est.foto.height, est.foto.width * 1.25), minAl = () => Math.min(est.foto.height, est.foto.width * 1.25) * 0.16;
-  const dentroDe = (v, marco, total) => (marco > total ? (total - marco) / 2 : Math.min(total - marco, Math.max(0, v)));
+  /* con fondo liso la figura se puede poner donde sea; con la foto completa, el marco no se sale */
+  const dentroDe = (v, marco, total) => $('liso').checked ? Math.min(total - marco * 0.3, Math.max(-marco * 0.7, v)) : (marco > total ? (total - marco) / 2 : Math.min(total - marco, Math.max(0, v)));
   function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = dentroDe(k.x, k.an, est.foto.width); k.y = dentroDe(k.y, k.al, est.foto.height); }
   function pintaMarco() { fija(); rg.fillStyle = Dibujo.COMBOS[est.auto][0]; rg.fillRect(0, 0, 640, 800); rg.drawImage(est.foto, k.x, k.y, k.an, k.al, 0, 0, 640, 800); $('zoom').value = 1 - Math.log(k.al / minAl()) / Math.log(maxAl() / minAl()); clearTimeout(pausa); pausa = setTimeout(previa, 450); }
   /* el centro elegido se recuerda: alejar y volver a acercar regresa al mismo lugar */
   let centro = null; const centrar = () => { centro = [k.x + k.an / 2, k.y + k.al / 2]; };
   function acerca(al) { k.al = Math.min(maxAl(), Math.max(minAl(), al)); k.an = k.al * 0.8; k.x = centro[0] - k.an / 2; k.y = centro[1] - k.al / 2; pintaMarco(); }
-  $('encuadrar').onclick = () => { k = { ...est.corte }; centrar(); $('liso').checked = est.lect.persona; $('llaveFondo').style.visibility = est.gente ? '' : 'hidden'; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
+  $('encuadrar').onclick = () => { k = { ...est.corte }; centrar(); $('liso').checked = est.lect.persona; $('llaveFondo').style.visibility = est.gente || est.cosa ? '' : 'hidden'; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
   $('zoom').oninput = e => acerca(minAl() * (maxAl() / minAl()) ** (1 - e.target.value));
   const dedos = new Map();
   $('marco').onpointerdown = e => { dedos.set(e.pointerId, e); $('marco').setPointerCapture(e.pointerId); };
@@ -162,7 +163,7 @@
   $('bien').onclick = async () => {
     $('encuadre').hidden = true; $('espera').textContent = T('leyendo'); leyendo(true); await respira();
     clearTimeout(pausa); est.corte = k; est.liso = $('liso').checked;
-    est.lect = Dibujo.leer(est.foto, k, est.liso, est.gente); est.combo = est.auto; await tender(); leyendo(false); corriendo = true; irA(10.9);
+    est.lect = Dibujo.leer(est.foto, k, est.liso, est); est.combo = est.auto; await tender(); leyendo(false); corriendo = true; irA(10.9);
   };
 
   /* ---------- video ---------- */
@@ -214,6 +215,7 @@
   async function empezar() {
     traducir(); ofrecer();
     Recorte.cargar(D.modelo, bytes(D.pesos).buffer);
+    Objetos.cargar(D.objetos, bytes(D.pesosObjetos).buffer);
     calle = Calle.crear($('calle')); if (!calle) { $('elegir').disabled = true; return avisar(T('noWeb')); }
     $('calle').addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
     medida(); addEventListener('resize', medida); new ResizeObserver(medida).observe($('vista'));

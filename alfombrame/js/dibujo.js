@@ -77,8 +77,16 @@ const Dibujo = (() => {
   }
 
   /* Busca a la persona y propone el encuadre: cara y hombros, no el cuerpo entero. */
-  function encuadre(foto) {
-    const W = foto.width, H = foto.height, m = mascara(foto, { x: 0, y: 0, an: W, al: H });
+  function encuadre(foto, cosa) {
+    const W = foto.width, H = foto.height;
+    if (cosa) {
+      /* mascota o vehículo entero, con aire alrededor. Si es ancho, el marco puede pasarse de la foto: ahí va el fondo liso */
+      const b = cosa.caja, al = Math.max(b.an * 1.14 * 1.25, b.al * 1.14, H * 0.1), an = al * 0.8;
+      /* si la foto lo cortó, el corte va contra la orilla de la alfombra */
+      const poner = (d, largo, marco, total) => { const a = d < total * 0.03, z = d + largo > total * 0.97; return a && !z ? 0 : z && !a ? total - marco : d + largo / 2 - marco / 2; };
+      return { an, al, x: poner(b.x, b.an, an, W), y: b.y + b.al > H * 0.97 ? H - al : poner(b.y, b.al, al, H) };
+    }
+    const m = mascara(foto, { x: 0, y: 0, an: W, al: H });
     let total = 0, x0 = 256, x1 = 0, y0 = 256;
     const fila = new Float32Array(256);
     for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) if (m[y * 256 + x] > 0.6) { total++; fila[y]++; }
@@ -162,7 +170,7 @@ const Dibujo = (() => {
   }
 
   /* Lo caro: se hace una vez por encuadre. */
-  function leer(foto, c, fondoLiso, gente) {
+  function leer(foto, c, fondoLiso, { gente, cosa } = {}) {
     const an = 492, al = 615, n = an * al, t = lienzo(an, al), g = t.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, an, al);
     g.drawImage(foto, c.x, c.y, c.an, c.al, 0, 0, an, al);
@@ -171,16 +179,18 @@ const Dibujo = (() => {
 
     /* el recorte se busca sólo en la parte que sí tiene foto */
     const qx = Math.max(0, c.x), qy = Math.max(0, c.y), q = { x: qx, y: qy, an: Math.min(foto.width, c.x + c.an) - qx, al: Math.min(foto.height, c.y + c.al) - qy };
-    const m = mascara(foto, q), M = new Float32Array(n);
+    const m = cosa ? null : mascara(foto, q), M = new Float32Array(n);
     let hay = 0, duda = 0;
     for (let y = 0; y < al; y++) for (let x = 0; x < an; x++) {
-      const fx = (c.x + x / (an - 1) * c.an - q.x) / q.an * 255, fy = (c.y + y / (al - 1) * c.al - q.y) / q.al * 255; if (fx < 0 || fy < 0 || fx > 255 || fy > 255) continue; const a = fx | 0, b = fy | 0, a1 = Math.min(255, a + 1), b1 = Math.min(255, b + 1), u = fx - a, v = fy - b;
+      const fx = (c.x + x / (an - 1) * c.an - q.x) / q.an * 255, fy = (c.y + y / (al - 1) * c.al - q.y) / q.al * 255; if (fx < 0 || fy < 0 || fx > 255 || fy > 255) continue;
+      if (cosa) { const w = Objetos.en(cosa, c.x + x / an * c.an, c.y + y / al * c.al); M[y * an + x] = w; if (w > 0.5) hay++; continue; }
+      const a = fx | 0, b = fy | 0, a1 = Math.min(255, a + 1), b1 = Math.min(255, b + 1), u = fx - a, v = fy - b;
       const w = (m[b * 256 + a] * (1 - u) + m[b * 256 + a1] * u) * (1 - v) + (m[b1 * 256 + a] * (1 - u) + m[b1 * 256 + a1] * u) * v;
       M[y * an + x] = w; if (w > 0.5) hay++; if (w > 0.12 && w < 0.88) duda++;
     }
     /* si el recorte no está claro, mejor usar la foto entera */
-    const claro = gente === undefined ? hay > 0.1 * n && duda < 0.42 * hay : gente;
-    const persona = fondoLiso === undefined ? claro : fondoLiso && hay > 0.02 * n;
+    const claro = cosa ? false : gente === undefined ? hay > 0.1 * n && duda < 0.42 * hay : gente;
+    const persona = fondoLiso === undefined ? claro || !!cosa : fondoLiso && hay > 0.02 * n;
     const Ms = persona ? alisar(M, P[0], an, al, 8, 0.002) : null;
     if (persona) sinPedazos(Ms, an, al);
 
