@@ -30,7 +30,7 @@ export function baja(g, px, py) {
   g.gesto = 0;
   if (g.pi) return (picar(g, px, py), true);
   if (g.gi) {
-    g.gi.dedo = { px, py, an: null };
+    g.gi.dedo = { px, py, an: null, y0: py, vuelta: 0 };
     g.gi.abajo = 1;
   } else if (!g.sa.cae) g.sa.dedo = { py: py + g.sa.h };
   return true;
@@ -47,6 +47,12 @@ export function mueve(g, px, py) {
     if (d.an !== null) {
       let e = an - d.an;
       e -= Math.round(e / 6.283) * 6.283;
+      d.vuelta += Math.abs(e);
+      if (d.y0 !== undefined && py - d.y0 > 60 && d.vuelta < 0.6) {
+        A.no(px); // empuja derecho para abajo: aquí se tuerce
+        g.gesto = 1;
+        d.y0 = undefined;
+      }
       if (Math.abs(e) < 1.5) {
         d.suma = lim((d.suma || 0) * 0.9 + e, -2, 2);
         if (Math.abs(d.suma) > 0.5 && Math.sign(e) === Math.sign(d.suma)) {
@@ -61,7 +67,10 @@ export function mueve(g, px, py) {
     return true;
   }
   if (g.sa?.dedo) {
-    if (py - g.sa.dedo.py > 24) g.gesto = 1; // está empujando para abajo: aquí se levanta
+    if (py - g.sa.dedo.py > 24) {
+      g.gesto = 1; // está empujando para abajo: aquí se levanta
+      A.no(px);
+    }
     const h = lim((g.sa.dedo.py - py) * 1.15, 0, ALTO);
     if (((h / 25) | 0) !== ((g.sa.h / 25) | 0)) S.toc();
     g.sa.h = h;
@@ -71,7 +80,7 @@ export function mueve(g, px, py) {
 }
 export function sube(g) {
   if (g.gi) {
-    if (g.gi.dedo && !(g.gi.dedo.suma || g.gi.pide > 0.2)) g.gesto = 1; // tocó o empujó: aquí se tuerce
+    if (g.gi.dedo && !(Math.abs(g.gi.dedo.suma || 0) > 0.3 || g.gi.pide > 0.2)) g.gesto = 1; // tocó o empujó: aquí se tuerce
     g.gi.dedo = g.gi.abajo = null;
   }
   if (g.sa?.dedo) {
@@ -203,10 +212,10 @@ const HOYOS = 5;
 function picar(g, px, py) {
   const q = g.pi,
     an = g.w.ancho - 6;
-  if (py < g.boca - 20 || py > PISO + 30 || Math.abs(px - BX) > an + 40) return void ((g.gesto = 1), S.toc());
+  if (py < g.boca - 20 || py > PISO + 30 || Math.abs(px - BX) > an + 40) return void ((g.gesto = 1), A.no(px));
   px = lim(px, BX - an, BX + an);
   py = lim(py, g.boca + 10, PISO - 16);
-  if (py < g.w.agua + 6) return void ((g.gesto = 1), S.toc()); // ahí ya no hay agua
+  if (py < g.w.agua + 6) return void ((g.gesto = 1), A.no(px)); // ahí ya no hay agua
   q.hoyos.push({ x: px, y: py, t: 0 });
   S.pito?.();
   S.chorro();
@@ -301,7 +310,7 @@ function soltar(g, dt) {
     }
   }
   q.eco = Math.max(0, (q.eco || 0) - dt * 4);
-  if (!lista(g) || q.dedo || q.cae || (!q.n && !g.hoy)) return; // en la de hoy, si nada se sale no hay que acomodar
+  if (!lista(g) || q.dedo || q.cae || (!q.n && !g.hoy && !g.fuera)) return; // en la de hoy, si nada se sale no hay que acomodar
   q.quieta = A.sale() ? 0 : (q.quieta || 0) + dt;
   if (q.quieta > 0.4) A.cupo();
 }
@@ -317,12 +326,13 @@ function golpe(g, p) {
   navigator.vibrate?.(20 + p * 40);
   for (const s of [-1, 1])
     chispas(BX + s * g.w.ancho, PISO, 5 + p * 12, { v: 180 + 240 * p, sube: 60, c: ['#eafcff', '#bfe9df', '#ffffff'], gota: 1, d: 0.6 });
-  const t = A.tope();
+  const t = A.tope(),
+    f = p > 0.34 ? Math.max(p, 0.7) : p; // desde lo verde ya acomoda bien; más alto solo quiebra
   for (const c of [...g.w.cs]) {
-    if (c.chico > 0.52) A.encoger(c, 1 - 0.075 * p);
-    for (const z of c.ps) z.vy += 620 * p;
+    if (c.chico > 0.52) A.encoger(c, 1 - 0.075 * f);
+    for (const z of c.ps) z.vy += 620 * f;
   }
-  if (t && t.chico > 0.42) A.encoger(t, 1 - 0.1 * p);
+  if (t && t.chico > 0.42) A.encoger(t, 1 - 0.1 * f);
   A.caigan(p);
   if (p < 0.4 && A.sale()) A.corto(); // desde tan abajo casi no acomoda
   if (g.roto && q.n < 2) return;
@@ -428,7 +438,7 @@ export function encima(g, T, { C, sil, brillo, L }) {
 export function guia(g, T, { L, letra, baj }) {
   if (g.cartel || letra) return;
   if (g.gesto > 0) g.gesto -= 0.016;
-  const salta = { e: 1 + (g.gesto > 0 ? 0.16 * Math.abs(Math.sin(T * 14)) : 0) }; // el letrero brinca si el gesto no era ese
+  const salta = { e: 1 + (g.gesto > 0 ? 0.07 * Math.abs(Math.sin(T * 14)) : 0) }; // el letrero brinca si el gesto no era ese
   if (g.ti && g.cinta.some(c => !c.extra) && g.fase === 'mete' && ((g.ensena -= 0.016) > 0 || (!g.toco && !g.tiro))) {
     const c = g.cinta.find(q => !q.extra && Math.abs(q.x - q.nx) < 8);
     if (c && !A.m()) {
@@ -445,7 +455,8 @@ export function guia(g, T, { L, letra, baj }) {
     if (!q.corre) {
       const t = (T * 1.1) % 1,
         k = t < 0.5 ? 0 : 1;
-      if (!q.hoyos.length) punto(BX - g.w.ancho * 0.6, PISO - 40 - (k ? 0 : 16), k ? 14 : 18);
+      q.ahi ??= [-0.6, 0.6, -0.2, 0.2, -0.85, 0.85, 0].map(v => BX + g.w.ancho * v).find(v => A.libre(v, PISO - 40)) ?? BX - g.w.ancho * 0.6; // donde no pinche nada
+      if (!q.hoyos.length) punto(q.ahi, PISO - 40 - (k ? 0 : 16), k ? 14 : 18);
       txt(q.hoyos.length ? L.masabajo : L.pica, BX, 640, 30, '#ffd23f', salta);
     }
     return;
@@ -493,7 +504,7 @@ export function guia(g, T, { L, letra, baj }) {
       k = t < 0.6 ? lim(t / 0.45, 0, 1) : Math.max(0, 1 - (t - 0.6) / 0.1);
     q.muestra = 0.42 * k;
     punto(BX + 70, mez(500, 500 - 0.42 * 130, k), 17);
-    txt(L.suelta, BX, 640, 30, '#ffd23f', salta);
+    txt(L.suelta, BX, 640, 27, '#ffd23f', salta);
   }
   if (q.dedo || q.cae) q.ocio = 0;
   if (!q.cae) {

@@ -26,6 +26,7 @@ export function bajaDedo(g, px) {
 }
 export function mueveDedo(g, px) {
   if (!g.lleva) return false;
+  if (Math.abs(px - g.lleva.px) > 20) g.movio = 1;
   g.meta = lim(g.lleva.dx + (px - g.lleva.px) * 1.2, -alcance(g), alcance(g));
   return true;
 }
@@ -80,6 +81,7 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto, llego, so
           S.aplastar();
           chispas(o.x, PISO + 50, 14, { v: 260 });
         } else perder(o, o.x, PISO + 50);
+        c.falla = 2.5;
       }
     }
     if (!enElCielo(g)) g.meta = 0;
@@ -201,8 +203,19 @@ export function fondo(g, T, dt, pinta) {
   }
 }
 // Lo que viene cayendo va delante de todo, para que se vea desde que asoma.
-export function cielo(g, { C, sil, brillo }) {
+export function cielo(g, { C, sil, brillo, L, T, letra }) {
   const c = g.cielo;
+  if (c && !letra && !g.cartel && !g.lleva && (c.falla > 0 || !g.movio)) {
+    c.falla = (c.falla || 0) - 0.016;
+    txt(L.mueva, BX, 640, 28, '#ffd23f');
+    x.fillStyle = '#fff';
+    x.strokeStyle = '#2a1c3a';
+    x.lineWidth = 4;
+    x.beginPath();
+    x.arc(BX + 80 * Math.sin(T * 3), 696, 16, 0, 7);
+    x.fill();
+    x.stroke();
+  }
   if (c)
     for (const o of c.cae) {
       const s = sil(o.k),
@@ -218,7 +231,7 @@ export function cielo(g, { C, sil, brillo }) {
       dib(C[o.k][0], o.x, y, s.w * 0.9, { r: o.giro * (asoma ? 0 : o.t - 0.45) });
     }
 }
-export function encima(g, T, { L }) {
+export function encima(g, T, { L, quieta }) {
   if (g.rara === 'calla' && g.fase === 'mete' && !g.desperto) {
     const q = g.cohetero,
       b = g.bulla || 0;
@@ -229,6 +242,7 @@ export function encima(g, T, { L }) {
     caja(W - 92, y + 8, 72, 14, 7, '#6b5a80');
     if (b > 0.03) caja(W - 92, y + 8, 72 * Math.max(0.18, Math.min(1, b)), 14, 7, col);
     txt(b > 0.6 ? '!' : 'Zzz', W - 114, y + 15, 18, b > 0.6 ? '#ff8a6b' : '#cfe0ff', { g: 0, r: Math.sin(T * 2) * 0.08 });
+    if (!(q?.bum > 0) && g.asoma && quieta && b < 0.9) txt(L.espere, BX, 640, 28, '#cfe0ff');
     if (q?.bum > 0 && g.asoma && !g.letrero && g.n < 35) txt(L.ya, BX, 584, 44, '#4fd08a', { e: 1 + 0.06 * Math.sin(T * 16) });
   }
   if (g.rueda > 0.02) carro(g, T);

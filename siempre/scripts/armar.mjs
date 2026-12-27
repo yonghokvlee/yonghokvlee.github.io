@@ -21,7 +21,7 @@ for (const f of fs.readdirSync(D + 'www/arte')) {
     arte[n] = 'data:image/webp;base64,' + b(D + 'www/arte/' + f);
 }
 const cre = creditos(D);
-const letras = [...new Set((fuentes + cre).match(/[가-힣]/g))].join('');
+const letras = [...new Set((fuentes + cre + '일월화수목금토').match(/[가-힣]/g))].join('');
 const ko = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'letra-')), 'ko.woff2');
 execFileSync('pyftsubset', [
   D + 'node_modules/@fontsource/do-hyeon/files/do-hyeon-korean-400-normal.woff2',

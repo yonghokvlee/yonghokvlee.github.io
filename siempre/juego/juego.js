@@ -91,13 +91,17 @@ const L = {
     ya: '¡Ahora!',
     lluvia: '¡Atrápelas!',
     calla: '¡Shhh!',
+    espere: 'Espere el cohete…',
+    mueva: 'Mueva la bolsa a los lados',
     viaje: '¡Agárrese!',
     llegamos: '¡Llegamos!',
     desperto: '¡Se despertó!',
     bache: '¡BACHE!',
     jala: '¡Pesa mucho! Para arriba',
-    porque: { rasga: 'Se rasgó un poco', perdio: 'Se perdió una cosa', roto: 'Algo se dañó' },
-    mitades: 'Si truena, cuenta la mitad',
+    mal: 'Esto no llegó bien:',
+    rasgado: 'Se rasgó un poco',
+    mitades: n => `Si truena, solo ${n}`,
+    cierre: n => `Cerrar con ${n}`,
     sigue: 'Otra fiesta',
     traer: 'Traer otra vez',
     perfecta: '¡Llegó todo lo que pidieron!',
@@ -113,7 +117,7 @@ const L = {
     empuja: '¡Empuje con la mano!',
     cabe: '¡SÍ CUPO!',
     uno: '¿Y ESTO?',
-    mas: ' más',
+    con: n => `Con esto, +${n}`,
     unos: n => `¿Y ESTOS ${n}?`,
     tronó: '¡TRONÓ!',
     otra: 'Otra bolsa',
@@ -145,7 +149,7 @@ const L = {
   en: {
     falto: 'You missed it!',
     apriete: 'All in! Press gently',
-    juega: 'Play',
+    juega: 'Continue',
     faltan: n => (n === 1 ? '1 more to add' : `${n} more to add`),
     esto: 'Oh, and this!',
     fuerte: 'Too hard!',
@@ -186,13 +190,17 @@ const L = {
     ya: 'Now!',
     lluvia: 'Catch!',
     calla: 'Shhh!',
+    espere: 'Wait for the firework…',
+    mueva: 'Slide the bag side to side',
     viaje: 'Hold on!',
     llegamos: 'We made it!',
     desperto: 'You woke them up!',
     bache: 'BUMP!',
     jala: 'Too heavy! Pull it up',
-    porque: { rasga: 'It ripped a little', perdio: 'One thing got lost', roto: 'Something got damaged' },
-    mitades: 'If it bursts, only half count',
+    mal: 'These didn’t make it:',
+    rasgado: 'It ripped a little',
+    mitades: n => `If it bursts, only ${n}`,
+    cierre: n => `Close with ${n}`,
     sigue: 'Next party',
     traer: 'Bring another',
     perfecta: 'Every wish made it!',
@@ -208,7 +216,7 @@ const L = {
     empuja: 'Push it down!',
     cabe: 'IT FITS!',
     uno: 'THIS TOO?',
-    mas: ' more',
+    con: n => `With this, +${n}`,
     unos: n => `THESE ${n} TOO?`,
     tronó: 'IT BURST!',
     otra: 'New bag',
@@ -268,7 +276,7 @@ const L = {
     mitad: n => `터졌어요! ${n}개만 세요`,
     total3: n => `오늘 ${n}개`,
     meta: n => `목표 ${n}개`,
-    logro: '목표를 넘었어요!',
+    logro: '목표 달성!',
     mejor: n => `최고 기록 ${n}개`,
     gira: '빙글빙글 돌려서 비틀어요',
     suelta: '봉지를 들었다가 툭 놓으세요',
@@ -286,13 +294,17 @@ const L = {
     ya: '지금!',
     lluvia: '받아요!',
     calla: '쉿!',
+    espere: '폭죽을 기다리세요…',
+    mueva: '봉지를 옆으로 끌어요',
     llegamos: '도착했어요!',
     viaje: '꽉 잡아요!',
-    desperto: '깨 버렸어요!',
+    desperto: '이웃이 깼어요!',
     bache: '덜컹!',
     jala: '무거워요! 위로 빼 주세요',
-    porque: { rasga: '조금 찢어졌어요', perdio: '하나를 잃어버렸어요', roto: '뭔가 망가졌어요' },
-    mitades: '터지면 절반만 세요',
+    mal: '이건 무사하지 못했어요',
+    rasgado: '조금 찢어졌어요',
+    mitades: n => `터지면 ${n}개만`,
+    cierre: n => `${n}개로 끝내기`,
     sigue: '다음 잔치로',
     traer: '다시 가져오기',
     perfecta: '부탁한 물건이 다 왔어요!',
@@ -303,10 +315,10 @@ const L = {
     t1: '어떻게든',
     t2: '들어가요!',
     mete: '봉지에 넣어 주세요',
-    empuja: '손으로 꾹 눌러요!',
+    empuja: '손으로 눌러요!',
     cabe: '다 들어갔다!',
     uno: '이것도 넣어요?',
-    mas: '명 더',
+    con: n => `이것까지 넣으면 +${n}`,
     unos: n => `${n}개 더 넣어요?`,
     tronó: '터졌다!',
     otra: '새 봉지',
@@ -721,7 +733,7 @@ function cliente() {
 function presenta(B) {
   const ini = !reto && nivel % POR_FIESTA === (nivel < POR_FIESTA ? 1 : 0) && !avance.r[nivel];
   S.pieza(((nivel / POR_FIESTA) | 0) % S.piezas);
-  if (ini && !vioCartel[nivel]) g.cartel = vioCartel[nivel] = 0.01;
+  if (ini && !vioCartel[nivel]) g.cartel = 0.01;
   else if (portada);
   else if (reto) decir(L.aplaste, '#ffd23f', 34, 1.7);
   else if (B.colado) decir(L.colado[B.colado], '#ffd23f', 40, 1.5);
@@ -743,6 +755,7 @@ function repone(s, l) {
     g.pi.seca = s.pi[0];
   }
   if (s.gi) g.gi.a = s.gi;
+  if (s.pi?.[2]) g.pi.hoyos = s.pi[2].map(([x, y]) => ({ x, y, t: 1 }));
   if (s.sa) [g.sa.n, g.sa.gasta] = s.sa;
   if (s.fase === 'cupo') w.tapa = g.boca + 4;
   for (let i = 0; i < 45; i++) paso(w, 1 / 90, BX);
@@ -959,10 +972,8 @@ function cupo() {
       576,
     );
   if (letra && !reto && !g.roto && !limpio()) {
-    const mala = g.w.cs.find(c => !sano(c)),
-      p = g.perdio ? 'perdio' : mala ? 'roto' : 'rasga';
-    letra.s2 = L.porque[p];
-    letra.k2 = p === 'perdio' ? g.queP : p === 'roto' ? mala.k : null;
+    letra.k2 = [...(g.perdidas || []), ...g.w.cs.filter(c => !sano(c)).map(c => c.k)].filter(k => C[k]);
+    letra.s2 = letra.k2.length ? L.mal : L.rasgado;
   }
   g.cuenta = [...g.w.cs];
   g.nEx = 0;
@@ -1023,7 +1034,7 @@ function ofrecer() {
     g.dados.push(c.k);
     dadas = [...dadas, c.k].slice(-6);
     c.extra = 1;
-    c.espera = limpio() ? 0.7 : 1.5; // primero se lee qué se dañó
+    c.espera = limpio() ? 0.7 : 1.6; // primero se lee qué se dañó
     g.cinta = [c];
   } else if (g.roto) g.pide = 1;
   else g.solo = 1;
@@ -1085,6 +1096,7 @@ function cartel(dt) {
     s = lim((t - 6) / 0.25, 0, 1);
   if (s >= 1) {
     g.cartel = 0;
+    vioCartel[nivel] = 1;
     g.t = Math.max(g.t, 0.5);
     if (g.rara && g.rara !== 'viaje') decir(L[g.rara], '#fff', 40, 1.5);
     return;
@@ -1173,15 +1185,17 @@ const mancha = (c, col, n = 7, a = 1) => {
   if (g.manchas.length > 60) g.manchas.splice(0, g.manchas.length - 60);
 };
 const saltar = c => {
-    g.perdio = (g.perdio || 0) + 1;
-    g.queP = c.k;
+    if (nivel || reto) {
+      g.perdio = (g.perdio || 0) + 1;
+      (g.perdidas ||= []).push(c.k);
+    }
     g.w.cs.splice(g.w.cs.indexOf(c), 1);
     g.salto = { c, x: c.x, y: c.y, t: 0, k: C[c.k][1] / 112, i: C[c.k][0] };
     (g.gatos ||= []).push(g.salto);
   },
   volar = c => {
     g.perdio = (g.perdio || 0) + 1;
-    g.queP = c.k;
+    (g.perdidas ||= []).push(c.k);
     g.cohete = { c, t: 0, x: c.x, y: c.y, a: -1.6 };
     g.w.cs.splice(g.w.cs.indexOf(c), 1);
   };
@@ -1572,7 +1586,7 @@ const PASA = {
     0.3,
     c => {
       g.perdio = (g.perdio || 0) + 1;
-      g.queP = c.k;
+      (g.perdidas ||= []).push(c.k);
       S.crujir();
       S.echar();
       g.w.cs.splice(g.w.cs.indexOf(c), 1);
@@ -1676,7 +1690,7 @@ function echarDirecto(c, px) {
 }
 function perder(c, px, py) {
   g.perdio = (g.perdio || 0) + 1;
-  g.queP = c.k;
+  (g.perdidas ||= []).push(c.k);
   S.aplastar();
   temblar(8);
   chispas(px, py, 26, { v: 380 });
@@ -1746,6 +1760,16 @@ E.prestar({
   },
 });
 M.prestar({
+  no(px) {
+    if (g.no > 0) return;
+    g.no = 0.9;
+    g.noX = px;
+    S.toc();
+  },
+  libre: (px, py) => {
+    const c = enBolsa(px, py);
+    return !c || c.ya || !PASA[c.k];
+  },
   corto: () => flota(L.alto, BX, g.boca - 70, 40),
   faltan,
   llegaOtra,
@@ -1902,6 +1926,7 @@ function simular(dt) {
     g.alto = q;
     const sale = q.y < g.boca - (g.fase === 'cupo' ? 56 : 38);
     g.asoma = sale;
+    g.tSac = sale ? (g.tSac || 0) + (mano || g.sa?.dedo || g.sa?.cae ? 0 : dt) : 0;
     if (g.fase === 'cupo') {
       g.tSale = sale && !mano ? (g.tSale || 0) + dt : 0;
       if (g.tSale > 0.9) {
@@ -1945,7 +1970,7 @@ function simular(dt) {
       g.lista = !sale && !mano ? (g.lista || 0) + dt : 0;
       if (!sale && ((antes / ATAR) * 5) | 0 && (((antes / ATAR) * 5) | 0) < (((g.ata / ATAR) * 5) | 0)) S.nota(4 + (((g.ata / ATAR) * 5) | 0) * 2);
       // una cosa más que cayó bien abajo no pide otro empujón
-      if (g.ata >= ATAR || ((g.extra || g.fuera) && !reto && g.lista > 0.7 && quieta)) cupo();
+      if (g.ata >= ATAR || ((g.extra || g.fuera) && !reto && g.lista > 0.7 && quieta) || (g.emp && g.lista > 1 && quieta && !m)) cupo();
     }
   }
   if (g.pausa > 0) g.pausa -= dt;
@@ -1955,7 +1980,8 @@ function simular(dt) {
         li = jefe ? AGUANTA : FRAGIL[c.k];
       if (!li || c.ya || c.pre < li) continue;
       const a0 = c.ap || 0;
-      c.ap = a0 + (mano?.cierra ? 0.3 : 1) * dt * (jefe && nivel < 4 ? 0.55 : 1) * Math.min(jefe ? 0.95 : 2.4, 0.25 + (c.pre - li) / (jefe ? 12 : 7));
+      c.ap =
+        a0 + (mano?.cierra ? 0.12 : 1) * dt * (jefe && nivel < 4 ? 0.55 : 1) * Math.min(jefe ? 0.95 : 2.4, 0.25 + (c.pre - li) / (jefe ? 12 : 7));
       if (((a0 / 0.16) | 0) < ((c.ap / 0.16) | 0)) {
         S.crujir();
         c.tiembla = 0.22;
@@ -1984,7 +2010,11 @@ function simular(dt) {
         !PESADO.test(c.k) &&
         !/mini|agua|lluvia/.test(g.rara) &&
         w.cs.find(
-          o => PESADO.test(o.k) && !o.libre && o.y < c.y - 24 && c.ps.some(p => o.ps.some(q => Math.hypot(p.x - q.x, p.y - q.y) < 2 * R + 3)),
+          o =>
+            PESADO.test(o.k) &&
+            !o.libre &&
+            o.y < c.y - 24 &&
+            c.ps.some(p => o.ps.some(q => p.y - q.y > R * 0.9 && Math.hypot(p.x - q.x, p.y - q.y) < 2 * R + 3)),
         );
       if (carga) {
         c.ap = nivel < 4 ? Math.max(c.ap || 0, Math.min(RINDE * 0.8, (c.ap || 0) + dt * 0.06)) : (c.ap || 0) + dt * 0.08;
@@ -2014,7 +2044,7 @@ function simular(dt) {
           e.chico *= 1.14;
           e.q = e.q0.map(([a, b]) => [a * e.chico, b * e.chico]);
           g.perdio = (g.perdio || 0) + 1;
-          g.queP = v.k;
+          (g.perdidas ||= []).push(v.k);
           S.eructo();
           decir(L.nam, '#ffd23f', 58, 0.9);
           chispas(v.x, v.y, 24, { v: 340 });
@@ -2641,13 +2671,14 @@ function cuadro(dt) {
       x.translate(BX, 728);
       x.scale(s, s);
       boton(-120, -34, 240, 68, '#ffd23f', '#c98a10');
-      if (reto) txt(`${L.amarrar} · ${g.w.cs.length}`, 0, 0, 30, '#2a1c3a', { g: 0 });
+      if (reto) txt(L.cierre(g.w.cs.length), 0, 0, 28, '#2a1c3a', { g: 0 });
       else conGente(L.amarrar, llegan(vale()), 0, 0, 30);
       x.restore();
       if (!letra && g.cinta[0]) {
         const mas = reto ? 0 : llegan(valor([...g.w.cs, g.cinta[0]])) - llegan(vale());
-        const y = 556 + 4 * Math.sin(T * 6),
-          s = reto && g.cinta.length > 1 ? L.unos(g.cinta.length) : L.uno + (mas > 0 ? `  +${mas}${L.mas}` : '');
+        if (reto && g.w.cs.length > 1) txt(L.mitades((g.w.cs.length / 2) | 0), BX, 584, 21, '#ffb4a0');
+        const y = (reto ? 550 : 556) + 4 * Math.sin(T * 6),
+          s = reto && g.cinta.length > 1 ? L.unos(g.cinta.length) : mas > 0 ? L.con(mas + llegan(vale())) : L.uno;
         txt(s, mas > 0 ? BX - 18 : BX, y, 32, '#fff');
         if (mas > 0) {
           x.font = '32px Poetsen, DoHyeon';
@@ -2749,7 +2780,7 @@ function cuadro(dt) {
   }
   g.letrero = !!letra;
   g.baj = baj;
-  V.encima(g, T, { C, sil, brillo, L });
+  if (!portada) V.encima(g, T, { C, sil, brillo, L, quieta: !mano && !letra && !faltan() && !g.cinta.length });
   M.encima(g, T, { C, sil, brillo, L });
   if (!(portada && nivel)) E.encima(g, T, { C, brillo });
   efectos(dt * lento);
@@ -2757,7 +2788,7 @@ function cuadro(dt) {
   hud();
   x.save();
   x.translate(0, baj);
-  if (!(portada && nivel)) V.cielo(g, { C, sil, brillo });
+  if (!(portada && nivel)) V.cielo(g, { C, sil, brillo, L, T, letra });
   guia();
   x.restore();
   if (g.cartel && !portada) cartel(dt);
@@ -2767,14 +2798,14 @@ function cuadro(dt) {
     txt(q.s, BX, q.y, q.n, q.c, { e: rebote(lim(q.t / 0.2, 0, 1)), a: 1 - lim((q.t - q.d + 0.2) / 0.2, 0, 1) });
     if (q.s2) {
       const a = 1 - lim((q.t - q.d + 0.2) / 0.2, 0, 1),
-        con = C[q.k2];
-      txt(q.s2, BX + (con ? 24 : 0), q.y + 42, 23, '#fff', { a });
-      if (con) {
-        x.font = '23px Poetsen, DoHyeon';
-        const ix = BX - x.measureText(q.s2).width / 2 - 6;
-        dib(con[0], ix, q.y + 42, 44, { a });
-        txt('✕', ix + 14, q.y + 54, 22, '#ff5a3a', { a });
-      }
+        l = q.k2.slice(0, 5);
+      txt(q.s2, BX, q.y + 42, 23, '#fff', { a });
+      l.forEach((k, i) => {
+        const s = sil(k),
+          px = BX + (i - (l.length - 1) / 2) * 54;
+        dib(C[k][0], px, q.y + 84, (s.w * 54) / Math.max(s.w, s.h), { a });
+        txt('✕', px + 15, q.y + 98, 20, '#ff5a3a', { a });
+      });
     }
     if (q.t > q.d) letra = null;
   }
@@ -2827,6 +2858,17 @@ function vuelan(dt) {
 }
 let ida = null; // la mano que se retira
 function dibMano(dt) {
+  if (g.no > 0 && !mano) {
+    // el gesto viejo aquí no sirve: la mano se asoma, dice que no y se va
+    g.no -= dt;
+    const k = lim(Math.min((0.9 - g.no) / 0.12, g.no / 0.15), 0, 1);
+    x.save();
+    x.translate(lim(g.noX, 90, W - 90) + 16 * Math.sin(T * 26) * k, mez(-60, g.boca - 60, k));
+    x.rotate(0.3);
+    x.drawImage(I.mano, -57, ((-114 * 1300) / 260) * 0.93, 114, (114 * 1300) / 260);
+    x.restore();
+    txt('✕', lim(g.noX, 90, W - 90), g.boca - 20, 70, '#ff5a3a', { a: k });
+  }
   if (mano) ida = { x: mano.x, y: mano.y, lado: mano.lado, v: 500 };
   else if (ida) {
     ida.v += 5200 * dt;
@@ -3128,7 +3170,6 @@ function hud() {
     caja(BX - 62, 8, 124, 66, 22, '#2a1c3a');
     vF += (g.w.cs.length - vF) * 0.2;
     txt(`${g.res ? diario[reto.d][0] : (diario[reto.d]?.[0] || 0) + g.w.cs.length} / ${reto.tema.meta}`, BX, 60, 17, '#cbbfe0', { g: 0 });
-    if (g.fase === 'cupo') txt(L.mitades, BX, 92, 18);
     return txt('' + (g.trono ? g.res.n : g.w.cs.length), BX, 32, 34, '#ffd23f', { g: 0, e: 1 + 0.3 * lim(Math.abs(g.w.cs.length - vF), 0, 1) });
   }
   const i = (g.n / POR_FIESTA) | 0;
@@ -3241,7 +3282,8 @@ function guia() {
     M.guia(g, T, { L, letra, baj });
     E.guia(g, T, { L, letra, baj });
   }
-  const al = (g.asoma || portada) && !faltan() && g.fase === 'mete' && !M.manda(g);
+  const callada = g.rara === 'calla' && !portada && !(g.cohetero?.bum > 0.2);
+  const al = !callada && !(portada && nivel) && (g.asoma || portada) && !faltan() && g.fase === 'mete' && !M.manda(g);
   if (al && (!mano || mano.dur > 1.4)) {
     const b = tope(1); // si lleva rato empujando y algo sigue afuera, le dice qué
     if (b && !g.w.cs.some(c => c.encima && !c.ya && c.ap > 0.08) && (portada || (nivel < 3 && g.tAso > 0.7) || g.tAso > 1.6)) {
@@ -3293,9 +3335,10 @@ function guia() {
       x.restore();
     }
     punto(c.x, mez(c.y, c.y - 150, lim(t * 1.4, 0, 1)), 15);
-    txt(L.jala, BX + 22, 728 - baj, 24);
+    const y = sacable() ? 660 : 728;
+    txt(L.jala, BX + 22, y - baj, 24);
     x.font = '24px Poetsen, DoHyeon';
-    dib(C[c.k][0], BX + 2 - x.measureText(L.jala).width / 2, 726 - baj, 48);
+    dib(C[c.k][0], BX + 2 - x.measureText(L.jala).width / 2, y - 2 - baj, 48);
   } else if (deInicio || otra());
   else if (al && g.rasga.length > 1 && !mano) txt(L.suave, BX, 640, 34, '#ff8a6b');
   else if (al && (nivel < 2 || g.pi || g.tAso > 3) && !mano && (portada || g.tAso > 0.7)) {
@@ -3342,7 +3385,7 @@ function guia() {
 const conHoy = () => ALBUM.cuantas(avance) > 0; // después de la primera fiesta
 const otra = () => !portada && modo === 'juego' && g.roto && g.fase === 'mete' && !g.extra && g.tRoto > 0.8 && !g.viaje;
 const sacable = () =>
-  !portada && !reto && modo === 'juego' && g.fase === 'mete' && g.asoma && g.tAso > 1.5 && g.extra > 0 && g.w.cs.some(c => c.extra);
+  !portada && !reto && modo === 'juego' && g.fase === 'mete' && g.asoma && g.tSac > 1.5 && g.extra > 0 && g.w.cs.some(c => c.extra);
 const quitar = () => g.w.cs.find(c => c.extra && !c.ya && c.k === g.dados.at(-1)) || g.w.cs.find(c => c.extra);
 function sacar(c = quitar()) {
   if (g.w.cs.includes(c)) g.w.cs.splice(g.w.cs.indexOf(c), 1);
@@ -3356,7 +3399,7 @@ function sacar(c = quitar()) {
 }
 const flechita = (px, py) => {
   x.save();
-  x.translate(px, py);
+  x.translate(lim(px, 40, W - 40), Math.max(py, 122 - baj));
   x.beginPath();
   x.moveTo(-10, -44);
   x.lineTo(10, -44);
