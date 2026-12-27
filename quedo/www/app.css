@@ -233,3 +233,6 @@ nav{border-top:1px solid var(--raya)}.co.vieja i{opacity:1;filter:none;backgroun
 @media(max-height:600px){.ques{margin-top:6px;gap:6px}.ques button{min-height:40px;padding:0 10px}}
 
 .habia{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:0 20px;min-height:44px;font-size:16px;text-align:left;border-top:1px solid #16191c22}.habia u{font-weight:700;text-underline-offset:4px;flex:none}.sg{display:block;text-align:right;padding:0 20px 6px;font-size:15px}.junto .det.ho .op{grid-template-columns:repeat(7,1fr)}.nota.sint{margin:0 0 6px}
+.cuad7:not(.gr7) .solot{height:100%!important;align-self:stretch;background:#C3CBD0;color:var(--tinta)}.columnas em small{font:500 .55em/1 Sofia,var(--k);opacity:.8}.pz .n small{color:var(--gris);font:500 14px/1.2 Sofia,var(--k);text-align:right}.nota.arr{margin:0 0 6px}
+.pide .op button{box-shadow:inset 0 0 0 3px currentColor;animation:pide .32s}@keyframes pide{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}@media(prefers-reduced-motion:reduce){.pide .op button{animation:none}}
+@media(max-height:700px){.larga .suelo{display:none}}

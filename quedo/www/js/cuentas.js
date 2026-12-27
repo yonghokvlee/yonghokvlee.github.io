@@ -16,7 +16,7 @@ const dosCifras = n => { const e = 10 ** Math.max(0, Math.floor(Math.log10(n)) -
 const PIEZAS = [['aceite', 90, 2500], ['trasera', 350, 12000], ['delantera', 300, 20000], ['cadena', 280, 15000], ['frenos', 90, 10000], ['servicio', 200, 6000]];
 export const piezasNuevas = moneda => PIEZAS.map(([id, q, cada]) => ({ id, costo: dosCifras(q * MONEDAS[moneda].f), cada, km0: 0, desde: 0, propio: false }));
 
-export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], km: 100, kmH: 8, kmOk: false, kmSup: false, vacio: false, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, kmT: 0, oculto: false, visto: false, litro: 0, fh: {}, quitados: {}, plan: null, cambios: [] });
+export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], km: 100, kmH: 8, kmOk: false, kmSup: false, vacio: false, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, kmT: 0, oculto: false, visto: false, litro: 0, otra: 0, fh: {}, quitados: {}, plan: null, cambios: [] });
 
 const n2 = n => String(n).padStart(2, '0');
 export const fecha = d => `${d.getFullYear()}-${n2(d.getMonth() + 1)}-${n2(d.getDate())}`;
@@ -108,16 +108,18 @@ export function pieza(S, p) {
   return { km, aprox: L.some(d => !d.mano), parte: Math.min(1, km / p.cada), apartado: (p.ya || 0) + Math.max(0, kmApp - (p.yaKm || 0)) * p.costo / p.cada, dias: Math.max(0, Math.ceil((p.cada - km) / Math.max(1, porDia))) };
 }
 export const proxima = S => S.piezas.map(p => ({ p, ...pieza(S, p) })).sort((a, b) => a.dias - b.dias)[0];
+// Lo juntado en las demás piezas se queda tal como se ve
+const congelar = (S, J, id) => S.piezas.filter(q => q.id !== id).map(q => { const x = { id: q.id, ya: q.ya, yaKm: q.yaKm, a: J.de[q.id], b: pieza(S, q).km - q.km0 }; q.ya = x.a; q.yaKm = x.b; return x; });
 export function cambiar(S, id, costo, f, ahora = Date.now()) {
+  if (S.cambios.find(c => c.id === id)?.f === f) quitarCambio(S, id); // dos veces el mismo día es una corrección
   const p = S.piezas.find(q => q.id === id), J = juntado(S), antes = { ...pieza(S, p), apartado: J.de[id] }, de = { costo: p.costo, propio: p.propio, km0: p.km0, desde: p.desde, desdeF: p.desdeF, ya: p.ya, yaKm: p.yaKm };
-  // lo juntado en las demás se queda tal como se ve
-  const otras = S.piezas.filter(q => q !== p).map(q => { const x = { id: q.id, ya: q.ya, yaKm: q.yaKm, a: J.de[q.id], b: pieza(S, q).km - q.km0 }; q.ya = x.a; q.yaKm = x.b; return x; });
+  const otras = congelar(S, J, id);
   S.cambios.unshift({ id, f, costo, apartado: antes.apartado, km: antes.km, de, otras }); p.costo = costo; p.propio = true; p.km0 = 0; p.ya = p.yaKm = 0; p.desde = ahora; p.desdeF = f; return antes;
 }
 
 // Precio o duración nuevos: lo juntado hasta ayer se queda como estaba
 export function precioPieza(S, id, k, n, hoy) {
-  const p = S.piezas.find(q => q.id === id), Z = { ...S, dias: S.dias.filter(d => d.f !== hoy) }, x = pieza(Z, p); p.ya = x.apartado; p.yaKm = x.km - p.km0; p[k] = n; p.propio = true; recalcularHoy(S, hoy);
+  const p = S.piezas.find(q => q.id === id), Z = { ...S, dias: S.dias.filter(d => d.f !== hoy) }, x = pieza(Z, p); congelar(S, juntado(S), id); p.ya = x.apartado; p.yaKm = x.km - p.km0; p[k] = n; p.propio = true; recalcularHoy(S, hoy);
 }
 // Quita el último cambio de una pieza y la deja como estaba
 export function quitarCambio(S, id) { const i = S.cambios.findIndex(c => c.id === id); if (i < 0 || !S.cambios[i].de) return; const c = S.cambios[i]; Object.assign(S.piezas.find(p => p.id === id), { desdeF: undefined, ...c.de });
@@ -283,8 +285,8 @@ function sumador(S, E) {
   const U = ultimos(S), r = juntar(U), u = planUsual(S), H = {}; for (const d of U) FR.forEach((k, y) => { if (d.fr[k]) H[`${aFecha(d.f).getDay()}|${y}`] = d.fr[k].min / 60; });
   const q = c => E[c[0]][c[2]] ?? r.hora;
   return sel => {
-    if (!sel.length) return { neto: 0, horas: 0 }; let hm = 0, menos = 0, n = 0, pone = 0, m = 0; for (const c of u) if (!sel.includes(c)) { hm += H[c]; menos += q(c) * H[c]; n++; } for (const c of sel) if (!(c in H)) { pone += q(c); m++; }
-    const h = n ? hm / n : u.length ? r.min / 60 / u.length : 3; return { neto: r.neto - menos + pone * h, horas: r.min / 60 - hm + m * h };
+    if (!sel.length) return { neto: -r.fijo - r.otro, horas: 0, fijo: r.fijo + r.otro }; let hm = 0, menos = 0, n = 0, pone = 0, m = 0; for (const c of u) if (!sel.includes(c)) { hm += H[c]; menos += q(c) * H[c]; n++; } for (const c of sel) if (!(c in H)) { pone += q(c); m++; }
+    const h = n ? hm / n : u.length ? r.min / 60 / u.length : 3; return { neto: r.neto - menos + pone * h, horas: r.min / 60 - hm + m * h, fijo: r.fijo + r.otro };
   };
 }
 export const sumaPlan = (S, E, sel) => sumador(S, E)(sel);
