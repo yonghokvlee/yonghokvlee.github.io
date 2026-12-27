@@ -142,7 +142,7 @@ export function balanceo(m, c) {
   // Con ritmo, el momento justo lo marca la música; si no, los dos primeros balanceos.
   if (m.frenesi > 0) return { sag, w, amp, justo: true };
   if (m.nivel.ritmo) { const p = m.nivel.ritmo, u = (m.t + (m.fase || 0) + 0.09) % p; return { sag, w, amp, justo: u < 0.2 }; }
-  const col = m.j.tColg || 0; if (m.nivel.id === 'r1a1' && col >= F.finZas) return { sag, w, amp, justo: col % 1 > 0.5 }; // mientras aprende, el amarillo siempre vuelve
+  const col = m.j.tColg || 0; if (m.nivel.id === 'r1a1' && col >= F.finZas) return { sag, w, amp, justo: col % 1.5 > 0.6 }; // mientras aprende, el amarillo siempre vuelve
   return { sag, w, amp, justo: amp > 16 && e > amp * 0.7 && col < F.finZas };
 }
 
@@ -206,7 +206,7 @@ function exprimir(m, c) { // lo que pasa con cada fruta durante la fiesta
   if (q && (z === 2 || m.serie % 2 === 0)) { m.enCadena = true; cosechar(m, q, false); ev(m, 'cadena', { x: c.x, y: c.y, x1: q.x, y1: q.y }); m.enCadena = false; }
 }
 function desatar(m) { m.sabor = sabor(m); m.fiestas = (m.fiestas || 0) + 1; if (m.hab.bomba) for (const q of m.colg) if (q.clase === 'verdura' && !q.fuera && Math.hypot(q.x - m.j.x, q.y - m.j.y) < 1000) { q.fuera = 1e9; m.puntos += 300; ev(m, 'boing', { c: q, verdura: q.verdura, pts: 300, x: q.x, y: q.y }); if (m.cor !== undefined) m.cuentaCor++; } m.jugo = 0; m.solo = false; m.frenesi = F.frenesi * corto(m) * (m.hab.fiesta || 1); m.serie = 0; m.j.efecto = null; m.j.tEfecto = 0; ev(m, 'frenesi', { x: m.j.x, y: m.j.y - 60, z: m.sabor }); if (m.sabor === 5) barrer(m, m.j.x, m.j.y, 900); if (m.sabor === 3) { m.lluvia = m.frenesi; m.lluviaDe = 'mango'; } }
-const corto = (m) => lim(m.total / 27, 0.62, 1); // en un árbol chico el frenesí no se come el árbol entero
+const corto = (m) => m.nivel.id === 'r1a1' ? 0.42 : lim(m.total / 27, 0.62, 1); // en un árbol chico el frenesí no se come el árbol entero
 const alarga = (m, s) => { m.frenesi = Math.min(F.frenesiMax * corto(m) * (m.hab.fiesta || 1), m.frenesi + s * corto(m)); };
 
 // En el frenesí el tiro llega exacto a una fruta que falte: la palanca elige hacia qué lado; sin palanca, a la más cercana.
@@ -515,7 +515,7 @@ function moverJugador(m, e, dt) {
     if (m.nivel.madura && !c.tomado && j.tColg > 0.22 && !(m.frenesi > 0) && madurez(m, c) === 'pasada') { // se deshace en la mano
       j.estado = 'aire'; j.tAire = 9; j.vy = -620; j.vx = e.x * 300; m.combo = 0; cosechar(m, c, false); ev(m, 'plaf', { c, x: c.x, y: c.y }); soltarColgante(m); return;
     }
-    const max = (m.nivel.madura ? 7 : m.nivel.ritmo ? 4 : f.prisa || F.colgarMax) * m.hab.colgar * (1 + m.afloja * 0.9);
+    const max = m.nivel.id === 'r1a1' && m.frutas < 4 ? 1e3 : (m.nivel.madura ? 7 : m.nivel.ritmo ? 4 : f.prisa || F.colgarMax) * m.hab.colgar * (1 + m.afloja * 0.9);
     if (m.vigia && (m.vigia.mira || m.vigia.aviso)) j.tColg = Math.min(j.tColg, max - 0.9); // la rama aguanta mientras el guardia mira
     if (j.tColg > max) {
       // La rama se cansa: la fruta se suelta igual, pero con un brinco corto.

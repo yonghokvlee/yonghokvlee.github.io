@@ -135,6 +135,7 @@ export class UI {
   guias(jg, dt, ent) {
     const m = jg.m, j = m.j, id = m.nivel.id, g = L.guia, V = G.vistos; jg.tGuia += dt;
     if (jg.fin || this.hablo || m.salva || jg.cara?.cont.visible || this.tCartel > 0) return this.decir('');
+    if (m.nivel.tipo === 'mapa' && id === 'r1m' && !hecho('r1a2') && !this.globo && !jg.anda) return this.decir(L.x.alaPuerta);
     if (!V.aleteo && !(this.tAle > 0) && (V.avisoAla || 0) < 3 && j.estado === 'aire' && j.vy > 700 && !m.solo && !m.nivel.viaje && m.nivel.tipo !== 'mapa' && !m.adios && hecho('r1a1')) { this.tAle = 1.4; V.avisoAla = (V.avisoAla || 0) + 1; }
     if (m.adios || j.aleteo) { if (j.aleteo) V.aleteo = 1; this.tAle = 0; } if (j.estado !== 'aire') this.tAle = 0; if (this.tAle > 0) { this.tAle -= dt; return this.decir(L.x.otraEnAire); }
     if (this.zEl && !V.zumo && (this.tVaso = (this.tVaso || 0) + dt) < 3.5) return this.decir(L.x.tocaVaso);
@@ -147,7 +148,7 @@ export class UI {
     if (id === 'r1a1' && !V.guia) {
       if (j.estado === 'colgado' && !j.colg.tomado) { if (m.frutas < 2) return this.decir(g.suelta, 'd'); if (m.frutas >= 5 && !V.inclina && j.tColg > 0.5) { return this.decir(g.inclina, 'i'); } return this.decir(''); }
       if (m.frutas >= 8) { V.guia = 1; guardar(); }
-      if (m.frutas === 0) { if (j.estado === 'aire' && !this.volaba) this.nSalta = (this.nSalta || 0) + 1; this.volaba = j.estado === 'aire'; const x = m.colg.filter((c) => c.clase === 'fruta').sort((a, b) => Math.abs(a.x - j.x) + Math.abs(a.y - j.y) - Math.abs(b.x - j.x) - Math.abs(b.y - j.y))[0]?.x || 300; if (this.nSalta > 1 && Math.abs(j.x - x) > 60) return this.decir(L.x.haciaBanana, 'id'); if (Math.abs(j.x - x) < 60) V.camina = 1; const cerca = V.camina; return this.decir(cerca ? g.salta : g.mueve, cerca ? 'd' : 'i'); }
+      if (m.frutas === 0) { if (j.estado === 'aire' && !this.volaba) this.nSalta = (this.nSalta || 0) + 1; this.volaba = j.estado === 'aire'; const x = m.colg.filter((c) => c.clase === 'fruta').sort((a, b) => Math.abs(a.x - j.x) + Math.abs(a.y - j.y) - Math.abs(b.x - j.x) - Math.abs(b.y - j.y))[0]?.x || 300; if (Math.abs(ent.x) > 0.4) this.anduvo = true; if (this.nSalta > 1 && this.anduvo && Math.abs(j.x - x) > 60) return this.decir(L.x.haciaBanana, 'id'); if (Math.abs(j.x - x) < 60) V.camina = 1; const cerca = V.camina; return this.decir(cerca ? g.salta : g.mueve, cerca ? 'd' : 'i'); }
       return this.decir('');
     }
     this.decir('');
@@ -198,7 +199,7 @@ export class UI {
     l = l.flatMap((t) => (t.match(/[^.!?…]+[.!?…]+[»”’]?\s*/g) || [t]).reduce((a, f) => { if (a.length && (a.at(-1) + f).length < (cod === 'ko' ? 50 : 85)) a[a.length - 1] += f; else a.push(f); return a; }, [])); // de a poquito: nadie lee cuatro renglones
     let i = 0; this.hablo = true; jg.hablando = quien; this.gEl?.remove(); this.gEl = null; this.globo = null; jg.escena.cam.tz = 1.25; jg.m.charla = quien; { const q = jg.vecinos?.find((v) => v.quien === quien), j = jg.m.j; if (q && Math.abs(j.x - q.x) < 110 && j.estado === 'suelo') { j.x = q.x + (j.x < q.x ? -120 : 120); j.mira = Math.sign(q.x - j.x); } } // que no le tape la cara
     const fin = () => { this.hablo = false; jg.hablando = null; jg.m.charla = null; jg.escena.cam.tz = 1; this.limpiar(); alFin?.(); };
-    const pon = () => { const e = this.poner(`<button class="dicho"><b>${nombre}</b><span></span></button>`); const s = $('span', e), t = l[i]; let k = 0; const id = setInterval(() => { k += 1; s.textContent = t.slice(0, k); if (k % 3 === 0) son('boton', { v: 0.16, tono: 7 + Math.random() * 5 }); if (k >= t.length) { clearInterval(id); jg.hablando = null; } }, cod === 'ko' ? 40 : 26);
+    const pon = () => { const e = this.poner(`<button class="dicho"><b>${nombre}</b><span></span><em>${L.x.tocaSigue}</em></button>`); const s = $('span', e), t = l[i]; let k = 0; const id = setInterval(() => { k += 1; s.textContent = t.slice(0, k); if (k % 3 === 0) son('boton', { v: 0.16, tono: 7 + Math.random() * 5 }); if (k >= t.length) { clearInterval(id); jg.hablando = null; } }, cod === 'ko' ? 40 : 26);
       e.addEventListener('click', () => { if (k < t.length) { k = t.length; s.textContent = t; return; } clearInterval(id); if (++i < l.length) { jg.hablando = quien; pon(); } else fin(); }); }; pon();
   }
   // Esperan su turno: nunca dos juntos, ni en pleno frenesí, ni encima de la regla del árbol.
@@ -211,15 +212,17 @@ export class UI {
 
   // ---- menús ----
   vuelve() { this.limpiar(); this.juego.pausa = false; }
-  hoja(titulo, cuerpo, pie = `<button class="b" id="v">${L.ok}</button>`, cls = '') { this.juego.pausa = true; this.poner(`<div class="velo"><div class="papel-g ${cls}"><h2>${titulo}</h2>${cuerpo}${pie}</div></div>`); }
+  // Abrir otra ventana corta la charla; Tuca la repite después si quedó a medias.
+  callar() { if (!this.hablo) return; const jg = this.juego; this.hablo = false; jg.hablando = null; if (jg.m) jg.m.charla = null; if (jg.escena) jg.escena.cam.tz = 1; }
+  hoja(titulo, cuerpo, pie = `<button class="b" id="v">${L.ok}</button>`, cls = '') { this.callar(); this.juego.pausa = true; this.poner(`<div class="velo"><div class="papel-g ${cls}"><h2>${titulo}</h2>${cuerpo}${pie}</div></div>`); }
   pausa() {
-    const jg = this.juego; if (jg.fin || this.hablo) return; const mapa = jg.m.nivel.tipo === 'mapa', o = G.op;
+    const jg = this.juego; if (jg.fin) return; const mapa = jg.m.nivel.tipo === 'mapa', o = G.op;
     const aj = (k, t, on) => `<button class="ajuste" data-k="${k}" aria-pressed="${!!on}">${t}<i></i></button>`;
     const que = !mapa && jg.m.nivel.id !== 'r1a1' && jg.m.nivel.tipo !== 'secreto' && !jg.corrida ? queHacer(jg.m.nivel) : '';
-    this.hoja(L.pausa, `${que ? `<p class="viene">${que}</p>` : ''}<button class="b" id="v">${L.volver}</button>${mapa ? `<div class="fila"><button class="b papel" id="a">${L.elegir}</button>${cuantos(1) > 2 || Object.keys(G.secretos).length ? `<button class="b papel" id="g">${L.x.sombreros}</button>` : ''}</div>` : `<div class="fila par"><button class="b papel" id="r">${L.reiniciar}</button>${hecho('r1a1') ? `<button class="b papel" id="m">${L.mapa}</button>` : ''}</div>${!jg.corrida && jg.m.nivel.tipo !== 'secreto' && jg.m.t > 8 && (!guardable(jg.m) || jg.m.nivel.ladoB || jg.m.nivel.diario) ? `<small class="deNuevo">${L.x.deNuevo}</small>` : ''}`}
+    this.hoja(L.pausa, `${que ? `<p class="viene">${que}</p>` : ''}<button class="b" id="v">${L.volver}</button>${mapa ? `<div class="fila"><button class="b papel" id="a">${L.elegir}</button>${cuantos(1) > 2 || Object.keys(G.secretos).length ? `<button class="b papel" id="g">${L.x.sombreros}</button>` : ''}</div>` : `<div class="fila par"><button class="b papel" id="r">${L.reiniciar}</button>${hecho('r1a1') ? `<button class="b papel" id="m">${L.mapa}</button>` : ''}</div>${!jg.corrida && jg.m.nivel.tipo !== 'secreto' && (!guardable(jg.m) || jg.m.nivel.ladoB || jg.m.nivel.diario) ? `<small class="deNuevo">${L.x.deNuevo}</small>` : ''}`}
       <div class="ajustes">${aj('musica', L.musica, o.musica)}${aj('efectos', L.efectos, o.efectos)}${navigator.vibrate ? aj('vibra', L.x.vibra, o.vibra) : ''}${aj('guia', L.guiaLarga, o.guia)}</div><div class="lenguas">${Object.entries(IDIOMAS).map(([k, v]) => `<button data-i="${k}" aria-pressed="${k === cod}">${v.idioma}</button>`).join('')}</div>
       <div class="enlaces"><button id="c">${L.creditos}</button>${mapa ? `<button id="b" class="peligro">${L.borrar}</button>` : ''}</div>`, '');
-    this.al('#v', () => this.vuelve()); this.al('#r', () => { if (jg.corrida) return SF.entrar(this, true); jg.pila = []; this.telon(() => jg.abrir(jg.m.nivel.id, { nuevo: true })); }); this.al('#m', () => { jg.pila = []; jg.guardaMedio(true); guardar(); if (jg.corrida) SF.dejar(jg.corrida, jg.m); this.telon(() => jg.abrir(`r${jg.corrida || jg.m.nivel.diario ? G.mapa || 1 : jg.m.nivel.region}m`)); }); this.al('#a', () => this.telon(() => this.alElegir())); this.al('#g', () => this.gorros());
+    this.al('#v', () => this.vuelve()); this.al('#r', (b) => { if (!jg.corrida && !b.dataset.ya && (jg.m.frutas > 1 || jg.m.puntos > 500)) { b.dataset.ya = 1; b.textContent = L.x.deCero; return; } if (jg.corrida) return SF.entrar(this, true); jg.pila = []; this.telon(() => jg.abrir(jg.m.nivel.id, { nuevo: true })); }); this.al('#m', () => { jg.pila = []; jg.guardaMedio(true); guardar(); if (jg.corrida) SF.dejar(jg.corrida, jg.m); this.telon(() => jg.abrir(`r${jg.corrida || jg.m.nivel.diario ? G.mapa || 1 : jg.m.nivel.region}m`)); }); this.al('#a', () => this.telon(() => this.alElegir())); this.al('#g', () => this.gorros());
     this.al('[data-k]', (b) => { const k = b.dataset.k; o[k] = o[k] ? 0 : 1; b.setAttribute('aria-pressed', !!o[k]); if (k === 'vibra') navigator.vibrate?.(o.vibra ? 40 : 0); else if (k !== 'guia') { volumen[k] = o[k]; ajustar(); } else jg.escena.op.guiaLarga = !!o[k]; guardar(); });
     this.al('[data-i]', (b) => { ponerIdioma(b.dataset.i); G.idioma = cod; guardar(); if (mapa) this.hud(jg); this.pausa(); const q = this.capa.querySelector('.papel-g'); q.style.pointerEvents = 'none'; setTimeout(() => { q.style.pointerEvents = ''; }, 700); }); // la hoja cambió de alto: que un segundo toque no caiga en Borrar
     this.al('#c', () => this.creditos()); this.al('#b', () => { this.hoja(L.seguro, `<div class="fila"><button class="b papel" id="s">${L.si}</button><button class="b" id="n">${L.no}</button></div>`, ''); this.al('#n', () => this.pausa()); this.al('#s', () => { borrar(); location.reload(); }); });
