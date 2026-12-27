@@ -117,10 +117,10 @@ const SITIOS = [[0.155, 0.04, 0.29], [0.85, 0.05, 0.28], [0.135, 0.43, 0.24], [0
 const ALDEA = [['sol', 0.87, 0.74, 0.2], ['nube', 0.13, 0.8, 0.19], ['volcan', 0.24, 0.5, 0.42], ['volcan', 0.7, 0.5, 0.32], ['casa', 0.86, 0.36, 0.32], ['arbol', 0.1, 0.35, 0.3], ['oveja', 0.15, 0.1, 0.28], ['conejo', 0.86, 0.05, 0.33]];
 export const DE_PORTADA = [...new Set(ALDEA.map((q) => q[0]))];
 /** Lo que va en la postal y con cuánto color: en `niv` niveles, o la aldea entera si `av` viene dado. */
-export function postalDe(niv, av = null, vecino = false) {
+export function postalDe(niv, av = null, vecino = false, tinte = niv) {
   if (av !== null) return { lugar: 'aldea', av, fondo: av ? PUEBLO : CRUDO, cosas: ALDEA.map(([id, x, y, t]) => ({ id, x, y, t, av })) };
   const c = capDe(niv), L = cosasDe(c), k = L.findIndex((q) => niv < q.fin), orden = [L[k], ...L.slice(0, k).reverse(), ...L.slice(k + 1)], libres = SITIOS.filter((_, i) => i !== 1 || !vecino), aire = AIRE.slice(), cosas = [];
-  for (const q of orden) { const s = (EN_CIELO.has(q.id) ? aire : libres).shift(); if (s) cosas.push({ id: q.id, x: s[0], y: s[1], t: s[2], av: color(q, niv), actual: q === L[k] }); }
+  for (const q of orden) { const s = (EN_CIELO.has(q.id) ? aire : libres).shift(); if (s) cosas.push({ id: q.id, x: s[0], y: s[1], t: s[2], av: color(q, tinte), actual: q === L[k] }); }
   return { lugar: c.id, av: 1, fondo: ESCENA[c.id], cosas: cosas.sort((a, b) => b.y - a.y) };
 }
 /** Pinta la postal de W x B; el horizonte queda a 0.5 de la altura h que hay sobre el piso. */
