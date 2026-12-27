@@ -29,7 +29,7 @@ export default x => {
     mes() {
       let [y, mm] = S.fecha(hoy()); if (x.ui.sig) { mm++; if (mm > 12) { mm = 1; y++; } }
       const q = mes(mio(), y, mm, hoy()), [h, tx] = M().mesRel[q.rel], d = n => x.D.lang === "ko" ? n + "일" : n;
-      return `<main class="ini soy anio e${S.elemT(q.p % 10)}"><header class="top"><p>${T().meses[mm - 1]}</p>${animal(q.p % 12)}<h1>${h}</h1><p class="tx">${tx}</p></header><section class="cres"><p>${M().mesRama[q.rama]}</p><div><h2>${m("mejores")}</h2><p class="gd">${q.buenos.map(d).join(", ")}</p></div><div><h2>${m("calma")}</h2><p class="gd">${d(q.calma)}</p></div></section><section class="fin">${b("sigmes", m(x.ui.sig ? "este" : "otro"), "sec")}${b("tab:" + casa(x.ui.v), t("listo"), "go")}</section>${seguir()}</main>`;
+      return `<main class="ini soy anio e${S.elemT(q.p % 10)}"><header class="top"><p>${T().meses[mm - 1]}</p>${animal(q.p % 12)}<h1>${h}</h1><p class="tx">${tx}</p></header><section class="cres"><p>${M().mesRama[q.rama]}</p><div><h2>${m("mejores")}</h2><p class="gd">${q.buenos.map(d).join(", ")}</p><p class="mini">${m("mes_n")}</p></div><div><h2>${m("calma")}</h2><p class="gd">${d(q.calma)}</p></div></section><section class="fin">${b("sigmes", m(x.ui.sig ? "este" : "otro"), "sec")}${b("tab:" + casa(x.ui.v), t("listo"), "go")}</section>${seguir()}</main>`;
     },
     carta() {
       const j = hoy(), c = x.D.carta?.j === j ? x.D.carta.c : null;

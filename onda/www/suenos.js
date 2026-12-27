@@ -97,7 +97,7 @@ export const SUENOS = [
   { id: "abuelos", es: ["Un ser querido que ya no está","abuelo abuela difunto muerto fallecido abuelita abuelito antepasados","Es una visita, y de las buenas. Si se le veía bien, mejor todavía.","¿Qué te gustaría contarle?"],
     en: ["A loved one who passed","grandparent grandma grandpa late ancestor deceased","It's a visit, and a good one. Even better if they looked well.","What would you like to tell them?"],
     ko: ["돌아가신 분","조상 할머니 할아버지 고인 돌아가신","찾아와 주신 꿈이라 좋은 꿈으로 봐요. 편안해 보이셨다면 더 좋아요.","그분께 들려드리고 싶은 이야기는 무엇인가요?"] },
-  { id: "familia", es: ["Tu familia","mama mami madre papa padre hermano hermana hermanos esposo esposa marido mujer suegra suegro tio tia primo prima sobrino familiar","En Corea dicen que si soñás con alguien de tu casa es porque lo traés en la mente.","¿A quién de ellos hace días que no le hablás?"],
+  { id: "familia", es: ["Tu familia","hijo hija hijos nieto nieta mama mami madre papa padre hermano hermana hermanos esposo esposa marido mujer suegra suegro tio tia primo prima sobrino familiar","En Corea dicen que si soñás con alguien de tu casa es porque lo traés en la mente.","¿A quién de ellos hace días que no le hablás?"],
     en: ["Your family","mom mother dad father brother sister husband wife uncle aunt cousin parents relative","In Korea they say you dream of family when they're already on your mind.","Which of them haven't you talked to in a while?"],
     ko: ["가족","엄마 어머니 아빠 아버지 부모님 형 누나 언니 오빠 동생 남편 아내 이모 삼촌 사촌","가족이 나오면 마음에 걸리거나 보고 싶어서라고들 해요.","요즘 연락이 뜸했던 가족은 누구인가요?"] },
   { id: "deporte", es: ["Jugar futbol","futbol partido pelota gol cancha deporte jugar jugaba equipo futbolista estadio","No hay lectura antigua para el futbol. Hoy lo cuentan como ganas de ganar algo, y de no jugar solo.","¿Quién juega siempre de tu lado?"],
@@ -151,7 +151,7 @@ export const SUENOS = [
   { id: "examen", es: ["Examen o escuela","examen escuela colegio universidad clase trabajo tarea","Lo sueñan hasta los que ya se graduaron. Es tu cabeza repasando, no una calificación.","¿Quién te está calificando, y quién le dio permiso?"],
     en: ["Exam or school","exam test school class college work homework","Even people who graduated long ago dream it. It's your head reviewing, not a result.","Who is grading you, and who let them?"],
     ko: ["시험과 학교","시험 학교 교실 수능 대학교 회사 숙제","졸업한 지 오래된 사람도 꾸는 꿈이에요. 결과가 아니라 머리가 복습하는 중이에요.","누가 나를 채점한다고 느끼나요?"] },
-  { id: "bebe", es: ["Bebé o embarazo","bebe embarazo embarazada nino hijo parto","En Corea el aviso no suele ser el bebé, sino un animal o una fruta. Un bebé en brazos es algo nuevo que te toca cuidar.","¿Qué proyecto tuyo está recién nacido?"],
+  { id: "bebe", es: ["Bebé o embarazo","bebe embarazo embarazada nino parto","En Corea el aviso no suele ser el bebé, sino un animal o una fruta. Un bebé en brazos es algo nuevo que te toca cuidar.","¿Qué proyecto tuyo está recién nacido?"],
     en: ["Baby or pregnancy","baby pregnant pregnancy child birth","In Korea the news rarely comes as a baby, but as an animal or a fruit. A baby in your arms is something new to care for.","Which project of yours is newborn?"],
     ko: ["아기와 임신","아기 아이 임신 출산 갓난아기","태몽에는 아기보다 동물이나 과일이 더 자주 나와요. 품에 안은 아기는 새로 돌볼 일로 읽어요.","막 태어난 나의 계획은 무엇인가요?"] },
   { id: "tortuga", es: ["Tortuga","tortugas carey","En Corea es señal de vida tranquila y logros que llegan despacio, pero llegan.","¿Qué vas logrando poco a poco?"],
@@ -278,7 +278,7 @@ export function buscar(texto, lang) {
   texto = texto.replace(/(^|\s)uñas?(?!\p{L})/giu, "$1unas"); // Sin tilde, "uña" se confunde con "una".
   if (lang === "es") texto = texto.replace(/(^|\s)me r[ií]o(?!\p{L})/giu, "$1reir").replace(/(^|\s)me bañ(o|aba)(?!\p{L})/giu, "$1banarse");
   // "Se me cayó un diente" es el diente, no la caída.
-  const cosa = lang === "es" && texto.match(/(^|\s)se (?:me|te|le) (?:ca|está cay|estaba cay)\p{L}*\s+(.+)/iu); if (cosa) { const r = buscar(cosa[2], lang); if (r.length) return r; }
+  const cosa = lang === "es" && texto.match(/(^|\s)se (?:(?:me|te|le) )?(?:ca|está cay|estaba cay)\p{L}*\s+(.+)/iu); if (cosa) { return buscar(cosa[2], lang); }
   const ps = plano(texto).split(/[\s,.¿?!¡]+/).filter(p => p && !VACIAS.test(p)); if (!ps.length) return [];
   return SUENOS.map(s => {
     const nombre = plano(s[lang][0]).split(" "), t = [...nombre, ...plano(s[lang][1]).split(" ")];

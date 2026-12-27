@@ -59,10 +59,10 @@ export default x => {
     // Avanza casilla por casilla para que se vea el camino.
     for (let i = 1; i <= r.n; i++) { const p = [de[0], Math.min(de[1] + i, Y.RUTAS[de[0]].length - 1)], [a, c] = sitio(p, q, k); van.forEach((f, n) => { const e = $(`f${q}${f}`); e.style.left = a + n * 2.4 + "%"; e.style.top = (c - n * 2.4) / 1.28 + "%"; }); suena(() => nota(i)); if (!quieto()) await espera(170); if (!sigo()) return; if (Y.lugar(p) === "FUERA") break; }
     delete g.tiro; const y = Y.mover(g, k, r.n), otra = r.otra || y.come > 0, voz = M().voz[jr().riv]; y.g.t = otra ? q : 1 - q; jr().g = y.g; save(); fichas();
-    if (y.come) { suena(() => nota(-3)); try { if (!x.D.mudo) navigator.vibrate?.(40); } catch {} dice(voz[q ? 1 : 2]); estado(m(q ? "te_come" : "le_comes", { a: May(nom(jr().riv)) })); await espera(quieto() ? 900 : 1700); if (!sigo()) return; }
+    if (y.come) { suena(() => nota(-3)); try { if (!x.D.mudo) navigator.vibrate?.(40); } catch {} dice(voz[q ? 1 : 2]); estado(m(q ? "te_come" : "le_comes", { a: May(nom(jr().riv)) })); await espera(quieto() ? 900 : 2300); if (!sigo()) return; }
     if (y.g.gana !== null) { await espera(quieto() ? 200 : 700); if (sigo()) termina(y.g.gana); return; }
     const ll = Y.lugar(y.g.f[q][k]), pasa = q || y.come ? "" : ll === 0 ? "casi" : /^(5|10|C)$/.test(ll) && Y.lugar(de) !== ll ? "atajo" : y.llega ? "salio" : ""; if (q && !y.come && /^(5|10)$/.test(ll) && Y.lugar(de) !== ll) { estado(m("atajo_el", { a: May(nom(jr().riv)) })); await espera(quieto() ? 700 : 1300); if (!sigo()) return; } if (pasa) { estado(m(pasa)); await espera(quieto() ? 700 : 1300); if (!sigo()) return; }
-    if (otra) estado(q ? m("otra_el", { a: May(nom(jr().riv)) }) : r.otra ? m("otra_n", { n: r.n }) : m("otra")); else { await espera(quieto() ? 100 : 350); if (!sigo()) return; estado(q ? m("tu") : m("el", { a: aEl(jr().riv) })); }
+    if (otra && y.come) { if (!q) estado(`${m("le_comes")}. ${m("otra")}`); } else if (otra) estado(q ? m("otra_el", { a: May(nom(jr().riv)) }) : r.otra ? m("otra_n", { n: r.n }) : m("otra")); else { await espera(quieto() ? 100 : 350); if (!sigo()) return; estado(q ? m("tu") : m("el", { a: aEl(jr().riv) })); }
     if (y.g.t) { await espera(quieto() ? 150 : 550); if (sigo()) tirada(); } else boton(true);
   }
   function termina(g) {

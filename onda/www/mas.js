@@ -35,7 +35,8 @@ export function mes(yo, y, m, hoy = 0) {
   const ds = Array.from({ length: n }, (_, i) => ({ d: i + 1, n: L.lectura(yo, j0 + i).punt })).filter((x, _, t) => t.length + j0 - hoy < 5 || j0 + x.d > hoy), o = [...ds].sort((a, b) => b.n - a.n || a.d - b.d);
   // Igual que en Días buenos: no se recomienda un día que choca, ni para descansar uno que allá sale bueno.
   const choca = x => S.ramas(yo.d % 12, S.pilarDia(j0 + x.d - 1) % 12) === 3, si = o.filter(x => !choca(x) && x.n >= 55), no = o.filter(x => PARA.every(k => bueno(yo, j0 + x.d - 1, k) === null));
-  return { p, rel: S.relacion(yo.d % 10, p % 10), rama: S.ramas(yo.d % 12, p % 12), buenos: (si.length ? si : o).slice(0, 3).map(x => x.d).sort((a, b) => a - b), calma: (no.length ? no : o).at(-1).d };
+  const tres = (si.length ? si : o).slice(0, 3), sin = l => l.filter(x => !tres.includes(x)), resto = [sin(no), sin(o), o].find(l => l.length); // Un día no puede ser para aprovechar y para descansar.
+  return { p, rel: S.relacion(yo.d % 10, p % 10), rama: S.ramas(yo.d % 12, p % 12), buenos: tres.map(x => x.d).sort((a, b) => a - b), calma: resto.at(-1).d };
 }
 
 /* ---------- el grupo ---------- */
