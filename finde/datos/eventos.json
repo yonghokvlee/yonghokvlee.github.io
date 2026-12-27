@@ -5285,7 +5285,7 @@
       },
       "nota": {
         "es": "No encontramos el horario de fin de año, por eso aparece desde el 5 de enero.",
-        "en": "We found no year-end hours, so it shows from January 5.",
+        "en": "We couldn’t find its holiday hours. These hours apply from January 5.",
         "ko": "연말 운영 시간을 찾지 못해서 1월 5일부터 보여 줘요."
       },
       "icono": "deporte"
@@ -5516,7 +5516,7 @@
       },
       "gancho": {
         "es": "Juegos, bosque y churrasco",
-        "en": "Playground, forest and a barbecue",
+        "en": "Playground, forest and grills",
         "ko": "숲속 놀이터와 바비큐"
       },
       "lugar": "Parque Nacional Naciones Unidas",
@@ -12158,6 +12158,552 @@
       "adulto": 40,
       "icono": "piscina",
       "publicado": "2026-02-24"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": false,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "dudoso": true,
+      "categoria": "museo",
+      "id": "museo-verapaces",
+      "titulo": {
+        "es": "Museo Histórico de las Verapaces",
+        "en": "Verapaces history museum",
+        "ko": "베라파스 역사 박물관"
+      },
+      "gancho": {
+        "es": "Trajes, tejidos y fotos antiguas",
+        "en": "Regional dress, textiles and old photos",
+        "ko": "전통 옷과 옛 사진 구경"
+      },
+      "lugar": "Museo Histórico de las Verapaces, 2a. calle 2-20 zona 2",
+      "zona": "Cobán",
+      "cuando": [
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "18:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "ideal": [
+        4,
+        12
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/coban-museums/",
+        "tipo": "prensa"
+      },
+      "duda": {
+        "es": "El directorio no dice de cuándo es: confirmá",
+        "en": "The listing is undated: check first",
+        "ko": "날짜 없는 자료라 확인이 필요해요"
+      },
+      "nota": {
+        "es": "Está dentro del Palacio de Gobernación. No tiene juegos: es para un rato corto cuando llueve.",
+        "en": "It’s inside the Palacio de Gobernación. There are no games: good for a short visit when it rains.",
+        "ko": "주 정부 청사 안에 있어요. 놀이 시설은 없어서 비 올 때 잠깐 들르기 좋아요."
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": false,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "dudoso": true,
+      "categoria": "museo",
+      "id": "casa-ciencia",
+      "titulo": {
+        "es": "Museo Casa Ciencia",
+        "en": "Casa Ciencia science museum",
+        "ko": "카사 시엔시아 과학관"
+      },
+      "gancho": {
+        "es": "Fósiles, maquetas y astronomía",
+        "en": "Fossils, models and astronomy",
+        "ko": "화석과 모형, 별 이야기"
+      },
+      "lugar": "Museo Casa Ciencia, km 215.5 de la ruta a Chamelco",
+      "zona": "Cobán",
+      "cuando": [
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "13:00",
+          "a": "15:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 20,
+      "ideal": [
+        5,
+        12
+      ],
+      "telefono": "+50259955784",
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/coban-museums/",
+        "tipo": "prensa"
+      },
+      "previa": true,
+      "duda": {
+        "es": "Las fuentes dan horarios distintos: llamá",
+        "en": "Sources give different hours: call first",
+        "ko": "자료마다 시간이 달라요. 전화해 보세요"
+      },
+      "nota": {
+        "es": "El museo pide agendar la visita. Un directorio dice de martes a sábado de 9 a 15, y otro de martes a domingo de 13 a 20: ponemos las horas en que coinciden. Uno dice Q20 y el otro, donación voluntaria.",
+        "en": "The museum asks you to schedule your visit. One listing says Tuesday to Saturday 9 to 3, another Tuesday to Sunday 1 to 8, so we show the hours they share. One says Q20, the other a voluntary donation.",
+        "ko": "미리 방문 약속을 잡아야 해요. 한 곳은 화~토 9~15시, 다른 곳은 화~일 13~20시라고 해서 겹치는 시간만 적었어요. 요금도 Q20라는 곳과 자율 기부라는 곳이 있어요."
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": false,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "dudoso": true,
+      "categoria": "museo",
+      "id": "ferrocarril-altos",
+      "titulo": {
+        "es": "Museo del Ferrocarril de los Altos",
+        "en": "Los Altos railway museum",
+        "ko": "로스 알토스 철도 박물관"
+      },
+      "gancho": {
+        "es": "Vagones antiguos de Xela",
+        "en": "Old train cars in Xela",
+        "ko": "셸라의 옛 기차 구경"
+      },
+      "lugar": "Museo del Ferrocarril de los Altos, 4a. calle entre 19 y 21 avenida, zona 3",
+      "zona": "Quetzaltenango",
+      "cuando": [
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "15:00",
+          "a": "18:00",
+          "dias": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 5,
+      "adulto": 5,
+      "ideal": [
+        3,
+        12
+      ],
+      "icono": "tren",
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/museo-ixkik-xela/",
+        "tipo": "prensa"
+      },
+      "publicado": "2024-08-12",
+      "nota": {
+        "es": "Q5 por persona.",
+        "en": "Q5 per person.",
+        "ko": "한 사람에 Q5예요."
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": false,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "dudoso": true,
+      "categoria": "museo",
+      "id": "historia-natural-xela",
+      "titulo": {
+        "es": "Museo de Historia Natural de Xela",
+        "en": "Xela natural history museum",
+        "ko": "셸라 자연사 박물관"
+      },
+      "gancho": {
+        "es": "En la Casa de la Cultura de Occidente",
+        "en": "In the Casa de la Cultura building",
+        "ko": "서부 문화의 집 안에 있어요"
+      },
+      "lugar": "Museo de Historia Natural, Casa de la Cultura, 7a. calle entre 11 y 12 avenida, zona 1",
+      "zona": "Quetzaltenango",
+      "cuando": [
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "pausa": [
+            "12:00",
+            "14:00"
+          ]
+        }
+      ],
+      "precio": 5,
+      "adulto": 5,
+      "ideal": [
+        4,
+        12
+      ],
+      "telefono": "+50278885273",
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/museo-ixkik-xela/",
+        "tipo": "prensa"
+      },
+      "publicado": "2024-08-12",
+      "nota": {
+        "es": "Q5 para guatemaltecos, Q20 para extranjeros. Cierra de 12 a 14.",
+        "en": "Q5 for Guatemalans, Q20 for foreigners. Closed 12 to 2.",
+        "ko": "과테말라 사람은 Q5, 외국인은 Q20예요. 12시부터 14시까지는 쉬어요."
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": false,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "dudoso": true,
+      "categoria": "museo",
+      "id": "munag",
+      "titulo": {
+        "es": "Museo Nacional de Arte, MUNAG",
+        "en": "MUNAG, the national art museum",
+        "ko": "국립 미술관 MUNAG"
+      },
+      "gancho": {
+        "es": "Un palacio frente al Parque Central",
+        "en": "A palace facing Parque Central",
+        "ko": "중앙 공원 앞 옛 궁전"
+      },
+      "lugar": "MUNAG, Real Palacio de los Capitanes Generales",
+      "zona": "Antigua Guatemala",
+      "cuando": [
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "17:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            0
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "ideal": [
+        4,
+        12
+      ],
+      "publicado": "2026-09-13",
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/munag-antigua-national-art-museum/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "No encontramos que cobren entrada. Unas fuentes dicen que cierra a las 18:00; ponemos la hora más reciente.",
+        "en": "We found no admission fee. Some sources say it closes at 6 pm; we show the most recent time.",
+        "ko": "입장료를 받는다는 안내는 찾지 못했어요. 18시에 닫는다는 곳도 있어서 가장 최근 시간을 적었어요."
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": false,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "dudoso": true,
+      "categoria": "museo",
+      "id": "museo-santiago",
+      "titulo": {
+        "es": "Museo de Santiago Sacatepéquez",
+        "en": "Santiago Sacatepéquez museum",
+        "ko": "산티아고 사카테페케스 박물관"
+      },
+      "gancho": {
+        "es": "Un barrilete gigante y piezas mayas",
+        "en": "A giant kite and Maya pieces",
+        "ko": "대형 연과 마야 유물"
+      },
+      "lugar": "Museo Regional de Santiago Sacatepéquez, 3a. calle 4-00, zona 4",
+      "zona": "Santiago Sacatepéquez",
+      "cuando": [
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "16:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 5,
+      "adulto": 5,
+      "ideal": [
+        4,
+        12
+      ],
+      "publicado": "2024-04-13",
+      "fuente": {
+        "nombre": "La Hora",
+        "url": "https://lahora.gt/lh-bienestar/maldana/2024/04/13/cuantos-museos-hay-en-guatemala-estas-son-sus-ubicaciones-horarios-y-dias-de-visita/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Q5 para guatemaltecos. Una fuente de 2023 dice que también abre los sábados.",
+        "en": "Q5 for Guatemalans. A 2023 source says it also opens on Saturdays.",
+        "ko": "과테말라 사람은 Q5예요. 2023년 자료에는 토요일에도 연다고 해요."
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": false,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "dudoso": true,
+      "categoria": "museo",
+      "id": "museo-dolores",
+      "titulo": {
+        "es": "Museo Regional de Dolores",
+        "en": "Dolores regional museum",
+        "ko": "돌로레스 지역 박물관"
+      },
+      "gancho": {
+        "es": "Piezas mayas del sur de Petén",
+        "en": "Maya pieces from southern Petén",
+        "ko": "페텐 남쪽의 마야 유물"
+      },
+      "lugar": "Museo Regional del Sureste de Petén, barrio El Centro",
+      "zona": "Dolores, Petén",
+      "cuando": [
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "16:00",
+          "dias": [
+            6,
+            0
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 5,
+      "adulto": 5,
+      "ideal": [
+        4,
+        12
+      ],
+      "publicado": "2024-04-13",
+      "fuente": {
+        "nombre": "La Hora",
+        "url": "https://lahora.gt/lh-bienestar/maldana/2024/04/13/cuantos-museos-hay-en-guatemala-estas-son-sus-ubicaciones-horarios-y-dias-de-visita/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Q5 para guatemaltecos.",
+        "en": "Q5 for Guatemalans.",
+        "ko": "과테말라 사람은 Q5예요."
+      }
     }
   ]
 }

@@ -17,7 +17,7 @@ export const DEPTOS: Record<string, [number, number]> = {
 /** De qué departamento es cada ciudad, cuando no se llama igual: hay quien busca «Santa Rosa» y no «Cuilapa». */
 export const DEPTO_DE: Record<string, string> = { Coatepeque: 'Quetzaltenango', Cobán: 'Alta Verapaz', Cuilapa: 'Santa Rosa', Esquipulas: 'Chiquimula', Guastatoya: 'El Progreso', Mazatenango: 'Suchitepéquez', Panajachel: 'Sololá', Poptún: 'Petén', 'Puerto Barrios': 'Izabal', 'Puerto San José': 'Escuintla', 'Río Dulce': 'Izabal', Salamá: 'Baja Verapaz', 'Santa Lucía Cotzumalguapa': 'Escuintla' };
 /** Municipios donde hay algún lugar, pero que no se ofrecen al elegir la zona. */
-const SITIOS: Record<string, [number, number]> = { 'Cantel, Quetzaltenango': [14.811, -91.455], 'Masagua, Escuintla': [14.201, -90.860], 'San Pedro Carchá, Alta Verapaz': [15.678, -90.320], 'Río Hondo, Zacapa': [15.043, -89.585], 'Santa Lucía Utatlán, Sololá': [14.795, -91.245], 'La Democracia, Escuintla': [14.231, -90.947], 'La Esperanza, Quetzaltenango': [14.872, -91.562], 'San Cristóbal Totonicapán': [14.918, -91.441], 'San José del Golfo': [14.763, -90.376], 'San Juan Ostuncalco': [14.868, -91.621], 'San Pedro Sacatepéquez, San Marcos': [14.966, -91.777], 'Santa Ana Huista': [15.682, -91.816], 'San Martín Zapotitlán, Retalhuleu': [14.606, -91.604], 'Guanagazapa, Escuintla': [14.087, -90.585], 'El Progreso, Jutiapa': [14.355, -89.849], 'Estanzuela, Zacapa': [14.998, -89.573], 'Taxisco, Santa Rosa': [14.070, -90.463] };
+const SITIOS: Record<string, [number, number]> = { 'Cantel, Quetzaltenango': [14.811, -91.455], 'Masagua, Escuintla': [14.201, -90.860], 'San Pedro Carchá, Alta Verapaz': [15.678, -90.320], 'Río Hondo, Zacapa': [15.043, -89.585], 'Santa Lucía Utatlán, Sololá': [14.795, -91.245], 'La Democracia, Escuintla': [14.231, -90.947], 'La Esperanza, Quetzaltenango': [14.872, -91.562], 'San Cristóbal Totonicapán': [14.918, -91.441], 'San José del Golfo': [14.763, -90.376], 'San Juan Ostuncalco': [14.868, -91.621], 'San Pedro Sacatepéquez, San Marcos': [14.966, -91.777], 'Santa Ana Huista': [15.682, -91.816], 'San Martín Zapotitlán, Retalhuleu': [14.606, -91.604], 'Guanagazapa, Escuintla': [14.087, -90.585], 'El Progreso, Jutiapa': [14.355, -89.849], 'Estanzuela, Zacapa': [14.998, -89.573], 'Taxisco, Santa Rosa': [14.070, -90.463], 'Santiago Sacatepéquez': [14.636, -90.677], 'Dolores, Petén': [16.514, -89.416] };
 export const PUNTOS: Record<string, [number, number]> = { ...ZONAS, ...DEPTOS, ...SITIOS };
 /** Lo guardaba una versión anterior: viven en otro departamento, sin decir en cuál. */
 export const FUERA = 'fuera';
@@ -90,6 +90,7 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
   if (e.precio === 0) n += 1.5; else if (e.precio === null) n -= e.compra ? 0.5 : 2; else n -= Math.min(3, (familia(e, ninos(c)) ?? e.precio * 2) / 40); // sin precio publicado toca preguntar; lo caro no va de primero
   n += p.de ? 1 : -3;
   if (e.publicado) n -= antiguo(e, c.hoy) ? 4 : 1;
+  if (e.dudoso) n -= 2;
   if (e.instagram) n += 1.5; // lo que más piden: ver la publicación de un toque
   return { evento: e, periodo: p, razones: r, puntos: n, ...(d === null ? {} : { lejos: Math.round(d) }) };
 }
@@ -114,7 +115,7 @@ const sobra = (e: Evento, c: Contexto) => (c.edad === null ? 0 : Math.max(0, (e.
 const lugar = (e: Evento) => e.lugar.split(',')[0];
 const MANANA = 8 * 60 + 30; // para otro día se supone que salen por la mañana
 /** El primero tiene que resolver la salida solo: se puede ir ya, queda a mano, dice cuánto cuesta y tiene datos de este año. */
-const dudas = ({ evento: e, periodo: p, lejos }: Plan, c: Contexto) => (espera(p, c.fecha === c.hoy ? c : { fecha: c.fecha, hoy: c.fecha, ahora: MANANA }) > YA ? 40 : 0) + Math.max(0, (lejos ?? 0) - 4) * 1.4 + (e.precio === null ? 11 : 0) + (seguro(e, c.hoy, p) ? 0 : 6) + (antiguo(e, c.hoy) ? 6 : 0) + (e.previa && c.fecha === c.hoy ? 12 : 0) + (sobra(e, c) ? 5 : 0) + (e.foto || e.imagen ? 0 : 3) + (queda({ evento: e, periodo: p } as Plan, c) < 120 ? 10 : 0);
+const dudas = ({ evento: e, periodo: p, lejos }: Plan, c: Contexto) => (espera(p, c.fecha === c.hoy ? c : { fecha: c.fecha, hoy: c.fecha, ahora: MANANA }) > YA ? 40 : 0) + Math.max(0, (lejos ?? 0) - 4) * 1.4 + (e.precio === null ? 11 : 0) + (seguro(e, c.hoy, p) ? 0 : 6) + (antiguo(e, c.hoy) ? 6 : 0) + (e.previa && c.fecha === c.hoy ? 12 : 0) + (sobra(e, c) ? 5 : 0) + (e.categoria === 'museo' && !e.peques ? 5 : 0) + (e.foto || e.imagen ? 0 : 3) + (queda({ evento: e, periodo: p } as Plan, c) < 120 ? 10 : 0);
 /** Tres planes distintos entre sí: no repite lugar y prefiere variar el tipo. Los lugares nuevos se reparten de uno en uno para que alcancen semanas. */
 export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   const quedan = eventos.filter((e) => !(c.fuera?.[e.id] && c.fuera[e.id] >= c.fecha)).map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c)), van: Plan[] = [];

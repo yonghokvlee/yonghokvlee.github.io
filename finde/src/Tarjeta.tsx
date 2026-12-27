@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Boton, enGoogle, Guardar, rutas, T } from './base';
-import { AQUI, type Plan } from './elegir';
+import { AQUI, DEPTOS, type Plan } from './elegir';
 import { Dibujo, iconoDe } from './Dibujo';
 import { Foto } from './Foto';
 import { diasEntre, notaVieja, alerta, desdeEdad, diaSemana, porConfirmar, seguro, type Evento, type Idioma } from './logica';
@@ -22,7 +22,7 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, edades, adultos, guarda
   const precio = cuesta(e, edades, t, adultos);
   const suya = sinFoto ? null : fotoDe(e), foto = suya && fila && !DEL_LUGAR[suya] ? null : suya, imagen = sinFoto ? undefined : e.imagen, hay = !!(foto || imagen), boton = <Guardar id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} sobre={!fila} />;
   const directo = !!(e.telefono || e.instagram), porDonde = e.telefono ? t.llamar : directo ? t.preguntar : t.buscar;
-  const km = plan.lejos ? `≈${plan.lejos}\u00a0km` : plan.lejos === 0 ? t.r.tuZona : null, ambiente = !!foto && !imagen && !DEL_LUGAR[foto];
+  const km = plan.lejos ? `≈${plan.lejos}\u00a0km` : plan.lejos === 0 && !(e.zona in DEPTOS) ? t.r.tuZona : null, ambiente = !!foto && !imagen && !DEL_LUGAR[foto];
   const etiqueta = ambiente && !fila ? <View pointerEvents="none" testID={`ambiente-${e.id}`} style={[s.ambiente, grande ? { top: 8 } : { bottom: 8 }]}><T maxFontSizeMultiplier={1.1} style={{ fontSize: 12, lineHeight: 16, color: C.blanco }}>{t.ambienteCorta}</T></View> : null;
   return <View testID={`${numero ? 'pick' : 'evento'}-${e.id}`} style={fila ? s.fila : { marginBottom: grande ? 16 : 20 }}>
     <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" accessibilityHint={t.detalles} onPress={alAbrir} style={({ pressed }) => [fila && s.filaDentro, pressed && { opacity: 0.8 }]}>

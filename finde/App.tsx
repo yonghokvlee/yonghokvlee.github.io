@@ -95,7 +95,9 @@ function Inicio() {
   /** Todo lo guardado para un día en un solo mensaje: cada lugar con su horario, su precio y cómo llegar. */
   const planDelDia = (l: Evento[], d: string) => [fechaLarga(d, i), ...l.map((e) => { const p = periodoEn(e, d)!, aviso = [alerta(e, hoy)?.[i], porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : ''].filter(Boolean).join('. '); return [`*${e.titulo[i]}*`, horario(p, e, t, hoy), precioLargo(e, prefs.edades, i, t, prefs.adultos), `${e.lugar}, ${e.zona}`, e.telefono ? `${t.tel} ${numero(e.telefono)}` : '', aviso, rutas(`${e.lugar}, ${e.zona}`).maps].filter(Boolean).join('\n'); }), t.visto].join('\n\n');
   const lejosDe = (e: Evento) => { const d = prefs.zona ? km(prefs.zona, e.zona) : null; return d === null ? undefined : Math.round(d); };
-  const guard = agenda.eventos.filter((e) => prefs.guardados.includes(e.id)).flatMap((e) => diasGuardados(e, prefs.fechas, hoy, ahora).map((f) => ({ e, f }))).sort((a, b) => a.f.localeCompare(b.f));
+  /** El mismo día va primero lo que cierra o empieza antes. */
+  const orden = ({ e, f }: { e: Evento; f: string }) => { const p = periodoEn(e, f); return e.puntual ? p?.de ?? '99' : p?.a ?? p?.de ?? '99'; };
+  const guard = agenda.eventos.filter((e) => prefs.guardados.includes(e.id)).flatMap((e) => diasGuardados(e, prefs.fechas, hoy, ahora).map((f) => ({ e, f }))).sort((a, b) => a.f.localeCompare(b.f) || orden(a).localeCompare(orden(b)));
   // Un plan guardado nunca desaparece sin decir por qué, y si cambió de fecha se avisa hasta que lo abran.
   const idos = prefs.guardados.filter((id) => !guard.some((x) => x.e.id === id)).map((id) => ({ id, c: prefs.copias[id] ?? agenda.eventos.find((e) => e.id === id) })), cita = (x: Copia) => { const e = { cuando: x.cuando } as Evento, f = proximaVez(e, hoy, ahora), p = f ? periodoEn(e, f) : null; return `${f} ${p?.de} ${p?.a} ${x.lugar}`; }, cambio = (e: Evento) => !e.fijo && !!prefs.copias[e.id] && cita(prefs.copias[e.id]) !== cita(e);
   /** Si la fuente nunca dijo cuándo termina, tampoco decimos que terminó. */

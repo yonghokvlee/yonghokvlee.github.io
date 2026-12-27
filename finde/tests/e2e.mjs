@@ -172,7 +172,7 @@ const casos = {
     const { p } = await abrir({ fecha: '2026-12-29T09:00:00-06:00', prefs: { paso: 3, edad: 3, guardados: ['museo-ninos-fin-2026'], fechas: { 'museo-ninos-fin-2026': ['2027-01-03'] } } }), id = 'museo-ninos-fin-2026'; await p.getByTestId('ver-eventos').click(); while (!(await p.getByTestId(`evento-${id}`).count())) await p.getByTestId('otra-tanda').click();
     assert.equal(await p.getByTestId(`guardar-${id}`).getAttribute('aria-pressed'), 'false'); assert.match(await p.getByTestId(`para-${id}`).innerText(), /Dom 3/);
   },
-  async 'con varios hermanos el precio suma a todos'() { const { p } = await abrir({ prefs: { idioma: 'es', edades: [3, 6], zona: 'Zona 13', paso: 3 } }); await p.getByTestId('ver-eventos').click(); assert.match(await p.getByTestId('evento-zoo-aurora').innerText(), /Q120\sadulto \+ 2\sniños/); },
+  async 'con varios hermanos el precio suma a todos'() { const { p } = await abrir({ prefs: { idioma: 'es', edades: [3, 6], zona: 'Zona 13', paso: 3 } }); await p.getByTestId('ver-eventos').click(); assert.match(await p.getByTestId('evento-zoo-aurora').innerText(), /Q120\spara adulto \+ 2\sniños/); },
   async 'sin teléfono ni Instagram hay dónde buscar el horario'() { const { p, c, salio } = await abrir({ prefs: { paso: 3, edad: 3, guardados: ['campos-roosevelt'] } }); await p.getByTestId('guardados').click(); await p.getByTestId('abrir-campos-roosevelt').click(); const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId('buscar-campos-roosevelt').click()]); await n.waitForLoadState(); assert.ok(salio.some((u) => u.startsWith('https://www.google.com/search?'))); },
   async 'lo que apartaron tampoco sale en lo que viene, y el precio no repite lo aparte'() {
     const { p } = await abrir({ fecha: '2026-12-28T09:00:00-06:00', prefs: { idioma: 'es', edades: [2, 5], zona: 'Zona 10', paso: 3 } }), l = p.getByTestId('vienen').locator('[data-testid^="evento-"]'), id = (await l.first().getAttribute('data-testid')).slice(7);
@@ -208,12 +208,12 @@ const casos = {
     await p.getByTestId('ver-eventos').click(); await p.getByTestId('por-lugar').click(); await p.getByTestId('ev-dia-2027-01-08').click(); await p.getByTestId('abrir-centro-Pradera Concepción').click(); const x = await p.getByTestId('centro-Pradera Concepción').innerText(); assert.match(x, /Vie 8/); assert.doesNotMatch(x, /Abierto hasta/);
   },
   async 'con lluvia y nada techado cerca se dice cuál es el más cercano'() {
-    const { p, errores } = await abrir({ fecha: '2027-01-09T09:00:00-06:00', prefs: { paso: 3, edad: 3, zona: 'Cobán' } }); await p.getByTestId('lluvia').click();
+    const { p, errores } = await abrir({ fecha: '2027-01-09T09:00:00-06:00', prefs: { paso: 3, edad: 3, zona: 'Jutiapa' } }); await p.getByTestId('lluvia').click();
     await p.getByTestId('techo-lejos').waitFor(); const [id] = await picks(p); await p.getByTestId(`abrir-${id}`).click(); assert.match(await p.getByRole('dialog').innerText(), /Bajo techo/); assert.deepEqual(errores, []);
   },
   async 'quien vive en otro departamento ve lo que tiene cerca o qué es lo más cercano'() {
     const { p, errores } = await abrir({ fecha: '2026-12-29T09:00:00-06:00', prefs: { paso: 0 } }); await p.getByTestId('elegir-zona').click(); await p.getByTestId('p-zona-deptos').click(); await p.getByTestId('p-zona-Cobán').scrollIntoViewIfNeeded(); await p.getByTestId('p-zona-Cobán').click(); await p.getByTestId('empezar').click();
-    assert.match(await p.getByTestId('solo-capital').innerText(), /A menos de 25 km de Cobán tenemos 3 lugares/); assert.equal((await picks(p))[0], 'las-victorias');
+    assert.match(await p.getByTestId('solo-capital').innerText(), /A menos de 25 km de Cobán tenemos 5 lugares/); assert.equal((await picks(p))[0], 'las-victorias');
     await p.getByTestId('perfil').click(); await p.getByTestId('zona-Salamá').click(); await p.getByTestId('cerrar-ajustes').click(); assert.match(await p.getByTestId('solo-capital').innerText(), /En Salamá todavía no tenemos/); assert.equal((await picks(p))[0], 'las-victorias');
     await p.getByTestId('abrir-las-victorias').click(); assert.match(await p.getByTestId('viejo-las-victorias').innerText(), /los lunes/); await p.getByTestId('cerrar-detalle').click();
     await p.getByTestId('ver-eventos').click(); await p.getByTestId('siempre').waitFor(); assert.match(await p.getByTestId('siempre').innerText(), /Las Victorias/); assert.deepEqual(errores, []);
@@ -231,7 +231,7 @@ const casos = {
   },
   async 'el precio suma los adultos que van'() {
     const { p } = await abrir({ fecha: '2027-01-30T09:00:00-06:00', escala: 2, prefs: { paso: 3, edades: [1, 5], zona: 'Zona 7' } }); await p.getByTestId('perfil').click(); await p.getByTestId('adultos-2').click(); await p.waitForTimeout(300); await p.screenshot({ path: 'pruebas/adultos.png' }); await p.getByTestId('cerrar-ajustes').click();
-    await p.getByTestId('ver-eventos').click(); await p.getByTestId('buscar').fill('zoologico'); assert.match(await p.getByTestId('evento-zoo-aurora').innerText(), /Q180\s2\sadultos \+ 2\sniños/); await p.reload(); await p.getByTestId('perfil').click(); assert.equal(await p.getByTestId('adultos-2').getAttribute('aria-pressed'), 'true');
+    await p.getByTestId('ver-eventos').click(); await p.getByTestId('buscar').fill('zoologico'); assert.match(await p.getByTestId('evento-zoo-aurora').innerText(), /Q180\spara 2\sadultos \+ 2\sniños/); await p.reload(); await p.getByTestId('perfil').click(); assert.equal(await p.getByTestId('adultos-2').getAttribute('aria-pressed'), 'true');
   },
   async 'los eventos de otros departamentos se avisan ese día y en la búsqueda'() {
     const { p } = await abrir({ fecha: '2027-01-03T11:00:00-06:00', escala: 2, prefs: { paso: 3, edades: [4], zona: 'Zona 11' } }); await p.getByTestId('ver-eventos').click(); await p.getByTestId('ev-dia-2027-01-06').click();
@@ -240,7 +240,7 @@ const casos = {
   },
   async 'en el detalle se dice cuántos adultos van y cambia el total'() {
     const { p } = await abrir({ fecha: '2027-01-30T09:00:00-06:00', escala: 2, prefs: { paso: 3, edades: [4], zona: 'Zona 7' } }); await p.getByTestId('ver-eventos').click(); await p.getByTestId('buscar').fill('zoologico'); await p.getByTestId('abrir-zoo-aurora').click();
-    const d = p.getByTestId('detalle-zoo-aurora'); assert.match(await d.innerText(), /Q90\sadulto \+ niño/); await p.getByTestId('van-3').click(); assert.match(await d.innerText(), /Q210\s3\sadultos \+ niño/); await p.screenshot({ path: 'pruebas/van.png' });
+    const d = p.getByTestId('detalle-zoo-aurora'); assert.match(await d.innerText(), /Q90\spara adulto \+ niño/); await p.getByTestId('van-3').click(); assert.match(await d.innerText(), /Q210\spara 3\sadultos \+ niño/); await p.screenshot({ path: 'pruebas/van.png' });
   },
   async 'desde Escuintla salen primero los de cerca, con el aviso del camino'() {
     const { p } = await abrir({ fecha: '2027-01-09T09:00:00-06:00', escala: 2, prefs: { paso: 3, edades: [2, 6], zona: 'Escuintla' } }); await p.getByTestId('dia-2027-01-10').click(); await p.waitForTimeout(300); await p.screenshot({ path: 'pruebas/escuintla.png', fullPage: true });
