@@ -96,7 +96,7 @@ export default [
 ["1f695",["taxi","carro","auto"],["taxi","cab","car"],["택시"]],
 ["1f68c",["bus","*camioneta","autobús","camión","colectivo","micro"],["bus"],["버스"]],
 ["1f691",["ambulancia"],["ambulance"],["구급차","앰뷸런스"]],
-["1f692",["bomberos","camión"],["fire truck","truck"],["소방차"]],
+["1f692",["camión","bomberos"],["fire truck","truck"],["소방차"]],
 ["1f69c",["tractor"],["tractor"],["트랙터"]],
 ["1f6b2",["bicicleta"],["bicycle","bike"],["자전거"]],
 ["1f3cd",["moto"],["motorcycle","motorbike","bike"],["오토바이"]],

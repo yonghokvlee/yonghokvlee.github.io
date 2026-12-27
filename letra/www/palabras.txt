@@ -95,7 +95,7 @@
 🚕|taxi,carro,auto|taxi,cab,car|택시
 🚌|bus,*camioneta,autobús,camión,colectivo,micro|bus|버스
 🚑|ambulancia|ambulance|구급차,앰뷸런스
-🚒|bomberos,camión|fire truck,truck|소방차
+🚒|camión,bomberos|fire truck,truck|소방차
 🚜|tractor|tractor|트랙터
 🚲|bicicleta|bicycle,bike|자전거
 🏍️|moto|motorcycle,motorbike,bike|오토바이

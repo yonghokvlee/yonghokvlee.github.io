@@ -3,7 +3,7 @@
 export const CORREO = "";
 export const FECHA = { es: "26 de diciembre de 2026", en: "December 26, 2026", ko: "2026년 12월 26일" };
 export const PRIV = {
-  es: { t: "Política de privacidad", f: "Actualizada el", c: "Contacto", falta: "[correo por definir]", s: [
+  es: { t: "Política de privacidad", f: "Actualizada el", c: "Contacto", falta: "Escribinos desde la ficha del juego en Google Play, en «Asistencia de la app».", s: [
     ["En pocas palabras", "No hay que crear una cuenta y no recibimos ningún dato tuyo: no tenemos un servidor que los guarde."],
     ["Lo que se guarda en tu teléfono", "Los pisos que ganaste, tus dientes, el ropero, las visitas que ganaste, los días seguidos, el idioma y los ajustes de sonido. Si tu teléfono hace copias de seguridad de las aplicaciones, Android puede incluir estos datos en la copia de tu cuenta de Google. Nosotros no tenemos acceso a esa copia."],
     ["Permisos", "Solo la vibración. La podés apagar en Ajustes. El juego funciona sin internet."],
@@ -11,7 +11,7 @@ export const PRIV = {
     ["Publicidad y medición", "Esta versión no incluye herramientas de publicidad ni de medición. Si eso cambia, vamos a actualizar esta página antes."],
     ["Cómo borrar tus datos", "En Ajustes, tocá Borrar todo. También se borran al desinstalar la app. Las copias de Google se administran en tu cuenta de Google."],
     ["Menores de edad", "No pedimos datos personales a nadie, tampoco a menores."]] },
-  en: { t: "Privacy policy", f: "Updated", c: "Contact", falta: "[email to be added]", s: [
+  en: { t: "Privacy policy", f: "Updated", c: "Contact", falta: "Write to us from the game's Google Play page, under App support.", s: [
     ["The short version", "You don't need an account, and we don't receive any data about you: we don't have a server that stores it."],
     ["What's saved on your phone", "The floors you've beaten, your teeth, your closet, the visitors you beat, your streak, your language and your sound settings. If your phone backs up its apps, Android may include this in your Google account backup. We can't see that backup."],
     ["Permissions", "Only vibration, and you can turn it off in Settings. The game works offline."],
@@ -19,7 +19,7 @@ export const PRIV = {
     ["Ads and analytics", "This version has no advertising or analytics tools. If that changes, we'll update this page first."],
     ["Deleting your data", "Go to Settings and tap Erase everything. Uninstalling the app deletes it too. Google backups are managed in your Google account."],
     ["Children", "We don't ask anyone for personal data, children included."]] },
-  ko: { t: "개인정보처리방침", f: "최종 수정일:", c: "문의", falta: "[이메일 추가 예정]", s: [
+  ko: { t: "개인정보처리방침", f: "최종 수정일:", c: "문의", falta: "구글 플레이의 게임 페이지에 있는 '앱 지원'에서 연락할 수 있어요.", s: [
     ["간단히 말하면", "가입할 필요가 없고, 어떤 정보도 저희에게 오지 않아요. 정보를 모아 두는 서버가 없습니다."],
     ["휴대폰에 저장되는 것", "이긴 층, 모은 이빨, 옷장, 이긴 손님, 연속으로 한 날, 언어와 소리 설정이 저장돼요. 휴대폰에서 앱 백업을 쓰고 있다면 안드로이드가 이 내용을 구글 계정 백업에 넣을 수 있어요. 저희는 그 백업을 볼 수 없습니다."],
     ["권한", "진동만 써요. 설정에서 끌 수 있어요. 인터넷이 없어도 됩니다."],
