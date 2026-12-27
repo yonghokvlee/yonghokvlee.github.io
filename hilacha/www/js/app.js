@@ -268,7 +268,7 @@ function avanzar(dt) {
     if (!todo) J.espera = 0; else if (!J.espera && !J.fin) fiesta();
     // Un respiro con la mesa vacía antes de pasar a lo que sigue.
     if (todo && !J.fin) { J.espera = (J.espera || 0) + dt; vivo = true; if (J.espera > (J.loca ? 0.8 : 0.45)) { J.fin = 0.001; J.espera = 0; if (!J.loca) ganar(); else { siguienteLoca(); return true; } } }
-    else if (!todo && J.perdida) { vivo = true; if ((J.perdida += dt) > 0.22) { devolver(); return true; } }
+    else if (!todo && J.perdida) { vivo = true; if (J.perdida === 0.001) { const k = golpes(n, J.jal).at(-1); if (k && J.meta) J.textos.push({ x: ANCHO / 2, y: ALTO * 0.5, t: 0, s: t('vecN', { n: k, m: J.meta }) }); } /* se alcanza a leer que no juntó, y después regresa */ if ((J.perdida += dt) > 0.6) { devolver(); return true; } }
   }
   if (J.fin && J.fin < 1) { J.fin = Math.min(1, J.fin + dt / 0.6); vivo = true; } else if (J.fin) vivo = !quieto;
   // Los botones llegan después de la prenda, para que un toque de más no brinque de nivel.
@@ -445,6 +445,7 @@ function pintarNudo() {
     const tapaY = (yMuelle - oy) / esc - R - 5, techo = (mesaY() - 2 - oy) / esc + R; let y = a[1] + ((a[1] - b[1]) / d) * (R + 9), x = Math.max(R, Math.min(ANCHO - R, a[0] + ((a[0] - b[0]) / d) * (R + 9))); if (y > tapaY || y < techo) { y = y > tapaY ? tapaY : techo; if (Math.hypot(x - a[0], y - a[1]) < R + 8) x = a[0] + (R + 10) * (a[0] > ANCHO / 2 ? -1 : 1); } if (guiaEst()) [x, y] = punto(h, J.vis[k] + 12); /* la estrella va sobre su propio hilo: al lado parecía del vecino */ J.etis[k] = [x, y, R]; g.save(); g.translate(x, y); g.scale(e, e);
     g.fillStyle = 'rgba(75,40,95,0.25)'; g.beginPath(); g.arc(1.5, 4, R, 0, 7); g.fill(); g.fillStyle = lista ? '#FFC93C' : '#F3EEDF'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.strokeStyle = lista ? '#A8540A' : '#E08A2C'; g.lineWidth = 1.8; g.setLineDash([4, 3]); g.beginPath(); g.arc(0, 0, R - 3.5, 0, 7); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#4b2f5c'; g.font = `700 ${R * 1.05}px Bola`; g.textAlign = 'center'; g.textBaseline = 'middle'; if (guiaEst()) estrella(0, 0, R * 0.62); else g.fillText('×' + v, -0.5, 1.5); g.textBaseline = 'alphabetic'; g.restore();
+    if (guiaEst()) { const f = h.pts.at(-1); g.fillStyle = lista ? '#FFC93C' : '#F3EEDF'; g.beginPath(); g.arc(f[0], f[1], 10, 0, 7); g.fill(); g.fillStyle = '#4b2f5c'; estrella(f[0], f[1], 7); } // la misma estrella en la otra punta: se ve cuál hilo es
   }
   for (const c of J.chispas) { g.strokeStyle = tono(c.c).claro; g.lineCap = 'round'; g.globalAlpha = 1 - c.t; g.lineWidth = 3; for (let k = 0; k < 7; k++) { const a = k * 0.9 + 0.3, r0 = 10 + c.t * 20, r1 = r0 + 9 * (1 - c.t); g.beginPath(); g.moveTo(c.x + Math.cos(a) * r0, c.y + Math.sin(a) * r0); g.lineTo(c.x + Math.cos(a) * r1, c.y + Math.sin(a) * r1); g.stroke(); } g.globalAlpha = 1; }
   g.restore();
@@ -824,7 +825,7 @@ function ganar() {
 function tableroLoco() { const i = 14 + Math.floor(Math.random() * 90), nv = CAMPANA[i], c = new Set(nv.t.map((q) => q[0])).size; return c > 6 || nv.g || nv.p || nv.l || nv.c || nv.o !== undefined || nv.e !== undefined || nv.t.some((q) => q[0] >= ARCO) ? tableroLoco() : { ...nv, k: c }; }
 function rondaLoca() { D.loca = true; nuevo(tableroLoco(), { idx: null, loca: { t: 30, puntos: 0, tableros: 0 } }); avisar(t('locaYa')); }
 function siguienteLoca() { const L = J.loca; L.tableros++; const f = J.toques; S.color(4); nuevo(tableroLoco(), { idx: null, loca: L }); J.toques = f; }
-function pintarReloj() { const e = $('.num'); if (e) { e.innerHTML = `<span class="tiempo">${Math.ceil(J.loca.t)}</span> <b>${J.loca.puntos}</b>`; e.classList.add('loca'); e.style.cssText = ''; } }
+function pintarReloj() { const e = $('.num'); if (e) { e.innerHTML = `<span class="tiempo">${Math.ceil(J.loca.t)}</span> <b>${J.loca.puntos === 1 ? t('hilo1') : t('hilos', { n: J.loca.puntos })}</b>`; e.classList.add('loca'); e.style.cssText = ''; } }
 function finLoca() {
   const L = J.loca, rec = L.puntos > D.locaMax; if (rec) D.locaMax = L.puntos; guardar(); J.fin = 1; S.roce(0, 0); S.triunfo(); vibra([20, 40, 60]); for (const c of J.n.colores) J.cosido[c] = 1; J.vuelos = []; J.textos = [];
   capa.innerHTML = `<div class="gana" style="top:${finY() + altoFin() + 8}px"><h1>${L.puntos === 1 ? t('hilo1') : t('hilos', { n: L.puntos })}</h1><p>${rec ? t('record') : t('mejor', { n: D.locaMax })}</p></div><div class="fondo tarda"><button class="eti" id="otraL" disabled>${t('otraVez')}</button><div class="fila"><button class="liso" id="sigL" disabled>${t('seguir')} · ${t('nudo', { n: D.niv + 1 })}</button></div></div>`;
