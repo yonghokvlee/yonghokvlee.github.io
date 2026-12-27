@@ -31,7 +31,7 @@ export default [
 ];
 // Visita de hoy: un vecino inventado con la fecha, igual para todo el mundo ese día.
 const azar = s => () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0, ((s ^ s >>> 13) >>> 0) / 4294967296);
-const lejos = (a, b) => Math.hypot(...[1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
+export const lejos = (a, b) => Math.hypot(...[1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
 export const visita = dia => {
   const r = azar(dia * 7919 + 13); for (let i = 0; i < 5; i++) r(); const el = a => a[r() * a.length | 0], C = ["#ff6b4a", "#ffc24a", "#a7c934", "#2fb7d6", "#5b6fd6", "#b48cff", "#ff7eb6", "#e8486b", "#4fd0c6", "#d98a1c", "#dff1ff"], c = el(C), cue = el(["#ffe9b8", "#ffd84d", "#ff5a4e", "#7a4df0", "#38e0d0", "#2b1740"].filter(a => a !== c));
   const ojos = el([1, 2, 2, 2, 3, 4]), arriba = el(["toro", "diablo", "gato", "antenas", "cresta", "copete", "gorra", "copa", "mono", "chongo", "rulos", "casco", "corona", "audifonos", "gota", "gorro"]), extra = [arriba, el(["pecas", "manchas", "rayas", "chapas"])]; if (r() < .3) extra.push("bigote"); else if (ojos === 2 && r() < .35) extra.push("lentes"); if (ojos === 2 && r() < .12) extra.push("parche");
