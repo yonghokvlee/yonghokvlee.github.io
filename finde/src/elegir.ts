@@ -101,6 +101,7 @@ export const MEMORIA = 120;
 function repetido({ evento: e, razones }: Plan, c: Contexto): number {
   if (razones.includes('soloHoy')) return 0;
   const n = Array.from({ length: 28 }, (_, k) => k + 1).find((k) => c.vistos?.[sumar(c.fecha, -k)]?.includes(e.id));
+  if (n && e.fijo && c.zona && c.zona in DEPTOS) return 3; // con tan pocos cerca, el que queda a mano puede volver a salir
   return !n ? 0 : e.fijo ? 20 - n / 2 : Math.max(2, 9 - n);
 }
 const visto = (id: string, c: Contexto) => Object.entries(c.vistos ?? {}).some(([d, x]) => d < c.fecha && x.includes(id));

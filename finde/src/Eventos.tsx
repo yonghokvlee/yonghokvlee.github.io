@@ -75,7 +75,7 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
         </View> : null}
       </View>;
     })}</View> : elegido ? unDia() : <>
-      {otroDepto ? <>{deSiempre}{!vieja && lista.length ? <T testID="de-capital" style={{ marginTop: 24 }}>{t.eventosCapital}</T> : null}</> : null}
+      {otroDepto ? <>{deSiempre}{!vieja && lista.length && deAqui.length ? <T testID="de-capital" style={{ marginTop: 24 }}>{t.eventosCapital}</T> : null}</> : null}
       {vieja && lista.length ? <View><Boton testID="anunciados" texto={t.anunciados(lista.length)} onPress={() => alCambiar({ antes: !antes })} />{antes ? <T style={s.chico}>{t.sinRevisarMas}</T> : null}</View> : null}
       {!vieja || antes ? <>
       {dias.map((d) => <Fragment key={d}><T role="heading" style={s.dia}>{d === hoy ? `${t.hoy}, ` : ''}{d === hoy && i === 'es' ? fechaLarga(d, i).toLowerCase() : fechaLarga(d, i)}</T><Rejilla lista={cortos.filter((x) => x.fecha === d)} conFoto={conFoto} dibujar={(x, o) => tarjeta(x.plan, x.fecha, { ...o, sinFoto: sinFoto.has(x.plan.evento.id) })} /></Fragment>)}

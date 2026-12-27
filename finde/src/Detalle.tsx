@@ -29,7 +29,7 @@ export function Detalle({ plan, fecha, hoy, edades, i, t, guardado, alGuardar, a
   const nota = notaDe(e, hoy, p), viejo = [notaVieja(e, hoy) ? t.deEl(mesAnio(e.publicado!, i)) : '', sinRevisar(e, hoy) ? t.viejo(fechaCorta(e.verificado, i, hoy)) : ''].filter(Boolean), dudas = [oficial(e, hoy)?.[i], nota ? '' : porConfirmar(e, hoy, p) && e.duda?.[i], viejo.length ? viejo.join(' ') : porConfirmar(e, hoy, p) && (nota || !e.duda) ? t.confirma : ''].filter(Boolean).map((x) => (/[.!?]$/.test(String(x)) ? x : `${x}.`)).join(' '), alerta = [dudas, nota?.[i]].filter(Boolean).join(' ');
   const paraQuien = e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : e.ideal ? t.creemos(...e.ideal) : t.edadNo, costo = [precio, e.previa ? t.previa : ''].filter(Boolean).join(' · ');
   const avisa = e.fijo && (nota?.[i].length ?? 0) > 120 ? dudas : alerta; // de un lugar de siempre, solo las notas cortas: el mensaje se lee de un vistazo
-  const mensaje = `${e.titulo[i]}\n${fechaLarga(fecha, i)}\n${[hora, sigue].filter(Boolean).join(' · ')}\n${sitio}\n${r.maps}\n${costo}\n${e.edad || e.ideal ? `${e.edad ? `${t.edad}: ${paraQuien}` : paraQuien.split('. ')[0]}\n` : ''}${avisa ? `${avisa}\n` : ''}${e.fuente.url}\n${t.visto}`;
+  const mensaje = `${e.titulo[i]}\n${costo}\n${fechaLarga(fecha, i)}\n${[hora, sigue].filter(Boolean).join(' · ')}\n${sitio}\n${r.maps}\n${e.edad || e.ideal ? `${e.edad ? `${t.edad}: ${paraQuien}` : paraQuien.split('. ')[0]}\n` : ''}${avisa ? `${avisa}\n` : ''}${e.fuente.url}\n${t.visto}`;
   const datos: [string, string][] = [[t.cuando, [`${fechaLarga(fecha, i)}`, hora, sigue].filter(Boolean).join('\n')], [t.donde, `${sitio}${plan.lejos ? ` · ${t.recta(plan.lejos)}` : ''}`], [t.precio, precio], [t.edad, paraQuien], [t.fuente, `${e.fuente.nombre} · ${t.revisado(fechaCorta(e.verificado, i, hoy))}`]];
   const foto = fotoDe(e), hay = !!(foto || e.imagen);
   return <Hoja visible cerrar={cerrar} etiqueta={t.cerrar} testID={`detalle-${e.id}`}>
@@ -48,13 +48,13 @@ export function Detalle({ plan, fecha, hoy, edades, i, t, guardado, alGuardar, a
           <T style={{ color: C.gris }}>{t.mapa}</T>
           <View style={s.dos}><View style={{ flex: 1 }}><Boton fuerte chico testID={`mapa-${e.id}`} texto="Google Maps" etiqueta={`${t.mapa}, Google Maps: ${sitio}`} url={r.maps} /></View><View style={{ flex: 1 }}><Boton fuerte chico testID={`waze-${e.id}`} texto="Waze" etiqueta={`${t.mapa}, Waze: ${sitio}`} url={r.waze} /></View></View>
           <View style={{ marginTop: 8 }}>
+            <Boton renglon testID={`compartir-${e.id}`} texto={t.compartir} etiqueta={`${t.compartir}: ${e.titulo[i]}`} url={`https://wa.me/?text=${encodeURIComponent(mensaje)}`} />
             {e.telefono ? <Boton renglon testID={`llamar-${e.id}`} texto={`${t.llamar} ${e.telefono.slice(4, 8)}-${e.telefono.slice(8)}`} etiqueta={`${t.llamar}: ${e.lugar}`} url={`tel:${e.telefono}`} /> : null}
             {e.instagram ? <Boton renglon testID={`insta-${e.id}`} texto={t.enInstagram} etiqueta={`Instagram: ${e.lugar}`} url={e.instagram} /> : null}
             {!e.telefono && porConfirmar(e, hoy, p) ? <T style={{ color: C.gris, marginBottom: 6 }}>{t.sinTelefono}</T> : null}
             {!e.telefono && !e.instagram ? <Boton renglon testID={`buscar-${e.id}`} texto={t.buscar} etiqueta={`${t.buscar}: ${e.titulo[i]}, ${sitio}`} url={enGoogle(e.titulo.es, e.lugar)} /> : null}
             {oficial(e, hoy) ? <Boton renglon testID={`alerta-${e.id}`} texto={t.sitioFuente} etiqueta={`${t.sitioFuente}: ${e.alerta!.fuente.nombre}`} url={e.alerta!.fuente.url} /> : null}
             <Boton renglon testID={`fuente-${e.id}`} texto={t.original} etiqueta={`${t.original}: ${e.fuente.nombre}`} url={e.fuente.url} />
-            <Boton renglon testID={`compartir-${e.id}`} texto={t.compartir} etiqueta={`${t.compartir}: ${e.titulo[i]}`} url={`https://wa.me/?text=${encodeURIComponent(mensaje)}`} />
             <Boton renglon testID={`calendario-${e.id}`} texto={t.calendario} url={calendario(e, p, fecha, i, [costo, `${t.edad}: ${paraQuien}`, alerta, e.puntual && p.de && !p.a ? t.finEstimado : ''].filter(Boolean).join('\n'), sigue ?? '', hora, seguro(e, hoy, p))} />
             {e.reserva ? <Boton renglon texto={t.reservar} url={e.reserva} /> : null}
             {CONTACTO ? <Boton renglon texto={t.reportar} url={CONTACTO} /> : null}
