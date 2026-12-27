@@ -93,7 +93,7 @@ test('las cantidades se pueden comprar', () => {
 
 test('lo que escriben con cantidad se suma con lo demás; lo que no se entiende se deja igual', () => {
   assert.deepEqual(entender('2 libras de pollo'), ['pollo', 2, 'lb']); assert.deepEqual(entender('3 tomates'), ['tomate', 3, undefined]);
-  assert.equal(entender('2 libras de tomate'), null); assert.equal(entender('loroco'), null); assert.equal(entender('2 bolsas de loroco'), null);
+  assert.deepEqual(entender('2 libras de tomate'), ['tomate', 9, undefined]); assert.deepEqual(entender('쌀 1.5컵'), ['arroz', 1.5, 't']); assert.equal(entender('loroco'), null); assert.equal(entender('2 bolsas de loroco'), null);
 });
 
 test('con huevos en casa sale su huevo con chorizo, y "sin carne" no trae carne', () => {

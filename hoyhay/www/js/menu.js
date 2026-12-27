@@ -25,7 +25,7 @@ const SIN = ['huevo', 'frijol', 'verdura', 'legumbre'], NOMBRE = { huevo: /huevo
 // `g` puede ser una cosa o varias: con varias valen las que lleven alguna, y primero las que lleven más.
 export const vale = (id, g) => (Array.isArray(g) ? (!g.includes('sin') || vale1(id, 'sin')) && (g.length === 1 && g[0] === 'sin' || cuantas(id, g) > 0) : vale1(id, g));
 const cuantas = (id, g) => (Array.isArray(g) ? g.filter((x) => x !== 'sin' && vale1(id, x)).length : 0);
-const vale1 = (id, g) => { const p = PLATOS[id]; return g === 'sin' ? SIN.includes(p.g) && !p.i.some(([x]) => x === 'chorizo') : p.g === g || PARECE[p.g] === g || !!NOMBRE[g]?.test(p.n[0]); };
+const vale1 = (id, g) => { const p = PLATOS[id]; return g === 'sin' ? SIN.includes(p.g) && !p.i.some(([x]) => x === 'chorizo') : p.g === g || (p.g !== 'legumbre' && PARECE[p.g] === g) || !!NOMBRE[g]?.test(p.n[0]); };
 
 export function rotar({ fecha, comidas, diario, g = null, pasadas = {}, tarde = false }) {
   const d = clave(fecha), sem = fecha.getDay(), finde = sem === 0 || sem === 6, cerca = Object.entries(diario).filter(([x]) => x !== d);
