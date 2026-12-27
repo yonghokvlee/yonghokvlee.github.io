@@ -47,7 +47,7 @@ export default function App() {
         </Pressable>
         <Pressable testID="abrir-ajustes" accessibilityRole="button" onPress={() => setHoja('ajustes')} style={s.idioma}><T style={s.idiomaT}>{t.ajustesT}</T></Pressable>
       </View>
-      {sec === 'hoy' ? <Hoy d={d} sinRed={sinRed} bajar={bajar} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} rodar={(y) => rollo.current?.scrollTo({ y: y + 48, animated: true })} />
+      {sec === 'hoy' ? <Hoy ajustar={() => setHoja('ajustes')} d={d} sinRed={sinRed} bajar={bajar} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} rodar={(y) => rollo.current?.scrollTo({ y: y + 48, animated: true })} />
         : sec === 'revisar' ? <Consulta key={vez} d={d} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
         : sec === 'precios' ? <Precios d={d} p={p} t={t} cambiar={cambiar} />
         : sec === 'calcular' ? <Calcular key={p.auto} d={d} p={p} t={t} cambiar={cambiar} />

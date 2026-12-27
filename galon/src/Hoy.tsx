@@ -25,7 +25,7 @@ const LEJOS = 40;
 let ultimo: { x: Aqui; cuando: number } | null = null;
 const enMapa = (e: Estacion) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`gasolinera ${e[0] === 'Independiente' ? '' : e[0]} ${e[1]}, ${e[2]}, ${e[3]}, Guatemala`.replace(/ +/g, ' '))}`;
 /** Lo que se quiere saber antes de salir: hasta cuánto pagar, cuánto se ahorra y dónde. */
-export function Hoy({ d, sinRed, bajar, p, t, cambiar, cargas, ir, rodar }: { rodar: (y: number) => void; d: Datos; sinRed: boolean; bajar: () => Promise<void>; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cargas: Cargas; ir: (x: Seccion, nota?: number) => void }) {
+export function Hoy({ d, sinRed, bajar, p, t, cambiar, cargas, ir, rodar, ajustar }: { ajustar: () => void; rodar: (y: number) => void; d: Datos; sinRed: boolean; bajar: () => Promise<void>; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cargas: Cargas; ir: (x: Seccion, nota?: number) => void }) {
   const [desde, setDesde] = useState(''), [bajando, setBajando] = useState(false), ventana = useWindowDimensions(), an = Math.min(520, ventana.width), ahora = Date.now();
   // Si cambia de municipio mientras ve la capital, vuelve a mostrar el que eligió
   const aqui = `${p.dep}/${p.mun}`, aCapital = desde === aqui, setACapital = (si: boolean) => setDesde(si ? aqui : '');
@@ -48,7 +48,7 @@ export function Hoy({ d, sinRed, bajar, p, t, cambiar, cargas, ir, rodar }: { ro
           <Bomba id="limite" texto={corrido} lee={q(v.limite)} bajo={bajo} />
           <View style={{ flex: 1, paddingBottom: 4 }}><T testID="usual" style={[s.claro, { fontFamily: F.fuerte }]}>{t.elGalon(q(v.techo))}</T><T testID="margen" style={s.claro}>{t.margen(q(v.limite - v.techo))}</T><T style={s.tenue}>{v.estimado ? t.estimadoAl(fecha(v.fecha, p.idioma)) : fecha(v.fecha, p.idioma)}{v.deTodos && l.mun !== l.dep && l.dep !== 'Guatemala' ? `, ${t.todoDepto(l.dep)}` : ''}</T></View>
         </View>
-        <T testID="lleno" style={[s.claro, { paddingBottom: 6 }]}>{t.tanqueLleno(p.tanque, plata(v.techo * p.tanque))}</T>
+        <Pressable testID="lleno" accessibilityRole="button" accessibilityHint={t.ajustesT} onPress={ajustar} style={{ minHeight: 44, justifyContent: 'center' }}><T style={[s.claro, { textDecorationLine: 'underline' }]}>{t.tanqueLleno(p.tanque, plata(v.techo * p.tanque))}</T></Pressable>
         {aCapital && lista.length > 0 && ahorro >= minimo(p.tanque) ? <T testID="desde" style={[s.claro, { color: C.bajoClaro, fontFamily: F.fuerte, paddingBottom: 12 }]}>{t.llenaLista(q(precioDe(lista[0], p.comb)))}</T> : fr.estado === 'nuevo' && <View testID="semana" style={[s.renglon, { gap: 8, paddingBottom: 12 }]}>{!!m.monto && <Flecha sube={m.monto > 0} color={tono} />}<T style={[s.claro, { flex: 1, color: tono }]}>{!m.monto ? t.quieto : (m.de === 'mes' ? t.mes : t.semana)(q(cambio), q(m.monto), m.monto > 0) + (w.est ? ` (${t.estimado})` : '')}</T></View>}
         {(fr.estado === 'espera' || movida(d, p.comb)) && <T testID="aviso" style={[s.claro, { marginTop: -4, paddingBottom: 12 }]}>{fr.estado === 'espera' ? t.esperaNuevo : t.espera}</T>}
       </>}

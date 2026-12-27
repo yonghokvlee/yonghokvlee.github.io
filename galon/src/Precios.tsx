@@ -14,10 +14,10 @@ const Rotulo = ({ valor, texto, id }: { valor: number; texto: string; id: string
   <T testID={`${id}-precio`} accessibilityLabel={q(valor)} maxFontSizeMultiplier={1} style={s.moneda}>Q<T maxFontSizeMultiplier={1} style={s.numero}>{valor.toFixed(2)}</T></T>
   <T testID={`${id}-fecha`} style={s.rotulo}>{texto}</T>
 </View>;
-/** El promedio de cada semana. Con servicio completo un título dice que es del autoservicio y no hay número grande: al lado del propio, se tomaban por el mismo precio. El dedo, o las flechas del lector de pantalla, pasan de una semana a otra. */
-function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
-  const AL = Math.max(180, Math.min(330, useWindowDimensions().height - (p.servicio === 'c' ? 570 : 490))), [largo, setLargo] = useState(0), [sel, setSel] = useState<number | null>(null), an = Math.min(520, useWindowDimensions().width) - M * 2, der = an - 34;
-  const todo = serie(d, p.dep, p.comb), fin = Date.parse(todo.at(-1)!.f), l = todo.filter((x) => fin - Date.parse(x.f) <= (largo ? 366 : 92) * 864e5);
+/** El promedio de cada semana. El Ministerio no publica la historia del servicio completo: se estima con lo que se movió el autoservicio, en línea punteada, para que termine en el precio de la persona. El dedo, o las flechas del lector de pantalla, pasan de una semana a otra. */
+function Grafica({ d, p, t, completo }: { d: Datos; p: Prefs; t: Textos; completo: number }) {
+  const AL = Math.max(180, Math.min(330, useWindowDimensions().height - (p.servicio === 'c' ? 530 : 490))), [largo, setLargo] = useState(0), [sel, setSel] = useState<number | null>(null), an = Math.min(520, useWindowDimensions().width) - M * 2, der = an - 34;
+  const base = serie(d, p.dep, p.comb), c = p.servicio === 'c', mas = c ? completo - base.at(-1)!.v : 0, todo = c ? base.map((o) => ({ ...o, v: Math.round((o.v + mas) * 100) / 100, est: true })) : base, fin = Date.parse(todo.at(-1)!.f), l = todo.filter((x) => fin - Date.parse(x.f) <= (largo ? 366 : 92) * 864e5);
   useEffect(() => setSel(null), [largo, p.comb, p.dep]);
   const vs = l.map((x) => x.v), min = Math.min(...vs), max = Math.max(...vs), piso = Math.floor(min), techo = Math.max(piso + 2, Math.ceil(max)), t0 = Date.parse(l[0].f);
   const x = (f: string) => ((Date.parse(f) - t0) / Math.max(1, fin - t0)) * der, y = (v: number) => ARRIBA + (1 - (v - piso) / (techo - piso)) * (AL - ARRIBA - ABAJO);
@@ -26,8 +26,7 @@ function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
   const tramo = (est: boolean) => l.slice(1).map((o, k) => (o.est === est ? `M${x(l[k].f).toFixed(1)} ${y(l[k].v).toFixed(1)} L${x(o.f).toFixed(1)} ${y(o.v).toFixed(1)}` : '')).join(' ');
   const lineas = [piso, (piso + techo) / 2, techo], corta = (f: string) => fecha(f, p.idioma, f.slice(0, 4) !== hoy.f.slice(0, 4));
   return <View testID="grafica">
-    {p.servicio === 'c' ? <T style={s.linea}>{sel === null ? <T testID="grafica-fecha" style={s.linea}>{t.promedio(p.dep)}</T> : <T testID="grafica-fecha" style={s.linea}>{`${t.auto}, ${a.est ? t.estimadoAl(corta(a.f)) : corta(a.f)}: ${q(a.v)}`}</T>}</T>
-      : <Rotulo id="grafica" valor={a.v} texto={`${t.promedio(p.dep)}, ${a.est ? t.estimadoAl(corta(a.f)) : corta(a.f)}`} />}
+    <Rotulo id="grafica" valor={a.v} texto={`${c ? t.completo : t.promedio(p.dep)}, ${a.est ? t.estimadoAl(corta(a.f)) : corta(a.f)}`} />
     <View testID="grafica-toque" accessible accessibilityRole="adjustable" accessibilityLabel={t.tocaGrafica} accessibilityValue={{ text: `${corta(a.f)}, ${q(a.v)}` }} accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => setSel(Math.max(0, Math.min(l.length - 1, i + (e.nativeEvent.actionName === 'increment' ? 1 : -1))))}
       onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderTerminationRequest={() => false} onResponderGrant={(e) => tocar(e.nativeEvent.locationX)} onResponderMove={(e) => tocar(e.nativeEvent.locationX)} style={{ width: an, height: AL }}>
@@ -41,10 +40,10 @@ function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
       <View style={[s.meses, { width: der }]}>{[l[0], l[l.length >> 1], hoy].map((o, k) => <T key={k} maxFontSizeMultiplier={1} style={s.eje}>{corta(o.f)}</T>)}</View></View>
     </View>
     <Opciones oscuro activa={largo} elegir={setLargo} lista={t.periodo.map((texto, k) => ({ k, id: `periodo-${k}`, texto }))} />
-    <T testID="grafica-cambio" style={s.fuerte}>{p.servicio === 'c' ? `${t.auto}: ` : ''}{t.hoyVs(q(dif), dif, corta((i === l.length - 1 ? l[0] : a).f), corta(hoy.f))}</T>
+    <T testID="grafica-cambio" style={s.fuerte}>{t.hoyVs(q(dif), dif, corta((i === l.length - 1 ? l[0] : a).f), corta(hoy.f))}</T>
     {i === l.length - 1 && l.length > 1 && <T testID="grafica-semana" style={[s.linea, { color: C.blanco }]}>{t.semanaPasada(q(Math.round((hoy.v - l.at(-2)!.v) * 100) / 100), Math.round((hoy.v - l.at(-2)!.v) * 100) / 100)}</T>}
-    {p.servicio === 'a' && <T testID="grafica-rango" style={s.linea}>{t.entre(q(min), q(max))}</T>}
-    <T style={s.linea}>{l.some((o) => o.est) ? t.trazoEst : t.tocaGrafica}</T>
+    {!c && <T testID="grafica-rango" style={s.linea}>{t.entre(q(min), q(max))}</T>}
+    <T style={s.linea}>{c ? t.trazoCompleto : l.some((o) => o.est) ? t.trazoEst : t.tocaGrafica}</T>
   </View>;
 }
 export function Precios({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void }) {
@@ -53,8 +52,7 @@ export function Precios({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; c
   return <View testID="precios" style={{ flexGrow: 1 }}>
     <View style={s.pantalla}>
       <Opciones<Comb> oscuro activa={p.comb} elegir={(comb) => cambiar({ comb })} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
-      {p.servicio === 'c' && <View testID="en-completo" style={{ paddingTop: 10 }}><T style={s.fuerte}>{t.enCompleto(q(co.techo), co.estimado ? t.estimadoAl(fecha(co.fecha, p.idioma)) : fecha(co.fecha, p.idioma))}</T><T accessibilityRole="header" style={[s.linea, { marginTop: 6 }]}>{t.soloAuto}</T></View>}
-      <Grafica d={d} p={p} t={t} />
+      <Grafica d={d} p={p} t={t} completo={co.techo} />
     </View>
     {h && <View style={[s.bloque, s.raya]}><T testID="suele">{t.suele(h.de10, h.veces, h.va === 'sube')}</T></View>}
     {HAY_AVISOS && <View style={[s.bloque, s.raya]}>

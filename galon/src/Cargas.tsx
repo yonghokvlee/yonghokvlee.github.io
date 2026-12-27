@@ -18,10 +18,12 @@ export function MisCargas({ d, p, t, cargas, asomar, foco, alRodar }: { foco: nu
   const tocaBarras = meses.some((x, i) => i < 5 && x.total), hayMes = abierta ? era.mes : meses.some((x) => x.total), hayBarras = abierta ? era.barras : tocaBarras;
   // Si al cambiar la fecha ya hay meses que comparar, la gráfica aparece en cuanto la persona se mueve por la pantalla
   useEffect(() => { alRodar.current = abierta && tocaBarras && !era.barras ? () => setEra((e) => ({ ...e, mes: true, barras: true })) : null; return () => { alRodar.current = null; }; });
-  // Si la persona no vio el precio, lo usual cambia con el día, el combustible y el servicio; lo que pagó se queda igual
-  const mover = (x: Carga, y: Partial<Carga> & { justo: number }) => {
-    if (!x.supuesto || !y.justo) { cargas.completar(x.id, y); return; }
-    cargas.completar(x.id, { ...y, precio: y.justo, gal: x.gal ? galDe(pagado(x), y.justo) : 0 }); setV((z) => ({ ...z, precio: y.justo.toFixed(2) })); setAntes({ ...x, ...y, precio: y.justo });
+  // Un precio que la persona no escribió sigue al lugar, al día, al combustible y al servicio: el que anotó hace poco en esa gasolinera o, si no hay, lo usual. Lo que pagó se queda igual
+  const mover = (x: Carga, y: Partial<Carga>) => {
+    const n = { ...x, ...y }, z = lista.find((o) => o.id !== n.id && !!n.est && o.est === n.est && !o.supuesto && !o.traido && o.comb === n.comb && (o.serv ?? 'a') === (n.serv ?? 'a') && Math.abs(Date.parse(o.f) - Date.parse(n.f)) <= 7 * 864e5), precio = z?.precio ?? n.justo;
+    if (!(x.supuesto || x.traido) || !precio) { cargas.completar(x.id, y); return; }
+    const c = { ...y, precio, gal: x.gal ? galDe(pagado(x), precio) : 0, supuesto: !z, traido: !!z };
+    cargas.completar(x.id, c); setV((o) => ({ ...o, precio: precio.toFixed(2) })); setAntes({ ...x, ...c });
   };
   // El aviso de borrado queda donde estaba la nota, para que se vea sin subir
   const lugar = (b: Carga) => lista.findIndex((x) => porFecha(b, x) < 0), dia = (f: string, n: number) => new Date(Date.parse(`${f}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10), hoy = hoyEs(Date.now()), ponerDia = (x: Carga, f: string) => mover(x, { f, justo: usualAl(d, x, f) });
@@ -31,8 +33,8 @@ export function MisCargas({ d, p, t, cargas, asomar, foco, alRodar }: { foco: nu
   const cerrar = () => { setAbierta(0); setNueva(0); };
   // Volver a echar en el mismo lugar copia la nota con fecha de hoy y la abre, para cambiar solo lo que fue distinto
   const repetir = ({ id: _, f: __, justo: ___, nota: ____, ...x }: Carga) => {
-    const dep = x.dep ?? p.dep, justo = frescura(d, Date.now()).estado === 'viejo' ? 0 : veredicto(d, { dep, mun: x.mun }, x.comb, x.serv ?? 'a', x.precio).techo, id = cargas.anotar({ ...x, justo });
-    setAlMonto(false); abrir({ ...x, id, justo, f: hoy }); setNueva(id);
+    const dep = x.dep ?? p.dep, justo = frescura(d, Date.now()).estado === 'viejo' ? 0 : veredicto(d, { dep, mun: x.mun }, x.comb, x.serv ?? 'a', x.precio).techo, id = cargas.anotar({ ...x, justo, traido: !x.supuesto });
+    setAlMonto(false); abrir({ ...x, traido: !x.supuesto, id, justo, f: hoy }); setNueva(id);
   };
   // Apuntar un gasto empieza por lo que pagó. El precio del galón queda en lo usual mientras no lo cambie
   const apuntar = () => {
@@ -52,14 +54,10 @@ export function MisCargas({ d, p, t, cargas, asomar, foco, alRodar }: { foco: nu
   // Se guarda con cada letra; si lo que queda escrito no sirve, la nota vuelve a como estaba al abrirla. Al cambiar el precio, lo pagado se queda y los galones se ajustan. Sin monto, queda como precio visto
   const corregir = (x: Carga, k: 'est' | 'precio' | 'monto', y: string) => {
     const n = { ...v, [k]: k === 'est' ? y : limpio(y) }, de = antes ?? x, precio = vale(x, n.precio) || de.precio, monto = !nada(n.monto) ? montoDe(n.monto) || (de.gal ? pagado(de) : 0) : 0;
-    setV(n); cargas.completar(x.id, k === 'est' ? { est: y.trim() || de.est } : { precio, gal: monto ? galDe(monto, precio) : 0, ...(x.supuesto && k === 'precio' ? { supuesto: precio === de.precio } : {}) });
+    setV(n); cargas.completar(x.id, k === 'est' ? { est: y.trim() || de.est } : { precio, gal: monto ? galDe(monto, precio) : 0, ...((x.supuesto || x.traido) && k === 'precio' && precio !== de.precio ? { supuesto: false, traido: false } : {}) });
   };
-  // Si el precio de esa gasolinera se anotó hace poco, vale más que lo usual
-  const elegirGas = (x: Carga, est: string) => {
-    const y = x.supuesto && lista.find((z) => z.id !== x.id && z.est === est && !z.supuesto && z.comb === x.comb && z.serv === x.serv && Math.abs(Date.parse(z.f) - Date.parse(x.f)) <= 7 * 864e5);
-    if (!y) { corregir(x, 'est', est); return; }
-    cargas.completar(x.id, { est, precio: y.precio, gal: x.gal ? galDe(pagado(x), y.precio) : 0, supuesto: false }); setV({ ...v, est, precio: y.precio.toFixed(2) }); setAntes({ ...x, est, precio: y.precio, supuesto: false });
-  };
+  const elegirGas = (x: Carga, est: string) => { setV({ ...v, est }); mover(x, { est }); };
+  const quitar = (x: Carga) => <Pressable testID="quitar" accessibilityRole="button" onPress={() => { cargas.borrar(x); setAbierta(0); }} style={s.enlace}><T style={s.enlaceT}>{t.quitar}</T></Pressable>;
   const cambia = (x: Carga, y: { comb?: Comb; serv?: Servicio }) => mover(x, { ...y, justo: usualDe(d, { dep: x.dep ?? p.dep, mun: x.mun }, { ...x, ...y }) });
   if (!lista.length) return <View testID="cargas" style={[s.cuerpo, { flexGrow: 1, paddingTop: 24, gap: 12 }]}>
     <T accessibilityRole="header" style={s.titulo}>{t.sinCargas}</T><T>{t.sinCargasSub}</T><View style={{ flexDirection: 'row' }}><Boton testID="ir-a-revisar" fuerte texto={t.apuntar} onPress={apuntar} /></View>{deshacer(-1)}
@@ -81,13 +79,16 @@ export function MisCargas({ d, p, t, cargas, asomar, foco, alRodar }: { foco: nu
       </Pressable>}
       {abierta === x.id && <View ref={panel} style={s.abierta}>
         {/* Desde Hoy se llega aquí tocando la gasolinera: quien volvió a echar no debe escribir encima de la carga anterior */}
-        {(x.gal > 0 || nueva === x.id) && <View testID="es-vieja" style={[s.fila, { flexWrap: 'wrap', justifyContent: 'space-between' }]}><T style={{ fontFamily: F.fuerte }}>{x.supuesto && !x.gal ? t.cuantoPago : nueva === x.id ? t.notaNueva : t.corrigiendo(fecha(x.f, p.idioma))}</T>{nueva === x.id && <Pressable testID="listo-arriba" accessibilityRole="button" onPress={terminar} style={s.enlace}><T style={s.enlaceT}>{t.cerrar}</T></Pressable>}{nueva !== x.id && <Pressable testID="otra-carga" accessibilityRole="button" onPress={() => repetir(x)} style={s.enlace}><T style={s.enlaceT}>{t.otraCarga}</T></Pressable>}</View>}
+        {(x.gal > 0 || nueva === x.id) && <View testID="es-vieja" style={[s.fila, { flexWrap: 'wrap', justifyContent: 'space-between' }]}><T style={{ fontFamily: F.fuerte }}>{x.supuesto && !x.gal ? t.cuantoPago : nueva === x.id ? t.notaNueva : t.corrigiendo(fecha(x.f, p.idioma))}</T><Pressable testID="listo-arriba" accessibilityRole="button" onPress={terminar} style={s.enlace}><T style={s.enlaceT}>{t.cerrar}</T></Pressable></View>}
+        {/* En una nota ya guardada, borrar va arriba: al final del formulario no lo encontraban */}
+        {nueva !== x.id && <View style={s.dos}>{x.gal > 0 ? <Pressable testID="otra-carga" accessibilityRole="button" onPress={() => repetir(x)} style={s.enlace}><T style={s.enlaceT}>{t.otraCarga}</T></Pressable> : <View />}{quitar(x)}</View>}
         {([['monto', t.pague], ['est', t.gasolinera], ['precio', t.conPrecio]] as const).map(([k, rotulo]) => <View key={k}><View style={[s.fila, k === 'est' && { flexDirection: 'column', alignItems: 'stretch', gap: 4 }]}>
           <T style={{ width: 104 }}>{rotulo}</T>
           <View style={[s.caja, k === 'est' && { flex: undefined }]}>{k !== 'est' && <T style={{ fontFamily: F.fuerte }}>Q</T>}<TextInput testID={`corregir-${k}`} onClick={k === 'est' ? undefined : (e) => todo(e.currentTarget, v[k].length)} autoFocus={k === 'monto' && alMonto} value={v[k]} onChangeText={(y) => corregir(x, k, y)} onBlur={() => { setAntes(x); setV((y) => ({ ...y, ...(vale(x, y.precio) ? { precio: x.precio.toFixed(2) } : {}), ...(montoDe(y.monto) && x.gal ? { monto: pagado(x).toFixed(2) } : {}) })); }} maxLength={k === 'est' ? 300 : 12} keyboardType={k === 'est' ? 'default' : 'decimal-pad'} selectTextOnFocus={k !== 'est'} placeholder={k === 'est' && x.est === '' ? t.otraGas : undefined} placeholderTextColor={C.gris} accessibilityLabel={rotulo} maxFontSizeMultiplier={1.2} style={s.entrada} /></View></View>
           {k === 'est' && (nueva === x.id || antes?.est === '') && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 7 }}>{[...MARCAS, ...lista.flatMap((y) => (y.est && y.id !== x.id && !MARCAS.includes(y.est) && (y.dep ?? p.dep) === x.dep ? [y.est] : [])).filter((y, j, l) => l.indexOf(y) === j).slice(0, 3)].map((y) => <Pressable key={y} testID={`marca-${y}`} accessibilityRole="button" accessibilityState={{ selected: v.est === y }} onPress={() => elegirGas(x, y)} style={[s.marca, v.est === y && { backgroundColor: C.tinta }]}><T numberOfLines={1} style={v.est === y && { color: C.blanco }}>{y}</T></Pressable>)}</View>}
           {k === 'precio' && x.supuesto && <T testID="es-usual" style={s.gris}>{t.esUsual}</T>}
-          {k === 'est' && !v.est.trim() && x.est ? falta('est', t.cualNombre) : k === 'precio' && !vale(x, v.precio) ? falta('precio', galonDe(v.precio) ? t.raro : t.precioMal) : k === 'monto' && !nada(v.monto) && !montoDe(v.monto) ? falta('monto', t.montoMal) : k === 'monto' && nada(v.monto) && nueva !== x.id ? <T testID="sin-monto" style={s.gris}>{t.sinMonto}</T> : k === 'monto' && x.gal > 0 && x.gal < 0.3 ? falta('poco', t.muyPoco(String(Math.round(x.gal * 100) / 100))) : k === 'monto' && x.gal > p.tanque * 1.25 ? falta('cabe', t.noCabe(String(Math.round(x.gal * 100) / 100), t.tanqueDe(p.tanque))) : null}</View>)}
+          {k === 'precio' && x.traido && <T testID="es-traido" style={s.gris}>{t.esTraido}</T>}
+          {k === 'est' && !v.est.trim() && x.est ? falta('est', t.cualNombre) : k === 'precio' && !vale(x, v.precio) ? falta('precio', galonDe(v.precio) ? t.raro : t.precioMal) : k === 'monto' && !nada(v.monto) && !montoDe(v.monto) ? falta('monto', t.montoMal) : k === 'monto' && nada(v.monto) && nueva !== x.id ? <T testID="sin-monto" style={s.gris}>{t.sinMonto}</T> : k === 'est' && x.gal > 0 && x.gal < 0.3 ? falta('poco', t.muyPoco(String(Math.round(x.gal * 100) / 100))) : k === 'est' && x.gal > p.tanque * 1.25 ? falta('cabe', t.noCabe(String(Math.round(x.gal * 100) / 100), t.tanqueDe(p.tanque))) : null}</View>)}
         <View style={s.fila}><T style={{ width: 104 }}>{t.dia}</T>
           <Pressable testID="dia-menos" accessibilityRole="button" accessibilityLabel={`${t.dia} -1`} onPress={() => ponerDia(x, dia(x.f, -1))} style={s.paso}><Icono de="menos" /></Pressable>
           <T testID="dia" style={{ flex: 1, textAlign: 'center', fontFamily: F.fuerte }}>{fecha(x.f, p.idioma, x.f.slice(0, 4) !== hoy.slice(0, 4))}</T>
@@ -97,7 +98,7 @@ export function MisCargas({ d, p, t, cargas, asomar, foco, alRodar }: { foco: nu
         <Opciones<Servicio> activa={x.serv ?? 'a'} elegir={(serv) => cambia(x, { serv })} lista={[{ k: 'a', id: 'nota-serv-a', texto: t.auto }, { k: 'c', id: 'nota-serv-c', texto: t.completo }]} />
         <View style={s.caja}><TextInput testID="corregir-nota" value={x.nota ?? ''} onChangeText={(nota) => cargas.completar(x.id, { nota })} maxLength={200} placeholder={t.notaLibre} placeholderTextColor={C.gris} accessibilityLabel={t.notaLibre} maxFontSizeMultiplier={1.2} style={s.entrada} /></View>
         <T testID="solo" style={s.gris}>{t.seGuarda}</T>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Boton testID="cerrar-nota" fuerte texto={t.cerrar} onPress={terminar} /><Pressable testID="quitar" accessibilityRole="button" onPress={() => { cargas.borrar(x); setAbierta(0); }} style={s.enlace}><T style={s.enlaceT}>{t.quitar}</T></Pressable></View>
+        <View style={s.dos}><Boton testID="cerrar-nota" fuerte texto={t.cerrar} onPress={terminar} />{nueva === x.id && quitar(x)}</View>
       </View>}
     </View>)}{deshacer(-1)}<View style={[s.fila, { marginVertical: 18 }]}><Boton testID="otra-nota" fuerte texto={t.apuntar} onPress={apuntar} /></View>{delMes.length > 0 && <Compartir testID="mandar-mes" texto={mes ? t.mandarDe(nombreMes(Number(mes.slice(5)), p.idioma)) : t.mandarMes} copiado={t.copiado} mensaje={() => [`${nombreMes(Number(ref.slice(5, 7)), p.idioma)} ${ref.slice(0, 4)}: ${plata(m.total)}, ${t.gastado(m.n, String(m.gal))}`, ...delMes.map((x) => `${fecha(x.f, p.idioma)}, ${nombreGas(x, t)}, ${t.comb[x.comb]} ${q(x.precio)}, ${plata(pagado(x))}${x.nota ? `, ${x.nota}` : ''}`)].join('\n')} />}</View><Tapa de={`nota${abierta}`} />
   </View>;
@@ -113,6 +114,7 @@ const s = StyleSheet.create({
   columna: { flex: 1, alignItems: 'center', gap: 3 },
   titulo: { fontFamily: F.fuerte, fontSize: 26, lineHeight: 32 },
   carga: { borderBottomWidth: 1, borderColor: C.linea },
+  dos: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   fila: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },
   paso: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: C.tinta, borderRadius: 3, backgroundColor: C.blanco },
   gris: { fontSize: 16, lineHeight: 21, color: C.gris },

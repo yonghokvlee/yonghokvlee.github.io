@@ -77,7 +77,7 @@ export function semana(d: Datos, dep: string, c: Comb): Semana {
 
 /** Un precio anotado por la persona. `justo` es lo usual de ese día, para saber si era caro (0 si no había dato vigente); `gal` es 0 cuando solo vio el precio, sin echar; `est` va vacío si la guardó sin decir cuál. */
 export type Carga = { id: number; f: string; comb: Comb; mun: string; dep?: string; precio: number; gal: number; justo: number; est?: string; serv?: Servicio;
-  /** La persona no vio el precio y usó lo usual: sirve para el gasto, no para comparar gasolineras. */ supuesto?: boolean; /** Lo que quiera recordar: el vale, quién echó. */ nota?: string };
+  /** La persona no vio el precio y usó lo usual: sirve para el gasto, no para comparar gasolineras. */ supuesto?: boolean; /** El precio se trajo de otra nota de esa gasolinera; si cambia el lugar, el día o el combustible, ya no vale. */ traido?: boolean; /** Lo que quiera recordar: el vale, quién echó. */ nota?: string };
 export const pagado = (x: Carga) => r2(x.precio * x.gal);
 /** Los galones y las diferencias se suman ya redondeados, para que cuadren con los que se ven en cada nota. Lo gastado en el mes de `hoy` (AAAA-MM-DD) y cuánto fue contra la referencia. */
 export function resumen(l: Carga[], hoy: string) {

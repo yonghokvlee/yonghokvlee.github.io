@@ -94,7 +94,7 @@ export function useCargas() {
     lista, borradas,
     /** Con `monto`, los galones salen de lo que pagó. */
     anotar: ({ monto, ...x }: Omit<Carga, 'id' | 'f' | 'gal'> & ({ gal: number; monto?: never } | { monto: number; gal?: never })) => { const hoy = Date.now(), gal = x.gal ?? galDe(monto!, x.precio), id = Math.max(hoy, (lista[0]?.id ?? 0) + 1); poner((l) => [{ ...x, gal, id, f: hoyEs(hoy) }, ...l]); return id; },
-    completar: (id: number, x: Partial<Pick<Carga, 'est' | 'gal' | 'precio' | 'f' | 'justo' | 'comb' | 'serv' | 'supuesto' | 'nota'>>) => poner((l) => l.map((y) => (y.id === id ? { ...y, ...x } : y))),
+    completar: (id: number, x: Partial<Pick<Carga, 'est' | 'gal' | 'precio' | 'f' | 'justo' | 'comb' | 'serv' | 'supuesto' | 'traido' | 'nota'>>) => poner((l) => l.map((y) => (y.id === id ? { ...y, ...x } : y))),
     /** Una nota abierta para apuntar un gasto que se quedó sin monto no guarda nada: se quita sola. */
     descartar: (id: number) => poner((l) => l.filter((x) => x.id !== id || !sinUso(x))),
     quitar: (id: number) => poner((l) => l.filter((x) => x.id !== id)),
