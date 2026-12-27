@@ -6,17 +6,17 @@ import { AppState, Pressable, ScrollView, StyleSheet, useWindowDimensions, View 
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ajustes } from './src/Ajustes';
 import { useAtras } from './src/atras';
-import { Boton, Ficha, rutas, T } from './src/base';
+import { Boton, Ficha, numero, rutas, T } from './src/base';
 import { copia, useAgenda, usePrefs, type Copia, type Prefs } from './src/datos';
 import { Portada } from './src/Portada';
 import { textoEdad, textoEdades } from './src/Edades';
 import { Detalle, precioLargo } from './src/Detalle';
 import { Rejilla } from './src/Rejilla';
-import { Eventos, LISTA, Vieja, type Lista } from './src/Eventos';
+import { Eventos, LISTA, olvidarBusca, Vieja, type Lista } from './src/Eventos';
 import { paraEllos, porVenir } from './src/agenda';
 import { diasGuardados } from './src/guardados';
 import { alcanza, aMano, AQUI, DEPTOS, elegir, elegirDia, evaluar, finde, FUERA, km, region, MEMORIA, otroDia, type Contexto, type Plan } from './src/elegir';
-import { agendaVieja, alerta, anunciosDe, diaSemana, hoyGuate, periodoEn, porConfirmar, prudente, proximaVez, sinDatosDelDia, sumar, type Evento, desdeEdad } from './src/logica';
+import { agendaVieja, alerta, avisoEnCasa, anunciosDe, diaSemana, hoyGuate, periodoEn, porConfirmar, prudente, proximaVez, sinDatosDelDia, sumar, type Evento, desdeEdad } from './src/logica';
 import { Dibujo } from './src/Dibujo';
 import { TiraDias } from './src/TiraDias';
 import { Espacio } from './src/Patrocinio';
@@ -93,7 +93,7 @@ function Inicio() {
     } };
   };
   /** Todo lo guardado para un día en un solo mensaje: cada lugar con su horario, su precio y cómo llegar. */
-  const planDelDia = (l: Evento[], d: string) => [fechaLarga(d, i), ...l.map((e) => { const p = periodoEn(e, d)!, aviso = [alerta(e, hoy)?.[i], porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : ''].filter(Boolean).join('. '); return [`*${e.titulo[i]}*`, horario(p, e, t, hoy), precioLargo(e, prefs.edades, i, t, prefs.adultos), `${e.lugar}, ${e.zona}`, aviso, rutas(`${e.lugar}, ${e.zona}`).maps].filter(Boolean).join('\n'); }), t.visto].join('\n\n');
+  const planDelDia = (l: Evento[], d: string) => [fechaLarga(d, i), ...l.map((e) => { const p = periodoEn(e, d)!, aviso = [alerta(e, hoy)?.[i], porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : ''].filter(Boolean).join('. '); return [`*${e.titulo[i]}*`, horario(p, e, t, hoy), precioLargo(e, prefs.edades, i, t, prefs.adultos), `${e.lugar}, ${e.zona}`, e.telefono ? `${t.tel} ${numero(e.telefono)}` : '', aviso, rutas(`${e.lugar}, ${e.zona}`).maps].filter(Boolean).join('\n'); }), t.visto].join('\n\n');
   const lejosDe = (e: Evento) => { const d = prefs.zona ? km(prefs.zona, e.zona) : null; return d === null ? undefined : Math.round(d); };
   const guard = agenda.eventos.filter((e) => prefs.guardados.includes(e.id)).flatMap((e) => diasGuardados(e, prefs.fechas, hoy, ahora).map((f) => ({ e, f }))).sort((a, b) => a.f.localeCompare(b.f));
   // Un plan guardado nunca desaparece sin decir por qué, y si cambió de fecha se avisa hasta que lo abran.
@@ -158,7 +158,7 @@ function Inicio() {
         {fecha === base && vienen.length ? <View testID="vienen" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{t.vienen}</T>
           {vienen.map((x) => tarjeta(x.plan, x.fecha, { forma: 'fila', conDia: true, sinFoto: sinFoto.has(x.plan.evento.id) }))}
         </View> : null}
-        <Boton renglon testID="todos-eventos" texto={t.verTodo} onPress={() => { setLista({ ...LISTA, dia: fecha === base ? null : fecha }); ir('eventos'); }} />
+        <Boton renglon testID="todos-eventos" texto={t.verTodo} onPress={() => { olvidarBusca(); setLista({ ...LISTA, dia: fecha === base ? null : fecha }); ir('eventos'); }} />
         <T style={s.aviso}>{t.actualizada} {fechaCorta(agenda.actualizado, i, hoy)}. {t.aviso} {t.ambientes}</T>
       </View>}
     </View></ScrollView>
@@ -166,7 +166,7 @@ function Inicio() {
     <View testID="barra" style={[s.barra, { paddingBottom: m.bottom }]}><View style={[s.ancho, { flexDirection: 'row' }]}>
       {([['hoy', t.hoy], ['eventos', t.eventos], ['guardados', t.guardados]] as [Vista, string][]).map(([v, n]) => <Pressable key={v} testID={v === 'guardados' ? v : `ver-${v}`} accessibilityRole="tab" accessibilityState={{ selected: v === vista }} aria-selected={v === vista} onPress={() => ir(v)} style={s.pestana}><Dibujo cual={v === vista ? `${v}Lleno` : v} lado={24} color={v === vista ? C.verde : C.gris} /><T numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontSize: 13, lineHeight: 17, fontFamily: v === vista ? F.fuerte : F.texto, color: v === vista ? C.verde : C.gris }}>{n}</T></Pressable>)}
     </View></View>
-    {abierto ? <Detalle {...abierto} edades={prefs.edades} adultos={prefs.adultos} alVan={(adultos) => cambiar({ adultos })} {...guarda(abierto.plan.evento.id, abierto.fecha)} apartado={(prefs.fuera[abierto.plan.evento.id] ?? '') >= sumar(hoy, 8)} alApartar={(n) => aparta(abierto.plan.evento.id, n)} hoy={hoy} i={i} t={t} cerrar={() => setDetalle(null)} /> : null}
+    {abierto ? <Detalle {...abierto} edades={prefs.edades} adultos={prefs.adultos} enCasa={avisoEnCasa(agenda.eventos, prefs.zona, hoy)} alVan={(adultos) => cambiar({ adultos })} {...guarda(abierto.plan.evento.id, abierto.fecha)} apartado={(prefs.fuera[abierto.plan.evento.id] ?? '') >= sumar(hoy, 8)} alApartar={(n) => aparta(abierto.plan.evento.id, n)} hoy={hoy} i={i} t={t} cerrar={() => setDetalle(null)} /> : null}
     <Ajustes licencias={licencias} setLicencias={setLicencias} visible={ajustes} cerrar={() => setAjustes(false)} prefs={prefs} cambiar={cambiar} t={t} />
   </View>;
 }

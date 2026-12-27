@@ -18,11 +18,14 @@ export type Lista = { /** Solo lo de este día. */ dia: string | null; centros: 
 const SIN_MARCO = (Platform.OS === 'web' ? { outlineStyle: 'none' } : {}) as object; // el foco se ve en todo el recuadro
 const TANDA = 10; // en teléfonos lentos, cincuenta fotos de golpe se traban
 export const LISTA: Lista = { dia: null, centros: false, hasta: TANDA, antes: false };
+/** Lo que buscaban sigue ahí al volver de otra pestaña. */
+let buscado = '';
+export const olvidarBusca = () => { buscado = ''; };
 /** Todo lo que hay: los eventos por fecha y después los lugares de siempre, o por centro comercial. */
 export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambiar, tarjeta, estado, alCambiar, i, t }: {
   /** Toda la agenda, también lo que queda lejos: solo para buscar. */ todo: Evento[]; eventos: Evento[]; lista: Agendado[]; /** Desde cuándo no llega una agenda nueva; null si está al día. */ vieja: string | null; hoy: string; ahora: number; prefs: Prefs; cambiar: (p: Partial<Prefs>) => void; tarjeta: (p: Plan, fecha: string, o?: Opciones) => ReactNode; estado: Lista; alCambiar: (x: Partial<Lista>) => void; i: Idioma; t: Textos;
 }) {
-  const [abierto, setAbierto] = useState(''), [texto, setTexto] = useState(''), [escribe, setEscribe] = useState(false), busca = texto.trim(), { centros, hasta, antes } = estado, elegido = estado.dia && estado.dia >= hoy ? estado.dia : null, hallazgo = busca ? buscar(vieja ? todo.filter((e) => e.fijo) : todo, busca, prefs, i, hoy, ahora, elegido) : null, hallo = hallazgo?.planes ?? [];
+  const [abierto, setAbierto] = useState(''), [texto, ponTexto] = useState(buscado), setTexto = (x: string) => { buscado = x; ponTexto(x); }, [escribe, setEscribe] = useState(false), busca = texto.trim(), { centros, hasta, antes } = estado, elegido = estado.dia && estado.dia >= hoy ? estado.dia : null, hallazgo = busca ? buscar(vieja ? todo.filter((e) => e.fijo) : todo, busca, prefs, i, hoy, ahora, elegido) : null, hallo = hallazgo?.planes ?? [];
   const paraEllos = (e: Evento) => sirve(e, prefs);
   const suyos = hallo.filter((x) => paraEllos(x.plan.evento)), hallados = elegido ? suyos.filter((x) => x.fecha === elegido) : suyos, aqui = (x: { plan: Plan }) => (km(prefs.zona ?? 'Zona 1', x.plan.evento.zona) ?? 999) <= REGION, cercanos = hallados.filter(aqui), lejanos = hallados.filter((x) => !aqui(x)), otrosDias = elegido ? suyos.filter((x) => x.fecha !== elegido) : [], fila = (x: { plan: Plan; fecha: string }) => tarjeta(x.plan, x.fecha, { forma: 'fila', conDia: true });
   const mayores = lista.filter((x) => !paraEllos(x.plan.evento)), cortos = lista.filter((x) => paraEllos(x.plan.evento) && (!x.largo || x.fecha === hoy)), largos = lista.filter((x) => paraEllos(x.plan.evento) && x.largo && x.fecha !== hoy), dias = [...new Set(cortos.map((x) => x.fecha))];

@@ -49,6 +49,8 @@ export function Hoja({ visible, cerrar, alVolver = cerrar, etiqueta, testID, sty
 /** Para confirmar lo que no trae teléfono ni Instagram: ahí salen el horario y el número que publican otros. */
 export const enGoogle = (titulo: string, lugar: string) => `https://www.google.com/search?q=${encodeURIComponent(`${titulo} ${lugar} Guatemala horario teléfono`)}`;
 /** Cómo llegar: Google Maps con la ruta y Waze con el lugar buscado. No usamos coordenadas, solo la dirección publicada. */
+/** «7760-1213», sin el +502. */
+export const numero = (tel: string) => `${tel.slice(4, 8)}-${tel.slice(8)}`;
 export const rutas = (lugar: string) => ({ maps: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lugar}, Guatemala`)}`, waze: `https://waze.com/ul?q=${encodeURIComponent(`${lugar}, Guatemala`)}` });
 const s = StyleSheet.create({
   capa: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },

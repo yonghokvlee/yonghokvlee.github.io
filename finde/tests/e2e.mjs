@@ -242,6 +242,11 @@ const casos = {
     const { p } = await abrir({ fecha: '2027-01-30T09:00:00-06:00', escala: 2, prefs: { paso: 3, edades: [4], zona: 'Zona 7' } }); await p.getByTestId('ver-eventos').click(); await p.getByTestId('buscar').fill('zoologico'); await p.getByTestId('abrir-zoo-aurora').click();
     const d = p.getByTestId('detalle-zoo-aurora'); assert.match(await d.innerText(), /Q90\sadulto \+ niño/); await p.getByTestId('van-3').click(); assert.match(await d.innerText(), /Q210\s3\sadultos \+ niño/); await p.screenshot({ path: 'pruebas/van.png' });
   },
+  async 'desde Escuintla salen primero los de cerca, con el aviso del camino'() {
+    const { p } = await abrir({ fecha: '2027-01-09T09:00:00-06:00', escala: 2, prefs: { paso: 3, edades: [2, 6], zona: 'Escuintla' } }); await p.getByTestId('dia-2027-01-10').click(); await p.waitForTimeout(300); await p.screenshot({ path: 'pruebas/escuintla.png', fullPage: true });
+    assert.equal(await p.getByTestId('pick-viejo-oeste').count(), 1); await p.getByTestId('ver-eventos').click(); await p.getByTestId('buscar').fill('h2o'); await p.getByTestId('abrir-h2o-olas').click(); assert.match(await p.getByTestId('viejo-h2o-olas').innerText(), /Donde viven hay estado de sitio/); await p.getByTestId('cerrar-detalle').click();
+    await p.getByTestId('guardados').click(); await p.getByTestId('ver-eventos').click(); assert.equal(await p.getByTestId('buscar').inputValue(), 'h2o');
+  },
   async 'al pedir otra idea a media pantalla, la nueva se ve desde arriba'() {
     const { p } = await abrir({ fecha: '2027-01-09T09:30:00-06:00', prefs: { paso: 3, edades: [2, 5], zona: 'Zona 6' } }); const tope = async () => (await p.getByTestId('titulo-dia').boundingBox()).y, antes = await tope();
     await p.getByTestId('listo').hover(); await p.mouse.wheel(0, 150); await p.waitForTimeout(200); assert.ok((await tope()) < antes); await p.getByTestId('otra').click(); await p.waitForTimeout(200); assert.equal(await tope(), antes);

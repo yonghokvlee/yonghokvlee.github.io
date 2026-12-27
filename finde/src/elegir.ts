@@ -119,10 +119,11 @@ export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   const conHistoria = Object.keys(c.vistos ?? {}).some((d) => d < c.fecha), nuevo = (x: Plan) => conHistoria && !visto(x.evento.id, c);
   // De lo cercano y sin dudas que todavía no ha salido, primero lo que menos le queda grande.
   const tope = 12 + (c.zona && c.zona in DEPTOS && quedan.length ? Math.min(...quedan.map((x) => dudas(x, c))) : 0), minimo = Math.min(9, ...quedan.filter((x) => dudas(x, c) < tope).map((x) => sobra(x.evento, c))), sobran = quedan.filter((x) => !sobra(x.evento, c) && !repetido(x, c)).length;
+  const depto = !!c.zona && c.zona in DEPTOS; // con pocos lugares por ahí, primero se agotan los de cerca
   while (van.length < cuantos && quedan.length) {
     const ya = van.some(nuevo), ultimo = van.length === cuantos - 1;
     // Lo que ya se les mostró hoy se queda mientras todavía sirva.
-    const nota = (x: Plan) => x.puntos + (c.vistos?.[c.fecha]?.includes(x.evento.id) ? 6 : 0) + (!van.length && c.prometidos?.[c.fecha] === x.evento.id ? 15 : 0) + turno(x.evento.id, c.fecha) - repetido(x, c) - (van.length ? 0 : dudas(x, c) + 12 * Math.max(0, sobra(x.evento, c) - minimo)) - (van.length && sobran >= cuantos && sobra(x.evento, c) ? 8 : 0) + (!van.length && x.evento.id === c.primero ? 1000 : 0) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 4 * van.filter((v) => v.evento.categoria === x.evento.categoria).length
+    const nota = (x: Plan) => x.puntos + (c.vistos?.[c.fecha]?.includes(x.evento.id) ? 6 : 0) + (!van.length && c.prometidos?.[c.fecha] === x.evento.id ? 15 : 0) + turno(x.evento.id, c.fecha) - repetido(x, c) - (van.length ? 0 : dudas(x, c) + 12 * Math.max(0, sobra(x.evento, c) - minimo)) - (van.length && sobran >= cuantos && sobra(x.evento, c) ? 8 : 0) + (!van.length && x.evento.id === c.primero ? 1000 : 0) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 4 * van.filter((v) => v.evento.categoria === x.evento.categoria).length - (van.length && depto && (x.lejos ?? 0) > AQUI && quedan.some((q) => (q.lejos ?? 99) <= AQUI) ? 30 : 0)
       + (nuevo(x) ? (ya && x.evento.fijo ? -6 : ultimo && !ya ? 12 : 0) : 0);
     quedan.sort((a, b) => nota(b) - nota(a) || a.evento.id.localeCompare(b.evento.id));
     const x = quedan.shift()!;

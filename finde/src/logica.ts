@@ -77,6 +77,8 @@ export const sinRevisar = (e: Evento, hoy: string) => diasEntre(e.verificado, ho
 /** De cuándo es la nota, si ya tiene más de dos meses. */
 export const notaVieja = (e: Evento, hoy: string) => (e.publicado && diasEntre(e.publicado, hoy) > 60 ? e.publicado : null);
 export const alerta = (e: Evento, hoy: string) => (e.alerta && hoy <= e.alerta.hasta ? e.alerta.texto : null);
+/** Donde vive la familia hay un aviso oficial: cuenta para el camino, aunque vayan a otro departamento. */
+export const avisoEnCasa = (eventos: Evento[], zona: string | null, hoy: string) => !!zona && eventos.some((e) => !!alerta(e, hoy) && e.alerta!.para.includes(zona));
 export const prudente = (e: Evento, zona: string | null, hoy: string) => !alerta(e, hoy) || (!!zona && e.alerta!.para.includes(zona));
 /** Si la fuente es de este año, no se contradice y la revisamos hace poco. Sin eso no se dice «abierto»: se dice qué suele abrir y se pide confirmar. */
 export const seguro = (e: Evento, hoy: string, p?: Periodo) => !sinRevisar(e, hoy) && !e.publicado && !e.dudoso && !p?.duda && !alerta(e, hoy);

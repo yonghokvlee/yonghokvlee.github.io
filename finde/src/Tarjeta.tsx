@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Boton, enGoogle, Guardar, rutas, T } from './base';
-import type { Plan } from './elegir';
+import { AQUI, type Plan } from './elegir';
 import { Dibujo, iconoDe } from './Dibujo';
 import { Foto } from './Foto';
 import { diasEntre, notaVieja, alerta, desdeEdad, diaSemana, porConfirmar, seguro, type Evento, type Idioma } from './logica';
@@ -18,7 +18,7 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, edades, adultos, guarda
   const dia = conDia && fecha !== hoy && !e.sinDia ? diaFila(fecha, hoy, inicial(fecha, i), i) : null, hora = cuandoIr(p, e, { fecha, hoy, ahora }, t), cuando = [dia, hora].filter(Boolean).join(' · ').replace(/(\d\d:\d\d) (a|to) (?=\d)/g, '$1\u00a0$2\u00a0');
   const firme = seguro(e, hoy, p), unico = (['soloHoy', 'ultimo'] as const).find((r) => plan.razones.includes(r));
   const fin = e.cuando.reduce((a, x) => (x.hasta > a ? x.hasta : a), '');
-  const aviso = [(edad === null ? desdeEdad(e) > 2 : edad < desdeEdad(e)) ? `${t.desdeEdad(desdeEdad(e))}${grande && edad !== null ? `. ${edad === 0 ? t.paraBebe : t.noSuEdad(edades.length < 2)}` : ''}` : null, grande && (plan.lejos ?? 0) >= 20 ? t.quedaLejos : null, !numero && !e.fijo && !e.dudoso && fin > fecha ? `${t.hasta[0].toUpperCase()}${t.hasta.slice(1)} ${fechaCorta(fin, i)}` : null, apartado, e.previa ? t.previa : null, porConfirmar(e, hoy, p) ? e.duda?.[i] ?? (notaVieja(e, hoy) && diasEntre(e.publicado!, hoy) > 365 ? t.datosDe(e.publicado!.slice(0, 4)) : t.confirma) : numero && unico ? t.r[unico] : null].filter(Boolean).join(fila ? '\u00a0· ' : '\n');
+  const aviso = [(edad === null ? desdeEdad(e) > 2 : edad < desdeEdad(e)) ? `${t.desdeEdad(desdeEdad(e))}${grande && edad !== null ? `. ${edad === 0 ? t.paraBebe : t.noSuEdad(edades.length < 2)}` : ''}` : null, grande && (plan.lejos ?? 0) > AQUI ? t.quedaLejos : null, !numero && !e.fijo && !e.dudoso && fin > fecha ? `${t.hasta[0].toUpperCase()}${t.hasta.slice(1)} ${fechaCorta(fin, i)}` : null, apartado, e.previa ? t.previa : null, porConfirmar(e, hoy, p) ? e.duda?.[i] ?? (notaVieja(e, hoy) && diasEntre(e.publicado!, hoy) > 365 ? t.datosDe(e.publicado!.slice(0, 4)) : t.confirma) : numero && unico ? t.r[unico] : null].filter(Boolean).join(fila ? '\u00a0· ' : '\n');
   const precio = cuesta(e, edades, t, adultos);
   const suya = sinFoto ? null : fotoDe(e), foto = suya && fila && !DEL_LUGAR[suya] ? null : suya, imagen = sinFoto ? undefined : e.imagen, hay = !!(foto || imagen), boton = <Guardar id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} sobre={!fila} />;
   const directo = !!(e.telefono || e.instagram), porDonde = e.telefono ? t.llamar : directo ? t.preguntar : t.buscar;
