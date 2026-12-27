@@ -175,6 +175,7 @@ function torcer(g, dt) {
   // con solo dejar el dedo puesto también tuerce, despacio
   if (q.dedo) q.dedo.t += dt;
   if (q.toque > 0) q.toque -= dt;
+  if (!q.dedo && q.a > 0.55) q.toque = 0.1; // ya casi: termina sola
   if ((q.dedo && !(q.susto > 0)) || q.toque > 0) {
     q.pide = Math.max(q.pide || 0, dt * 5.5);
     q.lado ||= 1;
@@ -528,7 +529,7 @@ export function guia(g, T, { L, letra, baj }) {
       x.lineWidth = 12;
       x.strokeStyle = '#4fd08a';
       x.beginPath();
-      x.arc(0, 0, 46, -1.571 + 6.283 * q.a, -1.571 + 6.283 * Math.min(1, q.a + ((T * 0.5) % 1.2)));
+      x.arc(0, 0, 46, -1.571, -1.571 + 6.283 * (q.a > 0.01 ? q.a : 0.3 * ((T * 0.7) % 1)));
       x.stroke();
       indice(0, -4 + 3 * Math.sin(T * 5));
     }

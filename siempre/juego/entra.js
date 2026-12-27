@@ -72,11 +72,9 @@ export function sube(g) {
     g.cn.dedo = null;
   }
   if (g.co?.c) {
-    // con un toque también salen: se jala sola un ratito
-    if (g.co.lejos < 12) {
-      g.co.va = { c: g.co.c, t: 1.3, sola: 1 };
-      g.co.py -= 400;
-    }
+    // con un toque, o jalándola para cualquier lado, también sale: se jala sola un ratito
+    g.co.va = { c: g.co.c, t: 1.3, sola: 1 };
+    g.co.py = Math.min(g.co.py, g.co.y0) - 400;
     g.co.c = null;
   }
 }

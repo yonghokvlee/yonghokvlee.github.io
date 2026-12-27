@@ -48,6 +48,7 @@ const L = {
     falto: '¡No la atrapó!',
     apriete: 'Ya cabe todo: apriete suave',
     juega: 'Seguir',
+    quedan: n => `y ${n} más`,
     faltan: n => (n === 1 ? 'Falta 1 cosa' : `Faltan ${n} cosas`),
     esto: '¡Ah, y esto!',
     fuerte: '¡Se le fue la mano!',
@@ -59,6 +60,7 @@ const L = {
     aguante: '¡Aguante ahí!',
     hoy: 'La bolsa de hoy',
     hoyCorto: 'La de hoy',
+    aMedias: 'A medias',
     cuantas: '¿Cuántas cosas le caben?',
     jugar: '¡A llenarla!',
     manana: 'Mañana',
@@ -98,9 +100,7 @@ const L = {
     desperto: '¡Se despertó!',
     bache: '¡BACHE!',
     jala: ['Jale', 'para arriba'],
-    mal: 'Esto no llegó bien:',
-    menos: '−1 invitado',
-    rasgado: 'Se rasgó un poco',
+    danos: ['Esto no llegó bien: viene 1 menos', 'Se rasgó un poco: viene 1 menos', 'Esto no llegó bien', 'Se rasgó un poco'],
     mitades: 'Si la bolsa truena, pierde la mitad',
     cierre: n => `Cerrar con ${n}`,
     sigue: 'Otra fiesta',
@@ -153,6 +153,7 @@ const L = {
     falto: 'You missed it!',
     apriete: 'All in! Press gently',
     juega: 'Continue',
+    quedan: n => `${n} more`,
     faltan: n => (n === 1 ? '1 more to add' : `${n} more to add`),
     esto: 'Oh, and this!',
     fuerte: 'Too hard!',
@@ -164,6 +165,7 @@ const L = {
     aguante: 'Hold it there!',
     hoy: "Today's bags",
     hoyCorto: 'Today',
+    aMedias: 'Half full',
     cuantas: 'How many things can you fit?',
     jugar: 'Fill it up!',
     manana: 'Tomorrow',
@@ -200,9 +202,7 @@ const L = {
     desperto: 'You woke them up!',
     bache: 'BUMP!',
     jala: ['Pull', 'up'],
-    mal: 'These didn’t make it:',
-    menos: '−1 guest',
-    rasgado: 'It ripped a little',
+    danos: ['These didn’t make it: 1 fewer guest', 'It tore a little: 1 fewer guest', 'These didn’t make it', 'It tore a little'],
     mitades: 'If the bag bursts, you lose half',
     cierre: n => `Close with ${n}`,
     sigue: 'Next party',
@@ -258,6 +258,7 @@ const L = {
     falto: '놓쳤어요!',
     apriete: '다 들어갔어요. 살살 누르세요',
     juega: '계속하기',
+    quedan: n => `${n}개 더`,
     faltan: n => `아직 ${n}개 남았어요`,
     esto: '아, 이것도요!',
     fuerte: '너무 세게 눌렀어요!',
@@ -269,6 +270,7 @@ const L = {
     aguante: '그대로 버텨요!',
     hoy: '오늘의 봉지',
     hoyCorto: '오늘',
+    aMedias: '담던 봉지',
     cuantas: '몇 개까지 들어갈까요?',
     jugar: '담아 보기',
     manana: '내일은',
@@ -308,15 +310,13 @@ const L = {
     desperto: '이웃이 깼어요!',
     bache: '덜컹!',
     jala: ['', '위로 빼 주세요'],
-    mal: '이건 무사하지 못했어요',
-    menos: '손님 −1명',
-    rasgado: '조금 찢어졌어요',
+    danos: ['이게 깨져서 손님이 1명 덜 와요', '조금 찢어져서 손님이 1명 덜 와요', '이건 무사하지 못했어요', '봉지가 조금 찢어졌어요'],
     mitades: '봉지가 터지면 절반을 잃어요',
     cierre: n => `${n}개로 끝내기`,
     sigue: '다음 잔치로',
     traer: '다시 가져오기',
     perfecta: '부탁한 물건이 다 왔어요!',
-    llegaron: n => `부탁 8개 중 ${n}개가 왔어요`,
+    llegaron: n => `부탁한 물건 8개 중 ${n}개가 왔어요`,
     sonrian: '자, 웃어요!',
     para: '멀쩡하게 가져가면 손님이 더 와요',
     viene: '손님이 더 와요!',
@@ -335,7 +335,7 @@ const L = {
     nuevo: '새 물건이에요!',
     nam: '냠!',
     comio: '먹어 버렸어요!',
-    aparte: '서로 떨어뜨려 담으세요',
+    aparte: '서로 멀리 담으세요',
     cuac: '꽥!',
     saca: '도로 빼기',
     ay: '아야!',
@@ -406,7 +406,7 @@ const C = {
   barrilete: ['r-barrilete', 104, 0.6, 0.2],
 };
 // Lo que se parte en dos: el dibujo roto se recorta del entero, con un corte en zigzag.
-const PARTE = ['leche', 'taza', 'maceta', 'cereal', 'escoba', 'guitarra', 'pinata', 'radio', 'farol'],
+const PARTE = ['leche', 'agua', 'taza', 'maceta', 'cereal', 'escoba', 'guitarra', 'pinata', 'radio', 'farol'],
   partir = () => {
     for (const k of PARTE) {
       const [d, an] = C[k],
@@ -649,7 +649,9 @@ function arma(n, tope, jefe, come) {
   return Object.assign(me.l, { jefe, come });
 }
 const ranura = () => (reto ? 1 : nivel !== avance.n ? 2 : 0);
+let hoyMedia = null; // la de hoy quedó a medias: se dice en la portada
 function cliente() {
+  if (portada) hoyMedia = G.leer(1, s => s.d === HOY.dia() && s.cs.length > 0);
   const B = reto || bolsa(nivel),
     media = nivel || reto ? G.leer(ranura(), s => (reto ? s.d === reto.d && s.i === reto.i : s.n === nivel) && s.cs.every(c => C[c[0]])) : null,
     es = (estreno = !media && B.nueva && B.nueva !== B.j ? B.nueva : null),
@@ -975,7 +977,7 @@ function informe() {
     ya = k2.join() + g.rasga.length;
   if (g.informo === ya) return; // eso ya lo dijo
   letra.k2 = k2;
-  letra.s2 = (k2.length ? L.mal : L.rasgado) + (g.informo ? '' : ` ${L.menos}`); // por no llegar todo entero viene uno menos
+  letra.s2 = L.danos[(k2.length ? 0 : 1) + (g.informo ? 2 : 0)]; // por no llegar todo entero viene uno menos
   g.informo = ya;
 }
 function cupo() {
@@ -2747,8 +2749,8 @@ function cuadro(dt) {
     if (m) enMano(dt);
     const n = g.l.length;
     if (n) {
-      caja(W - 54, 740, 46, 32, 16, '#2a1c3a90');
-      txt('+' + n, W - 31, 757, 20, '#fff', { g: 0 });
+      // lo que todavía no sale a la mesa
+      txt(L.quedan(n), W - 48, 762, 20, '#ffffffd0', { g: 4 });
     }
   }
   if (g.cuenta?.length && (g.tCu -= dt) < 0) {
@@ -2789,8 +2791,8 @@ function cuadro(dt) {
       x.restore();
       if (!letra && g.cinta[0]) {
         const mas = reto ? 0 : llegan(valor([...g.w.cs, g.cinta[0]])) - llegan(vale());
-        if (reto && g.w.cs.length > 1) txt(L.mitades, BX, 556, 21, '#ffb4a0');
-        const y = (reto ? 526 : 568) + 4 * Math.sin(T * 6),
+        if (reto && g.w.cs.length > 1) txt(L.mitades, BX, 566, 20, '#ffb4a0');
+        const y = (reto ? 540 : 568) + 4 * Math.sin(T * 6),
           s = reto && g.cinta.length > 1 ? L.unos(g.cinta.length) : mas > 0 ? L.con(mas) : L.uno;
         txt(s, mas > 0 ? BX - 18 : BX, y, mas > 0 ? 27 : 32, '#fff');
         if (mas > 0) {
@@ -3306,7 +3308,7 @@ const aCasa = () => {
 let vF = 0;
 function hud() {
   if (portada) return;
-  casa(g.hoy ? W - 32 : CASA, 28);
+  casa(CASA, 28);
   if (modo === 'juego' && g.jefe && !g.vioR) {
     antojo();
     if (g.come && !g.roto) lejos();
@@ -3473,6 +3475,7 @@ function guia() {
   }
   const sufre =
     mano &&
+    !mano.sola &&
     g.fase === 'mete' &&
     (g.tenso > (nivel ? 0.62 : 0.95) ||
       g.gracia > 0 ||
@@ -3536,7 +3539,7 @@ function guia() {
     x.save();
     x.translate(0, -baj);
     ALBUM.boton(avance, T);
-    if (conHoy()) HOY.botonPortada(diario, L, T, { C, sil });
+    if (conHoy()) HOY.botonPortada(diario, L, T, { C, sil, media: hoyMedia });
     if (nivel) {
       const e = 1 + 0.025 * Math.sin(T * 5);
       x.translate(conHoy() ? 178 : BX, 724);
@@ -3636,7 +3639,7 @@ dedo({
       AV.guardar(avance);
       return aCasa();
     }
-    if (!portada && (modo === 'juego' || modo === 'trueno') && !g.cartel && Math.hypot(px - (g.hoy ? W - 32 : CASA), py - 28) < 28) return aCasa();
+    if (!portada && (modo === 'juego' || modo === 'trueno') && !g.cartel && Math.hypot(px - CASA, py - 28) < 28) return aCasa();
     if (modo === 'foto') {
       const i = FOTO.actual().i,
         q = FOTO.toca(px, py);
@@ -3715,6 +3718,13 @@ dedo({
     {
       if (g.fase === 'cupo') return;
       if (py >= 570 && g.cinta.length) return;
+      if ((g.gi || g.sa) && faltan()) {
+        // esta no se empuja: primero va todo adentro
+        g.no = 0.9;
+        g.noX = px;
+        S.toc();
+        return flota(L.faltan(faltan()), BX, g.boca - 60, 34);
+      }
       ponMano(px, py);
     }
   },

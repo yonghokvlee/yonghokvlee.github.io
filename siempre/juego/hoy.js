@@ -149,7 +149,7 @@ export const toca = (px, py) => {
   return null;
 };
 // El botón de la portada: quien viene hoy, asomado.
-export function botonPortada(a, L, T, { C, sil }) {
+export function botonPortada(a, L, T, { C, sil, media }) {
   const d = dia(),
     b = bolsaDe(d),
     q = quedan(a, d);
@@ -161,6 +161,6 @@ export function botonPortada(a, L, T, { C, sil }) {
   dib(C[b.l[0]][0], 32, -40, (s.w * 40) / Math.max(s.w, s.h));
   caja(-56, -20, 112, 42, 14, '#b9aec6');
   caja(-56, -24, 112, 42, 14, q ? '#ffd23f' : '#fff');
-  txt(q ? L.hoyCorto : `${a[d]?.[0] || 0}${cumplio(a, d) ? ' ✓' : ' / ' + b.tema.meta}`, 0, -3, 21, '#2a1c3a', { g: 0 });
+  txt(media ? L.aMedias : q ? L.hoyCorto : `${a[d]?.[0] || 0}${cumplio(a, d) ? ' ✓' : ' / ' + b.tema.meta}`, 0, -3, 21, '#2a1c3a', { g: 0 });
   x.restore();
 }
