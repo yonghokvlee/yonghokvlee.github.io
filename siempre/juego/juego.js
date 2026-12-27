@@ -106,7 +106,8 @@ const L = {
     traer: 'Traer otra vez',
     perfecta: '¡Llegó todo lo que pidieron!',
     llegaron: n => `Llegaron ${n} de 8 encargos`,
-    gente: a => `Vinieron ${a} invitados`,
+    gente: (a, b) => `${a} invitados y los ${b} que trajeron algo`,
+    apretados: '¡No cupieron todos en la foto!',
     rasgo: '¡Se rasgó!',
     sonrian: '¡Sonrían!',
     para: 'Lo que llega entero trae más gente a la fiesta',
@@ -206,7 +207,8 @@ const L = {
     traer: 'Bring another',
     perfecta: 'Every wish made it!',
     llegaron: n => `${n} of 8 wishes made it`,
-    gente: a => `${a} guests came`,
+    gente: (a, b) => `${a} guests, plus the ${b} who brought something`,
+    apretados: 'Not everyone fit in the picture!',
     rasgo: 'It ripped!',
     sonrian: 'Smile!',
     para: 'Whatever arrives whole brings more guests',
@@ -249,7 +251,8 @@ const L = {
   },
   ko: {
     rasgo: '찢어졌어요!',
-    gente: a => `손님이 ${a}명 왔어요`,
+    gente: (a, b) => `손님 ${a}명, 물건을 가져온 이웃 ${b}명`,
+    apretados: '사진에 다 못 들어왔어요!',
     falto: '놓쳤어요!',
     apriete: '다 들어갔어요. 살살 누르세요',
     juega: '계속하기',
@@ -501,7 +504,8 @@ const BX = W / 2,
 const avance = AV.leer();
 AV.retomar(avance);
 let estreno = null,
-  nivel = (avance.f == null ? G.leer(2, s => !s.casa && avance.r[s.n])?.n : null) ?? avance.n, // cerró a media repetición: sigue ahí
+  repetia = G.leer(2, s => !s.casa && avance.r[s.n]) || (avance.f == null ? null : G.leer(0, s => s.n === avance.n && avance.r[s.n])),
+  nivel = repetia?.n ?? avance.n, // cerró a media repetición: sigue ahí
   modo = 'juego',
   portada = true,
   reto = null, // la bolsa de hoy, si se está jugando
@@ -515,6 +519,7 @@ let estreno = null,
 let dedoEn = null, // dónde está el dedo, si está puesto
   dAlto = 0,
   baj = 56;
+if (repetia) delete avance.f; // estaba repitiendo una desde la foto: primero se termina esa
 const SIL = {};
 const orilla = k => {
   const s = sil(k);
@@ -583,7 +588,8 @@ const decir = (s, c = '#fff', n = 50, d = 1.1, y = 420) => {
 // Hay vecindades malas: si se tocan un rato, uno se come al otro.
 const hambre = () => (g.cinta.length ? 7 : 4.2) + 2 * Math.min(3, fallos);
 const COME = { gato: ['pez', 'leche', 'chorizo'], gatoG: ['pez', 'leche', 'chorizo'], gallina: ['mazorca', 'cereal', 'pan', 'palomitas'] };
-let fallos = 0,
+let misma = null,
+  fallos = 0,
   ultimas = [],
   dadas = [];
 for (const [k, f] of [
@@ -649,7 +655,10 @@ function cliente() {
       ? Object.assign([...media.l], { jefe: media.jefe ?? null, come: media.come })
       : reto
         ? Object.assign(B.l.slice(0, 4), { jefe: null })
-        : pedido(nivel, (an * 2 * (PISO - bo)) / 372);
+        : misma?.n === nivel && fallos
+          ? Object.assign([...misma.l], { jefe: misma.jefe, come: misma.come }) // repetir es con las mismas cosas
+          : pedido(nivel, (an * 2 * (PISO - bo)) / 372);
+  if (!reto && !media) misma = { n: nivel, l: [...l], jefe: l.jefe, come: l.come };
   g = {
     q: B.q,
     hoy: !!reto,
@@ -959,12 +968,12 @@ const estropeado = () => (g.perdio || 0) + g.rasga.length + g.w.cs.filter(c => !
 // Debajo del letrero: los dibujos de lo que se perdió o se dañó.
 function informe() {
   if (!letra || reto || g.roto || limpio()) return;
-  letra.k2 = [...(g.perdidas || []), ...g.w.cs.filter(c => !sano(c)).map(c => c.k)].filter(k => C[k]);
-  letra.s2 = letra.k2.length ? L.mal : L.rasgado;
-  if (g.entero && valor(g.w.cs) <= 1 + extras()) {
-    letra.s2 += ' −1'; // iba todo entero y el extra dañó algo
-    g.entero = 0;
-  }
+  const k2 = [...(g.perdidas || []), ...g.w.cs.filter(c => !sano(c)).map(c => c.k)].filter(k => C[k]),
+    ya = k2.join() + g.rasga.length;
+  if (g.informo === ya) return; // eso ya lo dijo
+  letra.k2 = k2;
+  letra.s2 = (k2.length ? L.mal : L.rasgado) + (g.informo ? '' : ' −1'); // por no llegar todo entero viene uno menos
+  g.informo = ya;
 }
 function cupo() {
   g.ata = 0;
@@ -1055,7 +1064,7 @@ function ofrecer() {
     return;
   }
   const tiene = [...g.w.cs.map(c => c.k), g.jefe, ...(g.dados ||= [])],
-    o1 = EXTRA.filter(k => !tiene.includes(k) && !cerrada(k)),
+    o1 = EXTRA.filter(k => !tiene.includes(k) && !cerrada(k) && k !== bolsa(nivel).colado),
     o2 = o1.filter(k => !dadas.includes(k)),
     op = o2.length ? o2 : o1;
   if (
@@ -1252,6 +1261,7 @@ const saltar = c => {
       g.perdio = (g.perdio || 0) + 1;
       (g.perdidas ||= []).push(c.k);
     }
+    if (reto) flota('−1', c.x, g.boca - 50, 46, '#ff8a6b');
     g.w.cs.splice(g.w.cs.indexOf(c), 1);
     g.salto = { c, x: c.x, y: c.y, t: 0, k: C[c.k][1] / 112, i: C[c.k][0] };
     (g.gatos ||= []).push(g.salto);
@@ -1561,6 +1571,7 @@ const PASA = {
       if (c.veces < 4) {
         c.ya = 0;
         c.ap = -0.25;
+        if (reto) flota('+1', c.x, g.boca - 50, 46, '#ffd23f');
         const h = nace(cosa('huevo', 0));
         h.sono = 1;
         meter(g.w, h, sil('huevo').bol, c.x + az(-20, 20), c.y + 26, 0);
@@ -2035,7 +2046,14 @@ function simular(dt) {
       g.lista = !sale && !mano ? (g.lista || 0) + dt : 0;
       if (!sale && ((antes / ATAR) * 5) | 0 && (((antes / ATAR) * 5) | 0) < (((g.ata / ATAR) * 5) | 0)) S.nota(4 + (((g.ata / ATAR) * 5) | 0) * 2);
       // una cosa más que cayó bien abajo no pide otro empujón
-      if (g.ata >= ATAR || ((g.extra || g.fuera) && !reto && g.lista > 0.7 && quieta) || (g.emp && g.lista > 1 && quieta && !m)) cupo();
+      g.abajo = mano ? 0 : Math.max(0, (g.abajo || 0) + (sale ? -dt * 0.5 : dt)); // si algo tiembla en la orilla, tampoco se queda esperando
+      if (
+        (g.emp && g.abajo > 2.5 && !sale && !m) ||
+        g.ata >= ATAR ||
+        ((g.extra || g.fuera) && !reto && g.lista > 0.7 && quieta) ||
+        (g.emp && g.lista > 1 && quieta && !m)
+      )
+        cupo();
     }
   }
   if (g.pausa > 0) g.pausa -= dt;
@@ -3451,7 +3469,7 @@ function guia() {
       g.gracia > 0 ||
       g.cuidado > 0 ||
       (!g.roto && (g.w.cs.find(c => c.k === g.jefe && !c.extra)?.ap || 0) > RINDE * 0.5));
-  if (sufre && !letra) txt(L.suave, BX, 640, 36, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });
+  if (sufre && !letra) txt(L.suave, BX, g.cinta.length ? PISO - 6 : 640, 36, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });
   else if (mano && nivel < 4 && g.fase === 'mete' && g.ata > 0.12 && !g.asoma && !g.roto && !letra)
     txt(L.aguante, BX, 640, 36, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 20) });
   const deInicio = portada && nivel; // en la portada solo va el título
@@ -3618,6 +3636,7 @@ dedo({
       const vieja = (i + 1) * POR_FIESTA <= avance.max; // una foto del álbum: se sigue donde iba
       nivel = q !== 'sigue' && q !== 'hoy' ? i * POR_FIESTA + q : vieja ? avance.n : (i + 1) * POR_FIESTA;
       if (q === 'sigue' || q === 'hoy') {
+        G.olvidar(2);
         avance.n = nivel;
         avance.max = Math.max(avance.max, nivel);
         AV.guardar(avance);
@@ -3652,10 +3671,17 @@ dedo({
       return;
     }
     if (V.bajaDedo(g, px)) return;
+    if (reto && g.t < 0.4) return; // el segundo toque del botón no mete nada
     const enOtra = otra() && px > W - (g.gi ? 130 : 180) && py > 690 - baj,
       boton1 = enOtra || (sacable() && py > 690 - baj);
     if (!boton1 && (E.baja(g, px, py) || M.baja(g, px, py))) return;
-    const c = g.cinta.find(q => !(q.espera > 0) && Math.abs(px - q.x) < 60 && Math.abs(py - q.y) < 66 && !(g.fase === 'cupo' && py > 690)); // ahí manda el botón
+    const c = g.cinta.find(
+      q =>
+        !(q.espera > 0) &&
+        Math.abs(px - q.x) < 60 &&
+        Math.abs(py - q.y) < 66 &&
+        !(g.fase === 'cupo' && py > BANDA + Math.min(50, sil(q.k).h * 0.5 + 6)),
+    ); // más abajo manda el botón
     if (c) {
       m = { c, px, py, ix: px, iy: py, ras: [[performance.now(), px, py]] };
       S.caer(2);

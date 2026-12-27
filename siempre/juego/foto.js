@@ -276,8 +276,10 @@ export function cuadro(dt) {
     x.rotate(-0.035 * k);
     x.scale(1 - 0.18 * k, 1 - 0.18 * k);
     x.translate(-BX, -390);
-    txt(f.n === 8 ? f.L.perfecta : f.L.llegaron(f.n), BX, 679, 27, '#2a1c3a', { g: 0 });
-    txt(f.L.gente(f.gente[0]), BX, 711, 22, '#8a5fb0', { g: 0 });
+    txt(f.n === 8 ? f.L.perfecta : f.L.llegaron(f.n), BX, 677, 27, '#2a1c3a', { g: 0 });
+    const falta = f.gente[0] > f.mas.length;
+    txt(f.L.gente(...f.gente), BX, falta ? 703 : 709, 18, '#8a5fb0', { g: 0 });
+    if (falta) txt(f.L.apretados, BX, 722, 17, '#8a5fb0', { g: 0 });
     x.restore();
     if (tf < 0.5) {
       x.fillStyle = `rgba(255,255,255,${1 - tf / 0.5})`;

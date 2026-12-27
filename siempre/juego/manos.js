@@ -223,6 +223,12 @@ function picar(g, px, py) {
   const q = g.pi,
     an = g.w.ancho - 6;
   if (py > PISO + 30 && py < PISO + 230) py = PISO - 24; // tocó el letrero de abajo
+  if (py < g.boca - 20 || py < g.w.agua + 6) {
+    // empujó o tocó arriba: el hoyo se abre donde está el puntito
+    px = q.ahi ?? BX - an * 0.6;
+    py = PISO - 40;
+  }
+  if (q.hoyos.some(h => Math.hypot(h.x - px, h.y - py) < 16)) return S.toc(); // ahí ya hay uno
   if (py < g.boca - 20 || py > PISO + 30 || Math.abs(px - BX) > an + 40) return void ((g.gesto = 1), A.no(px));
   px = lim(px, BX - an, BX + an);
   py = lim(py, g.boca + 10, PISO - 16);
