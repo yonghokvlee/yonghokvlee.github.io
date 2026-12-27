@@ -57,7 +57,7 @@
 🐔|gallina,pollo,gallo,ave,pájaro|chicken,hen,bird|닭,암탉,병아리,새
 🐧|pingüino,ave,pájaro|penguin,bird|펭귄,새
 🦆|pato,ave,pájaro|duck,bird|오리,새
-🦉|búho,*tecolote,lechuza,ave,pájaro|owl,bird|부엉이,올빼미,새
+🦉|tecolote,*búho,lechuza,ave,pájaro|owl,bird|부엉이,올빼미,새
 🦇|murciélago|bat|박쥐
 🐺|lobo,coyote,perro|wolf|늑대
 🐴|caballo,yegua|horse|말
@@ -154,7 +154,7 @@
 🛏️|cama|bed|침대
 🚪|puerta|door|문
 🚽|inodoro,retrete,váter,taza,sanitario,excusado,baño|toilet|변기
-🛁|bañera,tina,baño|bathtub,bath,tub|욕조,목욕통
+🛁|tina,bañera,baño|bathtub,bath,tub|욕조,목욕통
 🧹|escoba|broom|빗자루
 🪣|cubeta,balde,cubo|bucket,pail|양동이,물통,바구니,버킷
 🧽|esponja|sponge|스펀지,수세미
