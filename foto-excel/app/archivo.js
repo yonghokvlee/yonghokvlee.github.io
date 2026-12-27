@@ -46,7 +46,7 @@
     for (const d of docs) {
       if (esDia) { if (pideDia(d)) hojas.push(d); continue; }
       const T = partes([d.prov, d.docno, d.nombre, dia(d), mesDe(d)].join(" ")), cab = (x) => hay(T, x) || (d.total !== null && (String(d.total) === x || /^\d{3,}$/.test(x) && String(Math.trunc(d.total)) === x)) || (x.length > 2 && tight(d.docno).startsWith(x.replace("=", ""))); if (w.every(cab)) hojas.push(d);
-      d.filas.forEach((f, i) => { const V = partes(f.filter((v, j) => !/^(party|docno|date)$/.test(d.cols[j].k || "")).join(" ")), nu = (x, sin) => /^\d[\d.]*$/.test(x) && f.some((v, j) => !(sin && /^(party|docno|date)$/.test(d.cols[j].k || "")) && solo(v) === solo(x)); if (w.every((x) => hay(V, x) || cab(x) || nu(x)) && w.some((x) => hay(V, x) || nu(x, true))) filas.push({ d, i }); });
+      d.filas.forEach((f, i) => { const V = partes(f.filter((v, j) => !/^(party|docno|date)$/.test(d.cols[j].k || "")).join(" ")), nu = (x, sin) => /^\d[\d.]*$/.test(x) && f.some((v, j) => !(sin && /^(party|docno|date)$/.test(d.cols[j].k || "")) && (solo(v) === solo(x) || numero(v) === +x)); if (w.every((x) => hay(V, x) || cab(x) || nu(x)) && w.some((x) => hay(V, x) || nu(x, true))) filas.push({ d, i }); });
     }
     return { filas, docs: hojas };
   }

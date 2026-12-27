@@ -548,7 +548,25 @@
   }
   // 표에 이미 있는 줄들(화면에 보이는 글자 그대로). 같은 서류를 두 번 넣는 것을 막는 데 쓴다
   function filas(book, name, headerRow) { const d = describe(book, name, headerRow), sh = parseSheet(book, name), o = []; for (const r of sh.rows) if (r.r > d.headerRow && r.r <= d.lastRow) o.push({ r: r.r, v: Object.fromEntries(d.columns.map((c) => { const v = valueOf(book, r.cells.get(c.c)); return [c.c, typeof v === "number" && c.type === "date" ? serialToIso(v, book.d1904).slice(0, 10) : v]; })) }); return { columns: d.columns, filas: o }; }
+  // 새로 넣은 줄의 수식과 합계를 미리 셈해 값도 적어 둔다. 휴대폰의 미리 보기는 수식을 다시 셈하지 않아 빈칸으로 보인다. 모르는 수식은 그대로 둔다
+  function precalcula(book, sh) {
+    const listo = new Map(), num = (l) => { let n = 0; for (const ch of l) n = n * 26 + ch.charCodeAt(0) - 64; return n; };
+    const celda = (r, c, n) => { const k = r + ":" + c; if (listo.has(k)) return listo.get(k); const cell = sh.byR.get(r)?.cells.get(c); if (!cell) return null; if (!/<f\b/.test(cell.inner)) { const v = valueOf(book, cell); return v === "" ? null : v; } listo.set(k, undefined); const f = n < 60 && formulaOf(sh, r, c), v = f && !f.special ? evalua(f.text, n + 1) : undefined; listo.set(k, v); return v; };
+    function evalua(txt, n) {
+      if (/["!%&<>=;{}]/.test(txt)) return undefined; const s = txt.replace(/\s+/g, "").toUpperCase(); let i = 0, mal = false;
+      const falla = () => { mal = true; return 0; }, rango = () => { const m = /^\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?/.exec(s.slice(i)); if (!m) return null; i += m[0].length; const a = num(m[1]), z = m[3] ? num(m[3]) : a, r1 = +m[2], r2 = m[4] ? +m[4] : r1, o = []; if ((z - a + 1) * (Math.min(r2, 20000) - r1 + 1) > 60000) { falla(); return o; } for (const r of r1 === r2 ? [r1] : [...sh.byR.keys()].filter((x) => x >= r1 && x <= r2)) for (let c = a; c <= z; c++) { const v = celda(r, c, n); if (v === undefined) mal = true; o.push(v); } return o; };
+      const suma = () => { let v = prod(); while (s[i] === "+" || s[i] === "-") v = s[i++] === "+" ? v + prod() : v - prod(); return v; }, prod = () => { let v = uno(); while (s[i] === "*" || s[i] === "/") { if (s[i++] === "*") v *= uno(); else { const d = uno(); if (!d) mal = true; v /= d || 1; } } return v; };
+      const uno = () => {
+        if (s[i] === "-") { i++; return -uno(); } if (s[i] === "+") { i++; return uno(); } if (s[i] === "(") { i++; const v = suma(); if (s[i++] !== ")") falla(); return v; }
+        const f = /^(SUM|ROUND)\(/.exec(s.slice(i)); if (f) { i += f[0].length; if (f[1] === "SUM") { let v = 0; for (;;) { const k = i, L = rango(); if (L && /[,)]/.test(s[i] || "")) for (const x of L) v += typeof x === "number" ? x : 0; else { i = k; v += suma(); } if (s[i] === ",") { i++; continue; } if (s[i++] !== ")") falla(); return v; } } const v = suma(); if (s[i++] !== ",") return falla(); const d = suma(); if (s[i++] !== ")") falla(); const p = 10 ** d; return Math.sign(v) * Math.round(Math.abs(v) * p + 1e-9) / p; }
+        const m = /^\d+(?:\.\d+)?/.exec(s.slice(i)); if (m) { i += m[0].length; return +m[0]; } const L = rango(); if (!L || L.length !== 1) return falla(); const x = L[0]; return x === null ? 0 : typeof x === "number" ? x : falla();
+      };
+      const v = suma(); return mal || i !== s.length || !isFinite(v) ? undefined : +v.toPrecision(15);
+    }
+    for (const r of sh.rows) for (const [c, cell] of r.cells) { if (!/<f\b/.test(cell.inner) || /\bt="(?:str|s|b|e|inlineStr)"/.test(cell.attrs)) continue; const v = celda(r.r, c, 0); if (v !== undefined && typeof v === "number") cell.inner = cell.inner.replace(/<v\b[^>]*>[\s\S]*?<\/v>|<v\/>/g, "") + `<v>${v}</v>`; }
+  }
   function escribe(book, sh) {
+    try { precalcula(book, sh); } catch { /* 엑셀이 열 때 셈한다 */ }
     const body = sh.rows.map((r) => `<row ${r.attrs}>${[...r.cells.values()].map((c) => (c.inner ? `<c ${c.attrs}>${c.inner}</c>` : `<c ${c.attrs}/>`)).join("")}</row>`).join("");
     book.files[sh.info.path] = enc.encode(`${sh.head}<sheetData>${body}</sheetData>${sh.tail}`);
     delete book.cache[sh.info.path];
