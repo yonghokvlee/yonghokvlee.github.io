@@ -204,5 +204,9 @@ Object.assign(casos, {
     const b = hoja([[[0, "Nombre"], [200, "Piezas"], [340, "c/u"], [520, "Q"]], [[0, "Lidia"], [200, "1850.4583.25"]], [[0, "Yoselin"], [200, "160 0.60 96.00"]], [[0, "Chepe"], [200, "2400.35"], [500, "84.00"]], [[0, "Rosa"], [200, "190 0.50 95.00 10 por arreglar"]]]), n = TABLA.nuevo(b, "Col"), m = TABLA.map(b, n, {}), k = (x) => n.columns.find((c) => c.name === x)?.c;
     assert.deepEqual(m.rows.map((r) => ["Piezas", "c/u", "Q"].map((x) => r[k(x)].text).join("|")), ["185|0.45|83.25", "160|0.6|96", "240|0.35|84", "190|0.5|95"]); assert.equal(m.rows[3][k("Nota")].text, "10 por arreglar");
   },
+  "IVA 아래에 항목이 더 있고 모두 더해 합계가 되면 IVA도 한 줄로 넣는다"() {
+    const b = (t) => hoja([[[0, "Detalle del cobro"], [500, "Quetzales"]], [[0, "Cargo fijo"], [500, "14.35"]], [[0, "Energía"], [500, "229.22"]], [[0, "IVA 12%"], [500, "29.23"]], [[0, "Alumbrado público"], [500, "32.50"]], [[400, "Total Q " + t]]]), n = (t) => { const x = b(t); return TABLA.map(x, TABLA.nuevo(x, "Col"), {}).rows.length; };
+    assert.equal(n("305.30"), 4); assert.equal(n("243.57"), 2);
+  },
 });
 (async () => { let mal = 0; for (const [n, f] of Object.entries(casos)) { try { await f(); console.log("통과", n); } catch (e) { mal++; console.log("실패", n, "\n  ", e.message); } } process.exit(mal ? 1 : 0); })();

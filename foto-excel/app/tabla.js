@@ -15,7 +15,7 @@
   // 같은 뜻의 제목들(스페인어, 영어, 한국어). 위에서부터 먼저 맞는 것을 쓴다
   const CONCEPT = [
     // 장부에서 흔한 다른 이름들. "Factura proveedor"는 상호가 아니라 번호이고, "P. público"는 할인 전 값이다
-    ["party", /^productora?$|^quien (?:vendio|vende|entrego|trajo)$/], ["docno", /^(?:no|num|numero) (?:del? )?(?:papel|comprobante|vale)$/], ["pack", /^und?s? (?:x |por )?paq\w*$/], ["desc", /^(?:agroquimicos?|empaques?)$/], ["amount", /^(?:hacen?|dan?|son)$/], ["qty", /^cuant[oa]s$/], ["desc", /^que$/], ["price", /^vale q$/], ["price", /^a$/], ["qty", /^cuanto$/], ["note", /^con (?:factura|recibo)$/], ["amount", /^(?:costo|precio|valor|importe|monto) total(?: q)?$/], ["desc", /^lo que (?:se )?(?:hizo|hicieron|compr\w+|llevo|entrego)$/],
+    ["party", /^productora?$|^quien (?:vendio|vende|entrego|trajo)$/], ["docno", /^(?:no|num|numero) (?:del? )?(?:papel|comprobante|vale)$/], ["pack", /^und?s? (?:x |por )?paq\w*$/], ["desc", /^(?:agroquimicos?|empaques?)$/], ["amount", /^(?:quetzales|hacen?|dan?|son)$/], ["qty", /^cuant[oa]s$/], ["desc", /^que$/], ["price", /^vale q$/], ["price", /^a$/], ["qty", /^cuanto$/], ["note", /^con (?:factura|recibo)$/], ["amount", /^(?:costo|precio|valor|importe|monto) total(?: q)?$/], ["desc", /^lo que (?:se )?(?:hizo|hicieron|compr\w+|llevo|entrego)$/],
     ["docno", /\bfactura (?:del? )?proveedor\b|^recibo proveedor$/], ["code", /^(?:no|num|numero|codigo)(?: de)?(?: la)? (?:parte|pieza)s?$|^part (?:number|no|num)s?$/], ["disc", /^(?:dto|dcto|descto|rebajas?)$/], ["lista", /^(?:p|precio)(?: de| al)? (?:publico|lista)$|^list(?: price)?$/], ["price", /^(?:su costo|c u|cada uno|net price|precio neto)$/],
     ["desde", /^(?:(?:caja|bulto|carton|ctn)s? )?(?:desde|del)$/], ["hasta", /^(?:(?:caja|bulto|carton|ctn)s? )?(?:hasta|a[li])$/], ["pack", /^(?:pzs|pzas?|piezas)(?: por| x)? cajas?$/], ["color", /^tonos?$/], ["initial", /^habia$/], ["in", /^(?:entro|llego|llegaron)$/], ["out", /^(?:salio|(?:se )?(?:uso|usaron)|consumo|consumido|usado)$/], ["final", /^qued(?:a|o|an|aron)$/], ["unit", /^se cuenta por$/], ["amount", /^(?:impte|son q|cobre|cobrado|extension|ext price)$/],
     ["amount", /^(?!.*\b(?:unit\w*|precio|price|costo|cost|p|pu|desc\w*|disc\w*|tarifa|rate)\b).*\b(?:s|sin|con|c|mas|antes del?|incl\w*|excl\w*|without|before|with) (?:el )?(?:iva|vat|tax)\b/], ["qty", /(?:발주|주문|오더)\s?수량/], ["desc", /^(?:mercaderias?|mercancias?|producto recibido|goods)$/], ["damaged", /^(?:con danos?|danad[oa]s?|damaged?)$/], ["desc", /^(?:que fue|que es|en que|que (?:se )?compr[oe]|lleva|platillos?|viajes?|descripcion del? \w+|(?:ln )?part number description|(?:#|n|no|ln|pos) (?:viajes?|descripcion|detalle|producto|concepto|description))$/], ["qty", /^(?:ctd|ord|ordered|pzas?|pzs)$/], ["party", /\bestablecimiento\b|^negocio$|^comercio$|^gasolinera$/],
@@ -740,6 +740,14 @@
       const o = B.map((_, i) => { const a = w[g.indexOf(i)].index, z = w[g.lastIndexOf(i)]; return part(h, a, z.index + z[0].length); }); return o.every(Boolean) ? o : [h];
     });
   }
+  // 전기 요금처럼 "IVA 12%" 아래에 항목이 더 이어지고, 모두 더하면 종이의 합계가 되면 IVA도 항목 한 줄이다
+  function ivaEnMedio(rows, i, body) {
+    if (!/^\W*i\.?v\.?a\.?\b/i.test(rows[i].cells[0].text) || !body.length) return false;
+    const fin = (r) => { const m = /(\d[\d,]*\.\d\d)\s*$/.exec(r.cells[r.cells.length - 1].text); return m ? +m[1].replace(/,/g, "") : null; }; let s = 0, mas = 0;
+    for (const r of body) { const v = fin(r); if (v === null) return false; s += v; }
+    for (let k = i; k < rows.length && k < i + 9; k++) { const v = fin(rows[k]), t = rows[k].cells.map((c) => c.text).join(" "); if (/\btotal\b/i.test(t)) return mas > 0 && v !== null && Math.abs(v - s) < .011; if (v === null || k > i && TOTAL.test(t)) return false; s += v; if (k > i) mas++; }
+    return false;
+  }
   function readTable(rows, hi, hh, cols, mem) {
     parteTitulo(rows, hi, hh);
     const used = [], H = rows[hi].cells.map((c, i, T) => ({ L: c.L, R: c.R, label: / [0O]$/.test(c.text) && T.some((o) => o !== c && /\sQ$/.test(o.text)) || /^(?:desc|dcto|neto|total|importe|valor|precio|monto|tarifa|iva)\.? 0$/i.test(c.text) ? c.text.replace(/[0O]$/, "Q") : c.text, hL: c.L, hR: c.R, cells: [c] })); H.forEach((h) => used.push(h.cells[0].b)); used.push(...(rows[hi].extra || []));
@@ -770,7 +778,7 @@
       const r = rows[i], g = r.Y - prev;
       if (gaps.length && r.cells.length < H.length * .6 && r.cells.some((c) => /\p{L}{3}\s*[:：][\s_.]*$/u.test(c.text)) && !r.cells.some((c) => TOTAL.test(c.text))) break;
       const tot = r.cells.findIndex((c, k) => TOTAL.test(c.text) && !(k > 0 && r.cells.length >= H.length * .7 && /^(?:efectivo|tarjeta|현금|카드\s*결제)$/i.test(c.text.trim())));
-      if (tot >= 0 && (gaps.length || !/^\s*efectivo\b/i.test(r.cells[tot].text))) { totals.push(r); r.total = true; prev = r.Y; if (totals.length > 3) break; continue; }
+      if (tot >= 0 && !ivaEnMedio(rows, i, body) && (gaps.length || !/^\s*efectivo\b/i.test(r.cells[tot].text))) { totals.push(r); r.total = true; prev = r.Y; if (totals.length > 3) break; continue; }
       if (totals.length) break;
       if (gaps.length >= 2 && g > 2.6 * median(gaps) && !(g < 4.5 * hh && r.cells.length >= Math.max(3, H.length * .8) && body.some((q) => q.cells.length >= H.length * .8) && r.cells.some((c) => /\d/.test(c.text)) && r.cells.every((c) => H.some((h) => Math.min(h.hR, c.R) - Math.max(h.hL, c.L) > 0)))) break;
       if (!gaps.length && g > 9 * hh) break;
