@@ -520,9 +520,9 @@
       "id": "condado-school-0117",
       "categoria": "taller",
       "titulo": {
-        "es": "Taller School Style",
-        "en": "School Style workshop",
-        "ko": "스쿨 스타일 만들기"
+        "es": "Diseñá tu estuche",
+        "en": "Design your pencil case",
+        "ko": "필통 꾸미기"
       },
       "lugar": "Condado Concepción, Plaza 2",
       "zona": "Carretera a El Salvador",
@@ -540,15 +540,15 @@
         "url": "https://www.condadoconcepcion.com/entretenimiento",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-26",
+      "verificado": "2026-12-27",
       "puntual": true,
       "peques": true,
       "techo": null,
       "instagram": "https://www.instagram.com/condadoconcepcion/",
       "gancho": {
-        "es": "Listos para volver a clases",
-        "en": "Get ready for back to school",
-        "ko": "새 학기를 준비하는 만들기"
+        "es": "Diseñan su estuche para volver a clases",
+        "en": "Kids design a case for back to school",
+        "ko": "새 학기에 쓸 필통을 꾸며요"
       },
       "foto": "lapices",
       "ideal": [
@@ -667,7 +667,7 @@
         "url": "https://www.aurorazoo.org.gt",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-26",
+      "verificado": "2026-12-27",
       "peques": true,
       "techo": false,
       "nota": {
@@ -690,7 +690,12 @@
       "adulto": 60,
       "telefono": "+50224630463",
       "icono": "animales",
-      "ninoDesde": 2
+      "ninoDesde": 2,
+      "aparte": {
+        "es": "parqueo (Q45)",
+        "en": "parking (Q45)",
+        "ko": "주차(Q45)"
+      }
     },
     {
       "id": "miraflores-museo",
@@ -10056,6 +10061,48 @@
       "telefono": "+50278840400",
       "compra": 50,
       "icono": "arte",
+      "enMall": true
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "ix-ano-1231",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Tarde con caricaturista",
+        "en": "Meet a caricature artist",
+        "ko": "캐리커처 화가 만나기"
+      },
+      "gancho": {
+        "es": "Para despedir el año",
+        "en": "To see out the year",
+        "ko": "한 해를 마무리해요"
+      },
+      "lugar": "Interplaza Xela, plazas y pasillos",
+      "zona": "La Esperanza, Quetzaltenango",
+      "cuando": [
+        {
+          "desde": "2026-12-31",
+          "hasta": "2026-12-31",
+          "de": "15:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        1,
+        8
+      ],
+      "fuente": {
+        "nombre": "Interplaza Xela",
+        "url": "https://interplazaxela.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/interplazaxela/",
+      "telefono": "+50278840400",
+      "puntual": true,
+      "icono": "globo",
       "enMall": true
     },
     {
