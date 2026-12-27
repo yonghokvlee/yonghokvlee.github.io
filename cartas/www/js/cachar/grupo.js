@@ -2,22 +2,22 @@
 export const G = {
   ko: {
     boton: ['여럿이 같이 하기', '3명부터 8명까지'], quien: '누가 같이 해?', salir: '정말 나갈래?', regla: '제일 많이 지목된 사람이 벌 받기', honesto: '손 들어도 벌점은 없어', quienP: '동물을 누르면 다른 동물로 바뀌어', nombre: i => `${i}번 이름`, mas: '한 명 더', quita: '빼기', ya: '시작', faltan: '세 명은 있어야 해', pasada: '지난번 결과 보기',
-    G: ['이런 사람을 가리켜!', '하나, 둘, 셋', '가리켜!', '누가 제일 많이 지목됐어?'], S: ['이런 적 있으면 손 들어!', '하나, 둘, 셋', '손 들어!', '손 든 사람을 모두 눌러'], D: ['{a} 대 {b}! 둘 중 누가 더 그래?', '하나, 둘, 셋', '가리켜!', '누가 더 많이 지목됐어?'],
-    tapa: '{X}만 봐!', tapaP: '다른 사람은 눈을 감아. 말없이 몸으로만 보여 줄 거야', ver: '누르고 있으면 보여', va: '흉내 시작', actua: '{x}의 흉내를 보고 맞혀 봐', listo: '끝', adivina: '누가 맞혔어?', nadieM: '아무도 못 맞혔어', nadieS: '아무도 안 들었어', empate: '비겼으면 둘 다 눌러', corrige: '다시 고르기', sigue: '다음', fin: '결과 보기', era: '답은 이거였어', doble: '마지막, 두 배!',
+    G: ['이런 사람을 손가락으로 가리켜!', '하나, 둘, 셋', '가리켜!', '누가 제일 많이 지목됐어?'], S: ['이런 적 있으면 손 들어!', '하나, 둘, 셋', '손 들어!', '손 든 사람을 모두 눌러'], D: ['{a} 대 {b}! 둘 중 누가 더 그래?', '하나, 둘, 셋', '가리켜!', '누가 더 많이 지목됐어?'],
+    tapa: '{X}만 봐!', tapaP: '다른 사람은 눈을 감아. 말없이 몸으로만 보여 줄 거야', ver: '눌러서 몰래 보기', va: '흉내 시작', actua: '{x}의 흉내를 보고 맞혀 봐', listo: '끝', adivina: '누가 맞혔어?', nadieM: '아무도 못 맞혔어', nadieS: '아무도 안 들었어', empate: '비겼으면 둘 다 눌러', corrige: '다시 고르기', sigue: '다음', fin: '결과 보기', era: '답은 이거였어', doble: '마지막, 두 배!',
     cae: '{x}, 딱 걸렸네!', caen: n => `${['', '', '둘', '셋', '넷', '다섯', '여섯', '일곱'][n]}이나 걸렸네!`, todos: '다 똑같네!', nadie: '정말 아무도 없어?', nadieP: '한 명은 거짓말 같은데', ojo: '{x}, 눈치 빠르네!', sinOjo: '너무 어려웠나?',
     redoble: '오늘 제일 많이 걸린 사람은…', rey: ['오늘의 주인공', '오늘의 주인공'], puntos: n => `벌점 ${n}점`, limpio: '숨기기 천재', listillo: '눈치왕', ningunoT: '아무도 안 걸렸어!', pena: '{y}의 벌을 다 같이 골라', penas: ['노래 한 소절 부르기', '한 명씩 칭찬해 주기', '간식 가져오기', '다음 판까지 존댓말 쓰기', '모두가 고른 사진을 프로필로 쓰기', '모델처럼 걸어 보기', '물 떠다 주기', '제일 웃긴 표정으로 단체 사진 찍기'], pie: '벌: {p}', otra: '한 판 더', mandar: '단톡방에 보내기', msj: Array(2).fill('오늘 제일 많이 걸린 사람은 {y}! 벌은 "{p}".'),
   },
   es: {
     boton: ['Jugar en grupo', 'De 3 a 8 personas'], quien: '¿Quiénes juegan?', salir: '¿Salir?', regla: 'A quien más señalen le toca castigo', honesto: 'Levantar la mano no suma para el castigo', quienP: 'Tocá el animal para cambiarlo', nombre: i => `Nombre ${i}`, mas: 'Agregar a alguien', quita: 'Quitar', ya: 'Empezar', faltan: 'Mínimo tres nombres', pasada: 'Ver cómo quedó la última',
-    G: ['¡Señalen a quien hace esto!', 'Uno, dos, tres', '¡Señalen!', '¿A quién señalaron más?'], S: ['Quien haya hecho esto, ¡mano arriba!', 'Uno, dos, tres', '¡Manos arriba!', 'Tocá a quienes levantaron la mano'], D: ['¡{a} contra {b}! ¿Quién es más así?', 'Uno, dos, tres', '¡Señalen!', '¿A quién señalaron más?'],
-    tapa: '¡Solo {x} puede ver!', tapaP: 'El resto, ojos cerrados. Toca hacer mímica, sin hablar', ver: 'Mantené presionado para ver', va: 'Empezar la mímica', actua: 'Adiviná qué está haciendo {x}', listo: 'Ya', adivina: '¿Quién adivinó?', nadieM: 'Nadie adivinó', nadieS: 'Nadie levantó la mano', empate: 'Si hay empate, tocá a quienes empataron', corrige: 'Corregir', sigue: 'La que sigue', fin: 'Ver quién cayó más', era: 'Era esta', doble: '¡La última vale doble!',
+    G: ['¡Señalen con el dedo a quien hace esto!', 'Uno, dos, tres', '¡Señalen!', '¿A quién señalaron más?'], S: ['Quien haya hecho esto, ¡mano arriba!', 'Uno, dos, tres', '¡Manos arriba!', 'Tocá a quienes levantaron la mano'], D: ['¡{a} contra {b}! ¿Quién es más así?', 'Uno, dos, tres', '¡Señalen!', '¿A quién señalaron más?'],
+    tapa: '¡Solo {x} puede ver!', tapaP: 'El resto, ojos cerrados. Toca hacer mímica, sin hablar', ver: 'Tocá para ver', va: 'Empezar la mímica', actua: 'Adiviná qué está haciendo {x}', listo: 'Ya', adivina: '¿Quién adivinó?', nadieM: 'Nadie adivinó', nadieS: 'Nadie levantó la mano', empate: 'Si hay empate, tocá a quienes empataron', corrige: 'Corregir', sigue: 'La que sigue', fin: 'Ver quién cayó más', era: 'Era esta', doble: '¡La última vale doble!',
     cae: '¡Te cachamos, {x}!', caen: n => `¡Cayeron ${n}!`, todos: '¡Todo el grupo es igual!', nadie: '¿En serio nadie?', nadieP: 'Aquí alguien está mintiendo', ojo: '¡Qué buen ojo, {x}!', sinOjo: 'Esa estaba difícil',
     redoble: 'Y quien más cayó hoy es…', rey: ['Quien más cayó hoy', 'Quienes más cayeron hoy'], puntos: n => n === 1 ? '1 punto' : `${n} puntos`, limpio: 'Nadie le prueba nada', listillo: 'Ojo de águila', ningunoT: '¡Nadie cayó!', pena: 'Escojan en grupo el castigo de {y}', penas: ['Cantar un pedacito de una canción', 'Decirle algo bonito a cada quien', 'Traer algo para picar', 'Hablar de usted hasta la próxima ronda', 'Usar la foto de perfil que escoja el grupo', 'Caminar como en pasarela', 'Servirle agua a todo el grupo', 'Tomarse una foto con la peor cara'], pie: 'Castigo: {p}', otra: 'Jugar otra vez', mandar: 'Mandarlo al grupo', msj: ['¡Quien más cayó hoy fue {y}! Castigo: {p}.', '¡Quienes más cayeron hoy fueron {y}! Castigo: {p}.'],
   },
   en: {
     boton: ['Play as a group', '3 to 8 people'], quien: 'Who’s playing?', salir: 'Quit?', regla: 'Get pointed at the most and you do a penalty', honesto: 'Raising your hand won’t cost you points', quienP: 'Tap an animal to change it', nombre: i => `Name ${i}`, mas: 'Add someone', quita: 'Remove', ya: 'Start', faltan: 'At least three names', pasada: 'See how the last one ended',
-    G: ['Point at whoever does this!', 'Three, two, one', 'Point!', 'Who got pointed at the most?'], S: ['Hands up if you’ve done this!', 'Three, two, one', 'Hands up!', 'Tap everyone with a hand up'], D: ['{a} vs. {b}! Who does this more?', 'Three, two, one', 'Point!', 'Who got pointed at more?'],
-    tapa: 'Only {x} can look!', tapaP: 'Everyone else, eyes closed. Act it out, no talking', ver: 'Hold to see it', va: 'Start acting', actua: 'Guess what {x} is doing', listo: 'Done', adivina: 'Who guessed it?', nadieM: 'Nobody got it', nadieS: 'No hands up', empate: 'If it’s a tie, tap both', corrige: 'Change that', sigue: 'Next', fin: 'See the results', era: 'It was this one', doble: 'Last one counts double!',
+    G: ['Point your finger at whoever does this!', 'Three, two, one', 'Point!', 'Who got pointed at the most?'], S: ['Hands up if you’ve done this!', 'Three, two, one', 'Hands up!', 'Tap everyone with a hand up'], D: ['{a} vs. {b}! Who does this more?', 'Three, two, one', 'Point!', 'Who got pointed at more?'],
+    tapa: 'Only {x} can look!', tapaP: 'Everyone else, eyes closed. Act it out, no talking', ver: 'Tap to peek', va: 'Start acting', actua: 'Guess what {x} is doing', listo: 'Done', adivina: 'Who guessed it?', nadieM: 'Nobody got it', nadieS: 'No hands up', empate: 'If it’s a tie, tap both', corrige: 'Change that', sigue: 'Next', fin: 'See the results', era: 'It was this one', doble: 'Last one counts double!',
     cae: 'Caught you, {x}!', caen: n => `${n} people caught!`, todos: 'You’re all the same!', nadie: 'Really? Nobody?', nadieP: 'Somebody here is lying', ojo: 'Good eye, {x}!', sinOjo: 'That was a hard one',
     redoble: 'And today’s most caught is…', rey: ['Most caught today', 'Most caught today'], puntos: n => n === 1 ? '1 point' : `${n} points`, limpio: 'Hides it well', listillo: 'Eagle eye', ningunoT: 'Nobody got caught!', pena: 'Everyone picks a penalty for {y}', penas: ['Sing one line of a song', 'Say something nice to each person', 'Bring the snacks', 'Talk like a butler until the next game', 'Use a profile pic the group picks', 'Walk the runway', 'Get everyone some water', 'Take a photo with your worst face'], pie: 'Penalty: {p}', otra: 'Play again', mandar: 'Send it to the group', msj: Array(2).fill('Most caught today: {y}! Penalty: {p}.'),
   },
@@ -43,9 +43,9 @@ export function grupo(k, previo) {
     const pinta = foco => {
       q('.gente').innerHTML = l.map((p, i) => `<div class="per"><button class="ani" data-i="${i}" aria-label="${t.quienP}" style="--m:${COL[i % 4]}">${cabeza(p)}</button><input maxlength="16" autocomplete="off" enterkeyhint="next" value="${esc(p.n)}" placeholder="${t.nombre(i + 1)}" aria-label="${t.nombre(i + 1)}">${l.length > MIN ? `<button class="qui" data-q="${i}" aria-label="${t.quita}">×</button>` : ''}</div>`).join('');
       q('.mas1').hidden = l.length >= MAX;
-      $.querySelectorAll('.per input').forEach((e, i, todos) => { e.oninput = () => { l[i].n = e.value; e.classList.remove('mal'); }; e.onkeydown = v => { if (v.key === 'Enter') (todos[i + 1] || e)[todos[i + 1] ? 'focus' : 'blur'](); }; });
-      $.querySelectorAll('.ani').forEach(b => b.onclick = () => { son.tic(); const p = l[+b.dataset.i]; let a = p.d[0]; do a = (a + 1) % TIPOS.length; while (l.some(o => o.d[0] === a)); p.d[0] = a; b.innerHTML = cabeza(p, 'Cute'); repite(b, 'brinca'); });
-      $.querySelectorAll('.qui').forEach(b => b.onclick = () => { son.tic(); l.splice(+b.dataset.q, 1); pinta(); });
+      $.querySelectorAll('.per input').forEach((e, i, todos) => { e.oninput = () => { l[i].n = e.value; mem.pon('grupo', l); e.classList.remove('mal'); }; e.onkeydown = v => { if (v.key === 'Enter') (todos[i + 1] || e)[todos[i + 1] ? 'focus' : 'blur'](); }; });
+      $.querySelectorAll('.ani').forEach(b => b.onclick = () => { son.tic(); const p = l[+b.dataset.i]; let a = p.d[0]; do a = (a + 1) % TIPOS.length; while (l.some(o => o.d[0] === a)); p.d[0] = a; mem.pon('grupo', l); b.innerHTML = cabeza(p, 'Cute'); repite(b, 'brinca'); });
+      $.querySelectorAll('.qui').forEach(b => b.onclick = () => { son.tic(); l.splice(+b.dataset.q, 1); mem.pon('grupo', l); pinta(); });
       if (foco) { const e = [...$.querySelectorAll('.per input')].pop(); e.focus(); e.scrollIntoView({ block: 'center' }); }
     };
     pinta(); q('.in').onclick = k.inicio; q('.mas1').onclick = () => { son.tic(); l.push(nuevo(l)); pinta(true); }; if (q('.pas')) q('.pas').onclick = () => { son.tic(); premios(mem.lee('fiesta')); };
@@ -63,7 +63,7 @@ export function grupo(k, previo) {
     let actor = s?.actor ?? Math.floor(Math.random() * g.length);
     for (let r = s?.r || 0; r < RONDAS; r++) {
       guarda(r);
-      const tipo = rondas[r], i = tipo === 'M' ? MIMO[k.saca('mimo', MIMO.length, 1, MIMO.flatMap((x, j) => lista.includes(x) ? [j] : []))[0]] : lista[r], x = X.c[i], doble = r === RONDAS - 1, cuenta = doble ? 2 : 1, dos = tipo === 'D' ? baraja([...g.keys()]).sort((a, b) => v[a].d - v[b].d).slice(0, 2) : null, act = tipo === 'M' ? actor = (actor + 1) % g.length : -1;
+      const antesA = actor, tipo = rondas[r], i = tipo === 'M' ? MIMO[k.saca('mimo', MIMO.length, 1, MIMO.flatMap((x, j) => lista.includes(x) ? [j] : []))[0]] : lista[r], x = X.c[i], doble = r === RONDAS - 1, cuenta = doble ? 2 : 1, dos = tipo === 'D' ? baraja([...g.keys()]).sort((a, b) => v[a].d - v[b].d).slice(0, 2) : null, act = tipo === 'M' ? actor = (actor + 1) % g.length : -1;
       dos?.forEach(j => v[j].d++);
       const o = { g, x, i, r, tipo, doble, dos, act }; let elegidos = await ronda(o);
       // Se anota al escoger, para que cerrar el juego no borre el punto; "Corregir" lo quita y se escoge otra vez.
@@ -72,10 +72,10 @@ export function grupo(k, previo) {
         // Levantar la mano da apodo (h), no castigo.
         elegidos.forEach(j => { if (tipo === 'M') v[j].ojo++; else if (tipo === 'S') (v[j].h ||= []).push(i); else { v[j].c.push(i); v[j].v += cuenta; } });
         guarda(r + 1); if (await destapa({ ...o, elegidos, ultima: doble })) break;
-        JSON.parse(antes).forEach((z, j) => { v[j] = z; }); guarda(r + 1); elegidos = await marcan(o);
+        JSON.parse(antes).forEach((z, j) => { v[j] = z; }); { const a = actor; actor = antesA; guarda(r); actor = a; } elegidos = await marcan(o);
       }
     }
-    guarda(RONDAS); fin(g, v);
+    guarda(RONDAS); fin(g, v, s?.pen);
   }
   const barra = r => `<div class="top"><b class="cta">${r + 1}/${RONDAS}</b><button class="in seguro">${X.inicio}</button></div>`;
   const fila = (g, quienes = [...g.keys()], gesto = 'Suspicious') => `<div class="ban n${quienes.length}">${quienes.map(j => `<figure>${cabeza(g[j], gesto)}<figcaption style="${talla(g[j].n, 15, innerWidth * (quienes.length > 6 ? .19 : .24))}">${esc(g[j].n)}</figcaption></figure>`).join('')}</div>`;
@@ -88,7 +88,7 @@ export function grupo(k, previo) {
     const c = clase(i), aviso = doble ? `<small>${t.doble}</small>` : ''; const quienes = dos || [...g.keys()];
     if (tipo === 'M') {
       k.pinta(`${barra(r)}${fila(g, [act], 'Cheeky')}<div class="caso"><h2>${di(t.tapa, { x: g[act].n })}</h2><p>${t.tapaP}</p></div><div class="pie bl"><button class="bt cl ver">${t.ver}</button><button class="bt va" disabled>${t.va}</button></div>`, c); seguro(q('.in'));
-      let reloj, desde = 0, falta = 600; const h = q('.caso'), antes = h.innerHTML, b = q('.ver'), mira = () => { h.innerHTML = `<h2>${esc(x[0])}</h2>`; if (desde) return; desde = Date.now(); reloj = setTimeout(() => { q('.va').disabled = false; }, falta); }, tapa = () => { if (!desde) return; clearTimeout(reloj); falta -= Date.now() - desde; desde = 0; h.innerHTML = antes; }; b.onpointerdown = e => { e.preventDefault(); mira(); }; b.onpointerup = b.onpointerleave = b.onpointercancel = tapa; b.oncontextmenu = e => e.preventDefault(); b.onclick = e => { if (!e.detail) mira(); };
+      let cierra, desde = 0; const h = q('.caso'), antes = h.innerHTML, b = q('.ver'), mira = () => { h.innerHTML = `<h2>${esc(x[0])}</h2>`; clearTimeout(cierra); if (desde) return; desde = Date.now(); setTimeout(() => { if (b.isConnected) q('.va').disabled = false; }, 600); }, tapa = () => { if (!desde) return; const ya = Date.now() - desde; clearTimeout(cierra); if (ya < 2000) { cierra = setTimeout(tapa, 2000 - ya); return; } desde = 0; h.innerHTML = antes; }; b.onpointerdown = e => { e.preventDefault(); mira(); }; b.onpointerup = b.onpointerleave = b.onpointercancel = tapa; b.oncontextmenu = e => e.preventDefault(); b.onclick = e => { if (!e.detail) { mira(); tapa(); } };
       await new Promise(ok => q('.va').onclick = ok); son.pasa();
       k.pinta(`${barra(r)}${fila(g, [act], 'SmileBig')}<div class="caso"><h2>${di(t.actua, { x: g[act].n })}</h2><div class="reloj"><i></i></div></div><div class="pie bl"><button class="bt va">${t.listo}</button></div>`, c); seguro(q('.in'));
       const e = q('.reloj'); await new Promise(ok => { q('.va').onclick = ok; setTimeout(ok, 30000); }); await sigueAqui(e); son.sello();
@@ -119,7 +119,7 @@ export function grupo(k, previo) {
   }
 
   // ---- el final: redoble, castigo y la foto con los premios de cada quien
-  async function fin(g, v) {
+  async function fin(g, v, pen) {
     const max = Math.max(...v.map(z => z.v)), reyes = max ? g.flatMap((_, j) => v[j].v === max ? [j] : []) : [], ojo = Math.max(...v.map(z => z.ojo)), usados = new Set(), premio = [];
     // Escoge primero quien tiene menos apodos, para que no se repitan.
     for (const j of [...g.keys()].sort((a, b) => v[a].c.length - v[b].c.length)) { const de = v[j].c.length ? v[j].c : v[j].h || [], c = de.filter(i => !usados.has(i)), i = al(c.length ? c : de); if (i != null) usados.add(i); premio[j] = i ?? null; }
@@ -127,7 +127,7 @@ export function grupo(k, previo) {
     if (reyes.length) {
       k.pinta(`<div class="red"><h2>${t.redoble}</h2><i></i></div>`); const e = q('.red i');
       for (let n = 0; n < 14; n++) { e.innerHTML = cabeza(g[n % g.length], 'ConcernedFear'); son.tic(); await espera(70 + n * 14); await sigueAqui(e); }
-      const ps = k.saca('penasG', t.penas.length, 3).map(i => [i, t.penas[i]]), p = await k.escoge(esc(y), ps, { d: g[reyes[0]], c: 3, cara: 'ConcernedFear', sub: di(t.pena, { y }), ...(reyes.length > 1 && { arriba: fila(g, reyes, 'ConcernedFear') }) });
+      pen ||= k.saca('penasG', t.penas.length, 3); mem.pon('cursoG', { ...mem.lee('cursoG'), pen }); const ps = pen.map(i => [i, t.penas[i]]), p = await k.escoge(esc(y), ps, { d: g[reyes[0]], c: 3, cara: 'ConcernedFear', sub: di(t.pena, { y }), ...(reyes.length > 1 && { arriba: fila(g, reyes, 'ConcernedFear') }) });
       termina(p);
     } else termina(null);
     function termina(p) { const z = { g, premio, veces: v.map(o => o.v), ojo: v.map(o => ojo > 0 && o.ojo === ojo), reyes, p }; mem.pon('cursoG', null); mem.pon('fiesta', z); premios(z, true); }

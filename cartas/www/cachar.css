@@ -140,3 +140,7 @@ fieldset{margin:0 0 16px}fieldset button{width:40px;height:44px;border-radius:12
 .ju.lar .cen .preg{font-size:14px;line-height:1.2;overflow-wrap:anywhere}.ju.lar .cen h2{font-size:19px}.ju.lar .dst p{font-size:14px}
 .ban figcaption,.eli b{white-space:normal;overflow-wrap:anywhere;line-height:1.1}
 .arma .mio{min-height:36px}@media(max-height:640px){.arma.te p{display:none}.arma.te .tira{padding:6px 14px}.arma.te .pie{gap:4px;padding:8px 18px}}
+.cam .fig svg{overflow:visible}.pie .fue{outline:4px solid var(--k);outline-offset:3px}
+.cab .co1{margin-left:auto;min-height:44px;margin-block:-8px;font-size:15px;font-weight:800;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.cab .co1+.sal{margin-left:12px}
+.seguro[data-s]{background:var(--k);color:#fff;border-radius:99px;padding:0 14px;text-decoration:none}
+.velo.gra{align-items:center;justify-content:center;display:flex;padding:14px;z-index:9}.gra img{max-width:100%;max-height:100%;border-radius:12px}

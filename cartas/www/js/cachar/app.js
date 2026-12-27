@@ -3,13 +3,13 @@ import { T, POR } from './textos.js'; import { TIPOS_X } from './tipos.js'; impo
 for (const l in T) Object.assign(T[l], TIPOS_X[l], { j: juntos.J[l], g: G[l] });
 const $ = document.getElementById('app'), q = s => $.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // Si el teléfono no deja guardar (bloqueado o lleno), la partida sigue con lo que hay en memoria. Lo guardado que llegue dañado se ignora.
-const aparte = {}, LISTAS = ['presos', 'giros', 'penas', 'amor', 'salvas', 'vistas', 'vistasYo', 'grupo', 'penasG', 'mimo'], mem = {
+const aparte = {}, LISTAS = ['presos', 'giros', 'penas', 'amor', 'salvas', 'vistas', 'vistasYo', 'grupo', 'penasG', 'mimo', 'orden', 'yoD'], mem = {
   lee: k => { let v = null; try { v = k in aparte ? aparte[k] : JSON.parse(localStorage.getItem(k)); } catch { } return LISTAS.includes(k) && !Array.isArray(v) || k === 'yo' && typeof v !== 'string' || k === 'curso' && !v?.d?.d || k === 'soplo' && !v?.d || k === 'fiesta' && !(Array.isArray(v?.g) && v.reyes) || k === 'cursoJ' && !v?.s?.pts || k === 'cursoG' && !(Array.isArray(v?.v) && Array.isArray(v.g)) || k === 'grupo' && !v.every(p => p?.d?.length === 4) ? null : v; },
   pon: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); delete aparte[k]; } catch { aparte[k] = v; } },
 };
 let L = mem.lee('id') || mem.lee('cartas')?.idioma || ({ ko: 'ko', en: 'en' }[navigator.language.slice(0, 2)] || 'es'); if (!T[L]) L = 'es'; let X = T[L];
 const COL = ['#CDEB45', '#8FC1FF', '#FFC02E', '#FF8064'], K = '#17150F', al = a => a[Math.floor(Math.random() * a.length)], baraja = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-const SOLA = window.self === window.top, PROPIA = 99, clase = i => i === PROPIA ? 3 : Math.floor(i / POR) % 4, cosa = (d, i) => i === PROPIA ? [d.x, X.propiaExc, d.x, `“${d.x}”`, f(X.propiaLee, d)] : X.c[i], espera = ms => new Promise(r => setTimeout(r, ms)), 
+const SOLA = window.self === window.top, PROPIA = 99, ANTES = -2, clase = i => i === PROPIA ? 3 : Math.floor(i / POR) % 4, cosa = (d, i) => i === PROPIA ? [d.x, X.propiaExc, d.x, `“${d.x}”`, f(X.propiaLee, d)] : X.c[i], espera = ms => new Promise(r => setTimeout(r, ms)), 
   // {n} es el nombre; {N}, el nombre como se dice en coreano antes de una partícula (지훈 → 지훈이); con apellido no cambia.
   conI = n => { const c = n.charCodeAt(n.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 && n.length < 3 ? n + '이' : n; }, f = (s, d) => s.replace(/\{(\w)\}/g, (_, k) => d[k] ?? conI(d[k.toLowerCase()]));
 
@@ -24,7 +24,7 @@ const NOTA = si => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" 
 
 // ---- el personaje: animal, adorno, color y ropa que escoge quien juega
 const PARTES = [TIPOS, ['', 'lentes', 'gorra', 'moño', 'flor', 'audífonos', 'lentes de sol'], ROPAS, ['camisa', 'rayas', 'puntos', 'overol', 'chumpa', 'capucha']];
-const CAJA = { cuerpo: [0, -30, 800, 1058], cara: [60, 70, 680, 680], ropa: [90, 640, 620, 460] }, gente = (d, cara, caja = CAJA.cuerpo) => dibuja(d, cara, caja);
+const CAJA = { cuerpo: [0, -30, 800, 1058], cara: [25, 35, 750, 750], ropa: [90, 640, 620, 460] }, gente = (d, cara, caja = CAJA.cuerpo) => dibuja(d, cara, caja);
 const SUSTO = ['Explaining', 'ConcernedFear', 'Concerned', 'Tired'], ALIVIO = ['Cheeky', 'LoveGrin', 'SmileLol', 'Cute'], QUIETO = ['Suspicious', 'Calm', 'Blank', 'Smile'];
 // La cara de la foto depende de la maña que ganó.
 const CARAS = 'Cheeky Smile Tired ConcernedFear EyesClosed SmileTeeth Driven Cute Suspicious Blank Explaining Blank Concerned Explaining Contempt SmileBig Cheeky SmileTeeth Contempt Suspicious ConcernedFear SmileBig Explaining Cute LoveGrin Cheeky VeryAngry Explaining LoveGrinTeeth SmileLol Solemn Explaining Tired Cheeky SmileBig Driven SmileTeeth Contempt Smile EyesClosed Suspicious SmileBig Calm Explaining Blank SmileLol LoveGrin Concerned Cheeky Contempt Suspicious Calm ConcernedFear Smile Explaining Driven Blank Tired Cute Explaining Cheeky Angry ConcernedFear SmileLol'.split(' '), rostro = d => d.g.length ? CARAS[d.t] || 'Contempt' : 'Cute';
@@ -39,17 +39,18 @@ async function foto(d) {
   await Promise.all([document.fonts.load(`${pes} 90px ${tit}`, X.marca + d.n), document.fonts.load('800 40px Albert'), document.fonts.load('400 40px Albert')]); c.width = W; c.height = H;
   g.fillStyle = col; g.fillRect(0, 0, W, H); const A = 905;
   g.fillStyle = '#17150f2b'; for (let y = 0; y < A; y += 18) for (let x = (y / 18 % 2) * 9; x < W; x += 18) { const r = 2 + 5.4 * (y / A); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
-  g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { const y = 190 + i * 180; g.fillRect(0, y, W, 7); g.fillStyle = K; g.font = `800 36px ${cuer}`; g.fillText(X.medida[3 - i], 30, y - 14); g.fillStyle = '#fff'; }
+  g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { const y = 190 + i * 180; g.fillRect(0, y, W, 7); if (d.dia) continue; g.fillStyle = K; g.font = `800 36px ${cuer}`; g.fillText(X.medida[3 - i], 30, y - 14); g.fillStyle = '#fff'; }
   g.drawImage(await imagen(gente(d.d, rostro(d)).replace('<svg ', '<svg width="800" height="1058" ')), 215, 2, 690, 912);
   // cartel con el nombre
   g.save(); g.translate(560, 800); g.rotate(-.045); let t = 104; g.font = `${pes} ${t}px ${tit}`; while (g.measureText(d.n).width > 620) g.font = `${pes} ${--t}px ${tit}`; const sel = d.dia || (!d.g.length ? X.limpioSello : d.yo ? X.sello : X.marca), w = Math.max(430, g.measureText(d.n).width + 110); const caja = (m, k) => { g.fillStyle = k; g.beginPath(); g.roundRect(-w / 2 - m, -78 - m, w + 2 * m, 156 + 2 * m, 14 + m); g.fill(); }; caja(20, K); caja(11, '#fff'); caja(0, K); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d.n, 0, 6); for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * (w / 2 - 62), -84, 44, 36, 0, 0, 7); g.fillStyle = piel(d.d); g.fill(); g.lineWidth = 10; g.strokeStyle = '#3A2116'; g.stroke(); g.beginPath(); for (const k of [-13, 13]) { g.moveTo(s * (w / 2 - 62) + k, -72); g.lineTo(s * (w / 2 - 62) + k, -56); } g.lineWidth = 7; g.lineCap = 'round'; g.stroke(); } g.restore();
   // sello
   g.save(); g.translate(1030, 96); g.rotate(.09); g.font = `${pes} 66px ${tit}`; const sw = g.measureText(sel).width + 60; g.translate(-sw / 2, 0); g.fillStyle = K; g.beginPath(); g.roundRect(-sw / 2 - 8, -64, sw + 16, 128, 26); g.fill(); g.fillStyle = col === COL[3] ? COL[0] : COL[3]; g.beginPath(); g.roundRect(-sw / 2, -56, sw, 112, 20); g.fill(); g.fillStyle = K; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sel, 0, 4); g.restore();
   g.fillStyle = K; g.fillRect(0, A, W, 9); g.fillStyle = '#fff'; g.fillRect(0, A + 9, W, H - A - 9); g.fillStyle = K; g.textBaseline = 'alphabetic';
+  if (d.dia) { let z = 132, l; do { g.font = `${pes} ${z -= 4}px ${tit}`; l = parte(g, X.c[d.t][0], 980); } while (l.length * z * 1.08 > 470 || l.some(x => g.measureText(x).width > 980)); l.forEach((x, i) => g.fillText(x, 50, A + 270 + (i - (l.length - 1) / 2) * z * 1.08 + z * .34)); return c; }
   const ap = d.g.length ? cosa(d, d.t)[2] : X.limpio; let z = 112, l; const corto = d.g.length > 1; do { g.font = `${pes} ${z}px ${tit}`; l = parte(g, ap, 970); z -= 4; } while (l.length > 2 || l.length === 2 && z > (corto ? 70 : 88) || l.some(x => g.measureText(x).width > 970)); let y = A + 40; for (const x of l) { y += z * 1.02; g.fillText(x, 52, y); }
   y += 26; const resto = d.g.filter(i => i !== d.t), linea = d.g.length ? (d.t === PROPIA ? f(X.propiaDesc, d) : X.c[d.t][0]) : f(X.limpioTxt, d); g.font = `600 50px ${cuer}`; for (const x of parte(g, linea, 970).slice(0, 3)) { y += 58; g.fillText(x, 54, y); }
   if (resto.length && y < H - 215) { y += 64; g.font = `800 44px ${cuer}`; g.fillText(X.otras(resto.length), 54, y); }
-  { const pie = d.j ? remate(d) : d.dia ? (d.dia === X.soploEs ? f(X.cazaA, d) : X.pieHoy) : !d.g.length ? X.pieLimpio : d.yo ? X.pieYo : X.castigo + ': ' + X.penas[d.p]; g.fillStyle = col; g.fillRect(0, H - 128, W, 128); g.fillStyle = K; g.fillRect(0, H - 136, W, 9); let s = 46; do g.font = `800 ${--s}px ${cuer}`; while (g.measureText(pie).width > 970); g.fillText(pie, 54, H - 48); }
+  { const pie = d.j ? remate(d) : !d.g.length ? X.pieLimpio : d.yo ? X.pieYo : X.castigo + ': ' + X.penas[d.p]; g.fillStyle = col; g.fillRect(0, H - 128, W, 128); g.fillStyle = K; g.fillRect(0, H - 136, W, 9); let s = 46; do g.font = `800 ${--s}px ${cuer}`; while (g.measureText(pie).width > 970); g.fillText(pie, 54, H - 48); }
   return c;
 }
 
@@ -58,7 +59,7 @@ async function foto(d) {
 const medida = n => Math.max(.36, Math.min(1, 7 / [...n].reduce((s, c) => s + (c > '\u1100' ? 1.5 : 1), 0))).toFixed(2);
 const placa = d => `<div class="pla" style="--p:${piel(d.d)}"><span style="font-size:${Math.max(.5, medida(d.n))}em">${esc(d.n)}</span></div>`;
 // Salir a media partida pide un segundo toque; si no llega, el botón vuelve a ser el de antes.
-const seguro = b => { b.onclick = () => { if (b.dataset.s) return inicio(); b.dataset.s = 1; b.textContent = X.g.salir; setTimeout(() => { delete b.dataset.s; b.textContent = X.inicio; }, 2600); }; };
+const seguro = b => { b.onclick = () => { if (b.dataset.s) return inicio(); b.dataset.s = 1; b.textContent = X.g.salir; setTimeout(() => { delete b.dataset.s; b.textContent = X.inicio; }, 4000); }; };
 const pregunta = () => { const b = q('.seguro'); if (!b || b.dataset.s) return false; b.click(); return true; };
 // Tras cambiar de pantalla se ignoran los toques un instante: el segundo de un doble toque no debe elegir nada.
 let cambio = 0, vuelta = null; // vuelta: a dónde lleva el botón atrás desde esta pantalla; sin ella, al inicio
@@ -82,6 +83,9 @@ async function inicio() {
 // Un aviso corto que se quita solo.
 const aviso = t => { q('.aviso')?.remove(); const e = document.createElement('div'); e.className = 'aviso'; e.setAttribute('role', 'status'); e.textContent = t; $.append(e); setTimeout(() => e.remove(), 2400); };
 $.addEventListener('beforeinput', e => { const i = e.target; if (i.maxLength > 0 && /^insert/.test(e.inputType) && i.value.length + (e.data?.length || 1) - (/Composition/.test(e.inputType) ? e.data.length - 1 : 0) > i.maxLength + i.selectionEnd - i.selectionStart) aviso(f(X.tope, { n: i.maxLength })); });
+// Tocar la foto la muestra en grande.
+const grande = src => { const v = document.createElement('div'); v.className = 'velo gra'; v.innerHTML = `<img alt="" src="${src}">`; v.onclick = () => v.remove(); $.append(v); };
+$.addEventListener('click', e => { if (e.target.matches('.res .afi img, .env img')) { son.tic(); grande(e.target.src); } });
 // Un botón que borra pide un segundo toque.
 const dosToques = (b, seguro, fn) => { b.onclick = () => { son.tic(); if (b.dataset.s) return fn(); b.dataset.s = 1; b.textContent = seguro; }; };
 const flash = () => { son.foto(); const x = document.createElement('div'); x.className = 'flash'; $.append(x); setTimeout(() => x.remove(), 600); };
@@ -104,12 +108,13 @@ function verAlbum(volver) {
   vuelta = volver; q('.in').onclick = () => { son.tic(); inicio(); }; $.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { son.tic(); arma({ tema: +b.dataset.c }); });
 }
 function arma({ yo = 0, n: previo = '', primero, dibujo, tema, ultimo, v } = {}) {
+  if (yo) dibujo ??= mem.lee('yoD')?.length === 4 ? mem.lee('yoD') : null;
   const d = dibujo ? cabe(dibujo) : [0, 0, 2, 3].map((k, i) => i === 1 ? 0 : Math.floor(Math.random() * PARTES[i].length)), pista = yo ? X.nombreYo : X.nombre; let tab = 0;
   pinta(`<div class="top"><h2>${tema != null ? `<small>${X.temas[tema]}</small>` : ''}${yo ? X.quienYo : X.quien}</h2><button class="in">${X.inicio}</button></div><div class="cam"><div class="fig"></div><label class="pla"><input maxlength="30" autocomplete="off" aria-label="${pista}" placeholder="${pista}" value="${esc(previo)}"></label></div><div class="arma ${tema != null ? "te" : ""}"><p>${yo ? X.parecidoYo : X.parecido}</p><div class="tabs" role="tablist">${X.tabs.slice(0, 3).map((t, i) => `<button role="tab" data-t="${i}">${t}</button>`).join('')}</div><div class="tira"></div><div class="pie">${yo || ultimo ? `<button class="bt ok ${ultimo ? 'ju2' : ''}">${yo ? X.listoYo : X.listo}</button>` : `<div class="dos ca"><button class="bt ok ju2">${dosLineas(X.j.aqui)}</button><button class="bt cl ok">${dosLineas(X.j.lejos)}</button></div>${tema != null ? `<button class="bt tx mio">${X.yo}</button>` : ''}`}</div></div>`);
   const fig = () => { q('.fig').innerHTML = gente(d, 'Smile'); q('.pla').style.setProperty('--p', piel(d)); }, tira = () => { $.querySelectorAll('.tabs button').forEach((b, i) => b.setAttribute('aria-selected', i === tab)); const t = q('.tira'); t.innerHTML = PARTES[tab].map((n, i) => `<button class="cu" data-i="${i}" aria-label="${tab === 2 ? X.tabs[2] + ' ' + (i + 1) : n || X.sin}" aria-pressed="${d[tab] === i}">${tab === 2 ? `<i style="background:${n}"></i>` : n ? gente(d.map((x, j) => j === tab ? i : x), 'Calm', tab === 3 ? CAJA.ropa : CAJA.cara) : X.sin}</button>`).join(''); { const e = t.querySelector('[aria-pressed=true]'); t.scrollLeft = e ? e.offsetLeft - t.offsetLeft - 110 : 0; } t.querySelectorAll('button').forEach(b => b.onclick = () => { d[tab] = +b.dataset.i; son.tic(); fig(); t.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); repite(q('.fig'), 'brinca'); }); };
   fig(); tira(); if (q('.mio')) q('.mio').onclick = () => { son.tic(); arma({ yo: 1, n: quienSoy(), tema }); }; $.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = +b.dataset.t; son.tic(); tira(); }); q('.in').onclick = inicio;
   const inp = q('input'), ancho = () => { inp.style.fontSize = `${medida(inp.value)}em`; }; inp.oninput = () => { ancho(); if (inp.value.trim()) q('.pla').classList.remove('mal'); }; ancho(); inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
-  $.querySelectorAll('.ok').forEach(b => b.onclick = () => { const n = inp.value.trim(); if (!n) { inp.value = ''; ancho(); inp.focus(); inp.placeholder = X.falta; q('.pla').classList.add('mal'); repite(q('.pla'), 'susto'); return; } son.tic(); if (yo) mem.pon('yo', n); (ultimo ? (x, y) => duo(x, y, mem.lee('frente') !== 0) : b.matches('.ju2') ? prepara : caza)({ n, d, g: [], ...(ultimo && { a: ultimo === n ? ultimo + ' 2' : ultimo, v }), ...(yo && { yo }), ...(tema != null && { m: tema }) }, primero); });
+  $.querySelectorAll('.ok').forEach(b => b.onclick = () => { const n = inp.value.trim(); if (!n) { inp.value = ''; ancho(); inp.focus(); inp.placeholder = X.falta; q('.pla').classList.add('mal'); repite(q('.pla'), 'susto'); return; } son.tic(); if (yo) { mem.pon('yo', n); mem.pon('yoD', d); } (ultimo ? (x, y) => duo(x, y, mem.lee('frente') !== 0) : b.matches('.ju2') ? prepara : caza)({ n, d, g: [], ...(ultimo && { a: ultimo === n ? ultimo + ' 2' : ultimo, v }), ...(yo && { yo }), ...(tema != null && { m: tema }) }, primero); });
 }
 // ---- las dos personas con un solo teléfono: cómo ponerlo, la partida, el castigo y la foto
 function prepara(d, primero) {
@@ -124,8 +129,9 @@ function prepara(d, primero) {
 async function duo(d, primero, frente, previo) {
   const t = X.j, di = (s, m) => esc(f(s, { ...d, ...m })), lista = previo ? [] : [...reparte(primero, 'vistas', d.m), ...reparte(null, 'vistas', d.m)].filter((x, i, l) => l.indexOf(x) === i).slice(0, juntos.cuantas), { pts: [i, j], g, h } = await juntos.juega(d, lista, { $, X, f, esc, gente, piel, COL, clase, son, seguro, frente, mem, pinta, espera, repite, CARA: CAJA.cara, previo, guarda: s => mem.pon('cursoJ', { d, frente, s }) });
   const [x, y] = i > j ? [d.a, d.n] : i < j ? [d.n, d.a] : [], marcador = `${esc(d.a)} ${i} : ${j} ${esc(d.n)}`;
-  // Si hay empate no hay castigo: se queda para la próxima.
-  const p = x ? await escoge(di(t.gana, { x }), saca('penas', X.penas.length, 3).map(k => [k, X.penas[k]]), { d, c: g.length ? clase(g[0]) : 0, cara: x === d.n ? 'SmileLol' : 'ConcernedFear', sub: `${marcador}. ${di(t.ganaP, { y })}`, gira: frente && (x === d.n) === !d.v }) : null;
+  // Si hay empate no hay castigo: se queda para la próxima. Los tres que salen se guardan para que no cambien al volver.
+  let pen;
+  const p = x ? await escoge(di(t.gana, { x }), (pen = previo?.pen || saca('penas', X.penas.length, 3), mem.pon('cursoJ', { ...mem.lee('cursoJ'), s: { ...mem.lee('cursoJ')?.s, pen } }), pen).map(k => [k, X.penas[k]]), { d, c: g.length ? clase(g[0]) : 0, cara: x === d.n ? 'SmileLol' : 'ConcernedFear', sub: `${marcador}. ${di(t.ganaP, { y })}`, gira: frente && (x === d.n) === !d.v }) : null;
   const r = { n: d.n, d: d.d, g, t: g.length ? al(g) : 0, p, j: { a: d.a, i, j, x, y, h, ...(d.v && { v: 1 }) }, ...(d.m != null && { m: d.m }) };
   mem.pon('cursoJ', null); mem.pon('presos', [r, ...presos()].slice(0, 30)); resultado(r, true);
 }
@@ -137,23 +143,24 @@ async function escenas(d, lista, { si, no, preg, cara, alSi, alNo, feliz, sello,
   q('.sal').onclick = salir; if (salir !== inicio) q('.sal').textContent = X.volver; const cam = q('.cam'), fig = q('.fig'), pasos = $.querySelectorAll('.paso i'), dichos = curso?.dichos || [], desde0 = curso?.k || 0;
   for (let j = 0; j < desde0; j++) pasos[j].className = dichos.includes(lista[j]) ? 'si' : 'no';
   const sigue = () => cam.isConnected ? 0 : new Promise(() => { }); // si se fue al inicio, la partida se queda ahí
-  const borra = k => { const j = dichos.indexOf(lista[k]); if (j >= 0) dichos.splice(j, 1); pasos[k].className = ''; guarda?.(k, dichos); };
+  const borra = k => { const j = dichos.indexOf(lista[k]); if (j >= 0) dichos.splice(j, 1); pasos[k].className = ''; if (giro?.ya && k === giro.k) { giro.ya = 0; delete d.y; if (giro.t === 'soplo') mem.pon('soplo', null); } guarda?.(k, dichos); };
   q('.ant').onclick = () => { son.tic(); vuelta?.(); };
   // La escena de en medio que quedó a medias sale otra vez al volver.
   const enMedio = async k => { if (giro && k === giro.k && !giro.ya) { giro.ya = 1; await sigue(); await GIROS[dichos.length ? giro.t : 'fuga']({ d, cam, fig, dichos, pasos, lista, sigue, o: giro.o }); guarda?.(k + 1, dichos); } };
   if (desde0) { $.style.setProperty('--c', COL[clase(lista[desde0 - 1])]); fig.innerHTML = gente(d.d, QUIETO[0]); await enMedio(desde0 - 1); }
+  let fue = curso?.fue ?? null; // al regresar se marca lo que se había contestado
   for (let k = desde0; k < lista.length; k++) {
     const i = lista[k]; await sigue(); q('.ant').hidden = !k;
     $.style.setProperty('--c', COL[clase(i)]); q('.caso').innerHTML = `<h2>${esc(cosa(d, i)[cara])}</h2><p class="preg">${esc(preg)}</p>`; fig.innerHTML = gente(d.d, QUIETO[k % 4]); pasos[k].className = 'va';
-    await espera(k ? 180 : 0); await sigue(); q('.dos').classList.remove('ya'); const v = await new Promise(r => { q('.b0').onclick = () => r(0); q('.b1').onclick = () => r(1); vuelta = k ? () => r(-1) : salir === inicio ? null : salir; }); q('.b0').onclick = q('.b1').onclick = null;
-    if (v < 0) { pasos[k].className = ''; borra(k - 1); k -= 2; continue; }
+    await espera(k ? 180 : 0); await sigue(); q('.dos').classList.remove('ya'); [0, 1].forEach(n => q('.b' + n).classList.toggle('fue', fue === n)); fue = null; const v = await new Promise(r => { q('.b0').onclick = () => r(0); q('.b1').onclick = () => r(1); vuelta = k ? () => r(-1) : salir === inicio ? null : salir; }); q('.b0').onclick = q('.b1').onclick = null;
+    if (v < 0) { pasos[k].className = ''; fue = +dichos.includes(lista[k - 1]); borra(k - 1); k -= 2; continue; }
     // El botón de regresar, desde aquí, deja contestar otra vez la misma.
     let otraVez = false, acaba = null; vuelta = () => { otraVez = true; acaba?.(); }; q('.ant').hidden = false; q('.dos').classList.add('ya');
     const b = document.createElement('div'); b.className = 'dice' + (otro ? ' otro' : ''); pasos[k].className = v ? 'si' : 'no';
     if (v) dichos.push(i); guarda?.(k + 1, dichos); if (v) { son.sello(); if (sello) { const s = document.createElement('div'); s.className = 'sel'; s.textContent = sello; cam.append(s); } } else son.pasa();
     fig.innerHTML = gente(d.d, al(feliz(v) ? ALIVIO : SUSTO)); repite(fig, v ? 'susto' : 'brinca'); await espera(v && sello ? 340 : 100); await sigue(); q('.sel')?.remove(); b.innerHTML = esc(v ? alSi(i) : alNo(k)); cam.append(b);
     // Un toque adelanta la respuesta, pero nunca contesta la siguiente.
-    await new Promise(r => { const fin = () => { clearTimeout(t); $.removeEventListener('click', salta, true); r(); }, t = setTimeout(fin, otraVez ? 0 : 450 + b.textContent.length * 28), desde = Date.now(), salta = e => { if (e.target.matches('.sal')) return; e.stopPropagation(); if (Date.now() - desde > 220) fin(); }; acaba = fin; $.addEventListener('click', salta, true); }); vuelta = null; b.remove(); fig.className = 'fig'; if (otraVez) { borra(k); k--; continue; }
+    await new Promise(r => { const fin = () => { clearTimeout(t); $.removeEventListener('click', salta, true); r(); }, t = setTimeout(fin, otraVez ? 0 : 450 + b.textContent.length * 28), desde = Date.now(), salta = e => { if (e.target.matches('.sal')) return; e.stopPropagation(); if (Date.now() - desde > 220) fin(); }; acaba = fin; $.addEventListener('click', salta, true); }); vuelta = null; b.remove(); fig.className = 'fig'; if (otraVez) { fue = v; borra(k); k--; continue; }
     await enMedio(k);
   }
   return dichos;
@@ -185,18 +192,23 @@ function saca(clave, total, n, menos = []) { let v = (mem.lee(clave) || []).filt
 function reparte(primero, clave, tema) { let v = mem.lee(clave) || []; const cu = tema == null ? 2 : POR, o = baraja((tema == null ? [0, 1, 2, 3] : [tema]).flatMap(c => { const de = v => baraja([...X.c.keys()].filter(i => clase(i) === c && !v.includes(i))); let l = de(v).slice(0, cu); if (l.length < cu) { v = v.filter(i => clase(i) !== c || l.includes(i)); l = [...l, ...de(v).slice(0, cu - l.length)]; } return l; })); if (primero != null) { const j = o.indexOf(primero); o.splice(j < 0 ? o.findIndex(i => clase(i) === clase(primero)) : j, 1); o.unshift(primero); } mem.pon(clave, [...new Set([...v, ...o])]); return o; }
 async function caza(d, primero, curso) {
   const yo = d.yo, sal = saca('salvas', X.salva.length, POR).map(i => X.salva[i]), lista = curso?.lista || reparte(primero, yo ? 'vistasYo' : 'vistas', d.m), giro = curso ? curso.giro : yo ? null : siguienteGiro(d), guarda = (k, dichos) => mem.pon('curso', { d, lista, giro, k, dichos }); if (!curso) guarda(0, []);
-  d.g = await escenas(d, lista, { giro, curso, guarda, si: yo ? X.soyYo : X.hace, no: yo ? X.noSoyYo : X.nohace, preg: yo ? X.pregYo : f(X.preg, d), cara: yo ? 3 : 0, alSi: i => X.c[i][1], alNo: k => yo ? X.niegoYo[k % 4] : sal[k], feliz: v => !v, sello: yo ? X.sello : X.si });
+  for (let c = curso; ;) {
+  d.g = await escenas(d, lista, { giro, curso: c, guarda, si: yo ? X.soyYo : X.hace, no: yo ? X.noSoyYo : X.nohace, preg: yo ? X.pregYo : f(X.preg, d), cara: yo ? 3 : 0, alSi: i => X.c[i][1], alNo: k => yo ? X.niegoYo[k % 4] : sal[k], feliz: v => !v, sello: yo ? X.sello : X.si });
   if (!d.g.length) { d.t = 0; mem.pon('presos', [d, ...presos()].slice(0, 30)); return resultado(d, true); }
-  d.t = await escoge(yo ? X.peorYo : X.peor, d.g.map(i => [i, X.c[i][yo ? 3 : 0]]), { d, propia: 1, sub: X.peorSub }); if (d.t === PROPIA) d.g.push(PROPIA);
+  d.t = await escoge(yo ? X.peorYo : X.peor, d.g.map(i => [i, X.c[i][yo ? 3 : 0]]), { d, propia: 1, sub: X.peorSub, ultima: 1 }); if (d.t !== ANTES) break;
+    const k = lista.length - 1, si = d.g.includes(lista[k]); c = { k, dichos: d.g.filter(i => i !== lista[k]), fue: +si }; if (giro?.k === k) giro.ya = 0; guarda(k, c.dichos);
+  }
+  if (d.t === PROPIA) d.g.push(PROPIA);
   if (!yo) {
     const usadas = mem.lee('penas') || [], suya = [[5, 9], [1, 12], [6, 8], [7, 15]][clase(d.t)].find(i => !usadas.includes(i));
     d.p = suya ?? saca('penas', X.penas.length, 1)[0]; if (suya != null) mem.pon('penas', [...usadas, suya]); d.b = saca('amor', X.amor.length, 1)[0];
   }
   mem.pon('album', album()); mem.pon('presos', [d, ...presos()].slice(0, 30)); resultado(d, true);
 }
-const escoge = (t, o, { d, c = 0, cara, propia, sub, gira, arriba }) => new Promise(r => {
-  pinta(`${cara && !arriba ? `<div class="cam"><div class="fig">${gente(d.d, cara)}</div>${placa(d)}<button class="sal">${X.inicio}</button></div>` : `<div class="top"><span></span><button class="sal">${X.inicio}</button></div>${arriba || ''}`}<div class="esc ${cara ? 'baja' : ''}"><h2>${t}</h2><p class="sub">${sub}</p>${o.map(([i, x]) => `<button class="op" data-i="${i}">${esc(x)}</button>`).join('')}${propia ? `<form class="op prp"><label>${X.propia}<input maxlength="80" autocomplete="off" placeholder="${d.yo ? X.propiaPhYo : X.propiaPh}"></label><button class="bt" hidden>${X.seguir}</button></form>` : ''}</div>`, c);
+const escoge = (t, o, { d, c = 0, cara, propia, sub, gira, arriba, ultima }) => new Promise(r => {
+  pinta(`${cara && !arriba ? `<div class="cam"><div class="fig">${gente(d.d, cara)}</div>${placa(d)}<button class="sal">${X.inicio}</button></div>` : `<div class="top">${ultima ? `<button class="ult">${X.anterior}</button>` : '<span></span>'}<button class="sal">${X.inicio}</button></div>${arriba || ''}`}<div class="esc ${cara ? 'baja' : ''}"><h2>${t}</h2><p class="sub">${sub}</p>${o.map(([i, x]) => `<button class="op" data-i="${i}">${esc(x)}</button>`).join('')}${propia ? `<form class="op prp"><label>${X.propia}<input maxlength="80" autocomplete="off" placeholder="${d.yo ? X.propiaPhYo : X.propiaPh}"></label><button class="bt" hidden>${X.seguir}</button></form>` : ''}</div>`, c);
   if (gira) $.style.transform = 'rotate(180deg)'; // quien ganó está sentado del otro lado
+  if (ultima) { vuelta = () => r(ANTES); q('.ult').onclick = () => { son.tic(); r(ANTES); }; }
   q('.sal').onclick = inicio; $.querySelectorAll('button.op').forEach(b => b.onclick = () => { son.sello(); r(+b.dataset.i); });
   if (propia) { const i = q('.prp input'); i.oninput = () => { q('.prp .bt').hidden = !i.value.trim(); q('.prp').scrollIntoView({ block: 'end' }); }; q('.prp').onsubmit = e => { e.preventDefault(); if (!i.value.trim()) return; d.x = i.value.trim(); son.sello(); r(PROPIA); }; }
 });
@@ -241,7 +253,7 @@ function manda(texto, img, firma, d, a) {
   let archivo; if (img) { const b = atob(img.split(',')[1]); archivo = new File([Uint8Array.from(b, c => c.charCodeAt(0))], 'foto.jpg', { type: 'image/jpeg' }); } const compartir = archivo && (tel.nativo || SOLA && navigator.canShare?.({ files: [archivo] }));
   const v = document.createElement('div'); v.className = 'velo'; cambio = Date.now(); v.innerHTML = `<div class="hoja"><div class="env">${img ? `<img alt="" src="${img}">` : ''}<blockquote></blockquote></div>${img ? `<small>${compartir ? (d && !d.yo ? X.liga : '') : SOLA ? '' : X.guarda}</small>` : ''}${firma ? `<label class="fir">${X.firma}<input maxlength="30" autocomplete="off" placeholder="${X.firmaPh}" value="${esc(quienSoy())}"></label>` : ''}${compartir ? `<button class="bt fo">${X.foto}</button>` : img && SOLA ? `<a class="bt cl gu" download="${esc(X.marca.replace(/[¡!]/g, ''))}.jpg" href="${img}">${X.guardaFoto}</a>` : ''}<a class="bt ${compartir ? 'cl' : ''}" target="_blank" rel="noopener">${X.wa}</a><button class="bt cl co">${X.copiar}</button><button class="bt tx ce">${X.cerrar}</button></div>`; $.append(v);
   const t = () => texto() + (firma && quienSoy() ? ` - ${quienSoy()}` : '') + (SOLA ? '\n' + liga(d, a) : ''), pon = () => { const [txt, url] = t().split('\n'), bq = v.querySelector('blockquote'); bq.textContent = txt; if (url) { const u = document.createElement('u'); u.textContent = url.replace(/^https?:\/\//, ''); bq.append(u); } v.querySelector('a[target]').href = 'https://wa.me/?text=' + encodeURIComponent(t()); }; pon(); const i = v.querySelector('input'); if (i) i.oninput = () => { mem.pon('yo', i.value.trim()); v.querySelector('.co').textContent = X.copiar; pon(); };
-  v.onclick = async e => { if (e.target === v || e.target.matches('.ce')) v.remove(); else if (e.target.matches('.fo')) (tel.nativo ? tel.compartirFoto(img, t()) : navigator.share({ files: [archivo], text: t() })).catch(() => { }); else if (e.target.matches('.co')) { let ok = true; try { await navigator.clipboard.writeText(t()); } catch { const a = document.createElement('textarea'); a.value = t(); v.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); } if (ok) e.target.textContent = X.copiado; } };
+  v.onclick = async e => { if (e.target === v || e.target.matches('.ce')) v.remove(); else if (e.target.matches('.gu')) e.target.textContent = X.guardada; else if (e.target.matches('.fo')) (tel.nativo ? tel.compartirFoto(img, t()) : navigator.share({ files: [archivo], text: t() })).catch(() => { }); else if (e.target.matches('.co')) { let ok = true; try { await navigator.clipboard.writeText(t()); } catch { const a = document.createElement('textarea'); a.value = t(); v.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); } if (ok) e.target.textContent = X.copiado; } };
 }
 // Lo que ve quien recibe la foto: quién lo cachó, la foto, contesta una por una y se desquita.
 async function recibe(d, de) {
@@ -254,7 +266,7 @@ async function recibe(d, de) {
 // Los enlaces de los tests de antes llegaban a esta misma dirección.
 if (new URLSearchParams(location.search).has('v')) location.replace('tests.html' + location.search);
 // Atrás: cierra la hoja, pregunta si hay partida, vuelve a la pantalla de antes o al inicio.
-const regresa = () => { const v = q('.velo'); if (v) v.remove(); else if (!pregunta()) (vuelta || inicio)(); };
+const regresa = () => { const v = [...$.querySelectorAll('.velo')].pop(); if (v) v.remove(); else if (!pregunta()) (vuelta || inicio)(); };
 tel.atras(() => casa && !q('.velo') ? tel.cerrar() : regresa());
 if ('serviceWorker' in navigator && location.protocol === 'https:' && SOLA && !tel.nativo) navigator.serviceWorker.register('sw.js').catch(() => { });
 // Quien mandó la foto abre la respuesta: qué aceptó y qué no, una por una.
