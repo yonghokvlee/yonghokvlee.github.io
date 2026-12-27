@@ -128,3 +128,4 @@ button.tot{width:100%}
 .mes .lisa{float:right;min-height:0;margin:-11px 0;padding:11px 0}.lista h2 span{float:right}.queson{margin:0 20px 24px;color:var(--gris);font-size:15px;line-height:1.45}
 .fila div>span:last-child small:last-child{white-space:normal;flex:0 1 auto}
 .hechos p.falta{color:var(--tx)}#aviso button{align-self:stretch}[data-t]{font-size:18px}
+.parte[open]>summary b{transform:rotate(45deg)}#app>.barra{position:sticky;top:0;z-index:5;background:var(--mesa)}@media(max-height:420px){#app>.barra{position:static}}

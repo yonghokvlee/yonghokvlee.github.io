@@ -96,11 +96,17 @@ export function leeLista(txt) {
 export const normal = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/\s+/g, ' ').trim();
 
 // ---- Memoria: sale de las hojas ya hechas, de la más nueva a la más vieja. fijos: precios que la persona dejó puestos ({d, p, mon}) o quitó ({x: cuándo})
+// Cada precio vale para su moneda: el mismo trabajo puede estar en quetzales y en dólares
+export const llave = (d, mon) => normal(d) + '|' + mon;
+// Las listas guardadas antes no llevaban la moneda en la llave
+export function porMon(fijos, docs) {
+  const o = {}; for (const [k, f] of Object.entries(fijos || {})) if (!f) continue; else if (k.includes('|') && MONEDAS[k.split('|').at(-1)]) o[k] = f; else for (const m of f.mon ? [f.mon] : new Set(docs.map(d => d.mon))) o[`${k}|${m}`] ??= f; return o;
+}
 export function memoria(docs, fijos = {}) {
   const reng = new Map(), cli = new Map();
   for (const d of [...docs].sort((a, b) => b.fecha?.localeCompare(a.fecha) || b.num - a.num || b.mod - a.mod)) {
     if (d.cli?.n) { const k = normal(d.cli.n), v = cli.get(k); if (!v) cli.set(k, { n: d.cli.n }); }
-    for (const l of d.lineas || []) if (l.d) { const k = normal(l.d), v = reng.get(k); if (fijos[k]?.x > d.mod || fijos[k]?.x && fijos[k].en?.[d.id] === l.p) continue; if (v) { v.v++; if (v.p == null && l.p != null) { v.p = l.p; v.mon = d.mon; v.u = l.u; } } else reng.set(k, { d: l.d, p: l.p, mon: d.mon, u: l.u, v: 1 }); }
+    for (const l of d.lineas || []) if (l.d) { const k = llave(l.d, d.mon), v = reng.get(k); if (fijos[k]?.x > d.mod || fijos[k]?.x && fijos[k].en?.[d.id] === l.p) continue; if (v) { v.v++; if (v.p == null && l.p != null) { v.p = l.p; v.mon = d.mon; v.u = l.u; } } else reng.set(k, { d: l.d, p: l.p, mon: d.mon, u: l.u, v: 1 }); }
   }
   // s: precio de un renglón que se quitó de una hoja; vale mientras no haya otro más nuevo
   for (const [k, f] of Object.entries(fijos)) if (f.d && !(f.s && reng.get(k)?.p != null)) reng.set(k, { ...f, u: f.u, v: (reng.get(k)?.v || 0) + 1 });
