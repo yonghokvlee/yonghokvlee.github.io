@@ -51,8 +51,8 @@ function Adentro() {
   // Los avisos se vuelven a programar cuando cambia algo que los mueve.
   const ultimo = e?.racha.ultimo;
   useEffect(() => { if (e) programar(e, ultimo === hoy); }, [e?.avisos, e?.hora, e?.vence, e?.examen, e?.idioma, e?.lic, ultimo, hoy, d.p === 'inicio']);
-  // La meta se fija al empezar el día y solo cambia si se mueve la fecha del examen.
-  const fijo = useRef(''); useEffect(() => { if (!e) return; const k = `${hoy}${e.examen}${e.lic}`; if (e.dia?.d === hoy && (!fijo.current || fijo.current === k)) { fijo.current = k; return; } fijo.current = k; cambiar((x) => ({ ...x, dia: { d: hoy, meta: Math.max(metaHoy(x, hoy), x.dia?.d === hoy ? Math.ceil((hechasHoy(x, hoy) + 1) / 10) * 10 : 0) } })); }, [hoy, e?.examen, e?.lic, !!e]);
+  // La meta se fija al empezar el día y solo cambia si se mueve la fecha del examen, no al cambiar de licencia.
+  const fijo = useRef(''), fecha = useRef<string | null | undefined>(undefined); useEffect(() => { if (!e) return; const k = `${hoy}${e.examen}${e.lic}`; if (e.dia?.d === hoy && (!fijo.current || fijo.current === k)) { fijo.current = k; fecha.current = e.examen; return; } const soloLic = e.dia?.d === hoy && fecha.current === e.examen; fijo.current = k; fecha.current = e.examen; if (soloLic) return; cambiar((x) => ({ ...x, dia: { d: hoy, meta: Math.max(metaHoy(x, hoy), x.dia?.d === hoy ? Math.ceil((hechasHoy(x, hoy) + 1) / 10) * 10 : 0) } })); }, [hoy, e?.examen, e?.lic, !!e]);
   // Tocar un aviso abre las tarjetas con esa pregunta de primera.
   const dato = useRef(e); dato.current = e; const lista = !!e;
   useEffect(() => (lista ? alTocarAviso((id) => { const x = dato.current!, q = item(id); if (q) setD(fichas(x, numDia(new Date()), q)); }) : undefined), [lista]);

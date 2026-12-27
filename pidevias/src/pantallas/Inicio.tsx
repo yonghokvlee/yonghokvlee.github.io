@@ -3,7 +3,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { ultimaNota, type Estado } from '../guardado.ts';
 import type { NombreIcono } from '../data/iconos.ts';
 import { SENALES } from '../data/senales.ts';
-import { da, hecha, hojasDe, META, minutosHoja, minutosPara, nivel, flojas, pendientes, primeras, puntos, REPASO, type HojaLista, type Paso } from '../motor.ts';
+import { da, hecha, hojasDe, itemsDe, META, tanda, minutosHoja, minutosPara, nivel, flojas, pendientes, primeras, puntos, REPASO, type HojaLista, type Paso } from '../motor.ts';
 import { diasPara, hechasHoy } from '../plan.ts';
 import { C } from '../tema.ts';
 import { deTres, rato, tx } from '../textos.ts';
@@ -41,8 +41,8 @@ type Base = { e: Estado; hoy: number; paso: Paso };
 export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memorizar }: Base & { memorizar: () => void; w: number; h: number; arriba: number; prende: boolean; seguir: () => void; ir: (a: Ir) => void }) {
   const i = e.idioma, t: T = (k, v) => tx(i, k, v), d = diasPara(e.examen, hoy), p = Math.floor(puntos(e.mem, e.lic, hoy)), hojas = hojasDe(e.lic), listas = hojas.filter((x) => hecha(e.mem, x)).length, fichas = pendientes(e.mem, e.lic, hoy, e.fichas);
   const van = hechasHoy(e, hoy), nota = ultimaNota(e), flojo = nota?.d === hoy && nota.n < META, cumplio = !!e.dia && van >= e.dia.meta && !flojo, manana = cumplio ? Math.min(REPASO, flojas(e.mem, e.lic, hoy + 1).length) : 0, primera = !Object.keys(e.mem).length, toca = paso.k === 'hoja' ? paso.h : null, [boton] = rotuloDe(paso, e, t), lado = h > 760 ? 84 : 60;
-  const titulo = toca ? toca.t[deTres(i)] : paso.k === 'repaso' ? t('repasoFila') : t('examen'), quedan = toca ? toca.preguntas.filter((x) => !e.mem[x.id]).length : 0;
-  const meta = toca ? (quedan < toca.preguntas.length ? t(quedan === 1 ? 'temaQueda' : 'temaQuedan', { n: quedan }) : t('temaMeta', { n: toca.n, de: hojas.length, m: minutosHoja(toca) })) : paso.k === 'repaso' ? t('repasoSub') : t('examenSub');
+  const titulo = toca ? toca.t[deTres(i)] : paso.k === 'repaso' ? t('repasoFila') : t('examen'), resto = toca ? toca.preguntas.filter((x) => !e.mem[x.id]) : [], quedan = resto.length, ahora = tanda(resto).length, todas = itemsDe(e.lic), vio = todas.filter((x) => e.mem[x.id]).length;
+  const meta = toca ? (quedan < toca.preguntas.length ? quedan === 1 ? t('temaQueda') : ahora < quedan ? t('temaVan', { n: quedan, k: ahora }) : t('temaQuedan', { n: quedan }) : t('temaMeta', { n: toca.n, de: hojas.length, m: minutosHoja(toca) })) : paso.k === 'repaso' ? t('repasoSub') : t('examenSub');
   return (
     <ScrollView style={{ backgroundColor: C.verde }} contentContainerStyle={{ flexGrow: 1, backgroundColor: '#fff' }} showsVerticalScrollIndicator={false} bounces={false}>
       <View style={{ flexGrow: 1, backgroundColor: C.verde, paddingTop: arriba + 6, paddingBottom: 18, paddingHorizontal: 20 }}>
@@ -54,16 +54,17 @@ export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memoriz
             <View style={{ flex: 1 }}><Tx t={w < 380 ? 25 : 28} p="g" c="#fff" style={{ lineHeight: w < 380 ? 29 : 32, letterSpacing: -0.4 }}>{titulo}</Tx><Tx t={15.5} p="m" c="#CFE6DA" style={{ marginTop: 2 }}>{meta}</Tx></View>
           </View>
           <Boton grande tono="claro" id="arrancar" t={boton} icono="arrow-right" alTocar={seguir} />
-          {!primera && e.dia && <View testID="meta-hoy" style={{ marginTop: h > 660 ? 14 : 9 }}><View style={{ display: flojo ? 'none' : 'flex', height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,.25)', overflow: 'hidden' }}><View style={{ height: 7, borderRadius: 4, width: `${Math.min(100, (100 * van) / e.dia.meta)}%`, backgroundColor: C.ambar }} /></View><Tx t={15} p="m" c="#fff" style={{ marginTop: 6 }}>{flojo && van >= e.dia.meta ? t('hoyFlojo', { n: e.notas.at(-1)!.n }) : !cumplio ? t('hoyMeta', { n: van, de: e.dia.meta }) : manana ? t('mananaN', { n: manana }) : t('mananaNada')}</Tx></View>}
+          {!primera && e.dia && <View testID="meta-hoy" style={{ marginTop: h > 660 ? 14 : 9 }}><View style={{ display: flojo && van >= e.dia.meta ? 'none' : 'flex', height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,.25)', overflow: 'hidden' }}><View style={{ height: 7, borderRadius: 4, width: `${Math.min(100, (100 * van) / e.dia.meta)}%`, backgroundColor: C.ambar }} /></View><Tx t={15} p="m" c="#fff" style={{ marginTop: 6 }}>{flojo && van >= e.dia.meta ? t('hoyFlojo', { n: e.notas.at(-1)!.n }) : !cumplio ? t('hoyMeta', { n: van, de: e.dia.meta }) : manana ? t('mananaN', { n: manana }) : t('mananaNada')}</Tx></View>}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7, marginTop: 6, marginBottom: -20 }}><Tx testID="puntos" t={primera ? 24 : w < 350 ? 30 : 36} p="g" c="#fff" style={{ letterSpacing: -1 }}>{p}</Tx><Tx t={w < 350 ? 14.5 : 16} p="m" c="#fff">{t('dePuntos')}</Tx></View>
         <Marcador p={p} lic={e.lic} idioma={i} w={w - 40} prende={prende} />
+        {!primera && p < META && h > 620 && <Tx testID="vistas" t={14} c="#CFE6DA" style={{ marginTop: 9, lineHeight: 18 }}>{t('vistasN', { n: vio, de: todas.length })}</Tx>}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16 }}>
         <Losa chica={w < 350} id="ir-memorizar" icono="cards" t={t('memorizar')} sub={fichas >= 10 ? t('porRepasarN', { n: fichas }) : undefined} alTocar={memorizar} />
         <Losa chica={w < 350} id="ir-senales" icono="alert-triangle" t={t('senales')} sub={t('senalesN', { n: SENALES.length })} alTocar={() => ir('senales')} />
         <Losa chica={w < 350} id="ir-temas" icono="road" t={t('temas')} sub={`${listas}/${hojas.length}`} alTocar={() => ir('temas')} />
-        <Losa chica={w < 350} id="ir-examen" icono="clipboard-check" t={t('examen')} sub={e.prueba?.lic === e.lic ? `${e.prueba.r.length}/${e.prueba.ids.length}` : nota ? `${nota.n}/100` : undefined} alTocar={() => ir('examen')} />
+        <Losa chica={w < 350} id="ir-examen" icono="clipboard-check" t={t('examen')} sub={e.prueba?.lic === e.lic && e.prueba.r.length ? `${e.prueba.r.length}/${e.prueba.ids.length}` : nota ? `${nota.n}/100` : undefined} alTocar={() => ir('examen')} />
       </View>
     </ScrollView>
   );

@@ -10,12 +10,12 @@ import { C } from '../tema.ts';
 import { deTres, nomTema, tx } from '../textos.ts';
 import { Articulo } from '../ui/Articulo.tsx';
 import { BotonCasa, Barra, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
-import { elegida, enunciado, porque, Pregunta, Respuesta, type Dicho } from '../ui/Pregunta.tsx';
+import { elegida, Enunciado, porque, Pregunta, Respuesta, type Dicho } from '../ui/Pregunta.tsx';
 import { Senal } from '../ui/Senal.tsx';
 type Fijos = { e: Estado; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; repasar: (i: Item[]) => void; verTemas: () => void; leer: (h: HojaLista) => void };
 /** Antes de empezar se ven las tres cosas que importan. Si quedó uno a medias, se puede seguir. */
 export function Examen({ armar, ...r }: Fijos & { armar: (aparte: boolean) => Item[] }) {
-  const [va, setVa] = useState(false), [seguro, setSeguro] = useState(false), [ve, setVe] = useState<'' | 'aparte' | 'ultimo'>(''), i = r.e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), lic = r.e.lic, medias = r.e.prueba?.lic === lic ? r.e.prueba : undefined;
+  const [va, setVa] = useState(false), [seguro, setSeguro] = useState(false), [ve, setVe] = useState<'' | 'aparte' | 'ultimo'>(''), i = r.e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), lic = r.e.lic, medias = r.e.prueba?.lic === lic && r.e.prueba.r.length ? r.e.prueba : undefined;
   const nueva = (aparte = false) => { r.cambiar((x) => ({ ...x, prueba: { lic, ...(aparte && { aparte }), vez: x.notas.length + 1, ids: armar(aparte).map((y) => y.id), r: [] } })); setVa(true); };
   const hizo = r.e.aparte?.[lic], abre = puntos(r.e.mem, lic, r.hoy) >= META || r.e.notas.some((x) => x.n >= META && (!x.lic || x.lic === lic));
   const u = r.e.ultimo?.lic === lic && r.e.ultimo.ids.every((x) => item(x)) ? r.e.ultimo : undefined; useAtras(!!ve, () => setVe(''));
@@ -27,9 +27,9 @@ export function Examen({ armar, ...r }: Fijos & { armar: (aparte: boolean) => It
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, flexGrow: 1, justifyContent: 'center', paddingBottom: 24 }}>
         {([['50', 'ex50'], ['38', 'ex38'], ['', 'ex0']] as const).slice(0, r.h < 600 ? 2 : 3).map(([n, x], k) => <View key={x} style={{ flexDirection: 'row', alignItems: 'center', gap: 18, minHeight: 104, borderTopWidth: k ? 1 : 0, borderTopColor: C.linea }}><View style={{ width: 74 }}>{n ? <Tx t={54} p="g" c={C.verde} style={{ letterSpacing: -2 }}>{n}</Tx> : <Icono n="clock" s={50} c={C.verde} />}</View><Tx t={18} p="m" style={{ flex: 1 }}>{t(x)}</Tx></View>)}
       </ScrollView>
-      {!medias && u && <View style={{ marginHorizontal: 20 }}><Fila id="ver-ultimo" icono="clipboard-check" t={t('exUltimo')} der={<Tx t={19} p="g" c={C.verde}>{`${Math.round((100 * u.r.filter((x) => x.ok).length) / u.ids.length)}/100`}</Tx>} alTocar={() => setVe('ultimo')} /></View>}
+      {u && <View style={{ marginHorizontal: 20 }}><Fila id="ver-ultimo" icono="clipboard-check" t={t('exUltimo')} der={<Tx t={19} p="g" c={C.verde}>{`${Math.round((100 * u.r.filter((x) => x.ok).length) / u.ids.length)}/100`}</Tx>} alTocar={() => setVe('ultimo')} /></View>}
       {!medias && <View style={{ marginHorizontal: 20, marginBottom: 14, marginTop: 8 }}>{hizo ? <><Dos i={i} a={hizo.antes} n={hizo.n} /><Pressable testID="ver-aparte" accessibilityRole="button" onPress={() => setVe('aparte')} style={{ minHeight: 44, justifyContent: 'center' }}><Tx t={16} p="m" c={C.verde}>{t('aparteVer')}</Tx></Pressable></> : abre ? <Fila id="aparte-ir" icono="bulb" t={t('aparte')} sub={t('aparteExp')} alTocar={() => nueva(true)} ultima /> : <Tx t={15} c={C.gris}>{t('aparteCierra')}</Tx>}</View>}
-      <View style={{ paddingHorizontal: 20, paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.linea }}><Boton grande id="examen-ir" t={t(medias ? 'examenSeguir' : 'examenIr')} sub={medias && t('examenMedias', { n: medias.r.length, de: medias.ids.length })} icono="arrow-right" alTocar={() => (medias ? setVa(true) : nueva())} />{medias && <Pressable testID="examen-nuevo" accessibilityRole="button" onPress={() => (seguro || !medias.r.length ? nueva() : setSeguro(true))} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={16.5} p="m" c={seguro ? C.rojo : C.verde} centro>{seguro ? t('examenBorra', { n: medias.r.length }) : t('examenNuevo')}</Tx></Pressable>}</View>
+      <View style={{ paddingHorizontal: 20, paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.linea }}><Boton grande id="examen-ir" t={t(medias ? 'examenSeguir' : 'examenIr')} sub={medias && t('examenMedias', { n: medias.r.length, de: medias.ids.length })} icono="arrow-right" alTocar={() => (medias ? setVa(true) : nueva())} />{medias && <Pressable testID="examen-nuevo" accessibilityRole="button" onPress={() => (seguro ? nueva() : setSeguro(true))} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={16.5} p="m" c={seguro ? C.rojo : C.verde} centro>{seguro ? medias.r.length === 1 ? t('examenBorraUna') : t('examenBorra', { n: medias.r.length }) : t('examenNuevo')}</Tx></Pressable>}</View>
     </View>
   );
 }
@@ -71,10 +71,10 @@ function Resultado({ i, items, resp, alSalir, repasar }: { i: Idioma; items: Ite
         <View style={{ padding: 20 }}>
           <PorTema items={items} resp={resp} i={i} /><Tx t={14.5} c={C.gris} style={{ marginTop: 14 }}>{t('notaExamen')}</Tx>
           {fallos.length > 0 && <Tx t={20} p="g" style={{ marginTop: 20 }}>{t('fallaste')}</Tx>}
-          {fallos.map((x) => { const d = elegida(x, resp[items.indexOf(x)].d, i); return <View key={x.id} style={{ paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: C.linea }}>{x.f === 'senal' ? <View style={{ marginBottom: 6 }}><Senal id={x.senal} s={62} /></View> : <Tx t={15} c={C.gris}>{enunciado(x, i, true)}</Tx>}{d && <Tx t={15} c={C.rojo}>{t('elegiste', { n: d })}</Tx>}<Respuesta it={x} i={i} /><Tx t={15}>{porque(x, i)}</Tx><Articulo it={x} i={i} /></View>; })}
+          {fallos.map((x) => { const d = elegida(x, resp[items.indexOf(x)].d, i); return <View key={x.id} style={{ paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: C.linea }}>{x.f === 'senal' ? <View style={{ marginBottom: 6 }}><Senal id={x.senal} s={62} /></View> : <Enunciado it={x} i={i} otra />}{d && <Tx t={15} c={C.rojo}>{t('elegiste', { n: d })}</Tx>}<Respuesta it={x} i={i} /><Tx t={15}>{porque(x, i)}</Tx><Articulo it={x} i={i} /></View>; })}
         </View>
       </ScrollView>
-      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: C.linea }}>{fallos.length > 0 && <Boton id="repasar" t={t('repasar')} alTocar={() => repasar(fallos.slice(0, 20))} />}<Pressable testID="listo" onPress={alSalir} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={17} p="m" c={C.verde} centro>{t('aInicio')}</Tx></Pressable></View>
+      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: C.linea }}>{fallos.length > 0 && <Boton id="repasar" t={fallos.length > 20 ? t('repasar20', { n: fallos.length }) : t('repasar')} alTocar={() => repasar(fallos.slice(0, 20))} />}<Pressable testID="listo" onPress={alSalir} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={17} p="m" c={C.verde} centro>{t('aInicio')}</Tx></Pressable></View>
     </View>);
 }
 /** Las dos notas lado a lado: lo que se memorizó y lo que se entendió. */
@@ -90,7 +90,7 @@ function Nuevas({ i, v, lic, leer, verTemas, alSalir }: { i: Idioma; v: { n: num
         {(mal || justo) && <View>{temas.slice(0, 4).map((h) => <Fila key={h.id} id={`leer-${h.id}`} t={h.t[deTres(i)]} alTocar={() => leer(h)} />)}</View>}
         <Tx t={14.5} c={C.gris} style={{ marginTop: 12 }}>{t('aparteOjo')}</Tx>
         {v.f.length > 0 && <Tx t={20} p="g" style={{ marginTop: 20 }}>{t('fallaste')}</Tx>}
-        {v.f.map(([id, d]) => { const x = item(id); return <View key={id} style={{ paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: C.linea }}><Tx t={15} c={C.gris}>{enunciado(x, i)}</Tx><Tx t={15} c={C.rojo}>{t('elegiste', { n: elegida(x, d, i) ?? '' })}</Tx><Respuesta it={x} i={i} /><Tx t={15}>{porque(x, i)}</Tx><Articulo it={x} i={i} /></View>; })}
+        {v.f.map(([id, d]) => { const x = item(id); return <View key={id} style={{ paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: C.linea }}><Enunciado it={x} i={i} /><Tx t={15} c={C.rojo}>{t('elegiste', { n: elegida(x, d, i) ?? '' })}</Tx><Respuesta it={x} i={i} /><Tx t={15}>{porque(x, i)}</Tx><Articulo it={x} i={i} /></View>; })}
       </ScrollView>
       <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 10, borderTopWidth: 1, borderTopColor: C.linea }}><Boton id="leer-otra" t={t('leerOtra')} alTocar={verTemas} /></View>
     </View>

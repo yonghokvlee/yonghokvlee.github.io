@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { type ComponentRef, Fragment, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { pedirAvisos } from '../avisos';
 import { MULTAS } from '../data/multas.ts';
@@ -15,23 +15,24 @@ const plano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').
 const Q = (n: number) => `Q${n.toLocaleString('en-US')}`;
 /** Fecha escrita con teclado de números; las barras se ponen solas. */
 function Fecha({ v, alGuardar, i, id }: { v: string | null; alGuardar: (iso: string | null) => void; i: Estado['idioma']; id: string }) {
-  const [s, setS] = useState(v ? mostrarFecha(v) : ''), [mala, setMala] = useState(false), nueva = leerFecha(s);
+  const [s, setS] = useState(v ? mostrarFecha(v) : ''), [mala, setMala] = useState<'' | 'fechaMala' | 'fechaNoHay' | 'fechaLejos'>(''), nueva = leerFecha(s);
+  const guarda = () => { if (!s && v) return alGuardar(null); if (!nueva) return setMala(s.length === 10 ? 'fechaNoHay' : 'fechaMala'); if (Number(nueva.slice(0, 4)) > new Date().getFullYear() + 6) return setMala('fechaLejos'); alGuardar(nueva); };
   return (
     <View style={{ gap: 10 }}>
-      <TextInput testID={id} value={s} onChangeText={(x) => { setS(conBarras(x)); setMala(false); }} keyboardType="number-pad" placeholder={tx(i, 'fechaEj')} placeholderTextColor="#94A09A" style={[e.campo, { fontSize: 24, fontFamily: F.m }, mala && { borderColor: C.rojo }]} />
-      {mala && <Tx t={15} c={C.rojo}>{tx(i, 'fechaMala')}</Tx>}
-      {(nueva !== v || !v) && <Boton id={`${id}-guardar`} t={tx(i, 'guardar')} alTocar={() => (nueva ? alGuardar(nueva) : setMala(true))} />}
+      <TextInput testID={id} value={s} onChangeText={(x) => { setS(conBarras(x)); setMala(''); }} keyboardType="number-pad" placeholder={tx(i, 'fechaEj')} placeholderTextColor="#94A09A" style={[e.campo, { fontSize: 24, fontFamily: F.m }, mala && { borderColor: C.rojo }]} />
+      {mala && <Tx t={15} c={C.rojo}>{tx(i, mala)}</Tx>}
+      {(nueva !== v || !v) && <Boton id={`${id}-guardar`} t={tx(i, 'guardar')} alTocar={guarda} />}
       {v && nueva === v && <Pressable testID={`${id}-borrar`} onPress={() => { setS(''); alGuardar(null); }} style={{ minHeight: 44, justifyContent: 'center' }}><Tx t={16} p="m" c={C.rojo}>{tx(i, 'borrar')}</Tx></Pressable>}
     </View>
   );
 }
 export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estado; hoja: Parte; ir: (h: Parte) => void; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void }) {
-  const i = est.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [q, setQ] = useState(''), [abierto, setAbierto] = useState(0), d = diasPara(est.vence, hoy), x = diasPara(est.examen, hoy), n = minutosPorDia(est, hoy);
+  const i = est.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [q, setQ] = useState(''), [abierto, setAbierto] = useState(0), caja = useRef<ComponentRef<typeof TextInput>>(null), d = diasPara(est.vence, hoy), x = diasPara(est.examen, hoy), n = minutosPorDia(est, hoy);
   if (hoja === 'multas') {
     const palabras = plano(q).split(/\s+/).filter(Boolean), sale = MULTAS.filter((m) => { const s = plano(`${m.es} ${m.en} ${m.ko} ${m.b}`); return palabras.every((p) => s.includes(p.length > 4 ? p.slice(0, -1) : p)) && (est.lic === 'M' || palabras.length > 0 || !m.es.startsWith('Moto:')); });
     return (
       <View style={e.todo}><Barra t={t('multas')} alSalir={alSalir} />
-        <View style={{ marginHorizontal: 20, marginBottom: 6 }}><TextInput testID="buscar" value={q} onChangeText={setQ} placeholder={t('buscar')} placeholderTextColor="#7C8983" autoCorrect={false} style={[e.campo, { paddingLeft: 46 }]} /><View pointerEvents="none" style={{ position: 'absolute', left: 14, top: 15 }}><Icono n="search" s={22} c={C.gris} /></View>{!!q && <Pressable testID="limpiar" accessibilityRole="button" accessibilityLabel={t('limpiar')} onPress={() => setQ('')} style={{ position: 'absolute', right: 3, top: 3, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Icono n="x" s={20} c={C.gris} /></Pressable>}</View>
+        <View style={{ marginHorizontal: 20, marginBottom: 6 }}><TextInput ref={caja} testID="buscar" value={q} onChangeText={setQ} placeholder={t('buscar')} placeholderTextColor="#7C8983" autoCorrect={false} style={[e.campo, { paddingLeft: 46, paddingRight: 52 }]} /><View pointerEvents="none" style={{ position: 'absolute', left: 14, top: 15 }}><Icono n="search" s={22} c={C.gris} /></View>{!!q && <Pressable testID="limpiar" accessibilityRole="button" accessibilityLabel={t('limpiar')} onPress={() => { setQ(''); caja.current?.focus(); }} style={{ position: 'absolute', right: 3, top: 3, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Icono n="x" s={20} c={C.gris} /></Pressable>}</View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }}>
           <Tx t={14.5} p="m" c={C.verde} style={{ paddingVertical: 4 }}>{t('prontoNota')}</Tx>
           {sale.map((m) => <View key={m.es} testID="multa" style={e.multa}><View style={{ flex: 1 }}><Tx t={17} p="m">{m[i]}</Tx><Tx t={14} c={C.gris}>{m.a === 'L40' ? t('ley', { n: '40 bis' }) : fuente(i, m.a)}</Tx></View><View style={{ alignItems: 'flex-end' }}><Tx t={m.hasta ? 18 : 22} p="g" style={{ paddingTop: 2 }}>{m.hasta ? `${Q(m.q)}\n${{ es: 'a ', en: 'to ', ko: '~ ' }[i]}${Q(m.hasta)}` : Q(m.q)}</Tx>{!m.hasta && <Tx t={16} c={C.verde} p="g">{Q(m.q * 0.75)}</Tx>}</View></View>)}
@@ -69,7 +70,7 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
     <View style={e.todo}><Barra t={t('miLic')} alSalir={alSalir} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }}>
         <Tx t={20} p="g" style={{ marginTop: 4 }}>{t('vence')}</Tx>
-        <Tx testID="vence-estado" t={d === null ? 15.5 : 17} p={d === null ? 'n' : 'm'} c={d === null ? C.gris : d < 0 ? C.rojo : d <= 30 ? '#9A5B00' : C.verde} style={{ marginBottom: 12 }}>{d === null ? t('venceSub') : d < 0 ? t('vencida') : t('faltan', { n: d })}</Tx>
+        <Tx testID="vence-estado" t={d === null ? 15.5 : 17} p={d === null ? 'n' : 'm'} c={d === null ? C.gris : d < 0 ? C.rojo : d <= 30 ? '#9A5B00' : C.verde} style={{ marginBottom: 12 }}>{d === null ? t('venceSub') : d < 0 ? t('vencida') : d === 0 ? t('venceHoy') : t('faltan', { n: d })}</Tx>
         <Fecha key={est.vence ?? '-'} id="fecha-vence" i={i} v={est.vence} alGuardar={(vence) => { cambiar((y) => ({ ...y, vence })); if (vence) pedirAvisos(); }} />
         <Tx t={18} p="g" style={{ marginTop: 26, marginBottom: 4 }}>{t('renovar')}</Tx>
         {PRECIOS.map(([a, p]) => <View key={a} style={[e.multa, { paddingVertical: 11 }]}><Tx t={17} style={{ flex: 1 }}>{a === 1 ? t('anio') : t('anios', { n: a })}</Tx><Tx t={18} p="g">{Q(p)}</Tx></View>)}
@@ -80,7 +81,7 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20 }}>
         <Fila id="hoja-multas" icono="receipt" t={t('multas')} sub={t('multasSub')} alTocar={() => ir('multas')} />
         <Fila id="hoja-choque" icono="car-crash" t={t('choque')} sub={t('choqueSub')} alTocar={() => ir('choque')} />
-        <Fila id="hoja-milic" icono="id" t={t('miLic')} sub={d === null ? t('venceSub') : d < 0 ? t('vencida') : t('faltan', { n: d })} alTocar={() => ir('milic')} ultima />
+        <Fila id="hoja-milic" icono="id" t={t('miLic')} sub={d === null ? t('venceSub') : d < 0 ? t('vencida') : d === 0 ? t('venceHoy') : t('faltan', { n: d })} alTocar={() => ir('milic')} ultima />
       </ScrollView></View>
   );
 }

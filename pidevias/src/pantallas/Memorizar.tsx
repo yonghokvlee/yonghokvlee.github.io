@@ -18,11 +18,11 @@ const Dias = ({ n, t, c = C.verde }: { n: number; t: string; c?: string }) => <V
  *  Aquí no se ganan puntos, porque cada quien se califica solo: al final se contestan las mismas como en el examen. */
 export function Memorizar({ e, items, w, h, prende, hoy, cambiar, alSalir, contestar, cuantas }: { e: Estado; items: Item[]; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; contestar: () => void; /** cuántas preguntas vienen después */ cuantas: number }) {
   const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [cola, setCola] = useState(items), [n, setN] = useState(0), [ve, setVe] = useState(false), [malas, setMalas] = useState<string[]>([]), [trad, setTrad] = useState(false), /** la respuesta no cabe: se aprieta en vez de obligar a bajar */ [junta, setJunta] = useState(false), alto = useRef(0), sube = useRef(new Animated.Value(0)).current;
-  const it = cola[n], /** las que ya no van a volver */ van = items.length - new Set(cola.slice(n).map((x) => x.id)).size, [novato] = useState(!Object.keys(e.fichas ?? {}).length), abrir = () => { if (!ve) { setVe(true); sube.setValue(0); Animated.timing(sube, { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start(); } };
+  const it = cola[n], /** las que ya no van a volver */ van = items.length - new Set(cola.slice(n).map((x) => x.id)).size, [novato] = useState(!Object.keys(e.fichas ?? {}).length), /** un segundo toque seguido no abre la respuesta de la que sigue */ paso = useRef(0), abrir = () => { if (!ve && Date.now() - paso.current > 350) { setVe(true); sube.setValue(0); Animated.timing(sube, { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start(); } };
   const sigue = (si: boolean) => {
     if (si) { sonar('bien'); cambiar((x) => { const [u, c] = x.fichas?.[it.id] ?? [-1, 0]; return u === hoy ? x : { ...x, fichas: { ...x.fichas, [it.id]: [hoy, Math.min(DIAS_FICHA, c + 1)] } }; }); }
     else { if (!malas.includes(it.id)) setMalas([...malas, it.id]); if (cola.filter((x) => x.id === it.id).length < 3) setCola([...cola.slice(0, n + 4), it, ...cola.slice(n + 4)]); }
-    setVe(false); setTrad(false); setJunta(false); setN(n + 1);
+    paso.current = Date.now(); setVe(false); setTrad(false); setJunta(false); setN(n + 1);
   };
   const fin = n >= cola.length; useEffect(() => { if (fin) sonar('fin'); }, [fin]);
   if (fin) return (
