@@ -143,8 +143,8 @@ test('un informe vencido deja de dar límite', () => {
 
 test('vecinos: solo diferencias que se notan, con el informe reciente y en los dos sentidos', () => {
   const dia = (f: string) => Date.parse(`${f}T12:00:00-06:00`), v = vecinos(real, 'San Marcos', 0, 'a', dia('2026-12-23'));
-  assert.equal(v.fecha, Object.keys(real.capital).sort().at(-1)); assert.equal(v.lista[0].dep, 'Retalhuleu'); assert.ok(v.lista.every((x) => Math.abs(x.dif) >= 0.3));
-  assert.equal(vecinos(real, 'Retalhuleu', 0, 'a', dia('2026-12-23')).lista.at(-1)!.dif, -v.lista[0].dif);
+  assert.equal(v.fecha, Object.keys(real.capital).sort().at(-1)); assert.deepEqual([v.lista[0].dep, v.lista[0].enLista, v.lista[1].dep], ['Guatemala', true, 'Retalhuleu']); assert.ok(v.lista.every((x) => Math.abs(x.dif) >= 0.3));
+  assert.equal(vecinos(real, 'Retalhuleu', 0, 'a', dia('2026-12-23')).lista.at(-1)!.dif, -v.lista[1].dif);
   assert.equal(vecinos(real, 'San Marcos', 0, 'a', dia('2026-12-31')).lista.length, 0);
 });
 test('un monto se entiende con coma, con punto y con miles', () => {
