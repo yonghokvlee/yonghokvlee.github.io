@@ -23,15 +23,18 @@ function repartir(uno: Trozo[], altos: number[], suma: (p: number) => number, al
   for (let b = n; b > 0; b = desde[b]) sale.unshift(uno.slice(desde[b], b).reduce<Trozo[]>((t, x) => { const u = t.at(-1); if (u?.p === x.p) u.b = x.b; else t.push({ ...x }); return t; }, []));
   return sale;
 }
+/** En qué tarjeta se dejó cada tema, mientras la app siga abierta. */
+const iba: Record<string, number> = {};
 /** Un tema en tarjetas: cada una cabe en la pantalla y se pasa con un botón. Al final se contestan sus preguntas. */
-export function Leer({ alAbrir, sigue, fin, e, h, w, alto, alSalir, contestar: responder, memorizar }: { alAbrir: () => void; /** en qué pregunta quedó, si hay una parte a medias */ sigue?: string; fin?: boolean; e: Estado; h: HojaLista; w: number; /** alto de la pantalla */ alto: number; alSalir: () => void; contestar: (items: Item[]) => void; memorizar: (fichas: Item[], van: Item[]) => void }) {
+export function Leer({ alLeer, sigue, fin, e, h, w, alto, alSalir, contestar: responder, memorizar }: { /** ya se leyó, o se decidió saltarlo */ alLeer: () => void; /** en qué pregunta quedó, si hay una parte a medias */ sigue?: string; fin?: boolean; e: Estado; h: HojaLista; w: number; /** alto de la pantalla */ alto: number; alSalir: () => void; contestar: (items: Item[]) => void; memorizar: (fichas: Item[], van: Item[]) => void }) {
   const i = e.idioma, faltan = h.preguntas.filter((x) => !e.mem[x.id]), van = tanda(faltan.length ? faltan : h.preguntas), todas = van.filter(esFicha), /** las que hoy ya se supieron no se repiten al volver */ sinVer = todas.filter((x) => e.fichas?.[x.id]?.[0] !== numDia(new Date())), fichas = sinVer.length ? sinVer : todas, ya = hecha(e.mem, h), nuevo = !Object.keys(e.mem).length;
   const uno = useMemo(() => h.p.flatMap((p, k) => Array.from({ length: pedazos(p) }, (_, j): Trozo => ({ p: k, a: j, b: j + 1 }))), [h]);
-  const [altos, setAltos] = useState<Record<number, number>>({}), [titulos, setTitulos] = useState<Record<number, number>>({}), [caja, setCaja] = useState(0), [n, setN] = useState(fin ? 99 : 0), paso = useRef(0), contestar = (x: Item[]) => { if (Date.now() - paso.current > 350) responder(x); };
-  useEffect(() => alAbrir(), []);
+  const [altos, setAltos] = useState<Record<number, number>>({}), [titulos, setTitulos] = useState<Record<number, number>>({}), [caja, setCaja] = useState(0), [n, setN] = useState(fin ? 99 : iba[h.id] ?? 0), paso = useRef(0), contestar = (x: Item[]) => { if (Date.now() - paso.current > 350) { alLeer(); delete iba[h.id]; responder(x); } };
   const listo = caja > 0 && uno.every((_, k) => altos[k] !== undefined) && h.p.every((p, k) => p.k !== 'tabla' || !p.t || titulos[k] !== undefined);
   const tarjetas = useMemo(() => (listo ? repartir(uno, uno.map((_, k) => altos[k]), (p) => ENTRE[h.p[p].k] - (titulos[p] ?? 0), caja - 36) : []), [listo, uno, altos, titulos, caja, h]);
   const va = Math.min(n, Math.max(0, tarjetas.length - 1)), ultima = listo && va === tarjetas.length - 1, atras = () => (va ? setN(va - 1) : alSalir());
+  // Cuenta como leído al llegar a la última tarjeta o al saltar a las preguntas, no al abrirlo.
+  useEffect(() => { if (!listo) return; iba[h.id] = va; if (ultima) alLeer(); }, [listo, va, ultima]);
   // El botón de atrás del teléfono también regresa una tarjeta; en la primera, sale del tema.
   useAtras(va > 0, atras);
   return (
