@@ -21,6 +21,7 @@ const mio = () => D.b ? S.pilares(D.b, D.zona) : null;
 const deEl = p => p.p || S.pilares(p.b, D.zona || zona());
 const invitado = L.leerCodigo(new URLSearchParams(location.search).get("c"));
 
+history.scrollRestoration = "manual"; // Al volver a abrir, la pantalla empieza arriba.
 let ui = { v: D.b ? "hoy" : invitado ? "invita" : "inicio" }, aviso = "";
 if (D.b && invitado) ui = { v: "comp", tmp: { n: invitado.n, t: "amistad", p: invitado.p } };
 const $ = document.getElementById("app");
@@ -45,6 +46,8 @@ function leerFecha(id) {
 }
 const idiomas = () => `<div class="len">${["es", "en", "ko"].map(l => b("lang:" + l, { es: "Español", en: "English", ko: "한국어" }[l], D.lang === l ? "on" : "")).join("")}</div>`;
 const error = () => aviso ? `<p class="err" role="alert">${T().mas[aviso] || t(aviso)}</p>` : "";
+// El aviso empuja el botón: se corre la pantalla para que se sigan viendo los dos.
+const enfoca = () => { const e = $.querySelector(".form .go"); if (e && !$.querySelector(".cielo")) e.scrollIntoView({ block: "center" }); };
 // Lo escrito en los campos, para no perderlo al cambiar de idioma o leer la privacidad.
 const escrito = () => [...$.querySelectorAll("input[id],select[id],textarea[id]")].map(e => [e.id, e.value]), reponer = l => (l || []).forEach(([i, v]) => { const e = document.getElementById(i); if (e) e.value = v; });
 const nombre = q => q.n || t(q.t);
@@ -106,7 +109,7 @@ const V = {
   hoy() {
     const p = mio(), j = hoy() + (ui.man ? 1 : 0), x = L.lectura(p, j), e = S.elemT(x.hoy % 10), T1 = T();
     return `<main class="e${e}"><header class="top dia"><div class="fila"><span><b>${ui.man ? "" : t("tit_h")}</b>${ui.man ? "" : "<br>"}${fechaLarga(j)}</span>${ui.man ? b("hoyv", t("t_hoy"), "chip") : !racha(j) ? "" : `<span class="rac" data-racha="${racha(j)}">${racha(j) === 1 ? t("racha1") : t("rachan", { n: racha(j) })}</span>`}</div>
-      <div class="cab"><div><b class="num">${x.punt}</b><span class="ver"><b>${T1.vere[x.punt < 55 ? 0 : x.punt < 66 ? 1 : x.punt < 80 ? 2 : 3]}</b><small>${t("de100")}</small></span></div><button data-a="tab:yo" class="yo1" data-aha="yo">${animal(p.d % 12)}<small>${t("eres")} ${nomEst(p.d)}</small></button></div><h1>${titulo(x)}</h1><p class="lee">${T1.dia[x.dia[0]][x.dia[1]]}</p></header>
+      <div class="cab"><div><b class="num">${x.punt}</b><span class="ver"><b>${T1.vere[x.punt < 55 ? 0 : x.punt < 66 ? 1 : x.punt < 80 ? 2 : 3]}</b><small>${t("de100")}</small></span></div><button data-a="tab:yo" class="yo1" data-aha="yo">${animal(p.d % 12)}<small>${t("eres")} ${nomEst(p.d)}<span>${t("por_dia")}</span></small></button></div><h1>${titulo(x)}</h1><p class="lee">${T1.dia[x.dia[0]][x.dia[1]]}</p></header>
       <section class="areas">${L.AREAS.map(a => `<div class="ar"><div class="fila"><b>${t(a)}</b><span class="niv n${x.frase[a][0]}">${T1.niv[x.frase[a][0]]}</span></div><p>${T1.area[a][x.frase[a][0]][x.frase[a][1]]}</p></div>`).join("")}</section>
       ${ui.man ? "" : minuto(j)}
       <details><summary>${t("mas_h")}${ic("abajo")}</summary>${fortuna(p, j)}<div class="hz"><div><span class="et si">${t("haz")}</span><b>${T1.haz[x.haz]}</b></div><div><span class="et no">${t("evita")}</span><b>${T1.evita[x.evita]}</b></div></div><h2 class="et">${t("de_donde")}</h2><p class="mid">${t0("porque", { yo: T1.yo[p.d % 10][0].toLowerCase(), hoy: T1.yo[x.hoy % 10][0].toLowerCase(), rel: T1.rel[x.rel], a1: T1.animales[p.d % 12], a2: T1.animales[x.hoy % 12], rama: T1.rama[x.ramaT[0]][x.ramaT[1]] })}</p></details>
@@ -134,13 +137,13 @@ const V = {
     return `<main><header class="tit"><h1>${t("album")}: ${t("va", { n: nAlbum() })}</h1><p>${t("album_p")}</p></header><section class="grid">${Array.from({ length: 60 }, (_, k) => D.album[k] ? estampa(k, "ya") : `<span class="est hueco ${k === k0 ? "hoy" : ""}">${k + 1}</span>`).join("")}</section><section class="aj"><p>${t("comod", { n: D.racha.com })}</p>${b("tab:" + casa("album"), t("volver"), "sec")}</section>${barra()}</main>`;
   },
   quien() {
-    const p = mio(), j = hoy(), l = D.gente.map(q => ({ q, r: L.hoyCon(p, deEl(q), j) })).sort((a, z) => z.r.punt - a.r.punt);
+    const p = mio(), j = hoy(), l = D.gente.map(q => ({ q, r: { ...L.hoyCon(p, deEl(q), j), punt: L.compat(p, deEl(q)).punt } })).sort((a, z) => z.r.punt - a.r.punt);
     const va = ui.fuera ? `<p class="fuera" role="status">${t("quitada", { n: esc(nombre(ui.fuera)) })} ${b("deshacer", t("deshacer"))}</p>` : "";
-    return `<main><header class="tit"><h1>${t("quien_h")}</h1>${va}${l.length ? "" : `<p>${t("quien_p")}</p><div class="tres">${animal(p.d % 12)}<b class="q">+</b><span class="an vac">?</span></div>`}</header><section class="cer">${l.length ? `<h2>${t("hoycon")}</h2>` : ""}${l.map(({ q, r }) => fila(q, r)).join("")}${l.length > 1 ? b("grupo", T().mas.grupo, "go") : ""}${b("nuevo", t("agregar"), l.length ? "sec" : "go")}</section>${barra()}</main>`;
+    return `<main><header class="tit"><h1>${t("quien_h")}</h1>${va}${l.length ? "" : `<p>${t("quien_p")}</p><div class="tres">${animal(p.d % 12)}<b class="q">+</b><button class="an vac" data-a="nuevo" aria-label="${t("agregar")}">?</button></div>`}</header><section class="cer">${l.length ? `<h2>${t("hoycon")}</h2>` : ""}${l.map(({ q, r }) => fila(q, r)).join("")}${l.length > 1 ? b("grupo", T().mas.grupo, "go") : ""}${b("nuevo", t("agregar"), l.length ? "sec" : "go")}</section>${barra()}</main>`;
   },
   nuevo() {
     const ed = ui.ed && D.gente.find(g => g.id === ui.ed);
-    return `<main><header class="tit"><h1>${t(ed ? "corregir" : "agregar")}</h1></header><section class="form"><h2>${t("esmi")}</h2><div class="tip">${TIPOS.map(k => b("tipo:" + k, t(k), (ui.t || "pareja") === k ? "on" : "")).join("")}</div><label>${t("suNombre")}<input id="qn" maxlength="40" value="${esc(ui.n || "")}"></label><h2>${t("suFecha")}</h2>${camposFecha("q", ui.b)}${D.nom || ed ? "" : `<label>${t("nombre_si")}<input id="nom" maxlength="40" autocomplete="given-name" placeholder="${t("nombre_ph")}" value="${esc(ui.yo || "")}"></label>`}${error()}${b("guardar", t(ed ? "guardar" : "ver_c"), "go")}${ed ? b("ver:" + ed.id, t("volver"), "lk") : b("tab:quien", t("volver"), "lk")}</section>${barra()}</main>`;
+    return `<main><header class="tit"><h1>${t(ed ? "corregir" : "agregar")}</h1></header><section class="form"><h2>${t("esmi")}</h2><div class="tip">${TIPOS.map(k => b("tipo:" + k, t(k), ui.t === k ? "on" : "")).join("")}</div><label>${t("suNombre")}<input id="qn" maxlength="40" value="${esc(ui.n || "")}"></label><h2>${t("suFecha")}</h2>${camposFecha("q", ui.b)}${D.nom || ed ? "" : `<label>${t("nombre_si")}<input id="nom" maxlength="40" autocomplete="given-name" placeholder="${t("nombre_ph")}" value="${esc(ui.yo || "")}"></label>`}${error()}${b("guardar", t(ed ? "guardar" : "ver_c"), "go")}${ed ? b("ver:" + ed.id, t("volver"), "lk") : b("tab:quien", t("volver"), "lk")}</section>${barra()}</main>`;
   },
   anio() {
     const p = mio(), x = L.anual(p, ui.y), T1 = T(), [h, tx] = T1.anioRel[x.rel], M = i => T1.meses[i];
@@ -161,7 +164,7 @@ const V = {
     const p = mio(), q = ui.tmp || D.gente.find(g => g.id === ui.id), z = deEl(q), c = L.compat(p, z), h = L.hoyCon(p, z, hoy()), T1 = T(), yo = D.nom || T().mas.g_yo, su = nombre(q), dos = L.quien(p, z, ui.w || 0, T1.dos.length).map(x => [T1.dos[x.i], x.yo ? yo : su]);
     const roce = c.r === 3 || c.r === 4, tit = T1.vin[c.v][0], msg = t("msg_c", { a: D.nom || T1.animales[p.d % 12], b: su, n: c.punt, t: tit, q: dos.map(x => `${x[0]}: ${x[1] === yo ? D.nom || T1.animales[p.d % 12] : x[1]}`).join("\n"), u: WEB + "?c=" + encodeURIComponent(L.codigo(D.nom || "", p)) });
     return `<main class="e${c.banda === 2 ? 1 : c.banda ? 0 : 4}"><header class="top co"><div class="duo"><div>${animal(p.d % 12)}<span>${esc(yo)}</span></div><div><b class="num">${c.punt}</b><small>${t("de100")}</small></div><div>${animal(z.d % 12)}<span>${esc(su)}</span></div></div><h1>${tit}</h1><p>${T1.tipo[q.t][c.banda]}</p></header>${franja()}
-    <section class="hoyn"><div><b>${t("hoy_c", { n: h.punt })}</b><p>${T1.hoyc[h.banda][h.frase]}</p></div><small>${t("hoy_por")}</small></section>
+    <section class="hoyn"><small>${t("hoy_c")}</small><b>${T1.hoyc[h.banda][h.frase]}</b></section>
     <section class="fin"><a class="go wa" target="_blank" rel="noopener" href="${wa(msg)}">${ic("wa")}${t("mandar")}</a></section><section class="quienes" data-risa><h2>${t("dos_h")}</h2>${dos.map(([x, n]) => `<div class="fila"><p>${x}</p><b>${esc(n)}</b></div>`).join("")}${b("otras", t("dos_o"), "lk")}</section><section class="cres"><div><h2>${t("fluye")}</h2><p>${T1.vin[c.v][1]}</p>${roce ? "" : `<p>${T1.ramac[c.r][0]}</p>`}</div><div><h2>${t("choca")}</h2><p>${T1.vin[c.v][2]}</p>${roce ? `<p>${T1.ramac[c.r][0]}</p>` : ""}</div><div><h2>${t("tip")}</h2><p>${T1.ramac[c.r][1]}</p></div></section>
     <section class="fin">${b("salir", t("volver"), "sec")}${q.id && q.b ? b("editar", t("corregir"), "lk") : ""}${q.id ? b("quitar", ui.q ? t("borrar_ok") : t("borrar"), "lk") : ""}</section>${yut.seguir()}${barra()}</main>`;
   },
@@ -172,14 +175,14 @@ const V = {
     <details><summary>${t("elem")}${ic("abajo")}</summary><p class="mid">${t("elem_p")}</p><div class="bal">${bal.map((n, i) => `<div><span class="e${i}" style="height:${6 + n * 14}px"></span><b>${n}</b><small>${T1.elementos[i]}</small></div>`).join("")}</div>
     <div class="pil">${[["p_h", p.h], ["p_d", p.d], ["p_m", p.m], ["p_a", p.a]].filter(x => x[1] !== null).map(([k, n]) => `<div><small>${t(k)}</small><b>${S.TRONCOS[n % 10]}<br>${S.RAMAS[n % 12]}</b><small>${S.TR_KO[n % 10]}${S.RA_KO[n % 12]} · ${T1.animales[n % 12]}</small></div>`).join("")}</div></details>
     <details><summary>${t("nawal")}${ic("abajo")}</summary><p>${t("nawal_p", { n: nw.n, s: S.NAWALES[nw.s], t: T1.nawal[nw.s] })}</p><p class="mini">${t("nawal_f")}</p></details>
-    <section class="aj">${b("album", t("ver_al") + ic("sigue"), "sec")}${b("sonido", (D.mudo ? "" : "✓ ") + T().mas.sonido, "sec")}${b("pasar", T().mas.pasar + ic("sigue"), "sec")}${plug("Onda") ? b("fijar", t("widget"), "sec") : ""}${b("avisar", (D.avisa ? "✓ " : "") + t(D.avisa ? "aviso_on" : "aviso"), "sec")}${error()}${b("cambiar", t("cambiar") + ic("sigue"), "sec")}<p class="mini">${t("priv")} ${t("juego")} ${t("sobre")} ${Ads.ENCENDIDO ? t("sobre_ad") : ""} ${t("credito")}</p>${b("priv", t("priv_v"), "lk")}${(ui.q ? `<p class="err" role="alert">${t("todo_ok")}</p>` + b("todo", t("todo_si"), "sec rojo") + b("nada", t("todo_no"), "sec") : b("todo", t("borrar_todo"), "lk"))}</section>${barra()}</main>`;
+    <section class="aj">${b("album", t("ver_al") + ic("sigue"), "sec")}${b("sonido", (D.mudo ? "" : "✓ ") + T().mas.sonido, "sec")}${b("pasar", T().mas.pasar + ic("sigue"), "sec")}${plug("Onda") ? b("fijar", t("widget"), "sec") : ""}${plug("LocalNotifications") ? b("avisar", (D.avisa ? "✓ " : "") + t(D.avisa ? "aviso_on" : "aviso"), "sec") : ""}${error()}${b("cambiar", t("cambiar") + ic("sigue"), "sec")}<p class="mini">${t("priv")} ${t("juego")} ${t("sobre")} ${Ads.ENCENDIDO ? t("sobre_ad") : ""} ${t("credito")}</p>${b("priv", t("priv_v"), "lk")}${(ui.q ? `<p class="err" role="alert">${t("todo_ok")}</p>` + b("todo", t("todo_si"), "sec rojo") + b("nada", t("todo_no"), "sec") : b("todo", t("borrar_todo"), "lk"))}</section>${barra()}</main>`;
   },
 };
 const t0 = (k, v) => T()[k].replace(/\{(\w+)\}/g, (_, x) => v[x]);
 // Desde diciembre se lee el año que viene; en enero y febrero, el que empieza. El resto del año solo está en "Yo".
 const anioDe = j => { const [y, m] = S.fecha(j); return m === 12 ? y + 1 : m < 3 ? y : 0; };
 const wa = s => "https://wa.me/?text=" + encodeURIComponent(s);
-const fila = (q, r) => b("ver:" + q.id, `${animal(deEl(q).d % 12)}<span class="g"><b>${esc(nombre(q))}</b><small>${q.n ? t(q.t) + ". " : ""}${T().hoyc[r.banda][r.frase]}</small></span><span class="nn">${r.punt}<small>${t("t_hoy").toLowerCase()}</small></span>`, "per");
+const fila = (q, r) => b("ver:" + q.id, `${animal(deEl(q).d % 12)}<span class="g"><b>${esc(nombre(q))}</b><small>${q.n ? t(q.t) + ". " : ""}${T().hoyc[r.banda][r.frase]}</small></span><span class="nn">${r.punt}</span>`, "per");
 
 // Sin escribir nada salen los sueños más comunes; al escribir, solo lo que coincide.
 function lista(q) {
@@ -190,7 +193,7 @@ function lista(q) {
 }
 // "Listo" del teclado: pasa al campo que falta o toca el botón principal.
 $.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target.matches(".form input:not(#sq)")) return; e.preventDefault(); const f = [...e.target.closest(".form").querySelectorAll("input,select")].find(x => !x.value && /^[bq][dmy]$/.test(x.id)); if (f) f.focus(); else e.target.closest(".form").querySelector(".go").click(); });
-$.addEventListener("input", e => { if (e.target.id !== "sq") return; ui.q0 = e.target.value; document.getElementById("sl").innerHTML = lista(ui.q0); });
+$.addEventListener("input", e => { if (aviso && e.target.closest(".form")) { aviso = ""; $.querySelector(".err")?.remove(); } if (e.target.id !== "sq") return; ui.q0 = e.target.value; document.getElementById("sl").innerHTML = lista(ui.q0); });
 
 /* ---------- acciones ---------- */
 function draw(keep) {
@@ -238,7 +241,7 @@ const A = {
   anio() { go("anio", { y: anioDe(hoy()) || S.fecha(hoy())[0] }); }, async fijar() { if (!(await plug("Onda").fijar()).ok) { aviso = "widget_no"; draw(1); } },
   lang(l) { const e = escrito(); D.lang = l; save(); programar(); widget(); draw(1); reponer(e); },
   entrar() {
-    const f = leerFecha("b"), nom = document.getElementById("nom")?.value.trim(); if (nom !== undefined) D.nom = nom; if (f.e) { aviso = f.e; const v = ["d", "m", "y"].map(k => document.getElementById("b" + k).value); draw(1); ["d", "m", "y"].forEach((k, i) => document.getElementById("b" + k).value = v[i]); return; }
+    const f = leerFecha("b"), nom = document.getElementById("nom")?.value.trim(); if (nom !== undefined) D.nom = nom; if (f.e) { aviso = f.e; const v = ["d", "m", "y"].map(k => document.getElementById("b" + k).value); draw(1); ["d", "m", "y"].forEach((k, i) => document.getElementById("b" + k).value = v[i]); return enfoca(); }
     const h = document.getElementById("bh")?.value; D.b = { ...f, h: h ? +h : null }; D.soy = 1; D.zona = zona(); D.primero = D.primero || hoy();
     if (ui.v === "invita") { const q = { id: Date.now(), n: invitado.n || "?", t: "amistad", p: invitado.p }; D.gente.push(q); save(); return go("comp", { id: q.id }); }
     save(); programar(); widget(); go("hoy");
@@ -248,8 +251,8 @@ const A = {
   tab(v) { go(v); }, nuevo() { go("nuevo"); },
   tipo(k) { ui.n = document.getElementById("qn").value; ui.yo = document.getElementById("nom")?.value; const g = x => +document.getElementById("q" + x).value || ""; ui.b = { d: g("d"), m: g("m"), y: g("y") }; ui.t = k; draw(1); },
   guardar() {
-    const f = leerFecha("q"), n = document.getElementById("qn").value.trim(); if (f.e) { A.tipo(ui.t || "pareja"); aviso = f.e; return draw(1); }
-    const q = { id: ui.ed || Date.now(), n, t: ui.t || "pareja", b: { ...f, h: null } }; D.nom = D.nom || document.getElementById("nom")?.value.trim(); if (ui.ed) D.gente = D.gente.map(g => g.id === ui.ed ? q : g); else D.gente.push(q); save(); go("comp", { id: q.id });
+    const f = leerFecha("q"), n = document.getElementById("qn").value.trim(); const e = f.e || (ui.t ? "" : "sin_t"); if (e) { A.tipo(ui.t); aviso = e; draw(1); return enfoca(); }
+    const q = { id: ui.ed || Date.now(), n, t: ui.t, b: { ...f, h: null } }; D.nom = D.nom || document.getElementById("nom")?.value.trim(); if (ui.ed) D.gente = D.gente.map(g => g.id === ui.ed ? q : g); else D.gente.push(q); save(); go("comp", { id: q.id });
   },
   sueno(id) { go("sueno", { id, mas: ui.mas, q0: ui.q0 }); }, smas() { ui.mas = 1; draw(1); }, async cerrars() { const { mas, q0 } = ui; await pausa(); go("suenos", { mas, q0 }); },
   editar() { const q = D.gente.find(g => g.id === ui.id); go("nuevo", { ed: q.id, n: q.n, t: q.t, b: q.b }); }, deshacer() { D.gente.push(ui.fuera); save(); go("quien"); },

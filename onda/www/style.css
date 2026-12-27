@@ -158,3 +158,9 @@ textarea{width:100%;font:15px/1.4 ui-monospace,monospace;border:1px solid var(--
 #metas .come::before{inset:-3px;border:3px dashed var(--tinta)}
 .cal button:not(.si):not(.on){color:var(--k)}.esq>button{flex:none}
 @media (max-width:340px){.alb .dos{grid-template-columns:minmax(0,1fr)}}
+.yo1 small span{display:block;font-size:14px;opacity:.8}.j2 .yo1 small span,.j3 .yo1 small span{display:none}
+.hoyn small{margin:0;font-size:15px}.hoyn b{display:block}
+button.vac{border-radius:0}.cal .si.on{box-shadow:none;background:radial-gradient(circle,#16181A 0 17px,#A9CDBD 17.7px 21px,#0000 21.7px)}
+.riv p{height:68px;display:grid;align-items:center;line-height:1.28}
+#tab>svg text{font-size:4.4px;text-anchor:middle;fill:var(--g)}
+.tresr>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;align-items:center;min-height:84px;border-top:1px solid var(--l);padding:10px 0}.tresr p{font-size:18px;line-height:1.4}.tresr .palos{justify-content:center}.cam{display:flex;align-items:center;justify-content:center}.cam .fi{position:relative;margin:0 -5px}.cas{width:14px;height:14px;border:1px solid var(--tinta);border-radius:50%;margin:0 4px}
