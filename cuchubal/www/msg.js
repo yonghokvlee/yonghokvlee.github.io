@@ -107,10 +107,12 @@ export function sheetText(g, t, names = true) {
 /** Lo que acompaña a la imagen: solo lo principal, porque la imagen ya trae la lista y los avisos. */
 export const caption = (g, t) => [`*${g.name}*`, finished(g) ? t.end : `${t.getsLine(receiver(g).name, money(pot(g)), day(g, g.round, t))}. ${pone(g, t)}.`, g.how && !(finished(g) && enPaz(g)) && `${t.payTo}: ${g.how}`].filter(Boolean).join("\n");
 /** Recordatorio para una persona: lo vencido por un lado y, si todavía no vence, la próxima cuota aparte. */
+/** "la Mari" se saluda "Hola, Mari". */
+const saludo = (n, t) => (t.loc.startsWith("es") ? n.replace(/^(?:la|el)\s+(?=\p{L})/u, "") : n);
 export function remindText(g, id, t) {
-  const p = person(g, id), d = debts(g).find(x => x.p.id === id), n = finished(g) ? 0 : daysLeft(g), falta = finished(g) ? 0 : lack(g, id), L = [], long = { day: "numeric", month: "long" };
+  const p = { ...person(g, id) }, yo = person(g, id); p.name = saludo(p.name, t); const d = debts(g).find(x => x.p.id === id), n = finished(g) ? 0 : daysLeft(g), falta = finished(g) ? 0 : lack(g, id), L = [], long = { day: "numeric", month: "long" };
   if (avisado(g, id)) return [t.ask.conf(p.name, money(dicho(g, id)), g.name), g.how && `${t.payTo}: ${g.how}`, t.ask.bye].filter(Boolean).join("\n");
-  if (!d) L.push(t.ask[falta && receiver(g) === p ? "self" : n > 0 ? "before" : n ? "late" : "today"](p.name, money(falta), g.name, falta ? day(g, g.round, t, long) : "", receiver(g) === p ? (n < 0 ? 1 : "") : falta && !receiver(g).yo ? receiver(g).name : ""));
+  if (!d) L.push(t.ask[falta && receiver(g) === yo ? "self" : n > 0 ? "before" : n ? "late" : "today"](p.name, money(falta), g.name, falta ? day(g, g.round, t, long) : "", receiver(g) === yo ? (n < 0 ? 1 : "") : falta && !receiver(g).yo ? receiver(g).name : ""));
   else {
     L.push(t.ask.old(p.name, money(d.a + (n <= 0 ? falta : 0)), g.name));
     for (const { r, a } of d.rounds) { const w = owedTo(g, r, id); L.push(`${r < (g.from || 0) ? (poniendose(g, d) ? t.nuevoDebe(money(a)) : `${t.before}: ${money(a)}`) : `${day(g, r, t)}: ${money(a)}`}${w ? `, ${w.yo ? t.aMi : t.forWho(w.name)}` : w === null ? `, ${t.iCovered}` : ""}`); }
@@ -118,8 +120,8 @@ export function remindText(g, id, t) {
   }
   if (falta && !d && shares(g, id) > 1) L.push(t.varios(shares(g, id), money(due(g, id))));
   if (falta && put(g, id)) L.push(t.ask.part(money(put(g, id))));
-  if (d && !finished(g) && receiver(g) === p) L.push(t.ask.gets(money(pot(g)), day(g, g.round, t)));
-  for (const x of shorts(g)) if (x.p === p) L.push(t.ask.mine(money(x.a), day(g, x.r, t)));
+  if (d && !finished(g) && receiver(g) === yo) L.push(t.ask.gets(money(pot(g)), day(g, g.round, t)));
+  for (const x of shorts(g)) if (x.p === yo) L.push(t.ask.mine(money(x.a), day(g, x.r, t)));
   for (const h of porDevolver(g)) for (const x of resta(h).de) if (x.id === id) L.push(t.leDevuelve(money(x.a), person(g, h.id).name));
   if (g.how) L.push(`${t.payTo}: ${g.how}`);
   L.push(t.ask.bye); return L.join("\n");
@@ -137,7 +139,7 @@ export function accountText(g, id, t) {
   for (const h of g.hechos || []) if ((h.c === "salida" || h.c === "sobra") && h.id === id && h.a) { if (resta(h).a) L.push((h.c === "sobra" ? t.acctSobra : t.acctSale)(money(resta(h).a))); } else if (h.c === "devuelto" && h.id === id) L.push(t.devuelto(money(h.a), corta(h.at, t))); else if (h.c === "salida" && resta(h).de.some(x => x.id === id)) L.push(t.leDevuelve(money(h.de.find(x => x.id === id).a), person(g, h.id).name)); else if (h.dev && h.de === id) L.push(t.devuelto(money(h.dev), corta(h.at, t))); else if (h.mio && !h.ok && h.id === id) L.push(t.meDebe(money(debeme(h)), person(g, h.de).name)); else if (h.dev && !h.mio && h.id === id) L.push(t.leDio(money(h.dev), person(g, h.de).name));
   for (const r of sinPagar(g, id)) L.push(t.noPuso(day(g, r, t)));
   for (const h of g.hechos || []) if (h.c === "relevo" && h.de === id) { if (h.antes) L.push(t.antesPuso(money(h.antes))); L.push(t.hRelevo(p.name, person(g, h.id).name, day(g, h.r, t))); }
-  const debe = debts(g).find(x => x.p.id === id)?.a || 0; if (debe) L.push(`${t.acctTotal(money(debe + (!finished(g) && daysLeft(g) <= 0 ? lack(g, id) : 0)))}.`);
+  const debe = debts(g).find(x => x.p.id === id)?.a || 0; if (debe) L.push(`${!finished(g) && daysLeft(g) > 0 && lack(g, id) ? t.acctVencido(money(debe)) : t.acctTotal(money(debe + (finished(g) ? 0 : lack(g, id))))}.`);
   if (avisado(g, id)) L.push(t.acctConf);
   if (!p.yo) L.push(t.acctBye); return L.join("\n");
 }

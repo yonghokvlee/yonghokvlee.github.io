@@ -342,3 +342,12 @@ test("octava ronda: reglas, encargados, cuota corregida y quién devolvió", () 
   const h = mk(["Ana", "Beto", "Caro", "Dany"]); for (const p of h.people) L.toggle(h, p.id); L.close(h, 400); L.retirar(h, "p3"); L.devolver(h, L.porDevolver(h)[0], ["p0"], false); assert.match(hechoText(h, h.hechos.at(-1), es), /^Ana: ya le devolvió Q100 a Dany/);
   const m = mk(); L.toggle(m, "p0"); L.close(m, 200); eq([L.owedTo(m, 0, "p1")?.name, L.covered(m, 0)], ["Ana", 100]); // puso solo una parte: lo demás se le debe a quien recibió
 });
+test("novena ronda: nombres que son meses, cuotas contadas y listas a medio camino", () => {
+  const r = readList("Oficina Q300\nquincenal\n1 Edgar ✅\n2 Walter\n3 Tere\n4 Julio debe Q300", now); eq(names(r), ["Edgar", "Walter", "Tere", "Julio"]);
+  eq(readList("Q100 semanal\n- Rosa pagado\n- Rosa pendiente\n- Pedro", now).rows.map(x => [x.name, x.paid]), [["Rosa", true], ["Rosa", false], ["Pedro", false]]);
+  const m = readList("Familia Q1,000 mensual\n1. Lety noviembre\n2. Carlos diciembre\n3. Karla enero", now); eq([names(m), m.start.slice(5)], [["Lety", "Carlos", "Karla"], "11-30"]);
+  const c = readList("Q300 quincenal\n1. Ana pagó 2\n2. Beto pagó 2 cuotas\n3. Caro pagó 100", now); eq(c.rows.map(x => [x.name, x.part]), [["Ana", 600], ["Beto", 600], ["Caro", 100]]);
+  const v = readList("Cuchubal del comedor, Q200 cada sábado, vamos por el turno 3\n1. Ana\n2. Beto\n3. Caro\n4. Dany", now); eq([v.name, v.turn, L.daysBetween(now, L.turnDate({ start: v.start, freq: "s" }, 2)) < 7], ["Cuchubal del comedor", 2, true]);
+  eq([L.toNumber("1234.567"), L.toNumber("1.234"), L.toNumber("1,500")], [1234.56, 1234, 1500]);
+  const g = mk(); L.setFee(g, 200, "sigue"); L.setFee(g, 100, "sigue"); eq(g.antes, []);
+});
