@@ -273,6 +273,15 @@ await Promise.all([
     await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Wendy viernes 7 gel 125'); await p.fill('[data-m=tel]', '5512 34'); assert.match(await p.innerText('.accion'), /tiene 6 cifras/); await p.click('.accion .fuerte'); await p.waitForTimeout(80); s = await p.lee();
     await p.click('[data-a=mes]'); assert.notEqual(await p.getAttribute(`.mes [data-d="${s.cit.at(-1).d}"] i`, 'style'), 'width:0%');
   }),
+  caso('una línea con «cada 15 días», con la zona o con «la del 14»; lo escrito no se borra al minuto y quien no llegó no tiene próxima', async () => {
+    const p = await abre({ vacia: true }), ap = async t => { await p.click('footer [data-a=nueva]'); await p.fill('#nom', t); await p.click('.accion .fuerte'); await p.waitForTimeout(80); };
+    await p.click('[data-a=paso]'); for (const q of ['unas', 'cabello', 'pestanas']) await p.click(`[data-a=oficio][data-v=${q}]`); await p.click('[data-a=empezar]');
+    await p.fill('#frase1', 'Dulce lunes 5:30 gel 80 cada 15 dias'); await p.clock.runFor(61000); assert.equal(await p.inputValue('#frase1'), 'Dulce lunes 5:30 gel 80 cada 15 dias'); await p.click('[data-a=frase1]'); await p.waitForTimeout(80);
+    let s = await p.lee(); assert.deepEqual([s.cit.length, s.cit[0].h, s.cit[0].q], [4, 1050, 80]); assert.equal(new Set(s.cit.map(c => c.cli)).size, 1); assert.equal((new Date(s.cit[1].d) - new Date(s.cit[0].d)) / 864e5, 14);
+    await ap('doña Mirna viernes 10 am manicure 75 zona 11 casa'); s = await p.lee(); assert.deepEqual([s.cit.at(-1).h, s.cit.at(-1).q, s.cit.at(-1).nota], [600, 75, 'Zona 11 casa']);
+    await ap('Yeni la del 14 lunes 3 corte'); s = await p.lee(); assert.equal(s.cli.at(-1).n, 'Yeni la del 14');
+    await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Maria martes 5 pestañas 150'); await p.press('#nom', 'Enter'); assert.equal((await p.lee()).cit.length, s.cit.length); await p.click('[data-a=srvCual]'); await p.click('.accion .fuerte'); await p.waitForTimeout(80); s = await p.lee(); assert.deepEqual([s.cit.at(-1).srv.length, s.cit.at(-1).nota, s.cit.at(-1).q], [1, '', 150]);
+  }),
   caso('con la hora tocada «Pedro Domingo» es un apellido, y un 20 al final es el precio', async () => {
     const p = await abre({ vacia: true }); await p.click('[data-a=paso]'); await p.click('[data-a=oficio][data-v=unas]'); await p.click('[data-a=empezar]');
     await p.click('footer [data-a=nueva]'); await p.click('.hr >> nth=5'); await p.fill('#nom', 'Pedro Domingo'); await p.click('.accion [data-a=guardar]'); await p.waitForTimeout(80); let s = await p.lee(); assert.equal(s.cli[0].n, 'Pedro Domingo'); assert.notEqual(new Date(s.cit[0].d + 'T12:00').getDay(), 0);

@@ -149,6 +149,15 @@ export function apunte(s, txt, conApodo) {
   saca(/\s((?:rest[ao]n?|faltan?|debe|owes|pendiente|balance) (?:q\.? ?|\$ ?)?\d[\d.,]*)(?=\s|$)/gi, z => /debe|owes/i.test(z) && !/\b(dep|antic|abon|adelant|dej|left|paid|pag)/i.test(txt) ? z.trim() : ''); // la app no lleva deudas, pero tampoco borra lo que se escribió
   const quitar = s.srv.find(v => !v.off && /^(retiro|quitar|remov|soak)|제거/.test(normal(v.n))); if (quitar) q = q.replace(/(?<=\p{L}[^]*\s)(?:para )?(?:retir[oa]r?|quitar(?:le|se)?|removal|soak.?off)(?: (?:(?:de|el|las?|los) )?(?!(?:y|and|con|with) )(\p{L}+))?(?=\s|$)/iu, (m, z) => { if (z) nota.push(m); return quitar.n; });
   if (!quitar) saca(/(?<=\s)((?:gel |acrylics? )?(?:removal|soak.?off))(?=[\s,]|$)/giu, z => z); if (!quitar) saca(/(?<=\s)((?:quitar|quitado|retir[oa]r?|remove|removal)(?: (?:de|el|la|las))*(?: (?!y )\p{L}+)?)/giu, z => z);
+  if (conApodo) {
+    const nu = { una: 1, un: 1, one: 1, dos: 2, two: 2, other: 2, tres: 3, three: 3, quince: 15, ocho: 8, cuatro: 4, four: 4 }, sem = (n, u) => { n = n ? nu[n] || +n || 0 : 1; return /^(mes|month|달)/.test(u) ? n * 4 : /^(d|일)/.test(u) ? Math.round(n / 7) : /^quin/.test(u) ? 2 : n; }, pon = (n, u) => m => { const k = sem(n, u); if (k > 0 && k < 5) r.rep = k; else nota.push(m.trim()); return ' '; };
+    q = q.replace(/\s(?:cada|every) (?:(una?|dos|tres|cuatro|ocho|quince|one|two|three|four|other|\d{1,2}) )?(semanas?|d[ií]as|mes(?:es)?|quincena|weeks?|days|months?)(?=[\s,]|$)/iu, (m, n, u) => pon(n && plano(n), plano(u))(m))
+      .replace(/\s(semanal|quincenal|mensual|weekly|biweekly|monthly)(?:mente)?(?=[\s,]|$)/iu, (m, w) => { r.rep = /^(quin|bi)/i.test(w) ? 2 : /^m/i.test(w) ? 4 : 1; return ' '; })
+      .replace(/\s(?:cada|todos los|every( other)?) (?=(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)(?:\s|$))/iu, (m, o) => { r.rep = o ? 2 : 1; return ' '; })
+      .replace(/\s(\d)주(?:마다|에 ?한 ?번)(?=\s|$)/u, (m, n) => pon(n, '주')(m)).replace(/\s(매주|격주(?:로)?|매달|매월)(?=\s|$)/u, (m, w) => { r.rep = w === '매주' ? 1 : w[0] === '격' ? 2 : 4; return ' '; });
+    q = q.replace(/^((?:\p{L}[\p{L}.]*\s+){1,3})((?:la|el) del? (?:la |apartamento |apto\.? )?\d{1,3})(?=\s|$)/iu, (m, a, z) => (r.apodo = ` ${z}`, a));
+  }
+  saca(/(?<=\p{L}[^]*\s)((?:en (?:la )?|de la )?(?:zona|apto\.?|apartamento|lote|apt\.?) ?#?\d{1,3}(?:,? (?:casa|colonia|col\.|apto\.?|apartamento|lote)(?: (?:\d{1,3}|\p{L}+)){0,2}(?=\s*(?:,|$)))?)(?=[\s,]|$)/giu, z => z);
   if (conApodo) q = q.replace(/^((?:\p{L}[\p{L}.]*\s+){1,5})\(((?:(?:la|el) )?\p{Lu}\p{Ll}{1,14})\)(?=\s|$)/u, (m, a, z) => esSrv(z) || queDia(plano(z)) >= 0 || equipo(s).some(e => normal(e.n) === plano(z)) ? m : (r.apodo = ` (${z})`, a));
   saca(/\(([^)]{2,80})\)/g, z => plano(z).length ? z : '');
   saca(/(?<=\s)(?:paid |pag[oó] |dej[oó] )?(?:q\.? ?|\$ ?)?(\d[\d.,]*) (?:deposit|dep|de anticipo|de adelanto|adelanto)(?: paid)?(?=\s*(?:,|$)|\s+[^\d\sq$₩])/giu, z => { r.ant = plata(z); return ''; });
