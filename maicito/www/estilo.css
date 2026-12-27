@@ -164,11 +164,11 @@ details.nota summary { cursor: pointer; text-decoration: underline; text-underli
 .ida { background: var(--tinta); box-shadow: none; } .ida img { opacity: .2 !important; filter: grayscale(1); } .l1 .ida { background: #1D1916; }
 .hoja { overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; } .hoja > .texto, .hoja > .figs, .hoja > .reglas2, .hoja > .btn, .hoja > .fila { flex-shrink: 0; }
 .aqui .sale { flex: none; text-align: left; } .aqui .chica b { display: grid; place-items: center; height: 100%; font: 400 34px/1 var(--t); } .btn.rojo.ya { animation: late 1s ease-in-out infinite; } .btn:disabled { opacity: .4; }
-.aqui.quieto .sale { display: none; }
-.aqui.quieto .cas small { display: none; }
 .sale u { font-size: 14px; font-weight: 600; text-underline-offset: 3px; } .aqui .c25 .cas { font-size: min(26px, 9.5cqh); } .aqui.quieto [data-a="dichos"] { display: none; }
 .medio .fila.ligas { flex-wrap: wrap; justify-content: center; gap: 0 10px; } .menos { font: 700 24px/1 var(--s); margin-right: -10px; } .puestos .van { margin-left: auto; }
 .marco .cas small { font-size: min(13px, 5cqh); }
 @media (max-height: 690px) { .casa .fila .btn small { display: none; } }
 @media (max-height: 600px) { .casa .letrero p { display: none; } }
 @media (max-height: 600px) { .medio .fila.ligas { gap: 0 4px; margin-inline: -14px; } .medio .fila.ligas .liga { font-size: 14px; padding-inline: 6px; } }
+.reglas2 li > b { display: grid; place-items: center; border: 2.5px solid var(--tinta); border-radius: 50%; font: 400 22px/1 var(--t); }
+.aqui.quieto .sale { --alto: 54px; } .aqui.quieto .sale u, .aqui.quieto .sale .nom + div { display: none; } .aqui.quieto .sale .nom { font-size: 24px; } .aqui.quieto .chica b { font-size: 22px; }
