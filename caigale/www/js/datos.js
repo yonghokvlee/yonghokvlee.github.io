@@ -46,7 +46,7 @@
     var p, x = llanoN(r.n);
     if (r.g && (p = f.inv.filter(function (i) { return i.g === r.g; })[0])) return p;
     if (!x) return null;
-    p = f.inv.filter(function (i) { return llanoN(i.n) === x && !(i.g && r.g); }); if (p.length === 1) return p[0];
+    p = f.inv.filter(function (i) { return llanoN(i.n) === x && !(i.g && r.g); }); if (p.length === 1) return p[0]; if (p.length > 1) return null;
     p = f.inv.filter(function (i) { return i.r === '?' && parecido(i.n, r.n); });
     return p.length === 1 ? p[0] : null;
   }
@@ -76,7 +76,7 @@
   function anota(f, r, p) {
     if (p !== 0) p = p || quien(f, r); if (p && r.enlace !== undefined && r.g && p.g === r.g && r.ts && p.ts && r.ts < p.ts) return null;
     if (!p) { p = { id: Enlace.id(6) }; f.inv.push(p); }
-    if (r.g) p.g = r.g; if (!p.n || r.n.length >= p.n.length) p.n = r.n; var o = junta(p.r && p.r !== '?' ? p : null, r); p.r = o.r; p.a = o.a; p.k = o.k; p.u = o.u; p.t = o.t; p.nota = o.nota; if (r.ts) p.ts = r.ts; if (vieja(f, r) && r.r !== 'no') p.viejo = true; else delete p.viejo; delete p.man;
+    if (r.g) p.g = r.g; if (!p.n || (r.n.length > p.n.length && llanoN(r.n) !== llanoN(p.n))) p.n = r.n; var o = junta(p.r && p.r !== '?' ? p : null, r); p.r = o.r; p.a = o.a; p.k = o.k; p.u = o.u; p.t = o.t; p.nota = o.nota; if (r.ts) p.ts = r.ts; if (vieja(f, r) && r.r !== 'no') p.viejo = true; else delete p.viejo; delete p.man;
     return p;
   }
   raiz.Datos = { todo: todo, guarda: guarda, foto: foto, mia: mia, una: una, cuenta: cuenta, cosas: cosas, pone_al_dia: pone_al_dia, borrador: borrador, parecido: parecido, quien: quien, anota: anota, junta: junta, posibles: posibles, firma: firma, igual: igual };
