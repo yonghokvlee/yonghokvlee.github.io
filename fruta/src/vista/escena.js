@@ -193,7 +193,7 @@ export class Escena {
     const t = new Text({ text: txt, style: { fontFamily: this.op.letra || 'Titulo', fontSize: tam, fill: color, stroke: { color: borde, width: tam * 0.2, join: 'round' }, align: 'center', wordWrap: !!ancho, wordWrapWidth: ancho || 100, lineHeight: tam * 1.05 }, resolution: 2 });
     const mitad = this.vw / Math.max(this.cam.z, this.cam.tz) / 2 - t.width * 0.56 - 12; if (mitad < 0) t.scale.set((this.vw / Math.max(this.cam.z, this.cam.tz) - 40) / (t.width * 1.12)); x = mitad > 0 ? Math.max(this.cam.x - mitad, Math.min(this.cam.x + mitad, x)) : this.cam.x;
     for (let i = 0; i < 6 && this.textos.some((q) => q.vida < q.d * 0.8 && Math.abs(q.t.x - x) < (q.t.width + t.width) / 2 && Math.abs(q.t.y - y) < (q.t.height + t.height) * 0.42); i++) y -= tam * 0.9; // dos letreros no se enciman
-    const s0 = t.scale.x; t.anchor.set(0.5); t.position.set(x, y); this.cTexto.addChild(t); this.textos.push({ t, s0, vida: 0, d, y, rot: (Math.random() - 0.5) * 0.2 });
+    const s0 = t.scale.x; t.anchor.set(0.5); t.position.set(x, y); this.cTexto.addChild(t); this.textos.push({ t, s0, tam, vida: 0, d, y, rot: (Math.random() - 0.5) * 0.2 });
   }
   reaccionar(r, d) { this.reaccion = r; this.tr = 0; this.dr = d; }
   // ---- cada cuadro ----

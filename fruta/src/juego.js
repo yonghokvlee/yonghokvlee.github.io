@@ -123,7 +123,7 @@ export class Juego {
     const m = this.m; let dt = this.pausa ? 0 : dtReal;
     if (this.tLento > 0) { this.tLento -= dtReal; dt *= this.lento; }
     if (this.congela > 0) { this.congela -= dtReal; dt = 0; }
-    const ent = this.control.leer(); if (this.fin || this.ui.hablo) { ent.x = 0; ent.salto = false; } if (this.pideTuca) ent.rescate = 1; else if (this.pideJugo || this.control.teclas.has('e')) ent.rescate = 2;
+    const ent = this.control.leer(); if (this.fin > 0.9 && ent.salto && !this.mostro && !this.pausa) this.fin = 2.61; /* un toque pasa de la celebración al resultado */ if (this.fin || this.ui.hablo) { ent.x = 0; ent.salto = false; } if (this.pideTuca) ent.rescate = 1; else if (this.pideJugo || this.control.teclas.has('e')) ent.rescate = 2;
     // Al pasar frente a la puerta que sigue, se detiene un momento: así se ve el botón de entrar.
     if (m.nivel.tipo === 'mapa' && !this.pausa) {
       const s = siguiente(`r${m.nivel.region}a0`), d = s && this.frente !== s && m.nivel.puertas.find((q) => q.destino === s);
@@ -218,12 +218,12 @@ export class Juego {
       case 'remate': if ((G.vistos.remate = (G.vistos.remate || 0) + 1) <= 4) this.ui.nota(L.x.remate(v.n)); break;
       case 'jugoLleno': son('hoja', { v: 0.9, tono: 5 }); break;
       case 'frenesi': son('secreto', { v: 0.8, tono: 4 }); son(`voz_${animal}_yupi`, { v: 1, espera: 0.1 }); if (!m.nivel.ritmo) acelerar(1.16); e.cam.tz = 0.84; e.cam.vel = 5; e.cam.golpe = 1; this.congela = 0.12; this.camaraLenta(0.3, 0.35); e.reaccionar('fiesta', 9); this.ui.grito(L.x.frenesis[(v.z || 1) - 1]); e.estallido('estrella', v.x, v.y, 34, 760, { color: 0xffe14d, d: 0.9, e0: 1.5, roce: 1.6 }); break;
-      case 'frenesiFin': acelerar(1); if (!this.fin) e.cam.tz = 1; e.reaccion = null; if (v.n > 2 && !m.terminado) { son('pedido_si', { v: 0.8 }); this.ui.cEl.style.opacity = 0; this.ui.hudEl.querySelector('.grito')?.remove(); e.letrero(L.x.deUnJalon(v.n), j.x, j.y - 170, { tam: 50, color: 0xffe14d, d: 1.5 }); } break;
+      case 'frenesiFin': acelerar(1); if (!this.fin) e.cam.tz = 1; e.reaccion = null; if (v.n > 2 && !m.terminado && !['viene', 'esta'].includes(m.pin?.est) && !e.textos.some((o) => o.d - o.vida > 0.3 && o.tam > 40)) { son('pedido_si', { v: 0.8 }); this.ui.cEl.style.opacity = 0; this.ui.hudEl.querySelector('.grito')?.remove(); e.letrero(L.x.deUnJalon(v.n), j.x, j.y - 170, { tam: 50, color: 0xffe14d, d: 1.5 }); } break;
       case 'boing': son('salto', { v: 0.9, tono: 2 }); son('puaj', { v: 0.45, tono: 8 }); nota(m.combo); e.estallido('gota', v.x, v.y, 10, 420, { color: JUGO[v.verdura] || 0x6fbf4a, g: 900, d: 0.6 }); e.cam.golpe = 0.6; this.huye(v); break;
       case 'sudor': son('sudor', { v: 0.35 }); break;
       case 'puaj': {
         const t = L.puaj[v.verdura] || L.puaj.pepino; son('mordida', { v: 0.7 }); son('puaj', { v: 0.8, espera: 0.08 }); son(`voz_${animal}_puaj`, { v: 0.8, espera: 0.15 });
-        e.reaccionar('puaj', 1.1); this.mostrarCara('puaj', 0x8fbf4a, 1.25); if (!m.terminado) e.letrero(t[Math.min(v.seguidas - 1, t.length - 1)], v.x, v.y - 70, { tam: 25, color: 0xfff4dc, d: 1.7, ancho: 330 }); e.estallido('gota', v.x, v.y, 14, 330, { color: JUGO[v.verdura] || 0x6fbf4a, g: 900, d: 0.7 }); e.cam.golpe = 0.9; this.congela = 0.08; if (v.verdura === 'pepino') son('resbala', { v: 0.6, espera: 0.4 }); this.huye(v); agachar(0.8); break; }
+        e.reaccionar('puaj', 1.1); this.mostrarCara('puaj', 0x8fbf4a, 1.25); const van = G.vistos.puaj || 0; if (van < 2 && !m.terminado) { G.vistos.puaj = van + 1; this.ui.nota(L.x.verduraNo, true); } /* las dos primeras veces se explica; el chiste, después */ else if (!m.terminado) e.letrero(t[Math.min(v.seguidas - 1, t.length - 1)], v.x, v.y - 70, { tam: 25, color: 0xfff4dc, d: 1.7, ancho: 330 }); e.estallido('gota', v.x, v.y, 14, 330, { color: JUGO[v.verdura] || 0x6fbf4a, g: 900, d: 0.7 }); e.cam.golpe = 0.9; this.congela = 0.08; if (v.verdura === 'pepino') son('resbala', { v: 0.6, espera: 0.4 }); this.huye(v); agachar(0.8); break; }
       case 'golpe': son(`voz_${animal}_uy`, { v: 0.9 }); e.reaccionar('golpe', 1); e.cam.golpe = 1; this.congela = 0.07; break;
       case 'pisoton': son('pluc1', { tono: -5 }); son('puaj', { v: 0.4, tono: 6 }); nota(m.combo); e.letrero('+200', v.x, v.y - 90, { tam: 32 }); e.estallido('gota', v.x, v.y - 30, 10, 300, { color: 0x6fbf4a, g: 900, d: 0.6 }); e.vGiro = j.mira * 12; break;
       case 'cocazo': son('coco_golpe'); e.letrero(`${L.poc} +300`, v.a.x, v.a.y - 100, { tam: 36, color: 0xffe14d }); e.estallido('estrella', v.a.x, v.a.y - 70, 9, 300, { color: 0xffe14d, d: 0.6 }); break;
