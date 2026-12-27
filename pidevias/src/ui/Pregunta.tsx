@@ -71,7 +71,7 @@ export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, corregi
 export function Respuesta({ it, i, t = 17, c = C.tinta }: { it: Item; i: Idioma; t?: number; c?: string }) { const es = correcta(it, 'es'), otra = correcta(it, i); return <View><Tx t={t} p="g" c={c} style={{ lineHeight: t * 1.32 }}>{es}</Tx>{otra !== es && <Tx t={t - 2} p="m" c={c} style={{ lineHeight: (t - 2) * 1.35 }}>{otra}</Tx>}</View>; }
 /** Lo que se preguntó, en español como en el examen, y debajo la traducción. */
 /** Con traducción va la frase original, para que las dos digan lo mismo. */
-export const Enunciado = ({ it, i, otra }: { it: Item; i: Idioma; otra?: boolean }) => <View><Tx t={15} c={C.gris}>{enunciado(it, 'es', otra && i === 'es')}</Tx>{i !== 'es' && <Tx t={14.5} c={C.gris}>{enunciado(it, i)}</Tx>}</View>;
+export const Enunciado = ({ it, i, otra }: { it: Item; i: Idioma; otra?: boolean }) => <View><Tx t={15.5}>{enunciado(it, 'es', otra && i === 'es')}</Tx>{i !== 'es' && <Tx t={14.5} c={C.gris}>{enunciado(it, i)}</Tx>}</View>;
 /** Lo que la persona escogió, en palabras. */
 export const elegida = (it: Item, d: Dicho, i: Idioma): string | null => (it.f === 'texto' ? it.txt[i][1][d as number] ?? null : it.f === 'senal' ? (typeof d === 'number' ? MANDA[it.senal]?.[i][d] ?? null : senal(d as string)?.n[i] ?? null) : it.f === 'velo' ? `${d} km/h` : null);
 /** La explicación que sale al contestar. */

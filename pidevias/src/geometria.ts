@@ -17,7 +17,7 @@ export function camino(e: Escena, v: Auto): Punto[] {
     if (v.id === 'B') return [...arco(180, 180, 54, 196, 60, 14, -1).map((p) => ({ ...p, g: p.g })), ...recta({ x: 216, y: 210, g: 90 }, { x: 440, y: 204, g: 90 }, 10)].map((p) => girar(p, g - 90));
     return [...recta({ x: 204, y: 268 + largo / 2, g: 0 }, { x: 204, y: 236, g: 0 }, 6), ...arco(180, 180, 54, 64, -64, 14, -1), ...recta({ x: 204, y: 130, g: 0 }, { x: 204, y: -70, g: 0 }, 10)].map((p) => girar(p, g));
   }
-  const dx = v.k === 'bici' ? 13 : 0, y0 = v.k === 'bici' ? 262 : 256 + largo / 2, sale = { x: 204 + dx, y: y0, g: 0 };
+  const /* junto a una bici, el carro se arrima al centro para que no se encimen */ junto = v.k !== 'bici' && e.autos.some((o) => o.k === 'bici' && o.de === v.de), dx = v.k === 'bici' ? 18 : junto ? -6 : 0, y0 = v.k === 'bici' ? 262 : 256 + largo / 2, sale = { x: 204 + dx, y: y0, g: 0 };
   const p = hacia === 3 ? [...recta(sale, { x: 204, y: 232, g: 0 }, 8), ...arco(232, 232, 28, 180, 270, 10, 1).map((q) => ({ ...q, g: q.g - 180 - 180 })), ...recta({ x: 232, y: 204, g: 90 }, { x: 440, y: 204, g: 90 }, 12)]
     : hacia === 1 ? [...recta(sale, { x: 204, y: 204, g: 0 }, 10), ...arco(156, 204, 48, 0, -90, 12, -1), ...recta({ x: 156, y: 156, g: -90 }, { x: -80, y: 156, g: -90 }, 12)]
       : recta(sale, { x: 204 + dx, y: -80, g: 0 }, 24);
