@@ -205,6 +205,7 @@ export function entender(texto, clientes = [], idioma = 'es') {
   return r;
 }
 const casiApellido = k => k?.length >= 5 && !conocida(k) && !RELLENO.has(k) && [...APELLIDO].some(a => a.length >= 5 && lev(a, k) === 1);
+const DELOS = /^(angeles|cruz|rosa|luz|paz|o|garza|vega|torre|roca|rosas|santos|reyes|rios|remedios|dolores|mercedes|nieves|esquina|tienda|vuelta|iglesia|escuela|cuadra|colonia|farmacia|panaderia|ferreteria|libreria|tortilleria|terminal|calle|par|loma|orilla)$/;
 // Cuántas palabras del trozo son nombre.
 function largoNombre(z, clientes) {
   const K = z.map(t => t.k);
@@ -225,6 +226,9 @@ function largoNombre(z, clientes) {
   const par = pariente(K, i, corta); if (par > i) return Math.max(mejorN, par);
   for (let v = 0; v < 2; v++) {
     if (APELLIDO.has(K[i]) || casiApellido(K[i])) i++;
+    // "María de los Ángeles Hernández", "Carmen de la Cruz", "Marta de la esquina"
+    else if (K[i] === 'de' && ['la', 'las', 'los', 'el'].includes(K[i + 1]) && DELOS.test(K[i + 2] || '')) i += 3;
+    else if (K[i] === 'de' && /^(dios|jesus|maria|leon|paz)$/.test(K[i + 1] || '')) i += 2;
     else if (K[i] === 'de' && APELLIDO.has(K[i + 1])) i += 2;
     else if (apodo(K, i)) { i = apodo(K, i); break; }
     // Apellido raro: viene con mayúscula y lo que sigue no

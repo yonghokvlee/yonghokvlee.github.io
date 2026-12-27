@@ -43,3 +43,7 @@ for (const [t, ...L] of [['buenas tardes Toño vino a dejar veinte', ['Toño', '
   test(t, () => assert.deepEqual(lee(t).R.map(r => [r.cliente?.nombre || r.nombre, r.tipo, r.centavos / 100]), L));
 test('"perdón, el queso era de 15" corrige, no crea a Perdón', () => { const x = lee('ay no perdón el queso era de 15'); assert.equal(x.que, 'corrige'); assert.equal(x.centavos, 1500); });
 test('el hijo de Marta es El Hijo de Doña Marta', () => assert.equal(atender('el hijo de Marta pagó 8', [{ id: 'x', nombre: 'El Hijo de Doña Marta' }, { id: 'y', nombre: 'Doña Marta' }]).R[0].cliente?.id, 'x'));
+// Los personajes virtuales escribieron nombres largos y la app los cortaba en "María de los"
+test('nombres con "de los Ángeles", "de la Cruz", "de Dios" o el lugar', () => {
+  for (const [t, n, q] of [['María de los Ángeles Hernández 30', 'María de los Ángeles Hernández', 30], ['Carmen de la Cruz López 30', 'Carmen de la Cruz López', 30], ['Juan de Dios Pérez 12', 'Juan de Dios Pérez', 12], ['Petrona de la esquina pan 5', 'Petrona de la Esquina', 5], ['Petrona de la tienda 1,234.50', 'Petrona de la Tienda', 1234.5], ['Petrona 1.234,50', 'Petrona', 1234.5], ['Petrona 45,50', 'Petrona', 45.5]]) { const r = lee(t).R[0]; assert.equal(r.cliente?.nombre || r.nombre, n); assert.equal(r.centavos / 100, q, t); }
+});

@@ -153,7 +153,7 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:600;color:va
 .est{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.est>div{position:relative;min-width:0}.est>div>button:first-child{width:100%;height:100%;min-height:72px;border:1px solid #C3CCC6;border-radius:8px;padding:8px 6px 8px 10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:3px;background:#fff}.est button:active{background:var(--suave)}
 .est span{font-weight:500;font-size:16px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.est b{font-size:18px;color:var(--tinta)}.est b small{font-size:14px;color:var(--verde2);font-weight:600}
 .est .si>button:first-child{border:2px solid var(--verde2);background:#EAF3EE}.est .otra{border-style:dashed!important;color:var(--verde2);justify-content:center!important}.est .otra span{font-weight:600}
-.est .van{position:absolute;right:6px;bottom:6px;pointer-events:none;padding:0 6px;min-width:28px;height:28px;border-radius:14px;background:var(--verde2);color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:17px}
+.est .van{position:absolute;right:-6px;top:-7px;pointer-events:none;padding:0 6px;min-width:28px;height:28px;border-radius:14px;background:var(--verde2);color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:17px}
 .lleva{max-height:148px;overflow:auto;margin-bottom:10px}.lleva>div{display:flex;align-items:center;border-bottom:1px solid var(--raya)}.lleva .ico{flex:none;margin-left:-12px;color:var(--gris)}.lleva button:last-child{display:flex;justify-content:space-between;gap:12px;flex:1;min-width:0;min-height:48px;align-items:center;text-align:left;font-size:18px;font-weight:500}.lleva b{font-size:20px}
 .nuevoN{position:relative;z-index:1;background:#fff;display:flex;align-items:center;gap:10px;width:calc(100% - 28px);margin:12px 14px;min-height:56px;padding:8px 16px;border:1px dashed var(--verde2);border-radius:8px;color:var(--verde2);font-weight:600;font-size:18px;text-align:left}
 .barra.busca .mic:not(.on):not(.pon){width:64px;padding:0}.barra.busca .mic:not(.on):not(.pon) span{display:none}
@@ -171,7 +171,6 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:600;color:va
 html,body{overflow-x:hidden}.orden{gap:0}.orden button{padding:0 8px;min-width:48px;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
 .pliego:not(.p-busca):not(.p-cli)>.ph{position:sticky;top:-18px;background:inherit;z-index:3;margin:-18px -20px 8px;padding:18px 20px 4px}
 .papel{max-height:none}
-@media (max-width:359px){.est .van{right:-6px;top:-6px;bottom:auto}}
 /* Con el teclado del teléfono abierto queda poco alto: se ve lo que se escribe y lo que se encuentra */
 @media (max-height:430px){.pliego .tec{display:none}.pliego .fijo{position:static}.p-busca .ph .sub{display:none}body:not(.nuevo):not(.candado) .cuanto,body:not(.nuevo):not(.candado) .tira,body:not(.nuevo):not(.candado) .orden{display:none}}
 .p-cli .debe .lede{white-space:nowrap}.p-cli .debe>div:first-child:not(.tres){flex-wrap:wrap}.est b small{display:block;line-height:1.1;overflow-wrap:anywhere}.est>div>button:first-child b{max-width:100%;overflow:hidden}.fijo .bt{padding-left:6px;padding-right:6px}
@@ -183,3 +182,8 @@ html,body{overflow-x:hidden}.orden{gap:0}.orden button{padding:0 8px;min-width:4
 @media (max-width:359px){.orden button{padding:0 4px;font-size:13.500px;letter-spacing:-.01em}}
 @media (max-height:660px){.p-conf .tec button{height:42px}}
 @media (max-height:700px){.prueba .vf{display:none}}
+.prueba .vc button{white-space:nowrap;font-size:19px;font-weight:700;color:var(--verde2);min-height:52px;margin:-13px 0;text-align:left}.prueba .vc button.no{font-size:15px;font-weight:600;padding-left:16px}
+.lleva .cua{flex:none;position:relative;min-width:48px;height:48px;font-size:18px;font-weight:700;margin:0 10px 0 -4px;padding:0 6px}.lleva .cua:before{content:"";position:absolute;inset:5px 0;border:1px solid var(--borde);border-radius:8px}.lleva .pre{border-bottom:1px dashed var(--gris);line-height:1.15}
+.salta{position:relative;flex:1;text-align:center;min-height:48px;display:grid;place-items:center}.salta b{border-bottom:1px dashed var(--gris)}.salta input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0}.salta input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
+input.mal{border:2px solid var(--rojo)}
+.nt small.rojo{color:var(--rojo);font-weight:600}

@@ -17,6 +17,8 @@ const quita = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u' };
 // "cartón de huevos" x 2: "cartones de huevos"
 export function varios(n, idioma) {
   if (!/^\p{L}{2}/u.test(n)) return n;
+  // "parchar llanta": un trabajo no lleva plural
+  if (idioma !== 'en' && /^\p{L}+[aei]r\s/iu.test(n) && !ADJ.test(n.split(' ')[1]) && !/^\S+\s+de\b/i.test(n)) return n;
   if (idioma === 'en') return / of /.test(n) ? n.replace(/^(\S+)/, w => /s$/.test(w) ? w : w + 's') : /s$/.test(n) ? n : n + 's';
   n = enCada(n, w => /és$/i.test(w) ? w.slice(0, -2) + 'eses' : /[aeo]$/i.test(w) ? w + 's' : /l$/i.test(w) ? w + 'es' : w);
   return n.replace(/^(\S+)/, w => /és$/i.test(w) ? w.slice(0, -2) + 'eses' : /s$/i.test(w) ? w : /z$/i.test(w) ? w.slice(0, -1) + 'ces' : /[aeiouáéó]$/i.test(w) ? w + 's' : w.replace(/[áéíóú](?=[nrls]$)/i, v => quita[v.toLowerCase()] || v) + 'es');
@@ -47,7 +49,7 @@ export function surtido(db, cid, n = 8) {
   for (const [k, x] of Object.entries(db.precios || {})) { const y = F.get(k); if (y) { if (x.t > y.t) y.u = x.u; } else F.set(k, { k, p: k, n: x.n, u: x.u, v: .5, mio: 0, t: x.t }); }
   for (const [k, x] of V) if (!F.has(k)) F.set(k, x); // "15 de frijol": se sabe que lo vende, no a cómo
   const L = [...F.values()].sort((a, b) => b.v - a.v || b.t - a.t).slice(0, n);
-  const min = n > 20 ? n : n > 8 ? 8 : 6; if (L.length < min) for (const s of INICIO[db.idioma] || INICIO.es) { const k = llaveDe(s); if (L.length < min && !F.has(k)) L.push({ k, p: k, n: s, u: 0, v: 0, mio: 0 }); }
+  const min = n > 20 ? n : n > 8 ? 8 : 6; if (L.length < min) for (const [i, s] of (INICIO[db.idioma] || INICIO.es).entries()) { const k = llaveDe(s); if (L.length < min && !['es', 'en', 'ko'].some(l => F.has(llaveDe(INICIO[l][i])))) L.push({ k, p: k, n: s, u: 0, v: 0, mio: 0 }); }
   return L;
 }
 export const nombreE = x => may(x.n);
