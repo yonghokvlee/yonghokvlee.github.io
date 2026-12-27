@@ -2998,6 +2998,16 @@ const Video = (() => {
   $('idiomas').onclick = e => { const i = e.target.dataset.i; if (i) { idioma = i; memoria.pon('idioma', i); traducir(); } };
   let quita; function avisar(t) { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(quita); quita = setTimeout(() => { $('aviso').hidden = true; }, 4500); }
 
+  /* ---------- doble toque ----------
+     Cuando cambia lo que hay en pantalla, el segundo toque de un doble toque caería en el botón nuevo
+     que quedó en el mismo lugar. Se ignoran los toques hechos hasta 350 ms después del cambio,
+     y también mientras se lee la foto. Cuenta la hora del toque, no la hora en que llega. */
+  let quietoHasta = 0;
+  const partes = ['portada', 'panel', 'encuadre', 'final', 'filaCancelar', 'espera'].map($);
+  const cambio = new MutationObserver(() => { quietoHasta = $('espera').hidden ? performance.now() + 350 : Infinity; });
+  partes.forEach(e => cambio.observe(e, { attributes: true, attributeFilter: ['hidden'] }));
+  addEventListener('click', e => { if (e.isTrusted && e.target.id !== 'archivo' && e.timeStamp < quietoHasta) { e.preventDefault(); e.stopPropagation(); } }, true);
+
   /* ---------- sonido ---------- */
   const son = { ctx: null, buffer: null, fuente: null, on: false };
   async function abreSonido() {
