@@ -95,6 +95,7 @@ const mezclar = (o, mezcla, m3) => {
 
 // Junta de 1 cm y lo que se cae o entra en los huecos; con el margen del block son unos 12 litros por m² de pared de 14
 const SABIETA = 0.0115;
+export const MODULOM2 = 12.5; // blocks por m² de pared, con junta de 1 cm
 export function calcular(t) {
   if (t.tipo === 'cuarto') return calcularCuarto(t);
   const m = {}, d = {}, extra = k => 1 + (t.merma ?? MERMA[k]) / 100;

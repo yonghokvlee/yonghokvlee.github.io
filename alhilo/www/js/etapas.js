@@ -2,8 +2,8 @@
 import { calcular, comprar, ORDEN } from './calculo.js';
 export const ETAPAS = ['base', 'paredes', 'techo', 'piso', 'repello', 'ceramica'];
 const HIERRO = /^v\d$|^alambre$/;
-// Lo que se riega o se endurece no queda para la etapa que sigue: se redondea en cada compra. Las piezas sí se guardan
-const SUELTO = ['cemento', 'arena', 'piedrin'];
+// Un saco abierto se endurece: el cemento se redondea en cada compra. La arena, el piedrín y las piezas que sobran sirven para la etapa que sigue
+const SUELTO = ['cemento'];
 const meter = (o, k, m, n = 1) => { if (n <= 0) return; const e = (o[k] ??= {}); for (const [id, q] of Object.entries(m)) e[id] = (e[id] || 0) + q * n; };
 
 // Cada trabajo puede traer cuartos: cuántos cuartos o paredes lleva encima ese tramo, y bajo: cuántos metros quedan bajo el piso

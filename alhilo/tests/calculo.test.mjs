@@ -97,8 +97,11 @@ test('costaneras: una fila por apoyo, en piezas de 6 m', () => {
   cerca(C.calcular({ ...C.NUEVO.techo(), largo: 4.6, ancho: 3.6 }).m.costanera, 5, 1e-9); cerca(C.calcular({ ...C.NUEVO.techo(), largo: 3, ancho: 3.6 }).m.costanera, 3, 1e-9); cerca(C.calcular({ ...C.NUEVO.techo(), largo: 12, ancho: 3.6 }).m.costanera, 5 * 2 * 1.07, 1e-9);
 });
 test('un campo vacío no inventa medidas; 1,250 es mil doscientos cincuenta en precios', async () => {
-  const src = (await import('node:fs')).readFileSync(new URL('../www/js/app.js', import.meta.url), 'utf8'), leer = new Function(src.match(/export (function leer[^\n]*)/)[1] + '; return leer;')();
+  const src = (await import('node:fs')).readFileSync(new URL('../www/js/app.js', import.meta.url), 'utf8'), leer = new Function(src.match(/export (function leer[\s\S]*?\n})/)[1] + '; return leer;')();
   for (const x of ['', 'abc', '-3']) assert.equal(leer(x, 'largo'), null); assert.equal(leer('1,250', '').v, 1250); assert.equal(leer('1.250,50', '').v, 1250.5); assert.equal(leer('3,5', 'largo').v, 3.5); assert.deepEqual(leer('250', 'largo'), { v: 2.5, cm: true });
+  for (const [x, v] of [['3 1/2', 3.5], ['3½', 3.5], ['3 y medio', 3.5], ['3 and a half', 3.5], ['3 반', 3.5], ['3.5 m', 3.5], ['3 metros', 3], ['350 cm', 3.5], ['3.', 3], ['.5', 0.5], ['0', 0]]) assert.equal(leer(x, 'largo')?.v, v, x);
+  for (const [x, v] of [['1,234.50', 1234.5], ['1.234,50', 1234.5], ['1.234.567', 1234567], ['1 250', 1250], ['Q45,50', 45.5], ['45.50', 45.5], ['0.125', 0.125]]) assert.equal(leer(x, '').v, v, x);
+  for (const x of ['3x4', '1/0', '3 4', 'dos']) assert.equal(leer(x, 'largo'), null, x);
 });
 
 test('cimiento: el eslabón recto mide el ancho menos el recubrimiento y el cerrado da la vuelta', () => {
