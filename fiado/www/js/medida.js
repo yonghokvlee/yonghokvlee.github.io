@@ -7,12 +7,16 @@ const NUM = 'un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|do
 const G = s => new RegExp(s.replace(/B</g, '(?<![\\p{L}\\d.])').replace(/>B/g, '(?![\\p{L}\\d]|\\.\\d)'), 'giu');
 const v = x => numero(partir(x), 0)?.v ?? (/^un[oa]?$/i.test(x) ? 1 : 0), DIA = 864e5;
 // Días que han pasado desde el 24, el 15/11 o el 15 de noviembre más reciente
+let futura = false;
 function hace(d, m, hoy) {
   const h = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()); let f = m === undefined ? new Date(h.getFullYear(), h.getMonth(), d) : new Date(h.getFullYear(), m, d);
+  // El 30 de diciembre, dicho el 27, no es el del año pasado: todavía no llega
+  if (m !== undefined && f > h && f.getDate() === +d && f - h < 45 * DIA) { futura = true; return 0; }
   if (f > h) f = m === undefined ? new Date(h.getFullYear(), h.getMonth() - 1, d) : new Date(h.getFullYear() - 1, m, d);
   return f.getDate() === +d ? Math.round((h - f) / DIA) : -1;
 }
 export function fechas(s, X, hoy) {
+  futura = false;
   const pon = (re, f) => { const m = G(re).exec(s); if (!m || X.hace !== undefined) return; const k = f(m); if (!(k >= 0) || !montos(partir(s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length))).length && !/\d/.test(s.replace(m[0], ''))) return; X.hace = k; s = (s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim(); };
   const mes = x => MES.indexOf(norm(x).slice(0, 3).replace('jan', 'ene').replace('apr', 'abr').replace('aug', 'ago').replace('dec', 'dic'));
   pon('[\\s,]*B<(?:desde |del? |el )+(?:d[ií]a )?(\\d{1,2}) (?:de este mes|del presente|del mes)>B', m => hace(+m[1], undefined, hoy));
@@ -25,7 +29,7 @@ export function fechas(s, X, hoy) {
   pon('^el (\\d{1,2})[\\s,]+(?=\\p{L}{3,} )', m => m[1] <= 31 && !cosa(s.slice(m[0].length).split(' ')[0]) && !numero(partir(s.slice(m[0].length)), 0) ? hace(+m[1], undefined, hoy) : -1);
   if (X.hace === undefined) s = s.replace(G('[\\s,]*B<(?:(?:de )?la semana pasada|last week)>B[\\s,]*'), () => { X.hace = 7; return ' '; }).trim();
   s = s.replace(/\bon (monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/gi, (_, d) => 'el ' + { monday: 'lunes', tuesday: 'martes', wednesday: 'miércoles', thursday: 'jueves', friday: 'viernes', saturday: 'sábado', sunday: 'domingo' }[d.toLowerCase()]);
-  if (!X.hace) delete X.hace; return s;
+  if (futura) X.futura = true; if (!X.hace) delete X.hace; return s;
 }
 const ENP = /^(?:beans?|rice|sugars?|chickens?|meat|beef|pork|cheeses?|potato(?:es)?|tomato(?:es)?|onions?|flour|coffees?|salt|sodas?|breads?|milks?|eggs?|soaps?|beers?|chips|juices?|oils?|waters?)$/i, medida = w => MEDIDA.has(norm(w)) && !/^medi[oa]$/i.test(w);
 export const cosa = w => PRODUCTO.has(norm(w)) || ENP.test(w);

@@ -34,6 +34,7 @@ export const GIROS = {
   fruta: { es: ['libra de tomate', 'libra de cebolla', 'libra de papa', 'aguacate', 'banano', 'sandía', 'piña', 'manojo de cilantro'], en: ['pound of tomatoes', 'pound of onions', 'pound of potatoes', 'avocado', 'banana', 'watermelon', 'pineapple', 'bunch of cilantro'], ko: ['토마토 1파운드', '양파 1파운드', '감자 1파운드', '아보카도', '바나나', '수박', '파인애플', '고수 한 단'] },
   ferreteria: { es: ['bolsa de cemento', 'libra de clavo', 'galón de pintura', 'brocha', 'varilla', 'foco', 'tubo de PVC', 'lámina'], en: ['bag of cement', 'pound of nails', 'gallon of paint', 'paint brush', 'steel bar', 'light bulb', 'PVC pipe', 'roofing sheet'], ko: ['시멘트 한 포', '못 1파운드', '페인트 1갤런', '붓', '철근', '전구', 'PVC 파이프', '함석판'] },
   taller: { es: ['aceite', 'filtro', 'llanta', 'bujía', 'pastillas de freno', 'batería', 'parchar llanta', 'mano de obra'], en: ['oil change', 'filter', 'tire', 'spark plug', 'brake pads', 'battery', 'tire patch', 'labor'], ko: ['엔진 오일', '필터', '타이어', '점화 플러그', '브레이크 패드', '배터리', '타이어 때우기', '공임'] },
+  otro: { es: [], en: [], ko: [] },
 };
 // El papel que recibe el cliente va en español aunque la app esté en otro idioma
 export function alEs(x) {
@@ -61,7 +62,7 @@ export function surtido(db, cid, n = 8) {
   const O = db.ocultas || {}, fuera = k => k in O; for (const [k, x] of F) if (fuera(k) && !(x.t > O[k])) F.delete(k);
   const L = [...F.values()].sort((a, b) => b.v - a.v || b.t - a.t).slice(0, n);
   // Quien ya apuntó varias cosas suyas y ninguna de estas no vende abarrotes
-  const deCasa = INICIO.es.some((_, i) => ['es', 'en', 'ko'].some(l => F.get(llaveDe(INICIO[l][i]))?.v >= 1)), otraT = [...F.values()].filter(x => x.v >= 1).length > 3 && !deCasa;
+  const deCasa = INICIO.es.some((_, i) => ['es', 'en', 'ko'].some(l => F.get(llaveDe(INICIO[l][i]))?.v >= 1)), otraT = [...F.values()].filter(x => x.v >= 1).length > 2 && !deCasa;
   const min = n > 20 ? n : otraT ? 0 : n > 8 ? 8 : 6; if (L.length < min) for (const [i, s] of (INICIO[db.idioma] || INICIO.es).entries()) { const k = llaveDe(s); if (L.length < min && !fuera(k) && !['es', 'en', 'ko'].some(l => F.has(llaveDe(INICIO[l][i])))) L.push({ k, p: k, n: s, u: 0, v: 0, mio: 0 }); }
   return L;
 }

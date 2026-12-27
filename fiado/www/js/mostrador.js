@@ -56,6 +56,9 @@ function fecha(s, X, hoy) {
   const pon = (re, f) => { const r = I(re), m = r.exec(s); if (m) { X.hace = f(m); s = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length); } return !!m; };
   pon('[\\s,]*B<(?:desde )?hace (\\d+|una?|dos|tres|cuatro|cinco|seis|ocho|quince) (d[ií]as?|semanas?|mes(?:es)?)>B', m => { const n = numero(partir(m[1]), 0)?.v || 1; return Math.round(n * (/^d/i.test(m[2]) ? 1 : /^s/i.test(m[2]) ? 7 : 30)); }) ||
   pon('B<(?:antes de ayer|anteayer|antier|그저께)>B[\\s,]*', () => 2) || pon('B<(?:ayer|anoche|yesterday)>B[\\s,]*|어제\\s*', () => 1) || pon('(?<![가-힣])(?:지난\\s?(?:주\\s)?)?([일월화수목금토])요일(?:에)?(?=\\s)\\s*', m => ((hoy.getDay() - '일월화수목금토'.indexOf(m[1]) + 7) % 7) || 7) || pon(`B<(?:del?|el) ${DOW}(?: pasado)?>B[\\s,]*`, m => ((hoy.getDay() - DIAS.indexOf(norm(m[1])) + 7) % 7) || 7);
+  s = s.replace(I('[\\s,]*B<(?:hoy )?(?:esta|(?:en|por|de) la) mañana>B[\\s,]*'), ' ');
+  // "Víctor mañana 10 de pan": ese día no ha llegado y no es parte de lo que llevó
+  if (X.hace === undefined) s = s.replace(I('(?<!B<(?:la|esta|de|cada|hasta|para|por|hoy) )[\\s,]*B<(?:pasado )?(?:mañana|manana|tomorrow)>B[\\s,]*'), (m, ...x) => { X.futura = true; return ' '; });
   return s.trim().replace(/^[\s,.]+/, '');
 }
 const NIEGA = [I('B<(?:no|ni|nunca|tampoco) (?:(?:me|le|nos|se|lo|la|ha|han|va|a|ya|quiere|quiso) )*(?:pag|abon|dio|dej[oó]|trajo|cancel|llev[oó])\\p{L}*'), I('B<(?:va a|van a|quiere|quieren|quer[ií]a|iba a|puede|podr[ií]a) (?:pagar|abonar|dejar|cancelar|venir)\\p{L}*'), I('B<(?:dijo|dice|dicen|quedó|quedo) (?:que|de) (?:\\S+ ){0,2}(?:paga|pagar[aá]?|abona|abonar[aá]?|cancela|trae)>B|^\\S+(?: \\S+)?,? (?:ma[ñn]ana|el (?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)) (?:me )?(?:paga|abona|trae|cancela)>B'), I("B<(?:did ?n['’ ]?t|has ?n['’ ]?t|have ?n['’ ]?t|wo ?n['’ ]?t|never|not|will|wants to|going to) (?:pay|paid|give|gave|take|took)\\p{L}*"), /(?:^|\s)(?:안|못)\s?(?:갚|냈|냄|줬|가져)|갚는대|갚겠|갚을\s?거|갚는다고|안\s?갚|(?:준|낸|준다|낸다|주겠|내겠)(?:대|다고|다고\s?함|다고\s?했)|내일.*(?:줄게|줄 거|준다|준대|낼게|낸다|갚)/];
@@ -206,7 +209,7 @@ const buscado = (z, clientes) => { const N = ` ${norm(z)} `, sin = n => norm(n).
 
 // Últimas revisiones: lo que no calza se marca para que la persona lo vea
 function cierra(r, s, X, clientes, texto) {
-  r = { ...r, texto }; for (const k of ['paga', 'promete']) if (X[k] !== undefined && r.tipo === 'fio') r[k] = X[k]; if (X.hace) r.hace = X.hace; if (X.mezcla) r.duda = true;
+  r = { ...r, texto }; for (const k of ['paga', 'promete']) if (X[k] !== undefined && r.tipo === 'fio') r[k] = X[k]; if (X.hace) r.hace = X.hace; if (X.futura) r.futura = true; if (X.mezcla) r.duda = true;
   if (r.tipo === 'pago' && /^(?:ya|me|y|que|\s)+$/i.test(r.concepto || '')) r.concepto = '';
   const c = r.cliente;
   if (c && r.dicho && norm(r.dicho) !== norm(c.nombre) && !(c.alias || []).includes(norm(r.dicho))) r.parecido = true;

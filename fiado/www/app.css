@@ -192,5 +192,6 @@ input.mal{border:2px solid var(--rojo)}
 .p-mes{min-height:86vh}.prueba .vc span.no{border:1px solid var(--rojo);color:var(--rojo);border-radius:4px;padding:1px 8px;font-weight:600}
 .libro .cu.nom{padding-top:0;padding-bottom:0;max-height:2.4em}html.hoja,html.hoja body{overflow:hidden}
 .p-cli{min-height:94vh;display:flex;flex-direction:column}.p-cli>*{flex:none}.p-cli>.fijo{margin-top:auto}
-.giro{display:flex;gap:8px;align-items:center;overflow-x:auto;margin:12px -20px 0;padding:0 20px 2px;scrollbar-width:none}.giro::-webkit-scrollbar{display:none}.giro span{flex:none;font-size:15px;color:var(--gris);font-weight:500}.giro button{flex:none;min-height:48px;padding:0 14px;border:1px solid var(--borde);border-radius:8px;font-weight:600;font-size:16px;background:#fff}.giro button.si{border:2px solid var(--verde2);background:#EAF3EE;color:var(--verde2)}
+.giro{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.giro span{grid-column:1/-1;font-size:16px;font-weight:600}.giro button{min-height:48px;padding:4px 6px;border:1px solid var(--borde);border-radius:8px;font-weight:500;font-size:15px;line-height:1.15;background:#fff}.giro button.si{border:2px solid var(--verde2);background:#EAF3EE;color:var(--verde2);font-weight:600}
 .cosas .ed{border-bottom:1px dashed var(--gris);display:inline;padding:8px 0;outline-offset:4px}
+#aviso .con{position:relative}#aviso .con .cierraV{position:absolute;right:0;top:0;width:48px;height:48px;z-index:3;color:var(--gris)}#aviso .con .vale{padding-right:36px}
