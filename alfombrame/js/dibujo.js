@@ -77,7 +77,7 @@ const Dibujo = (() => {
   }
 
   /* Busca a la persona y propone el encuadre: cara y hombros, no el cuerpo entero. */
-  function encuadre(foto, cosa) {
+  function encuadre(foto, cosa, nadie) {
     const W = foto.width, H = foto.height;
     if (cosa) {
       /* mascota o vehículo entero, con aire alrededor. Si es ancho, el marco puede pasarse de la foto: ahí va el fondo liso */
@@ -90,7 +90,7 @@ const Dibujo = (() => {
       const poner = (d, largo, marco, total) => { const a = d < total * 0.03, z = d + largo > total * 0.97; return a && !z ? 0 : z && !a ? total - marco : d + largo / 2 - marco / 2; };
       return { an, al, x: poner(b.x, b.an, an, W), y: b.y + b.al > H * 0.97 ? H - al : poner(b.y, b.al, al, H) };
     }
-    const m = mascara(foto, { x: 0, y: 0, an: W, al: H });
+    const m = nadie ? new Float32Array(65536) : mascara(foto, { x: 0, y: 0, an: W, al: H });
     let total = 0, x0 = 256, x1 = 0, y0 = 256;
     const fila = new Float32Array(256);
     for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) if (m[y * 256 + x] > 0.6) { total++; fila[y]++; }
@@ -236,6 +236,11 @@ const Dibujo = (() => {
       const osc = Math.min(1, Math.max(0, (0.5 - cerca[i]) / 0.2));
       L[i] += Math.min(1.5 + 4 * osc, Math.max(0.45, (0.035 + 0.045 * osc) / (fuerza[i] + 0.004))) * (L[i] - cerca[i]) + 0.07 * osc;
     }
+    /* las caras chicas (cuerpo entero, grupos) tienen los rasgos más finos: un segundo paso, más de cerca */
+    if (claro) {
+      const f1 = caja(caja(L, an, al, 7), an, al, 7), d1 = new Float32Array(n); for (let i = 0; i < n; i++) d1[i] = Math.abs(L[i] - f1[i]);
+      const f2 = caja(d1, an, al, 9); for (let i = 0; i < n; i++) L[i] += Math.min(1.3, 0.03 / (f2[i] + 0.004)) * (L[i] - f1[i]);
+    }
     const dentro = [], fuera = [];
     for (let i = 0; i < n; i++) (es(i) ? dentro : fuera).push(i);
     /* estira la luz de la persona de negro a blanco */
@@ -244,6 +249,11 @@ const Dibujo = (() => {
     for (let i = 0; i < n; i++) L[i] = Math.min(1, Math.max(0.05, meta + (L[i] - centro) * e));
     /* al aclarar una foto oscura, el color sube igual que la luz: si no, lo rojo queda café */
     const sube = Math.min(1.9, Math.max(1, 0.5 / Math.max(0.05, centro))); if (sube > 1) for (let i = 0; i < n; i++) { P[1][i] *= sube; P[2][i] *= sube; }
+    /* un paisaje de día nublado quedaría gris: sus colores se avivan. Una foto en blanco y negro se queda como es */
+    if (!persona) {
+      const cs = Float32Array.from(dentro.filter((_, j) => j % 11 === 0), i => Math.hypot(P[1][i], P[2][i])).sort(), alto = cs[cs.length * 0.85 | 0];
+      if (alto > 0.025) { const f = Math.min(1.8, Math.max(1, 0.085 / alto)); for (const i of dentro) { P[1][i] *= f; P[2][i] *= f; } }
+    }
     P[0] = L;
     const k = fondo ? TONOS : TONOS + 1, arriba = [];
     /* la cara pesa más que la ropa */

@@ -121,7 +121,7 @@
     $('espera').textContent = T('leyendo'); leyendo(true); corriendo = false; callar(); await respira();
     /* después de un video hecho, otra foto es para otra persona: el mensaje empieza vacío */
     if (u) { est.elegido = u.elegido; $('nombre').value = est.texto = u.texto; est.antes = est.antes || u.antes; ideas(); } else if (est.hecho) { if (est.texto) est.antes = est.texto; $('nombre').value = est.texto = ''; ideas(); } est.hecho = !!(u && u.hecho); contar();
-    est.foto = c; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.cosa = u ? u.cosa : Objetos.buscar(c); const solo = est.cosa && est.cosa.solo; if (!u && est.cosa) est.liso = solo; est.corte = u ? u.corte : Dibujo.encuadre(c, solo ? est.cosa : null); est.lect = Dibujo.leer(c, est.corte, est.liso, { gente: u ? u.gente : undefined, cosa: est.cosa }); est.gente = est.lect.claro; if (est.liso === undefined) est.liso = est.lect.persona;
+    est.foto = c; est.movido = !!u; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.cosa = u ? u.cosa : Objetos.buscar(c); const solo = est.cosa && est.cosa.solo; if (!u && est.cosa) est.liso = solo; est.corte = u ? u.corte : Dibujo.encuadre(c, solo ? est.cosa : null, est.cosa); est.lect = Dibujo.leer(c, est.corte, est.liso, { gente: u ? u.gente : undefined, cosa: est.cosa }); est.gente = est.lect.claro; if (est.liso === undefined) est.liso = est.lect.persona;
     await tender(); leyendo(false); corriendo = true; irA(0);
   }
   const pedir = () => { ponSonido(quiereSonido()); $('archivo').value = ''; $('archivo').click(); };
@@ -152,7 +152,7 @@
     rg.globalCompositeOperation = 'overlay'; rg.fillStyle = grano(); rg.fillRect(0, 0, 640, 800); rg.globalCompositeOperation = 'source-over';
   }
   /* el recorte sabe de personas, mascotas y vehículos: si al abrir la foto no vio nada de eso, no se ofrece. No cambia al mover el marco. */
-  $('liso').onchange = () => { if (est.cosa) { k = Dibujo.encuadre(est.foto, $('liso').checked ? est.cosa : null); centrar(); pintaMarco(); } else previa(); };
+  $('liso').onchange = () => { if (est.cosa && !movido) { k = Dibujo.encuadre(est.foto, $('liso').checked ? est.cosa : null, est.cosa); centrar(); pintaMarco(); } else pintaMarco(); };
   /* alejando del todo entra la foto completa, con el color de la alfombra alrededor */
   const maxAl = () => Math.max(est.foto.height, est.foto.width * 1.25), minAl = () => Math.min(est.foto.height, est.foto.width * 1.25) * 0.16;
   /* con fondo liso la figura se puede poner donde sea; con la foto completa, el marco no se sale */
@@ -160,16 +160,16 @@
   function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = dentroDe(k.x, k.an, est.foto.width); k.y = dentroDe(k.y, k.al, est.foto.height); }
   function pintaMarco() { fija(); rg.fillStyle = Dibujo.COMBOS[est.auto][0]; rg.fillRect(0, 0, 640, 800); rg.drawImage(est.foto, k.x, k.y, k.an, k.al, 0, 0, 640, 800); $('zoom').value = 1 - Math.log(k.al / minAl()) / Math.log(maxAl() / minAl()); clearTimeout(pausa); pausa = setTimeout(previa, 450); }
   /* el centro elegido se recuerda: alejar y volver a acercar regresa al mismo lugar */
-  let centro = null; const centrar = () => { centro = [k.x + k.an / 2, k.y + k.al / 2]; };
-  function acerca(al) { k.al = Math.min(maxAl(), Math.max(minAl(), al)); k.an = k.al * 0.8; k.x = centro[0] - k.an / 2; k.y = centro[1] - k.al / 2; pintaMarco(); }
-  $('encuadrar').onclick = () => { k = { ...est.corte }; centrar(); $('liso').checked = est.lect.persona; $('llaveFondo').style.visibility = est.gente || est.cosa ? '' : 'hidden'; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
+  let centro = null, movido = false; const centrar = () => { centro = [k.x + k.an / 2, k.y + k.al / 2]; };
+  function acerca(al) { movido = true; k.al = Math.min(maxAl(), Math.max(minAl(), al)); k.an = k.al * 0.8; k.x = centro[0] - k.an / 2; k.y = centro[1] - k.al / 2; pintaMarco(); }
+  $('encuadrar').onclick = () => { k = { ...est.corte }; movido = est.movido; centrar(); $('liso').checked = est.lect.persona; $('llaveFondo').style.visibility = est.gente || est.cosa ? '' : 'hidden'; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
   $('zoom').oninput = e => acerca(minAl() * (maxAl() / minAl()) ** (1 - e.target.value));
   const dedos = new Map();
   $('marco').onpointerdown = e => { dedos.set(e.pointerId, e); $('marco').setPointerCapture(e.pointerId); };
   $('marco').onpointerup = $('marco').onpointercancel = e => { dedos.delete(e.pointerId); clearTimeout(pausa); pausa = setTimeout(previa, 250); };
   $('marco').onpointermove = e => {
     const a = dedos.get(e.pointerId); if (!a) return; const esc = k.an / R.clientWidth;
-    if (dedos.size === 1) { k.x -= (e.clientX - a.clientX) * esc; k.y -= (e.clientY - a.clientY) * esc; pintaMarco(); centrar(); } else {
+    if (dedos.size === 1) { movido = true; k.x -= (e.clientX - a.clientX) * esc; k.y -= (e.clientY - a.clientY) * esc; pintaMarco(); centrar(); } else {
       const b = [...dedos.values()].find(d => d.pointerId !== e.pointerId), d0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), d1 = Math.hypot(e.clientX - b.clientX, e.clientY - b.clientY); if (d1 > 8) acerca(k.al * d0 / d1);
     }
     dedos.set(e.pointerId, e);
@@ -177,7 +177,7 @@
   $('marco').onwheel = e => { e.preventDefault(); acerca(k.al * (e.deltaY > 0 ? 1.08 : 0.93)); };
   $('bien').onclick = async () => {
     $('encuadre').hidden = true; $('espera').textContent = T('leyendo'); leyendo(true); await respira();
-    clearTimeout(pausa); est.corte = k; est.liso = $('liso').checked;
+    clearTimeout(pausa); est.corte = k; est.movido = movido; est.liso = $('liso').checked;
     est.lect = Dibujo.leer(est.foto, k, est.liso, est); est.combo = est.auto; await tender(); leyendo(false); corriendo = true; irA(10.9);
   };
 
