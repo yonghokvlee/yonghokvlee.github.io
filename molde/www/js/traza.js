@@ -47,7 +47,7 @@ export function dibujo(p, S, i, { txt, mar = [], marcas = '', ancho = 340, alto 
     }
     if (s && i) { const a = q.pts[s.de]; r += rot(a.x + f * 0.5, a.y - (nuevos.some(b => Math.abs(b.y - a.y) < f && b.x > a.x - f) ? f * 0.9 : 0), s.de + 1, 'tn ya', 'start') + `<circle class="tv" cx="${n1(a.x)}" cy="${n1(a.y)}" r="${n1(f * 0.2)}"/>`; }
     if (s && s.ids.at(-1) === S[0].de && i) { const a = q.pts[S[0].de]; r += rot(a.x + f * 0.5, a.y, S[0].de + 1, 'tn ya', 'start') + `<circle class="tv" cx="${n1(a.x)}" cy="${n1(a.y)}" r="${n1(f * 0.2)}"/>`; }
-    g += nuevos.map(a => `<circle class="tp" cx="${n1(a.x)}" cy="${n1(a.y)}" r="${n1(f * 0.24)}"/>`).join('') + r;
+    g += nuevos.map(a => `<circle class="tp" cx="${n1(a.x)}" cy="${n1(a.y)}" r="${n1(f * 0.24)}"/>`).join(''); g += r + nuevos.map(a => `<circle class="tp" cx="${n1(a.x)}" cy="${n1(a.y)}" r="${n1(f * 0.24)}"/>`).join(''); // el punto queda encima: ningún número lo tapa
   }
   return `<svg class="traza" viewBox="${m}" role="img" aria-label="${pie}">${g}</svg>`;
 }
