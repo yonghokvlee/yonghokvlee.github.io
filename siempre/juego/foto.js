@@ -328,4 +328,8 @@ export function toca(px, py) {
   const k = f.r.findIndex((r, i) => (!r || r[0] !== ENTERO) && Math.hypot(X - lugar(i).x, Y - lugar(i).y) < 48);
   return k < 0 ? null : k;
 }
+export const alGrano = () => {
+  f.t = f.tFoto - 0.2;
+  f.cayo = 8;
+};
 export const actual = () => f;

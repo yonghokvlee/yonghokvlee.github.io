@@ -2048,7 +2048,7 @@ function simular(dt) {
           .filter(k => PASA[k] && !cerrada(k) && k !== g.jefe && k !== 'huevo' && !(COME[g.come] || []).includes(k) && !g.w.cs.some(c => c.k === k));
         g.l.push(de(op));
         llegaOtra();
-        decir(L.esto, '#fff', 40, 1);
+        decir(L.esto, '#fff', 40, 1.8);
         return;
       }
       // con todo abajo, la bolsa se va amarrando (también con la mano adentro)
@@ -2093,6 +2093,11 @@ function simular(dt) {
         li = jefe ? AGUANTA : FRAGIL[c.k];
       if (!li || c.ya || c.pre < li) continue;
       const a0 = c.ap || 0;
+      if (!jefe && nivel < 24 && c.avisa > 0) {
+        c.avisa -= dt; // primero se señala, y da tiempo de aflojar
+        g.cuidado = 0.3;
+        continue;
+      }
       c.ap =
         a0 +
         (mano?.cierra ? 0.12 : 1) *
@@ -2103,6 +2108,7 @@ function simular(dt) {
         S.crujir();
         c.tiembla = 0.22;
       }
+      if (!jefe && !c.aviso1 && c.ap > PASA[c.k][0] * 0.35) c.avisa = c.aviso1 = 0.7;
       if (c.ap > (jefe ? RINDE : PASA[c.k][0] + 0.2)) romper(c);
     }
   // a golpes se quiebra; despacito, aguanta
@@ -2764,8 +2770,8 @@ function cuadro(dt) {
     }
     // lo demás también se quiebra: se señala lo que está por romperse
     const falta = c => (!fragil(c) || (c.k === g.jefe && !c.extra) || !PASA[c.k] ? 0 : (c.ap || 0) / PASA[c.k][0]),
-      peor = mano && !mano.sola && g.fase === 'mete' && nivel && g.w.cs.reduce((p, c) => (falta(c) > falta(p) ? c : p), g.w.cs[0]);
-    if (peor && falta(peor) > 0.15 && !(peor.mor > 0.05)) reloj(peor, lim(falta(peor), 0, 1), null, lim((falta(peor) - 0.15) * 8, 0, 1));
+      malas = mano && !mano.sola && g.fase === 'mete' && nivel ? g.w.cs.filter(c => falta(c) > 0.15 && !(c.mor > 0.05)) : [];
+    for (const c of malas.sort((p, q) => falta(q) - falta(p)).slice(0, 3)) reloj(c, lim(falta(c), 0, 1), null, lim((falta(c) - 0.15) * 8, 0, 1));
     x.restore();
   }
   if (modo === 'juego' && !(portada && nivel)) {
@@ -3367,11 +3373,7 @@ function hud() {
   vF += (n - vF) * 0.1;
   const s = 1 + 0.35 * lim(Math.abs(n - vF), 0, 1);
   caja(W - 84, 12, 72, 32, 16, '#2a1c3a');
-  x.fillStyle = '#ffd23f';
-  x.beginPath();
-  x.arc(W - 64, 22, 5, 0, 7);
-  x.arc(W - 64, 37, 8.5, Math.PI, 0);
-  x.fill();
+  personita(W - 64, 26, '#ffd23f'); // la misma figura que en el botón
   txt('' + n, W - 36, 29, 21, '#fff', { g: 0, e: s });
 }
 // La raya: todo tiene que quedar debajo. Lo que se pasa, parpadea.
@@ -3791,7 +3793,8 @@ dedo({
       if (q === null) return;
       S.toc();
       if (q === 'sale') return aCasa(); // de ahí vino
-      return alaFoto(q);
+      alaFoto(q);
+      return FOTO.alGrano(); // la fiesta ya la vio: directo a la foto
     }
     if (g) {
       g.lleva = null;
