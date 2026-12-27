@@ -86,7 +86,8 @@ export function acomodar(d, neg) {
     par(L.para, d.cli.n, 17, 'cli'); par(L.trabajo, d.trabajo, 14, 'trabajo'); zn = '';
     const T = totales(d); y += 20; ln(M, y, X, 1, TX);
     const filas = d.lineas.map(l => { const v = l.p == null ? aparte(l) ? L.aparte : L.incluido : $(importe(l, d.mon)), w = X - M - medir(v, 'S', 13) - 20, c = l.c ?? 1, t = partir(l.d, 'R', 13.5, w), q = conMedida({ ...l, c }, d.idioma), b = [c === 1 && !l.u ? '' : l.p == null ? l.u ? q : `${L.cant} ${q}` : `${q} × ${$(l.p)}`].filter(Boolean).join('. '), op = l.op ? partir(opcional(d, l), 'R', 13, X - M - 20) : [], bs = [...(b ? [b] : []), ...op]; return { l, v, t, bs, h: Math.max(1, t.length) * 17.5 + bs.length * 17 + 15 }; });
-    const fin = cierre(true), n = filas.length, va = filas.map((f, i) => [f, i]); if (d.elige) va.sort((a, b) => !!a[0].l.op - !!b[0].l.op);
+    const fin = cierre(true), va = filas.map((f, i) => [f, i]).filter(([f]) => !(d.elige && f.l.op)), n = va.length; // lo que el cliente no eligió ya no va en su hoja
+    
     va.forEach(([f, ix], i) => {
       // Los dos últimos renglones se van con el total: nunca un total solo en una hoja
       const pide = i < n - 2 ? f.h : va.slice(i).reduce((a, g) => a + g[0].h, 0) + fin; if (y + pide > (i < n - 2 ? tope : tope + 150) && y > 60) nueva();
@@ -206,7 +207,7 @@ export function cuadra(a, d) {
   if (d.tipo === 'rec') return grande.some(o => lee(o.s) === (d.monto || 0));
   let suma = 0;
   for (let i = 0; i < d.lineas.length; i++) {
-    const l = d.lineas[i], v = x.filter(o => o.q === 'r' + i).at(-1); if (!v) return false;
+    const l = d.lineas[i], v = x.filter(o => o.q === 'r' + i).at(-1); if (!v) { if (l.op && d.elige) continue; return false; }
     if (l.p == null) { if (/\d/.test(v.s)) return false; continue; }
     // cantidad × precio con enteros: millonésimas por centavos
     const m = Number(BigInt(Math.round((l.c ?? 1) * 1e6)) * BigInt(l.p)) / 1e6; if (!(Math.abs(lee(v.s) - m) <= (d.mon === 'KRW' ? 50.51 : 0.51) + l.p / 2e6)) return false; if (!l.op) suma += lee(v.s);

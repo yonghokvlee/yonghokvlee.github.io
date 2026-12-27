@@ -141,3 +141,4 @@ button.tot{width:100%}
 .r .v small{display:block;font-size:14px;color:var(--gris);text-align:right}.est{column-gap:18px}
 .fila .n{-webkit-line-clamp:3}.fila .q{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.grat{margin:0;padding:9px 20px 0;color:#ffffffc7}
 .opc i{flex:none}.opc i.r{padding:0;border-bottom:1.5px solid}
+.dos>.cu{flex:1.32}.fila .n{-webkit-line-clamp:5}
