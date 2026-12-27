@@ -336,11 +336,12 @@ export class Escena {
     const lz = this.luz2 ||= { x: 0, y: 0, z: 1 }, k3 = 1 - Math.exp(-3.5 * dt), q = this.mira, lx = q ? Math.max(-150, Math.min(150, (q[0] - j.x) * 0.38)) : 0, ly = q ? Math.max(-190, Math.min(120, (q[1] - j.y + 80) * 0.38)) : 0;
     lz.x = lerp(lz.x, lx, k3); lz.y = lerp(lz.y, ly, k3); mx += lz.x; my += lz.y;
     if (this.festeja) { mx = j.x; my = j.y - 70 + vh * (this.festeja.sube ?? 0.27); }
+    const habla = this.habla = lerp(this.habla || 0, m.charla ? 1 : 0, 1 - Math.exp(-5 * dt)); my += vh * 0.16 * habla; // que el cuadro de quien habla no tape al animal
     if (this.ver?.t > 0) { this.ver.t -= dt; mx = this.ver.o.x; my = this.ver.o.y - 120; } // presenta al jefe
     c.x = ya ? mx : lerp(c.x, mx, 1 - Math.exp(-4.2 * dt)); c.y = ya ? my : lerp(c.y, my, 1 - Math.exp(-(j.vy > 500 ? 9 : 5) * dt));
     const lim = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
     c.x = lim(c.x, n.x0 - 40 + vw / 2, n.x1 + 40 - vw / 2);
-    const bajo = (this.piso = lerp(this.piso ?? 0, alturaEn(m.sup[0], Math.max(n.x0, Math.min(n.x1, c.x))) ?? 0, ya ? 1 : 0.1)) + 205 - vh / 2; if (!this.festeja) c.y = Math.min(bajo, Math.max(n.y0 - 260 + vh / 2, c.y));
+    const bajo = (this.piso = lerp(this.piso ?? 0, alturaEn(m.sup[0], Math.max(n.x0, Math.min(n.x1, c.x))) ?? 0, ya ? 1 : 0.1)) + 205 - vh / 2 + vh * 0.16 * habla; if (!this.festeja) c.y = Math.min(bajo, Math.max(n.y0 - 260 + vh / 2, c.y));
     c.golpe = Math.max(0, c.golpe - dt * 3); const k = c.golpe * c.golpe * 14, sx = Math.sin(this.t * 71) * k, sy = Math.cos(this.t * 83) * k;
     const e = this.esc * c.z;
     this.sobre?.scale.set(e); this.sobre?.position.set(this.app.screen.width / 2 - (c.x + sx) * e, this.app.screen.height / 2 - (c.y + sy) * e);

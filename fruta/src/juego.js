@@ -1,6 +1,6 @@
 // Une el motor con la pantalla y el sonido: corre el reloj, responde a cada suceso y arma las escenas.
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
-import { crearMundo, paso, DT, resultado, F } from './motor/mundo.js';
+import { crearMundo, paso, DT, resultado, F, foto, revelar } from './motor/mundo.js';
 import { nivelDe } from './niveles/indice.js';
 import { abierta, hecho, siguiente, zonaAbierta } from './progreso.js';
 import { Vigilante, FIRMA, SOMBRERO, ESTELA } from './secretos.js';
@@ -24,22 +24,30 @@ export class Juego {
     app.ticker.add((t) => this.cuadro(Math.min(0.05, t.deltaMS / 1000)));
     app.renderer.on('resize', () => { this.escena?.medir(); this.vineta?.(); });
   }
-  async abrir(id, { mundo = null, corrida = null } = {}) {
+  // Guarda el árbol a medias: `alMapa` cuando la persona salió ella misma al mapa.
+  guardaMedio(alMapa) {
+    const m = this.escena && this.m; if (!m || m.nivel.tipo === 'mapa') return;
+    if (m.terminado || m.fallo || this.corrida || m.nivel.diario || m.nivel.ladoB || m.nivel.tipo === 'secreto') { G.medio = null; return; }
+    const f = foto(m); G.medio = f || !alMapa ? { id: m.nivel.id, f, mapa: !!alMapa } : null;
+  }
+  async abrir(id, { mundo = null, corrida = null, nuevo = false } = {}) {
+    const medio = !mundo && !corrida && !nuevo && G.medio?.id === id && G.medio.f?.a === (G.animal || 'coati') ? G.medio.f : null; if (!mundo && nivelDe(id)?.tipo !== 'mapa') G.medio = null;
     if (corrida) mundo = null; const hecha = corrida && mundoDe(corrida, G.animal || 'coati'), nivel = hecha ? hecha.nivel : nivelDe(id), otro = nivel.rival && (['jaguar', 'rana', 'capibara', 'coati'].find((a) => a !== (G.animal || 'coati')));
-    const yo = !corrida && conFantasma(nivel) && hecho(id) ? leer(id) : null;
+    const yo = !corrida && !medio && conFantasma(nivel) && hecho(id) ? leer(id) : null;
     await Promise.all([cargarAnimal(G.animal || 'coati'), otro && cargarAnimal(otro), yo && cargarAnimal(yo.a), cargarZona(nivel.region, nivel)]);
     this.cerrar();
     const m = (this.m = mundo || hecha || crearMundo(nivel, G.animal || 'coati')); this.corrida = corrida;
     if (m.cor && !corrida && !mundo) { const f = G.fallos?.[0] === id ? G.fallos[1] : 0; m.cor = m.corTope = Math.min(6, m.cor + Math.max(0, f - 1)); } // quien pierde dos veces el mismo árbol recibe un corazón más, y otro, sin decirlo
     if (nivel.tipo === 'mapa') { G.mapa = nivel.region; const x = G.mapaX[nivel.region]; if (!mundo && x) { m.j.x = x; m.j.y = -500; } m.total = 0; for (const c of m.colg) if (c.dorada && G.doradas[id + c.i]) { c.tomado = true; c.sinBrote = true; } }
+    if (medio) revelar(m, medio);
     if (nivel.tipo === 'fuga') m.total = 0;
     this.vig = new Vigilante(m, (z, k) => this.secreto(z, k)); this.cuentaV = 0; this.golpeBeat = -1; sinLazos();
-    this.escena = new Escena(this.app, m, { fondo: nivel.region, guiaLarga: G.op.guia, letra: 'Titulo' }); this.camino = !mundo && !corrida && conFantasma(nivel) ? [] : null; this.yo = mundo ? null : yo; if (this.yo) this.escena.ex.ponerFantasma(this.yo); this.yoLlego = 0;
+    this.escena = new Escena(this.app, m, { fondo: nivel.region, guiaLarga: G.op.guia, letra: 'Titulo' }); this.camino = !mundo && !medio && !corrida && conFantasma(nivel) ? [] : null; this.yo = mundo ? null : yo; if (this.yo) this.escena.ex.ponerFantasma(this.yo); this.yoLlego = 0;
     if (this.escena.colg) this.escena.colg.forEach((o) => { if (nivel.tipo === 'mapa' && o.c.sinBrote) o.g.alpha = 0; });
     this.gente(); this.ambiente(); this.cuadroCara(); this.vestir();
     this.anda = null; this.perdio = 0; this.nivel = nivel; this.pausa = false; this.resto = 0; this.fin = 0; this.pasoGuia = 0; this.tGuia = 0;
     tocar(nivel.musica || (this.alternar++ % 2 ? 'arbol2' : 'arbol1'));
-    this.ui.hud(this); if (nivel.tipo !== 'mapa' && nivel.tipo !== 'secreto' && !mundo && id !== 'r1a1') corrida ? letrero(this.ui, corrida) : this.yo && (G.vistos.yo || 0) < 2 ? (G.vistos.yo = (G.vistos.yo || 0) + 1, this.ui.regla(nivel), this.ui.nota(L.x.contraVos, true)) : this.ui.regla(nivel);
+    this.ui.hud(this); if (nivel.tipo !== 'mapa' && nivel.tipo !== 'secreto' && !mundo && id !== 'r1a1') corrida ? letrero(this.ui, corrida) : this.yo && (G.vistos.yo || 0) < 2 ? (G.vistos.yo = (G.vistos.yo || 0) + 1, this.ui.regla(nivel), this.ui.nota(L.x.contraVos, true)) : this.ui.regla(nivel); if (medio) this.ui.nota(L.x.sigueAhi, true);
     if (m.fuga.length && !mundo) this.escena.ver = { o: m.fuga[0], t: 1.7 };
     if (m.jefe && !mundo) this.escena.ver = { o: m.jefe, t: 1.9 };
     this.escena.cam.z = nivel.tipo === 'arbol' && !mundo ? 0.72 : 1; this.escena.cam.vel = 1.8;
@@ -207,7 +215,7 @@ export class Juego {
       case 'sudor': son('sudor', { v: 0.35 }); break;
       case 'puaj': {
         const t = L.puaj[v.verdura] || L.puaj.pepino; son('mordida', { v: 0.7 }); son('puaj', { v: 0.8, espera: 0.08 }); son(`voz_${animal}_puaj`, { v: 0.8, espera: 0.15 });
-        e.reaccionar('puaj', 1.1); this.mostrarCara('puaj', 0x8fbf4a, 1.25); e.letrero(t[Math.min(v.seguidas - 1, t.length - 1)], v.x, v.y - 70, { tam: 25, color: 0xfff4dc, d: 1.7, ancho: 330 }); e.estallido('gota', v.x, v.y, 14, 330, { color: JUGO[v.verdura] || 0x6fbf4a, g: 900, d: 0.7 }); e.cam.golpe = 0.9; this.congela = 0.08; if (v.verdura === 'pepino') son('resbala', { v: 0.6, espera: 0.4 }); this.huye(v); agachar(0.8); break; }
+        e.reaccionar('puaj', 1.1); this.mostrarCara('puaj', 0x8fbf4a, 1.25); if (!m.terminado) e.letrero(t[Math.min(v.seguidas - 1, t.length - 1)], v.x, v.y - 70, { tam: 25, color: 0xfff4dc, d: 1.7, ancho: 330 }); e.estallido('gota', v.x, v.y, 14, 330, { color: JUGO[v.verdura] || 0x6fbf4a, g: 900, d: 0.7 }); e.cam.golpe = 0.9; this.congela = 0.08; if (v.verdura === 'pepino') son('resbala', { v: 0.6, espera: 0.4 }); this.huye(v); agachar(0.8); break; }
       case 'golpe': son(`voz_${animal}_uy`, { v: 0.9 }); e.reaccionar('golpe', 1); e.cam.golpe = 1; this.congela = 0.07; break;
       case 'pisoton': son('pluc1', { tono: -5 }); son('puaj', { v: 0.4, tono: 6 }); nota(m.combo); e.letrero('+200', v.x, v.y - 90, { tam: 32 }); e.estallido('gota', v.x, v.y - 30, 10, 300, { color: 0x6fbf4a, g: 900, d: 0.6 }); e.vGiro = j.mira * 12; break;
       case 'cocazo': son('coco_golpe'); e.letrero(`${L.poc} +300`, v.a.x, v.a.y - 100, { tam: 36, color: 0xffe14d }); e.estallido('estrella', v.a.x, v.a.y - 70, 9, 300, { color: 0xffe14d, d: 0.6 }); break;
@@ -221,6 +229,7 @@ export class Juego {
       case 'casi': son('viaje_salto', { v: 0.5, tono: 4 }); e.letrero(`${L.x.casi} +150`, v.x, v.y - 40, { tam: 26, color: 0xb8ffb0, d: 0.8 }); if (!G.vistos.casi) { G.vistos.casi = 1; this.ui.nota(L.x.verduraNo); } break;
       case 'propina': son('hoja', { v: 0.7 }); this.ui.cartel(L.x.ganado, L.x.propinaQue, 2.6); this.ui.cuenta(); break;
       case 'pedidoSi': son('pedido_si', { v: 0.8 }); this.ui.pedido(m, 1); break;
+      case 'cansada': if (!v.era && !G.vistos.cansada) { G.vistos.cansada = 1; this.ui.nota(L.x.seLaComio, true); } break;
       case 'cayo': if (!G.vistos.cayo && m.cor !== 0) { G.vistos.cayo = 1; this.ui.nota(L.x.cayo); } break;
       case 'pedidoNo': son('pedido_no', { v: 0.6 }); e.letrero(L.x.noToca, m.j.x, m.j.y - 170, { tam: 30, color: 0xff8a6a, d: 0.9 }); this.ui.pedido(m, -1); break;
       case 'corazon': if (v.n > 0) { son('pedido_si', { v: 0.8 }); e.letrero('♥', v.x, v.y - 60, { tam: 60, color: 0xff6a7a, d: 1.1 }); } else { e.letrero('−♥', v.x, v.y - 70, { tam: 54, color: 0xff6a7a, d: 1 }); this.camaraLenta(0.35, 0.3); if (!G.vistos.cor && !this.corrida && m.cor) { G.vistos.cor = 1; this.ui.nota(cuida()); } } break;
@@ -233,7 +242,7 @@ export class Juego {
       case 'iman': son('agarre', { v: 0.3, tono: 7 }); break;
       case 'falla': if (this.corrida) { const c = this.corrida; son(`voz_${animal}_uy`, { v: 1 }); tocar(null); this.camaraLenta(0.25, 0.9); this.luego(1.2, () => final(this.ui, c, m)); break; }
         G.fallos = [m.nivel.id, (G.fallos?.[0] === m.nivel.id ? G.fallos[1] : 0) + 1]; guardar(); if (m.cor === 0) this.camaraLenta(0.3, 0.5);
-        son(`voz_${animal}_uy`, { v: 0.9 }); if (m.cor !== 0) this.ui.cartel(L.x.seAcabo[m.nivel.ladoB] || L.x.otraVez, '', 1.2); this.luego(1.1, () => perdida(this.ui, m, () => this.abrir(m.nivel.id))); break;
+        son(`voz_${animal}_uy`, { v: 0.9 }); if (m.cor !== 0) this.ui.cartel(L.x.seAcabo[m.nivel.ladoB] || L.x.otraVez, '', 1.2); this.luego(1.1, () => perdida(this.ui, m, () => this.abrir(m.nivel.id, { nuevo: true }))); break;
       case 'marea': son(m.marea.tipo === 'lava' ? 'jefe_golpe' : 'agua', { v: 0.8 }); son(`voz_${animal}_uy`, { v: 0.9 }); e.reaccionar('golpe', 0.9); e.cam.golpe = 1; e.estallido(m.marea.tipo === 'agua' ? 'gota' : 'humo', v.x, v.y, 18, 420, { color: { agua: 0xbfeaff, lava: 0xffb04a, niebla: 0xf4ffff }[m.marea.tipo], g: 700, d: 0.8, dir: -1.57, abre: 2.2 }); break;
       case 'nada': son('burbuja', { v: 0.6 }); e.estallido('zonas/burbuja.webp', v.x, v.y - 40, 4, 120, { d: 0.7, e0: 0.4, e1: 0.8, a: 0.8 }); break;
       case 'jefeListo': son('hoja', { v: 0.8 }); e.letrero(L.x.ahora, v.x, v.y - 60, { tam: 46, color: 0xb8ffb0, d: 1.1 }); break;

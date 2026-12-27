@@ -216,7 +216,7 @@ function tiroFrenesi(m, e) {
   for (const c of m.colg) {
     const verd = c.clase === 'verdura'; if (c === j.colg || c.tomado || c.fuera || c.suelta || c.descanso > 0 || (sig && !verd && c !== sig)) continue;
     const dx = c.x - hx, dy = c.y - hy, d = Math.hypot(dx, dy); if (oro ? !c.dorada || d > ORO : fin ? verd || c.dorada || c.extra : d > 980 || dy > 260) continue;
-    const v = d + (lado && dx * lado < 30 ? 700 : 0) + (dy > 60 ? dy : 0) + (verd ? 90 : 0); if (!mejor || v < mejor.v) mejor = { v, c, dx, dy };
+    const v = d + (lado && dx * lado < 30 ? 1300 : 0) + (dy > 60 ? dy : 0) + (verd ? 90 : 0); if (!mejor || v < mejor.v) mejor = { v, c, dx, dy };
   }
   if (!mejor) return null; const { c } = mejor; let t = lim(Math.sqrt(Math.max(0, -mejor.dy + 130) / 1000) * 0.9, 0.36, fin ? 1.15 : 0.72); let { dx, dy } = mejor;
   if (dy > 0) t = (420 + Math.sqrt(420 * 420 + 2 * F.g * dy)) / F.g; // hacia abajo: un brinco y a caer
@@ -522,7 +522,7 @@ function moverJugador(m, e, dt) {
       const era = c.tomado;
       j.estado = 'aire'; j.tAire = 9; j.vy = -560; j.vx = e.x * 260; c.vy = -400;
       if (!era) { m.combo = 0; cosechar(m, c, false); }
-      ev(m, 'cansada', { c }); soltarColgante(m); c.descanso = 1.3;
+      ev(m, 'cansada', { c, era }); soltarColgante(m); c.descanso = 1.3;
     }
     return;
   }
@@ -1066,6 +1066,22 @@ function moverTiros(m, dt) {
 }
 
 // Resultado del árbol: puntos y hojas (1 terminar, 2 doradas, 3 puntaje meta).
+// Un árbol a medias cabe en una foto: lo cortado, lo roto, los puntos y de dónde cuelga. Sirve para salir y seguir después.
+// Las carreras, los jefes y los árboles donde algo persigue no se guardan: ahí se empieza de nuevo.
+export const guardable = (m) => m.nivel.tipo === 'arbol' && !m.nivel.sinfin && !m.nivel.rival && !m.nivel.racha && !m.nivel.sombra && !m.nivel.hambre && !m.nivel.tormenta && !m.torre && !m.marea && !m.jefe && !m.vigia && !m.fuga.length;
+const FUERA = ['ultima', 'frenesi', 'falla', 'tFin', 'impulso'];
+export function foto(m) {
+  if (!guardable(m) || m.terminado || m.fallo || m.ultima || m.salva || !(m.frutas || m.puntos)) return null;
+  const n = {}; for (const k in m) if (typeof m[k] === 'number' && Number.isFinite(m[k]) && !FUERA.includes(k)) n[k] = m[k];
+  const cortada = (c) => c.tomado && !c.suelta && !c.robada, j = m.j;
+  n.frutas = m.colg.filter((c) => c.clase === 'fruta' && !c.extra && cortada(c)).length;
+  return { n, a: m.animal, salvo: !!m.yaSalvo, c: m.colg.filter(cortada).map((c) => c.i), b: m.bloques.filter((b) => b.roto).map((b) => b.i), x: Math.round(j.x), y: Math.round(j.y), de: j.colg ? j.colg.i : -1 };
+}
+export function revelar(m, f) {
+  Object.assign(m, f.n); m.yaSalvo = f.salvo; for (const i of f.c) if (m.colg[i]) m.colg[i].tomado = true; for (const i of f.b) if (m.bloques[i]) m.bloques[i].roto = true;
+  m.j.x = f.x; m.j.y = f.y; m.j.invul = 1.5; if (m.colg[f.de]) enganchar(m, m.colg[f.de]);
+}
+
 export function resultado(m) {
   const n = m.nivel;
   const tiempo = Math.max(0, Math.round((n.tiempo - m.tFin) * 20));
