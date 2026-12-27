@@ -121,7 +121,7 @@ function arma({ yo = 0, n: previo = '', primero, dibujo, tema, ultimo, v } = {})
 function prepara(d, primero) {
   const t = X.j; let frente = mem.lee('frente') !== 0;
   const di = (s, a) => esc(f(s, { ...d, a: a || t.vos }));
-  pinta(`<div class="top"><h2>${t.pon}</h2><button class="in">${X.inicio}</button></div><div class="casa pre"><div class="mesa" style="--p:${piel(d.d)}"><b class="de n">${esc(d.n)}</b><i>${gente(d.d, 'Cheeky', CAJA.cara)}</i><b class="de a"></b></div><div class="seg">${t.silla.map((x, i) => `<button data-f="${i}">${x}</button>`).join('')}</div><label class="fir">${t.soy}<input maxlength="40" autocomplete="off" value="${esc(quienSoy())}"></label><ol class="reg"></ol><button class="bt va">${t.ya}</button></div>`);
+  pinta(`<div class="top"><h2>${t.pon}</h2><button class="in">${X.inicio}</button></div><div class="casa pre"><div class="mesa" style="--p:${piel(d.d)}"><b class="de n">${esc(d.n)}</b><i>${gente(d.d, 'Cheeky', CAJA.cara)}</i><b class="de a"></b></div><div class="seg">${t.silla.map((x, i) => `<button data-f="${i}">${x}</button>`).join('')}</div><label class="fir">${t.soy}<input maxlength="40" autocomplete="off" value="${esc(quienSoy())}"></label><ol class="reg"></ol></div><div class="pie"><button class="bt va">${t.ya}</button></div>`);
   const i = q('.fir input'), ve = () => { const a0 = i.value.trim(), a = a0 && a0 === d.n ? a0 + ' (2)' : a0; q('.de.a').textContent = a || t.soy; q('.reg').innerHTML = t.reglas.map(x => `<li>${di(x, a)}</li>`).join(''); q('.mesa').classList.toggle('fr', frente); $.querySelectorAll('.seg button').forEach((b, k) => b.setAttribute('aria-pressed', !k === frente)); };
   ve(); i.oninput = ve; i.onkeydown = e => { if (e.key === 'Enter') i.blur(); }; q('.in').onclick = inicio; $.querySelectorAll('.seg button').forEach(b => b.onclick = () => { frente = b.dataset.f === '0'; mem.pon('frente', frente ? 1 : 0); son.tic(); ve(); });
   vuelta = () => arma({ n: d.n, dibujo: d.d, tema: d.m, primero });
@@ -217,8 +217,8 @@ const escoge = (t, o, { d, c = 0, cara, propia, sub, gira, arriba, ultima }) => 
 });
 // Qué tipo es: manda el tema con más mañas (en empate, el de la peor) y cuántas fueron.
 function tipo(d) {
-  const g = d.g.filter(i => i !== PROPIA), por = [0, 1, 2, 3].map(c => g.filter(i => clase(i) === c).length), max = Math.max(...por), c = por[clase(d.t)] === max ? clase(d.t) : por.indexOf(max);
-  return { c, por, empate: por.filter(n => n === max).length > 1, t: X.tipos[c][g.length > 6 ? 2 : g.length > 3 || !d.j && d.m == null && por[c] > 1 ? 1 : 0][d.t % 2] };
+  const g = d.g.filter(i => i !== PROPIA), por = [0, 1, 2, 3].map(c => g.filter(i => clase(i) === c).length), max = Math.max(...por), t0 = d.q ?? d.t, c = por[clase(t0)] === max ? clase(t0) : por.indexOf(max);
+  return { c, por, empate: por.filter(n => n === max).length > 1, t: X.tipos[c][g.length > 6 ? 2 : g.length > 3 || !d.j && d.m == null && por[c] > 1 ? 1 : 0][t0 % 2] };
 }
 const ficha = d => {
   const { c, por, t, empate } = tipo(d), temas = (d.m == null ? [0, 1, 2, 3] : [d.m]).filter(k => !d.j || d.j.h[k]), de = k => d.j ? d.j.h[k] : d.m == null ? 2 : POR;
@@ -251,7 +251,8 @@ async function resultado(d, nuevo, nuevos = 0) {
   $.querySelectorAll('[data-o]').forEach(b => b.onclick = async () => { son.tic(); const l = presos(), k = l.findIndex(x => llave(x) === llave(d)), o = b.dataset.o, y = q('.res').scrollTop; d[o] = saca(o === 'p' ? 'penas' : 'amor', X[o === 'p' ? 'penas' : 'amor'].length, 1, [d[o]])[0]; if (k >= 0) { l[k] = d; mem.pon('presos', l); } await resultado(d, false, nuevos); q('.res').scrollTop = y; });
   if (q('.peo')) q('.peo').onclick = async () => {
     son.tic(); const l = presos(), k = l.findIndex(x => llave(x) === llave(d)), t = await escoge(d.yo ? X.peorYo : X.peor, d.g.map(i => [i, i === PROPIA ? d.x : X.c[i][d.yo ? 3 : 0]]), { d, sub: X.peorSub, ultima: 1 });
-    if (t !== ANTES) { d.t = t; if (k >= 0) { l[k] = d; mem.pon('presos', l); } } resultado(d, false, nuevos);
+    if (t !== ANTES) { d.q ??= d.t; d.t = t; // el tipo sale de las respuestas: no cambia con la foto
+      if (k >= 0) { l[k] = d; mem.pon('presos', l); } } resultado(d, false, nuevos);
   };
   if (q('.quy')) q('.quy').onclick = () => { son.tic(); const l = presos(), k = l.findIndex(x => llave(x) === llave(d)); delete d.y; if (k >= 0) { l[k] = d; mem.pon('presos', l); } q('.tb').remove(); };
   const frase = i => { if (i === PROPIA) return `“${d.x}”`; const x = cosa(d, i)[3]; return x[0].toUpperCase() + x.slice(1); };
