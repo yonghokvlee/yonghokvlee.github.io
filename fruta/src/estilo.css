@@ -256,3 +256,18 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 
 .rumor.ic { display: flex; align-items: center; } .rumor > img { width: 46px; height: 40px; object-fit: contain; flex: none; margin-right: 11px; } .rumor:not(.si) > img { filter: brightness(0) opacity(.3); }
 .saltaCuento { position: absolute; right: 14px; top: calc(var(--st) + 12px); padding: 8px 18px 10px; border-radius: 20px; background: rgba(58, 28, 18, .66); color: var(--crema); font: 400 18px Titulo; }
+
+/* El marcador en una franja de lado a lado: la fruta pasa por debajo entera y los números se leen siempre. */
+@media (orientation: portrait) {
+  .arriba.franja { top: 0; left: 0; right: 0; padding: calc(var(--st) + 5px) 8px 6px; min-height: 60px; align-items: center; background: #4a2618; border-bottom: 4px solid #331a10; border-radius: 0 0 16px 16px; }
+  .franja .placa:not(.zona) { display: flex; flex-wrap: nowrap; align-items: center; background: none !important; padding: 0; max-width: none; position: static; }
+  .franja .placa > *, .franja .placa > .dor, .franja .placa.compacta .dor { position: static !important; margin: 0 7px 0 0; }
+  .franja .placa > .dor, .franja .placa.compacta > .dor, .franja .placa:not(.zona):not(.compacta) > .dor { position: absolute !important; left: auto; right: 12px; top: auto; bottom: -27px; display: flex; flex-direction: row; gap: 2px; margin: 0; padding: 0 9px 3px; border-radius: 0 0 11px 11px; background: #4a2618; } .franja .placa .dor img { height: 21px; width: 17px; }
+  .franja .cors { order: 0; padding: 0; gap: 1px; } .franja .cors i { width: 21px; height: 21px; } .franja .cuenta { order: 1; } .franja .cuenta img { height: 32px; } .franja .cuenta { font-size: 23px; } .franja .cuenta small { font-size: 15px; } .franja .vue { order: 2; font-size: 25px; padding: 0; margin-left: 9px !important; } .franja .pedido img { height: 24px; } .franja .pedido img.ya { height: 40px; } .franja .pedido small { font-size: 17px; }
+  .franja .placa .vaso { order: 4; position: static !important; width: 31px; height: 42px; margin: 0; filter: none; }
+  .franja .placa .pts { position: absolute !important; left: 12px; bottom: -25px; margin: 0; padding: 0 9px 2px 7px; border-radius: 0 0 11px 11px; background: #4a2618; min-height: 19px; } .franja .placa .pts > img { display: none; } .franja .placa .pts:not(.oculto) { display: flex; align-items: center; font-size: 15px; } .franja .placa .met { width: 46px; }
+  .franja .barra { position: absolute !important; left: 50%; bottom: -13px; width: 40%; margin: 0 !important; }
+  .franja .ico { width: 44px; height: 44px; } .combo { font-size: 26px; } .combo i { width: 40px; height: 9px; }
+  .cartel.alto { bottom: auto; top: calc(var(--st) + 92px); }
+}
+.gorros .no:not(.ya) { opacity: .35; }
