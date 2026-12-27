@@ -286,5 +286,5 @@ export function buscar(texto, lang) {
     const vale = (b, w) => w === b ? 5 : w.startsWith(b) && (lang === "ko" || b.length > 2) ? 3 : b.startsWith(w) && (w.length > 3 || lang === "ko") ? 2 + w.length / 20 : w.length > 4 && b.length > 4 && w.slice(0, 5) === b.slice(0, 5) ? 2 : 0;
     const p = ps.reduce((a, b) => a + Math.max(...t.map((w, i) => vale(b, w) && vale(b, w) + (i < nombre.length ? .5 : 0))), 0);
     return { s, p };
-  }).filter(x => x.p).sort((a, b) => b.p - a.p).map(x => x.s);
+  }).filter((x, _, l) => x.p && !(ps.length === 1 && x.p < 4 && l.some(y => y.p >= 5))).sort((a, b) => b.p - a.p).map(x => x.s); // Con una palabra exacta sobran las parecidas ("bebé" y "beber").
 }

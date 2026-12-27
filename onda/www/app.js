@@ -193,7 +193,7 @@ const t0 = (k, v) => T()[k].replace(/\{(\w+)\}/g, (_, x) => v[x]);
 // Desde diciembre se lee el año que viene; en enero y febrero, el que empieza. El resto del año solo está en "Yo".
 const anioDe = j => { const [y, m] = S.fecha(j); return m === 12 ? y + 1 : m < 3 ? y : 0; };
 const wa = s => "https://wa.me/?text=" + encodeURIComponent(s);
-const fila = (q, r) => b("ver:" + q.id, `${animal(deEl(q).d % 12)}<span class="g"><b>${esc(nombre(q))}</b><small>${q.n ? t(q.t) + ". " : ""}${T().hoyc[r.banda][r.frase]}</small></span><span class="nn">${r.punt}</span>`, "per");
+const fila = (q, r) => b("ver:" + q.id, `${animal(deEl(q).d % 12)}<span class="g"><b>${esc(nombre(q))}${D.gente.some(g => g !== q && nombre(g).toLowerCase() === nombre(q).toLowerCase()) && (q.b?.y || q.y) ? ` (${q.b?.y || q.y})` : ""}</b><small>${q.n ? t(q.t) + ". " : ""}${T().hoyc[r.banda][r.frase]}</small></span><span class="nn">${r.punt}</span>`, "per");
 
 // Sin escribir nada salen los sueños más comunes; al escribir, solo lo que coincide.
 function lista(q) {
