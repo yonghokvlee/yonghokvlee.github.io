@@ -132,17 +132,21 @@ function jalar(i, solo = false) {
   }
   // En los dos primeros niveles, y con la meta ya lograda, un mal jalón solo se siente: el hilo no cede.
   const mal = !solo && pierde(i); if (mal && (J.hecho || (J.idx !== null && J.idx < 2))) { S.nones(); vibra([20, 30, 20]); if (!quieto) J.tiron[i] = 0; J.brillo[i] = 1.2; if (!J.hecho) avisar(t(J.idx ? 'guarda' : 'guarda1'), 3600); sucio = true; return; }
+  const estVista = solo || mal ? undefined : J.falla?.ultimo ?? (J.sugerido !== null && J.llega ? J.plan[J.plan.length - 1] : undefined);
   if (!solo) { J.remateT = 0; J.falla = null; } J.antes = null;
   const faltaban = !solo && !mal && J.meta && !J.hecho && J.jal.length ? quedan() : 0, estAntes = estrellaDe();
   const seguia = J.sugerido === i ? J.plan?.length || 0 : 0; J.sugerido = null; J.toques++; J.quieta = 0; J.cadena = 0; const gana = J.vale[i] >= J.meta, antesP = J.pos; J.jal.push(i); J.van = enMarcha(n, J.jal); J.pos = reposo(n, J.jal); if (!solo && J.meta && gana) { J.maxGolpe = J.vale[i]; J.hecho = true; S.estallar(); if (!quieto) J.golpeT = 0; } if (!solo) { const g = { k: 0 }; for (const h of n.hilos) if (J.pos[h.id] >= h.largo && antesP[h.id] < h.largo) J.deGolpe[h.id] = g; } valorar(); S.toque(); vibra(8);
   // Por un camino más largo salen botones de más: se dice, para que la cuenta no parezca un error.
-  if (faltaban && !J.hecho && quedan() >= faltaban) J.textos.push({ x: ANCHO / 2, y: 40, t: 0, s: t('unoMas') });
+  const desvio = faltaban && !J.hecho && quedan() >= faltaban; if (desvio) { J.textos.push({ x: ANCHO / 2, y: 40, t: 0, s: t('unoMas') }); J.desvios = (J.desvios || 0) + 1; }
   if (mal) J.perdida = 0.001; // corre, se ve que no juntó, y se regresa solo
   if (!lento && !quieto) for (const [a, , b] of n.nivel.x) if (a !== b && (a === i || b === i)) { const o = a === i ? b : a; if (J.vis[o] < n.hilos[o].largo && !J.corre[o]) J.tiron[o] = 0; } // los que se cruzan sienten el jalón
   J.rebobina = false; if (!guion()) quitarAviso();
   // Ya jaló dos y la cuenta no sube: se explica por qué, un par de veces.
   if (!mal && !solo && !J.loca && !J.hecho && J.idx > 5 && (D.vistos.suma || 0) < 2 && J.sugerido === null && !seguia && J.maxVale < 2 && J.jal.length > 1) { D.vistos.suma = (D.vistos.suma || 0) + 1; avisar(t('suma', { n: J.meta }), 6500); const v = camino(n, J.est, J.jal, J.meta); if (v && v.length > 1) J.falla = { mal: null, van: [], ultimo: v[v.length - 1], t: 0, bajo: [], de: 0 }; } guardarCurso(); pintarHud(); sucio = true;
   if (!mal && !solo && !J.hecho && estAntes !== null && estrellaDe() !== null && estrellaDe() !== estAntes && !$('.aviso')) avisar(t('estPasa'), 3600);
+  // La estrella que ya se vio se queda hasta el final; si por este camino ya no se puede, pasa a otro hilo.
+  if (estVista !== undefined && estVista !== i && !J.hecho && J.meta && !guiaEst() && J.sugerido === null) { const v = alcanza(estVista) ? [estVista] : camino(n, J.est, J.jal, J.meta); if (v) { const u = v[v.length - 1]; J.falla = { mal: null, van: [], ultimo: u, t: 0, bajo: [], de: 0 }; if (u !== estVista && !$('.aviso')) avisar(t('estPasa'), 3600); } guardarCurso(); }
+  if (desvio && J.desvios === 2 && !$('.aviso')) avisar(t('desvio'), 5200);
   // La primera vez que sale el número de la punta, se dice qué es.
   if (!mal && !solo && !J.hecho && J.idx > 7 && conNumeros() && !guiaEst() && J.maxVale > 1 && !D.vistos.equis) { D.vistos.equis = 1; guardar(); avisar(t('equis', { k: J.maxVale, n: J.meta }), 6500); }
   if (seguia > 1 && !J.pos.every((v, k) => v >= n.hilos[k].largo)) { const queda = J.plan.slice(1); J.paso = (J.paso || 0) + 1; mostrarPista(true); if (J.plan) { const m = J.llega ? J.plan.length : queda.length; J.plan = J.plan.slice(0, m); J.sit = J.sit.slice(0, m); } }
@@ -265,7 +269,7 @@ function avanzar(dt) {
   if (J.tijeretazo) { vivo = true; if ((J.tijeretazo.t += dt * 1.6) > 1) J.tijeretazo = null; }
   for (const c of J.chispas) { c.t += dt * 1.8; vivo = true; } J.chispas = J.chispas.filter((c) => c.t < 1);
   for (const c of J.textos) { c.t += dt * 1.1; vivo = true; } J.textos = J.textos.filter((c) => c.t < 1);
-  if (J.gata && reloj - (J.gata.susto ?? -9) < 1.4) vivo = true; // se despierta un momento
+  if (J.gata && reloj - (J.gata.susto ?? -9) < 2.8) vivo = true; // se despierta un momento
   if (J.tiembla) { J.tiembla = Math.max(0, J.tiembla - dt * 2.6); vivo = true; }
   if (!corriendo && (J.loca || !J.vuelos.length)) {
     const todo = n.hilos.every((h) => J.vis[h.id] >= h.largo);
@@ -441,7 +445,7 @@ function pintarNudo() {
   for (const h of n.hilos) if (J.vis[h.id] < h.largo && !J.corre[h.id]) puntaSuelta(h, J.vis[h.id], brilloDe(h));
   if (J.gata && J.gata.ida < 3) {
     const [i, s, N] = n.gato, G = J.gata, p = punto(n.hilos[i], s), q = Math.max(0, G.ida - 0.45);
-    if (!G.ida) { const z = reloj - (G.susto ?? -9), des = z < 1.3; gata(g, p[0], p[1] - (des && !quieto ? Math.abs(Math.sin(z * 7)) * 9 * (1 - z / 1.3) : 0), des ? { e: 0.92, t: reloj, sueno: 0, mira: 1 } : { e: 0.92, t: reloj }); if (J.sugerido === null && J.idx !== 3) { /* en el nivel que la presenta, sin número */ const f = Math.max(1, N - salidos(n, J.vis)); g.fillStyle = '#4b2f5c'; g.beginPath(); g.arc(p[0] + 25, p[1] - 19, 12, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#fff'; g.font = '700 16px Bola'; g.textAlign = 'center'; g.fillText(f, p[0] + 25, p[1] - 13.5); } }
+    if (!G.ida) { const z = reloj - (G.susto ?? -9), des = z < 2.7; gata(g, p[0], p[1] - (z < 1.3 && !quieto ? Math.abs(Math.sin(z * 7)) * 9 * (1 - z / 1.3) : 0), des ? { e: 0.92, t: reloj, sueno: 0, mira: 1 } : { e: 0.92, t: reloj }); if (J.sugerido === null && J.idx !== 3) { /* en el nivel que la presenta, sin número */ const f = Math.max(1, N - salidos(n, J.vis)); g.fillStyle = '#4b2f5c'; g.beginPath(); g.arc(p[0] + 25, p[1] - 19, 12, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#fff'; g.font = '700 16px Bola'; g.textAlign = 'center'; g.fillText(f, p[0] + 25, p[1] - 13.5); } }
     else { const d = p[0] > ANCHO / 2 ? 1 : -1; gata(g, p[0] + d * q * 330, p[1] - Math.abs(Math.sin(q * 9)) * 34, { e: 0.92, t: reloj, sueno: 0, mira: -d }); }
   }
   pintarReglas(); pintarSorpresas(); pintarFalla();
