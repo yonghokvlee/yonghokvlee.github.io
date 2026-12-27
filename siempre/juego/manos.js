@@ -27,6 +27,7 @@ export function abre(g) {
 export function baja(g, px, py) {
   if (!manda(g)) return false;
   g.toco = 1;
+  g.gesto = 0;
   if (g.pi) return (picar(g, px, py), true);
   if (g.gi) {
     g.gi.dedo = { px, py, an: null };
@@ -60,6 +61,7 @@ export function mueve(g, px, py) {
     return true;
   }
   if (g.sa?.dedo) {
+    if (py - g.sa.dedo.py > 24) g.gesto = 1; // está empujando para abajo: aquí se levanta
     const h = lim((g.sa.dedo.py - py) * 1.15, 0, ALTO);
     if (((h / 25) | 0) !== ((g.sa.h / 25) | 0)) S.toc();
     g.sa.h = h;
@@ -68,7 +70,10 @@ export function mueve(g, px, py) {
   return false;
 }
 export function sube(g) {
-  if (g.gi) g.gi.dedo = g.gi.abajo = null;
+  if (g.gi) {
+    if (g.gi.dedo && !(g.gi.dedo.suma || g.gi.pide > 0.2)) g.gesto = 1; // tocó o empujó: aquí se tuerce
+    g.gi.dedo = g.gi.abajo = null;
+  }
   if (g.sa?.dedo) {
     g.sa.dedo = null;
     g.sa.cae = 1;
@@ -77,6 +82,13 @@ export function sube(g) {
   }
 }
 // ---- tirar ----
+// Con un toque, sola busca la bolsa donde va en ese momento.
+export function lanzar(g, c) {
+  g.cinta.splice(g.cinta.indexOf(c), 1);
+  g.ti.vuela.push({ c, x0: c.x, y0: c.y, X: BX + (g.dx || 0), t: 0, giro: az(4, 8) });
+  S.silbo?.();
+  A.llegaOtra();
+}
 export function tirar(g, c, mx, my, dt) {
   g.ensena = 0;
   const rap = -my / Math.max(dt, 0.016);
@@ -191,10 +203,10 @@ const HOYOS = 5;
 function picar(g, px, py) {
   const q = g.pi,
     an = g.w.ancho - 6;
-  if (py < g.boca - 20 || py > PISO + 30 || Math.abs(px - BX) > an + 40) return;
+  if (py < g.boca - 20 || py > PISO + 30 || Math.abs(px - BX) > an + 40) return void ((g.gesto = 1), S.toc());
   px = lim(px, BX - an, BX + an);
   py = lim(py, g.boca + 10, PISO - 16);
-  if (py < g.w.agua + 6) return S.toc(); // ahí ya no hay agua
+  if (py < g.w.agua + 6) return void ((g.gesto = 1), S.toc()); // ahí ya no hay agua
   q.hoyos.push({ x: px, y: py, t: 0 });
   S.pito?.();
   S.chorro();
@@ -289,7 +301,7 @@ function soltar(g, dt) {
     }
   }
   q.eco = Math.max(0, (q.eco || 0) - dt * 4);
-  if (!lista(g) || q.dedo || q.cae || !q.n) return;
+  if (!lista(g) || q.dedo || q.cae || (!q.n && !g.hoy)) return; // en la de hoy, si nada se sale no hay que acomodar
   q.quieta = A.sale() ? 0 : (q.quieta || 0) + dt;
   if (q.quieta > 0.4) A.cupo();
 }
@@ -415,6 +427,8 @@ export function encima(g, T, { C, sil, brillo, L }) {
 }
 export function guia(g, T, { L, letra, baj }) {
   if (g.cartel || letra) return;
+  if (g.gesto > 0) g.gesto -= 0.016;
+  const salta = { e: 1 + (g.gesto > 0 ? 0.16 * Math.abs(Math.sin(T * 14)) : 0) }; // el letrero brinca si el gesto no era ese
   if (g.ti && g.cinta.some(c => !c.extra) && g.fase === 'mete' && ((g.ensena -= 0.016) > 0 || (!g.toco && !g.tiro))) {
     const c = g.cinta.find(q => !q.extra && Math.abs(q.x - q.nx) < 8);
     if (c && !A.m()) {
@@ -432,7 +446,7 @@ export function guia(g, T, { L, letra, baj }) {
       const t = (T * 1.1) % 1,
         k = t < 0.5 ? 0 : 1;
       if (!q.hoyos.length) punto(BX - g.w.ancho * 0.6, PISO - 40 - (k ? 0 : 16), k ? 14 : 18);
-      txt(q.hoyos.length ? L.masabajo : L.pica, BX, 640, 30, '#ffd23f');
+      txt(q.hoyos.length ? L.masabajo : L.pica, BX, 640, 30, '#ffd23f', salta);
     }
     return;
   }
@@ -469,16 +483,17 @@ export function guia(g, T, { L, letra, baj }) {
     }
     x.restore();
     if (q.fuerza > 0.85) txt(L.lento, BX, 566, 32, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });
-    else if (q.a < 0.3 && !(q.dedo && q.a > 0.12)) txt(L.gira, BX, 566, 30, '#ffd23f');
+    else if (q.a < 0.3 && !(q.dedo && q.a > 0.12)) txt(L.gira, BX, 566, 30, '#ffd23f', salta);
     return;
   }
   const q = g.sa;
-  if (!q.dedo && !q.cae && (q.n < (g.n < 8 ? 3 : 1) || (q.ocio = (q.ocio || 0) + 0.016) > 1.4)) {
+  if (g.hoy && !q.n && !q.dedo && !A.sale()) return;
+  if ((!q.dedo || g.gesto > 0) && !q.cae && (q.n < (g.n < 8 ? 3 : 1) || (q.ocio = (q.ocio || 0) + 0.016) > 1.4)) {
     const t = (T * 0.7) % 1,
       k = t < 0.6 ? lim(t / 0.45, 0, 1) : Math.max(0, 1 - (t - 0.6) / 0.1);
     q.muestra = 0.42 * k;
     punto(BX + 70, mez(500, 500 - 0.42 * 130, k), 17);
-    txt(L.suelta, BX, 640, 30, '#ffd23f');
+    txt(L.suelta, BX, 640, 30, '#ffd23f', salta);
   }
   if (q.dedo || q.cae) q.ocio = 0;
   if (!q.cae) {

@@ -23,10 +23,11 @@ export function retrato(g, llevada, reto) {
   if (g.cielo) s.ci = [...g.cielo.cae.map(o => o.k), ...g.cielo.l];
   if (g.co) s.co = g.co.k;
   if (g.gatos?.length) s.gatos = g.gatos.map(o => [o.c.k, o.colado ? 1 : 0]);
+  if (g.gi?.a) s.gi = red(g.gi.a);
   if (g.sa) s.sa = [g.sa.n, red(g.sa.gasta)];
   if (g.pi) s.pi = [g.pi.seca ? 1 : 0, red(g.w.agua)];
   s.rasga = g.rasga.map(r => [r.s, r.y]);
-  for (const k of ['total', 'tirado', 'extra', 'dados', 'roto', 'porque', 'perdio', 'fuera', 'fase', 'pagado', 'solo', 'pide', 'toco', 'sucio', 'viajo', 'colado', 'volvio'])
+  for (const k of ['total', 'tirado', 'extra', 'dados', 'roto', 'porque', 'perdio', 'fuera', 'fase', 'pagado', 'solo', 'pide', 'toco', 'sucio', 'viajo', 'colado', 'volvio', 'entero', 'queP'])
     if (g[k]) s[k] = g[k]; // prettier-ignore
   return s;
 }

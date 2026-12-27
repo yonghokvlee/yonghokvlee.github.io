@@ -88,7 +88,7 @@ export function cuadro(dt, T) {
     re = Math.max(mejor(a, d), tot);
   const lema = [usadas && L.total3(tot), cumplio(a, d) ? L.logro : L.meta(b.tema.meta)].filter(Boolean).join('  ·  ');
   if (lema) txt(lema, BX, 374, 23, '#ffd23f', { e: res ? e(0.6) : 1 });
-  if (re && !(res?.trono && !q)) txt(res?.rec ? L.rec : L.mejor(re), BX, 398, 17, '#fff');
+  if (re && !(res?.trono && !q)) txt(res?.rec && mejor(a, d) ? L.rec : L.mejor(re), BX, 398, 17, '#fff');
   if (res && !h.f && h.t > 0.5) {
     h.f = 1;
     S.moneda();

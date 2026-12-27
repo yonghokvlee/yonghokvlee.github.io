@@ -38,6 +38,8 @@ export function baja(g, px, py) {
       g.co.px = px;
       g.co.py = py;
       g.co.dy = py - me.c.y;
+      g.co.y0 = py;
+      g.co.lejos = 0;
       S.resorte();
     }
   }
@@ -48,12 +50,20 @@ export function mueve(g, px, py) {
   else if (g.co?.c) {
     g.co.px = px;
     g.co.py = py;
+    g.co.lejos = Math.max(g.co.lejos, Math.abs(py - g.co.y0));
   } else return false;
   return true;
 }
 export function sube(g) {
   if (g.cn) g.cn.dedo = null;
-  if (g.co) g.co.c = null;
+  if (g.co?.c) {
+    // con un toque también salen: se jala sola un ratito
+    if (g.co.lejos < 12) {
+      g.co.va = { c: g.co.c, t: 1.3, sola: 1 };
+      g.co.py -= 400;
+    }
+    g.co.c = null;
+  }
 }
 // ---- colgadas de un lazo ----
 const ritmo = q => 1.95 + 0.15 * Math.min(6, q.n);
@@ -159,7 +169,7 @@ function jalar(g, dt) {
   if (!q.c && (q.va.t -= dt) < 0) return void (q.va = null);
   if (!g.w.cs.includes(c)) return void (q.c = q.va = null);
   const salio = Math.max(...c.ps.map(p => p.y)) < g.boca + 46 || c.y < g.boca - 24;
-  if (!q.c && !salio) return;
+  if (!q.c && !salio && !q.va.sola) return;
   const dx = lim(q.px - c.x, -90, 90),
     dy = lim(q.py - q.dy - c.y, -150, 20);
   q.fuerza = Math.hypot(dx, dy);
