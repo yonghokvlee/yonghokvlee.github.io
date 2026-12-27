@@ -6,7 +6,7 @@ import { calendario } from './calendario';
 import { CONTACTO } from './config';
 import type { Plan } from './elegir';
 import { Foto } from './Foto';
-import { alerta as oficial, diasEntre, sumar, familia, notaDe, seguro, porConfirmar, sinRevisar, type Evento, type Idioma, notaVieja } from './logica';
+import { alerta as oficial, periodoEn, diasEntre, sumar, familia, notaDe, seguro, porConfirmar, sinRevisar, type Evento, type Idioma, notaVieja } from './logica';
 import { DEL_LUGAR } from './lugares';
 import { inicial } from './Tarjeta';
 import { C, F, fotoDe } from './tema';
@@ -37,7 +37,9 @@ export function Detalle({ plan, fecha, hoy, edades, adultos, enCasa, alVan, i, t
   const mensaje = `${t.vamos}\n\n*${e.titulo[i]}*\n${e.gancho ? `${e.gancho[i]}\n` : ''}${costo}\n${fechaLarga(fecha, i)}\n${[hora, sigue].filter(Boolean).join(' · ')}\n${sitioEn(sitio, i)}\n${e.telefono ? `${t.tel} ${numero(e.telefono)}\n` : ''}${r.maps}\n${e.edad ? `${t.edad}: ${paraQuien}\n` : ''}${alerta ? `${alerta}\n` : ''}${e.fuente.url}\n${t.visto}`;
   // Lo que se repite dice qué días, para poder elegir otro.
   const abre = diasEntre(p.desde, p.hasta) > 7 ? [1, 2, 3, 4, 5, 6, 0].filter((n) => e.cuando.some((x) => x.desde <= fecha && x.hasta >= fecha && diasEntre(x.desde, x.hasta) > 7 && (x.dias ?? [0, 1, 2, 3, 4, 5, 6]).includes(n))) : null;
-  const datos: [string, string][] = [[t.cuando, (e.sinDia ? [t.sinDia(fechaCorta(p.desde, i), fechaCorta(p.hasta, i))] : [`${fechaLarga(fecha, i)}`, hora, sigue, abre && abre.length < 7 ? t.abre(abre.map((n) => inicial(sumar('2027-01-03', n), i)).join(', ')) : '']).filter(Boolean).join('\n')], [t.donde, `${sitioEn(sitio, i)}${plan.lejos ? ` · ${t.recta(plan.lejos)}` : ''}${e.techo === null ? (e.enMall ? `\n${t.enMall}` : '') : `\n${e.techo ? t.r.techo : t.aireLibre}`}`], [t.precio, precio], [t.edad, paraQuien], [t.fuente, `${e.fuente.nombre} · ${t.revisado(fechaCorta(e.verificado, i, hoy))}`]];
+  // Un feriado cercano se dice aquí: si no, el horario de siempre hace creer que también abre ese día.
+  const feriados = [...new Set(e.cuando.flatMap((x) => x.salvo ?? []))].filter((d) => d >= hoy && diasEntre(hoy, d) <= 14 && !periodoEn(e, d)).sort();
+  const datos: [string, string][] = [[t.cuando, (e.sinDia ? [t.sinDia(fechaCorta(p.desde, i), fechaCorta(p.hasta, i))] : [`${fechaLarga(fecha, i)}`, hora, sigue, abre && abre.length < 7 ? t.abre(abre.map((n) => inicial(sumar('2027-01-03', n), i)).join(', ')) : '', feriados.length ? t.sinConfirmar(feriados.map((d) => fechaCorta(d, i)).join(', ')) : '']).filter(Boolean).join('\n')], [t.donde, `${sitioEn(sitio, i)}${plan.lejos ? ` · ${t.recta(plan.lejos)}` : ''}${e.techo === null ? (e.enMall ? `\n${t.enMall}` : '') : `\n${e.techo ? t.r.techo : t.aireLibre}`}`], [t.precio, precio], [t.edad, paraQuien], [t.fuente, `${e.fuente.nombre} · ${t.revisado(fechaCorta(e.verificado, i, hoy))}`]];
   const pregunta = porConfirmar(e, hoy, p), foto = fotoDe(e), hay = !!(foto || e.imagen);
   return <Hoja visible cerrar={cerrar} etiqueta={t.cerrar} testID={`detalle-${e.id}`}>
       <View style={s.barra}><T numberOfLines={1} style={{ flex: 1, color: C.gris }}>{e.lugar.split(',')[0]}</T>

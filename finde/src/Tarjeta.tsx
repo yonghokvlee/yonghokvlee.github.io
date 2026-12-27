@@ -30,7 +30,7 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, edades, adultos, guarda
       <View style={fila ? { flex: 1 } : { marginTop: 8 }}>
         <T numberOfLines={4} style={[s.titulo, grande && s.tituloGrande]}>{e.titulo[i]}</T>
         {grande && e.gancho ? <T testID={`gancho-${e.id}`} numberOfLines={3}>{e.gancho[i]}</T> : null}
-        {cuando ? <T testID={`cuando-${e.id}`} numberOfLines={2} style={[s.dato, s.fuerte, grande && { fontSize: 16, lineHeight: 22, color: e.dudoso ? C.tinta : C.verde, fontFamily: F.fuerte, marginTop: 2 }]}>{cuando}</T> : null}
+        {cuando ? <T testID={`cuando-${e.id}`} numberOfLines={4} style={[s.dato, s.fuerte, grande && { fontSize: 16, lineHeight: 22, color: e.dudoso ? C.tinta : C.verde, fontFamily: F.fuerte, marginTop: 2 }]}>{cuando}</T> : null}
         {precio || aviso ? <T style={[s.dato, s.fuerte]}>{[precio, aviso].filter(Boolean).join(fila ? '\u00a0· ' : '\n')}</T> : null}
         {alerta(e, hoy) ? <T testID={`alerta-corta-${e.id}`} style={[s.dato, s.alerta]}>{fila ? t.sitioCorto : alerta(e, hoy)![i]}</T> : null}
         {guardadoPara ? <T testID={`para-${e.id}`} style={[s.dato, s.fuerte]}>{t.guardadoPara(guardadoPara)}</T> : null}
