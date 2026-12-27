@@ -19,6 +19,7 @@ export default x => {
   const marca = v => { const k = GRUPO[v] || v; if (k === "carta" && x.D.carta?.j !== hoy()) return; if (!ORDEN.includes(k) || vistos().includes(k)) return; x.D.vis = { j: hoy(), l: [...vistos(), k] }; save(); };
   const enCurso = k => jr().g && jr().riv === k || jr().otras?.[k]; // Hay una partida a medias con ese animal.
   const seguir = () => {
+    if (x.ui.v === "hoy" && jr().g) return `<div class="seg">${fila("sigue_g", animal(jr().riv), m("sigue_g", { a: nom(jr().riv) }), m("medias"))}</div>`;
     const k = ORDEN.find(o => !vistos().includes(o) && !(o === "yut" && x.ui.v === "bicho") && !(o === "carta" && x.D.carta?.j === hoy())); if (!k) return "";
     const h = S.pilarDia(hoy()) % 12, r = sig() ?? h, [a, p] = M().s[k].map(s => pon(s, { a: nom(r), b: nom(h) }));
     return `<div class="seg">${fila(k === "yut" ? `reta:${r}` : k === "bicho" ? `bicho:${h}` : k === "quien" || k === "suenos" ? `tab:${k}` : k, k === "yut" ? animal(r) : k === "bicho" ? animal(h) : dibujo(k), a, p)}</div>`;
@@ -37,7 +38,7 @@ export default x => {
   }
   const dice = s => { const e = $("dice"); e.textContent = s; e.classList.remove("ve"); void e.offsetWidth; e.classList.add("ve"); };
   const estado = s => { $("que").textContent = s; };
-  const boton = si => { const e = document.querySelector('[data-a="tira"]'); e.disabled = !si; e.classList.remove("pide"); e.textContent = m("tirar"); };
+  const boton = si => { const e = document.querySelector('[data-a="tira"]'); e.disabled = !si; e.textContent = m("tirar"); };
   async function tirada() {
     const v = vez, g = jr().g, sigo = () => v === vez && x.ui.v === "juego"; boton(false); pend = null;
     const r = Y.tirar(), z = $("palos"); z.className = "palos"; void z.offsetWidth; z.classList.add("va"); suena(palos);
@@ -48,7 +49,7 @@ export default x => {
     g.tiro = r; save(); escoge(r, l);
   }
   function escoge(r, l) {
-    const g = jr().g; pend = { r, l }; { const e = document.querySelector('[data-a="tira"]'); e.textContent = m("toca_f"); e.classList.add("pide"); } estado(M().sale[r.n]);
+    const g = jr().g; pend = { r, l }; { const e = document.querySelector('[data-a="tira"]'); e.textContent = m("elegi"); e.disabled = false; } estado(`${M().sale[r.n]}. ${m("toca_f")}`);
     g.f[0].forEach((p, k) => { if (Y.lugar(p) !== "FUERA") { $("f0" + k).disabled = false; $("f0" + k).classList.add("si"); } });
     $("metas").innerHTML = l.map(({ k, a }) => { const [q, c] = sitio(a, 0, 0), f = Y.lugar(a) === "FUERA"; const come = !f && g.f[1].some(p => Y.lugar(p) === Y.lugar(a)); return `<button data-a="ficha:${k}" class="${come ? "come" : ""}" aria-label="${m("destino")}" style="left:${f ? 90 : q}%;top:${(f ? 122 : c) / 1.28}%"></button>`; }).join("");
   }
@@ -60,7 +61,7 @@ export default x => {
     delete g.tiro; const y = Y.mover(g, k, r.n), otra = r.otra || y.come > 0, voz = M().voz[jr().riv]; y.g.t = otra ? q : 1 - q; jr().g = y.g; save(); fichas();
     if (y.come) { suena(() => nota(-3)); try { if (!x.D.mudo) navigator.vibrate?.(40); } catch {} dice(voz[q ? 1 : 2]); estado(m(q ? "te_come" : "le_comes", { a: May(nom(jr().riv)) })); await espera(quieto() ? 900 : 1700); if (!sigo()) return; }
     if (y.g.gana !== null) { await espera(quieto() ? 200 : 700); if (sigo()) termina(y.g.gana); return; }
-    const ll = Y.lugar(y.g.f[q][k]), pasa = q || y.come ? "" : ll === 0 ? "casi" : /^(5|10|C)$/.test(ll) && Y.lugar(de) !== ll ? "atajo" : y.llega ? "salio" : ""; if (pasa) { estado(m(pasa)); await espera(quieto() ? 700 : 1300); if (!sigo()) return; }
+    const ll = Y.lugar(y.g.f[q][k]), pasa = q || y.come ? "" : ll === 0 ? "casi" : /^(5|10|C)$/.test(ll) && Y.lugar(de) !== ll ? "atajo" : y.llega ? "salio" : ""; if (q && !y.come && /^(5|10)$/.test(ll) && Y.lugar(de) !== ll) { estado(m("atajo_el", { a: May(nom(jr().riv)) })); await espera(quieto() ? 700 : 1300); if (!sigo()) return; } if (pasa) { estado(m(pasa)); await espera(quieto() ? 700 : 1300); if (!sigo()) return; }
     if (otra) estado(q ? m("otra_el", { a: May(nom(jr().riv)) }) : r.otra ? m("otra_n", { n: r.n }) : m("otra")); else { await espera(quieto() ? 100 : 350); if (!sigo()) return; estado(q ? m("tu") : m("el", { a: aEl(jr().riv) })); }
     if (y.g.t) { await espera(quieto() ? 150 : 550); if (sigo()) tirada(); } else boton(true);
   }
@@ -87,7 +88,7 @@ export default x => {
 // La primera vez, tres dibujos; desde el "?" de la partida, además, la lista completa.
     reglas() {
       const yo = `<span class="fi">${animal(mio().d % 12)}</span>`, el = `<span class="fi riva">${animal(jr().riv)}</span>`, c = '<i class="cas"></i>';
-      const dib = [`<span class="palos"><i class="pl"></i><i class="pl"></i><i></i><i></i></span>`, `<span class="cam">${yo}${c}${el}</span>`, `<span class="cam">${yo}${yo}${yo}</span>`];
+      const esqu = `<svg class="esqu" viewBox="0 0 60 60" aria-hidden="true"><path d="M50 52V10H8M50 10L14 46M14 36v10h10"/><circle cx="50" cy="10" r="6"/></svg>`, dib = [`<span class="palos"><i class="pl"></i><i class="pl"></i><i></i><i></i></span>`, `<span class="cam">${yo}${c}${el}</span>`, `<span class="cam">${esqu}</span>`, `<span class="cam">${yo}${yo}${yo}</span>`];
       return `<main class="flu"><div class="av">${equis("yut")}</div><section class="tresr"><h1>${m("como")}</h1>${dib.map((d, i) => `<div>${d}<p>${M().tres[i]}</p></div>`).join("")}</section>${x.ui.de ? `<section><ol class="reg">${M().reglas.map(r => `<li>${r}</li>`).join("")}</ol></section>` : ""}<section class="fin">${b("juega", m(x.ui.de ? "sigue_g" : "contra", { a: nom(jr().riv) }), "go")}</section></main>`;
     },
     fin() {
@@ -106,7 +107,7 @@ export default x => {
     // Cada rival guarda su partida: jugar con otro no la borra. La primera vez se leen antes las reglas.
     reta(k) { const d = jr(); if (d.g) d.otras = { ...d.otras, [d.riv]: d.g }; d.riv = +k; d.g = d.otras?.[k] || Y.nueva(); if (d.otras) delete d.otras[k]; save(); go(d.sabe || d.gan.length ? "juego" : "reglas"); }, sigue_g() { go("juego"); },
     reglas() { go("reglas", { de: 1 }); }, juega() { jr().sabe = 1; save(); go("juego"); },
-    tira() { if (jr().g && !jr().g.t && !pend) tirada(); },
+    tira() { const g = jr().g; if (!g || g.t) return; if (pend) mueve(Y.piensa(g, pend.r.n, 1), pend.r); else tirada(); },
     ficha(k) { if (!pend) return; const f = jr().g.f[0], j = pend.l.find(q => q.k === +k) || pend.l.find(q => Y.lugar(f[q.k]) === Y.lugar(f[+k])); if (j) mueve(j.k, pend.r); },
   };
   return { V, A, seguir, marca, monta, menu: () => fila("yut", animal(sig() ?? 2), m("yut"), m("yut_p")) + fila("bichos", animal(5), m("bichos"), m("bichos_p")) };

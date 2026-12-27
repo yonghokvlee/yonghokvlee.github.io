@@ -37,7 +37,9 @@ function camposFecha(id, x = {}, solo) {
   const c = { d: `<label class="fd">${t("dia")}<input id="${id}d" inputmode="numeric" maxlength="2" placeholder="15" value="${x.d || ""}"></label>`, m: `<label class="g">${t("mes")}<select id="${id}m"><option value="">–</option>${T().meses.map((m, i) => `<option value="${i + 1}" ${x.m === i + 1 ? "selected" : ""}>${m}</option>`).join("")}</select></label>`, y: `<label class="fy">${t("anio")}<input id="${id}y" inputmode="numeric" maxlength="4" placeholder="1995" value="${x.y || ""}"></label>` };
   return `<div class="fe">${[...{ es: "dmy", en: "mdy", ko: "ymd" }[D.lang]].filter(k => !solo || k === "y").map(k => c[k]).join("")}</div>`;
 }
+let faltan = []; // Las casillas que quedaron vacías, para nombrarlas y llevar ahí.
 function leerFecha(id, solo) {
+  faltan = (solo ? ["y"] : [...{ es: "dmy", en: "mdy", ko: "ymd" }[D.lang]]).filter(k => !document.getElementById(id + k)?.value.trim()).map(k => id + k);
   const g = k => parseInt(document.getElementById(id + k)?.value, 10), m = g("m"), d = g("d"); let y = g("y");
   if (isNaN(y) || !solo && (!m || isNaN(d))) return { e: solo ? "malanio" : "falta" };
   const esteA = S.fecha(hoy())[0]; if (!/^\d\d(\d\d)?$/.test(document.getElementById(id + "y").value.trim())) return { e: "malanio" }; if (y < 100) y += y <= esteA % 100 ? 2000 : 1900; // "95" es 1995 y "11" es 2011
@@ -45,9 +47,9 @@ function leerFecha(id, solo) {
   return { y, m, d };
 }
 const idiomas = () => `<div class="len">${["es", "en", "ko"].map(l => b("lang:" + l, { es: "Español", en: "English", ko: "한국어" }[l], D.lang === l ? "on" : "")).join("")}</div>`;
-const error = () => aviso ? `<p class="err" role="alert">${T().mas[aviso] || t(aviso)}</p>` : "";
+const error = () => aviso ? `<p class="err" role="alert">${aviso === "falta" && faltan.length && faltan.length < 3 ? t("falta_x", { x: faltan.map(k => t({ d: "dia", m: "mes", y: "anio" }[k[1]]).toLowerCase()).join(", ") }) : T().mas[aviso] || t(aviso)}</p>` : "";
 // El aviso empuja el botón: se corre la pantalla para que se sigan viendo los dos.
-const enfoca = () => { const e = $.querySelector(".form .go"); if (e && !$.querySelector(".cielo")) e.scrollIntoView({ block: "center" }); };
+const enfoca = () => { if (aviso === "falta" && faltan.length) document.getElementById(faltan[0])?.focus({ preventScroll: true }); const e = $.querySelector(".form .go"); if (e && !$.querySelector(".cielo")) e.scrollIntoView({ block: "center" }); };
 // Un mensaje corto que se va solo.
 const dice = s => { document.querySelector(".dicho")?.remove(); const e = document.createElement("p"); e.className = "dicho"; e.setAttribute("role", "status"); e.textContent = s; document.body.append(e); setTimeout(() => e.remove(), 3200); };
 // Lo escrito en los campos, para no perderlo al cambiar de idioma o leer la privacidad.
@@ -84,7 +86,7 @@ function palabra(P, qs, titulo) {
 }
 function bolsita(j) {
   const n = D.bol?.j === j ? D.bol.n : null;
-  if (n !== null) return `<section class="bol"><h2>${t(/\?$/.test(BOL[D.lang][(j * 3 + n) % 40]) ? "su_q" : "bol_o")}</h2><div class="esq">${bolsa("b" + n)}<b>${BOL[D.lang][(j * 3 + n) % 40]}</b></div></section>`;
+  if (n !== null) return `<section class="bol"><h2>${t(/\?$/.test(BOL[D.lang][(j * 3 + n) % 40]) ? "su_q" : "bol_o")}</h2><div class="esq"><button data-a="bsig" aria-label="${t("ver_an")}">${bolsa("b" + n)}</button><b>${BOL[D.lang][(j * 3 + n) % 40]}</b></div></section>`;
   return `<section class="bol"><h2>${t("bol")}</h2><div class="tresb">${[0, 1, 2].map(i => `<button data-a="bol:${i}" aria-label="${i + 1}">${bolsa("b" + i)}</button>`).join("")}</div></section>`;
 }
 // El minuto del día: una cosa por pantalla, con barra de avance. Se puede dejar y seguir después.
@@ -105,7 +107,7 @@ function minuto(j) {
 const V = {
   // Portada: qué es, la fecha y un botón. Al tocarlo sale la lectura. Nombre y hora se piden después, en "Yo".
   inicio() {
-    if (!D.b) return `<main class="cielo e4">${idiomas()}<div class="esc" data-a="otro">${animal(ui.an ?? 2)}</div><h1>${t("hola")}</h1><p>${t("hola2")}</p><section class="form">${camposFecha("b")}${error()}${b("entrar", t("ver"), "go cla")}</section><p class="mini">${t("priv")} ${t("juego")}</p><div class="dos">${b("priv", t("priv_v"), "lk")}${b("cargar", T().mas.tengo, "lk")}</div></main>`;
+    if (!D.b) return `<main class="cielo e4">${idiomas()}<div class="esc" data-a="fecha">${animal(ui.an ?? 2)}</div><h1>${t("hola")}</h1><p>${t("hola2")}</p><section class="form">${camposFecha("b")}${b("entrar", t("ver"), "go cla")}</section>${aviso ? error() : `<p class="mini">${t("priv")} ${t("juego")}</p>`}<div class="dos">${b("priv", t("priv_v"), "lk")}${b("cargar", T().mas.tengo, "lk")}</div></main>`;
     const mas = `<div class="dos"><label>${t("nombre")}<input id="nom" maxlength="40" autocomplete="given-name" placeholder="${t("nombre_ph")}" value="${esc(D.nom || "")}"></label><label>${t("hora")}<select id="bh"><option value="">${t("hora_no")}</option>${Array.from({ length: 24 }, (_, i) => `<option value="${i}" ${D.b?.h === i ? "selected" : ""}>${i}:00</option>`).join("")}</select></label></div>`;
     return `<main class="ini fec e4"><header class="top"><h1>${t("nacio")}</h1></header>
     <section class="form">${camposFecha("b", D.b)}${mas}${error()}${b("entrar", t("guardar"), "go")}${b("atras", t("volver"), "lk")}</section></main>`;
@@ -127,7 +129,7 @@ const V = {
     const j = hoy(), e = etapa(j), k = S.pilarDia(j); empezar(j);
     const cab = `<div class="av">${`<button data-a="tab:hoy" class="eq" aria-label="${t("volver")}">${ic("x")}</button>`}<span class="bar" role="progressbar" aria-valuenow="${avance(j)}"><i style="width:${avance(j)}%"></i></span></div>`;
     const cuerpo = e === 0 ? bolsita(j) + (ui.bv ? `<section>${b("bsig", t("ver_an"), "go")}</section>` : "")
-      : e === 2 ? `<section class="gran">${estampa(k, "falta xl")}<h1>${nomEst(k)}</h1>${b("listo", t("pegar"), "go")}</section>`
+      : e === 2 ? `<section class="gran"><button data-a="listo" aria-label="${t("pegar")}">${estampa(k, "falta xl")}</button><p>${t("hoy_an")}</p><h1>${nomEst(k)}</h1>${b("listo", t("pegar"), "go")}</section>`
       : `<section class="gran">${estampa(k, "ya xl")}<h1${oro(k) ? " data-sorpresa" : ""}>${oro(k) ? t(oro(k)) : t("fin_h")}</h1><p class="rg">${racha(j) === 1 ? t("racha1") : t("rachan", { n: racha(j) })}</p><p data-manana>${t("va", { n: nAlbum() })}. ${t("man_e", { x: nomEst((k + 1) % 60) })}</p>${b("cerrar", t("listo"), "go")}${enPal(j) ? b("palabras", t("pal_ir"), "lk") : ""}</section>${yut.seguir()}`;
     return `<main class="flu e${S.elemT(k % 10)}">${cab}${cuerpo}</main>`;
   },
@@ -173,7 +175,7 @@ const V = {
     const roce = c.r === 3 || c.r === 4, tit = vi[0], msg = t("msg_c", { a: D.nom || T1.animales[p.d % 12], b: su, n: c.punt, t: tit, q: dos.map(x => `${x[0]}: ${x[1] === yo ? D.nom || T1.animales[p.d % 12] : x[1]}`).join("\n"), u: WEB + "?c=" + encodeURIComponent(L.codigo(D.nom || "", p)) });
     return `<main class="e${c.banda === 2 ? 1 : c.banda ? 0 : 4}"><header class="top co"><div class="duo"><div>${animal(p.d % 12)}<span>${esc(yo)}</span></div><div><b class="num">${c.punt}</b><small>${t("de100")}</small></div><div>${animal(z.d % 12)}<span>${esc(su)}</span></div></div><h1>${tit}</h1><p>${T1.tipo[q.t][c.banda]}${q.y ? " " + t("por_anio") : ""}</p></header>${franja()}
     <section class="hoyn"><small>${t("hoy_c")}</small><b>${T1.hoyc[h.banda][h.frase]}</b></section>
-    <section class="fin"><a class="go wa" target="_blank" rel="noopener" href="${wa(msg)}">${ic("wa")}${t("mandar")}</a></section><section class="quienes" data-risa><h2>${t("dos_h")}</h2>${dos.map(([x, n]) => `<div class="fila"><p>${x}</p><b>${esc(n)}</b></div>`).join("")}${b("otras", t("dos_o"), "lk")}</section><section class="cres"><div><h2>${t("fluye")}</h2><p>${vi[1]}</p>${roce ? "" : `<p>${ra[0]}</p>`}</div><div><h2>${t("choca")}</h2><p>${vi[2]}</p>${roce ? `<p>${ra[0]}</p>` : ""}</div><div><h2>${t("tip")}</h2><p>${ra[1]}</p></div></section>
+    <section class="fin"><a class="go wa" target="_blank" rel="noopener" href="${wa(msg)}">${ic("wa")}${t("mandar")}</a></section><section class="quienes" data-risa><h2>${t("dos_h")}</h2>${dos.map(([x, n]) => `<div class="fila"><p>${x}</p><b>${esc(n)}</b></div>`).join("")}${b("otras", t("dos_o"), "lk")}</section><section class="cres"><div><h2>${t("fluye")}</h2><p>${vi[1]}</p>${roce ? "" : `<p>${ra[0]}</p>`}</div><div><h2>${t("choca")}</h2><p>${vi[2]}</p>${roce ? `<p>${ra[0]}</p>` : ""}</div><div><h2>${t("tip")}</h2><p>${ra[1]}</p></div><p class="mini">${t("de_punt")}</p></section>
     <section class="fin">${b("salir", t("volver"), "sec")}${q.id && (q.b || q.y) ? b("editar", t("corregir"), "lk") : ""}${q.id ? b("quitar", ui.q ? t("borrar_ok") : t("borrar"), "lk") : ""}</section>${yut.seguir()}${barra()}</main>`;
   },
   yo() {
@@ -254,7 +256,7 @@ function widget() {
   O.widget({ datos: JSON.stringify(d) });
 }
 const A = {
-  otro() { ui.an = ((ui.an ?? 2) + 5) % 12; $.querySelector(".esc").innerHTML = animal(ui.an); },
+  fecha() { document.getElementById("bd")?.focus(); }, otro() { ui.an = ((ui.an ?? 2) + 5) % 12; $.querySelector(".esc").innerHTML = animal(ui.an); },
   anio() { go("anio", { y: anioDe(hoy()) || S.fecha(hoy())[0] }); }, async fijar() { if (!(await plug("Onda").fijar()).ok) { aviso = "widget_no"; draw(1); } },
   lang(l) { const e = escrito(); D.lang = l; save(); programar(); widget(); draw(1); reponer(e); },
   entrar() {

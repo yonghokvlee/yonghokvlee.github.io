@@ -178,3 +178,5 @@ button.vac{border-radius:0}.cal .si.on{box-shadow:none;background:radial-gradien
 .pie .go.pide,.pie .go.pide:disabled{background:none;color:var(--k,#16181A);opacity:1;font-weight:600}
 .cal .hy::after{content:"";position:absolute;bottom:3px;width:14px;height:2px;background:var(--caqui)}
 .fijo p{min-height:4.2em}.cer .go+.mid{margin-top:14px}
+.esqu{width:58px;height:58px;fill:none;stroke:var(--tinta);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.esqu circle{fill:var(--papel)}.tresr>div{padding:8px 0}
+.cielo>.mini,.cielo>.err{min-height:63px}.cielo>.err{color:#F59A62;text-align:center;font-size:17px}.bol .esq>button,.gran>button{display:block;margin:0 auto}

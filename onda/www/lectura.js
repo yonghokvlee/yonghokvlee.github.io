@@ -59,7 +59,7 @@ export function compat(a, b) {
 // "¿Quién de los dos?": tres cosas y a quién le toca cada una. Sale igual en los dos teléfonos.
 export function quien(a, b, vuelta, n) {
   const ca = a.d * 60 + a.a, cb = b.d * 60 + b.a, [x, y] = ca < cb ? [ca, cb] : [cb, ca], sem = h(x, y), v = S.mod(vuelta, n / 3);
-  return [0, 1, 2].map(i => ({ i: S.mod((v * 3 + i) * 5 + sem, n), yo: (h(sem, v) + i + (i === 2 && h(sem, v, 7) % 2)) % 2 === 0 === ca <= cb }));
+  const paso = [5, 7, 11, 13][h(sem, 3) % 4]; return [0, 1, 2].map(i => ({ i: S.mod((v * 3 + i) * paso + sem, n), yo: (h(sem, v) + i + (i === 2 && h(sem, v, 7) % 2)) % 2 === 0 === ca <= cb }));
 }
 // Cómo está hoy la onda con alguien: la base más el animal del día sobre los dos.
 export function hoyCon(a, b, j) {
