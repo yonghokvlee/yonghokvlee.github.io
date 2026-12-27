@@ -31,7 +31,7 @@ for (const l in T) { for (const [k, s] of plano(T[l])) { if (MIEDO[l].test(s)) f
   for (const [k, s] of plano(T[l].dia)) if ([...s].length > (l === "ko" ? 26 : 50)) fallas.push(`${l}/dia${k} largo ${[...s].length}: ${s}`);
   for (const [k, s] of plano(T[l].area)) if ([...s].length > (l === "ko" ? 26 : 52)) fallas.push(`${l}/area${k} largo ${[...s].length}: ${s}`); }
 // La versión de tú: sin restos de vos, y del mismo largo.
-const SIN = /^(quizá|sé|sí|mamá|más|ahí|está|estás|aquí|así|qué|después|atrás|además|demás|revés|café|bebé|expliqué|soñé|jamás|quizás|contarás|país|gané|guardé|llegué|mí|dormí|dejé)$/;
+const SIN = /^(esté|quizá|sé|sí|mamá|más|ahí|está|estás|aquí|así|qué|después|atrás|además|demás|revés|café|bebé|expliqué|soñé|jamás|quizás|contarás|país|gané|guardé|llegué|mí|dormí|dejé)$/;
 const tu = tutear(T.es), otros = [PRIV.es, BOL.es, SUENOS.map(x => [x.es[0], x.es[2], x.es[3]])].map(tutear);
 for (const [k, s] of [tu, ...otros].flatMap(x => plano(x))) for (const w of s.toLowerCase().match(/\p{L}+/gu) || []) if (/^(vos|sos)$/.test(w) || /[áéí]s?$/.test(w) && !SIN.test(w)) fallas.push(`tú${k} quedó de vos (${w}): ${s}`);
 for (const [k, s] of [...plano(tu.dia), ...plano(tu.area)]) if ([...s].length > 52) fallas.push(`tú${k} largo: ${s}`);

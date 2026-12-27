@@ -17,7 +17,7 @@ export function desempacar(t) {
   let x; try { x = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)))); } catch { return null; }
   const b = fecha(x?.b); if (!b) return null;
   let zona = "America/Guatemala"; try { new Intl.DateTimeFormat("en", { timeZone: x.zona }); if (typeof x.zona === "string") zona = x.zona; } catch {}
-  const gente = (Array.isArray(x.gente) ? x.gente : []).slice(0, 200).flatMap((g, i) => { const f = fecha(g?.b), p = g?.p && ent(g.p.d, 0, 59) && ent(g.p.a, 0, 59) ? { d: g.p.d, a: g.p.a } : null; return f || p ? [{ id: i + 1, n: corto(g.n), t: /^(pareja|crush|amistad|familia|chamba)$/.test(g.t) ? g.t : "amistad", ...(f ? { b: f } : { p }) }] : []; });
+  const gente = (Array.isArray(x.gente) ? x.gente : []).slice(0, 200).flatMap((g, i) => { const f = fecha(g?.b), p = g?.p && ent(g.p.d, 0, 59) && ent(g.p.a, 0, 59) ? { d: g.p.d, a: g.p.a } : null; return f || p ? [{ id: i + 1, n: corto(g.n), t: /^(pareja|crush|amistad|familia|chamba)$/.test(g.t) ? g.t : "amistad", ...(ent(g.k, 0, 2) ? { k: g.k } : {}), ...(f ? { b: f } : { p, ...(ent(g.y, 1900, 2100) ? { y: g.y } : {}) }) }] : []; });
   const album = {}; for (const [k, n] of Object.entries(x.album || {})) if (ent(+k, 0, 59) && ent(n, 1, 9999)) album[+k] = n;
   const hecho = {}; for (const k of Object.keys(x.hecho || {})) if (ent(+k, 2e6, 3e6)) hecho[+k] = 1;
   const r = x.racha || {};

@@ -223,7 +223,7 @@ export const SUENOS = [
   { id: "desconocido", es: ["Alguien desconocido","desconocido desconocida extrano extrana hombre mujer","No hay una lectura fija. Muchos dicen que esa persona es una parte de vos que no conocías.","¿Qué cara tenía y qué te dijo?"],
     en: ["A stranger","stranger unknown man woman","There's no fixed reading. Many say the stranger is a side of you that you haven't met.","What did they look like, and what did they say?"],
     ko: ["모르는 사람","낯선 남자 여자","정해진 풀이는 없어요. 아직 몰랐던 내 모습이라고 보는 사람이 많아요.","그 사람은 나에게 뭐라고 했나요?"] },
-  { id: "ladron", es: ["Ladrón","ladrones robo robaron robar asalto","Que se lleven algo asusta, pero la costumbre dice que se llevan también una preocupación.","¿Qué preocupación regalarías?"],
+  { id: "ladron", es: ["Ladrón","ladrones robo robaron robar robaban robaba asalto","Que se lleven algo asusta, pero la costumbre dice que se llevan también una preocupación.","¿Qué preocupación regalarías?"],
     en: ["Thief","thieves robbery stolen steal robbed burglar","It's scary to have something taken, but tradition says a worry goes with it.","Which worry would you give away?"],
     ko: ["도둑","강도 도난 훔치는","무서워도 도둑이 걱정까지 가져간다고 풀었어요.","누가 가져가 줬으면 하는 걱정이 있나요?"] },
   { id: "comida", es: ["Comer","comida comer comia cena almuerzo carne pan tortilla","Comer con gusto habla de energía que entra. Si compartías la mesa, mejor todavía.","¿Con quién te gustaría comer hoy?"],
@@ -269,6 +269,7 @@ const plano = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, 
 const VACIAS = /^(fue|fui|era|eran|estaba|estaban|habia|iba|tenia|veia|cuando|como|para|por|al|del|lo|le|les|no|si|yo|su|sus|mis|tu|ya|and|in|on|to|with|it|he|she|had|were|been|who|sone|soñe|sonar|con|que|un|una|el|la|los|las|me|mi|de|se|en|y|i|a|an|the|my|someone|alguien|muy|mucho|dreamed|dreamt|about|of|was|꿈|꿨어|꿈을)$/;
 // Busca por cualquier palabra, sin tildes y también con frases completas ("soñé con un chucho").
 export function buscar(texto, lang) {
+  texto = texto.replace(/(^|\s)uñas?(?!\p{L})/giu, "$1unas"); // Sin tilde, "uña" se confunde con "una".
   const ps = plano(texto).split(/[\s,.¿?!¡]+/).filter(p => p && !VACIAS.test(p)); if (!ps.length) return [];
   return SUENOS.map(s => {
     const nombre = plano(s[lang][0]).split(" "), t = [...nombre, ...plano(s[lang][1]).split(" ")];

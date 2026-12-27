@@ -167,3 +167,6 @@ button.vac{border-radius:0}.cal .si.on{box-shadow:none;background:radial-gradien
 .dicho{position:fixed;left:24px;right:24px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:432px;margin:0 auto;padding:12px 16px;background:var(--tinta);color:#F2F1EA;text-align:center;z-index:9;animation:dice .3s var(--sale)}
 .premio>div{padding:12px 0}#tab>svg text{text-anchor:end}.grid button{display:block}.grid button .est{width:100%}
 @media (max-height:690px){.fi::before{inset:8px}.fi .an{width:20px;height:19px}}
+.tip.bot{gap:10px}.tip.bot button{min-height:48px;padding:0 16px;border:1px solid var(--g);border-radius:24px}.tip.bot .on{background:var(--tinta);border-color:var(--tinta);color:#F2F1EA}
+.chip.izq{margin:-6px 0 0;justify-self:start;color:var(--g)}.grid .falta{border-color:#C6CBC8;--t1:#B4BAB7;--t2:#B4BAB7}.doce small br+*{color:var(--g)}
+.fi.si::before{box-shadow:0 0 0 3px var(--papel),0 0 0 5px var(--caqui)}

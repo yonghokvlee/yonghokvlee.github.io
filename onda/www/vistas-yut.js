@@ -36,18 +36,18 @@ export default x => {
   }
   const dice = s => { const e = $("dice"); e.textContent = s; e.classList.remove("ve"); void e.offsetWidth; e.classList.add("ve"); };
   const estado = s => { $("que").textContent = s; };
-  const boton = si => { const e = document.querySelector('[data-a="tira"]'); e.disabled = !si; };
+  const boton = si => { const e = document.querySelector('[data-a="tira"]'); e.disabled = !si; e.textContent = m("tirar"); };
   async function tirada() {
     const v = vez, g = jr().g, sigo = () => v === vez && x.ui.v === "juego"; boton(false); pend = null;
     const r = Y.tirar(), z = $("palos"); z.className = "palos"; void z.offsetWidth; z.classList.add("va"); suena(palos);
-    await espera(quieto() ? 150 : 620); if (!sigo()) return; [...z.children].forEach((e, i) => e.classList.toggle("pl", !!r.p[i])); z.classList.remove("va"); estado(M().sale[r.n]);
+    await espera(quieto() ? 150 : 620); if (!sigo()) return; [...z.children].forEach((e, i) => e.classList.toggle("pl", !!r.p[i])); z.classList.remove("va"); estado(g.t ? `${May(nom(jr().riv))}. ${M().sale[r.n]}` : M().sale[r.n]);
     await espera(g.t ? 750 : 380); if (!sigo()) return;
     const l = Y.jugadas(g, r.n); if (g.t) return mueve(Y.piensa(g, r.n, (11 - jr().riv) / 11), r);
     if (l.length === 1) return mueve(l[0].k, r);
     g.tiro = r; save(); escoge(r, l);
   }
   function escoge(r, l) {
-    const g = jr().g; pend = { r, l }; estado(`${M().sale[r.n]} · ${m("elige")}`);
+    const g = jr().g; pend = { r, l }; document.querySelector('[data-a="tira"]').textContent = m("toca_f"); estado(M().sale[r.n]);
     g.f[0].forEach((p, k) => { if (Y.lugar(p) !== "FUERA") { $("f0" + k).disabled = false; $("f0" + k).classList.add("si"); } });
     $("metas").innerHTML = l.map(({ k, a }) => { const [q, c] = sitio(a, 0, 0), f = Y.lugar(a) === "FUERA"; const come = !f && g.f[1].some(p => Y.lugar(p) === Y.lugar(a)); return `<button data-a="ficha:${k}" class="${come ? "come" : ""}" aria-label="${m("destino")}" style="left:${f ? 90 : q}%;top:${(f ? 122 : c) / 1.28}%"></button>`; }).join("");
   }
@@ -64,13 +64,13 @@ export default x => {
     if (y.g.t) { await espera(quieto() ? 150 : 550); if (sigo()) tirada(); } else boton(true);
   }
   function termina(g) {
-    const d = jr(), k = d.riv, nuevo = !g && !d.gan.includes(k); if (nuevo) d.gan.push(k); d.g = null; delete d.riv; save(); go("fin", { k, g }); if (!g) suena(() => celebra(nuevo ? "si" : ""));
+    const d = jr(), k = d.riv, nuevo = !g && !d.gan.includes(k), re = g ? null : x.regalo(); if (nuevo) d.gan.push(k); d.g = null; delete d.riv; save(); go("fin", { k, g, re }); if (!g) suena(() => celebra(nuevo ? "si" : ""));
   }
   const monta = () => { vez++; pend = null; const g = jr().g; fichas(); if (g.tiro && !g.t) { boton(false); [...$("palos").children].forEach((e, i) => e.classList.toggle("pl", !!g.tiro.p[i])); return escoge(g.tiro, Y.jugadas(g, g.tiro.n)); } if (g.t) { const v = vez; espera(700).then(() => { if (v === vez && x.ui.v === "juego") tirada(); }); } };
   const tablero = () => { const P = Y.POS, l = (...q) => "M" + q.map(k => P[k].join(" ")).join("L"); return `<svg viewBox="0 -14 100 128" aria-hidden="true"><path d="${l(0, 5, 10, 15, 0)}M8 8L92 92M92 8L8 92"/>${Object.entries(P).map(([k, [a, c]]) => /^(0|5|10|15|C)$/.test(k) ? `<circle class="gd" cx="${a}" cy="${c}" r="5.4"/><circle cx="${a}" cy="${c}" r="3.6"/>` : `<circle cx="${a}" cy="${c}" r="2.6"/>`).join("")}<text x="85" y="100.5">${m("salida")}</text><path class="fle" d="M92 87V80M89.5 82.5L92 79.5l2.5 3"/></svg>`; };
   const reglas = () => `<details><summary>${m("como")}${ic("abajo")}</summary><ol class="reg">${M().reglas.map(r => `<li>${r}</li>`).join("")}</ol></details>`;
   const cuento = k => { const [h, ...p] = M().cu[k]; return `<section class="cue"><h2>${h}</h2>${p.map(s => `<p>${s}</p>`).join("")}</section>`; };
-  const doce = () => `<div class="doce">${T().animales.map((a, k) => [11 - k, T().animales[11 - k]]).map(([k, a]) => `<button data-a="bicho:${k}" class="${jr().gan.includes(k) ? "ya" : k === (jr().g ? jr().riv : sig()) ? "on" : ""}">${animal(k)}<small>${a}</small></button>`).join("")}</div>`;
+  const doce = () => `<div class="doce">${T().animales.map((a, k) => [11 - k, T().animales[11 - k]]).map(([k, a]) => `<button data-a="bicho:${k}" class="${jr().gan.includes(k) ? "ya" : k === (jr().g ? jr().riv : sig()) ? "on" : ""}">${animal(k)}<small>${a}${k === mio().d % 12 ? `<br>(${T().mas.g_yo.toLowerCase()})` : ""}</small></button>`).join("")}</div>`;
 
   const V = {
     yut() {
@@ -92,7 +92,7 @@ export default x => {
     fin() {
       const { k, g } = x.ui, r = sig(), [h] = M().cu[k];
       if (g) return `<main class="flu"><div class="av">${equis("yut")}</div><section class="gran finy">${animal(k)}<h1>${m("pierde", { a: nom(k) })}</h1><p>“${M().voz[k][0]}”</p>${b(`reta:${k}`, m("revancha"), "go")}${b("tab:yut", m("lista"), "lk")}</section></main>`;
-      return `<main class="e2"><header class="top finy">${animal(k)}<h1>${m("gana")}</h1><p>“${M().voz[k][3]}”</p></header>${cuento(k)}<section class="fin">${r === undefined ? "" : b(`reta:${r}`, m("contra", { a: nom(r) }), "go")}<a class="lk" target="_blank" rel="noopener" href="${wa(m("y_msg", { a: nom(k), t: h, u: WEB }))}">${t("mandar_dia")}</a>${b("tab:yut", m("lista"), "sec")}</section>${seguir()}${barra()}</main>`;
+      return `<main class="e2"><header class="top finy">${animal(k)}<h1>${m("gana")}</h1><p>“${M().voz[k][3]}”</p></header>${x.ui.re === null || x.ui.re === undefined ? "" : `<section class="esq">${x.estampa(x.ui.re, "ya chica")}<div><b>${m("regalo", { x: x.nomEst(x.ui.re) })}</b></div></section>`}${cuento(k)}<section class="fin">${r === undefined ? "" : b(`reta:${r}`, m("contra", { a: nom(r) }), "go")}<a class="lk" target="_blank" rel="noopener" href="${wa(m("y_msg", { a: nom(k), t: h, u: WEB }))}">${t("mandar_dia")}</a>${b("tab:yut", m("lista"), "sec")}</section>${seguir()}${barra()}</main>`;
     },
     bichos() { return `<main><header class="tit"><h1>${m("bichos")}</h1><p>${m("bichos_p")}</p></header><section class="cer">${doce()}</section><section class="fin">${b("tab:" + x.casa("bichos"), t("volver"), "sec")}</section>${barra()}</main>`; },
     bicho() {
