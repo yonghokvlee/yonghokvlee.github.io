@@ -61,17 +61,20 @@ export function cuadro(dt, T) {
   x.fillRect(-90, -120, 580, 1100);
   txt(L.hoy, BX, 32, 26, '#fff');
   txt(b.tema.t[h.IDI], BX, 62, 32, '#ffd23f', { e: e(0) });
-  // la semana
-  caja(14, 82, W - 28, 100, 20, '#2a1c3a');
-  for (let i = 0; i < DIAS; i++) {
-    const k = d - DIAS + 1 + i,
-      v = a[k],
-      li = linda(v),
-      px = 45 + i * 50;
-    bolsita(px, 133, 37, [0, 0, li?.[1]], cumplio(a, k) ? '#ffb21e' : v?.[0] ? '#7fdcf0' : k === d ? '#ffd23f' : '#6b5a80');
-    if (cumplio(a, k)) txt('★', px + 15, 117, 19, '#ffd23f');
-    txt(nombre(k), px, 95, 13, k === d ? '#ffd23f' : '#cbbfe0', { g: 0 });
-    if (v?.[0]) txt('' + v[0], px, 167, 20, '#fff');
+  // la semana (la primera vez, nada de números todavía)
+  const nueva = !Object.values(a).some(v => v?.[0]);
+  if (!nueva) {
+    caja(14, 82, W - 28, 100, 20, '#2a1c3a');
+    for (let i = 0; i < DIAS; i++) {
+      const k = d - DIAS + 1 + i,
+        v = a[k],
+        li = linda(v),
+        px = 45 + i * 50;
+      bolsita(px, 133, 37, [0, 0, li?.[1]], cumplio(a, k) ? '#ffb21e' : v?.[0] ? '#7fdcf0' : k === d ? '#ffd23f' : '#6b5a80');
+      if (cumplio(a, k)) txt('★', px + 15, 117, 19, '#ffd23f');
+      txt(nombre(k), px, 95, 13, k === d ? '#ffd23f' : '#cbbfe0', { g: 0 });
+      if (v?.[0]) txt('' + v[0], px, 167, 20, '#fff');
+    }
   }
   // las tres de hoy
   const usadas = BOLSAS - q;
@@ -88,7 +91,7 @@ export function cuadro(dt, T) {
   const tot = hoy?.[0] || 0,
     re = Math.max(mejor(a, d), tot);
   const lema = [usadas && L.total3(tot), cumplio(a, d) ? L.logro : L.meta(b.tema.meta)].filter(Boolean).join('  ·  ');
-  if (lema) txt(lema, BX, 374, 23, '#ffd23f', { e: res ? e(0.6) : 1 });
+  if (lema && !nueva) txt(lema, BX, 374, 23, '#ffd23f', { e: res ? e(0.6) : 1 });
   if (re) txt(res?.rec && mejor(a, d) ? L.rec : L.mejor(re), BX, 398, 17, '#fff');
   if (res && !h.f && h.t > 0.5) {
     h.f = 1;

@@ -32,7 +32,7 @@ export function baja(g, px, py) {
   if (g.gi) {
     g.gi.dedo = { px, py, an: null, y0: py, vuelta: 0, rueda: 1, t: 0 };
     g.gi.abajo = 1;
-  } else if (!g.sa.cae && !g.sa.sola) g.sa.dedo = { py: py + g.sa.h, y0: py, t: 0 };
+  } else if (!g.sa.cae && !g.sa.sola) g.sa.dedo = { px, py: py + g.sa.h, y0: py, t: 0 };
   return true;
 }
 export function mueve(g, px, py) {
@@ -62,8 +62,8 @@ export function mueve(g, px, py) {
     return true;
   }
   if (g.sa?.dedo) {
-    if (py - g.sa.dedo.y0 > 30 && g.sa.h < 8) {
-      // empuja para abajo como en las otras: se levanta sola y cae, sin esperar a que quite el dedo
+    if ((py - g.sa.dedo.y0 > 30 || Math.abs(px - g.sa.dedo.px) > 50) && g.sa.h < 8) {
+      // empuja para abajo como en las otras, o la mueve de lado: se levanta sola y cae, sin esperar a que quite el dedo
       g.sa.dedo = null;
       g.sa.sola = 0.01;
       return true;

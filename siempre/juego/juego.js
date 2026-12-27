@@ -82,7 +82,7 @@ const L = {
     suelta: '¡Sacuda la bolsa!',
     tira: 'Tírelo a la bolsa',
     alto: '¡Más alto!',
-    toque: 'Toque para soltarlo',
+    toque: 'Toque la bolsa para soltarlo',
     vierta: 'No suelte: vacíe el canasto',
     saque: {
       gato: n => (n > 1 ? `Saque a los ${n} gatos` : 'Falta un gato'),
@@ -188,7 +188,7 @@ const L = {
     suelta: 'Shake the bag!',
     tira: 'Flick it into the bag',
     alto: 'Higher!',
-    toque: 'Tap to let go',
+    toque: 'Tap the bag to let go',
     vierta: 'Hold to pour the basket',
     saque: { gato: n => (n > 1 ? `Pull out ${n} cats` : 'One more cat'), gallina: n => (n > 1 ? `Pull out ${n} hens` : 'One more hen') },
     colado: { gato: 'Cats in the bag!', gallina: 'Hens in the bag!' },
@@ -294,7 +294,7 @@ const L = {
     suelta: '봉지를 흔들어 주세요!',
     tira: '봉지로 휙 던져요',
     alto: '더 높이요!',
-    toque: '톡 치면 떨어져요',
+    toque: '봉지를 톡 치면 떨어져요',
     vierta: '꾹 누르고 있으면 쏟아져요',
     saque: {
       gato: n => (n > 1 ? `고양이 ${n}마리를 꺼내세요` : '한 마리 남았어요'),
@@ -1097,7 +1097,10 @@ function ofrecer() {
 const quedo = () => {
   const c = g.w.cs.find(c => (c.k === g.jefe || c.k === g.jefe + 'R') && !c.extra),
     k = c?.chico || 1;
-  return c ? c.M.map(v => Math.round(v * k * 100) / 100) : null;
+  if (!c) return null;
+  const a = Math.atan2(c.M[2], c.M[0]),
+    recta = [Math.cos(a), -Math.sin(a), Math.sin(a), Math.cos(a)];
+  return c.M.map((v, i) => Math.round((v * 0.4 + recta[i] * 0.6) * k * 100) / 100); // en la mesa se endereza un poco: apretada, pero se reconoce
 };
 function amarrar() {
   if (g.fase !== 'cupo' || faltan() || m) return; // si algo va en el aire, primero cae
@@ -1971,6 +1974,7 @@ function simular(dt) {
     0,
     1.4,
   );
+  const temprano = !!mano && nivel > 0 && nivel < 24 && !reto && faltan() > 0; // todavía falta echar algo: empujar ahora no cierra ni daña
   if (g.fase === 'mete' || g.fase === 'cupo') {
     if (g.tenso > 0.62 && (g.cruj = (g.cruj || 0) - dt) < 0) {
       g.cruj = 0.3 - g.tenso * 0.14;
@@ -1991,7 +1995,7 @@ function simular(dt) {
     g.gracia = (g.gracia || 0) - dt;
     g.culpa = mano?.dentro ? 0.15 : (g.culpa || 0) - dt;
     g.golpeo = (g.golpeo || 0) - dt;
-    g.aviso = g.tenso > 1 && g.gracia < 0 && g.culpa > 0 ? g.aviso + dt : Math.max(0, g.aviso - dt * 2);
+    g.aviso = !temprano && g.tenso > 1 && g.gracia < 0 && g.culpa > 0 ? g.aviso + dt : Math.max(0, g.aviso - dt * 2);
     if (g.tenso > 0.7) g.debil = ladoDebil();
     if (g.aviso > 0.4) {
       g.aviso = 0;
@@ -2059,6 +2063,7 @@ function simular(dt) {
         (g.emp && g.abajo > 2.5 && !sale && !m) ||
         g.ata >= ATAR ||
         ((g.extra || g.fuera) && !reto && g.lista > 0.7 && quieta) ||
+        (g.fuera && g.pagado && !mano && (g.tFuera = (g.tFuera ?? 0) + dt) > 0.9 && g.tFuera < 9 && (g.tFuera = 9)) || // ya estaba cerrada: sin el extra, vuelve a cerrar
         (g.emp && g.lista > 1 && quieta && !m)
       )
         cupo();
@@ -2081,7 +2086,7 @@ function simular(dt) {
     else if (!(g.regresa > 0)) g.regresa = 0.5;
   }
   if (g.cuidado > 0) g.cuidado -= dt;
-  if (g.culpa > 0 || g.golpeo > 0)
+  if (!temprano && (g.culpa > 0 || g.golpeo > 0))
     for (const c of [...w.cs]) {
       const jefe = c.k === g.jefe && !c.extra,
         li = jefe ? AGUANTA : FRAGIL[c.k];
@@ -2100,7 +2105,7 @@ function simular(dt) {
       if (c.ap > (jefe ? RINDE : PASA[c.k][0] + 0.2)) romper(c);
     }
   // a golpes se quiebra; despacito, aguanta
-  if (mano && w.carga > 14)
+  if (mano && !temprano && w.carga > 14)
     for (const c of [...w.cs]) {
       const rx = PASA[c.k];
       if (!rx || c.ya || (c.k === g.jefe && !c.extra) || !c.ps.some(p => Math.hypot(p.x - mano.x, p.y - mano.y) < mano.r + R + 5)) continue;
@@ -2123,7 +2128,7 @@ function simular(dt) {
         if (!c.aviso1) c.avisa = c.aviso1 = 0.7;
         g.cuidado = 0.9;
       }
-      if (c.ap > rx[0] * 0.3) g.cuidado = Math.max(g.cuidado || 0, 0.3);
+      if (c.ap > rx[0] * (fragil(c) ? 0.15 : 0.3)) g.cuidado = Math.max(g.cuidado || 0, 0.3);
       if (c.ap > rx[0]) romper(c);
     }
   // lo pesado encima de lo pedido lo va venciendo: hay que quitárselo
@@ -2752,9 +2757,9 @@ function cuadro(dt) {
       }
     }
     // lo demás también se quiebra: se señala lo que está por romperse
-    const falta = c => (c.ya || (c.k === g.jefe && !c.extra) || !PASA[c.k] ? 0 : (c.ap || 0) / PASA[c.k][0]),
+    const falta = c => (!fragil(c) || (c.k === g.jefe && !c.extra) || !PASA[c.k] ? 0 : (c.ap || 0) / PASA[c.k][0]),
       peor = mano && !mano.sola && g.fase === 'mete' && nivel && g.w.cs.reduce((p, c) => (falta(c) > falta(p) ? c : p), g.w.cs[0]);
-    if (peor && falta(peor) > 0.3 && !(peor.mor > 0.05)) reloj(peor, lim(falta(peor), 0, 1), null, lim((falta(peor) - 0.3) * 8, 0, 1));
+    if (peor && falta(peor) > 0.15 && !(peor.mor > 0.05)) reloj(peor, lim(falta(peor), 0, 1), null, lim((falta(peor) - 0.15) * 8, 0, 1));
     x.restore();
   }
   if (modo === 'juego' && !(portada && nivel)) {
@@ -2804,10 +2809,10 @@ function cuadro(dt) {
       x.restore();
       if (!letra && g.cinta[0]) {
         const mas = reto ? 0 : llegan(valor([...g.w.cs, g.cinta[0]])) - llegan(vale());
-        if (reto && g.w.cs.length > 1) txt(L.mitades, BX, 566, 20, '#ffb4a0');
-        const y = (reto ? 540 : 568) + 4 * Math.sin(T * 6),
+        if (reto && g.w.cs.length > 1) txt(L.mitades, BX, 582, 19, '#ffb4a0');
+        const y = (reto ? 556 : 568) + 4 * Math.sin(T * 6),
           s = reto && g.cinta.length > 1 ? L.unos(g.cinta.length) : mas > 0 ? L.con(mas) : L.uno;
-        txt(s, mas > 0 ? BX - 18 : BX, y, mas > 0 ? 27 : 32, '#fff');
+        txt(s, mas > 0 ? BX - 18 : BX, y, mas > 0 ? 27 : reto ? 27 : 32, '#fff');
         if (mas > 0) {
           x.font = '27px Poetsen, DoHyeon';
           personita(BX + x.measureText(s).width / 2 + 6, y, '#fff', 1);
@@ -3465,7 +3470,7 @@ function guia() {
       flechita(!portada && g.jefe && y < 250 - baj ? Math.max(b.x, g.come ? 164 : 146) : b.x, y);
     }
   }
-  if (mano && g.fase === 'mete' && !letra && !g.viaje && faltan() && g.w.carga > 3) txt(L.faltan(faltan()), BX, 728 - baj, 30);
+  if (mano && g.fase === 'mete' && !letra && !g.viaje && faltan() && g.w.carga > 3) txt(L.faltan(faltan()), BX, g.boca - 60, 36, '#ffd23f');
   if (
     g.fase === 'mete' &&
     !g.cartel &&
