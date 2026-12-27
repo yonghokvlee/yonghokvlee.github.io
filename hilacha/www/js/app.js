@@ -110,7 +110,7 @@ function valorar() { J.mas = 0; const v = J.loca ? {} : valores(J.n, J.est, J.ja
 /** En los niveles donde cabe uno más que la meta, juntarlo llena más rápido el regalo. Es opcional. */
 const conRegalo = () => J.idx !== null && J.idx > 10 && J.idx === D.niv && J.n.nivel.b > J.meta && !J.hecho;
 /** En los niveles 2 a 8 una estrella marca desde el principio el hilo que va de último: así se aprende a juntar antes de soltar. En el 9 y el 10 solo sale después de equivocarse. */
-const guiaEst = () => !!J && J.idx !== null && J.idx > 0 && J.idx < (J.malas ? 10 : 8) && !J.hecho && !J.fin;
+const guiaEst = () => !!J && J.idx !== null && J.idx > 0 && J.idx < (J.malas || (J.jal.length && quedan() <= 1) ? 10 : 8) && !J.hecho && !J.fin;
 /** ¿Todavía se puede juntar la meta dejando ese hilo de último? Son seis hilos a lo más: se prueban todos los órdenes. */
 const alcanza = (u) => { const vio = new Set(), f = (j) => { const k = [...j].sort((a, b) => a - b).join(); if (vio.has(k)) return false; vio.add(k); if (j.includes(u)) return false; if (valores(J.n, J.est, j)[u] >= J.meta) return true; return J.n.hilos.some((h) => h.id !== u && !j.includes(h.id) && puedeJalar(J.n, j, h.id) && f([...j, h.id])); }; return f(J.jal); };
 /** Cuántos jalones faltan antes del que suelta todo. */
