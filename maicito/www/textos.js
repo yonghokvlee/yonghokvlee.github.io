@@ -7,6 +7,7 @@ export const TXT = {
   es: {
     lema: "La lotería para reírse en familia.", introTit: "Lotería con mímica", introSub: "Uno actúa la carta y los de su lado la buscan. De 4 a 10 personas.", probar: "Jugar", saltar: "Saltar", practica: "Práctica", siEsta: "¡Usted la tiene! Tóquela.", noEsta: "Esta no la tiene. Espere la siguiente.", completo: "¡Ya tiene una línea! Ahora grite.", asi: "¡Así se juega!", asiSub: "En familia el teléfono canta y cada quien busca en su cartón.", aJugar: "Jugar en familia", cantarSub: "El teléfono canta las cartas", bingoNum: "Bingo", sinCartones: "No tengo cartones", como: "Cómo se juega", muestra: "Escuchar esta carta", cantar: "Lotería de siempre", bingo: "Bingo", cartones: "Cartones", album: "Álbum",
     reglas: ["Uno ve dos cartas en secreto, escoge una y la actúa sin hablar.", "Los de su lado la buscan en su cartón. Un solo toque: si fallan, les toca ver.", "A los cinco segundos, el otro lado también la puede tocar y robársela.", "Gana el lado que junte tres cartas suyas en línea, o cinco en total."], practicar: "Practicar la lotería de siempre", reponer: "Ponerlos otra vez", copie: "¿Sin impresora? Copie los nombres en un papel.",
+    otroSeguro: "¿Cambiar de cartón?", otroSub: "Este ya tiene maíces y no se puede recuperar.", siCambiar: "Cambiar", bajado: "Listo, ya se descargó",
     yaHay: "Dejaron una partida a medias", otraNueva: "Empezar otra",
     seguirMimica: (a, b) => `Continuar la mímica<small>Maíz ${a}, Frijol ${b}</small>`, salirGesSub: "Queda guardada. La puede continuar después.",
     seguirPartida: (n, t, j) => `Continuar ${j ? "el bingo" : "la lotería"}<small>${n} de ${t}</small>`,
@@ -31,6 +32,7 @@ export const TXT = {
   en: {
     lema: "Picture bingo for a loud living room.", introTit: "Act it out bingo", introSub: "One person acts out a card and their side finds it. 4 to 10 people.", probar: "Play", saltar: "Skip", practica: "Practice", siEsta: "You have it! Tap it.", noEsta: "Not on your board. Wait for the next one.", completo: "That's a line! Now shout.", asi: "That's how you play!", asiSub: "With family, your phone calls and everyone checks their own board.", aJugar: "Play together", cantarSub: "The phone calls the cards", bingoNum: "Bingo", sinCartones: "I don't have boards", como: "How to play", muestra: "Hear this card", cantar: "Classic lotería", bingo: "Bingo", cartones: "Boards", album: "Album",
     reglas: ["One person secretly sees two cards, picks one and acts it out without talking.", "Their side looks for it on their board. One tap only: miss, and you sit out that card.", "After five seconds the other side can tap it too, and steal it.", "First side with three of its own cards in a row wins, or five in all."], practicar: "Practice classic lotería", reponer: "Put them back", copie: "No printer? Copy the names onto paper.",
+    otroSeguro: "Switch boards?", otroSub: "This one already has corn on it and you can't get it back.", siCambiar: "Switch", bajado: "Done, it's downloaded",
     yaHay: "You have a game in progress", otraNueva: "Start a new one",
     seguirMimica: (a, b) => `Resume acting game<small>Corn ${a}, Bean ${b}</small>`, salirGesSub: "It stays saved. You can pick it up later.",
     seguirPartida: (n, t, j) => `Resume ${j ? "bingo" : "lotería"}<small>${n} of ${t}</small>`,
@@ -56,6 +58,7 @@ export const TXT = {
     lema: "온 가족이 같이 웃는 그림 빙고", introTit: "몸으로 말하는 그림 빙고", introSub: "한 명이 카드를 흉내 내면 같은 편이 찾아요. 4명부터 10명까지.", probar: "시작하기", saltar: "건너뛰기", practica: "연습", siEsta: "내 판에 있어요! 눌러 보세요.", noEsta: "내 판에 없어요. 다음 카드를 기다리세요.", completo: "한 줄 완성! 이제 외치세요.", asi: "이게 전부예요!", asiSub: "여럿이 할 때는 휴대폰이 부르고, 각자 자기 판에서 찾으면 돼요.", aJugar: "여럿이 하기", cantarSub: "카드는 휴대폰이 불러 줘요", bingoNum: "숫자 빙고", sinCartones: "빙고판이 없어요", como: "게임 방법",
     muestra: "이 카드 들어 보기", cantar: "종이판 로테리아", bingo: "빙고", cartones: "빙고판", album: "앨범",
     reglas: ["한 명이 카드 두 장을 몰래 보고, 하나를 골라 말없이 흉내 내요.", "같은 편이 자기 판에서 찾아 눌러요. 기회는 한 번뿐이고, 틀리면 그 카드는 구경만 해요.", "5초가 지나면 상대편도 눌러서 뺏을 수 있어요.", "우리 카드 세 칸을 먼저 잇거나 다섯 장을 모으면 이겨요."], practicar: "종이판 로테리아 연습하기", reponer: "다시 올려놓기", copie: "프린터가 없으면 이름을 종이에 옮겨 적어도 돼요.",
+    otroSeguro: "다른 판으로 바꿀까요?", otroSub: "옥수수를 올려 둔 지금 판은 되돌릴 수 없어요.", siCambiar: "바꾸기", bajado: "내려받았어요",
     yaHay: "하던 게임이 있어요", otraNueva: "새로 시작하기",
     seguirMimica: (a, b) => `몸으로 말하기 이어서 하기<small>옥수수 ${a}, 콩 ${b}</small>`, salirGesSub: "저장해 둘게요. 나중에 이어서 할 수 있어요.",
     seguirPartida: (n, t, j) => `${j ? "숫자 빙고" : "로테리아"} 이어서 하기<small>${n} / ${t}</small>`,

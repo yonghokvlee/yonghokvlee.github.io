@@ -28,6 +28,6 @@ export async function compartir(url, nombre, text) {
     if (nativo) { const { uri } = await plugin("Filesystem").writeFile({ path: nombre, data: url.split(",")[1], directory: "CACHE" }); return void await plugin("Share").share({ text, files: [uri] }); }
     const f = new File([await (await fetch(url)).blob()], nombre, { type: nombre.endsWith("pdf") ? "application/pdf" : "image/png" });
     if (navigator.canShare?.({ files: [f] })) return void await navigator.share({ files: [f], text });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = nombre; a.click();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = nombre; a.click(); return "bajado";
   } catch {}
 }

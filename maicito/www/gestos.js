@@ -9,10 +9,12 @@ const FRIJOL = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M28 14C48
 const ficha = l => l ? `<i class="fic fri">${FRIJOL}</i>` : '<i class="fic mai"></i>';
 /** El marcador dura la reunión: ocho horas después de la última partida empieza de cero (a medianoche no, que la fiesta sigue). */
 const S = () => { const g = X.S.gestos ||= { gan: [0, 0] }; g.ya ||= g.gan[0] + g.gan[1] > 0; if (g.gan[0] + g.gan[1] && Date.now() - (g.t || 0) > 8 * 36e5) g.gan = [0, 0]; return g; };
-const mitad = l => `<section class="mitad l${l}" data-l="${l}" aria-label="${X.T.equipos[l]}"><div class="tab ges">${G.ord[l].map((k, p) => { const f = G.car[k], d = G.de[k]; return `<button class="fi${osc(f)}${d != null ? " puesta e" + d : ""}" data-p="${p}" style="--papel:${PAPEL[f]}" aria-label="${POR[f].nombre}">${X.img(f)}${d != null ? ficha(d) : ""}</button>`; }).join("")}</div><div class="tapa" hidden></div></section>`;
+const mitad = l => `<section class="mitad l${l}" data-l="${l}" aria-label="${X.T.equipos[l]}"><div class="tab ges">${G.ord[l].map((k, p) => { const f = G.car[k], d = G.de[k]; return `<button class="fi${osc(f)}${dueño(d, l)}" data-p="${p}" style="--papel:${PAPEL[f]}" aria-label="${POR[f].nombre}">${X.img(f)}${d === l ? ficha(d) : ""}</button>`; }).join("")}</div><div class="tapa" hidden></div></section>`;
 const mesa = centro => X.pintar(`<div class="mesa2">${mitad(1)}<div class="medianera">${centro}</div>${mitad(0)}</div>`);
 const marcas = x => `<span class="marcador">${ficha(x)}<em>${S().gan[x]}</em><em>${S().gan[1 - x]}</em>${ficha(1 - x)}</span>`;
 const FILA = `<span class="forma" aria-hidden="true">${[..."000111000"].map(x => `<i${x > 0 ? ' class="x"' : ""}></i>`).join("")}</span>`;
+/** En el cartón de un lado, solo lo suyo lleva ficha: lo que ganó el otro queda apagado, para que nadie cuente una línea que no es. */
+const dueño = (d, l) => d == null ? "" : d === l ? " puesta e" + d : " puesta ida";
 const equis = (a = "dejarGestos") => X.barra("equis", a, X.T.cerrar);
 
 /** La primera vez, las reglas son esta tira y nada más: se repite sola de cara a los dos lados mientras se acomodan. */
@@ -32,14 +34,14 @@ export function parar() { turno++; listo = false; clearInterval(reloj); V.callar
 let volteada = 0, abierta = 0, espera = 0;
 export function ver() {
   abierta = performance.now(); parar(); escampa(); const T = X.T, par = dos(G), l = G.act; M.golpe("carta");
-  const mio = G.de.some(d => d != null) ? `<div class="mio"><div class="tab">${G.ord[l].map(k => `<i class="fi${osc(G.car[k])}${G.de[k] != null ? " puesta e" + G.de[k] : par.includes(k) ? " cual" : ""}" style="--papel:${PAPEL[G.car[k]]}">${X.img(G.car[k])}${G.de[k] != null ? ficha(G.de[k]) : ""}</i>`).join("")}</div></div><small class="asi">${T.suCarton}</small>` : ""; // cuál le sirve a su línea
+  const mio = G.de.some(d => d != null) ? `<div class="mio"><div class="tab">${G.ord[l].map(k => `<i class="fi${osc(G.car[k])}${dueño(G.de[k], l) || (par.includes(k) ? " cual" : "")}" style="--papel:${PAPEL[G.car[k]]}">${X.img(G.car[k])}${G.de[k] === l ? ficha(l) : ""}</i>`).join("")}</div></div><small class="asi">${T.suCarton}</small>` : ""; // cuál le sirve a su línea
   X.pintar(`<div class="fondo a${l}"></div>${equis("salirGestos")}<div class="medio secreta tapada${mio ? " con" : ""} a${G.act}"><div class="quien">${ficha(l)}<b>${T.equipos[l]}</b></div><h2>${T.apartese}</h2><div class="par" data-a="voltear">${par.map(k => { const id = G.car[k]; return `<button class="carta${osc(id)}" data-a="actuar" data-v="${k}" style="--papel:${PAPEL[id]}"><div class="fig">${X.img(id, false)}</div><div class="nom">${solo(id)}</div></button>`; }).join("")}</div>${mio}<p>${T.sinTocar}</p></div><div class="pie"><button class="btn grande" data-a="voltear">${T.verMias}</button></div>`);
 }
 export function voltear() { const e = $(".tapada"); if (!e || performance.now() - abierta < 400) return; e.classList.remove("tapada"); delete e.querySelector(".par").dataset.a; // el dedo que agarró el teléfono no las destapa
   $(".pie").style.visibility = "hidden"; e.querySelector("h2").textContent = X.T.escojaGes; volteada = performance.now(); M.golpe("carta"); }
 /** Ya escogió: deja el teléfono en medio y a la cuenta de tres corre el tiempo para los dos lados. */
 export async function actuar(k) {
-  if (!G || G.k != null || performance.now() - volteada < 600) return; G.k = k; // el dedo que volteó no escoge
+  if (!G || G.k != null || performance.now() - volteada < 600) return; anota(); G.k = k; // el dedo que volteó no escoge
   const t = ++turno, T = X.T; await V.despertar(); if (t !== turno) return;
   mesa(`<div class="pon"><b class="tres">3</b><span>${T.enLaMesa}</span></div>`); $(".mesa2").classList.add("quieta"); for (const l of [0, 1]) tapa(l, `${ficha(l)}<b>${T.equipos[l]}</b>${l === G.act ? `<small>${T.sinTocar}</small>` : `<small>${T.robar}</small>`}`, "lado");
   for (const n of [3, 2, 1]) { const e = $(".tres"); e.textContent = n; e.animate([{ transform: "scale(1.6)" }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,1.7,.4,1)" }); M.nota(64 + (3 - n) * 4, 1); await dormir(900); if (t !== turno) return; }
@@ -65,7 +67,7 @@ async function destapa(k, l, t) {
   const id = G.car[k], c = document.createElement("div"); c.className = "gran"; c.innerHTML = `<div class="carta${osc(id)}" style="--papel:${PAPEL[id]}"><div class="fig">${X.img(id, false)}</div><div class="nom">${solo(id)}</div></div>`; $(".mesa2").append(c); if (l === 1) c.classList.add("alla"); M.golpe("carta"); const voz = V.decir(["n" + POR[id].n]);
   await dormir(1250); if (t !== turno) return; if (l == null) { await dormir(500); c.remove(); return; }
   const d = $(`.mitad.l${l} [data-p="${G.ord[l].indexOf(k)}"]`), a = c.getBoundingClientRect(), b = d.getBoundingClientRect(); const v = c.animate([{ transform: getComputedStyle(c).transform, opacity: 1 }, { transform: `translate(${b.x + b.width / 2 - a.x - a.width / 2}px, ${b.y + b.height / 2 - a.y - a.height / 2}px) scale(${b.width / a.width})${l ? " rotate(180deg)" : ""}`, opacity: .6 }], { duration: 260, easing: "ease-in", fill: "forwards" }); await Promise.race([new Promise(f => { v.onfinish = f; }), dormir(500)]); c.remove(); if (t !== turno) return;
-  for (const x of [0, 1]) { const e = $(`.mitad.l${x} [data-p="${G.ord[x].indexOf(k)}"]`); e.classList.add("puesta", "e" + l, "cae"); e.insertAdjacentHTML("beforeend", ficha(l)); } M.nota(84, 1.2); N.vibra(); await Promise.race([voz, dormir(1500)]);
+  for (const x of [0, 1]) { const e = $(`.mitad.l${x} [data-p="${G.ord[x].indexOf(k)}"]`); if (x !== l) { e.classList.add("puesta", "ida"); continue; } e.classList.add("puesta", "e" + l, "cae"); e.insertAdjacentHTML("beforeend", ficha(l)); } M.nota(84, 1.2); N.vibra(); await Promise.race([voz, dormir(1500)]);
 }
 const tarde = t => listo && nadie(t, X.T.seAcabo);
 export async function tocar(l, p) {
