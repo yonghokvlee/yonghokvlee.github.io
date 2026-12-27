@@ -201,3 +201,10 @@ details{border-top:1px solid var(--linea)}summary{min-height:48px;display:flex;a
 /* 옛 크롬과 사파리는 color-mix를 모른다. 보통 색을 먼저 두고 아는 브라우저에서만 바꾼다 */
 :root{--m14:var(--linea);--m30:#8886;--m12:#4a62e022;--m32:#8887;--m8:var(--margen)}
 @supports (color:color-mix(in srgb,red,blue)){:root{--m14:color-mix(in srgb,var(--tinta) 14%,var(--margen));--m30:color-mix(in srgb,var(--tinta) 30%,transparent);--m12:color-mix(in srgb,var(--azul) 12%,transparent);--m32:color-mix(in srgb,var(--tinta) 32%,transparent);--m8:color-mix(in srgb,var(--azul) 8%,var(--fondo))}}
+.nota.mire{animation:mire .9s ease-out}@keyframes mire{0%,60%{box-shadow:0 0 0 4px var(--marca-r)}100%{box-shadow:none}}
+button.chapa{min-height:44px;cursor:pointer;color:#18181f}button.chapa .ico{width:16px;height:16px}.opciones .dos{justify-content:flex-start;gap:18px}
+/* 긴 글은 줄을 바꿔 오른쪽 숫자 열이 화면 밖으로 밀리지 않게 한다 */
+.rejilla tbody td .largo{white-space:normal;max-width:240px;min-width:min-content;overflow-wrap:break-word}@media(max-width:699px){.rejilla tbody td .largo{max-width:170px}}
+.uno{display:grid;margin:0}.uno button{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;align-items:center;width:100%;text-align:left;border-bottom:1px solid var(--linea);border-radius:0;min-height:52px;padding:8px 0}.uno small{color:var(--suave);font-size:14.5px}.uno b{color:var(--azul);font-weight:500;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--marca);text-decoration-thickness:3px;text-underline-offset:4px}
+/* 서류에서 읽은 한글은 앱 글꼴에 없는 글자가 섞일 수 있어 기기 글꼴 하나로 보여 준다 */
+.rejilla,.hoja,.docs,.celda input,.valor,.tira,.datos dd,.chapa,.lengua,.uno b,.sitios,.barras,.biblio h1{font-family:"Schibsted Grotesk","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}

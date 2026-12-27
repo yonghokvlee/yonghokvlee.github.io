@@ -107,4 +107,21 @@ Object.assign(casos, {
   "표: 같은 제목이 두 번 나오는 구역별 표는 한 표로 잇고, 끝의 개수 줄은 버린다"() { const X = [0, 160, 420, 560, 700], b = xs([["Código", "Producto", "Cant.", "Precio", "Total"], ["A-1", "Hilo blanco", "10", "5.00", "50.00"], ["A-2", "Aguja fina", "2", "25.00", "50.00"], ["A-3", "Botón azul", "4", "2.50", "10.00"], ["Líneas: 3", "", "", "Total: 110.00", ""]], X), r = leido(b, TABLA.nuevo(b, "Col")); assert.equal(r.length, 3); },
   "위쪽 정보: 회사 등록 번호를 거래처 이름으로 쓰지 않는다"() { const b = xs([["Empresa: 884213-5"], ["Cant.", "Descripción", "Total"], ["2", "Hilo", "50.00"], ["1", "Aguja", "25.00"], ["3", "Botón", "9.00"]], [0, 120, 400]), m = TABLA.map(b, cols(["Proveedor", "text"], ["Descripción", "text"], ["Total", "number"]), {}); assert(!/884213/.test(m.rows[0][1].text)); assert.equal(m.rows.length, 3); },
 });
+// 31회차에서 나온 모양들
+Object.assign(casos, {
+  "맞춰 보기: 표 밖의 보증금은 줄로 더하자고 묻고, 쓰던 엑셀의 수식 합계도 미리 셈한다"() {
+    const C = require("../app/cuadre.js"), cs = [["Descripción", "text"], ["Cantidad", "number"], ["Precio", "number"]].map(([name, type], i) => ({ c: i + 1, name, type })), F = [["Cilindro", "2", "100.00"], ["Válvula", "1", "50.00"]].map((f) => Object.fromEntries(f.map((text, i) => [i + 1, { text, flags: [] }])));
+    const r = { cols: cs, desc: { columns: cs.concat({ c: 4, name: "Monto", type: "formula" }) }, modelo: { fila: 9, f: { 4: "B9*C9" } }, m: { rows: F }, original: F, papel: { t: 550, n: 1, cargos: [{ n: "Depósito", v: 300 }] } };
+    assert.deepEqual(C.formulas(r)[0].v, [200, 50]); const q = C.cuadre(r); assert.equal(q.estado, "faltan"); assert.equal(q.s, 250); assert.deepEqual(C.filaCargo(r, q.cargos[0]), { 1: "Depósito", 2: "1", 3: "300" }); assert.equal(C.calcula("SUM(B9:C9)-1", 9, (c) => c), 4); assert.equal(C.calcula("VLOOKUP(B9,X:Y,2)", 9, () => 1), null);
+  },
+  "엑셀에서도 줄 지우기: 값이 그대로일 때만 지우고 합계 범위와 아래 줄을 당긴다"() {
+    const XL = require("../app/xlsx.js"), b = XL.create("H", ["Nombre", "Cant"], [["a", "1"], ["b", "2"], ["c", "3"]], ["text", "number"]), k = XL.open(b), C = [{ c: 1, type: "text" }, { c: 2, type: "number" }];
+    assert.throws(() => XL.removeRows(XL.open(b), "H", 1, 3, [{ 1: "b", 2: "9" }], C), /cambiado/); XL.removeRows(k, "H", 1, 3, [{ 1: "b", 2: "2" }], C); const o = XL.open(XL.save(k)); assert.deepEqual(XL.filas(o, "H", 1).filas.map((x) => x.v[1]), ["a", "c"]);
+  },
+  "찾기: 낱말의 첫머리로 찾고, H-20은 통째로, 26 dic은 날짜로 찾는다"() {
+    const A = require("../app/archivo.js"), d = (docno, fecha, desc) => A.resumen({ cols: [{ n: "Descripción", t: "text", k: "desc" }], filas: [[desc]], otros: { docno, date: fecha, party: "Ferretería Sol" }, nombre: "x.xlsx", at: 0 }), L = [d("H-20", "2026-12-26", "Tornillo 26 mm"), d("H-31", "2026-12-20", "Pasta blanca")], n = (q) => A.buscar(L, q);
+    assert.deepEqual(n("H-20").docs.map((x) => x.docno), ["H-20"]); assert.deepEqual(n("26 dic").docs.map((x) => x.docno), ["H-20"]); assert.equal(n("26 dic").filas.length, 0); assert.equal(n("asta").filas.length, 0); assert.equal(n("pasta").filas.length, 1); assert.equal(n("12월 20일").docs.length, 1);
+  },
+  "합계: 저장한 뒤 값을 고치면 청구 금액도 고친 만큼 달라진다"() { const A = require("../app/archivo.js"), x = { cols: [{ n: "Importe", t: "number", k: "amount" }], filas: [["100.00"], ["50.00"]], otros: {}, base: 150, gran: 140 }; assert.equal(A.resumen(x).total, 140); x.filas[0][0] = "110.00"; assert.equal(A.resumen(x).total, 150); },
+});
 (async () => { let mal = 0; for (const [n, f] of Object.entries(casos)) { try { await f(); console.log("통과", n); } catch (e) { mal++; console.log("실패", n, "\n  ", e.message); } } process.exit(mal ? 1 : 0); })();

@@ -74,9 +74,10 @@
       (pre || "") + col(c1) + a1 + (a1 ? r1 : +r1 + dr) + (r2 === undefined ? "" : ":" + col(c2) + a2 + (a2 ? r2 : +r2 + dr)));
   }
   const prefixSheet = (p) => p && p.slice(0, -1).replace(/^'|'$/g, "").replace(/''/g, "'");
-  const shiftPair = (a, b, at, k) => [a >= at ? a + k : a, b === null ? null : b >= at ? b + k : b];
+  // k가 음수면 at 앞의 |k|줄이 지워진 것이다. 지워진 줄 하나만 가리키던 수식은 옮길 수 없다
+  const shiftPair = (a, b, at, k) => { if (k < 0) { const d0 = at + k, fuera = (x) => x >= d0 && x < at; if (b === null) { if (fuera(a)) throw new XlsxError("cannot_shift", "ref"); return [a >= at ? a + k : a, null]; } const p = fuera(a) ? d0 : a >= at ? a + k : a, q = fuera(b) ? d0 - 1 : b >= at ? b + k : b; if (q < p) throw new XlsxError("cannot_shift", "ref"); return [p, q]; } return [a >= at ? a + k : a, b === null ? null : b >= at ? b + k : b]; };
   const shiftFormula = (f, at, k, own, sheet) => mapRefs(f, (a, b, i) => (i.prefix ? prefixSheet(i.prefix) === sheet : own) ? shiftPair(a, b, at, k) : null);
-  const shiftSqref = (s, at, k) => s.split(/\s+/).map((x) => mapRefs(x, (a, b) => shiftPair(a, b, at, k))).join(" ");
+  const shiftSqref = (s, at, k) => s.split(/\s+/).map((x) => { try { return mapRefs(x, (a, b) => shiftPair(a, b, at, k)); } catch (e) { if (k < 0 && e instanceof XlsxError) return ""; throw e; } }).filter(Boolean).join(" ") || "XFD1048576";
 
   // ---------- 열기 ----------
   function open(bytes) {
@@ -508,6 +509,18 @@
     escribe(book, sh);
     return { start, end, written, log, filtered: d.filtered };
   }
+  // 앱이 넣은 줄을 엑셀에서도 뺀다. 넣은 값이 그대로 있을 때만 하고, 아래 줄과 합계 범위를 당긴다. esperado: [{ [열번호]: 넣은 화면값 }]
+  function removeRows(book, name, headerRow, a, esperado, cols) {
+    const d = describe(book, name, headerRow), sh = parseSheet(book, name), k = esperado.length, z = a + k - 1; if (/<sheetProtection\b[^>]*\bsheet="(1|true)"/.test(sh.tail)) throw new XlsxError("protected"); if (a <= d.headerRow || z > d.lastRow) throw new XlsxError("cambiado");
+    esperado.forEach((f, i) => { for (const c of cols) { const cell = sh.byR.get(a + i)?.cells.get(c.c); if (cell && /<f\b/.test(cell.inner)) continue; const v = toCell(c, f[c.c], book.d1904), hay = cell ? valueOf(book, cell) : null; if (v ? hay !== v.v : !blank(hay)) throw new XlsxError("cambiado"); } });
+    const tb = tableOf(book, sh, d.headerRow); if (tb && d.count <= k) throw new XlsxError("cannot_shift", "table"); if (sh.merges.some((m) => m.r1 <= z && m.r2 >= a)) throw new XlsxError("cannot_shift", "merge");
+    for (const r of sh.rows) if (r.r >= a && r.r <= z) for (const c of r.cells.keys()) { const f = formulaOf(sh, r.r, c); if (f && f.special) throw new XlsxError("cannot_shift", "array"); }
+    // 지울 줄의 공유 수식을 다른 줄이 쓰고 있을 수 있으니 먼저 모두 푼다
+    for (const r of sh.rows) for (const [c, cell] of r.cells) { const f = formulaOf(sh, r.r, c); if (f && !f.special) cell._f = f.text; } for (const r of sh.rows) for (const cell of r.cells.values()) if (cell._f !== undefined) { const f = cell._f; delete cell._f; cell.inner = cell.inner.replace(/<f\b[^>]*?(?:\/>|>[\s\S]*?<\/f>)/, () => `<f>${esc(f)}</f>`); } sh.shared = {};
+    sh.rows = sh.rows.filter((r) => r.r < a || r.r > z); sh.byR = new Map(sh.rows.map((r) => [r.r, r])); insertRows(book, name, z + 1, -k); escribe(book, sh); return { k, a };
+  }
+  // 새 줄에 복사될 수식들: 표의 마지막 줄에 있는 것
+  function modelo(book, name, headerRow) { const d = describe(book, name, headerRow), sh = parseSheet(book, name), o = {}; if (!d.count) return null; for (const c of sh.byR.get(d.lastRow)?.cells.keys() || []) { const f = formulaOf(sh, d.lastRow, c); if (f && !f.special) o[c] = f.text; } return { fila: d.lastRow, f: o }; }
   // 표 오른쪽의 빈 자리에 제목을 더한다. 서류에는 있는데 엑셀에는 없던 열을 함께 저장할 때 쓴다
   function libre(book, name, headerRow) { const sh = parseSheet(book, name); let c = 0; for (const r of sh.rows) if (r.r >= headerRow) for (const [k, cell] of r.cells) if (cell.inner && k > c) c = k; for (const m of sh.merges) if (m.r2 >= headerRow && m.c2 > c) c = m.c2; return c + 1; }
   function addColumns(book, name, headerRow, cols) {
@@ -594,6 +607,6 @@
     return ff.zipSync(Object.fromEntries(Object.entries(f).map(([k, v]) => [k, enc.encode(v)])));
   }
 
-  const api = { libre, addColumns, filas, open, describe, append, fix, save, verify, create, parseNumber, toCell, serialToIso, isoToSerial, normKey, colName, XlsxError, _: { translate, shiftFormula, mapRefs, parseSheet, valueOf, formulaOf } };
+  const api = { removeRows, modelo, libre, addColumns, filas, open, describe, append, fix, save, verify, create, parseNumber, toCell, serialToIso, isoToSerial, normKey, colName, XlsxError, _: { translate, shiftFormula, mapRefs, parseSheet, valueOf, formulaOf } };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.XL = api;
 })(typeof self !== "undefined" ? self : globalThis);
