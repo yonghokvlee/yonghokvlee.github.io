@@ -1,0 +1,7 @@
+{
+  "appId": "com.yonghokvlee.doceanimales",
+  "appName": "Doce Animales",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "plugins": { "LocalNotifications": { "iconColor": "#B0420F", "smallIcon": "ic_aviso" } }
+}

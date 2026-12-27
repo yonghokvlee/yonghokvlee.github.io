@@ -1,0 +1,24 @@
+name: onda-sim
+# Más de dos horas de personas al azar usando Doce Animales en un navegador real. Arranca al cambiar onda/tests/larga.txt o a mano.
+on:
+  push:
+    branches: ["claude/project-thread-uvt6q6"]
+    paths: ["onda/tests/larga.txt"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: onda-sim, cancel-in-progress: true }
+jobs:
+  larga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    defaults: { run: { working-directory: onda } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright && npx playwright install --with-deps chromium
+      - run: NODE_PATH=/tmp/pw/node_modules node tests/larga.mjs $(cat tests/larga.txt)
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: onda-larga, path: onda/pruebas/larga.json }
