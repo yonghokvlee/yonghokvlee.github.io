@@ -48,6 +48,8 @@ const idiomas = () => `<div class="len">${["es", "en", "ko"].map(l => b("lang:" 
 const error = () => aviso ? `<p class="err" role="alert">${T().mas[aviso] || t(aviso)}</p>` : "";
 // El aviso empuja el botón: se corre la pantalla para que se sigan viendo los dos.
 const enfoca = () => { const e = $.querySelector(".form .go"); if (e && !$.querySelector(".cielo")) e.scrollIntoView({ block: "center" }); };
+// Un mensaje corto que se va solo.
+const dice = s => { document.querySelector(".dicho")?.remove(); const e = document.createElement("p"); e.className = "dicho"; e.setAttribute("role", "status"); e.textContent = s; document.body.append(e); setTimeout(() => e.remove(), 3200); };
 // Lo escrito en los campos, para no perderlo al cambiar de idioma o leer la privacidad.
 const escrito = () => [...$.querySelectorAll("input[id],select[id],textarea[id]")].map(e => [e.id, e.value]), reponer = l => (l || []).forEach(([i, v]) => { const e = document.getElementById(i); if (e) e.value = v; });
 const nombre = q => q.n || t(q.t);
@@ -134,7 +136,7 @@ const V = {
   },
   album() {
     const k0 = S.pilarDia(hoy());
-    return `<main><header class="tit"><h1>${t("album")}: ${t("va", { n: nAlbum() })}</h1><p>${t("album_p")}</p></header><section class="grid">${Array.from({ length: 60 }, (_, k) => D.album[k] ? estampa(k, "ya") : `<span class="est hueco ${k === k0 ? "hoy" : ""}">${k + 1}</span>`).join("")}</section><section class="aj"><p>${t("comod", { n: D.racha.com })}</p>${b("tab:" + casa("album"), t("volver"), "sec")}</section>${barra()}</main>`;
+    return `<main><header class="tit"><h1>${t("album")}: ${t("va", { n: nAlbum() })}</h1><p aria-live="polite">${ui.cual === undefined ? t("album_p") : `<b>${nomEst(ui.cual)}</b>`}</p></header><section class="grid">${Array.from({ length: 60 }, (_, k) => D.album[k] ? `<button data-a="cual:${k}" aria-label="${nomEst(k)}">${estampa(k, "ya")}</button>` : `<span class="est hueco ${k === k0 ? "hoy" : ""}">${k + 1}</span>`).join("")}</section><section class="aj"><p>${t("comod", { n: D.racha.com })}</p>${b("tab:" + casa("album"), t("volver"), "sec")}</section>${barra()}</main>`;
   },
   quien() {
     const p = mio(), j = hoy(), l = D.gente.map(q => ({ q, r: { ...L.hoyCon(p, deEl(q), j), punt: L.compat(p, deEl(q)).punt } })).sort((a, z) => z.r.punt - a.r.punt);
@@ -175,7 +177,7 @@ const V = {
     <details><summary>${t("elem")}${ic("abajo")}</summary><p class="mid">${t("elem_p")}</p><div class="bal">${bal.map((n, i) => `<div><span class="e${i}" style="height:${6 + n * 14}px"></span><b>${n}</b><small>${T1.elementos[i]}</small></div>`).join("")}</div>
     <div class="pil">${[["p_h", p.h], ["p_d", p.d], ["p_m", p.m], ["p_a", p.a]].filter(x => x[1] !== null).map(([k, n]) => `<div><small>${t(k)}</small><b>${S.TRONCOS[n % 10]}<br>${S.RAMAS[n % 12]}</b><small>${S.TR_KO[n % 10]}${S.RA_KO[n % 12]} · ${T1.animales[n % 12]}</small></div>`).join("")}</div></details>
     <details><summary>${t("nawal")}${ic("abajo")}</summary><p>${t("nawal_p", { n: nw.n, s: S.NAWALES[nw.s], t: T1.nawal[nw.s] })}</p><p class="mini">${t("nawal_f")}</p></details>
-    <section class="aj">${b("album", t("ver_al") + ic("sigue"), "sec")}${b("sonido", (D.mudo ? "" : "✓ ") + T().mas.sonido, "sec")}${b("pasar", T().mas.pasar + ic("sigue"), "sec")}${plug("Onda") ? b("fijar", t("widget"), "sec") : ""}${plug("LocalNotifications") ? b("avisar", (D.avisa ? "✓ " : "") + t(D.avisa ? "aviso_on" : "aviso"), "sec") : ""}${error()}${b("cambiar", t("cambiar") + ic("sigue"), "sec")}<p class="mini">${t("priv")} ${t("juego")} ${t("sobre")} ${Ads.ENCENDIDO ? t("sobre_ad") : ""} ${t("credito")}</p>${b("priv", t("priv_v"), "lk")}${(ui.q ? `<p class="err" role="alert">${t("todo_ok")}</p>` + b("todo", t("todo_si"), "sec rojo") + b("nada", t("todo_no"), "sec") : b("todo", t("borrar_todo"), "lk"))}</section>${barra()}</main>`;
+    <section class="aj">${b("album", t("ver_al") + ic("sigue"), "sec")}${b("sonido", `${T().mas.sonido}: ${t(D.mudo ? "no" : "si")}`, "sec")}${b("pasar", T().mas.pasar + ic("sigue"), "sec")}${plug("Onda") ? b("fijar", t("widget"), "sec") : ""}${plug("LocalNotifications") ? b("avisar", (D.avisa ? "✓ " : "") + t(D.avisa ? "aviso_on" : "aviso"), "sec") : ""}${error()}${b("cambiar", t("cambiar") + ic("sigue"), "sec")}<p class="mini">${t("priv")} ${t("juego")} ${t("sobre")} ${Ads.ENCENDIDO ? t("sobre_ad") : ""} ${t("credito")}</p>${b("priv", t("priv_v"), "lk")}${(ui.q ? `<p class="err" role="alert">${t("todo_ok")}</p>` + b("todo", t("todo_si"), "sec rojo") + b("nada", t("todo_no"), "sec") : b("todo", t("borrar_todo"), "lk"))}</section>${barra()}</main>`;
   },
 };
 const t0 = (k, v) => T()[k].replace(/\{(\w+)\}/g, (_, x) => v[x]);
@@ -189,15 +191,15 @@ function lista(q) {
   const f = l => `<div class="ind">${l.map(s => b("sueno:" + s.id, s[D.lang][0])).join("")}</div>`, r = [D.lang, "es", "en", "ko"].reduce((l, x) => l.length ? l : buscar(q, x), []).slice(0, 6);
   if (r.length) return f(r);
   const com = COMUNES.map(id => SUENOS.find(s => s.id === id)), res = SUENOS.filter(s => !COMUNES.includes(s.id));
-  return `${q.trim() ? `<p class="mid">${t("su_no")}</p>` : ""}${f(ui.mas ? [...com, ...res] : com)}${ui.mas ? `<p class="mini">${t("su_f")}</p>` : b("smas", t("su_mas"), "lk")}`;
+  return `${q.trim().length > 2 || /[^\u0000-\u024f]/.test(q) ? `<p class="mid">${t("su_no")}</p>` : ""}${f(ui.mas ? [...com, ...res] : com)}${ui.mas ? `<p class="mini">${t("su_f")}</p>` : b("smas", t("su_mas"), "lk")}`;
 }
 // "Listo" del teclado: pasa al campo que falta o toca el botón principal.
 $.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target.matches(".form input:not(#sq)")) return; e.preventDefault(); const f = [...e.target.closest(".form").querySelectorAll("input,select")].find(x => !x.value && /^[bq][dmy]$/.test(x.id)); if (f) f.focus(); else e.target.closest(".form").querySelector(".go").click(); });
-$.addEventListener("input", e => { if (aviso && e.target.closest(".form")) { aviso = ""; $.querySelector(".err")?.remove(); } if (e.target.id !== "sq") return; ui.q0 = e.target.value; document.getElementById("sl").innerHTML = lista(ui.q0); });
+$.addEventListener("input", e => { if (e.target.maxLength === 40 && e.target.value.length === 40) dice(t("tope")); if (aviso && e.target.closest(".form")) { aviso = ""; $.querySelector(".err")?.remove(); } if (e.target.id !== "sq") return; ui.q0 = e.target.value; document.getElementById("sl").innerHTML = lista(ui.q0); });
 
 /* ---------- acciones ---------- */
 function draw(keep) {
-  document.documentElement.lang = D.lang; $.innerHTML = V[ui.v](); if (!keep) { scrollTo(0, 0); $.firstChild.classList.add("entra"); }
+  const ab = keep ? [...$.querySelectorAll("details")].map(e => e.open) : []; document.documentElement.lang = D.lang; $.innerHTML = V[ui.v](); $.querySelectorAll("details").forEach((e, i) => { e.open = !!ab[i]; }); if (!keep) { scrollTo(0, 0); $.firstChild.classList.add("entra"); }
   // La barra del teléfono toma el color del encabezado.
   const top = $.querySelector(".top,.sue,.cielo") || $.firstChild, c = getComputedStyle(top).backgroundColor, fondo = /, 0\)$/.test(c) ? "rgb(245, 246, 243)" : c, luz = fondo.match(/\d+/g).slice(0, 3).reduce((a, n) => a + +n, 0) > 450;
   document.querySelector('[name="theme-color"]').content = fondo; plug("SystemBars")?.setStyle({ style: luz ? "LIGHT" : "DARK", bar: "StatusBar" });
@@ -209,13 +211,21 @@ function ajustar() { const m = $.querySelector("main"); if ($.querySelector(".ci
 addEventListener("resize", ajustar); document.fonts?.addEventListener("loadingdone", ajustar);
 const SUB = /priv|comp|nuevo|paso|palabras|reglas|album|repaso|sueno$|anio|dias|mes|carta|mano|cara|grupo|pasar|cargar|yut|juego|^fin$|bicho/;
 let base = "hoy"; const casa = v => v === "album" ? (base === "yo" ? "yo" : "hoy") : base === "hoy" ? "hoy" : "mas";
-const go = (v, x = {}) => { aviso = ""; const antes = ui.v; if (!SUB.test(antes)) base = antes; ui = { v, ...x }; if (D.b) yut.marca(v); if ((SUB.test(v) && !SUB.test(antes)) || (v === "inicio" && x.f)) history.pushState(1, ""); draw(); };
-addEventListener("popstate", () => { if (ui.v === "inicio" && ui.f) { aviso = ""; ui = { v: D.b ? "yo" : "inicio" }; return draw(); } if (ui.v === "priv") { aviso = ""; ui = ui.de; draw(); return reponer(ui.campos); } if (!SUB.test(ui.v)) return; aviso = "";
-  // Cada pantalla regresa a la de antes: de la partida a la lista, de un animal a los doce, de una pregunta a la anterior.
-  const v = ui.v, x = { mas: ui.mas, q0: ui.q0 }; if (/^(mano|cara)$/.test(v) && ui.r?.length && ui.r.length < 3) ui.r = ui.r.slice(0, -1);
-  else if (v === "reglas" && ui.de) ui = { v: "juego" };
-  else ui = v === "sueno" ? { v: "suenos", ...x } : { v: /^(juego|fin|reglas)$/.test(v) ? "yut" : v === "bicho" ? "bichos" : v === "nuevo" && ui.ed ? "comp" : /comp|nuevo|grupo/.test(v) ? "quien" : v === "pasar" ? "yo" : v === "cargar" ? (D.b ? "yo" : "inicio") : /^(dias|mes|carta|mano|cara|anio|yut|bichos|album)$/.test(v) ? casa(v) : "hoy", ...(v === "nuevo" && ui.ed ? { id: ui.ed } : {}) };
-  if (SUB.test(ui.v)) history.pushState(1, ""); draw(); });
+const raiz = () => ui.v === "hoy" && !ui.man || ui.v === "invita" || ui.v === "inicio" && !ui.f, marcaPaso = () => { if (!raiz() && history.state !== 1) history.pushState(1, ""); };
+const go = (v, x = {}) => { aviso = ""; const antes = ui.v; if (!SUB.test(antes)) base = antes; ui = { v, ...x }; if (D.b) yut.marca(v); marcaPaso(); draw(); };
+// Cada pantalla regresa a la de antes: de la partida a la lista, de un animal a los doce, de una pregunta a la anterior. Las pestañas regresan a Hoy.
+function anterior() {
+  const { v } = ui, x = { mas: ui.mas, q0: ui.q0 };
+  if (v === "priv") return ui.de;
+  if (/^(mano|cara)$/.test(v) && ui.r?.length && ui.r.length < 3) return { ...ui, r: ui.r.slice(0, -1) };
+  if (v === "reglas" && ui.de) return { v: "juego" };
+  if (v === "sueno") return { v: "suenos", ...x };
+  if (v === "nuevo" && ui.ed) return { v: "comp", id: ui.ed };
+  if (v === "cargar") return { v: D.b ? "yo" : "inicio", campos: ui.campos };
+  if (v === "bicho") return { v: ui.de || "bichos" };
+  return { v: /^(juego|fin|reglas)$/.test(v) ? "yut" : /comp|nuevo|grupo/.test(v) ? "quien" : v === "pasar" || v === "inicio" ? "yo" : /^(dias|mes|carta|mano|cara|anio|yut|bichos|album)$/.test(v) ? casa(v) : "hoy" };
+}
+addEventListener("popstate", () => { if (raiz()) return history.back(); aviso = ""; ui = anterior(); marcaPaso(); draw(); reponer(ui.campos); });
 // Un anuncio solo al cerrar algo que ya se leyó.
 async function pausa() { const j = hoy(); if (Ads.puede(D, j) && await Ads.mostrar(ads())) { Ads.anotar(D, j); save(); } }
 
@@ -241,10 +251,10 @@ const A = {
   anio() { go("anio", { y: anioDe(hoy()) || S.fecha(hoy())[0] }); }, async fijar() { if (!(await plug("Onda").fijar()).ok) { aviso = "widget_no"; draw(1); } },
   lang(l) { const e = escrito(); D.lang = l; save(); programar(); widget(); draw(1); reponer(e); },
   entrar() {
-    const f = leerFecha("b"), nom = document.getElementById("nom")?.value.trim(); if (nom !== undefined) D.nom = nom; if (f.e) { aviso = f.e; const v = ["d", "m", "y"].map(k => document.getElementById("b" + k).value); draw(1); ["d", "m", "y"].forEach((k, i) => document.getElementById("b" + k).value = v[i]); return enfoca(); }
+    const f = leerFecha("b"), nom = document.getElementById("nom")?.value.trim(); if (nom !== undefined) D.nom = nom; if (f.e) { aviso = f.e; const v = escrito(); draw(1); reponer(v); return enfoca(); }
     const h = document.getElementById("bh")?.value; D.b = { ...f, h: h ? +h : null }; D.soy = 1; D.zona = zona(); D.primero = D.primero || hoy();
     if (ui.v === "invita") { const q = { id: Date.now(), n: invitado.n || "?", t: "amistad", p: invitado.p }; D.gente.push(q); save(); return go("comp", { id: q.id }); }
-    save(); programar(); widget(); go("hoy");
+    save(); programar(); widget(); const f1 = ui.f; go(f1 ? "yo" : "hoy"); if (f1) dice(t("guardado"));
   },
   priv() { const de = { ...ui, campos: escrito() }; go("priv", { de }); }, atras() { history.back(); },
   repaso() { const l = [...D.sabe].sort(() => Math.random() - .5).slice(0, 5); go("repaso", { r: { k: 0, r: null, a: 0, n: l.length, qs: l.map((i, k) => opciones(i, hoy() + k)) } }); },
@@ -267,7 +277,7 @@ const A = {
     r.ult = j; D.hecho = { [j]: 1 }; D.album[k] = (D.album[k] || 0) + 1; save(); draw(1); if (!D.mudo) celebra(oro(k));
   },
   sonido() { D.mudo = D.mudo ? 0 : 1; save(); draw(1); if (!D.mudo) celebra(""); },
-  album() { go("album"); }, paso() { go("paso"); }, bol(n) { D.bol = { j: hoy(), n: +n }; ui.bv = 1; save(); draw(1); }, bsig() { ui.bv = 0; draw(1); },
+  album() { go("album"); }, cual(k) { ui.cual = +k; draw(1); }, paso() { go("paso"); }, bol(n) { D.bol = { j: hoy(), n: +n }; ui.bv = 1; save(); draw(1); }, bsig() { ui.bv = 0; draw(1); },
   async cerrar() { const v = ui.v === "anio" ? casa("anio") : "hoy"; await pausa(); go(v); },
   pal(x) { if (ui.r) { const R = ui.r; if (R.r !== null) return; R.r = +x; if (+x === R.qs[R.k].i) R.a++; return draw(1); } if (D.pal.r !== null) return; D.pal.r = +x; const { i } = preguntas(D.pal.j)[D.pal.k]; if (+x === i && !D.sabe.includes(i)) D.nuevas = [...(D.nuevas || []), i]; save(); draw(1); },
   palabras() { go("palabras"); }, palve() { D.pal.v = (D.pal.v || 0) + 1; save(); draw(1); },
@@ -275,11 +285,12 @@ const A = {
   async manana() { const r = await Ads.premio(ads()); if (r === "no") return; go("hoy", { man: 1 }); if (r === "sin") { aviso = "sin_m"; draw(1); } },
   hoyv() { go("hoy"); }, avisar, cambiar() { go("inicio", { f: 1 }); },
   nada() { ui.q = 0; draw(1); },
-  todo() { if (!ui.q) { ui.q = Date.now(); return draw(1); } if (Date.now() - ui.q < 800) return; plug("LocalNotifications")?.cancel({ notifications: Array.from({ length: 14 }, (_, i) => ({ id: i + 1 })) }); const lang = D.lang; D = { lang, soy: 0, gente: [], hecho: {}, album: {}, sabe: [], racha: { n: 0, ult: 0, com: 1 } }; save(); widget(); go("inicio"); },
+  todo() { if (!ui.q) { ui.q = Date.now(); draw(1); return $.querySelector('[data-a="todo"]').scrollIntoView({ block: "center" }); } if (Date.now() - ui.q < 800) return; plug("LocalNotifications")?.cancel({ notifications: Array.from({ length: 14 }, (_, i) => ({ id: i + 1 })) }); const lang = D.lang; D = { lang, soy: 0, gente: [], hecho: {}, album: {}, sabe: [], racha: { n: 0, ult: 0, com: 1 } }; save(); widget(); go("inicio"); },
 };
-const pieza = { S, L, T, t, b, ic, esc, wa, WEB, animal, barra, error, mio, deEl, hoy, idiomas, go, draw, save, get D() { return D; }, set D(x) { D = x; }, get ui() { return ui; }, casa, avisa: x => { aviso = x; }, tras: () => { programar(); widget(); }, seguir: () => yut.seguir(), marca: k => yut.marca(k), menu: () => yut.menu(), dibujo: k => mas.dibujo(k) };
+const pieza = { S, L, T, t, b, ic, esc, wa, WEB, animal, barra, error, mio, deEl, hoy, idiomas, go, draw, save, get D() { return D; }, set D(x) { D = x; }, get ui() { return ui; }, casa, dice, escrito, avisa: x => { aviso = x; }, tras: () => { programar(); widget(); }, seguir: () => yut.seguir(), marca: k => yut.marca(k), menu: () => yut.menu(), dibujo: k => mas.dibujo(k) };
 const mas = crear(pieza), yut = crearYut(pieza); Object.assign(V, mas.V, yut.V); Object.assign(A, mas.A, yut.A);
-$.addEventListener("click", e => { const x = e.target.closest("[data-a]"); if (!x) return; const [k, ...r] = x.dataset.a.split(":"); A[k](r.join(":")); });
+// Un doble toque no contesta la pregunta siguiente.
+let ulti = 0; $.addEventListener("click", e => { const x = e.target.closest("[data-a]"); if (!x) return; const [k, ...r] = x.dataset.a.split(":"); if (/^(parece|palve|palsig|bsig)$/.test(k)) { if (e.timeStamp - ulti < 350) return; ulti = e.timeStamp; } A[k](r.join(":")); });
 // Al volver otro día con la app abierta, la lectura cambia sola.
 let visto = hoy(); document.addEventListener("visibilitychange", () => { if (!document.hidden && visto !== hoy()) { visto = hoy(); if (D.b) go("hoy"); } });
 if (D.b && !D.primero) { D.primero = hoy(); save(); }

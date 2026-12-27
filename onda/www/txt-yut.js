@@ -5,7 +5,7 @@
 const es = {
   yut: "Yut", yut_p: "El juego coreano de Año Nuevo", bichos: "Los 12 animales", bichos_p: "Cómo son y qué cuento guardan",
   lobby: "Ganales a los doce", lobby_p: "Cada animal que vence te deja un cuento coreano.", van: "{n} de 12 cuentos", todo: "Ya tenés los doce cuentos. Todos quieren la revancha.",
-  contra: "Jugar contra {a}", sigue_g: "Seguir la partida", como: "Cómo se juega",
+  contra: "Jugar contra {a}", sigue_g: "Seguir contra {a}", como: "Cómo se juega",
   reglas: ["Tirá los cuatro palitos. Según cómo caen, avanzás de 1 a 5.", "Con yut (4) y mo (5) tirás otra vez.", "Si caés justo en una esquina de arriba o en el centro, tomás el atajo.", "Si caés sobre una ficha rival, regresa al inicio y tirás otra vez.", "Tus fichas en la misma casilla avanzan juntas.", "Para salir hay que pasar de la esquina de salida, no solo llegar.", "Gana quien saca primero sus tres fichas."],
   tirar: "Tirar los palitos", tu: "Te toca", el: "Le toca {a}", salida: "Salida", casi: "¡Llegaste a la salida! Con el próximo tiro sale", atajo: "¡Atajo! Desde aquí va por el centro", salio: "¡Salió una ficha!", tres: ["Tirá los palitos: avanzás de 1 a 5.", "Si caés sobre su ficha, la mandás al inicio. Y al revés.", "Gana quien saca primero sus tres fichas."], elige: "Tocá la ficha que querés mover", otra: "Tirás otra vez", otra_el: "{a} tira otra vez", te_come: "{a} cayó en tu casilla: tu ficha regresa al inicio", le_comes: "¡Caíste en su casilla! Su ficha regresa al inicio",
   sale: ["", "Do: avanza 1", "Gae: avanza 2", "Geol: avanza 3", "Yut: avanza 4", "Mo: avanza 5"], ficha: "Tu ficha {n}", destino: "Mover aquí",
@@ -18,7 +18,7 @@ const es = {
 const en = {
   yut: "Yut", yut_p: "Korea's New Year board game", bichos: "The 12 animals", bichos_p: "What they're like and the tales they keep",
   lobby: "Beat all twelve", lobby_p: "Every animal you beat leaves you a Korean folktale.", van: "{n} of 12 tales", todo: "You've got all twelve tales. Everyone wants a rematch.",
-  contra: "Play the {a}", sigue_g: "Back to your game", como: "How to play",
+  contra: "Play the {a}", sigue_g: "Back to your game with the {a}", como: "How to play",
   reglas: ["Throw the four sticks. How they land moves you 1 to 5 spaces.", "Yut (4) and mo (5) give you another throw.", "Land exactly on a top corner or the center to take the shortcut.", "Land on a rival piece and it goes back to start. You throw again.", "Your pieces on the same spot move together.", "A piece has to go past the exit corner, not just reach it.", "First to bring all three pieces home wins."],
   tirar: "Throw the sticks", tu: "Your turn", el: "{a}'s turn", salida: "Exit", casi: "You're at the exit! Any throw takes it out", atajo: "Shortcut! It cuts through the middle from here", salio: "One piece is home!", tres: ["Throw the sticks to move 1 to 5.", "Land on a rival piece to send it back. It can do the same to you.", "First to bring all three pieces home wins."], elige: "Tap the piece you want to move", otra: "Throw again", otra_el: "{a} throws again", te_come: "{a} landed on your piece. It goes back to start", le_comes: "You landed on its piece! Back to start it goes",
   sale: ["", "Do: move 1", "Gae: move 2", "Geol: move 3", "Yut: move 4", "Mo: move 5"], ficha: "Your piece {n}", destino: "Move here",
@@ -31,7 +31,7 @@ const en = {
 const ko = {
   yut: "윷놀이", yut_p: "동물 열두 마리와 한 판씩", bichos: "열두 동물 이야기", bichos_p: "성격과 옛이야기",
   lobby: "열두 동물을 이겨 보세요", lobby_p: "이길 때마다 그 동물의 옛이야기를 들을 수 있어요.", van: "옛이야기 {n}/12", todo: "열두 편을 다 모았어요. 이제 다들 다시 붙자고 해요.",
-  contra: "{a} 상대로 한 판", sigue_g: "하던 판 이어 하기", como: "윷놀이 하는 법",
+  contra: "{a} 상대로 한 판", sigue_g: "{a} 상대로 이어 하기", como: "윷놀이 하는 법",
   reglas: ["윷가락 네 개를 던져 나온 만큼 말을 옮겨요.", "윷이나 모가 나오면 한 번 더 던져요.", "위쪽 모서리나 한가운데에 딱 멈추면 지름길로 가요.", "상대 말을 잡으면 처음으로 돌려보내고 한 번 더 던져요.", "같은 자리에 온 내 말은 업고 함께 가요.", "나가려면 마지막 모서리를 지나가야 해요. 딱 멈추면 한 번 더 던져야 해요.", "말 세 개가 먼저 다 나면 이겨요."],
   tirar: "윷 던지기", tu: "내 차례", el: "{a} 차례", salida: "나가는 곳", casi: "거의 다 왔어요! 다음에 던지면 나가요", atajo: "지름길이에요! 여기서 가운데로 가요", salio: "말 하나가 났어요!", tres: ["윷을 던져 1~5칸 가요.", "상대 말 자리에 멈추면 잡아서 처음으로 돌려보내요. 상대도 나를 잡을 수 있어요.", "말 세 개가 먼저 다 나면 이겨요."], elige: "옮길 말을 누르세요", otra: "한 번 더!", otra_el: "{a}, 한 번 더 던져요", te_come: "{a}한테 잡혔어요. 내 말은 처음으로 돌아가요", le_comes: "상대 말을 잡았어요! 처음으로 돌려보내요",
   sale: ["", "도! 한 칸", "개! 두 칸", "걸! 세 칸", "윷이요! 네 칸", "모요! 다섯 칸"], ficha: "내 말 {n}", destino: "여기로 옮기기",

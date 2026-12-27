@@ -18,7 +18,7 @@ export default x => {
   const vistos = () => x.D.vis?.j === hoy() ? x.D.vis.l : [];
   const marca = v => { const k = GRUPO[v] || v; if (k === "carta" && x.D.carta?.j !== hoy()) return; if (!ORDEN.includes(k) || vistos().includes(k)) return; x.D.vis = { j: hoy(), l: [...vistos(), k] }; save(); };
   const seguir = () => {
-    const k = ORDEN.find(o => !vistos().includes(o)); if (!k) return "";
+    const k = ORDEN.find(o => !vistos().includes(o) && !(o === "carta" && x.D.carta?.j === hoy())); if (!k) return "";
     const h = S.pilarDia(hoy()) % 12, r = sig() ?? h, [a, p] = M().s[k].map(s => pon(s, { a: nom(r), b: nom(h) }));
     return `<div class="seg">${fila(k === "yut" ? `reta:${r}` : k === "bicho" ? `bicho:${h}` : k === "quien" || k === "suenos" ? `tab:${k}` : k, k === "yut" ? animal(r) : k === "bicho" ? animal(h) : dibujo(k), a, p)}</div>`;
   };
@@ -67,15 +67,15 @@ export default x => {
     const d = jr(), k = d.riv, nuevo = !g && !d.gan.includes(k); if (nuevo) d.gan.push(k); d.g = null; delete d.riv; save(); go("fin", { k, g }); if (!g) suena(() => celebra(nuevo ? "si" : ""));
   }
   const monta = () => { vez++; pend = null; const g = jr().g; fichas(); if (g.tiro && !g.t) { boton(false); [...$("palos").children].forEach((e, i) => e.classList.toggle("pl", !!g.tiro.p[i])); return escoge(g.tiro, Y.jugadas(g, g.tiro.n)); } if (g.t) { const v = vez; espera(700).then(() => { if (v === vez && x.ui.v === "juego") tirada(); }); } };
-  const tablero = () => { const P = Y.POS, l = (...q) => "M" + q.map(k => P[k].join(" ")).join("L"); return `<svg viewBox="0 -14 100 128" aria-hidden="true"><path d="${l(0, 5, 10, 15, 0)}M8 8L92 92M92 8L8 92"/>${Object.entries(P).map(([k, [a, c]]) => /^(0|5|10|15|C)$/.test(k) ? `<circle class="gd" cx="${a}" cy="${c}" r="5.4"/><circle cx="${a}" cy="${c}" r="3.6"/>` : `<circle cx="${a}" cy="${c}" r="2.6"/>`).join("")}<text x="92" y="104">${m("salida")}</text><path class="fle" d="M92 87V80M89.5 82.5L92 79.5l2.5 3"/></svg>`; };
+  const tablero = () => { const P = Y.POS, l = (...q) => "M" + q.map(k => P[k].join(" ")).join("L"); return `<svg viewBox="0 -14 100 128" aria-hidden="true"><path d="${l(0, 5, 10, 15, 0)}M8 8L92 92M92 8L8 92"/>${Object.entries(P).map(([k, [a, c]]) => /^(0|5|10|15|C)$/.test(k) ? `<circle class="gd" cx="${a}" cy="${c}" r="5.4"/><circle cx="${a}" cy="${c}" r="3.6"/>` : `<circle cx="${a}" cy="${c}" r="2.6"/>`).join("")}<text x="85" y="100.5">${m("salida")}</text><path class="fle" d="M92 87V80M89.5 82.5L92 79.5l2.5 3"/></svg>`; };
   const reglas = () => `<details><summary>${m("como")}${ic("abajo")}</summary><ol class="reg">${M().reglas.map(r => `<li>${r}</li>`).join("")}</ol></details>`;
   const cuento = k => { const [h, ...p] = M().cu[k]; return `<section class="cue"><h2>${h}</h2>${p.map(s => `<p>${s}</p>`).join("")}</section>`; };
-  const doce = () => `<div class="doce">${T().animales.map((a, k) => [11 - k, T().animales[11 - k]]).map(([k, a]) => `<button data-a="bicho:${k}" class="${jr().gan.includes(k) ? "ya" : k === sig() ? "on" : ""}">${animal(k)}<small>${a}</small></button>`).join("")}</div>`;
+  const doce = () => `<div class="doce">${T().animales.map((a, k) => [11 - k, T().animales[11 - k]]).map(([k, a]) => `<button data-a="bicho:${k}" class="${jr().gan.includes(k) ? "ya" : k === (jr().g ? jr().riv : sig()) ? "on" : ""}">${animal(k)}<small>${a}</small></button>`).join("")}</div>`;
 
   const V = {
     yut() {
       const n = jr().gan.length, r = rival();
-      return `<main><header class="tit"><h1>${m("lobby")}</h1><p>${m(n === 12 ? "todo" : "lobby_p")}</p></header><section class="cer">${jr().g ? b("sigue_g", m("sigue_g"), "go") : b(`reta:${r}`, m("contra", { a: nom(r) }), "go")}${n && n < 12 ? `<p class="mid cen">${m("van", { n })}</p>` : ""}${doce()}</section>${reglas()}${barra()}</main>`;
+      return `<main><header class="tit"><h1>${m("lobby")}</h1><p>${m(n === 12 ? "todo" : "lobby_p")}</p></header><section class="cer">${jr().g ? b("sigue_g", m("sigue_g", { a: nom(r) }), "go") : b(`reta:${r}`, m("contra", { a: nom(r) }), "go")}${n && n < 12 ? `<p class="mid cen">${m("van", { n })}</p>` : ""}${doce()}</section>${reglas()}${barra()}</main>`;
     },
     juego() {
       const k = jr().riv, g = jr().g;
@@ -101,7 +101,7 @@ export default x => {
     },
   };
   const A = {
-    yut() { go("yut"); }, bichos() { go("bichos"); }, bicho(k) { go("bicho", { k: +k }); },
+    yut() { go("yut"); }, bichos() { go("bichos"); }, bicho(k) { const de = /^(yut|bichos)$/.test(x.ui.v) ? x.ui.v : x.ui.v === "hoy" ? "hoy" : "bichos"; go("bicho", { k: +k, de }); },
     // Cada rival guarda su partida: jugar con otro no la borra. La primera vez se leen antes las reglas.
     reta(k) { const d = jr(); if (d.g) d.otras = { ...d.otras, [d.riv]: d.g }; d.riv = +k; d.g = d.otras?.[k] || Y.nueva(); if (d.otras) delete d.otras[k]; save(); go(d.sabe || d.gan.length ? "juego" : "reglas"); }, sigue_g() { go("juego"); },
     reglas() { go("reglas", { de: 1 }); }, juega() { jr().sabe = 1; save(); go("juego"); },

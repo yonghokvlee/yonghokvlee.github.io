@@ -7,4 +7,4 @@ const malo = desempacar(empacar({ b: { y: 2000, m: 2, d: 29 }, zona: "x/y", nom:
 // La carta de hoy y el silencio también viajan.
 const y = desempacar(empacar({ ...D, mudo: 1, carta: { j: 2461402, c: 7 } })); assert.deepEqual([y.mudo, y.carta], [1, { j: 2461402, c: 7 }]);
 assert.ok(malo.nom.length === 40 && malo.gente.length === 1 && malo.gente[0].t === "amistad" && !Object.keys(malo.album).length && malo.sabe.join() === "3" && malo.racha.n === 0 && malo.racha.com === 1 && !malo.lang && !malo.primero && malo.zona === "America/Guatemala");
-assert.deepEqual(desempacar(empacar({ b: { y: 2000, m: 2, d: 9 }, yut: { gan: [3, 3, 12, "a", 0], g: { t: 9 } } })).yut, { gan: [3, 0] }); assert.equal(desempacar(empacar({ b: { y: 2001, m: 2, d: 29 } })), null); console.log("pasar datos: todo bien,", c.length, "letras");
+assert.deepEqual(desempacar(empacar({ b: { y: 2000, m: 2, d: 9 }, yut: { gan: [3, 3, 12, "a", 0], g: { t: 9 }, riv: 3 } })).yut, { gan: [3, 0] }); assert.equal(desempacar(empacar({ b: { y: 2001, m: 2, d: 29 } })), null); console.log("pasar datos: todo bien,", c.length, "letras");

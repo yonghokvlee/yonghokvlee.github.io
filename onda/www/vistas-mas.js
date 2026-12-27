@@ -1,7 +1,7 @@
 // Las pantallas de "Más": días buenos, el mes, la carta, la mano, la cara; el ranking del grupo y pasar los datos a otro teléfono.
 import { PARA, bueno, calendario, mes, grupo, cartas } from "./mas.js"; import { arcano, dorso, forma } from "./dibujos.js"; import { empacar, desempacar } from "./pasar.js";
 export default x => {
-  const { S, L, T, t, b, ic, esc, wa, WEB, animal, barra, error, mio, deEl, hoy, idiomas, go, draw, save, seguir, casa } = x;
+  const { S, L, T, t, b, ic, esc, wa, WEB, animal, barra, error, mio, deEl, hoy, idiomas, go, draw, save, seguir, casa, dice, escrito } = x;
   const M = () => T().mas, m = (k, v = {}) => M()[k].replace(/\{(\w+)\}/g, (_, y) => v[y] ?? "");
   const manda = s => `<a class="lk" target="_blank" rel="noopener" href="${wa(s)}">${t("mandar_dia")}</a>`;
   const volver = v => `<section class="fin">${b("tab:" + v, t("volver"), "sec")}</section>`;
@@ -24,7 +24,7 @@ export default x => {
       const yo = mio(), j0 = hoy(), para = x.ui.para || "amor", lun = x.D.lang === "es", c = calendario(yo, j0, para, lun), si = c.filter(d => d.por !== null), sel = c.some(d => d.j === x.ui.j && !d.fuera) ? x.ui.j : si[0]?.j, por = sel ? bueno(yo, sel, para) : null;
       return `<main><header class="tit"><h1>${m("dias")}</h1></header><section class="dias"><div class="tip">${PARA.map(k => b("para:" + k, M().para[k], k === para ? "on" : "")).join("")}</div>
         <p class="mid">${m("hallo", { n: si.length })}</p><div class="cal">${Array.from({ length: 7 }, (_, i) => `<small>${T().dias[(i + (lun ? 1 : 0)) % 7].slice(0, x.D.lang === "ko" ? 1 : 2)}</small>`).join("")}${c.map(d => { const [, mm, n] = S.fecha(d.j), tx = n === 1 ? `<em>${x.D.lang === "ko" ? mm + "월" : T().meses[mm - 1].slice(0, 3)}</em>` : ""; return d.fuera ? `<span class="fu">${tx}${n}</span>` : `<button data-a="dia:${d.j}" class="${d.por !== null ? "si" : ""} ${d.j === sel ? "on" : ""}" aria-label="${corta(d.j)}">${tx}${n}</button>`; }).join("")}</div>
-        ${sel ? `<div class="porq" aria-live="polite"><b>${corta(sel)}</b><p>${por === null ? m("comun") : razon(por)}</p></div>` : ""}</section>${volver(casa("dias"))}${seguir()}${barra()}</main>`;
+        ${sel ? `<div class="porq" aria-live="polite"><b>${corta(sel)}</b><p>${por === null ? m(S.ramas(yo.d % 12, S.pilarDia(sel) % 12) === 3 || L.lectura(yo, sel).punt < 55 ? "lento" : "comun") : razon(por)}</p></div>` : ""}</section>${volver(casa("dias"))}${seguir()}${barra()}</main>`;
     },
     mes() {
       let [y, mm] = S.fecha(hoy()); if (x.ui.sig) { mm++; if (mm > 12) { mm = 1; y++; } }
@@ -39,7 +39,7 @@ export default x => {
     },
     mano: () => lector("mano"), cara: () => lector("cara"),
     grupo() {
-      const g = [{ n: x.D.nom || m("g_yo"), p: mio() }, ...x.D.gente.slice(0, 40).map(q => ({ n: q.n || t(q.t), p: deEl(q) }))]; if (g.length < 3) return "";
+      const g = [{ n: x.D.nom || m("g_yo"), p: mio() }, ...x.D.gente.slice(0, 40).map(q => ({ n: q.n || t(q.t), p: deEl(q) }))]; if (g.length < 3) return ""; const igual = g.map(q => g.filter(o => o.n === q.n).length > 1); g.forEach((q, i) => { if (igual[i]) q.n += ` (${T().animales[q.p.d % 12].toLowerCase()})`; }); // Dos personas con el mismo nombre se distinguen por su animal.
       const r = grupo(g), y = { es: " y ", en: " and ", ko: " · " }[x.D.lang], par = z => z.a.n + y + z.b.n, fig = z => `<span class="par">${animal(z.a.p.d % 12)}${animal(z.b.p.d % 12)}</span>`;
       return `<main class="e0"><header class="top"><p>${m("grupo")}</p><h1>${m("g_media", { n: r.media })}</h1></header><section class="premio">${[["g_duo", fig(r.duo), par(r.duo)], ["g_pega", animal(r.pega.p.d % 12), r.pega.n], ["g_arb", fig(r.arbitro), par(r.arbitro)]].map(([k, d, n]) => `<div>${d}<span class="g"><small>${m(k)}</small><b>${esc(n)}</b></span></div>`).join("")}</section>
         <section class="fin"><a class="go wa" target="_blank" rel="noopener" href="${wa(m("g_msg", { n: r.media, duo: par(r.duo), pega: r.pega.n, arb: par(r.arbitro), u: WEB }))}">${ic("wa")}${t("mandar")}</a></section><section class="cer lis"><h2>${m("g_todos")}</h2>${(x.ui.todas ? r.pares : r.pares.slice(0, 15)).map(z => `<div class="fila"><p>${esc(par(z))}</p><b>${z.n}</b></div>`).join("")}${r.pares.length > 15 && !x.ui.todas ? b("todas", m("g_mas", { n: r.pares.length }), "sec") : ""}</section>${volver("quien")}${barra()}</main>`;
@@ -52,13 +52,13 @@ export default x => {
     },
   };
   const A = {
-    dias() { go("dias"); }, para(k) { x.ui.para = k; draw(1); }, dia(j) { x.ui.j = +j; draw(1); },
+    dias() { go("dias"); }, para(k) { x.ui.para = k; draw(1); }, dia(j) { x.ui.j = +j; draw(1); const e = document.querySelector(".porq"), n = document.querySelector("nav"); if (e.getBoundingClientRect().bottom > n.getBoundingClientRect().top) e.scrollIntoView({ block: "center" }); },
     mes() { go("mes"); }, sigmes() { x.ui.sig = !x.ui.sig; draw(); },
     carta() { go("carta"); }, saca(i) { x.D.carta = { j: hoy(), c: cartas(mio(), hoy())[+i] }; save(); x.marca("carta"); draw(); },
     mano() { go("mano"); }, cara() { go("cara"); }, parece(i) { x.ui.r = [...(x.ui.r || []), +i]; draw(); }, otravez() { x.ui.r = []; draw(); },
-    grupo() { go("grupo"); }, todas() { x.ui.todas = 1; draw(1); }, pasar() { go("pasar"); }, cargar() { go("cargar"); },
+    grupo() { go("grupo"); }, todas() { x.ui.todas = 1; draw(1); }, pasar() { go("pasar"); }, cargar() { go("cargar", { campos: escrito().filter(([k]) => k !== "cod") }); },
     async copiar() { const e = document.getElementById("cod"), z = document.querySelector('[data-a="copiar"]'); try { await navigator.clipboard.writeText(e.value); } catch { e.select(); document.execCommand("copy"); } z.textContent = "✓ " + m("copiado"); },
-    traer() { const v = document.getElementById("cod").value, d = desempacar(v); if (!d) { x.ui.cod = v; x.avisa("malo"); return draw(1); } x.D = { lang: x.D.lang, ...d }; save(); x.tras(); go("hoy"); },
+    traer() { const v = document.getElementById("cod").value, d = desempacar(v); if (!d) { x.ui.cod = v; x.avisa("malo"); return draw(1); } x.D = { ...d, lang: x.D.lang }; save(); x.tras(); go("hoy"); dice(m("traido", { a: d.gente.length, b: Object.keys(d.album).length })); },
   };
   const dibujo = k => ({ carta: () => arcano(17), suenos: () => arcano(18), mano: () => forma("mano", 1, 0), cara: () => forma("cara", 1, 0), dias: () => arcano(19), mes: () => arcano(18), quien: () => animal(3) })[k]();
   return { V, A, dibujo };
