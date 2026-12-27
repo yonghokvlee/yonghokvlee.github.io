@@ -125,6 +125,7 @@ test('tres cosas con "y", medidas que no se suman y gramos exactos', () => {
 
 test('"nada" no es algo que comprar, y cada cosa va en su puesto', () => {
   assert.deepEqual(partir('repollo y mayonesa, sal y pimienta'), ['repollo', 'mayonesa', 'sal y pimienta']);
+  assert.deepEqual(partir('2 libras de frijol negro, y hueso, 1 jabon y aseite'), ['2 libras de frijol negro', 'hueso', '1 jabon', 'aseite']);
   assert.equal(puestoDe('platano verde'), 'm'); assert.equal(puestoDe('2 latas de frutas'), 't');
   propio({ id: 'sx', n: 'Pizza', g: 'fuera', compra: ['nada'] }); assert.equal(PLATOS.sx.compra.length, 0); assert.ok(PLATOS.sx.nada); delete PLATOS.sx;
 });

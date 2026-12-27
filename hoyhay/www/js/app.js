@@ -340,7 +340,7 @@ function renglon(x) {
   const { q, u } = paraComprar(x);
   if (u === 'c') return [ing(x.id), `${medir(x.id, Math.ceil(x.q / 20 - .01), 'f')} (${medir(x.id, Math.ceil(x.q - .01), u)})`];
   if (x.id === 'frijol' && u === 'lb' && q > .25) return [ing(x.id), `${medir(x.id, q, u)} (${t().crudos(medir(x.id, Math.ceil(q / 2.5 * 4 - .01) / 4, u))})`];
-  if (u === 'lb' && x.u === 't') return [ing(x.id), `${medir(x.id, q, u)}${x.mas ? ` ${t().masDe}` : ''} (${medir(x.id, Math.ceil(x.q * 4 - .01) / 4, 't')})`]; // se compra por libra, se usa por taza
+  if (u === 'lb' && x.u === 't') return [ing(x.id), `${medir(x.id, q, u)}${x.mas ? ` ${t().masDe}` : ''} (${t().seUsa(medir(x.id, Math.ceil(x.q * 4 - .01) / 4, 't'))})`]; // se compra por libra, se usa por taza
   return [ing(x.id, q > 1 || !!u), q ? medir(x.id, q, u) + (x.mas ? ` ${t().masDe}` : '') + (!u && q >= 8 && POR_PESO[x.id] ? ` (${medir(x.id, Math.ceil(q / POR_PESO[x.id] * 2 - .3) / 2, 'lb')})` : '') : ''];
 }
 
@@ -428,7 +428,7 @@ const conNombre = (x) => Object.keys(PLATOS).find((y) => PLATOS[y].n.some((z) =>
 // Agrega una comida por su nombre; si ya la conocemos, es esa. Devuelve cuál.
 function comidaSuya(x) {
   let id = conNombre(x);
-  if (!id) { const o = { id: `s${Date.now()}`, n: x, g: adivinar(x), compra: [] }; id = o.id; S.propias.push(o); propio(o); }
+  if (!id) { const o = { id: `s${Date.now()}`, n: x[0].toUpperCase() + x.slice(1), g: adivinar(x), compra: [] }; id = o.id; S.propias.push(o); propio(o); }
   else if (PLATOS[id].fue) { const o = S.propias.find((y) => y.id === id); delete o.fue; propio(o); }
   return id;
 }
@@ -647,7 +647,7 @@ const A = {
 };
 
 // Pasear por la app no quita el "Deshacer"; hacer otra cosa, sí.
-const QUEDA = ['deshacer', 'tab', 'abrir', 'atras', 'aPasos', 'paso', 'oir', 'cambiar', 'cambiarla', 'nuestras', 'ajustes', 'sigue', 'aTrueque'];
+const QUEDA = ['deshacer', 'tab', 'atras', 'aPasos', 'paso', 'oir', 'cambiar', 'cambiarla', 'nuestras', 'ajustes', 'sigue', 'aTrueque'];
 // Quien toca dos veces seguidas en el mismo lugar quiere una sola cosa.
 const UNA = ['nuestra', 'noCompro', 'quitaOtro', 'compra', 'tengo', 'faltaba', 'seAcabo', 'paso', 'de', 'deEse', 'edita'];
 let toque = { cuando: 0 };
