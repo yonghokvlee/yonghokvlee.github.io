@@ -47,3 +47,9 @@ test('el hijo de Marta es El Hijo de Doña Marta', () => assert.equal(atender('e
 test('nombres con "de los Ángeles", "de la Cruz", "de Dios" o el lugar', () => {
   for (const [t, n, q] of [['María de los Ángeles Hernández 30', 'María de los Ángeles Hernández', 30], ['Carmen de la Cruz López 30', 'Carmen de la Cruz López', 30], ['Juan de Dios Pérez 12', 'Juan de Dios Pérez', 12], ['Petrona de la esquina pan 5', 'Petrona de la Esquina', 5], ['Petrona de la tienda 1,234.50', 'Petrona de la Tienda', 1234.5], ['Petrona 1.234,50', 'Petrona', 1234.5], ['Petrona 45,50', 'Petrona', 45.5]]) { const r = lee(t).R[0]; assert.equal(r.cliente?.nombre || r.nombre, n); assert.equal(r.centavos / 100, q, t); }
 });
+// Sexta vuelta: empresas y apellidos compuestos se cortaban, y un hotel con nombre más largo no se ofrecía
+test('empresas, apellidos con "y" y nombres que empiezan igual', () => {
+  for (const [t, n, q] of [['Constructora Hermanos Castillo 1,850', 'Constructora Hermanos Castillo', 1850], ['Transportes Hermanos López 640', 'Transportes Hermanos López', 640], ['Pedro Castañeda y Quiñónez 20', 'Pedro Castañeda y Quiñónez', 20], ['Hotel San José de la Montaña pan 5', 'Hotel San José de la Montaña', 5], ['Ana María Pérez pagó 20', 'Ana María Pérez', 20]]) { const r = atender(t, []).R; assert.equal(r.length, 1); assert.equal(r[0].nombre, n); assert.equal(r[0].centavos, q * 100); }
+  assert.equal(atender('Marta y Beto 20', []).R.length, 2);
+  assert.equal(atender('Hotel San José 4 cenas', [{ id: 'h', nombre: 'Hotel San José de la Montaña' }]).R[0].opciones[0].id, 'h');
+});

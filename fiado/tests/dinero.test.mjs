@@ -21,3 +21,4 @@ test('sin precio se pregunta', () => { for (const [x, l] of [['Lupe 2 leche 1 pa
 test('se llevó y pagó', () => assert.deepEqual(lee('Lupe 1 pan 2 cocas y pagó 10').map(r => [r.tipo, r.centavos]), [['fio', 1500], ['pago', 1000]]));
 test('dos personas, ninguna con precio dicho', () => assert.deepEqual(lee('Lupe 3 cocas, Don Chepe 2 panes').map(r => [r.cliente.nombre, r.centavos]), [['Lupe', 2100], ['Don Chepe', 200]]));
 test('juan carlos no es Juan', () => { const r = oirTodo(['juan carlos 3 cocas 21'], [{ id: 'j', nombre: 'Juan' }], 'es', mem).R[0]; assert.equal(r.cliente, null); assert.equal(r.centavos, 2100); });
+test('"45,50 agua" no cambia el precio de siempre: queda marcado y se pregunta', () => { const m = k => llaveDe(k) === 'agua' ? 500 : 0, r = precioRaro(oirTodo(['Lupe 45,50 agua'], C, 'es', m), m).R[0]; assert.equal(r.centavos, 4550); assert.equal(r.items[0].antes, 500); assert.deepEqual([r.otro.u, r.otro.dice, r.otro.seria], [500, 4550, 500]); });

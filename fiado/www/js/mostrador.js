@@ -170,7 +170,7 @@ export function atender(texto, clientes, idioma = 'es', memoria = () => 0, hoy =
   // "casa blanca pagó 20": son dos palabras del nombre de una sola clienta, Señora Casa Blanca
   { const W = s.split(' '), nm = clientes.map(c => ` ${norm(c.nombre)} `); for (let n = Math.min(4, W.length); n > 1; n--) { const a = ` ${norm(W.slice(0, n).join(' '))} `; if (/\d|,/.test(W.slice(0, n).join(' ')) || a.length < 8) continue; const L = clientes.filter((c, i) => nm[i].endsWith(a)); if (nm.includes(a)) break; if (L.length === 1) { s = `${L[0].nombre} ${W.slice(n).join(' ')}`.trim(); X.apodo = W.slice(0, n).join(' '); } if (L.length) break; } }
   // "Cooperativa Santa Ana 3 rebozos a 275": todo lo que va con mayúscula antes del número es el nombre
-  { const m = /^(\p{Lu}[\p{L}.]+(?:\s+(?:(?:de|del|la|las|los|y)\s+){0,2}\p{Lu}[\p{L}.]+)+)\s+(?=\d[\d.,]*\s+\p{Ll})/u.exec(s); if (m && idioma === 'es' && m[1].split(' ').length > 2 && !m[1].split(' ').slice(1).some(w => PRODUCTO.has(norm(w)) && !NOMBRES.has(norm(w))) && !clientes.some(c => norm(m[1]).startsWith(norm(c.nombre)))) X.largo = m[1]; }
+  { const m = /^(\p{Lu}[\p{L}.]+(?:\s+(?:(?:de|del|la|las|los|y)\s+){0,2}\p{Lu}[\p{L}.]+)+)\s+(?=\d[\d.,]*(?:\s+\p{Ll}|$)|(?!(?:de|del|la|las|los|el|y|e)\s)\p{Ll}+\s)/u.exec(s); if (m && idioma === 'es' && !/ y (?=(\p{L}+))/u.test(m[1].replace(/ y (\p{L}+)/gu, (x, w) => NOMBRES.has(norm(w)) ? x : ' ' + w)) && m[1].split(' ').length > 2 && !m[1].split(' ').slice(1).some(w => PRODUCTO.has(norm(w)) && !NOMBRES.has(norm(w))) && !clientes.some(c => norm(m[1]).startsWith(norm(c.nombre)))) X.largo = m[1]; }
   if (X.largo) s = s.replace(X.largo, 'Zutana');
   s = s.replace(I('B<(\\d[\\d.]*) (litros?|libras?|metros?|galones|gal[oó]n|yardas?|quintal(?:es)?|onzas?|kilos?)( de \\p{L}+)?$'), (x, n, u, d) => montos(partir(s)).length === 1 ? (X.sinQ = `${n} ${u}${d || ''}`, x) : x);
   const crudo = s, en = idioma === 'en' && esIngles(s); if (!en) s = separa(s); else s = pulir(verbos(medidas(rodeos(deIngles(s), X, memoria)), X));
@@ -209,6 +209,8 @@ export function atender(texto, clientes, idioma = 'es', memoria = () => 0, hoy =
   if (tt && !X.tot) { const y = atender(tt[1], clientes, idioma, memoria, hoy); if (y.R?.length === 1 && y.R[0].centavos === Math.round(tt[2] * 100)) return { ...y, dicho: texto, R: y.R.map(r => ({ ...r, texto })) }; }
   if (X.largo) for (const r of R) if (norm(r.nombre) === 'zutana') { r.nombre = r.dicho = X.largo; r.opciones = []; r.cliente = null; }
   if (X.sinQ && R.length === 1 && R[0].tipo === 'fio' && R[0].centavos === Math.round(parseFloat(X.sinQ) * 100)) Object.assign(R[0], { centavos: 0, debe: false, falta: true, duda: false, concepto: X.sinQ, items: [{ n: X.sinQ, q: parseFloat(X.sinQ), c: 0, p: X.sinQ.replace(/^\S+ /, '') }] });
+  // "Hotel San José" y ya hay un "Hotel San José de la Montaña": puede ser el mismo, se pregunta
+  for (const r of R) if (!r.cliente && !r.opciones.length && r.nombre && / /.test(r.nombre)) r.opciones = clientes.filter(c => norm(c.nombre).startsWith(norm(r.nombre) + ' ')).slice(0, 5);
   if (X.apodo) for (const r of R) if (r.cliente) r.parecido = true;
   X.solo = P.pares || P.L.length > 1 ? 2 : 1;
   return { ...base, que: 'apunte', R: R.map(r => cierra(r, s, X, clientes, texto)) };
