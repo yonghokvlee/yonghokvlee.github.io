@@ -100,7 +100,7 @@ export const P2: Escrita[] = [
     ko: ['술을 마시고 운전하면?', ['면허 1~2년 정지와 Q5,000 이상 벌금', '2~4년 면허 정지와 Q10,000부터의 벌금', '처음에는 주의만 받는다'], '벌금은 Q25,000까지 올라요. 버스와 화물차는 두 배예요.'] },
   { id: 'p11', t: 'deberes', a: 'L33', es: ['Un agente te pone una multa. ¿Te puede quitar la licencia para obligarte a pagar?', ['No, la Ley lo prohíbe', 'Sí, hasta que pague', 'No la primera vez; la segunda sí'], 'Solo se retiene en casos que la Ley enumera, como 5 multas notificadas sin pagar.'],
     en: ['An officer fines you. Can they take your license to force you to pay?', ['No, the law forbids it', 'Yes, until I pay', 'Not the first time; the second, yes'], 'They can hold it only in cases the law lists, like 5 unpaid fines you were notified of.'],
-    ko: ['경찰에게 범칙금을 받았어요. 돈을 내게 하려고 면허증을 가져갈 수 있을까요?', ['법으로 금지되어 있다', '낼 때까지 가져갈 수 있다', '처음에는 안 되고 두 번째부터 된다'], '통지된 범칙금 5건을 안 낸 경우처럼 법에 적힌 때만 보관할 수 있어요.'] },
+    ko: ['경찰에게 범칙금을 받았어요. 돈을 내게 하려고 면허증을 가져갈 수 있을까요?', ['안 된다, 법으로 금지되어 있다', '낼 때까지 가져갈 수 있다', '처음에는 안 되고 두 번째부터 된다'], '통지된 범칙금 5건을 안 낸 경우처럼 법에 적힌 때만 보관할 수 있어요.'] },
   { id: 'p12', t: 'transito', a: 'R22', es: ['¿Por cuántos años se puede sacar la licencia?', ['De 1 a 5 años', 'Siempre 10 años', 'De por vida'], 'Vos escogés cuántos años, y según eso pagás.'],
     en: ['For how many years can you get the license?', ['1 to 5 years', 'Always 10 years', 'For life'], 'You choose how many years and pay accordingly.'],
     ko: ['면허 유효 기간은 몇 년으로 할 수 있을까요?', ['1~5년', '항상 10년', '평생'], '기간은 본인이 고르고, 그에 따라 요금을 내요.'] },

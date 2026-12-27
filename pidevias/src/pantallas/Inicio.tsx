@@ -10,7 +10,7 @@ import { deTres, rato, tx } from '../textos.ts';
 import { Barra, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
 import { Marcador } from '../ui/Marcador.tsx';
 import { Emblema } from '../ui/Piezas.tsx';
-export type Ir = 'examen' | 'guantera' | 'ajustes' | 'temas' | 'senales' | 'mas' | 'fecha' | 'pasos' | 'fuentes';
+export type Ir = 'examen' | 'ultimo' | 'guantera' | 'ajustes' | 'temas' | 'senales' | 'mas' | 'fecha' | 'pasos' | 'fuentes';
 type T = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => string;
 /** El botón de lo que sigue: siempre dice qué hacer y, debajo, con qué. Lo usan el inicio y el final de cada ronda. */
 export function rotuloDe(p: Paso, e: Estado, t: T): [string, string] {
@@ -54,7 +54,7 @@ export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memoriz
             <View style={{ flex: 1 }}><Tx t={w < 380 ? 25 : 28} p="g" c="#fff" style={{ lineHeight: w < 380 ? 29 : 32, letterSpacing: -0.4 }}>{titulo}</Tx><Tx t={15.5} p="m" c="#CFE6DA" style={{ marginTop: 2 }}>{meta}</Tx></View>
           </View>
           <Boton grande tono="claro" id="arrancar" t={boton} icono="arrow-right" alTocar={seguir} />
-          {!primera && e.dia && <View testID="meta-hoy" style={{ marginTop: h > 660 ? 14 : 9 }}><View style={{ height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,.25)', overflow: 'hidden' }}><View style={{ height: 7, borderRadius: 4, width: `${Math.min(100, (100 * van) / e.dia.meta)}%`, backgroundColor: C.ambar }} /></View><Pressable testID="ir-fallos" accessibilityRole={flojo ? 'button' : undefined} disabled={!(flojo && van >= e.dia.meta)} onPress={() => ir('examen')}><Tx t={15} p="m" c="#fff" style={{ marginTop: 6 }}>{flojo && van >= e.dia.meta ? t('hoyFlojo', { n: e.notas.at(-1)!.n }) + ' ›' : !cumplio ? t('hoyMeta', { n: van, de: e.dia.meta }) : manana ? t('mananaN', { n: manana }) : t('mananaNada')}</Tx></Pressable></View>}
+          {!primera && e.dia && <View testID="meta-hoy" style={{ marginTop: h > 660 ? 14 : 9 }}><View style={{ height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,.25)', overflow: 'hidden' }}><View style={{ height: 7, borderRadius: 4, width: `${Math.min(100, (100 * van) / e.dia.meta)}%`, backgroundColor: C.ambar }} /></View><Pressable testID="ir-fallos" accessibilityRole={flojo ? 'button' : undefined} disabled={!(flojo && van >= e.dia.meta)} onPress={() => ir('ultimo')}><Tx t={15} p="m" c="#fff" style={{ marginTop: 6 }}>{flojo && van >= e.dia.meta ? t('hoyFlojo', { n: e.notas.at(-1)!.n }) + ' ›' : !cumplio ? t(e.examen ? 'hoyMetaFecha' : 'hoyMeta', { n: van, de: e.dia.meta }) : manana ? t('mananaN', { n: manana }) : t('mananaNada')}</Tx></Pressable></View>}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7, marginTop: 6, marginBottom: -20 }}><Tx testID="puntos" t={primera ? 24 : w < 350 ? 30 : 36} p="g" c="#fff" style={{ letterSpacing: -1 }}>{bien}</Tx><Tx t={w < 350 ? 14.5 : 16} p="m" c="#fff">{t(bien === 1 ? 'acertadaUna' : 'acertadas', { de })}</Tx></View>
         <Marcador p={p} lic={e.lic} idioma={i} w={w - 40} prende={prende} />

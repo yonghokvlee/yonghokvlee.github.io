@@ -27,7 +27,7 @@ function Fecha({ v, alGuardar, i, id }: { v: string | null; alGuardar: (iso: str
       {mala && <Tx t={15} c={C.rojo}>{tx(i, mala)}</Tx>}
       {(nueva !== v || !v) && <Boton id={`${id}-guardar`} t={tx(i, 'guardar')} alTocar={guarda} />}
       {v && nueva === v && <Pressable testID={`${id}-borrar`} onPress={() => { if (Date.now() - puso.current < 600) return; borrada.current = v; setS(''); alGuardar(null); }} style={{ minHeight: 44, alignSelf: 'flex-start', paddingRight: 24, justifyContent: 'center' }}><Tx t={16} p="m" c={C.rojo}>{tx(i, 'borrar')}</Tx></Pressable>}
-      {!v && !s && borrada.current && <Pressable testID={`${id}-deshacer`} accessibilityRole="button" onPress={() => { const x = borrada.current; borrada.current = null; alGuardar(x); }} style={{ minHeight: 44, alignSelf: 'flex-start', paddingRight: 24, justifyContent: 'center' }}><Tx t={16} p="m" c={C.verde}>{tx(i, 'deshacer')}</Tx></Pressable>}
+      {!v && borrada.current && <Pressable testID={`${id}-deshacer`} accessibilityRole="button" onPress={() => { const x = borrada.current; borrada.current = null; alGuardar(x); }} style={{ minHeight: 44, alignSelf: 'flex-start', paddingRight: 24, justifyContent: 'center' }}><Tx t={16} p="m" c={C.verde}>{tx(i, 'deshacer')}</Tx></Pressable>}
     </View>
   );
 }

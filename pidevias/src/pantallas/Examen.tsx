@@ -14,8 +14,8 @@ import { elegida, Enunciado, porque, Pregunta, Respuesta, type Dicho } from '../
 import { Senal } from '../ui/Senal.tsx';
 type Fijos = { e: Estado; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; repasar: (i: Item[]) => void; verTemas: () => void; leer: (h: HojaLista) => void };
 /** Antes de empezar se ven las tres cosas que importan. Si quedó uno a medias, se puede seguir. */
-export function Examen({ armar, ...r }: Fijos & { armar: (aparte: boolean) => Item[] }) {
-  const [va, setVa] = useState(false), [seguro, setSeguro] = useState(false), [ve, setVe] = useState<'' | 'aparte' | 'ultimo'>(''), i = r.e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), lic = r.e.lic, medias = r.e.prueba?.lic === lic && r.e.prueba.r.length ? r.e.prueba : undefined;
+export function Examen({ armar, resultado, ...r }: Fijos & { /** abre en el último resultado */ resultado?: boolean; armar: (aparte: boolean) => Item[] }) {
+  const [va, setVa] = useState(false), [seguro, setSeguro] = useState(false), [ve, setVe] = useState<'' | 'aparte' | 'ultimo'>(resultado ? 'ultimo' : ''), i = r.e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), lic = r.e.lic, medias = r.e.prueba?.lic === lic && r.e.prueba.r.length ? r.e.prueba : undefined;
   const nueva = (aparte = false) => { r.cambiar((x) => ({ ...x, prueba: { lic, ...(aparte && { aparte }), vez: x.notas.length + 1, ids: armar(aparte).map((y) => y.id), r: [] } })); setVa(true); };
   const hizo = r.e.aparte?.[lic], abre = puntos(r.e.mem, lic, r.hoy) >= META || r.e.notas.some((x) => x.n >= META && (!x.lic || x.lic === lic));
   const u = r.e.ultimo?.lic === lic && r.e.ultimo.ids.every((x) => item(x)) ? r.e.ultimo : undefined; useAtras(!!ve, () => setVe(''));
