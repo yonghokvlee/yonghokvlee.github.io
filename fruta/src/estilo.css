@@ -227,4 +227,4 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .islas { max-height: calc(100vh - 262px); }
 .guia.baja { top: auto; bottom: calc(var(--sb) + 4vh); } .hoyr.no { animation: no .35s; }
 #telon::after { content: ''; position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; border: 7px solid rgba(255, 244, 220, .25); border-top-color: var(--mango, #ff9a2e); opacity: 0; } #telon.lento::after { opacity: 1; animation: gira .8s linear infinite; } @keyframes gira { to { transform: rotate(1turn); } }
-.guia.baja ~ .mano { translate: 0 -11vh; }
+.guia.baja ~ .mano { translate: 0 -10vh; }

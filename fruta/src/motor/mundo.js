@@ -547,8 +547,8 @@ function moverJugador(m, e, dt) {
     j.sup = null; ev(m, 'salto', { x: j.x, y: j.y });
   } else if (j.tMemoria < F.memoria && j.doble && j.estado === 'aire') {
     j.vy = -880; j.doble = false; j.tMemoria = 9; ev(m, 'doble', { x: j.x, y: j.y });
-  } else if (m.toque && j.estado === 'aire' && !j.aleteo && j.vy > 60 && j.tMemoria < F.memoria) {
-    // El aletazo: uno por vuelo y solo cayendo. Fallar una fruta deja de costar el viaje hasta el suelo.
+  } else if (j.estado === 'aire' && !j.aleteo && j.vy > 60 && j.tMemoria < (m.toque ? F.memoria : 0.4)) {
+    // El aletazo: uno por vuelo y solo cayendo (si se tocó un poco antes de caer, también cuenta). Fallar una fruta deja de costar el viaje hasta el suelo.
     j.aleteo = true; j.vy = -700; j.tMemoria = 9;
     // Con el aletazo el cuerpo busca la fruta más cercana hacia donde se empuja: calcula la velocidad que pasa por ella.
     let q = null, d = 420; for (const c of m.colg) if (c.clase === 'fruta' && !c.tomado && !c.fuera && !c.suelta && !(c.descanso > 0) && libre(m, c)) { const dx = c.x - j.x, dy = c.y - (j.y - F.manos), k = Math.hypot(dx, dy * 0.8); if (k < d && dy > -100 && !(e.x && Math.sign(e.x) !== Math.sign(dx) && Math.abs(dx) > 60)) { d = k; q = [dx, dy]; } }

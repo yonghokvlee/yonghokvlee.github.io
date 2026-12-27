@@ -123,13 +123,13 @@ export class UI {
   decir(txt, manos = '') {
     if (txt && this.hudEl.querySelector('.nota')) txt = ''; // nunca dos letreros en el mismo lugar
     if (txt === this.gTxt) return; this.gTxt = txt; this.hudEl.querySelectorAll('.guia,.mano').forEach((x) => x.remove()); if (!txt) return;
-    this.hudEl.insertAdjacentHTML('beforeend', `<div class="guia${this.juego.m.j.estado === 'colgado' ? ' baja' : ''}">${txt}</div>${manos.includes('i') ? '<div class="mano izq"></div>' : ''}${manos.includes('d') ? '<div class="mano der"></div>' : ''}`);
+    this.hudEl.insertAdjacentHTML('beforeend', `<div class="guia${this.juego.m.j.estado === 'colgado' && !manos.includes('d') ? ' baja' : ''}">${txt}</div>${manos.includes('i') ? '<div class="mano izq"></div>' : ''}${manos.includes('d') ? '<div class="mano der"></div>' : ''}`);
   }
   // Una sola frase a la vez, solo mientras hace falta, y nunca vuelve cuando ya se aprendió.
   guias(jg, dt, ent) {
     const m = jg.m, j = m.j, id = m.nivel.id, g = L.guia, V = G.vistos; jg.tGuia += dt;
-    if (jg.fin || jg.cara?.cont.visible || this.tCartel > 0) return this.decir('');
-    if (!V.aleteo && !(this.tAle > 0) && (V.avisoAla || 0) < 3 && j.estado === 'aire' && j.vy > 700 && !m.solo && !m.nivel.viaje && !m.adios && !m.salva && hecho('r1a1')) { this.tAle = 1.4; V.avisoAla = (V.avisoAla || 0) + 1; }
+    if (jg.fin || this.hablo || m.salva || jg.cara?.cont.visible || this.tCartel > 0) return this.decir('');
+    if (!V.aleteo && !(this.tAle > 0) && (V.avisoAla || 0) < 3 && j.estado === 'aire' && j.vy > 700 && !m.solo && !m.nivel.viaje && m.nivel.tipo !== 'mapa' && !m.adios && hecho('r1a1')) { this.tAle = 1.4; V.avisoAla = (V.avisoAla || 0) + 1; }
     if (m.adios || j.aleteo) { if (j.aleteo) V.aleteo = 1; this.tAle = 0; } if (j.estado !== 'aire') this.tAle = 0; if (this.tAle > 0) { this.tAle -= dt; return this.decir(L.x.otraEnAire); }
     if (this.zEl && !V.zumo && (this.tVaso = (this.tVaso || 0) + dt) < 3.5) return this.decir(L.x.tocaVaso);
     if (m.jefe) { // si pasa un rato sin acertarle al jefe, se dice cómo
@@ -242,7 +242,7 @@ export class UI {
     const titulo = n.rival ? (r.gano ? L.x.ganaste : L.x.perdiste) : n.tipo === 'arbol' && (!n.objetivo || n.objetivo === 'todas') ? L.hecho : { cima: L.x.llegaste, cajas: L.x.rotas, pedido: L.x.servido, racha: L.x.collares }[n.objetivo] || (va ? L.x.llegaste : L.x.vencido);
     tocar('victoria');
     const baila = this.juego.escena?.festeja; this.poner(`<div class="velo${baila ? ' baila' : ''}"><div class="papel-g res"><img class="gana" src="${cabezas[animal]}" alt=""><h2>${titulo}</h2><div class="hojas">${hojaT.map((t, i) => `<div class="${g.hojas[i] ? 'si' : 'no'}" style="--i:${i}"><img src="${img('arbol/hoja_premio')}" alt="">${t}</div>`).join('')}</div>
-      <div class="total">0</div>${g.record ? `<div class="record">${L.record}</div>` : ''}${r.contraMi !== undefined ? `<div class="contra${r.contraMi > 0 ? ' si' : ''}">${r.contraMi ? L.x.contraMi(Math.abs(r.contraMi), r.contraMi > 0) : L.x.empate}</div>` : ''}<div><div class="desg"><span>${L.tiempo} · ${reloj(r.segundos)}</span><b>+${num(r.tiempo)}</b></div>${r.limpio ? `<div class="desg"><span>${L.limpio}</span><b>+${num(r.limpio)}</b></div>` : ''}</div>
+      <div class="total">0</div>${g.record ? `<div class="record">${L.record}</div>` : ''}${r.contraMi !== undefined ? `<div class="contra${r.contraMi > 0 ? ' si' : ''}">${r.contraMi ? L.x.contraMi(Math.abs(r.contraMi), r.contraMi > 0) : L.x.empate}</div>` : ''}<div><div class="desg"><span>${L.puntos}</span><b>${num(r.puntos - r.tiempo - (r.limpio || 0))}</b></div><div class="desg"><span>${L.tiempo} · ${reloj(r.segundos)}</span><b>+${num(r.tiempo)}</b></div>${r.limpio ? `<div class="desg"><span>${L.limpio}</span><b>+${num(r.limpio)}</b></div>` : ''}</div>
       ${hoy?.length ? `<div class="rumor si"><b>${L.x.hoyPista}</b>${hoy[1][1]}</div>` : ''}<ol class="tabla"><h3>${L.mejor}</h3>${g.mejores.slice(0, hoy ? 1 : innerHeight < 700 ? 3 : 5).map((m, i) => `<li class="${i === g.puesto ? 'yo' : ''}"><i>${i + 1}</i><img src="${cabezas[m.a] || ''}" alt=""><span>${num(m.p)}</span>${reloj(m.s)}</li>`).join('')}</ol>
       <div class="fila"><button class="b papel" id="o">${L.otra}</button>${sig || va ? '' : `<button class="b" id="m">${L.mapa}</button>`}${sig || va ? `<button class="b" id="s">${L.sig}</button>` : ''}</div></div></div>`);
     const t = $('.total', this.capa); let k = 0; const f = () => { k = Math.min(1, k + 0.028); t.textContent = num(Math.round(r.puntos * (1 - (1 - k) ** 3))); if (k < 1 && t.isConnected) requestAnimationFrame(f); }; setTimeout(f, 300);
@@ -256,7 +256,7 @@ export class UI {
   }
   pieMesa({ va, sigue }, sale) {
     const p = sigue && L.x.plato(...platoDe(sigue));
-    this.poner(`<div class="pieMesa">${p ? `<p>${L.x.mesaSigue(p)} <b>${cuantos(+sigue[1])}/${arboles(+sigue[1]).length}</b></p>` : ''}<div class="fila">${va ? `<button class="b papel" id="m">${L.mapa}</button><button class="b" id="s">${va[2] === 'c' ? L.x.reta : L.x.sigueA}</button>` : `<button class="b" id="m">${L.mapa}</button>`}</div></div>`);
+    this.poner(`<div class="pieMesa">${p ? `<p>${L.x.mesaSigue(p)} <b>${L.x.arbolN} ${cuantos(+sigue[1])}/${arboles(+sigue[1]).length}</b></p>` : ''}<div class="fila">${va ? `<button class="b papel" id="m">${L.mapa}</button><button class="b" id="s">${va[2] === 'c' ? L.x.reta : L.x.sigueA}</button>` : `<button class="b" id="m">${L.mapa}</button>`}</div></div>`);
     this.al('#m', () => sale(false)); this.al('#s', () => sale(true));
   }
   // Lo que Tuca tiene que decir en el mapa después de este árbol, si algo.
