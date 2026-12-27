@@ -3,7 +3,7 @@ export type Texto = Record<Idioma, string>;
 export const CATEGORIAS = ['taller', 'navidad', 'museo', 'luces', 'aire', 'bazar', 'parque'] as const;
 export type Categoria = (typeof CATEGORIAS)[number];
 /** Dibujos para los planes sin foto. */
-export const ICONOS = ['juegos', 'arte', 'museo', 'navidad', 'luces', 'bazar', 'aire', 'libro', 'globo', 'musica', 'circo', 'deporte', 'bloques', 'nieve', 'telefono', 'regalo', 'postre', 'animales', 'carro'] as const;
+export const ICONOS = ['juegos', 'arte', 'museo', 'navidad', 'luces', 'bazar', 'aire', 'libro', 'globo', 'musica', 'circo', 'deporte', 'bloques', 'nieve', 'telefono', 'regalo', 'postre', 'animales', 'piscina', 'carro'] as const;
 export type Icono = (typeof ICONOS)[number];
 export type Periodo = { desde: string; hasta: string; de?: string; a?: string; /** 0 = domingo; sin lista = todos los días. */ dias?: number[]; /** Fechas en que cierra o no se sabe. */ salvo?: string[]; /** Cierra al mediodía: desde y hasta. */ pausa?: [string, string]; /** La fuente no asegura que abra en estas fechas. */ duda?: boolean };
 export type Evento = {

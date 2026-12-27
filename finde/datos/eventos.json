@@ -7757,7 +7757,8 @@
       "adulto": 100,
       "libreHasta": 3,
       "porAltura": true,
-      "telefono": "+50278241200"
+      "telefono": "+50278241200",
+      "icono": "piscina"
     },
     {
       "verificado": "2026-12-27",
@@ -8126,7 +8127,8 @@
         "es": "lancha",
         "en": "boat",
         "ko": "배"
-      }
+      },
+      "icono": "animales"
     },
     {
       "verificado": "2026-12-27",
@@ -8251,7 +8253,8 @@
         "tipo": "oficial"
       },
       "publicado": "2026-11-03",
-      "adulto": 35
+      "adulto": 35,
+      "icono": "piscina"
     },
     {
       "verificado": "2026-12-27",
@@ -8309,7 +8312,8 @@
         "tipo": "oficial"
       },
       "publicado": "2026-07-24",
-      "adulto": 25
+      "adulto": 25,
+      "icono": "piscina"
     },
     {
       "verificado": "2026-12-27",
@@ -8679,7 +8683,8 @@
           "nombre": "Prensa Libre, 22/12/2026",
           "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
         }
-      }
+      },
+      "icono": "animales"
     },
     {
       "verificado": "2026-12-27",
@@ -8886,7 +8891,8 @@
         "es": "carro (Q5)",
         "en": "car (Q5)",
         "ko": "차 (Q5)"
-      }
+      },
+      "icono": "piscina"
     },
     {
       "verificado": "2026-12-27",
@@ -9017,7 +9023,8 @@
         "en": "Q30 adults, Q20 ages 2 to 12.",
         "ko": "어른 Q30, 2~12세 Q20."
       },
-      "adulto": 30
+      "adulto": 30,
+      "icono": "piscina"
     },
     {
       "verificado": "2026-12-27",
@@ -9081,7 +9088,8 @@
         "tipo": "oficial"
       },
       "publicado": "2026-09-26",
-      "adulto": 50
+      "adulto": 50,
+      "icono": "piscina"
     },
     {
       "verificado": "2026-12-27",
@@ -9161,7 +9169,8 @@
           "nombre": "Prensa Libre, 22/12/2026",
           "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
         }
-      }
+      },
+      "icono": "piscina"
     },
     {
       "verificado": "2026-12-27",

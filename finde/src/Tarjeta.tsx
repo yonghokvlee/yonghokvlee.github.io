@@ -18,7 +18,7 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, edades, guardadoPara, a
   const dia = conDia && fecha !== hoy ? diaFila(fecha, hoy, inicial(fecha, i), i) : null, hora = cuandoIr(p, e, { fecha, hoy, ahora }, t), cuando = [dia, hora].filter(Boolean).join(' · ').replace(/(\d\d:\d\d) (a|to) (?=\d)/g, '$1\u00a0$2\u00a0');
   const firme = seguro(e, hoy, p), unico = (['soloHoy', 'ultimo'] as const).find((r) => plan.razones.includes(r));
   const fin = e.cuando.reduce((a, x) => (x.hasta > a ? x.hasta : a), '');
-  const aviso = [(edad === null ? desdeEdad(e) > 2 : edad < desdeEdad(e)) ? `${t.desdeEdad(desdeEdad(e))}${grande && edad !== null ? `. ${edad === 0 ? t.paraBebe : t.noSuEdad(edades.length < 2)}` : ''}` : null, grande && (plan.lejos ?? 0) >= 20 ? t.quedaLejos : null, !numero && !e.fijo && !e.dudoso && fin > fecha ? `${t.hasta[0].toUpperCase()}${t.hasta.slice(1)} ${fechaCorta(fin, i)}` : null, apartado, e.previa ? t.previa : null, porConfirmar(e, hoy, p) ? alerta(e, hoy)?.[i] ?? e.duda?.[i] ?? t.confirma : numero && unico ? t.r[unico] : null].filter(Boolean).join(fila ? '\u00a0· ' : '\n');
+  const aviso = [(edad === null ? desdeEdad(e) > 2 : edad < desdeEdad(e)) ? `${t.desdeEdad(desdeEdad(e))}${grande && edad !== null ? `. ${edad === 0 ? t.paraBebe : t.noSuEdad(edades.length < 2)}` : ''}` : null, grande && (plan.lejos ?? 0) >= 20 ? t.quedaLejos : null, !numero && !e.fijo && !e.dudoso && fin > fecha ? `${t.hasta[0].toUpperCase()}${t.hasta.slice(1)} ${fechaCorta(fin, i)}` : null, apartado, e.previa ? t.previa : null, alerta(e, hoy) ? null : porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : numero && unico ? t.r[unico] : null].filter(Boolean).join(fila ? '\u00a0· ' : '\n');
   const precio = cuesta(e, edades, t);
   const suya = sinFoto ? null : fotoDe(e), foto = suya && fila && !DEL_LUGAR[suya] ? null : suya, imagen = sinFoto ? undefined : e.imagen, hay = !!(foto || imagen), boton = <Guardar id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} sobre={!fila} />;
   const directo = !!(e.telefono || e.instagram), porDonde = e.telefono ? t.llamar : directo ? t.preguntar : t.buscar;
@@ -32,6 +32,7 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, edades, guardadoPara, a
         {grande && e.gancho ? <T testID={`gancho-${e.id}`} numberOfLines={3}>{e.gancho[i]}</T> : null}
         {cuando ? <T testID={`cuando-${e.id}`} numberOfLines={2} style={[s.dato, s.fuerte, grande && { fontSize: 16, lineHeight: 22, color: e.dudoso ? C.tinta : C.verde, fontFamily: F.fuerte, marginTop: 2 }]}>{cuando}</T> : null}
         {precio || aviso ? <T style={[s.dato, s.fuerte]}>{[precio, aviso].filter(Boolean).join(fila ? '\u00a0· ' : '\n')}</T> : null}
+        {alerta(e, hoy) ? <T testID={`alerta-corta-${e.id}`} style={[s.dato, s.alerta]}>{alerta(e, hoy)![i]}</T> : null}
         {guardadoPara ? <T testID={`para-${e.id}`} style={[s.dato, s.fuerte]}>{t.guardadoPara(guardadoPara)}</T> : null}
         <T testID={`lugar-${e.id}`} numberOfLines={4} style={s.dato}>{grande ? `${sitio}, ${e.zona}${km ? ` · ${km}` : ''}` : `${sitio}\u00a0· ${e.zona}${km ? `, ${plan.lejos ? km : km.toLowerCase()}` : ''}`}</T>
       </View>
@@ -56,6 +57,7 @@ const Encima = ({ testID, texto, onPress }: { testID: string; texto: string; onP
 export const confirmar = (e: Evento) => (e.telefono ? `tel:${e.telefono}` : e.instagram ?? enGoogle(e.titulo.es, e.lugar));
 export const inicial = (f: string, i: Idioma) => ({ es: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ko: ['일', '월', '화', '수', '목', '금', '토'] })[i][diaSemana(f)];
 const s = StyleSheet.create({
+  alerta: { fontFamily: F.fuerte, color: C.tinta, borderLeftWidth: 3, borderLeftColor: C.tinta, paddingLeft: 8, marginVertical: 4 },
   fila: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: C.linea, paddingVertical: 10 },
   filaDentro: { flexDirection: 'row', flex: 1, gap: 14, alignItems: 'center' },
   mini: { width: 76, height: 76, borderRadius: 10 },
