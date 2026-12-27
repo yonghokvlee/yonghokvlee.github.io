@@ -22,10 +22,10 @@ export function bueno(yo, j, para) {
   if (GUSTA[para][rel] + (ra === 1 || ra === 2 ? 2 : ra === 4 ? -1 : 0) < 3) return GUSTA[para][rel] === 2 && ra !== 4 ? rel : null;
   return ra === 1 ? "par" : ra === 2 ? "equipo" : rel;
 }
-// Seis semanas como mucho: de la semana de hoy a 30 días después.
+// Seis semanas como mucho: de la semana de hoy, contando 30 días.
 export function calendario(yo, hoy, para, lunes) {
   const w = S.mod(hoy + 1, 7), ini = hoy - (lunes ? S.mod(w - 1, 7) : w), n = Math.ceil((hoy + 30 - ini) / 7) * 7;
-  return Array.from({ length: n }, (_, i) => { const j = ini + i; return { j, fuera: j < hoy || j > hoy + 30, por: j < hoy || j > hoy + 30 ? null : bueno(yo, j, para) }; });
+  return Array.from({ length: n }, (_, i) => { const j = ini + i; return { j, fuera: j < hoy || j > hoy + 29, por: j < hoy || j > hoy + 29 ? null : bueno(yo, j, para) }; });
 }
 
 /* ---------- el mes ---------- */

@@ -64,9 +64,9 @@ export const SUENOS = [
   { id: "fruta", es: ["Fruta","frutas fresas mango manzana arbol","Fruta bonita en las manos: en Corea la abuela pregunta de una vez quién está embarazada.","¿Qué esfuerzo ya está dando fruto?"],
     en: ["Fruit","strawberries apple mango tree","Pretty fruit in your hands: a Korean grandmother asks right away who is pregnant.","Which effort is starting to bear fruit?"],
     ko: ["과일","딸기 사과 복숭아 나무 열매","예쁜 과일을 받으면 할머니들은 누가 아이를 가졌는지부터 물어요. 대표적인 태몽이에요.","슬슬 열매가 보이는 노력은 무엇인가요?"] },
-  { id: "flores", es: ["Flores","flor rosas jardin","También es sueño de bebé, y suelen decir que niña. Si no es el caso, tomalo como un piropo.","¿Quién se merece unas flores tuyas?"],
-    en: ["Flowers","flower roses garden","Another baby dream, usually a girl. If that's not it, take it as a compliment.","Who deserves flowers from you?"],
-    ko: ["꽃","장미 꽃밭 정원","딸 태몽으로 많이 이야기해요. 그럴 일이 없다면 칭찬 한마디로 받아 두세요.","꽃을 건네고 싶은 사람은 누구인가요?"] },
+  { id: "flores", es: ["Flores","flor rosa rosas jardin orquidea orquideas girasol tulipan margarita clavel lirio jacaranda planta ramo","También es sueño de bebé, y suelen decir que niña. Si no es el caso, tomalo como un piropo.","¿Quién se merece unas flores tuyas?"],
+    en: ["Flowers","flower rose roses garden orchid sunflower tulip daisy lily bouquet plant","Another baby dream, usually a girl. If that's not it, take it as a compliment.","Who deserves flowers from you?"],
+    ko: ["꽃","장미 꽃밭 정원 난초 해바라기 튤립 국화 백합 꽃다발","딸 태몽으로 많이 이야기해요. 그럴 일이 없다면 칭찬 한마디로 받아 두세요.","꽃을 건네고 싶은 사람은 누구인가요?"] },
   { id: "cosecha", es: ["Cosecha","milpa sembrar maiz cultivo recoger","Recoger lo sembrado es de los sueños buenos. Lo que hiciste, vuelve.","¿Qué te toca cobrar, aunque sea un gracias?"],
     en: ["Harvest","farming crops planting corn","Gathering what was planted is one of the good dreams. What you did comes back.","What do people owe you, even if it's just a thank-you?"],
     ko: ["추수","농사 수확 밭 논 벼","거두는 꿈은 좋은 꿈으로 꼽아요. 해 온 일이 돌아온다고 봐요.","고맙다는 말이라도 받을 때가 된 일은 무엇인가요?"] },
@@ -94,9 +94,12 @@ export const SUENOS = [
   { id: "funeral", es: ["Funeral","entierro velorio ataud cementerio","También se lee al revés: un cortejo que pasa trae ganancia.","¿De qué te falta despedirte?"],
     en: ["Funeral","burial coffin wake cemetery","Also read backwards: a passing procession brings gain.","What have you not said goodbye to yet?"],
     ko: ["장례식","상여 관 무덤 초상","이것도 거꾸로 읽어요. 상여가 지나가면 좋은 것이 들어온다고 했어요.","아직 작별하지 못한 것이 있나요?"] },
-  { id: "abuelos", es: ["Un ser querido que ya no está","abuelo abuela difunto muerto fallecido papa mama antepasados","Es una visita, y de las buenas. Si se le veía bien, mejor todavía.","¿Qué te gustaría contarle?"],
+  { id: "abuelos", es: ["Un ser querido que ya no está","abuelo abuela difunto muerto fallecido abuelita abuelito antepasados","Es una visita, y de las buenas. Si se le veía bien, mejor todavía.","¿Qué te gustaría contarle?"],
     en: ["A loved one who passed","grandparent grandma grandpa late ancestor deceased","It's a visit, and a good one. Even better if they looked well.","What would you like to tell them?"],
-    ko: ["돌아가신 분","조상 할머니 할아버지 부모님 고인","찾아와 주신 꿈이라 좋은 꿈으로 봐요. 편안해 보이셨다면 더 좋아요.","그분께 들려드리고 싶은 이야기는 무엇인가요?"] },
+    ko: ["돌아가신 분","조상 할머니 할아버지 고인 돌아가신","찾아와 주신 꿈이라 좋은 꿈으로 봐요. 편안해 보이셨다면 더 좋아요.","그분께 들려드리고 싶은 이야기는 무엇인가요?"] },
+  { id: "familia", es: ["Tu familia","mama mami madre papa padre hermano hermana hermanos esposo esposa marido mujer suegra suegro tio tia primo prima sobrino familiar","En Corea dicen que si soñás con alguien de tu casa es porque lo traés en la mente.","¿A quién de ellos hace días que no le hablás?"],
+    en: ["Your family","mom mother dad father brother sister husband wife uncle aunt cousin parents relative","In Korea they say you dream of family when they're already on your mind.","Which of them haven't you talked to in a while?"],
+    ko: ["가족","엄마 어머니 아빠 아버지 부모님 형 누나 언니 오빠 동생 남편 아내 이모 삼촌 사촌","가족이 나오면 마음에 걸리거나 보고 싶어서라고들 해요.","요즘 연락이 뜸했던 가족은 누구인가요?"] },
   { id: "fantasma", es: ["Fantasma","espanto bruja demonio monstruo","En Corea no es buena señal, pero tampoco una condena. La mayoría lo achaca a dormir mal o a una película.","¿Qué viste o cenaste anoche?"],
     en: ["Ghost","monster demon witch spirit","Not a good sign in Korea, but no sentence either. Most people blame bad sleep or a movie.","What did you watch or eat last night?"],
     ko: ["귀신","유령 괴물 악마 도깨비","반가운 꿈은 아니지만 큰일도 아니에요. 잠을 설쳤거나 무서운 영화 탓일 때가 많지요.","어젯밤에 무엇을 보고 먹었나요?"] },
@@ -260,7 +263,7 @@ export const SUENOS = [
 // Los que más se sueñan salen primero.
 export const COMUNES = ["dientes", "serpiente", "caer", "abuelos", "agua", "persiguen", "volar", "fuego"];
 const plano = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").trim();
-const VACIAS = /^(sone|soñe|sonar|con|que|un|una|el|la|los|las|me|mi|de|se|en|y|i|a|an|the|my|someone|alguien|muy|mucho|dreamed|dreamt|about|of|was|꿈|꿨어|꿈을)$/;
+const VACIAS = /^(fue|fui|era|eran|estaba|estaban|habia|iba|tenia|veia|cuando|como|para|por|al|del|lo|le|les|no|si|yo|su|sus|mis|tu|ya|and|in|on|to|with|it|he|she|had|were|been|who|sone|soñe|sonar|con|que|un|una|el|la|los|las|me|mi|de|se|en|y|i|a|an|the|my|someone|alguien|muy|mucho|dreamed|dreamt|about|of|was|꿈|꿨어|꿈을)$/;
 // Busca por cualquier palabra, sin tildes y también con frases completas ("soñé con un chucho").
 export function buscar(texto, lang) {
   const ps = plano(texto).split(/[\s,.¿?!¡]+/).filter(p => p && !VACIAS.test(p)); if (!ps.length) return [];

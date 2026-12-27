@@ -36,7 +36,8 @@ export function lectura(yo, j) {
   const hoy = S.pilarDia(j), rel = S.relacion(yo.d % 10, hoy % 10), rama = S.ramas(yo.d % 12, hoy % 12), sem = semilla(yo);
   const niv = {}, frase = {};
   AREAS.forEach((a, i) => { niv[a] = nivel(yo, j, i); const b = banda(niv[a]); frase[a] = [b, paso(CUANTAS[b], h(sem, i, b), turno(yo, j, i))]; });
-  const punt = lim(Math.round(29 + (niv.amor + niv.trabajo + niv.animo) * 4.3 + h(sem, j, 9) % 5), 40, 98);
+  // Un día cuesta arriba nunca sale "Bueno": el número y el título dicen lo mismo.
+  const punt = lim(Math.round(29 + (niv.amor + niv.trabajo + niv.animo) * 4.3 + h(sem, j, 9) % 5), 40, rel === 6 ? 65 : 98);
   return { j, hoy, rel, rama, niv, frase, punt, dia: [rel, S.mod(Math.floor(j / 10) + sem, 12)], ramaT: [rama, h(sem, j, 3) % 3], haz: paso(30, h(sem, 4), j), evita: paso(30, h(sem, 5), j) };
 }
 
@@ -67,9 +68,9 @@ export function hoyCon(a, b, j) {
   return { punt: n, banda: n < 60 ? 0 : n < 78 ? 1 : 2, frase: h(b.d, b.a, j) % 3 };
 }
 // Enlace para compartir: nombre corto, pilar del día y pilar del año. Nunca la fecha.
-export const codigo = (n, p) => `${p.d}.${p.a}.${encodeURIComponent(n.slice(0, 20))}`;
+export const codigo = (n, p) => `${p.d}.${p.a}.${encodeURIComponent(n.slice(0, 40))}`;
 export function leerCodigo(s) {
-  const m = /^(\d{1,2})\.(\d{1,2})\.(.{0,200})$/.exec(s || ""); if (!m || +m[1] > 59 || +m[2] > 59) return null;
+  const m = /^(\d{1,2})\.(\d{1,2})\.(.{0,400})$/.exec(s || ""); if (!m || +m[1] > 59 || +m[2] > 59) return null;
   let n; try { n = decodeURIComponent(m[3]); } catch { return null; }
-  return { n: n.slice(0, 20), p: { d: +m[1], a: +m[2] } };
+  return { n: n.slice(0, 40), p: { d: +m[1], a: +m[2] } };
 }
