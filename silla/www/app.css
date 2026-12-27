@@ -453,7 +453,7 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 .dia > .hora { transform: translate(var(--sx, 0), -50%); } .nombres ~ .dia > .hora { z-index: 3; background: linear-gradient(90deg, #fff 84%, transparent); } .rueda > .pie { transform: translateX(var(--sx, 0)); }
 
 /* Con columnas, las horas quedan fijas a la izquierda; las rayas van por debajo de las citas */
-.nombres { z-index: 4; } .nombres ~ .dia > .hora::after { display: none; } .nombres ~ .dia { background: linear-gradient(var(--raya) 1px, transparent 1px) var(--l) 0 / 100% var(--hr) repeat-y; }
+.nombres { z-index: 4; } .nombres ~ .dia > .hora::after { display: none; } .nombres ~ .dia { background: linear-gradient(var(--raya) 1px, transparent 1px) var(--l) 10px / 100% var(--hr) repeat-y; }
 .cita.fina em { top: auto; bottom: 6px; right: 6px; } .cita.fina em.pago { width: 18px; height: 18px; } .cita.fina em.pago svg { width: 11px; height: 11px; } .cita.fina.corta em { bottom: auto; top: 50%; right: 4px; } .cita.fina.corta b { padding-right: 16px; }
 .gente li { flex-wrap: wrap; } .gente .hace1 { width: 100%; justify-content: flex-start; text-align: left; font-size: 15px; } .gente .chips { width: 100%; padding: 4px 0 12px; }
 #pegadas .b.chico { margin: 4px 0 8px; }
@@ -500,3 +500,4 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 @media (max-width: 899px) { .rueda.sem .renglon b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; } }
 .cita.corta.marca:not(.fina) { padding-right: 40px; } .cita em.pago.vacia { background: none; color: var(--tinta); border: 1.5px solid; }
 .cita i.mudo { opacity: 0; } .cuales p small { font-weight: 400; }
+.h-ajustes .menu button svg:last-child { margin-left: auto; flex: none; } .sem .renglon em { font-variant-numeric: normal; } .cita.fina.marca:not(.corta) span { padding-right: 22px; } .queda1 .enl { display: inline; min-height: 0; padding: 0; font: inherit; }
