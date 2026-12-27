@@ -1,0 +1,30 @@
+Seño Vicky se llevó dos litros de leche en treinta y un quetzales|Seño Vicky|leche|3100|fio
+don Rafa jaló tres cervezas, cuarenta y dos|Don Rafa|tres cervezas|4200|fio
+don Rafa ya canceló lo suyo|Don Rafa|||pago
+Lupita trajo veinticinco quetzales para abonar|Lupita||2500|pago
+Lupita quiere fiado diez quetzales de queso|Lupita|queso|1000|fio
+el chino diez quetzales de pan|El chino|pan|1000|fio
+Doña Tere le manda a su nieto por una gaseosa de siete|Doña Tere|gaseosa|700|fio
+Doña Tere 4 quetzales con 50 de cilantro|Doña Tere|cilantro|450|fio
+Doña Tere cilantro y cebolla, tres cincuenta|Doña Tere|cilantro|350|fio
+Walter dos cigarros sueltos cuatro quetzales|Walter|dos cigarros|400|fio
+Walter pagó veinte de los cuarenta|Walter||2000|pago
+Walter pagó la mitad, quince|Walter||1500|pago
+Walter le abonó cinco a su cuenta|Walter||500|pago
+anótele a Walter un litro de Pepsi catorce cincuenta|Walter|pepsi|1450|fio
+Doña Tere pan francés 5, crema 8|Doña Tere|crema|1300|fio
+Familia Batz mandado de la semana trescientos cuarenta quetzales|Familia Batz|mandado|34000|fio
+Familia Batz pagó trescientos|Familia Batz||30000|pago
+don Rafa una libra de pollo diecisiete setenta y cinco|Don Rafa|pollo|1775|fio
+don Rafa 1 libra pollo 17.75|Don Rafa|pollo|1775|fio
+Seño Vicky cuaderno y lapicero doce|Seño Vicky|cuaderno|1200|fio
+Lupita ricitos y una agua ocho quetzales|Lupita|ricitos|800|fio
+Lupita debe 60|Lupita||6000|fio
+Lupita saldó su cuenta|Lupita|||pago
+Lupita pagó completo|Lupita|||pago
+Doña Tere me trajo los 80 quetzales|Doña Tere||8000|pago
+el chino aguardiente veintidós quetzales|El chino|aguardiente|2200|fio
+Seño Vicky veinte pesos de recarga|Seño Vicky|recarga|2000|fio
+fiado don Rafa 90|Don Rafa||9000|fio
+Walter 2 tortrix 4|Walter|tortrix|400|fio
+Doña Tere cinco|Doña Tere||500|fio

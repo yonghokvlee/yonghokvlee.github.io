@@ -1,0 +1,6 @@
+appId: com.yonghokvlee.apuntemelo
+---
+- launchApp
+- extendedWaitUntil: {visible: ".*Beto.*", timeout: 60000}
+- assertVisible: ".*Q20.*"
+- takeScreenshot: 8-volvio

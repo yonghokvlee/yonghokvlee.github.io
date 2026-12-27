@@ -1,0 +1,19 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { corrige, dictado } from '../www/js/vale.js'; import { oir } from '../www/js/mostrador.js'; import * as K from '../www/js/core.js';
+const C = ['Doña Marta', 'Don Chepe', 'Beto', 'Rosa López'].map((n, i) => ({ id: 'c' + i, nombre: n })), mem = k => ({ agua: 750, 물: 500 })[k] || 0;
+const v = (x, l = 'es') => oir([x], C, l, mem);
+// Frases de tres personas que probaron la app sin saber cómo estaba hecha
+for (const [x, n, q, l] of [
+  ['Doña Marta 3 Cocas de a 12 y una docena de huevos a 18', 'Doña Marta', 54], ['Don Chepe frijol a ocho y dos jabones a seis cada uno', 'Don Chepe', 20], ['Beto tres jabones de a cinco', 'Beto', 15],
+  ['fijate que ponele a Beto dos aguas quince vos', 'Beto', 15], ['sacale a Doña Marta pan cinco este, y leche nueve', 'Doña Marta', 14], ['eh Don Chepe huevos treinta y ocho Dios se lo pague', 'Don Chepe', 38],
+  ['Beto cervezas 24 a la quincena', 'Beto', 24], ['Beto cervezas 24 y paga el sábado', 'Beto', 24], ['Doña Marta otra vez dos aguas', 'Doña Marta', 15], ['Beto pan quince, no, veinte', 'Beto', 20], ['Beto 5 tortillas', 'Beto', 0],
+  ['Beto 3 jugos a 5', 'Beto', 15], ['Don Chepe dos libras de azúcar a cinco la libra y café 12.50', 'Don Chepe', 22.5], ['Beto media libra de queso 14', 'Beto', 14], ['Beto recarga de diez', 'Beto', 10],
+  ['Beto three cokes at 12 each and eggs 18', 'Beto', 54, 'en'], ['Beto 콜라 3개 12케찰씩 달걀 18케찰', 'Beto', 54, 'ko'], ['Beto 물 두 개', 'Beto', 10, 'ko']]) test(x, () => { const [r] = v(x, l); assert.deepEqual([r.cliente?.nombre, r.centavos / 100, r.tipo], [n, q, 'fio']); });
+test('la Lupita del 3', () => { const [r] = v('la Lupita del 3 dos panes 4'); assert.equal(r.centavos, 400); assert.match(r.nombre, /del 3/); });
+test('dos clientes, dos vales', () => { const R = v('Doña Marta pan 5 y Don Chepe pagó 15'); assert.deepEqual(R.map(r => [r.cliente.nombre, r.tipo, r.centavos]), [['Doña Marta', 'fio', 500], ['Don Chepe', 'pago', 1500]]); assert.equal(v('abono de Don Chepe de 20').length, 1); });
+test('si las versiones del reconocedor no coinciden, se pide revisar', () => { assert.equal(oir(['Beto pan sesenta', 'Beto pan setenta'], C, 'es', mem)[0].distinto, true); assert.ok(!oir(['Beto pan 60', 'beto pan sesenta'], C, 'es', mem)[0].distinto); });
+test('lo mismo', () => { assert.equal(v('Doña Marta lo mismo de ayer')[0].mismo, true); assert.equal(v('Beto the usual', 'en')[0].mismo, true); });
+test('correcciones', () => { for (const x of ['eran veinte no quince', 'no, eran 20', 'make that 20 not 15', '15 말고 20이야']) assert.equal(corrige(x)?.centavos, 2000, x); for (const x of ['Beto pan 20', 'son 20', 'Doña Marta 20']) assert.equal(corrige(x), null, x); });
+test('dictar el cuaderno', () => { assert.deepEqual(dictado('Marta 45, Beto ciento veinte, la del taller 30 y Doña Rosa López doce cincuenta').map(x => [x.n, x.q]), [['Marta', 45], ['Beto', 120], ['La del Taller', 30], ['Doña Rosa López', 12.5]]); assert.equal(dictado('마르타 45 베토 120').length, 2); });
+test('rescatar un cuaderno dañado', () => { const d = JSON.stringify({ ...K.nuevo(), clientes: [C[0]], movs: [{ id: '1', cid: 'c0', tipo: 'fio', c: 500, t: 1 }] }); assert.equal(K.rescatar([d, null]).cual, 0); const r = K.rescatar([d.slice(0, 90), d]); assert.equal(r.cual, 1); assert.equal(r.db.movs.length, 1); assert.equal(K.rescatar(['{', null, 'null']), null); });
+test('quien pagó hoy no sale en los cobros', () => { const h = new Date(2026, 11, 15, 10).getTime(), db = { ...K.nuevo(), clientes: [{ id: 'a', nombre: 'Marta', paga: 'quincena' }], movs: [{ id: '1', cid: 'a', tipo: 'fio', c: 5000, t: h - 9 * K.DIA }] }; assert.equal(K.tocaHoy(db, h).length, 1); db.movs.push({ id: '2', cid: 'a', tipo: 'pago', c: 1000, t: h }); assert.equal(K.tocaHoy(db, h).length, 0); });
