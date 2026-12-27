@@ -127,7 +127,7 @@ export class Juego {
     if (m.j.viaje?.tuca && dt) this.escena.giro = 0;
     else if (m.j.viaje && dt) { this.escena.giro += dt * 13 * m.j.mira; this.escena.chispa('estrella', m.j.x + (Math.random() - 0.5) * 40, m.j.y - 40, { color: [0xffa0c0, 0xffe14d, 0xffffff][Math.floor(Math.random() * 3)], d: 0.6, e0: 1.1, vy: 60 }); }
     if (m.nivel.ambiente.lluvia && dt && m.t > 3 && (m.t + 8) % 12 < dt && !m.terminado) { m.lluvia = 3; m.lluviaDe = FIRMA[m.nivel.region]; }
-    if (m.nivel.rival && dt && !m.terminado && m.t >= m.nivel.rival.t && !this.perdio) { this.perdio = 1; this.ui.cartel(L.x.perdiste, '', 1.8); son('pedido_no', { v: 0.6 }); }
+    if (m.nivel.rival && dt && !m.terminado && m.t >= m.nivel.rival.t && !this.perdio) { this.perdio = 1; this.ui.cartel(L.x.perdiste, L.x.sigueIgual, 4.5); son('pedido_no', { v: 0.6 }); }
     if (this.yo && dt && !m.terminado && m.cor !== 0 && m.t >= this.yo.t && !this.yoLlego) { this.yoLlego = 1; this.ui.cartel(L.x.yoLlego, '', 1.8); son('pedido_no', { v: 0.4 }); }
     this.moverGente(dt);
     this.escena.dibujar(this.escena.festeja ? dtReal : this.pausa ? dtReal * 0.0001 : Math.max(dt, this.congela > 0 ? 0.0005 : dt), ent);
@@ -304,7 +304,7 @@ export class Juego {
   completar() {
     this.ui.hudEl.classList.add('fin');
     this.fin = this.espera ? -1.6 : this.corrida ? 1 : 0.001; this.espera = 0; this.mostro = false; const e = this.escena, m = this.m; e.textos.forEach((o) => { o.vida = o.d; }); son('flor', { v: 1 }); son(`voz_${m.animal}_yupi`, { v: 0.9, espera: 0.3 }); tocar(null); son('hoja', { espera: 0.5 });
-    this.camaraLenta(0.35, 0.8); e.cam.tz = 1.35; e.cam.vel = 3; e.florece = 0.01; e.sinGuia = true; e.letrero({ fuga: L.x.vencido, jefe: L.x.vencido, viaje: L.x.llegaste }[m.nivel.tipo] || { cima: this.corrida ? nombrePiso(this.corrida.piso) : L.x.llegaste, cajas: L.x.rotas, pedido: L.x.servido, racha: L.x.collares }[m.nivel.objetivo] || L.todas, m.j.x, m.j.y - 170, { tam: 56, color: 0xffe14d, d: 1.8 });
+    this.camaraLenta(0.35, 0.8); e.cam.tz = 1.35; e.cam.vel = 3; e.florece = 0.01; e.sinGuia = true; e.letrero({ fuga: L.x.vencido, jefe: L.x.vencido, viaje: L.x.llegaste }[m.nivel.tipo] || { cima: this.corrida ? nombrePiso(this.corrida.piso) : L.x.llegaste, cajas: L.x.rotas, pedido: L.x.servido, racha: L.x.collares }[m.nivel.objetivo] || L.hecho, m.j.x, m.j.y - 170, { tam: 56, color: 0xffe14d, d: 1.8 });
     const llover = () => { if (this.escena !== e || this.mostro) return; for (let i = 0; i < 4; i++) e.chispa('hojita', e.cam.x + (Math.random() - 0.5) * 700, e.cam.y - 480, { color: [0xffa0c0, 0xffe14d, 0xffffff, 0x9be36a][i], vx: (Math.random() - 0.5) * 120, vy: 180 + Math.random() * 120, d: 2.6, e0: 1.3, e1: 1, giro: 5 }); if (m.j.estado === 'suelo') { e.reaccionar('fiesta', 9); } setTimeout(llover, 90); }; llover();
   }
   terminar() {

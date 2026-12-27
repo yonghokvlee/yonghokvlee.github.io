@@ -230,3 +230,11 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .guia.baja ~ .mano { translate: 0 -10vh; }
 .placa:not(.zona):not(.compacta) .dor { position: absolute; left: calc(100% + 6px); top: 6px; flex-direction: column; margin: 0; padding: 0; }
 .placa:not(.zona) { padding: 3px 11px 5px 6px; } .placa .cuenta { font-size: 25px; } .placa .cuenta img { height: 36px; } .vaso { width: 40px; height: 52px; top: calc(100% + 6px); } .combo { font-size: 36px; margin-left: 50px; }
+.cartel.espera { animation: cartelEntra .35s both; } .cartel.va { opacity: 0; transition: opacity .2s; animation: none; transform: translateX(-50%); } @keyframes cartelEntra { 0% { opacity: 0; transform: translateX(-50%) scale(.6); } 100% { opacity: 1; transform: translateX(-50%); } }
+/* Todo el marcador en una sola franja: canasta, soles, vaso y multiplicador, para no tapar la fruta de arriba. */
+.arriba .placa .vaso { left: calc(100% + 26px); top: 2px; width: 38px; height: 49px; } .placa.ancha .vaso { left: 6px; top: calc(100% + 6px); } .combo { margin-left: 0; font-size: 32px; } .combo i { width: 50px; }
+.deNuevo { text-align: center; margin-top: -6px; font-size: 16px; opacity: .8; } .hoyn { text-wrap: balance; word-break: keep-all; }
+@media (max-height: 660px) { .rumores { max-height: 44vh; } }
+.fila.par { flex-wrap: nowrap; } .fila.par .b { font-size: 20px; padding: 0 8px; min-width: 0; }
+@media (max-width: 380px) { .placa:not(.zona) .pts > img { display: none; } .placa .met { width: 34px; } .placa .met.cor { width: 74px; } }
+@media (max-height: 660px) { .papel-g .ajuste { min-height: 40px; } .papel-g { gap: 9px; padding: 12px 18px 14px; } }

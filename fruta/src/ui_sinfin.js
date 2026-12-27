@@ -97,8 +97,8 @@ export async function perdida(ui, m, otra) {
   const I = (G.intento ||= {}), antes = I[id] || 0, lejos = antes > 0 && av > antes + 0.02; I[id] = Math.max(antes, av); guardar(); const quedan = n.pedido ? n.pedido.length - m.pedido : m.total - m.frutas, dice = jefe ? (av > 0 ? t.faltaJefe(m.jefe.vidas) : '') : cima ? (av > 0.6 ? t.faltaArriba : '') : quedan > 0 && m.total && av > 0.35 ? t.faltaban(quedan) : '';
   const presta = m.cor === 0 && (G.fallos?.[1] || 0) >= 2 && m.corTope < 6; jg.pausa = true; ui.hudEl.innerHTML = '';
   // Qué lo tumbó, con cara, y el plato que sigue esperando arriba.
-  const q = m.cor === 0 && m.culpa, p = platoDe(id), pl = p && !hecho(id) ? await iconoPlato(n.region, `${p[0]}_${p[1]}`) : null; if (jg.m !== m) return;
-  const cul = q ? culpable(q) : '', premio = pl ? `<div class="premio"><img src="${pl}" alt=""><span><small>${t.espera}</small><b>${L.x.plato(...p)}</b></span></div>` : '';
+  const lado = L.x.seAcabo[n.ladoB], q = m.cor === 0 && m.culpa, p = platoDe(id), pl = p && !hecho(id) ? await iconoPlato(n.region, `${p[0]}_${p[1]}`) : null; if (jg.m !== m) return;
+  const cul = q ? culpable(q) : lado ? `<p class="culpa">${lado}</p>` : '', premio = pl ? `<div class="premio"><img src="${pl}" alt=""><span><small>${t.espera}</small><b>${L.x.plato(...p)}</b></span></div>` : '';
   ui.poner(`<div class="velo"><div class="papel-g perdida"><h2>${lejos ? t.lejos : av > 0.35 ? t.casi : t.menos}</h2>${cul}<div class="avance gr"><i><b style="width:${av * 100}%"></b><em style="left:${av * 100}%;background-image:url(${ui.cabeza(m.animal)})"></em></i></div>${dice ? `<p class="viene">${dice}</p>` : ''}${jefe && t.comoJefe[n.region] ? `<p class="viene truco">${t.comoJefe[n.region]}</p>` : ''}${premio}${presta ? `<p class="viene presta">${COR}${t.presta}</p>` : ''}<button class="b" id="o">${t.otra}</button><button class="b papel" id="m">${t.mapa}</button></div></div>`);
   ui.calma(900); ui.al('#o', () => ui.telon(otra)); ui.al('#m', () => ui.telon(() => jg.abrir(`r${n.diario ? G.mapa || 1 : n.region}m`)));
 }
