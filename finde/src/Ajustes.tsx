@@ -21,6 +21,7 @@ export function Ajustes({ visible, cerrar, prefs, cambiar, t }: { visible: boole
         <View style={[s.f, { marginTop: 8 }]}><Ficha texto={t.cualquiera} activa={prefs.edad === null} onPress={() => cambiar({ edad: null })} /></View>
         <T style={s.h}>{t.zona}</T>
         <View style={s.f}><Ficha texto={t.sinZona} activa={!prefs.zona} onPress={() => cambiar({ zona: null })} />{Object.keys(ZONAS).map((z) => <Ficha key={z} ancho={60} testID={`zona-${z}`} texto={z.replace('Zona ', 'Z')} activa={prefs.zona === z} onPress={() => cambiar({ zona: z })} />)}</View>
+        <T style={{ color: C.gris, fontSize: 14, marginTop: 8 }}>{t.soloCapital}</T>
         <T style={s.h}>{t.siesta}</T>
         <View style={s.f}><Ficha texto={t.noSiesta} activa={!prefs.siesta} onPress={() => cambiar({ siesta: null })} />{SIESTAS.map((x) => <Ficha key={x} testID={`siesta-${x}`} texto={textoSiesta(x)} activa={prefs.siesta === x} onPress={() => cambiar({ siesta: x })} />)}</View>
         <T style={s.h}>{t.idiomas}</T>

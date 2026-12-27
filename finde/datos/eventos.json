@@ -1062,7 +1062,7 @@
       },
       "desdeAntes": 4,
       "ideal": [
-        5,
+        4,
         10
       ],
       "gancho": {
@@ -3061,9 +3061,9 @@
       "precio": 0,
       "edad": null,
       "nota": {
-        "es": "Todos los domingos según la Municipalidad en mayo de 2025. A veces lo suspenden: confirmá antes de ir.",
-        "en": "Every Sunday, per the city in May 2025. It’s sometimes called off, so check before you go.",
-        "ko": "2025년 5월 시청 안내 기준 매주 일요일이에요. 쉬는 날도 있으니 가기 전에 확인하세요."
+        "es": "Todos los domingos según la Municipalidad en mayo de 2025. Para el 27 de diciembre y el 3 de enero no encontramos aviso, por eso lo mostramos desde el 10. Confirmá antes de ir.",
+        "en": "Every Sunday, per the city in May 2025. We found no notice for December 27 or January 3, so we list it from January 10. Check before you go.",
+        "ko": "2025년 5월 시청 안내 기준 매주 일요일이에요. 12월 27일과 1월 3일은 안내를 찾지 못해서 1월 10일부터 보여 드려요. 가기 전에 확인하세요."
       },
       "fuente": {
         "nombre": "Municipalidad de Guatemala",
@@ -5152,7 +5152,7 @@
         "en": "Ball pit and slides",
         "ko": "볼풀과 미끄럼틀"
       },
-      "lugar": "Pradera en Vistares, avenida Petapa 36-01",
+      "lugar": "Pradera Vistares, avenida Petapa 36-01",
       "zona": "Zona 12",
       "cuando": [
         {
@@ -6567,7 +6567,7 @@
       "peques": true,
       "techo": null,
       "ideal": [
-        5,
+        4,
         10
       ],
       "nota": {

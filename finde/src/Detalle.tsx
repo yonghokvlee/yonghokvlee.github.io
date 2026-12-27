@@ -15,7 +15,7 @@ function Credito({ e, t }: { e: Evento; t: Textos }) {
   const f = fotoDe(e), real = f && DEL_LUGAR[f];
   if (!f && !e.imagen) return null;
   if (e.imagen) return <T testID="credito" style={s.chico}>{t.fotoDe(e.imagen.credito)}</T>;
-  if (!real) return <T testID="credito" style={s.chico}>{t.ambiente}</T>;
+  if (!real) return null; // la de ambiente se dice junto a la foto
   const texto = `${t.delLugar(real.anio)} ${t.fotoDe(real.autor)}, ${real.licencia === 'dominio público' ? t.dominio : real.licencia}`;
   return <Pressable testID="credito" accessibilityRole="link" accessibilityLabel={texto} onPress={() => Linking.openURL(real.url).catch(() => {})} style={{ minHeight: 44, justifyContent: 'center', marginVertical: -6 }}><T style={[s.chico, { textDecorationLine: 'underline' }]}>{texto}</T></Pressable>;
 }
@@ -24,9 +24,9 @@ export function Detalle({ plan, fecha, hoy, edad, i, t, guardado, alGuardar, apa
   const m = useSafeAreaInsets(), { evento: e, periodo: p } = plan, sitio = `${e.lugar}, ${e.zona}`, r = rutas(sitio), hora = horario(p, e, t, hoy), precio = [precioDe(e, t, edad), e.aparte ? t.aparte(e.aparte[i]) : '', e.extranjero && i !== 'es' ? t.extranjero(e.extranjero) : ''].filter(Boolean).join(' · ');
   const ultimo = e.cuando.reduce((a, x) => (x.hasta > a ? x.hasta : a), ''), sigue = !e.fijo && !e.dudoso && ultimo > fecha ? `${t.hasta} ${fechaCorta(ultimo, i)}` : null;
   // Lo mismo que se advierte en la pantalla viaja con el mensaje y con el recordatorio.
-  const nota = notaDe(e, hoy, p), viejo = [notaVieja(e, hoy) ? t.deEl(mesAnio(e.publicado!, i)) : '', sinRevisar(e, hoy) ? t.viejo(fechaCorta(e.verificado, i, hoy)) : ''].filter(Boolean), dudas = viejo.length ? viejo.join(' ') : flojo(e, p) ? `${t.confirma}.` : '', alerta = dudas && nota ? `${dudas} ${nota[i]}` : dudas;
-  const mensaje = `${e.titulo[i]}\n${fechaLarga(fecha, i)}\n${hora}\n${sitio}\n${r.maps}\n${[precio, e.previa ? t.previa : ''].filter(Boolean).join(' · ')}\n${alerta ? `${alerta}\n` : ''}${e.fuente.url}\n${t.visto}`;
-  const datos: [string, string][] = [[t.cuando, [`${fechaLarga(fecha, i)}`, hora, sigue].filter(Boolean).join('\n')], [t.donde, `${sitio}${plan.lejos ? ` · ≈${plan.lejos} km ${t.recta}` : ''}`], [t.precio, precio], [t.edad, e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : e.ideal ? t.creemos(...e.ideal) : t.edadNo], [t.fuente, `${e.fuente.nombre} · ${t.revisado} ${fechaCorta(e.verificado, i, hoy)}`]];
+  const nota = notaDe(e, hoy, p), viejo = [notaVieja(e, hoy) ? t.deEl(mesAnio(e.publicado!, i)) : '', sinRevisar(e, hoy) ? t.viejo(fechaCorta(e.verificado, i, hoy)) : ''].filter(Boolean), dudas = viejo.length ? viejo.join(' ') : flojo(e, p) ? `${t.confirma}.` : '', alerta = [dudas, nota?.[i]].filter(Boolean).join(' ');
+  const mensaje = `${e.titulo[i]}\n${fechaLarga(fecha, i)}\n${[hora, sigue].filter(Boolean).join(' · ')}\n${sitio}\n${r.maps}\n${[precio, e.previa ? t.previa : ''].filter(Boolean).join(' · ')}\n${alerta ? `${alerta}\n` : ''}${e.fuente.url}\n${t.visto}`;
+  const datos: [string, string][] = [[t.cuando, [`${fechaLarga(fecha, i)}`, hora, sigue].filter(Boolean).join('\n')], [t.donde, `${sitio}${plan.lejos ? ` · ${t.recta(plan.lejos)}` : ''}`], [t.precio, precio], [t.edad, e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : e.ideal ? t.creemos(...e.ideal) : t.edadNo], [t.fuente, `${e.fuente.nombre} · ${t.revisado(fechaCorta(e.verificado, i, hoy))}`]];
   const foto = fotoDe(e), hay = !!(foto || e.imagen);
   return <Hoja visible cerrar={cerrar} etiqueta={t.cerrar} testID={`detalle-${e.id}`}>
       <View style={s.barra}><T numberOfLines={1} style={{ flex: 1, color: C.gris }}>{e.lugar.split(',')[0]}</T>
@@ -35,7 +35,8 @@ export function Detalle({ plan, fecha, hoy, edad, i, t, guardado, alGuardar, apa
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: m.bottom + 16 }}>
         <Foto cual={foto} imagen={e.imagen} style={{ height: 190, borderRadius: 0 }} />
-        <View style={{ padding: 20, paddingTop: hay ? 16 : 4 }}>
+        {hay && !e.imagen && !DEL_LUGAR[foto!] ? <T testID="credito" style={[s.chico, { paddingHorizontal: 20, paddingTop: 8 }]}>{t.ambiente}</T> : null}
+        <View style={{ padding: 20, paddingTop: hay ? 12 : 4 }}>
           <T role="heading" style={s.titulo}>{e.titulo[i]}</T>{e.gancho ? <T>{e.gancho[i]}</T> : null}
           {dudas ? <T testID={`viejo-${e.id}`} style={{ fontFamily: F.medio, marginTop: 8 }}>{dudas}</T> : null}{e.previa ? <T style={{ fontFamily: F.medio, marginTop: 4 }}>{t.previa}</T> : null}
           <View style={{ marginVertical: 12 }}>{datos.map(([k, v]) => <View key={k} style={s.dato}><T style={s.clave}>{k}</T><T style={{ flex: 1 }}>{v}</T></View>)}</View>
@@ -47,7 +48,7 @@ export function Detalle({ plan, fecha, hoy, edad, i, t, guardado, alGuardar, apa
             {e.instagram ? <Boton renglon testID={`insta-${e.id}`} texto={t.enInstagram} etiqueta={`Instagram: ${e.lugar}`} url={e.instagram} /> : null}
             <Boton renglon testID={`fuente-${e.id}`} texto={t.original} etiqueta={`${t.original}: ${e.fuente.nombre}`} url={e.fuente.url} />
             <Boton renglon testID={`compartir-${e.id}`} texto={t.compartir} etiqueta={`${t.compartir}: ${e.titulo[i]}`} url={`https://wa.me/?text=${encodeURIComponent(mensaje)}`} />
-            <Boton renglon testID={`calendario-${e.id}`} texto={t.calendario} url={calendario(e, p, fecha, i, [alerta, e.previa ? t.previa : '', e.puntual && p.de && !p.a ? t.finEstimado : ''].filter(Boolean).join('\n'))} />
+            <Boton renglon testID={`calendario-${e.id}`} texto={t.calendario} url={calendario(e, p, fecha, i, [alerta, e.previa ? t.previa : '', e.puntual && p.de && !p.a ? t.finEstimado : ''].filter(Boolean).join('\n'), sigue ?? '')} />
             {e.reserva ? <Boton renglon texto={t.reservar} url={e.reserva} /> : null}
             {CONTACTO ? <Boton renglon texto={t.reportar} url={CONTACTO} /> : null}
           </View>

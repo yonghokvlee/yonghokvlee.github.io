@@ -1,5 +1,5 @@
 import { evaluar, km, type Contexto, type Perfil, type Plan } from './elegir.ts';
-import { diasEntre, proxima, sumar, type Evento } from './logica.ts';
+import { desdeEdad, diasEntre, proxima, sumar, type Evento } from './logica.ts';
 
 export type Agendado = { fecha: string; plan: Plan; /** Sigue abierto más de cuatro días: no hay que correr. */ largo: boolean };
 const DE_SIEMPRE = 120; // lo que está menos de cuatro meses es de temporada; lo demás es un lugar de siempre
@@ -16,19 +16,21 @@ export function siguiente(e: Evento, c: Contexto): Plan & { fecha: string } | nu
   return null;
 }
 const contexto = (p: Perfil, hoy: string, ahora: number): Contexto => ({ edad: p.edad, zona: p.zona, gratis: p.gratis, siesta: null, hoy, ahora, fecha: hoy, lluvia: false });
+/** Lo que le queda grande al peque va después de lo que ya es para su edad. */
+const grande = (e: Evento, p: Perfil) => +(p.edad !== null && p.edad < desdeEdad(e));
 /** Todos los eventos con fecha, del más próximo al más lejano. Los lugares que abren todo el año no entran. */
 export function porVenir(eventos: Evento[], p: Perfil, hoy: string, ahora: number): Agendado[] {
   const c = contexto(p, hoy, ahora);
   return eventos.filter((e) => !deSiempre(e)).flatMap((e) => {
     const x = siguiente(e, c);
     return x ? [{ fecha: x.fecha, plan: x, largo: diasEntre(x.fecha, fin(e)) > 4 }] : [];
-  }).sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.plan.periodo.de ?? '99').localeCompare(b.plan.periodo.de ?? '99') || a.plan.evento.id.localeCompare(b.plan.evento.id));
+  }).sort((a, b) => a.fecha.localeCompare(b.fecha) || grande(a.plan.evento, p) - grande(b.plan.evento, p) || (a.plan.periodo.de ?? '99').localeCompare(b.plan.periodo.de ?? '99') || a.plan.evento.id.localeCompare(b.plan.evento.id));
 }
 
 /** Lugares que abren todo el año, del más cercano al más lejano. Así la lista nunca queda vacía entre un evento y otro. */
 export function lugares(eventos: Evento[], p: Perfil, hoy: string, ahora: number): (Plan & { fecha: string })[] {
   const c = contexto(p, hoy, ahora);
-  return eventos.filter((e) => deSiempre(e)).flatMap((e) => siguiente(e, c) ?? []).sort((a, b) => (a.lejos ?? 0) - (b.lejos ?? 0) || b.puntos - a.puntos || a.evento.id.localeCompare(b.evento.id));
+  return eventos.filter((e) => deSiempre(e)).flatMap((e) => siguiente(e, c) ?? []).sort((a, b) => grande(a.evento, p) - grande(b.evento, p) || (a.lejos ?? 0) - (b.lejos ?? 0) || b.puntos - a.puntos || a.evento.id.localeCompare(b.evento.id));
 }
 /** Centros comerciales. El Instagram es el que enlaza el sitio oficial de cada uno; sin ese enlace no se pone. */
 export const CENTROS: { nombre: string; zona: string; en: RegExp; instagram?: string }[] = [
