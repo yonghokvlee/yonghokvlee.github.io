@@ -1,5 +1,8 @@
 const T = {
   es: {
+    noFue: "Todavía no se ha agregado. Toque Agregar al cuaderno.",
+    pagan1: "Solo falta esto para terminar.",
+    avisaS: "Para que el teléfono le avise ese día, actívelo en Ajustes.",
     eligeS: "Toque una de las dos",
     faltaNo: "Falta el nombre",
     ajusteQ: "Se corrigió en",
@@ -341,6 +344,9 @@ const T = {
     pagoM: "pago de {q}",
   },
   en: {
+    noFue: "Not added yet. Tap Add to notebook.",
+    pagan1: "Just this and you’re done.",
+    avisaS: "To get a reminder that day, turn it on in Settings.",
     eligeS: "Tap one of the two",
     faltaNo: "The name is missing",
     ajusteQ: "Corrected by",
@@ -682,6 +688,9 @@ const T = {
     pagoM: "{q} payment",
   },
   ko: {
+    noFue: "아직 장부에 넣지 않았어요. 장부에 넣기를 눌러 주세요.",
+    pagan1: "이것만 고르면 끝나요.",
+    avisaS: "그날 알림을 받으려면 설정에서 켜 주세요.",
     eligeS: "둘 중 하나를 골라 주세요",
     faltaNo: "이름을 적어 주세요",
     ajusteQ: "고친 금액",

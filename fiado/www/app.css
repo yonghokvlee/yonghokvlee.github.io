@@ -199,3 +199,4 @@ h2 .ed{border-bottom:1px dashed var(--gris);outline-offset:4px}
 .enEj{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--suave);padding:2px 8px 2px 16px;font-size:15px}.enEj button{color:var(--verde2);font-weight:700;min-height:48px;padding:0 8px;text-align:right}
 .lin{grid-template-columns:1fr 92px 44px;gap:4px}.lin input{padding:0 10px}.dosQ{grid-column:1/-1;margin:2px 0 6px;flex-wrap:nowrap}.dosQ button{flex:1 1 0;padding:6px 10px;text-align:left;line-height:1.25}
 .p-hoy{height:94vh}#aviso .mini span{display:block;white-space:normal;line-height:1.25;max-height:2.5em}#aviso .mini i{display:block;white-space:nowrap}#aviso .mini i+b{margin-left:0;white-space:nowrap}
+#aviso .mini{padding-left:0}#aviso .mini span{padding-right:4px}.p-cli>.quien{position:sticky;top:-18px;background:#fff;z-index:4;margin:-18px -20px 0;padding:18px 20px 6px}

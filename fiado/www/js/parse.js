@@ -198,6 +198,8 @@ export function entender(texto, clientes = [], idioma = 'es') {
     else if (idioma === 'es' && E.length === 1 && norm(E[0].nombre).split(' ').length === 1 && w?.length > 2 && !conocida(w) && !RELLENO.has(w) && [...APELLIDO].some(a => a.length > 3 && lev(a, w) === 1)) r.opciones = E;
     else if (E.length === 1) { r.cliente = E[0]; r.nombre = E[0].nombre; }
     else r.opciones = E.length ? E : posibles(K.slice(0, n), clientes);
+    // "marta 5" con Doña Marta y María: la que se llama así va antes que las que solo se parecen
+    if (!E.length && r.opciones.length > 1 && /^\S{4,}$/.test(norm(dicho))) { const X = r.opciones.filter(c => norm(c.nombre).split(' ').includes(norm(dicho))); if (X.length) r.opciones = X; }
     // Un solo parecido y la única diferencia es el "Doña": es esa persona, pero se enseña antes de apuntar
     if (!E.length && r.opciones.length === 1) { const o = r.opciones[0], sin = s => norm(s).split(' ').filter((w, i) => i || !TITULO.has(w)).join(' '), solo = sin(dicho).split(' ').length === 1 && new RegExp(`^${sin(dicho)} (la|el|del|de) `).test(sin(o.nombre)); if (sin(o.nombre) === sin(dicho) || solo) { r.cliente = o; r.nombre = o.nombre; r.opciones = []; r.parecido = true; } }
   }

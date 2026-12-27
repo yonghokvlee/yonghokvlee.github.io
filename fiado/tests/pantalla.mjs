@@ -369,4 +369,24 @@ for (const idioma of ['es', 'en', 'ko']) { const p = await sesion(); await p.eva
   await di(p, 'Hotel San José de la Montaña pan 5'); await ap(p); await pausa(p); await di(p, 'Hotel San José 4 panes'); await revisar(p, '177-hotel'); assert.match(await T(), /Hotel San José de la Montaña/); await cierra(p);
   await p.close(); }
 
+// 27. Lo que encontraron en la séptima vuelta
+{ const p = await sesion(), T = () => p.textContent('.pliego'), db = () => p.evaluate(() => JSON.parse(localStorage.apuntemelo)), toca = async s => { await p.click(s); await pausa(p); };
+  await di(p, 'Carmen de la Cruz viuda de Monterroso mechas 1,250 y dejó 300'); await revisar(p, '180-viuda'); assert.match(await T(), /Carmen de la Cruz viuda de Monterroso/); assert.doesNotMatch(await T(), /Zutana/);
+  // el nombre que se corrige en un vale vale para el otro de la misma frase
+  await toca('[data-a=uno] >> nth=0'); await p.fill('#cn', 'Carmen Cruz'); await toca('.fijo .bt.v'); await revisar(p, '181-dos'); assert.equal((await T()).match(/Carmen Cruz/g).length, 2); await toca('[data-a=variosSi]'); assert.equal((await db()).clientes.length, 1); assert.equal(await saldo(p), 'Q950');
+  // Deshacer no cae donde estaba Cambiar
+  const x0 = (await p.locator('#aviso .vb button:has-text("Deshacer")').boundingBox()).x; await toca('.cierraV'); await p.waitForTimeout(750); await revisar(p, '182-franja'); assert.ok(Math.abs((await p.locator('#aviso .mini button:has-text("Deshacer")').boundingBox()).x - x0) < 30);
+  // el número del final puede ser todo o solo la última cosa
+  await di(p, 'Tono pan 1'); await ap(p); await pausa(p); await di(p, 'Tono 3 panes y 1 leche 9'); await revisar(p, '183-total'); assert.match(await T(), /¿Cuál de las dos fue\?/); await p.click('[data-a=otroM][data-i="1200"]'); await ap(p); await pausa(p); assert.equal((await db()).movs.at(-1).c, 1200);
+  await toca('#lista button:has-text("Tono")'); await p.evaluate(() => document.querySelector('.pliego').scrollTo(0, 9999)); await pausa(p); await revisar(p, '184-arriba'); assert.ok((await p.locator('.quien [data-a=cerrar]').boundingBox()).y >= 0); await p.evaluate(() => document.querySelector('.pliego').scrollTo(0, 0)); await toca('[data-a=otraCosa]'); await p.fill('#bq', 'cargadores tipo c 6 a 35'); await pausa(p); await revisar(p, '185-otra'); assert.match(await p.textContent('#br'), /× 6\s*Q210/); await cierra(p);
+  // "ma" en la lista muestra a varios: Apuntar pregunta cuál y no abre a un "Ma" nuevo
+  for (const n of ['Doña Marta pan 5', 'Doña María de los Ángeles pan 5']) { await di(p, n); await ap(p); await pausa(p); }
+  for (const q of ['ma', 'doña']) { await di(p, q); await revisar(p, '186-cual-' + q.length); assert.equal(await p.locator('.p-cual [data-a=elige]').count(), 2); await cierra(p); }
+  await di(p, 'marta pago 2'); await revisar(p, '187-marta'); assert.match(await T(), /Doña Marta/); assert.doesNotMatch(await T(), /María/); await ap(p); await pausa(p); assert.equal((await db()).movs.at(-1).tipo, 'pago');
+  // cosas largas que empiezan igual se distinguen en los cuadros, y la pregunta del cuaderno no bota lo escrito
+  for (const n of ['Santa Rosa', 'Cuilapa']) { await toca('#lista button:has-text("Tono")'); await toca('[data-a=otraCosa]'); await p.fill('#bq', `Carta para la Municipalidad de ${n} 15`); await toca('#br [data-a=traeN]'); await toca('[data-a=llevaSi]'); }
+  await toca('#lista button:has-text("Tono")'); await revisar(p, '188-cartas'); assert.match(await p.textContent('.est'), /Santa Rosa/); assert.match(await p.textContent('.est'), /Cuilapa/); await cierra(p);
+  await toca('[data-a=ajustes]'); await toca('.pliego [data-a=pasar]'); await p.fill('[data-l="0"][data-c=n]', 'Licenciado Paz'); await p.fill('[data-l="0"][data-c=q]', '1,500'); await toca('[data-a=agregar]'); await revisar(p, '189-paso'); await toca('.pliego [data-a=cerrar]'); assert.match(await T(), /Todavía no se ha agregado/); await toca('[data-a=agregar]'); await toca('[data-a=paganT][data-i=nose]'); assert.ok((await db()).clientes.some(c => c.nombre === 'Licenciado Paz'));
+  await p.close(); }
+
 await b.close(); srv.close(); console.log(fallas.length ? 'FALLAS\n' + [...new Set(fallas)].join('\n') : 'todo bien'); process.exit(fallas.length ? 1 : 0);

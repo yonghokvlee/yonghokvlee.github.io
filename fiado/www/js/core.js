@@ -36,7 +36,7 @@ export function tocaHoy(db, ahora = Date.now()) {
   const h = hoy0(new Date(ahora)), S = saldos(db), out = [];
   for (const c of db.clientes) {
     if (!(S[c.id] > 0)) continue;
-    if (db.movs.some(m => m.cid === c.id && m.tipo === 'pago' && !m.anulado && m.t >= h)) continue; // hoy ya pagó algo
+    if (db.movs.some(m => m.cid === c.id && m.tipo === 'pago' && !m.ajuste && !m.anulado && m.t >= h)) continue; // hoy ya pagó algo
     const desde = debeDesde(db, c.id), dias = Math.round((h - hoy0(new Date(desde))) / DIA), aviso = c.aviso || 0;
     if (c.promesa) { if (hoy0(new Date(c.promesa)) > h) continue; if (aviso < hoy0(new Date(c.promesa)) || ahora - aviso > OTRA * DIA) { out.push({ c, s: S[c.id], por: hoy0(new Date(c.promesa)) < h ? 'promesaV' : 'promesa', dias, f: c.promesa }); } continue; }
     // Pasó su día de pago y no ha pagado: sigue en la lista, como atrasado, hasta que pague
@@ -85,9 +85,11 @@ const saludo = d => d.getHours() < 12 ? 'Buenos días' : d.getHours() < 19 ? 'Bu
 export const trato = n => /^(?:(la|el|los|las)\s|(hij[oa]|espos[oa]|mam[aá]|pap[aá]|niet[oa]|herman[oa]|suegr[oa]|cuñad[oa]|sobrin[oa]|prim[oa]|vecin[oa]|muchach[oa]|yerno|nuera|se[ñn]ora)\s+del?\s)/i.test(n) ? '' : n.replace(/\s+(la|el)\s+.*$/i, '').trim();
 const firma = db => db.tienda ? `Le saludamos de ${db.tienda}.` : '';
 // Tono según cuántas veces ya se le escribió desde su último pago.
+// Lo que va entre paréntesis es una seña para el dueño: al cliente no se le manda
+const seña = n => n.replace(/\s*\([^)]*\)?/g, '').trim() || n;
 export function mensaje(db, c, cual, ahora = Date.now()) {
-  const d = new Date(ahora), Q = dinero(saldo(db, c.id)), i = `${saludo(d)}${trato(c.nombre) ? ', ' + trato(c.nombre) : ''}. ${firma(db)}`.trim();
-  if (cual === 'recibo') { const p = movsDe(db, c.id).filter(m => m.tipo === 'pago').at(-1), s = saldo(db, c.id); return `${i} Recibí su pago de ${dinero(p ? p.c : 0)}. ${s > 0 ? `Le quedan pendientes ${Q}.` : 'Su cuenta queda en cero.'} ¡Muchas gracias!`; }
+  const d = new Date(ahora), Q = dinero(saldo(db, c.id)), i = `${saludo(d)}${trato(seña(c.nombre)) ? ', ' + trato(seña(c.nombre)) : ''}. ${firma(db)}`.trim();
+  if (cual === 'recibo') { const p = movsDe(db, c.id).filter(m => m.tipo === 'pago' && !m.ajuste).at(-1), s = saldo(db, c.id); return `${i} Recibí su pago de ${dinero(p ? p.c : 0)}. ${s > 0 ? `Le quedan pendientes ${Q}.` : 'Su cuenta queda en cero.'} ¡Muchas gracias!`; }
   if (cual === 'cuenta') { const M = movsDe(db, c.id).slice(-8); return `${i} Le comparto su cuenta:\n${M.map(m => `${fechaCorta(m.t)}  ${m.tipo === 'fio' ? (m.nota || 'Fiado') : 'Su pago'}  ${m.tipo === 'fio' ? '' : '-'}${dinero(m.c)}`).join('\n')}\nTotal: ${Q}`; }
   const n = cual ?? Math.min(c.avisos || 0, 2);
   if (n === 0 && c.promesa && hoy0(new Date(c.promesa)) < hoy0(d)) return `${i} Habíamos quedado para el ${fechaCorta(c.promesa)} con su cuenta de ${Q}. ¿Será que puede pasar estos días? ¡Muchas gracias!`;
@@ -138,7 +140,7 @@ export function leerRespaldo(txt) {
 // Lo más bonito que pasó hoy, siempre cierto: quién quedó en cero, si entró más de lo que se fió, o que nada quedó sin apuntar.
 export function frase(db, ahora = Date.now()) {
   const h = hoy0(new Date(ahora)), S = saldos(db), r = resumen(db, ahora), hoy = db.movs.filter(m => !m.anulado && m.t >= h);
-  const cero = [...new Set(hoy.filter(m => m.tipo === 'pago').map(m => m.cid))].filter(i => !S[i]).map(i => db.clientes.find(c => c.id === i)?.nombre).filter(Boolean);
+  const cero = [...new Set(hoy.filter(m => m.tipo === 'pago' && !m.ajuste).map(m => m.cid))].filter(i => !S[i]).map(i => db.clientes.find(c => c.id === i)?.nombre).filter(Boolean);
   if (cero.length === 1) return ['frCero', { n: cero[0] }];
   if (cero.length) return ['frCeros', { n: cero.length }];
   if (r.cobro > r.fio) return ['frMas', {}];
@@ -157,7 +159,7 @@ export function sueleTardar(db, cid) {
 }
 // Lo apuntado un día, y el día anterior o siguiente en que se apuntó algo
 export const delDia = (db, d) => db.movs.filter(m => !m.anulado && !m.inicial && hoy0(new Date(m.t)) === d).sort((a, b) => b.t - a.t);
-export const otroDia = (db, d, k) => { let x = 0; for (const m of db.movs) { if (m.anulado || m.inicial) continue; const y = hoy0(new Date(m.t)); if (k < 0 ? y < d && y > x : y > d && (!x || y < x)) x = y; } return x; };
+export const otroDia = (db, d, k) => { let x = 0; for (const m of [...db.movs, ...(db.idos || [])]) { if (m.anulado || m.inicial) continue; const y = hoy0(new Date(m.t)); if (k < 0 ? y < d && y > x : y > d && (!x || y < x)) x = y; } return x; };
 export const deHoy = (db, ahora = Date.now()) => db.movs.filter(m => !m.anulado && !m.inicial && m.t >= hoy0(new Date(ahora))).sort((a, b) => b.t - a.t);
 // Lo que le debían al terminar cada una de las últimas 8 semanas; la última es hoy.
 export function semanas(db, ahora = Date.now()) {

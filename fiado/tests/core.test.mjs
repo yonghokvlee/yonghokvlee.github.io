@@ -68,3 +68,4 @@ test('apellido mal oído con dos clientes del mismo nombre: pregunta', () => {
   const r = entender('ana chic cubeta de huevos 95', C); assert.equal(r.cliente, null); assert.equal(r.opciones.length, 2);
   assert.equal(entender('ana huevos 95', C).cliente.id, 'a'); assert.equal(entender('ana choc huevos 95', C).cliente.id, 'b');
 });
+test('corregir el saldo hoy no saca a nadie de los cobros de hoy, pagar algo sí', () => { const h = new Date(2026, 11, 27, 10).getTime(), D = 864e5, mk = x => ({ clientes: [{ id: 'a', nombre: 'Yoli', paga: 'quincena' }], movs: [{ id: '1', cid: 'a', tipo: 'fio', c: 10500, t: h - 40 * D }, { id: '2', cid: 'a', tipo: 'pago', c: 500, t: h, ...x }] }); assert.equal(K.tocaHoy(mk({ ajuste: true, inicial: true }), h).length, 1); assert.equal(K.tocaHoy(mk({}), h).length, 0); });

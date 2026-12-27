@@ -65,10 +65,13 @@ export function oirVoz(V, clientes, idioma = 'es', memoria = () => 0, hoy = new 
   return x;
 }
 // "Detergente de tres" cuando siempre costó 13, o "3 cocas" leído como Q1 cada una: se enseña el precio de siempre junto al nuevo
+const leeFin = t => { const m = /(\d+)(?:[.,](\d{1,2}))?$/.exec(t.replace(/(\d)[.,](?=\d{3}(?!\d))/g, '$1')); return m ? +m[1] * 100 + (m[2] ? +m[2].padEnd(2, '0') : 0) : 0; };
 export function precioRaro(x, memoria) {
   // "45,50 pan": una sola cosa que la tienda ya vende a otro precio; se apunta así, pero no cambia el de siempre
   for (const r of x.R || []) if (r.tipo === 'fio' && !r.items && r.centavos && r.concepto && !/[\d,]|\s(y|and)\s/.test(r.concepto) && memoria(r.concepto)) r.items = [{ n: r.concepto, q: 1, c: r.centavos, p: r.concepto }];
   for (const r of x.R || []) if (r.tipo === 'fio') for (const y of r.items || []) { const m = y.p && y.c && !y.m ? memoria(y.p) : 0; if (m && Math.round(y.u || y.c / (y.q || 1)) !== m) y.antes = m; }
+  // "3 panes y 1 leche 9": el 9 puede ser todo o solo la leche; se enseñan los dos totales
+  for (const r of x.R || []) { const I = r.items || [], z = I.at(-1); if (r.otro || r.tipo !== 'fio' || I.length < 2 || !z.c || z.u || (z.q || 1) !== 1 || memoria(z.p || z.n) || !I.slice(0, -1).every(y => y.c && memoria(y.p || y.n)) || r.centavos <= z.c || !/\p{L}{3}\s+[\d.,]+$/u.test(r.texto || '') || /\s(?:son|total|por|todo|serían)\s+[\d.,]+$/i.test(r.texto) || I.reduce((a, y) => a + y.c, 0) !== r.centavos || leeFin(r.texto) !== r.centavos) continue; const J = [...I.slice(0, -1), { ...z, c: r.centavos }]; r.otro = { centavos: J.reduce((a, y) => a + y.c, 0), items: J }; }
   for (const r of x.R || []) { if (r.otro || r.tipo !== 'fio') continue; for (const [i, y] of (r.items || []).entries()) { const m = y.p && y.c && !y.m ? memoria(y.p) : 0, u = y.u || y.c / (y.q || 1); if (!m || u / m < 1.6 && u / m > .62) continue; const I = r.items.map((z, k) => { if (k !== i) return z; const { j, a, antes, ...q } = z; return { ...q, c: Math.round(m * (z.q || 1)), ...(z.u || z.q > 1 ? { u: m } : {}) }; }); r.otro = { centavos: I.reduce((a, z) => a + z.c, 0), items: I, ant: y.n.replace(/^(?:un|una|\d+)\s+/i, ''), u: m, dice: Math.round(u), seria: I.reduce((a, z) => a + z.c, 0) }; break; } }
   return x;
 }
