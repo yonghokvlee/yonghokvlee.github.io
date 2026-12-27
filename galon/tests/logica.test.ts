@@ -159,3 +159,6 @@ test('al cambiar el día de una nota, lo usual es el de ese día', () => {
   const x = { id: 1, f: '2026-12-23', comb: 0 as const, mun: 'Guatemala', precio: 29.88, gal: 0, justo: 28.49 }, r = usualAl(real, x, '2026-11-21');
   assert.ok(r > 30.5 && r < 32.5, String(r)); assert.equal(usualAl(real, { ...x, f: '2026-11-21', justo: r }, '2026-12-23'), 28.49); assert.equal(usualAl(real, { ...x, justo: 0 }, '2026-11-21'), 0);
 });
+test('la capital aparece con cualquiera de los nombres que muestra la app', () => {
+  for (const n of ['Ciudad de Guatemala', 'Guatemala City', 'guatemala', 'capital', '과테말라', '과테말라시티', '과테말라 시티', '수도']) assert.deepEqual(buscar(real, n)[0], { dep: 'Guatemala', mun: 'Guatemala' }, n);
+});

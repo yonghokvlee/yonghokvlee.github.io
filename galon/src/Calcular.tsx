@@ -1,13 +1,11 @@
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
-import { Enlace, Opciones, T } from './base';
+import { Enlace, Opciones, T, todo } from './base';
 import { galonDe, limpio, montoDe, rindeDe, type Prefs } from './datos';
 import { fecha, numero, plata, q, veredicto, type Comb, type Datos } from './logica';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
-// Al tocar otra vez el campo se vuelve a seleccionar todo: si no, lo nuevo quedaba pegado a lo de antes
-const todo = (c: unknown, n: number) => { const y = c as { select?: () => void; setSelection?: (a: number, b: number) => void } | null; if (y?.select) y.select(); else y?.setSelection?.(0, n); };
 const Campo = ({ id, rotulo, antes, despues, valor, poner, alSalir }: { alSalir?: () => void;  id: string; rotulo: string; antes?: string; despues?: string; valor: string; poner: (x: string) => void }) => { const caja = useRef<TextInputInstance>(null); return <Pressable accessible={false} tabIndex={-1} onPress={() => caja.current?.focus()} style={s.campo}>
   <T style={{ flex: 1 }}>{rotulo}</T>
   <View style={s.caja}>{antes && <T style={s.unidad}>{antes}</T>}

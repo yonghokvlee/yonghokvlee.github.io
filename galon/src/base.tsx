@@ -19,6 +19,10 @@ const TRAZOS = { abajo: 'M6 9L12 15L18 9', derecha: 'M9 6L15 12L9 18',
   precios: 'M20 20H4V4M4 16.5L12 9L15 12L19.5 7.5',
   calcular: 'M1 21V3C1 1.89543 1.89543 1 3 1H21C22.1046 1 23 1.89543 23 3V21C23 22.1046 22.1046 23 21 23H3C1.89543 23 1 22.1046 1 21ZM15 7L17 7H19M15 15.5H17L19 15.5M15 18.5H17H19M5 7H7M9 7H7M7 7V5M7 7V9M5.58609 18.4142L7.0003 17M8.41452 15.5858L7.0003 17M7.0003 17L5.58609 15.5858M7.0003 17L8.41452 18.4142',
   cargas: 'M8 14L16 14M8 10L10 10M8 18L12 18M10 3H6C4.89543 3 4 3.89543 4 5V20C4 21.1046 4.89543 22 6 22H18C19.1046 22 20 21.1046 20 20V5C20 3.89543 19.1046 3 18 3H14.5M10 3V1M10 3V5' };
+// Al tocar otra vez el campo se vuelve a seleccionar todo: si no, lo nuevo quedaba pegado a lo de antes
+type Elegible = { select?: () => void; value?: string; setSelection?: (a: number, b: number) => void } | null;
+/** El navegador a veces suelta la selección justo después del toque: se repite, salvo que ya haya empezado a escribir. */
+export const todo = (c: unknown, n: number) => { const y = c as Elegible; if (!y?.select) { y?.setSelection?.(0, n); return; } const v = y.value; y.select(); setTimeout(() => { if (y.value === v) y.select!(); }, 0); };
 export const Icono = ({ de, color = C.tinta, tam = 24 }: { de: keyof typeof TRAZOS; color?: string; tam?: number }) => <Svg width={tam} height={tam} viewBox="0 0 24 24"><Path d={TRAZOS[de]} stroke={color} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>;
 export const Flecha = ({ sube, color }: { sube: boolean; color: string }) => <Svg width={20} height={18} viewBox="0 0 20 18"><Path d={sube ? 'M10 1 L19 17 H1 Z' : 'M10 17 L1 1 H19 Z'} fill={color} /></Svg>;
 

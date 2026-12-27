@@ -179,7 +179,7 @@ export const sinTilde = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036
 /** Nombres que la gente usa y que no aparecen en la lista oficial. */
 const APODOS: Record<string, string> = {
   'Quetzaltenango/Quetzaltenango': 'xela xelaju', 'Huehuetenango/Huehuetenango': 'huehue', 'Retalhuleu/Retalhuleu': 'reu', 'Escuintla/San José': 'puerto san jose',
-  'Quiché/Santo Tomás Chichicastenango': 'chichi', 'Guatemala/Guatemala': 'ciudad capital zona', 'Petén/Flores': 'santa elena', 'Suchitepéquez/Mazatenango': 'mazate', 'Escuintla/Santa Lucía Cotzumalguapa': 'santa lucia cotz',
+  'Quiché/Santo Tomás Chichicastenango': 'chichi', 'Guatemala/Guatemala': 'ciudad de guatemala city capital zona 과테말라시티 과테말라 시티 수도', 'Petén/Flores': 'santa elena', 'Suchitepéquez/Mazatenango': 'mazate', 'Escuintla/Santa Lucía Cotzumalguapa': 'santa lucia cotz',
 };
 /** Sin tildes, espacios ni letras dobles: «puerto barios» y «villanueva» también encuentran. */
 const llana = (s: string) => sinTilde(s).replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');
@@ -189,7 +189,7 @@ const casi = (a: string, b: string) => { let i = 0, j = 0; while (i < a.length &
 export function buscar(d: Datos, texto: string): Lugar[] {
   const k = sinTilde(texto.trim());
   const todos = Object.entries(d.referencia.municipios).flatMap(([dep, ms]) => ms.map((m) => ({ dep, mun: m[0] })));
-  const puntos = (x: Lugar) => (sinTilde(x.mun).startsWith(k) ? 0 : (APODOS[`${x.dep}/${x.mun}`] ?? '').includes(k) ? 1 : sinTilde(`${x.mun} ${x.dep}`).includes(k) ? 2 : 3);
+  const puntos = (x: Lugar) => (sinTilde(x.mun).startsWith(k) ? 0 : sinTilde(APODOS[`${x.dep}/${x.mun}`] ?? '').includes(k) ? 1 : sinTilde(`${x.mun} ${x.dep}`).includes(k) ? 2 : 3);
   const bien = todos.map((x) => ({ x, n: k ? puntos(x) : 0 })).filter((y) => y.n < 3).sort((a, b) => a.n - b.n).map((y) => y.x), l = llana(k);
   if (bien.length || l.length < 4) return bien;
   const parecidos = todos.filter((x) => llana(x.mun).includes(l));
