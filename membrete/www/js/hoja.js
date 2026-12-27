@@ -19,7 +19,7 @@ const mideTramo = (s, f, z) => { const c = ctx(); c.font = `100px ${familia(f)}`
 export const medir = (s, f, z) => tramos(s, f).reduce((a, t) => a + mideTramo(t.s, t.f, z), 0);
 export async function cargar(txt = '') { const co = tramos(txt, 'R').some(t => t.f === 'KR'); await Promise.all(['R', 'S', 'TN', 'T1', 'T2', 'T3', ...(co ? ['KR', 'KS'] : [])].map(f => document.fonts.load(`16px ${familia(f)}`, f[0] === 'K' ? '가' : 'a'))); }
 // Lo que dice debajo de un renglón opcional: cuánto sería el total con él. Cuando el cliente ya eligió, solo que no se suma
-export function opcional(d, l) { const L = HOJA[d.idioma], x = l.p == null || l.vez === undefined || d.elige || d.reci ? 0 : plata(conEste(d, d.lineas.indexOf(l)), d.mon); const u = x && l === d.lineas.filter(y => y.op && y.p != null).at(-1) ? conTodo(d) : 0; return (!x ? L.opc : l.vez && d.lineas.some(y => y.d === l.vez && !y.op) ? L.opcVez(l.vez, x) : L.opcMas(x)) + (u ? `. ${L.opcTodo(plata(u, d.mon))}` : ''); }
+export function opcional(d, l) { const L = HOJA[d.idioma], x = l.p == null || l.vez === undefined || d.elige || d.reci ? 0 : plata(conEste(d, d.lineas.indexOf(l)), d.mon); const u = x && l === d.lineas.filter(y => y.op && y.p != null).at(-1) ? conTodo(d) : 0; return (!x ? L.opc : l.vez && d.lineas.some(y => y.d === l.vez && !y.op) ? L.opcVez(l.vez, x) : L.opcMas(x)) + (x && +d.c?.ant > 0 && +d.c.ant < 100 ? L.antDe(plata(entero(Math.round(conEste(d, d.lineas.indexOf(l)) * +d.c.ant / 100), d.mon), d.mon)) : '') + (u ? `. ${L.opcTodo(plata(u, d.mon))}` : ''); }
 function partir(s, f, z, w) {
   const o = [];
   for (const par of String(s).split('\n')) {
