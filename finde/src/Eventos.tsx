@@ -47,14 +47,14 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
       <Ficha testID="por-lugar" texto={t.porLugar} activa={centros} onPress={() => alCambiar({ centros: true })} />
       <Ficha testID="eventos-gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />
     </View>
-    {centros ? null : <View style={{ marginTop: 12 }}><TiraDias id="ev-dia" hoy={hoy} elegido={elegido} todos={() => alCambiar({ dia: null })} alElegir={(dia) => alCambiar({ dia })} i={i} t={t} /></View>}
+    <View style={{ marginTop: 12 }}><TiraDias id="ev-dia" hoy={hoy} elegido={elegido} todos={() => alCambiar({ dia: null })} alElegir={(dia) => alCambiar({ dia })} i={i} t={t} /></View>
     {vieja ? <View style={{ marginTop: 14 }}><Vieja f={vieja} hoy={hoy} i={i} t={t} /></View> : null}
-    {centros ? <View style={{ marginTop: 8 }}>{porCentro(eventos, prefs, hoy, ahora).sort((a, b) => +!a.planes.length - +!b.planes.length).map((x) => {
+    {centros ? <View style={{ marginTop: 8 }}>{porCentro(vieja && elegido ? eventos.filter((e) => e.fijo) : eventos, prefs, hoy, ahora, elegido).sort((a, b) => +!a.planes.length - +!b.planes.length).map((x) => {
       const si = abierto === x.nombre, suyos = x.planes.filter((p) => paraEllos(p.evento)), otros = x.planes.filter((p) => !paraEllos(p.evento)), r = rutas(`${x.nombre}, ${x.zona}`), rep = repetidas(x.planes.map((p) => p.evento));
       return <View key={x.nombre} testID={`centro-${x.nombre}`} style={s.centro}>
         <Pressable testID={`abrir-centro-${x.nombre}`} accessibilityRole="button" aria-expanded={si} accessibilityState={{ expanded: si }} onPress={() => setAbierto(si ? '' : x.nombre)} style={s.cabeza}>
           <View style={{ flex: 1 }}><T style={s.nombre}>{x.nombre}</T><T style={s.chico}>{x.zona}{x.lejos ? ` · ≈${Math.round(x.lejos)} km` : ''}</T></View>
-          <T style={[s.chico, suyos.length ? s.cuantos : null, { flexShrink: 1, textAlign: 'right' }]}>{!suyos.length && otros.length ? t.mayores(otros.length) : !x.planes.length && x.otraEdad ? t.nadaEdad : !x.planes.length && prefs.gratis ? t.nadaGratis : t.nPlanes(suyos.length)}</T><T style={{ width: 14, textAlign: 'center' }}>{si ? '−' : '+'}</T>
+          <T style={[s.chico, suyos.length ? s.cuantos : null, { flexShrink: 1, textAlign: 'right' }]}>{!suyos.length && otros.length ? t.mayores(otros.length) : !x.planes.length && x.otraEdad ? t.nadaEdad : !x.planes.length && x.dePago ? t.dePago(x.dePago) : t.nPlanes(suyos.length)}</T><T style={{ width: 14, textAlign: 'center' }}>{si ? '−' : '+'}</T>
         </Pressable>
         {si ? <View style={{ paddingBottom: 8 }}>
           <View style={[s.fila, { marginBottom: 16 }]}>

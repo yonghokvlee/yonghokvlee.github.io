@@ -90,7 +90,7 @@ export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   const quedan = eventos.filter((e) => !(c.fuera?.[e.id] && c.fuera[e.id] >= c.fecha)).map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c)), van: Plan[] = [];
   const conHistoria = Object.keys(c.vistos ?? {}).some((d) => d < c.fecha), nuevo = (x: Plan) => conHistoria && !visto(x.evento.id, c);
   // De lo cercano y sin dudas que todavía no ha salido, primero lo que menos le queda grande.
-  const minimo = Math.min(9, ...quedan.filter((x) => !repetido(x, c) && dudas(x, c) < 12).map((x) => sobra(x.evento, c))), sobran = quedan.filter((x) => !sobra(x.evento, c) && !repetido(x, c)).length;
+  const minimo = Math.min(9, ...quedan.filter((x) => dudas(x, c) < 12).map((x) => sobra(x.evento, c))), sobran = quedan.filter((x) => !sobra(x.evento, c) && !repetido(x, c)).length;
   while (van.length < cuantos && quedan.length) {
     const ya = van.some(nuevo), ultimo = van.length === cuantos - 1;
     // Lo que ya se les mostró hoy se queda mientras todavía sirva.

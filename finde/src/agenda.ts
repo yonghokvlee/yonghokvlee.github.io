@@ -18,15 +18,18 @@ export function siguiente(e: Evento, c: Contexto): Plan & { fecha: string } | nu
 const contexto = (p: Perfil, hoy: string, ahora: number): Contexto => ({ edad: p.edad, edades: p.edades, zona: p.zona, gratis: p.gratis, siesta: null, hoy, ahora, fecha: hoy, lluvia: false, lista: true });
 /** Lo que le queda grande al peque va después de lo que ya es para su edad. */
 export const grande = (e: Evento, p: Perfil) => (p.edad === null ? 0 : Math.max(0, desdeEdad(e) - p.edad));
-/** Le sirve a alguno de los niños, o le falta menos de dos años al menor. Lo demás se ve aparte, al final. */
-export const paraEllos = (e: Evento, p: Perfil) => { const v = p.edades?.length ? p.edades : p.edad === null ? [] : [p.edad]; return !v.length || ((!e.edad || v.some((n) => n >= e.edad![0] && n <= e.edad![1])) && (desdeEdad(e) <= Math.max(...v) || grande(e, p) < 2)); };
+/** Le sirve a alguno de los niños. Lo demás se ve aparte, al final. Con un bebé cuenta también lo que va desde un año. */
+export const paraEllos = (e: Evento, p: Perfil) => { const v = p.edades?.length ? p.edades : p.edad === null ? [] : [p.edad]; return !v.length || ((!e.edad || v.some((n) => n >= e.edad![0] && n <= e.edad![1])) && desdeEdad(e) <= Math.max(1, ...v)); };
+/** El orden dentro de un mismo día: lo que ya es para su edad, lo que dice la hora y lo que queda más a mano. */
+const enElDia = (p: Perfil) => (a: Plan, b: Plan) => grande(a.evento, p) - grande(b.evento, p) || +!a.periodo.de - +!b.periodo.de || tramo(a) - tramo(b) || (a.periodo.de ?? '').localeCompare(b.periodo.de ?? '') || (a.lejos ?? 0) - (b.lejos ?? 0) || a.evento.id.localeCompare(b.evento.id);
+const tramo = ({ lejos: k = 0 }: Plan) => (k <= 6 ? 0 : k <= 14 ? 1 : 2);
 /** Todos los eventos con fecha, del más próximo al más lejano. Los lugares que abren todo el año no entran. */
 export function porVenir(eventos: Evento[], p: Perfil, hoy: string, ahora: number): Agendado[] {
   const c = contexto(p, hoy, ahora);
   return eventos.filter((e) => !deSiempre(e)).flatMap((e) => {
     const x = siguiente(e, c);
     return x ? [{ fecha: x.fecha, plan: x, largo: diasEntre(x.fecha, fin(e)) > 4 }] : [];
-  }).sort((a, b) => a.fecha.localeCompare(b.fecha) || grande(a.plan.evento, p) - grande(b.plan.evento, p) || (a.plan.periodo.de ?? '99').localeCompare(b.plan.periodo.de ?? '99') || a.plan.evento.id.localeCompare(b.plan.evento.id));
+  }).sort((a, b) => a.fecha.localeCompare(b.fecha) || enElDia(p)(a.plan, b.plan));
 }
 
 /** Lugares que abren todo el año, del más cercano al más lejano. Así la lista nunca queda vacía entre un evento y otro. */
@@ -36,7 +39,7 @@ export function lugares(eventos: Evento[], p: Perfil, hoy: string, ahora: number
 }
 /** Todo lo de un día: lo que solo es entonces, lo de varios días que también está abierto y los lugares de siempre. */
 export function deUnDia(eventos: Evento[], p: Perfil, fecha: string, hoy: string, ahora: number): { conFecha: Plan[]; varios: Plan[]; siempre: Plan[] } {
-  const c = { ...contexto(p, hoy, ahora), fecha }, todos = eventos.flatMap((e) => evaluar(e, c) ?? []).sort((a, b) => grande(a.evento, p) - grande(b.evento, p) || (a.periodo.de ?? '99').localeCompare(b.periodo.de ?? '99') || (a.lejos ?? 0) - (b.lejos ?? 0) || a.evento.id.localeCompare(b.evento.id)), largo = (e: Evento) => diasEntre(proxima(e, hoy) ?? fecha, fin(e)) > 4;
+  const c = { ...contexto(p, hoy, ahora), fecha }, todos = eventos.flatMap((e) => evaluar(e, c) ?? []).sort(enElDia(p)), largo = (e: Evento) => diasEntre(proxima(e, hoy) ?? fecha, fin(e)) > 4;
   return { conFecha: todos.filter((x) => !deSiempre(x.evento) && !largo(x.evento)), varios: todos.filter((x) => !deSiempre(x.evento) && largo(x.evento)), siempre: todos.filter((x) => deSiempre(x.evento)).sort((a, b) => grande(a.evento, p) - grande(b.evento, p) || (a.lejos ?? 0) - (b.lejos ?? 0)) };
 }
 /** Centros comerciales. El Instagram es el que enlaza el sitio oficial de cada uno; sin ese enlace no se pone. */
@@ -55,8 +58,8 @@ export const CENTROS: { nombre: string; zona: string; en: RegExp; instagram?: st
   { nombre: 'Spazio', zona: 'Zona 15', en: /Spazio/ },
 ];
 /** Lo que hay en cada centro comercial, con juegos fijos incluidos. Primero los que quedan más cerca. */
-export function porCentro(eventos: Evento[], p: Perfil, hoy: string, ahora: number) {
-  const c = contexto(p, hoy, ahora);
-  return CENTROS.map((x) => ({ ...x, otraEdad: p.edad !== null && eventos.some((e) => x.en.test(e.lugar) && siguiente(e, { ...c, edad: null, edades: [] })), lejos: p.zona ? km(p.zona, x.zona) : null, planes: eventos.filter((e) => x.en.test(e.lugar)).flatMap((e) => siguiente(e, c) ?? []).sort((a, b) => a.fecha.localeCompare(b.fecha) || +!!a.evento.fijo - +!!b.evento.fijo) }))
+export function porCentro(eventos: Evento[], p: Perfil, hoy: string, ahora: number, /** Solo lo que abre este día. */ dia: string | null = null) {
+  const c = contexto(p, hoy, ahora), cual = (e: Evento, x = c) => { if (!dia) return siguiente(e, x); const v = evaluar(e, { ...x, fecha: dia }); return v && { ...v, fecha: dia }; };
+  return CENTROS.map((x) => ({ ...x, dePago: p.gratis ? eventos.filter((e) => x.en.test(e.lugar) && cual(e, { ...c, gratis: false })).length : 0, otraEdad: p.edad !== null && eventos.some((e) => x.en.test(e.lugar) && cual(e, { ...c, edad: null, edades: [] })), lejos: p.zona ? km(p.zona, x.zona) : null, planes: eventos.filter((e) => x.en.test(e.lugar)).flatMap((e) => cual(e) ?? []).sort((a, b) => a.fecha.localeCompare(b.fecha) || +!!a.evento.fijo - +!!b.evento.fijo) }))
     .filter((x) => x.planes.length || x.instagram).sort((a, b) => (a.lejos ?? 0) - (b.lejos ?? 0) || b.planes.length - a.planes.length);
 }

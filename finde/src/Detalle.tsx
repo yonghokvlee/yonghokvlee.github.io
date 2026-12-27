@@ -6,7 +6,7 @@ import { calendario } from './calendario';
 import { CONTACTO } from './config';
 import type { Plan } from './elegir';
 import { Foto } from './Foto';
-import { desdeEdad, familia, notaDe, seguro, porConfirmar, sinRevisar, type Evento, type Idioma, notaVieja } from './logica';
+import { familia, notaDe, seguro, porConfirmar, sinRevisar, type Evento, type Idioma, notaVieja } from './logica';
 import { DEL_LUGAR } from './lugares';
 import { C, F, fotoDe } from './tema';
 import { fechaCorta, fechaLarga, horario, mesAnio, precioDe, type Textos } from './textos';
@@ -29,7 +29,7 @@ export function Detalle({ plan, fecha, hoy, edades, i, t, guardado, alGuardar, a
   const nota = notaDe(e, hoy, p), viejo = [notaVieja(e, hoy) ? t.deEl(mesAnio(e.publicado!, i)) : '', sinRevisar(e, hoy) ? t.viejo(fechaCorta(e.verificado, i, hoy)) : ''].filter(Boolean), dudas = viejo.length ? viejo.join(' ') : porConfirmar(e, hoy, p) ? `${t.confirma}.` : '', alerta = [dudas, nota?.[i]].filter(Boolean).join(' ');
   const paraQuien = e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : e.ideal ? t.creemos(...e.ideal) : t.edadNo, costo = [precio, e.previa ? t.previa : ''].filter(Boolean).join(' · ');
   const avisa = e.fijo && (nota?.[i].length ?? 0) > 120 ? dudas : alerta; // de un lugar de siempre, solo las notas cortas: el mensaje se lee de un vistazo
-  const mensaje = `${e.titulo[i]}\n${fechaLarga(fecha, i)}\n${[hora, sigue].filter(Boolean).join(' · ')}\n${sitio}\n${r.maps}\n${costo}\n${e.edad || desdeEdad(e) ? `${e.edad ? `${t.edad}: ${paraQuien}` : paraQuien.split('. ')[0]}\n` : ''}${avisa ? `${avisa}\n` : ''}${e.fuente.url}\n${t.visto}`;
+  const mensaje = `${e.titulo[i]}\n${fechaLarga(fecha, i)}\n${[hora, sigue].filter(Boolean).join(' · ')}\n${sitio}\n${r.maps}\n${costo}\n${e.edad || e.ideal ? `${e.edad ? `${t.edad}: ${paraQuien}` : paraQuien.split('. ')[0]}\n` : ''}${avisa ? `${avisa}\n` : ''}${e.fuente.url}\n${t.visto}`;
   const datos: [string, string][] = [[t.cuando, [`${fechaLarga(fecha, i)}`, hora, sigue].filter(Boolean).join('\n')], [t.donde, `${sitio}${plan.lejos ? ` · ${t.recta(plan.lejos)}` : ''}`], [t.precio, precio], [t.edad, paraQuien], [t.fuente, `${e.fuente.nombre} · ${t.revisado(fechaCorta(e.verificado, i, hoy))}`]];
   const foto = fotoDe(e), hay = !!(foto || e.imagen);
   return <Hoja visible cerrar={cerrar} etiqueta={t.cerrar} testID={`detalle-${e.id}`}>
@@ -57,8 +57,8 @@ export function Detalle({ plan, fecha, hoy, edades, i, t, guardado, alGuardar, a
             {e.reserva ? <Boton renglon texto={t.reservar} url={e.reserva} /> : null}
             {CONTACTO ? <Boton renglon texto={t.reportar} url={CONTACTO} /> : null}
           </View>
-          {apartado ? <View testID="apartado" style={{ marginTop: 14 }}><T>{t.apartado}</T><Boton testID={`devolver-${e.id}`} texto={t.deVuelta} onPress={() => aparta(0)} /></View>
-            : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>{e.fijo || e.cuando.some((x) => x.desde <= hoy) ? <Ficha testID={`fuimos-${e.id}`} texto={t.fuimos} activa={false} onPress={() => aparta(60)} /> : null}<Ficha testID={`nova-${e.id}`} texto={t.noVa} activa={false} onPress={() => aparta(365)} /></View>}
+          {apartado ? <View testID="apartado" style={{ marginTop: 14, alignItems: 'flex-start' }}><T>{t.apartado}</T><Boton testID={`devolver-${e.id}`} texto={t.deVuelta} onPress={() => aparta(0)} /></View>
+            : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>{e.fijo || fecha <= hoy ? <Ficha testID={`fuimos-${e.id}`} texto={t.fuimos} activa={false} onPress={() => aparta(60)} /> : null}<Ficha testID={`nova-${e.id}`} texto={t.noVa} activa={false} onPress={() => aparta(365)} /></View>}
           <View style={{ marginTop: 16 }}><Credito e={e} t={t} /></View>
         </View>
       </ScrollView>

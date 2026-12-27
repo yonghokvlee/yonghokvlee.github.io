@@ -3060,9 +3060,9 @@
       "precio": 0,
       "edad": null,
       "nota": {
-        "es": "Todos los domingos según la Municipalidad en mayo de 2025. Confirmá antes de ir.",
-        "en": "Every Sunday, per the city in May 2025. Check before you go.",
-        "ko": "2025년 5월 시청 안내 기준 매주 일요일이에요. 가기 전에 확인하세요."
+        "es": "Todos los domingos según la Municipalidad en mayo de 2025. No encontramos aviso para las fiestas de fin de año, por eso lo mostramos desde el 10 de enero. Confirmá antes de ir.",
+        "en": "Every Sunday, per the city in May 2025. We found no notice for the year-end holidays, so we list it from January 10. Check before you go.",
+        "ko": "2025년 5월 시청 안내 기준 매주 일요일이에요. 연말연시 안내는 찾지 못해서 1월 10일부터 보여 드려요. 가기 전에 확인하세요."
       },
       "fuente": {
         "nombre": "Municipalidad de Guatemala",
@@ -3172,7 +3172,8 @@
         "es": "Conozcan a los duendes",
         "en": "Meet the elves",
         "ko": "요정들과 만나기"
-      }
+      },
+      "notaHasta": "2026-12-25"
     },
     {
       "id": "iv-santa",
@@ -4453,9 +4454,9 @@
       "precio": 0,
       "edad": null,
       "nota": {
-        "es": "Con guía a las 9:30, 10, 11, 12, 14, 15 y 16 h. Gratis con DPI; extranjeros, Q40.",
-        "en": "Guided at 9:30, 10, 11, 12, 2, 3 and 4. Free with DPI; foreigners Q40.",
-        "ko": "9:30, 10, 11, 12, 14, 15, 16시에 안내와 함께 봐요. DPI가 있으면 무료, 외국인은 Q40."
+        "es": "Solo con guía: a las 9:30, 10, 11, 12, 14 y 15, y el último recorrido empieza a las 16. Gratis con DPI; extranjeros, Q40.",
+        "en": "Guided tours only: 9:30, 10, 11, 12, 2 and 3; the last one starts at 4. Free with DPI; foreigners Q40.",
+        "ko": "안내와 함께만 봐요. 9:30, 10, 11, 12, 14, 15시에 있고 마지막은 16시에 시작해요. DPI가 있으면 무료, 외국인은 Q40."
       },
       "fuente": {
         "nombre": "Ministerio de Cultura y Deportes",
@@ -5144,7 +5145,8 @@
         "en": "rides",
         "ko": "놀이기구"
       },
-      "libreHasta": 2
+      "libreHasta": 3,
+      "porAltura": true
     },
     {
       "verificado": "2026-12-23",
@@ -7050,7 +7052,12 @@
         "url": "https://livinginguatemala.com/es/senderismo/cerro-de-la-cruz/",
         "tipo": "prensa"
       },
-      "publicado": "2026-12-20"
+      "publicado": "2026-12-20",
+      "aparte": {
+        "es": "parqueo (Q10 a Q15)",
+        "en": "parking (Q10–15)",
+        "ko": "주차 (Q10~15)"
+      }
     },
     {
       "verificado": "2026-12-26",

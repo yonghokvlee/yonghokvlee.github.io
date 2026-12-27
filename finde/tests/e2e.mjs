@@ -195,6 +195,15 @@ const casos = {
     const { p } = await abrir({ fecha: '2026-12-29T10:00:00-06:00', prefs: { paso: 3, edad: 1, guardados: ['zoo-aurora'] } }); await p.getByTestId('ver-eventos').click(); await p.getByTestId('por-lugar').click(); await p.getByTestId('abrir-centro-Ciudad Cayalá').click(); assert.match(await p.getByTestId('centro-Ciudad Cayalá').innerText(), /Para más grandes \([2-9]/);
     await p.getByTestId('guardados').click(); await p.getByTestId('abrir-zoo-aurora').click(); await p.getByTestId('fuimos-zoo-aurora').scrollIntoViewIfNeeded(); await p.getByTestId('fuimos-zoo-aurora').click(); await p.getByTestId('devolver-zoo-aurora').click(); await p.getByTestId('apartado').waitFor(); await p.getByTestId('cerrar-detalle').click(); assert.match(await p.getByTestId('evento-zoo-aurora').innerText(), /Ya fueron/);
   },
+  async 'hoy regresa a hoy, y la lista completa se queda como la dejaron'() {
+    const { p } = await abrir(), titulo = () => p.getByTestId('titulo-dia').innerText(); await p.getByTestId('dia-2027-01-02').click(); await p.getByTestId('ver-hoy').click(); assert.match(await titulo(), /Hoy/);
+    await p.getByTestId('dia-2027-01-02').click(); await p.getByTestId('ver-eventos').click(); await p.getByTestId('un-dia').waitFor(); await p.getByTestId('ev-dia-todos').click(); await p.getByTestId('ver-hoy').click(); await p.getByTestId('ver-eventos').click(); assert.equal(await p.getByTestId('un-dia').count(), 0);
+    await p.getByTestId('guardados').click(); await p.getByTestId('a-planes').click(); assert.match(await titulo(), /Hoy/);
+  },
+  async 'por mall respeta el día y lo que cae en la siesta no se propone'() {
+    const { p } = await abrir({ fecha: '2027-01-02T09:30:00-06:00', prefs: { idioma: 'es', edad: 4, zona: 'Zona 10', siesta: '14-16', paso: 3 } }); assert.doesNotMatch(await p.getByTestId('listo').innerText(), /Cuentacuentos en Sophos/);
+    await p.getByTestId('ver-eventos').click(); await p.getByTestId('por-lugar').click(); await p.getByTestId('ev-dia-2027-01-08').click(); await p.getByTestId('abrir-centro-Pradera Concepción').click(); const x = await p.getByTestId('centro-Pradera Concepción').innerText(); assert.match(x, /Vie 8/); assert.doesNotMatch(x, /Abierto hasta/);
+  },
   async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId('perfil').click(); await p.getByTestId(`idioma-${i}`).click(); await p.getByTestId('cerrar-ajustes').click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
 };
 let mal = 0;

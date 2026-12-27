@@ -11,7 +11,7 @@ export type Evento = {
   /** Quetzales por niño. 0 = gratis; null = la fuente no lo publica. */
   precio: number | null;
   /** Lo que paga el adulto que acompaña. Sin este dato no se suma nada. */ adulto?: number;
-  /** Hasta qué edad, sin incluirla, no paga el niño. */ libreHasta?: number;
+  /** Hasta qué edad, sin incluirla, no paga el niño. */ libreHasta?: number; /** El lugar lo mide por altura (menos de 1 m); la edad es nuestro cálculo. */ porAltura?: boolean;
   /** Se entra con una factura de compra de al menos estos quetzales. */ compra?: number;
   /** Edades que publica la fuente; null = no lo publica. */
   edad: [number, number] | null;

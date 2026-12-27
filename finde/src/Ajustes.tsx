@@ -20,7 +20,7 @@ export function Ajustes({ licencias, setLicencias, visible, cerrar, prefs, cambi
         <View style={[s.f, { marginTop: 8 }]}><Ficha texto={t.cualquiera} activa={prefs.edad === null} onPress={() => cambiar(conEdades([]))} /></View>
         <T style={s.h}>{t.zona}</T>
         <T style={{ color: C.gris, fontSize: 14, marginTop: -4, marginBottom: 8 }}>{t.soloCapital}</T>
-        <View style={s.f}><Ficha texto={t.sinZona} activa={!prefs.zona} onPress={() => cambiar({ zona: null })} />{Object.keys(ZONAS).map((z) => <Ficha key={z} ancho={60} testID={`zona-${z}`} texto={z.replace('Zona ', 'Z')} activa={prefs.zona === z} onPress={() => cambiar({ zona: z })} />)}<Ficha testID="zona-fuera" texto={t.fueraCapital} activa={prefs.zona === FUERA} onPress={() => cambiar({ zona: FUERA })} /></View>
+        <View style={s.f}><Ficha texto={t.sinZona} activa={!prefs.zona} onPress={() => cambiar({ zona: null })} /><Ficha testID="zona-fuera" texto={t.fueraCapital} activa={prefs.zona === FUERA} onPress={() => cambiar({ zona: FUERA })} />{Object.keys(ZONAS).map((z) => <Ficha key={z} ancho={60} testID={`zona-${z}`} texto={z.replace('Zona ', 'Z')} activa={prefs.zona === z} onPress={() => cambiar({ zona: z })} />)}</View>
         <T style={s.h}>{t.siesta}</T>
         <T style={{ color: C.gris, fontSize: 14, marginTop: -4, marginBottom: 8 }}>{t.paraSiesta}</T>
         <View style={s.f}><Ficha texto={t.noSiesta} activa={!prefs.siesta} onPress={() => cambiar({ siesta: null })} />{SIESTAS.map((x) => <Ficha key={x} testID={`siesta-${x}`} texto={textoSiesta(x)} activa={prefs.siesta === x} onPress={() => cambiar({ siesta: x })} />)}</View>

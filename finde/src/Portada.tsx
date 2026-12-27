@@ -17,8 +17,8 @@ const MOSAICO: [Nombre, number][][] = [[['galletas', 2], ['lugar-relieve', 3]], 
 export function Portada({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Partial<Prefs>) => void; t: Textos }) {
   const m = useSafeAreaInsets(), { width, height } = useWindowDimensions(), ancha = width >= 800 && width > height, mini = height < 620 || width < 350, [zonas, setZonas] = useState(false);
   const arriba = zonas ? <ScrollView style={{ flex: 1 }} contentContainerStyle={[s.zonas, { paddingTop: m.top + 16 }]} testID="portada-zonas">
-    {Object.keys(ZONAS).map((z) => <Ficha key={z} ancho={52} testID={`p-zona-${z}`} texto={z} activa={prefs.zona === z} onPress={() => { cambiar({ zona: z }); setZonas(false); }} />)}
     <Ficha testID="p-zona-fuera" texto={t.fueraCapital} activa={prefs.zona === FUERA} onPress={() => { cambiar({ zona: FUERA }); setZonas(false); }} />
+    {Object.keys(ZONAS).map((z) => <Ficha key={z} ancho={52} testID={`p-zona-${z}`} texto={z} activa={prefs.zona === z} onPress={() => { cambiar({ zona: z }); setZonas(false); }} />)}
     <Ficha testID="p-zona-no" texto={t.sinZona} activa={false} onPress={() => { cambiar({ zona: null }); setZonas(false); }} />
   </ScrollView> : <View style={s.mosaico}>
     {MOSAICO.map((col, k) => <View key={k} style={[s.columna, { marginTop: k === 1 ? 6 : -14, marginBottom: k === 1 ? 0 : 14 }]}>{col.map(([f, n]) => <View key={f} style={{ flex: n }}><Foto cual={f} style={s.foto} /></View>)}</View>)}
