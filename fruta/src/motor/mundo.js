@@ -491,6 +491,7 @@ function viajar(m, dt) {
   if (u >= 1) { j.viaje = null; j.estado = 'aire'; j.vx = 0; j.vy = 200; j.y -= 6; j.tAire = 9; }
 }
 
+export const pideViaje = (m) => (m.nivel.viaje ? Math.ceil(m.colg.filter((c) => c.clase === 'fruta' && !c.dorada).length * (m.nivel.viaje.modo === 'vuela' ? 0.45 : 0.72)) : 0);
 // En los viajes el vehículo corre solo: un toque salta (o aletea) y la fruta se recoge al pasar.
 function moverCarro(m, e, dt) {
   const j = m.j, v = m.nivel.viaje, q = alturaEn(m.sup[0], Math.min(j.x, m.nivel.x1)) ?? 0, vuela = v.modo === 'vuela';
@@ -502,7 +503,7 @@ function moverCarro(m, e, dt) {
   if (j.y >= q) { j.y = q; if (vuela) { j.vy = -420; } else if (j.estado !== 'suelo') { ev(m, 'aterriza', { s: m.sup[0], x: j.x, y: j.y, vy: j.vy }); j.estado = 'suelo'; j.vy = 0; j.tAire = 0; j.doble = false; } }
   for (const c of m.colg) {
     if (c.tomado || Math.abs(c.x - j.x) > 120) continue; const d = Math.hypot(c.x - j.x - 10, c.y + 20 - (j.y - 62));
-    if (c.clase === 'fruta' ? d < 74 : d < 52) { if (c.clase === 'fruta') { cosechar(m, c, false); } else if (j.invul <= 0) { c.tomado = true; c.fuera = 99; j.invul = 1.3; m.puaj++; if (m.combo > 1) ev(m, 'comboRoto', { combo: m.combo }); m.combo = 0; ev(m, 'puaj', { c, verdura: c.verdura, seguidas: 1, x: c.x, y: c.y }); } }
+    if (c.clase === 'fruta' ? d < (c.dorada ? 100 : 74) : d < 52) { if (c.clase === 'fruta') { cosechar(m, c, false); } else if (j.invul <= 0) { c.tomado = true; c.fuera = 99; j.invul = 1.3; m.puaj++; if (m.combo > 1) ev(m, 'comboRoto', { combo: m.combo }); m.combo = 0; ev(m, 'puaj', { c, verdura: c.verdura, seguidas: 1, x: c.x, y: c.y }); } }
     else if (c.clase === 'fruta' && c.x < j.x - 100 && m.combo) { c.tomado = true; c.perdida = 1; c.fuera = 99; }
   }
   if (j.x > m.nivel.x1 - 500) terminar(m);
@@ -691,7 +692,7 @@ function moverColgantes(m, dt) {
     if (c.tomado && c !== j.meta && directo(m)) continue; if (m.nivel.id === 'r1a2' && j.guiado && j.estado === 'aire' && c !== j.meta && !c.dorada && j.meta && util(m, j.meta) && j.vy < 520) continue; // va para el coco: nada lo ataja
     if (c.tomado && ((j.vy < 0 && j.meta !== c) || j.estado === 'suelo' || c.suelta || c.sinBrote)) continue;
     if (j.estado === 'suelo' && !c.bajo && d > r * 0.8) continue;
-    const e = d + (c.tomado ? 34 : 0); if (d < r && e < dm) { dm = e; mejor = c; } // entre un brote vacío y una fruta, la fruta
+    const e = d + (c.tomado ? 34 : 0); if (d < r * (c === j.meta && j.guiado && m.nivel.region === 1 ? 1.45 : 1) && e < dm) { dm = e; mejor = c; } // entre un brote vacío y una fruta, la fruta
   }
   if (j.viaje && !j.viaje.tuca) return; // el agua que lo avienta no le regala fruta
   if (mejor) { enganchar(m, mejor); return; }
@@ -1131,7 +1132,7 @@ export function resultado(m) {
   const n = m.nivel;
   const tiempo = Math.max(0, Math.round((n.tiempo - m.tFin) * 20));
   const limpio = m.puaj === 0 ? 1000 : 0;
-  const puntos = m.puntos + tiempo + limpio, comidas = n.viaje ? m.colg.filter((c) => c.clase === 'fruta' && c.tomado && !c.perdida && !c.dorada).length : 0, pide = n.viaje ? Math.ceil(m.colg.filter((c) => c.clase === 'fruta' && !c.dorada).length * (n.viaje.modo === 'vuela' ? 0.45 : 0.72)) : 0; // en los viajes la primera hoja se gana comiendo
+  const puntos = m.puntos + tiempo + limpio, comidas = n.viaje ? m.colg.filter((c) => c.clase === 'fruta' && c.tomado && !c.perdida && !c.dorada).length : 0, pide = pideViaje(m); // en los viajes la primera hoja se gana comiendo
   return { puntos, base: m.puntos, tiempo, limpio, comboMax: m.comboMax, zas: m.zas, segundos: m.tFin, puaj: m.puaj,
     doradas: m.doradas, casi: m.casi, pide, hojas: [comidas >= pide, m.totalDoradas ? m.doradas >= m.totalDoradas : m.puaj === 0, puntos >= n.meta] };
 }
