@@ -57,7 +57,7 @@ select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 
 /* Principal */
 .ring{position:relative;display:grid;place-items:center;width:56px;height:56px;flex:none}.ring svg{position:absolute;inset:0;transform:none}.ring path{fill:none;stroke:var(--line);stroke-width:12}.ring .on{stroke:var(--ok)}
-.now{display:flex;align-items:center;gap:14px;margin:0 calc(-1*var(--pad));padding:12px var(--pad);background:var(--pale)}.now>div{min-width:0}.now h2{font-size:28px;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.now p{line-height:1.25}.now p span{color:var(--soft)}.now p .due{color:var(--due)}
+.now{display:flex;align-items:center;gap:14px;margin:0 calc(-1*var(--pad));padding:12px var(--pad);background:var(--pale)}.now>div{min-width:0}.now h2{font-size:28px;line-height:1.15;padding-top:.12em;margin-top:-.12em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.now p{line-height:1.25}.now p span{color:var(--soft)}.now p .due{color:var(--due)}
 .bar{display:block}.bar.ok strong{color:var(--ok)}.bar strong svg{width:20px;height:20px;vertical-align:-3px;margin-right:6px}.segs{display:flex;gap:3px;margin-top:6px}.segs i{flex:1;height:8px;border-radius:2px;background:var(--line)}.segs i:first-child{border-radius:4px 2px 2px 4px}.segs i:last-child{border-radius:2px 4px 4px 2px}.segs .on{background:var(--ok)}
 .now+.bar{margin-top:-8px}.bar+.mem{margin-top:-12px}
 .mem li{display:flex;align-items:center;border-bottom:1px solid var(--line)}.mem .ic{width:36px;margin-right:-10px;color:var(--soft)}.mem .ic svg{width:18px;height:18px}
@@ -97,3 +97,4 @@ dialog .alt+.alt{margin-top:8px}
 .avisa{white-space:nowrap}.avisa svg{width:18px;height:18px;margin-right:5px;vertical-align:-3px}
 dialog .danger+.alt,dialog .box+.hint,dialog .quien2+.hint,dialog .quien2[hidden]+.hint{margin-top:10px}
 .bar strong{display:block;min-height:2.6em;line-height:1.3}.sum{min-height:calc(4.05em + 24px)}
+dialog .chk~.go{position:sticky;bottom:0;z-index:1;box-shadow:0 -10px 0 #fff}

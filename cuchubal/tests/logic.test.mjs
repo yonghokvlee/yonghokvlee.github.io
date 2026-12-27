@@ -197,7 +197,7 @@ test("coma de centavos, entregas en los movimientos y lo que se dice antes de la
   const h = mk(); (h.dice ??= {}).p2 = 1; L.close(h, 0); assert.ok(L.avisado(h, "p2") && !L.deHoy(h, "p2")); eq(L.dicho(h, "p2"), 100);
 });
 test("quien entra a medio camino dice el monto con la cuota que viene; el relevo no borra lo que puso el otro", () => {
-  const g = mk(); L.setFee(g, 200, "sigue"); L.join(g, "Nora", false); eq(g.hechos.at(-1).a, 1000);
+  const g = mk(); L.setFee(g, 200, "sigue"); L.join(g, "Nora", false); eq(g.hechos.at(-1).a, 0); /* este turno es de otra cuota */ L.close(g, 500); eq(L.parejo(g), 1000);
   const f = mk(); L.toggle(f, "p1"); const n = L.replace(f, "p1", "Rosa", 0); assert.match(accountText(f, n.id, es), /lo puso Luis/); assert.match(accountText(f, "p1", es), /puso Q100. Esa cuota quedó para Rosa/);
 });
 test("la lista: debiendo, número repetido y desde", () => {
@@ -310,3 +310,16 @@ test("ordinales, teléfonos de Corea, pagos en coreano, fin de mes y partes", ()
 test("corregir la cuota no borra el cambio ya acordado", () => { const g = mk(); L.setFee(g, 400, "sigue"); L.setFee(g, 150, "mal"); eq([L.fee(g, 0), L.fee(g, 1)], [150, 400]); L.setFee(g, 300, "sigue"); eq([L.fee(g, 0), L.fee(g, 1), g.hechos.filter(h => h.c === "cuota" && h.r === 1).length], [150, 300, 1]); });
 test("al deshacer una entrega, lo de quien se salió vuelve a la mano", () => { const g = mk(["Ana", "Beto", "Caro", "Dany"]); for (const p of g.people) L.toggle(g, p.id); L.close(g, 400); L.retirar(g, "p3"); eq(L.porDevolver(g)[0].de, [{ id: "p0", a: 100 }]); L.reopen(g); const h = L.porDevolver(g)[0]; eq([h.de, h.mano, h.a, L.pot(g), L.inHand(g).a], [[], 100, 100, 300, 400]); });
 test("antes del relevo, la lista nombra a quien le tocaba poner", () => { const g = mk(); L.close(g, 300); L.replace(g, "p3", "Luz"); L.reopen(g); assert.match(sheetText(g, es), /4\. Beto \(sigue Luz\)/); });
+test("sexta ronda: personas sin número, entregas y adelantos", () => {
+  const r = readList("Cuchubal Q200 mensual\n1. Edgar\n2. Walter\n- Don Chepe (pendiente)\n- Rosa\n3. Julio\nFeliz Navidad a todos\nPuntuales por favor", now); eq([r.rows.map(x => x.name).join(), r.sinNum], ["Edgar,Walter,Don Chepe,Rosa,Julio", ["Don Chepe", "Rosa"]]);
+  const f = readList("1. Ana, 1 ene\n2. Beto, 1 feb\n3. Caro, 1 mar\n4. Nando Bravo", now); eq([f.start, f.freq, f.rows.length], ["2027-01-01", "m", 4]);
+  eq(readList("Q1,000 mensual\nYesenia, Lucky, Leo\nWilmer ya dio 250", now).rows.at(-1), { name: "Wilmer", phone: "", paid: false, late: 0, short: 0, part: 250, got: false });
+  const b = readList("Cuchubal Q200 mensual\nAna\nBeto\nLeo\nFavor depositar a GyT 334-4556-677", now); eq([b.rows.length, b.how], [3, "Depositar a GyT 334-4556-677"]);
+  const m = readList("Cuchubal Q100\nRosa: enero\nLeo: febrero\nRosa: marzo", now); eq([m.rows.map(x => x.name).join(), m.freq, m.start], ["Rosa,Leo,Rosa", "m", "2027-01-31"]);
+  const k = readList("Q200 quincenal\n1. Ana 200\n2. Leo\n3. Kimberly 2000", now); eq([k.rows.map(x => x.paid), k.dudas], [[true, false, false], ["3. Kimberly 2000"]]);
+  eq(readList("eve 💙, dani, sofi 10 cada semana", now).rows[0].name, "eve 💙");
+  const g = mk(["Ana", "Beto", "Caro", "Dany", "Eve"]); for (const p of g.people) L.toggle(g, p.id); L.close(g, 500); L.retirar(g, "p4"); assert.match(receiptText(g, 0, es), /las 5 cuotas/);
+  const h = mk(["Ana", "Beto", "Caro", "Caro", "Dany"]); L.pay(h, "p2", 600); L.retirar(h, "p2"); eq(h.pays.filter(p => p.off).map(p => [p.r, p.a]), [[0, 200], [1, 200], [2, 200]]);
+  const u = mk(); L.pay(u, "p1", 50); L.pay(u, "p1", 250); L.unpay(u, "p1", 1); eq([L.put(u, "p1", 0), L.lack(u, "p1")], [100, 0]);
+  const y = mk(); y.people[1].yo = 1; assert.doesNotMatch(accountText(y, "p1", es), /Hola|me avisa/);
+});

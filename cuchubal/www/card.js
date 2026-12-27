@@ -19,7 +19,7 @@ export function drawCard(cv, g, t, { names = true } = {}) {
   const gap = 40, cw = (W - 2 * P - gap * (cols - 1)) / cols, one = cols === 1, z = one ? 54 : cols === 2 ? 40 : 30, SW = 230, DX = SW + 20, dosR = (s, max, k, w = 500) => { font(k, w); return c.measureText(s).width > max; };
   const anota = s => { const d = names && s.first && old.find(x => x.p === s.q), corto = shorts(g).find(h => h.r === s.i), o = end && g.out[s.i]; return { d, corto, o, menos: o && !d && !corto ? [neto(o, t).slice(2), o.more && gave(o) > o.more.reduce((s, x) => s + x.a, 0) && t.enPartes(o.more.length + 1)].filter(Boolean).join(", ") : "" }; };
   const alta = seats(g).some(s => { const a = anota(s), w = s.i === g.round ? 800 : 500; return one ? (a.d || a.corto || a.menos) && dosR(rotulo(s, t), cw - (col ? DX : 0) - 185 - z * 1.4, z, w) : !!a.d || dosR(rotulo(s, t), cw - z * 1.4 - 44, z * .85, w); }), tres = !one && seats(g).some(s => anota(s).d && dosR(rotulo(s, t), cw - z * 1.4, z * .85, 500)), rh = tres ? 176 : alta ? (one ? 168 : 136) : rh0;
-  const lines = foot.flatMap(s => wrap(s, 46, W - 2 * P)), HEAD = some ? 400 : 312, QUE = end ? 0 : 76, TOP = HEAD + QUE + 84, H = Math.max(860, TOP + rows * rh + 40 + lines.length * 58 + 110); cv.height = H;
+  const grueso = new Set(news(g, names, t, true)), lines = foot.flatMap(s => wrap(s, 46, W - 2 * P, grueso.has(s) ? 800 : 500).map(l => [l, grueso.has(s) ? 800 : 500])), HEAD = some ? 400 : 312, QUE = end ? 0 : 76, TOP = HEAD + QUE + 84, H = Math.max(860, TOP + rows * rh + 40 + lines.length * 58 + 110); cv.height = H;
   c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.textBaseline = "alphabetic";
 
   // Encabezado
@@ -58,7 +58,7 @@ export function drawCard(cv, g, t, { names = true } = {}) {
     c.fillStyle = C.line; c.fillRect(X, Y + rh - 2, cw, 2);
   }
 
-  let y = TOP + rows * rh + 62; for (const l of lines) { txt(l, P, y, 46); y += 58; }
+  let y = TOP + rows * rh + 62; for (const [l, w] of lines) { txt(l, P, y, 46, C.ink, w); y += 58; }
   txt(`${t.al(corta(Date.now(), t))}. ${t.made}`, W - P, H - 46, 34, C.soft, 500, 700, "right", 22); return cv;
 }
 /** Una parte por persona, llena la de quien ya puso. */
