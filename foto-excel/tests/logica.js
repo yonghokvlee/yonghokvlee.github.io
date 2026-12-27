@@ -200,5 +200,9 @@ Object.assign(casos, {
     assert.deepEqual(m.rows.map((r) => r[k("a")].text + "|" + r[k("Son")].text), ["28|84", "15|30", "28|42"]); assert.equal(m.rows[1][k("Nota")].text, "ya pagó"); assert.match(m.rows[0][k("Cuánto")].text, /^3( lb)?$/); assert.match(m.rows[2][k("Cuánto")].text, /^1\.5( lb)?$/); assert.match(m.rows[0][n.columns.find((c) => c.type === "date").c].text, /-12-19$/);
     const f = hoja([[[0, "Día"], [160, "Puesto"], [400, "Horas"]], [[0, "lunes 7"], [160, "Garita"], [400, "12"]], [[0, "martes 8"], [160, "Portón"], [400, "12"]], [[0, "jueves 10"], [160, "Garita"], [400, "12"]], [[0, "Firma del agente"], [400, "Supervisor"]]]), g = TABLA.nuevo(f, "Col"); assert.equal(TABLA.map(f, g, {}).rows.length, 3);
   },
+  "한 덩어리로 읽힌 수량, 단가, 금액은 곱이 맞는 자리에서 나눈다"() {
+    const b = hoja([[[0, "Nombre"], [200, "Piezas"], [340, "c/u"], [520, "Q"]], [[0, "Lidia"], [200, "1850.4583.25"]], [[0, "Yoselin"], [200, "160 0.60 96.00"]], [[0, "Chepe"], [200, "2400.35"], [500, "84.00"]], [[0, "Rosa"], [200, "190 0.50 95.00 10 por arreglar"]]]), n = TABLA.nuevo(b, "Col"), m = TABLA.map(b, n, {}), k = (x) => n.columns.find((c) => c.name === x)?.c;
+    assert.deepEqual(m.rows.map((r) => ["Piezas", "c/u", "Q"].map((x) => r[k(x)].text).join("|")), ["185|0.45|83.25", "160|0.6|96", "240|0.35|84", "190|0.5|95"]); assert.equal(m.rows[3][k("Nota")].text, "10 por arreglar");
+  },
 });
 (async () => { let mal = 0; for (const [n, f] of Object.entries(casos)) { try { await f(); console.log("통과", n); } catch (e) { mal++; console.log("실패", n, "\n  ", e.message); } } process.exit(mal ? 1 : 0); })();
