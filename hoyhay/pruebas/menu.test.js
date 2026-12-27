@@ -116,3 +116,9 @@ test('lo que escriben con medidas de cada idioma se suma, y "y" separa dos cosas
   assert.deepEqual(entender('1 docena de huevos'), ['huevo', 12, undefined]); assert.deepEqual(entender('3 cucharadas salsa de soya'), ['soya', 3, 'c']);
   assert.deepEqual(partir('miltomate y 3 güisquiles, 1 libra y 1/2 de queso, sal y pimienta'), ['miltomate', '3 güisquiles', '1 libra y 1/2 de queso', 'sal y pimienta']);
 });
+
+test('tres cosas con "y", medidas que no se suman y gramos exactos', () => {
+  assert.deepEqual(partir('papas y cebolla y culantro, leche y crema, 감자와 양파, 사과 2개, 양파 0개'), ['papas', 'cebolla', 'culantro', 'leche', 'crema', '감자', '양파', '사과 2개']);
+  assert.equal(entender('huevos 1 carton'), null); assert.equal(entender('육수 2리터'), null);
+  assert.equal(Math.round(cantidad(...entender('소고기 500g').slice(0, 3), 4, true) * 450), 500); assert.equal(Math.round(cantidad(...entender('닭고기 1kg').slice(0, 3), 8, true) * 450), 2000);
+});

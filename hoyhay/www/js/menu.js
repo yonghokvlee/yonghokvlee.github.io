@@ -81,8 +81,10 @@ export function semana({ desde, comidas, nuevas = [], diario, plan = {}, ...mas 
 }
 
 const ENTERO = new Set(['huevo', 'chorizo', 'mojarra', 'tortilla', 'tostada', 'platano', 'atun', 'panfr', 'panham', 'pache', 'tamal']);
-export const cantidad = (id, q, medida, gente) => {
+export const cantidad = (id, q, medida, gente, fino) => {
   const x = q * gente / 4;
+  if (fino) return Math.ceil(x * 18 - .1) / 18; // lo escribieron en gramos: de 25 en 25
+  if (medida === 'c') return Math.max(.5, Math.ceil(x * 2 - .01) / 2);
   if (medida === 'lb' || medida === 't') return Math.max(.25, Math.ceil(x * 4 - .2) / 4); // nunca de menos
   if (medida === 'b') return Math.max(.5, Math.ceil(x * 2 - .01) / 2);
   if (medida || ENTERO.has(id) || x > 2) return Math.max(1, Math.ceil(x - .01));
@@ -94,11 +96,11 @@ export const cantidad = (id, q, medida, gente) => {
 const POR_LIBRA = { arroz: 2.25, harina: 3.5, pan: 4, fideo: 4 };
 const POR_MITAD = new Set(['repollo', 'lechuga']);
 const sube = (x, paso) => Math.ceil(x / paso - .01) * paso;
-export function paraComprar({ id, q, u }) {
+export function paraComprar({ id, q, u, fino }) {
   if (POR_LIBRA[id]) { const n = sube(q / POR_LIBRA[id], .5); return { q: n, u: 'lb', rinde: n * POR_LIBRA[id] }; }
   if (u === 'd') { const n = sube(q, 10) / 10; return { q: n, u: 'z', rinde: n * 10 }; }
   if (u === 'c') return { q: 0, u, rinde: 40 }; // una botella
-  if (u === 'lb' || u === 't') { const n = cantidad(id, q, u, 4); return { q: n, u, rinde: Math.max(n, q) }; } // igual que en la receta
+  if (u === 'lb' || u === 't') { const n = cantidad(id, q, u, 4, fino); return { q: n, u, rinde: Math.max(n, q) }; } // igual que en la receta
   const n = sube(q, POR_MITAD.has(id) ? .5 : 1);
   return { q: n, u, rinde: n };
 }
@@ -109,7 +111,11 @@ export function conAgua(txt, gente, num) {
   const f = gente / 4, sobra = f < 1 ? .1 : 0;
   if (gente === 4) return txt;
   const litros = (q) => Math.max(.5, Math.round(q * (f + sobra) * 4) / 4), tazas = (q) => (q < 2 ? Math.max(.25, Math.round(q * f * 4) / 4) : Math.ceil(q * f * 2) / 2);
+  const cuch = (q) => Math.max(1, Math.round(q * f));
   return txt
+    .replace(/(\d+) cucharadas?(?= de aceite)/g, (_, q) => `${cuch(+q)} ${cuch(+q) > 1 ? 'cucharadas' : 'cucharada'}`)
+    .replace(/(\d+) tablespoons?(?= of oil)/g, (_, q) => `${cuch(+q)} ${cuch(+q) > 1 ? 'tablespoons' : 'tablespoon'}`)
+    .replace(/기름 (\d+)큰술/g, (_, q) => `기름 ${cuch(+q)}큰술`)
     .replace(/(\d+(?:\.\d+)?) litros?( y medio)?/g, (_, q, m) => { const n = litros(+q + (m ? .5 : 0)); return `${num(n)} ${n > 1 ? 'litros' : 'litro'}`; })
     .replace(/(\d+|media|una) tazas?(?= )/g, (_, q) => { const n = tazas(CUANTO[q] || +q); return `${num(n)} ${n > 1 ? 'tazas' : 'taza'}`; })
     .replace(/(\d+(?:\.\d+)?) litres?/g, (_, q) => { const n = litros(+q); return `${num(n)} ${n > 1 ? 'litres' : 'litre'}`; })
@@ -121,9 +127,10 @@ export function conAgua(txt, gente, num) {
 // Lo que piden todos los platos juntos: la suma de lo que se ve en cada receta, para que cuadre al revisarla.
 export function necesita(pedidos, gente) {
   const m = {};
-  for (const { id, fuera = [] } of pedidos) for (const [x, q, u] of PLATOS[id].i) {
+  for (const { id, fuera = [] } of pedidos) for (const [x, q, u, fino] of PLATOS[id].i) {
     m[x] = m[x] || { id: x, u, q: 0, casa: 0 };
-    m[x][fuera.includes(x) ? 'casa' : 'q'] += cantidad(x, q, u, gente);
+    m[x][fuera.includes(x) ? 'casa' : 'q'] += cantidad(x, q, u, gente, fino);
+    m[x].fino = m[x].fino || fino;
   }
   return m;
 }
