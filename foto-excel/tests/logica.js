@@ -144,4 +144,17 @@ Object.assign(casos, {
     const u = C.unir(r([["Sol", "10.50"], ["Sol", "20.00"]]), cols); assert.equal(u.rows.length, 1); assert.equal(u.unida, 2); assert.equal(+u.rows[0][3].text, 30.5); assert.equal(u.rows[0][2].text, "Sol"); assert.equal(C.unir(r([["Sol", "10.50"], ["Luna", "20.00"]]), cols), null);
   },
 });
+// 넷째 바퀴
+Object.assign(casos, {
+  "표도 합계 이름도 없는 영수증: 낸 돈을 확인할 금액으로 읽는다"() {
+    const b = papel([["PARQUEO LA PALMA", 200]], [["Ticket 0457", 60]], [["Entró: 09:12", 60]], [["Pagó: Q 32.00", 60]], [["Gracias por su visita", 60]]), d = { header: true, headerRow: 1, columns: [{ c: 1, name: "Establecimiento", type: "text" }, { c: 2, name: "Total", type: "number" }] }, m = TABLA.map(b, d, {}); assert.equal(+m.rows[0][2].text, 32); assert(m.rows[0][2].flags.length);
+  },
+  "열 짝짓기: 정가와 할인한 값, 제품 번호, 받은 돈을 제 열에 넣는다"() {
+    const s = (a, n, type = "number") => TABLA.labelScore(a, { name: n, type }); assert(s("P. público", "Precio lista") > s("P. público", "Precio neto")); assert(s("Part number", "Código de parte", "text") >= .8); assert(s("Cobré", "Entró") > .8); assert(s("Cobré", "Salió") < .5); assert(s("Quedó", "Saldo final") >= .7);
+  },
+  "수식이 다른 수식 열을 쓰면 차례로 셈한다"() {
+    const C = require(A("cuadre.js")), columns = [["Cant", "number"], ["Lista", "number"], ["Desc", "number"], ["Neto", "formula"], ["Importe", "formula"]].map(([name, type], i) => ({ c: i + 1, name, type })), r = { desc: { columns }, modelo: { fila: 5, f: { 4: "ROUND(B5*(1-C5),2)", 5: "A5*D5" } }, m: { rows: [{ 1: { text: "4" }, 2: { text: "100.00" }, 3: { text: "25%" } }] } };
+    assert.deepEqual(C.formulas(r).map((x) => x.v[0]), [75, 300]);
+  },
+});
 (async () => { let mal = 0; for (const [n, f] of Object.entries(casos)) { try { await f(); console.log("통과", n); } catch (e) { mal++; console.log("실패", n, "\n  ", e.message); } } process.exit(mal ? 1 : 0); })();

@@ -15,9 +15,11 @@
   }
   // 엑셀이 수식으로 채우는 열과, 이번 줄들에서 나올 값
   function formulas(r) {
-    const M = r.modelo; if (!M) return []; return r.desc.columns.filter((c) => c.type === "formula" && M.f[c.c]).map((c) => { const v = r.m.rows.map((f) => calcula(M.f[c.c], M.fila, (k) => val(f, k))); return { c: c.c, name: c.name, v, s: v.every((x) => x !== null) ? redondo(v.reduce((a, b) => a + b, 0)) : null }; });
+    const M = r.modelo; if (!M) return [];
+    const valor = (f, c, n) => { if (!M.f[c] || (f[c] && f[c].text !== "")) return val(f, c); let mal = n > 6; const v = mal ? null : calcula(M.f[c], M.fila, (k) => { const x = valor(f, k, n + 1); if (x === null && M.f[k]) mal = true; return x; }); return mal ? null : v; };
+    return r.desc.columns.filter((c) => c.type === "formula" && M.f[c.c]).map((c) => { const v = r.m.rows.map((f) => valor(f, c.c, 0)); return { c: c.c, name: c.name, v, s: v.every((x) => x !== null) ? redondo(v.reduce((a, b) => a + b, 0)) : null }; });
   }
-  const DINERO = (n) => concept(n) === "amount" || /\b(?:cobrado|pagado|neto|recibe)\b/i.test(n);
+  const DINERO = (n) => !/^(?:price|qty|disc)$/.test(concept(n) || "") && !/\b(?:prendas|piezas|unidades|cajas|yardas|metros|libras|kilos|horas)\b/i.test(n) && (concept(n) === "amount" || /\b(?:cobrado|pagado|neto|recibe)\b/i.test(n));
   // 돈이 모이는 열을 고른다: 수식 열, 금액 열, 이름을 몰라도 합이 종이와 맞는 열, 한 줄짜리 쪽지는 항목들의 합
   function partes(r, t, cargos) {
     const N = r.cols.filter((c) => c.type === "number"), suma = (c, F) => { const v = F.map((f) => val(f, c.c)); return v.every((x) => x === null) ? null : redondo(v.reduce((a, b) => a + (b || 0), 0)); }, F = r.m.rows, O = r.original.filter((f) => Object.keys(f).length), con = (s) => s !== null && (igual(s, t, F.length) || !!combina(s, t, cargos, F.length));

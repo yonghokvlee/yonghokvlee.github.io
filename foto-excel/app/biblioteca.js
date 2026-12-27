@@ -19,9 +19,11 @@
     }
     // 엑셀 하나가 서류철 하나. 저장한 서류가 위로 살짝 보인다
     const enCarpeta = (d) => S.docs.filter((x) => x.destino === d.id);
+    // 한 엑셀에 넣은 서류가 모두 같은 돈으로 끝나면 그 합을 이름 아래에 적는다
+    const suma = (L) => (L.length > 1 && L.every((d) => A.enDinero(d) !== null && d.moneda === L[0].moneda) ? plata(Math.round(L.reduce((a, d) => a + A.enDinero(d), 0) * 100) / 100, L[0].moneda) : "");
     function archivo() {
       const D = S.destinos.concat(S.enlaces).map((d) => ({ d, L: enCarpeta(d) })).filter((x) => x.L.length).sort((a, b) => b.L[0].at - a.L[0].at);
-      return el("div", { class: "archivo" }, D.slice(0, 7).map(({ d, L }) => { return X.carpeta({ nombre: X.corto(d.nombre) + (S.destinos.some((o) => o !== d && o.nombre === d.nombre) ? ", " + d.hoja : ""), color: X.colorDe((d.tipos || [""])[0] || d.nombre), hojas: L.slice(0, 2).reverse().map(carita), onclick: () => abrir(d), frente: el("span", { class: "que" }, el("b", { textContent: t("filas", { n: L.reduce((a, x) => a + x.filas.length, 0) }) }), el("small", { textContent: t("nDocs", { n: L.length }) })) }); }));
+      return el("div", { class: "archivo" }, D.slice(0, 7).map(({ d, L }) => { return X.carpeta({ nombre: X.corto(d.nombre) + (S.destinos.some((o) => o !== d && o.nombre === d.nombre) ? ", " + d.hoja : ""), color: X.colorDe((d.tipos || [""])[0] || d.nombre), hojas: L.slice(0, 2).reverse().map(carita), onclick: () => abrir(d), frente: el("span", { class: "que" }, el("b", { textContent: t("filas", { n: L.reduce((a, x) => a + x.filas.length, 0) }) }), el("small", { textContent: [t("nDocs", { n: L.length }), suma(L)].filter(Boolean).join(" · ") })) }); }));
     }
     function abrir(d) {
       const yo = () => abrir(d), L = enCarpeta(d); if (!L.length) return inicio(); S.donde = yo; atras(inicio); pieCon();
