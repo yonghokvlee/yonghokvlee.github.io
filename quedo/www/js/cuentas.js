@@ -16,7 +16,7 @@ const dosCifras = n => { const e = 10 ** Math.max(0, Math.floor(Math.log10(n)) -
 const PIEZAS = [['aceite', 90, 2500], ['trasera', 350, 12000], ['delantera', 300, 20000], ['cadena', 280, 15000], ['frenos', 90, 10000], ['servicio', 200, 6000]];
 export const piezasNuevas = moneda => PIEZAS.map(([id, q, cada]) => ({ id, costo: dosCifras(q * MONEDAS[moneda].f), cada, km0: 0, desde: 0, propio: false }));
 
-export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], km: 100, kmH: 8, kmOk: false, kmSup: false, vacio: false, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, kmT: 0, oculto: false, visto: false, litro: 0, otra: 0, otraMes: 0, diasMes: 0, quitados: {}, plan: null, cambios: [] });
+export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], km: 100, kmH: 8, kmOk: false, kmSup: false, vacio: false, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, kmT: 0, oculto: false, visto: false, litro: 0, otra: 0, otraMes: 0, otraDia: 0, diasMes: 0, quitados: {}, plan: null, cambios: [] });
 
 const n2 = n => String(n).padStart(2, '0');
 export const fecha = d => `${d.getFullYear()}-${n2(d.getMonth() + 1)}-${n2(d.getDate())}`;
@@ -55,14 +55,15 @@ function redondo(S, x) { const e = MONEDAS[S.moneda].f < .3 ? 100 : 1; return Ma
 const desgaste = (S, x, km) => redondo(S, x * km);
 
 // La gasolina de cada día. Al echar, lo que quedaba del tanque se junta con lo nuevo y todo se reparte en los días que va a alcanzar.
-// Si dijo que lo nuevo era solo para ese día, no se junta: ese día paga lo suyo y lo de antes sigue como iba.
+// Si dijo que lo nuevo era solo para ese día, no se junta: ese día paga lo suyo y nada más, y lo de antes queda para el próximo día sin gasolina propia.
+// A las dos semanas lo de antes ya no puede seguir en el tanque: ahí sí se cobra.
 // Cada parte se redondea y lo que falta pasa al día siguiente: 35 en dos días son 18 y 17
 export function tanque(S) {
   const parte = (q, n) => n > 1 ? S.moneda ? redondo(S, q / n) : q / n : q;
   let q = 0, n = 0, m = 0, pri = 0, ant = 0; // lo que queda, para cuántos días, y de qué día viene
   return S.dias.map((d, i) => {
-    let solo = 0; if (d.ech && n > 1 && (d.dura || 1) === 1) solo = d.ech; else if (d.ech) { ant = n ? q : 0; q = ant + d.ech; n = m = Math.max(d.dura || 1, ant ? n : 0); pri = i; }
-    const g = n ? parte(q, n) : 0; if (n) { q -= g; n--; }
+    let solo = 0; if (d.ech && n && (d.dura || 1) === 1) solo = d.ech; else if (d.ech) { ant = n ? q : 0; q = ant + d.ech; n = m = Math.max(d.dura || 1, ant ? n : 0); pri = i; }
+    const g = !n || solo && d.f && mas(S.dias[pri].f, 14) >= d.f ? 0 : parte(q, n); if (n && (g || !solo)) { q -= g; n--; }
     const z = { queda: n ? parte(q, n) : 0, resto: n ? q : 0 }; return solo ? { g: g + solo, pri: i, ant: g, n: 1, ...z } : { g, pri, ant, n: m, ...z };
   });
 }
@@ -180,7 +181,7 @@ export function rescatar(textos) {
   for (const x of T) try {
     const o = JSON.parse(x), num = n => Number.isFinite(n) && n >= 0, D = Array.isArray(o?.dias) ? o.dias : [], base = nuevo(['es', 'en', 'ko'].includes(o.idioma) ? o.idioma : 'es', MONEDAS[o.moneda] ? o.moneda : 'GTQ'), vistos = new Set();
     const dias = D.filter(d => d && /^\d{4}-\d\d-\d\d$/.test(d.f) && num(d.ent) && !vistos.has(d.f) && vistos.add(d.f)).map(d => { const n = { f: d.f }; for (const k of ['t', 'ent', 'ech', 'min', 'km', 'otro', 'moto', 'fijo']) n[k] = num(d[k]) ? d[k] : 0; n.dura = num(d.dura) && d.dura >= 1 ? d.dura : 1; n.fin = num(d.fin) ? d.fin : 18; const E = d.fr && Object.entries(d.fr); if (E?.length && E.every(([k, q]) => FR.includes(k) && num(q?.e) && q.min > 0)) n.fr = d.fr; return n; }).sort((a, b) => a.f < b.f ? -1 : 1);
-    for (const k of ['km', 'kmH', 'fijo', 'meta', 'horas', 'litro', 'otra', 'otraMes', 'diasMes']) if (num(o[k]) && (o[k] || !/^k/.test(k))) base[k] = o[k]; for (const k of ['kmOk', 'kmSup', 'vacio', 'oculto', 'visto', 'junto']) if (o[k] === true) base[k] = true;
+    for (const k of ['km', 'kmH', 'fijo', 'meta', 'horas', 'litro', 'otra', 'otraMes', 'otraDia', 'diasMes']) if (num(o[k]) && (o[k] || !/^k/.test(k))) base[k] = o[k]; for (const k of ['kmOk', 'kmSup', 'vacio', 'oculto', 'visto', 'junto']) if (o[k] === true) base[k] = true;
     if (Array.isArray(o.piezas)) base.piezas = base.piezas.map(b => { const q = o.piezas.find(z => z?.id === b.id); return q && num(q.costo) && q.cada > 0 && Number.isFinite(q.km0) && num(q.desde) ? q : b; });
     if (!mejor || dias.length > mejor.S.dias.length) mejor = { S: { ...base, dias }, falta: D.length - dias.length, sinDias: !Array.isArray(o?.dias) };
   } catch { }
@@ -212,7 +213,7 @@ export function totalMes(S, m) { const L = delMes(S, m), cuota = L.at(-1)?.cuota
 // Los gastos redondeados de modo que lo que hizo menos los gastos dé exactamente lo que quedó
 export function lineas(d) {
   const K = ['gas', 'moto', 'fijo', 'otro'].filter(k => d[k] >= .5), v = {}; let f = Math.round(d.ent) - Math.round(d.neto); for (const k of K) f -= v[k] = Math.round(d[k]);
-  const a = ['gas', 'fijo', 'moto'].find(k => K.includes(k)) || K[0]; if (a) v[a] += f; return v; // la gasolina y la cuota se reparten entre días: ahí caen los redondeos
+  const a = ['moto', 'fijo', 'gas'].find(k => K.includes(k)) || K[0]; if (a) v[a] += f; return v; // el desgaste es una estimación: ahí caen los redondeos, no en lo que la persona escribió
 }
 export const otroMes = (m, n) => { const [a, b] = m.split('-').map(Number), d = new Date(a, b - 1 + n, 1, 12); return fecha(d).slice(0, 7); };
 // Este mes frente al anterior. Si el mes no ha terminado, el anterior se corta en el mismo día
@@ -293,11 +294,13 @@ export const hayPlan = S => { const L = conRatos(S); return L.length >= 5 && L[0
 export const planUsual = S => ultimos(S).flatMap(d => FR.flatMap((k, y) => d.fr[k] ? [`${aFecha(d.f).getDay()}|${y}`] : [])).sort();
 // Solo se suma o se resta lo que cambia. El rato que quita vale las horas que de verdad trabajó, y el que pone en su lugar dura lo mismo
 function sumador(S, E) {
-  const U = ultimos(S), r = juntar(U), u = planUsual(S), H = {}; for (const d of U) FR.forEach((k, y) => { if (d.fr[k]) H[`${aFecha(d.f).getDay()}|${y}`] = d.fr[k].min / 60; });
+  const U = ultimos(S), r = juntar(U), u = planUsual(S), H = {}, Y = [0, 1, 2, 3].map(() => []); for (const d of U) FR.forEach((k, y) => { if (d.fr[k]) { H[`${aFecha(d.f).getDay()}|${y}`] = d.fr[k].min / 60; Y[y].push(d.fr[k].min / 60); } });
   const q = c => E[c[0]][c[2]] ?? r.hora;
   return sel => {
-    if (!sel.length) return { neto: -r.fijo - r.otro, horas: 0, fijo: r.fijo + r.otro }; let hm = 0, menos = 0, n = 0, pone = 0, m = 0; for (const c of u) if (!sel.includes(c)) { hm += H[c]; menos += q(c) * H[c]; n++; } for (const c of sel) if (!(c in H)) { pone += q(c); m++; }
-    const h = n ? hm / n : u.length ? r.min / 60 / u.length : 3; return { neto: r.neto - menos + pone * h, horas: r.min / 60 - hm + m * h, fijo: r.fijo + r.otro };
+    if (!sel.length) return { neto: -r.fijo - r.otro, horas: 0, fijo: r.fijo + r.otro }; let hm = 0, menos = 0, n = 0; const N = []; for (const c of u) if (!sel.includes(c)) { hm += H[c]; menos += q(c) * H[c]; n++; } for (const c of sel) if (!(c in H)) N.push(c);
+    // cambia uno por otro: dura lo mismo. Agrega uno más: dura lo que ese horario le suele durar
+    const h = u.length ? r.min / 60 / u.length : 3, dura = c => n >= N.length ? hm / n : Y[c[2]].length ? Y[c[2]].reduce((a, x) => a + x, 0) / Y[c[2]].length : h;
+    return { neto: r.neto - menos + N.reduce((a, c) => a + q(c) * dura(c), 0), horas: r.min / 60 - hm + N.reduce((a, c) => a + dura(c), 0), fijo: r.fijo + r.otro };
   };
 }
 export const sumaPlan = (S, E, sel) => sumador(S, E)(sel);
