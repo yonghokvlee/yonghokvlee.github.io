@@ -318,3 +318,4 @@ button.lema { background: none; border: 0; min-height: 44px; } .oye-l::before, .
 .conoce-l { align-self: center; border: 3px solid var(--anil); color: var(--anil); }
 .hoy .figu { width: 46%; display: grid; justify-items: center; } .figu .dib { width: 100%; height: auto; aspect-ratio: 1; } .figu b { font-size: 24px; margin-top: -10px; background: var(--papel); border: 3px solid var(--anil); padding: 0 12px 3px; z-index: 1; }
 .sinred { flex: 1 0 100%; margin: 0; font-size: 14px; line-height: 1.3; color: var(--anil); }
+.pagina-v .cromo.empieza::after { content: ""; } .pagina-v .cromo.empieza b { position: absolute; left: 0; right: 0; bottom: 0; background: var(--papel); text-align: center; }
