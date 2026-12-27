@@ -8,7 +8,7 @@ export const J = {
     listo: '골랐어!', espera: '{o}의 답을 기다리는 중', sig: '다음', fin: '결과 보기',
     quien: '둘 중 누가 더 이래?', yo: '나',
     si: ['딱 걸렸네!', '딱 걸렸네!'], no: '이건 아니래!', doble: '마지막 문제, 2점!',
-    excusa: ['웃으면 안 돼!', '이랬다 치고 변명해 봐!'], excusaP: ['{n}의 변명을 듣고 웃으면 {n} 1점', '{A}를 웃기면 네가 1점'], rio: ['안 웃었어', '{a} 웃었어!'], risa: ['웃었네!', '웃겼다!'], serio: ['잘 참았어', '안 웃네…'], otraEx: '이런 변명도 있어: “{x}”', pista: '둘이 똑같이 고르면 안 걸린 사람이 1점', pistaN: '{a} 맞히면 {a} 1점, 틀리면 {n} 1점', avisa: '이번에도 우기면 {a} 점수!',
+    excusa: ['웃으면 안 돼!', '이랬다 치고 변명해 봐!'], excusaP: ['웃으면 {n} 1점, 참으면 네가 1점', '{a} 웃으면 네가 1점, 참으면 {a} 1점'], gratis: '우기기는 이번 한 번만 공짜', rio: ['안 웃었어', '{a} 웃었어!'], risa: ['웃었네!', '웃겼다!'], serio: ['잘 참았어', '안 웃네…'], otraEx: '이런 변명도 있어: “{x}”', pista: '둘이 똑같이 고르면 안 걸린 사람이 1점', pistaN: '{a} 맞히면 {a} 1점, 틀리면 {n} 1점', avisa: '이번에도 우기면 {a} 점수!',
     ciego: ['몰랐지?', '자백했네'], ciegoP: ['{N} 진짜 이렇대. 언제 그랬는지 물어봐', '{A}한테 언제 그랬는지 말해 줘'],
     niega: ['{N} 아니래!', '정말 아니야?'], niegaP: ['언제 그랬는지 {N}한테 말해 줘', '{a}의 증거를 듣고 다시 골라'], cede: ['아, 맞네', '그래도 아니야'],
     aguanta: ['증거 부족!', '끝까지 버텼네'], terca: ['또 우겼네!', '두 번은 안 통해!'], corrige: '다시 답하기', cambia: '답 바꾸기', otraMana: '다른 버릇으로 바꿀게', una: '우기기는 한 번만 공짜', otraVez: '두 번째 우기기는 {a} 점수', es: '이건 {x}!', esP: '둘이 똑같이 골랐어. {x} 1점', cruz: '서로 상대방이래!', cruzP: '누가 맞는지 증거를 대 봐. 이번엔 점수 없음', santos: '둘 다 자기래!',
@@ -22,7 +22,7 @@ export const J = {
     listo: '¡Listo!', espera: 'Falta que conteste {o}', sig: 'La que sigue', fin: 'Ver quién ganó',
     quien: '¿Quién es más así?', yo: 'Yo',
     si: ['¡Te caché!', '¡Te cacharon!'], no: '¡Esa no!', doble: '¡Última, vale 2 puntos!',
-    excusa: ['¡No te rías!', '¡Inventá una excusa!'], excusaP: ['Si te reís con la excusa, punto para {n}', 'Si {a} se ríe, punto para vos'], rio: ['No se rió', '¡{a} se rió!'], risa: ['¡Te reíste!', '¡Dio risa!'], serio: ['Aguantaste', 'No le dio risa'], otraEx: 'Otra excusa para la próxima: “{x}”', pista: 'Si dicen lo mismo, el punto es para la otra persona', pistaN: 'Si {a} le atina, gana el punto. Si no, {n}', avisa: 'Si volvés a negarlo, suma {a}',
+    excusa: ['¡No te rías!', '¡Inventá una excusa!'], excusaP: ['Si te reís, punto para {n}. Si aguantás, para vos', 'Si {a} se ríe, punto para vos. Si aguanta, para {a}'], gratis: 'Negarlo sale gratis solo esta vez', rio: ['No se rió', '¡{a} se rió!'], risa: ['¡Te reíste!', '¡Dio risa!'], serio: ['Aguantaste', 'No le dio risa'], otraEx: 'Otra excusa para la próxima: “{x}”', pista: 'Si dicen lo mismo, el punto es para la otra persona', pistaN: 'Si {a} le atina, gana el punto. Si no, {n}', avisa: 'Si volvés a negarlo, suma {a}',
     ciego: ['¿A que no sabías?', 'Te delataste'], ciegoP: ['{n} dice que sí es así. Preguntale cuándo fue', 'Contale a {a} cuándo fue'],
     niega: ['¡{n} dice que no!', '¿En serio que no?'], niegaP: ['Contale a {n} cuándo le viste hacerlo', 'Oí lo que dice {a} y contestá otra vez'], cede: ['Ah, sí es cierto', 'Igual digo que no'],
     aguanta: ['Se salvó', '¡Te salvaste!'], terca: ['¡Otra vez que no!', '¡Dos veces no se vale!'], corrige: 'Corregir', cambia: 'Cambiar respuesta', otraMana: 'Va otra maña', una: 'Negarlo sale gratis solo una vez', otraVez: 'Ya van dos negadas: suma {a}', es: '¡{x}, sin duda!', esP: 'Dijeron lo mismo. Punto para {x}', cruz: '¡Se echaron la culpa!', cruzP: '¿Quién tiene pruebas? Esta no da puntos', santos: '¡Cada quien dijo “yo”!',
@@ -36,7 +36,7 @@ export const J = {
     listo: 'Locked in!', espera: 'Waiting for {o}', sig: 'Next', fin: 'See who won',
     quien: 'Which of you does this more?', yo: 'Me',
     si: ['Caught!', 'Caught you!'], no: 'Not this one!', doble: 'Last one, worth 2!',
-    excusa: ['Don’t laugh!', 'Make up an excuse!'], excusaP: ['Laugh at the excuse and {n} gets a point', 'Make {a} laugh and you get a point'], rio: ['No laugh', '{a} laughed!'], risa: ['You laughed!', 'Nailed it!'], serio: ['Stone cold', 'Tough crowd'], otraEx: 'Another excuse to try: “{x}”', pista: 'If you agree, the other one gets the point', pistaN: 'If {a} guesses right, point for {a}. If not, {n}', avisa: 'Deny it again and {a} scores',
+    excusa: ['Don’t laugh!', 'Make up an excuse!'], excusaP: ['Laugh and {n} scores. Keep a straight face and you do', 'Make {a} laugh and you score. If not, {a} does'], gratis: 'Denying is free just this once', rio: ['No laugh', '{a} laughed!'], risa: ['You laughed!', 'Nailed it!'], serio: ['Stone cold', 'Tough crowd'], otraEx: 'Another excuse to try: “{x}”', pista: 'If you agree, the other one gets the point', pistaN: 'If {a} guesses right, point for {a}. If not, {n}', avisa: 'Deny it again and {a} scores',
     ciego: ['You had no idea!', 'You just told on yourself'], ciegoP: ['{n} really does this. Ask when it last happened', 'Tell {a} about the last time'],
     niega: ['{n} says no!', 'Are you sure?'], niegaP: ['Tell {n} exactly when it happened', 'Hear {a} out, then pick again'], cede: ['OK, that’s true', 'Still no'],
     aguanta: ['{n} got away with it', 'You held out'], terca: ['Denied again!', 'Not twice!'], corrige: 'Redo', cambia: 'Change my answer', otraMana: 'Here’s a different one', una: 'Denying is free only once', otraVez: 'Second denial: {a} scores', es: 'It’s {x}!', esP: 'You both agree. Point for {x}', cruz: 'You blamed each other!', cruzP: 'So who has proof? No points this time', santos: 'You both blamed yourselves!',
@@ -108,7 +108,7 @@ export async function juega(d, lista, k) {
       } else if (a && b) { gana = 0; g.push(i); son.sello(); ambos(t.si, '', x[1], 0); cara('ConcernedFear', 'susto'); }
       else if (b) { gana = 1; g.push(i); son.sello(); ambos(t.ciego, t.ciegoP.map(s => di(s)), '', 1); cara('SmileLol', 'susto'); }
       else { // dice que no: quien acusa cuenta la prueba y la persona decide. Negarlo hasta el final sale gratis una vez; después da punto a quien acusa.
-        son.pasa(); cara('Angry', 'susto'); ambos(t.niega.map(s => di(s)), [di(t.niegaP[0]), di(t.niegaP[1]) + (negadas ? `<br>${di(t.avisa)}` : '')]);
+        son.pasa(); cara('Angry', 'susto'); ambos(t.niega.map(s => di(s)), [di(t.niegaP[0]), di(t.niegaP[1]) + `<br>${di(negadas ? t.avisa : t.gratis)}`]);
         await k.espera(900); await sigue(); const cede = await elige(1, [t.cede[1], t.cede[0]]); await sigue();
         if (cede) { gana = 0; g.push(i); son.sello(); ambos(t.si, '', x[1], 0); } else { son.pasa(); if (negadas++) gana = 0; ambos((gana === 0 ? t.terca : t.aguanta).map(s => di(s)), di(gana === 0 ? t.otraVez : t.una), '', gana); } cara(cede ? 'ConcernedFear' : 'Cheeky', 'brinca');
       }

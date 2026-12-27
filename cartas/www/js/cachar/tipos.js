@@ -101,7 +101,7 @@ export const TIPOS_X = {
     truco: 'Cómo llevar la fiesta en paz', choque: 'Con quien más choca', todas: 'Lo que le salió', todasYo: 'Lo que te salió', nuevos: n => `Ver los apodos (${n} ${n === 1 ? 'nuevo' : 'nuevos'})`, album: 'Los apodos', albumP: 'Cada test que hacés va llenando los espacios.', probar: 'Hacer el test de este tema', de: (a, b) => `${a} de ${b}`,
     tipos: [
       [
-        [["Se lleva casi bien con el reloj", "Todo normal, solo que a veces su reloj camina distinto al de los demás."], ["90 de 100 en puntualidad", "Le faltan diez puntos, y siempre se le van el día que habían quedado."]],
+        [["Se lleva casi bien con el reloj", "Todo normal, solo que a veces su reloj camina distinto al de los demás."], ["Puntual casi todos los días", "Solo falla uno: justo el día que habían quedado."]],
         [["Vive en otro horario", "El reloj es el mismo, la hora no. Pensá que viene de otro país y todo se entiende."], ["Planes perfectos, en teoría", "El plan que tiene en la cabeza es buenísimo. Al cuerpo todavía no le han avisado."]],
         [["El tiempo le hace caso", "No sigue la hora: la hora espera. Todos lo saben y ya nadie se asusta."], ["El reloj es de adorno", "Tiene uno en la mano y otro en la pared. Los ve, pero no les cree."]],
       ],
@@ -194,7 +194,7 @@ export const TIPOS_X = {
     truco: 'How to handle them', choque: 'Worst match', todas: 'What showed up', todasYo: 'What you got', nuevos: n => `See your nicknames (${n} new)`, album: 'Nicknames collected', albumP: 'Every test you do fills in more of these.', probar: 'Do this topic', de: (a, b) => `${a} of ${b}`,
     tipos: [
       [
-        [["On okay terms with the clock", "Mostly normal. Every so often their watch just runs differently from yours."], ["90 out of 100 on timing", "The missing ten points always go missing on the day you had plans."]],
+        [["On okay terms with the clock", "Mostly normal. Every so often their watch just runs differently from yours."], ["On time almost every day", "The one day it slips is always the day you had plans."]],
         [["In their own time zone", "Same clock, different time. Think of them as arriving from abroad and it all makes sense."], ["Perfect plans, in theory", "The plan in their head is excellent. Nobody has told the body yet."]],
         [["Time waits for them", "They don’t follow the clock, it follows them. Nobody’s even surprised anymore."], ["The watch is decorative", "One on the wrist, one on the wall. They look at both and believe neither."]],
       ],
