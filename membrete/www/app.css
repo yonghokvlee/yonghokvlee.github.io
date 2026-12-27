@@ -130,3 +130,4 @@ button.tot{width:100%}
 .hechos p.falta{color:var(--tx)}#aviso button{align-self:stretch}[data-t]{font-size:18px}
 .parte[open]>summary b{transform:rotate(45deg)}#app>.barra{position:sticky;top:0;z-index:5;background:var(--mesa)}@media(max-height:420px){#app>.barra{position:static}}
 .ve2 svg{margin-left:auto}#deuda .mas{padding-left:0;padding-right:0}
+.aire{height:20px;flex:none}
