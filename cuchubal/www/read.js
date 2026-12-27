@@ -22,7 +22,7 @@ const AMOUNT = /(?<![\p{L}\d])Q\.?\s*(\d+(?:[.,]\d+)*)|(?<![\d/])(\d+(?:[.,]\d+)
 /** Una cuota sin la Q: "500 c/u", "son 500 cada quincena", "cuota 500", "250 semanal", "250 x semana". */
 const BARE = /(?:(?:semanal|quincenal|mensual|(?:cada|por)\s+(?:semana|quincena|mes)|weekly|monthly|매주|격주|매달)(?!\p{L})\s*(?:de\s+)?((?:\d{2,}(?:[.,]\d+)*|\d(?:[.,]\d+)+))(?![\d/]|\s*(?:de\s|personas|n[uú]meros|people|명)))|(?<![\d/])((?:\d{2,}(?:[.,]\d+)*|\d(?:[.,]\d+)+))\s*(?=(?:(?:x|por|a la|al|cada|c?\/)\s*)?(?:semanal|semana(?!s)|quincenal|quincena(?!s)|quince(?!\p{L})|ocho d[ií]as|mensual|mes(?!\p{L}))|weekly|a week|per week|bi-?weekly|every two weeks|monthly|a month|per month|매주|격주|매달|매월)|(?<![\d/])(\d+(?:[.,]\d+)*)\s*(?:c\/u|cada|por persona|each|per person|씩)|(?:cuota|aporte|ponemos|son|amount|share)\s*(?:es|son|de|:)*\s*(?:de\s*)?((?:\d{2,}(?:[.,]\d+)*|\d(?:[.,]\d+)+))(?!\s*(?:personas|n[uú]meros|people|turnos))/iu;
 const PART = /(?:(?<=\s)(?:ya|solo|s[oó]lo|apenas|nada m[aá]s)\s+)?(?:me\s+)?(?:pag[oó]|puso|abon[oó]|di[oó]|paid)\s*(?:Q\.?\s*)?(\d+(?:[.,]\d+)*)|(?:Q\.?\s*)?(\d+(?:[.,]\d+)*)\s*냄/iu, GOT = /(?<!\p{L})(?:ya\s+)?(?:recibid[oa]|re[cs]i[bv]i[oó]?|re[cs]ibí|entregad[oa]|cobr[oó]|cobrad[oa]|received|got it|일부만 받음|받음|받았음)(?!\p{L})/iu;
-const COMPARTE = /[\s,(–-]*(?<!\p{L})(?:(?:van\s+)?(?:la\s+)?mitad\s+(?:y\s+(?:la\s+)?(?:otra\s+)?mitad|cada\s+(?:una?|quien)|una?\s+y\s+mitad\s+(?:la\s+)?otr[ao])|a\s+medias|half\s+and\s+half|half\s+each|반반|절반씩)\)?/iu;
+const COMPARTE = /[\s,(–-]*(?<!\p{L})(?:(?:van\s+)?(?:la\s+)?mitad\s+(?:y\s+(?:la\s+)?(?:otra\s+)?mitad|cada\s+(?:un[oa]?|quien)(?!\p{L})|una?\s+y\s+mitad\s+(?:la\s+)?otr[ao])|media\s+(?:mano|cuota|parte)(?:\s+cada\s+(?:un[oa]?|quien))?(?!\p{L})|a\s+medias|half\s+and\s+half|half\s+each|반반|절반씩)\)?/iu;
 const NUM = /^\s*(?:#|n[°ºo]\.?\s*)?(\d{1,2})(?:(?:[1-3]?(?:ro|do|er|ra|da|to|ta|mo|ma|vo|va|no|na|st|nd|rd|th))(?=[\s.)-]+\p{L})|번(?:째)?(?=[\s.):-]))?\s*(?:\uFE0F?\u20E3|[.)°º-]|:)?\s*(?=[^\d\s/월])/iu;
 /** "4 y 7 Carmen": una persona con dos números. */
 const DOS = re(`^\\s*(\\d{1,2})\\s*(?:y|e|&|,|and|와|과)\\s*(\\d{1,2})\\s*[.):-]*\\s*(?=\\p{L})(?!${MES}|de\\s)`);
@@ -90,6 +90,8 @@ const nombreSolo = l => { const g = /^\s*[-•·]\s*/.test(l), s = l.replace(/^\
 export function readList(text, now = new Date()) {
   const r = { name: "", amount: 0, freq: "", turn: null, rows: [], skipped: [], marks: 0, mismos: [], huecos: [], dudas: [], partidas: [], how: "" }; let dates = [], startDate = null;
   const lines = text.replace(/🔟/gu, "10. ").replace(/(?:US)?\$\s*(?=\d)/g, "Q").replace(/\(\+?(\d{2,3})\)\s*(?=\d{4})/g, "+$1 ").replace(/(?:\d\uFE0F?\u20E3)+/gu, x => x.replace(/\D/g, "") + ". ").split(/\n+/).map(l => l.replace(/~([^~\n]+)~/g, (x, a, i, todo) => (/\p{L}/u.test(todo.replace(x, " ").replace(/^\s*\d+/, "")) ? (r.skipped.push(a.trim()), " ") : a))).flatMap(corrido).map(delChat).map(clean).map(l => l.replace(/^(?:(?!\d|👉)[\p{Extended_Pictographic}\uFE0F\u200D]\s*)+(?=.*\p{L})/u, "")).map(via).filter(Boolean);
+  // "Turno 1 - Rosa", "Número 2: Paco": es el número del turno. Una sola línea así es un aviso.
+  const TN = /^\s*(?:turno|n[uú]mero|n[uú]m\.?|turn|number)\s*#?\s*(\d{1,2})\s*[-–:.)]+\s*(?=\p{L})/iu; if (lines.filter(l => TN.test(l)).length > 1) for (const [i, l] of lines.entries()) lines[i] = l.replace(TN, "$1. ");
   const conMes = lines.filter(l => MESINI.test(l)).length > 2, esMes = lines.map(l => conMes && MESINI.test(l));
   for (const [i, l] of lines.entries()) {
     if (esMes[i]) { const m = l.match(MESINI); (r.meses ??= []).push(mon(m[1])); lines[i] = l.slice(m[0].length); }
@@ -177,7 +179,7 @@ export function readList(text, now = new Date()) {
     s = tidy(s.replace(/(?<!\p{L})(?:ya )?(?:recibe|recibi[oó]|le toca|receives|received|받을 차례)(?!\p{L})(?:\s+el)?|(?<!\p{L})el\s*$/giu, " "));
     if (!s && LATER.test(raw) && (NUM.test(raw) || row.date)) { s = "Pendiente"; row.late = row.short = 0; }
     const veces = s.match(/\s*\(?\s*(?:[x×]\s*([2-4])|([2-4]|dos|tres|two|three)\s+(?:n[uú]meros|turnos|partes|puestos|cupos|lugares|manos|cuotas|numbers|turns|shares|spots|parts|몫|구좌))\s*\)?$/iu); if (veces) s = s.replace(veces[0], "");
-    const base = s.replace(/\s*\(?\s*(?:2|bis|segundo(?: n[uú]mero)?|2do\.?(?: n[uú]mero)?|otro n[uú]mero|otra vez)\s*\)?$/iu, ""), twin = de || r.rows.find(x => x.name.toLowerCase() === base.toLowerCase()); if (twin) s = twin.name;
+    const base = s.replace(/(?<!\d)\s*\(?\s*(?:2|bis|segundo(?: n[uú]mero)?|2do\.?(?: n[uú]mero)?|otro n[uú]mero|otra vez)\s*\)?$/iu, ""), twin = de || r.rows.find(x => x.name.toLowerCase() === base.toLowerCase()); if (twin) s = twin.name;
     if (de) { if (row.paid && !de.paid) { de.paid = true; r.marks++; } return void Object.assign(de, { late: row.late || de.late, short: row.short || de.short, part: row.part || de.part, dice: row.dice || de.dice, solo: row.solo || de.solo }); }
     if (twin && (row.late || row.short || row.part) && (note || !NUM.test(raw)) && !row.date && (note || !twin.paid || row.part || row.late > 0 || row.short > 0 || row.late < -1)) return void Object.assign(twin, { late: row.late || twin.late, short: row.short || twin.short, part: row.part || twin.part }); // una nota sobre alguien que ya está en la lista
     if (!/\p{L}/u.test(s)) return void (row.date && !startDate && (startDate = row.date));
@@ -192,7 +194,7 @@ export function readList(text, now = new Date()) {
   // El número escrito manda sobre el orden de los renglones: en el chat la gente se agrega donde puede.
   const ns = r.rows.filter(x => !x.copia && !(r.sinNum && !x.num)).map(x => x.num); if (r.rows.length > 1 && ns.every(Boolean)) {
     const unicos = new Set(ns).size === ns.length; if (unicos && !r.sinNum && ns.some((n, i) => i && n < ns[i - 1])) { r.rows.sort((a, b) => a.num - b.num); r.orden = true; }
-    if (unicos) for (let k = 1; k < Math.max(...ns) && r.huecos.length < 4; k++) if (!ns.includes(k)) r.huecos.push(k);
+    if (unicos) for (let k = 1; k < Math.max(...ns) && r.huecos.length < 12; k++) if (!ns.includes(k)) r.huecos.push(k);
     if (!unicos) r.repetido = ns.find((n, i) => ns.indexOf(n) !== i);
   }
   // Una cantidad suelta junto al nombre: si es igual en todos, es la cuota; si no, es lo que esa persona puso.

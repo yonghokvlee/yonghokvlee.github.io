@@ -351,3 +351,10 @@ test("novena ronda: nombres que son meses, cuotas contadas y listas a medio cami
   eq([L.toNumber("1234.567"), L.toNumber("1.234"), L.toNumber("1,500")], [1234.56, 1234, 1500]);
   const g = mk(); L.setFee(g, 200, "sigue"); L.setFee(g, 100, "sigue"); eq(g.antes, []);
 });
+test("décima ronda: quien recibe no pone, Turno 1 - Rosa y dinero devuelto", () => {
+  const g = mk(undefined, { selfPays: false }); L.toggle(g, "p2"); L.swap(g, 0, 2); for (const p of g.people) if (L.lack(g, p.id)) L.toggle(g, p.id); eq([L.received(g), L.pot(g), L.put(g, "p2", 1)], [300, 300, 100]);
+  eq(names(readList("Cuchubal Q200 mensual\nTurno 1 - Rosa\nTurno 2 - Paco\nTurno 3 - Eva", now)), ["Rosa", "Paco", "Eva"]); eq(names(readList("Q200\nNúmero 1: Rosa\nNúmero 2: Paco", now)), ["Rosa", "Paco"]);
+  eq(names(readList("Q200 mensual\n1. Luisa y Carlos mitad cada uno\n2. Heidy y Mynor (media mano cada uno)\n3. Eva", now)), ["Luisa y Carlos", "Heidy y Mynor", "Eva"]); eq(names(readList("Q200 mensual\n1. 회원1\n2. 회원12\n3. 지민", now)), ["회원1", "회원12", "지민"]);
+  const h = mk(["Ana", "Beto", "Caro"]); L.toggle(h, "p0"); L.toggle(h, "p1"); L.close(h, 150); L.unpay(h, "p1", h.pays.find(p => p.id === "p1").k); eq([h.out[0].mine, L.covered(h, 0)], [50, 50]);
+  const d = mk(["Ana", "Beto", "Caro", "Dany"]); for (const p of d.people) L.toggle(d, p.id); L.close(d, 400); L.retirar(d, "p3"); L.devolver(d, L.porDevolver(d)[0], ["p0"], false); eq([L.devolvio(d, "p0"), L.devolvio(d)], [100, 100]);
+});

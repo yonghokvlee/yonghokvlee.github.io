@@ -142,6 +142,8 @@ export function cobrar(g, h, a, at = Date.now()) { h.cobrado = r2((h.cobrado || 
 export const resta = h => { const de = h.de.filter(x => !x.ok), mano = h.manoOk ? 0 : h.mano; return { de, mano, a: h.ok ? 0 : r2(mano + de.reduce((s, x) => s + x.a, 0)) }; };
 /** Marca como devuelta la parte de cada quien (y la de quien organiza, con mano). Devuelve cuánto fue. */
 export function devolver(g, h, ids, mano, now = Date.now()) { const antes = resta(h).a; for (const x of h.de) if (ids.includes(x.id)) x.ok ||= now; if (mano) h.manoOk ||= now; const a = r2(antes - resta(h).a); if (!resta(h).a) h.ok = now; if (a) hecho(g, { c: "devuelto", id: h.id, a, at: now, ...(ids.length ? { q: [...ids, ...(mano ? [""] : [])] } : {}), ...(h.k ? { k: h.k } : {}) }); return a; }
+/** Lo que quien ya recibió le devolvió a gente que se salió. */
+export const devolvio = (g, id) => r2((g.hechos || []).reduce((s, h) => s + (h.c === "salida" ? h.de.reduce((q, x) => q + (x.ok && (!id || x.id === id) ? x.a : 0), 0) : 0), 0));
 /** A quien falta devolverle dinero: se salió sin relevo, o la cuota bajó y ya había adelantado de más. */
 export const porDevolver = g => (g.hechos || []).filter(h => (h.c === "salida" || h.c === "sobra") && resta(h).a > 0);
 /** Marca o desmarca la cuota de este turno. Lo que se quita siempre queda a la vista en los movimientos. */
@@ -157,7 +159,7 @@ export const tapped = (g, id) => mine(g, id, g.round)[0];
 export function unpay(g, id, k, now = Date.now()) {
   const fuera = !g.turns.includes(id) && (g.salidas || []).some(x => x.id === id), l = g.pays.filter(p => p.k === k && p.id === id && !p.off);
   for (const p of l) {
-    p.off = now; const o = g.out[p.r]; if (o && !p.own && p.k <= (o.tope ?? p.k)) o.mine = r2(Math.min(o.a, (o.mine || 0) + p.a)); // quien organiza terminó poniendo esa parte
+    const o = g.out[p.r], mano = o ? Math.max(0, r2(received(g, p.r) - o.a)) : 0; p.off = now; if (o && !p.own && p.k <= (o.tope ?? p.k)) o.mine = r2(Math.min(o.a, (o.mine || 0) + Math.max(0, p.a - mano))); // quien organiza terminó poniendo esa parte
     if (fuera && g.old?.[p.r]?.[id]) g.old[p.r][id] = put(g, id, p.r); // quien ya se salió no vuelve a deber
     if (fuera) for (const h of g.hechos || []) if (h.c === "salida" && h.id === id) { let q = p.a; for (const x of h.de) if (!x.ok && q > 0 && (p.r < (g.from || 0) || x.id === g.turns[p.r])) { const a = Math.min(x.a, q); x.a = r2(x.a - a); h.a = r2(h.a - a); q = r2(q - a); } h.de = h.de.filter(y => y.a > 0); }
   }
@@ -214,7 +216,7 @@ export function handOver(g, r, now = Date.now(), cuanto, by) { const x = toHand(
 export function swap(g, i, j) {
   if (i === j || Math.min(i, j) < g.round || Math.max(i, j) >= g.turns.length || g.turns[i] === g.turns[j]) return false;
   (g.swaps ??= []).push({ at: Date.now(), a: g.turns[i], r: j, b: g.turns[j], q: i });
-  [g.turns[i], g.turns[j]] = [g.turns[j], g.turns[i]]; return true;
+  [g.turns[i], g.turns[j]] = [g.turns[j], g.turns[i]]; for (const p of g.people) { acomoda(g, p.id); jala(g, p.id); } return true; /* si quien recibe no pone, lo que ya había puesto pasa a su próxima cuota */
 }
 const hecho = (g, x) => (g.hechos ??= []).push({ at: Date.now(), ...x });
 const vivos = (g, id, r) => g.pays.filter(p => p.r === r && p.id === id && !p.off);
@@ -306,7 +308,7 @@ export function retirar(g, id) {
   for (let i = g.turns.length - 1; i >= r; i--) if (g.turns[i] === id) { g.turns.splice(i, 1); for (const p of g.pays) if (p.r > i && !(p.id === id && p.off)) p.r--; (g.salidas ??= []).push({ id, r }); }
   for (const p of g.pays) if (!(p.id === id && p.off)) p.r = Math.min(p.r, g.turns.length - 1); // quien ya había adelantado todo tiene de más en el último
   for (const p of g.people) acomoda(g, p.id); if (g.dice) delete g.dice[id]; if (g.ord) g.ord = g.ord.filter((x, i) => i < r || x !== id);
-  hecho(g, { c: "salida", id, r, n: g.turns.length, p: pot(g, g.turns.length - 1), a: s.a, mano: s.mano, de: s.de.map(x => ({ id: x.p.id, a: x.a })) });
+  hecho(g, { c: "salida", id, r, n: g.turns.length, p: parejo(g), a: s.a, mano: s.mano, de: s.de.map(x => ({ id: x.p.id, a: x.a })) });
   for (const x of demas(g)) if (x.p.yo) g.out[x.r].dev = r2((g.out[x.r].dev || 0) + x.a); // se lo puso a sí mismo: no hay a quién cobrarle
   return true;
 }

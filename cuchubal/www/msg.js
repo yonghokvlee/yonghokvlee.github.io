@@ -75,7 +75,7 @@ export function hechoText(g, h, t, todo) {
   if (h.c === "regreso") return t.hRegreso(n(h.id), money(h.a), d);
   if (h.c === "sobra") return t.hSobra(n(h.id), money(h.a));
   if (h.c === "antes") return t.hAntes(money(h.a));
-  if (h.c === "salida") return t.hSalida(n(h.id), h.n, money(h.p)) + (h.a ? " " + t.salDev(money(h.a), devuelven(g, { ...h, ok: 0, manoOk: 0, de: h.de.map(({ id, a }) => ({ id, a })) }, t, todo)) : "");
+  if (h.c === "salida") return t.hSalida(n(h.id), h.n, si(h.p)) + (h.a ? " " + t.salDev(money(h.a), devuelven(g, { ...h, ok: 0, manoOk: 0, de: h.de.map(({ id, a }) => ({ id, a })) }, t, todo)) : "");
   if (h.c === "alta" && !g.turns.includes(h.id)) return t.hAltaFue(n(h.id));
   return h.c === "cuota" ? (d ? t.hCuota(money(h.a), d) : t.hMal(money(h.a), money(h.de))) : h.c === "alta" ? t.hAlta(n(h.id), h.f ? corta(parseDate(h.f), t) : day(g, g.turns.lastIndexOf(h.id), t), h.n, si(h.a)) : h.c === "relevo" ? t.hRelevo(n(h.de), n(h.id), d) + (todo && h.dev ? " " + t.hDev(n(h.de), money(h.dev)) : "") : t.hBaja(h.n);
 }
