@@ -1,6 +1,6 @@
 // Une el motor con la pantalla y el sonido: corre el reloj, responde a cada suceso y arma las escenas.
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
-import { crearMundo, paso, DT, resultado, F, foto, revelar } from './motor/mundo.js';
+import { crearMundo, paso, DT, resultado, F, foto, revelar, alturaEn } from './motor/mundo.js';
 import { nivelDe } from './niveles/indice.js';
 import { abierta, hecho, siguiente, zonaAbierta } from './progreso.js';
 import { Vigilante, FIRMA, SOMBRERO, ESTELA } from './secretos.js';
@@ -38,7 +38,7 @@ export class Juego {
     this.cerrar();
     const m = (this.m = mundo || hecha || crearMundo(nivel, G.animal || 'coati')); this.corrida = corrida;
     if (m.cor && !corrida && !mundo) { const f = G.fallos?.[0] === id ? G.fallos[1] : 0; m.cor = m.corTope = Math.min(6, m.cor + Math.max(0, f - 1)); } // quien pierde dos veces el mismo árbol recibe un corazón más, y otro, sin decirlo
-    if (nivel.tipo === 'mapa') { G.mapa = nivel.region; const x = G.mapaX[nivel.region]; if (!mundo && x) { m.j.x = x; m.j.y = -500; } m.total = 0; for (const c of m.colg) if (c.dorada && G.doradas[id + c.i]) { c.tomado = true; c.sinBrote = true; } }
+    if (nivel.tipo === 'mapa') { G.mapa = nivel.region; const x = G.mapaX[nivel.region]; if (!mundo && x) { m.j.x = x; m.j.y = (alturaEn(m.sup[0], x) ?? -440) - 60; } m.total = 0; for (const c of m.colg) if (c.dorada && G.doradas[id + c.i]) { c.tomado = true; c.sinBrote = true; } }
     if (medio) revelar(m, medio);
     if (nivel.tipo === 'fuga') m.total = 0;
     this.vig = new Vigilante(m, (z, k) => this.secreto(z, k)); this.cuentaV = 0; this.golpeBeat = -1; sinLazos();
@@ -229,7 +229,7 @@ export class Juego {
       case 'casi': son('viaje_salto', { v: 0.5, tono: 4 }); e.letrero(`${L.x.casi} +150`, v.x, v.y - 40, { tam: 26, color: 0xb8ffb0, d: 0.8 }); if (!G.vistos.casi) { G.vistos.casi = 1; this.ui.nota(L.x.verduraNo); } break;
       case 'propina': son('hoja', { v: 0.7 }); this.ui.cartel(L.x.ganado, L.x.propinaQue, 2.6); this.ui.cuenta(); break;
       case 'pedidoSi': son('pedido_si', { v: 0.8 }); this.ui.pedido(m, 1); break;
-      case 'cansada': if (!v.era && !G.vistos.cansada) { G.vistos.cansada = 1; this.ui.nota(L.x.seLaComio, true); } break;
+      case 'cansada': if (!v.era && m.nivel.tipo === 'arbol' && !G.vistos.cansada) { G.vistos.cansada = 1; this.ui.nota(L.x.seLaComio, true); } break;
       case 'cayo': if (!G.vistos.cayo && m.cor !== 0) { G.vistos.cayo = 1; this.ui.nota(L.x.cayo); } break;
       case 'pedidoNo': son('pedido_no', { v: 0.6 }); e.letrero(L.x.noToca, m.j.x, m.j.y - 170, { tam: 30, color: 0xff8a6a, d: 0.9 }); this.ui.pedido(m, -1); break;
       case 'corazon': if (v.n > 0) { son('pedido_si', { v: 0.8 }); e.letrero('♥', v.x, v.y - 60, { tam: 60, color: 0xff6a7a, d: 1.1 }); } else { e.letrero('−♥', v.x, v.y - 70, { tam: 54, color: 0xff6a7a, d: 1 }); this.camaraLenta(0.35, 0.3); if (!G.vistos.cor && !this.corrida && m.cor) { G.vistos.cor = 1; this.ui.nota(cuida()); } } break;

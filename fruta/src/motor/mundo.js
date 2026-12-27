@@ -117,7 +117,7 @@ export function manos(j) { return [j.x, j.y - F.manos]; }
 
 function soltarColgante(m) {
   const c = m.j.colg;
-  if (c) { c.descanso = 0.45; m.j.colg = null; }
+  if (c) { c.descanso = c.reposo ? 1.6 : 0.45; c.reposo = false; m.j.colg = null; }
 }
 
 export function enganchar(m, c) {
@@ -211,10 +211,10 @@ const alarga = (m, s) => { m.frenesi = Math.min(F.frenesiMax * corto(m) * (m.hab
 
 // En el frenesí el tiro llega exacto a una fruta que falte: la palanca elige hacia qué lado; sin palanca, a la más cercana.
 const ORO = 950; // en la propina, hasta aquí alcanza el salto a la dorada
-function tiroFrenesi(m, e) {
+function tiroFrenesi(m, e, suave) {
   const j = m.j, [hx, hy] = manos(j), lado = Math.abs(e.x) > 0.3 ? Math.sign(e.x) : 0, sig = m.maxOrden ? turno(m) : null, oro = m.ultima > 0, fin = oro || (conRemate(m.nivel) && m.total >= 8 && m.frutas >= m.total - resto(m)); let mejor = null;
   for (const c of m.colg) {
-    const verd = c.clase === 'verdura'; if (c === j.colg || c.tomado || c.fuera || c.suelta || c.descanso > 0 || (sig && !verd && c !== sig)) continue;
+    const verd = c.clase === 'verdura'; if (suave && (verd || m.evita?.includes(c) || Math.hypot(c.x - hx, c.y - hy) > 560)) continue; if (c === j.colg || c.tomado || c.fuera || c.suelta || c.descanso > 0 || (sig && !verd && c !== sig)) continue;
     const dx = c.x - hx, dy = c.y - hy, d = Math.hypot(dx, dy); if (oro ? !c.dorada || d > ORO : fin ? verd || c.dorada || c.extra : d > 980 || dy > 260) continue;
     const v = d + (lado && dx * lado < 30 ? 1300 : 0) + (dy > 60 ? dy : 0) + (verd ? 90 : 0); if (!mejor || v < mejor.v) mejor = { v, c, dx, dy };
   }
@@ -312,7 +312,16 @@ function cosechar(m, c, justo) {
   ev(m, 'fruta', { c, fruta: c.fruta, pts, combo: m.combo, justo, x: c.x + c.dx, y: c.y + c.dy });
 }
 
+// Quien solo toca, sin apuntar, cae una y otra vez en la misma ramita vacía. A la segunda, el salto lo lleva a la fruta más cercana;
+// si no hay ninguna a mano, la ramita lo suelta y baja al suelo.
+function repite(m, entrada) {
+  const c = m.j.colg; if (c !== m.ramita) { m.ramita = c; m.mismo = 0; m.evita = []; } else m.mismo = (m.mismo || 0) + 1;
+  if (!c.tomado || m.mismo < 1 || Math.abs(entrada.x) > 0.15 || m.frenesi > 0 || m.ultima || m.salva || m.jefe) return null;
+  const t = tiroFrenesi(m, entrada, true); if (t) m.evita.push(t.c); else c.reposo = true; return t; // si ya se intentó y algo estorba, prueba con otra
+}
+
 function salirVolando(m, entrada, tiro = null) {
+  if (!tiro) tiro = repite(m, entrada);
   const j = m.j, c = j.colg; 
   const s = tiro ? { vx: tiro.vx, vy: tiro.vy, rayo: 0, flota: 0, justo: true } : afinar(m, salida(m, entrada));
   const f = FRUTAS[c.fruta], era = c.tomado || verde(m, c);
@@ -517,6 +526,7 @@ function moverJugador(m, e, dt) {
     }
     const max = m.nivel.id === 'r1a1' && m.frutas < 4 ? 1e3 : (m.nivel.madura ? 7 : m.nivel.ritmo ? 4 : f.prisa || F.colgarMax) * m.hab.colgar * (1 + m.afloja * 0.9);
     if (m.vigia && (m.vigia.mira || m.vigia.aviso)) j.tColg = Math.min(j.tColg, max - 0.9); // la rama aguanta mientras el guardia mira
+    if (m.charla) j.tColg = 0; // mientras alguien habla, la rama espera
     if (j.tColg > max) {
       // La rama se cansa: la fruta se suelta igual, pero con un brinco corto.
       const era = c.tomado;
@@ -631,6 +641,7 @@ function moverColgantes(m, dt) {
   }
   if (j.estado === 'colgado' || j.viaje) return;
   const [hx, hy] = manos(j), r = F.radio * m.hab.radio * (1 + m.afloja * 0.3) * (m.frenesi > 0 ? 1.35 : 1);
+  if (m.jefe?.mareo && j.vy > 0 && m.jefe.y > j.y && Math.abs(m.jefe.x - j.x) < 110) return; // cayéndole al jefe mareado, ninguna rama estorba
   let mejor = null, dm = 1e9;
   for (const c of m.colg) {
     if (Math.abs(c.y - hy) > 460) { if (c.sudor) c.sudor = 0; if (c.cerca === 1) c.cerca = 0; continue; }

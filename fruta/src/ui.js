@@ -129,12 +129,14 @@ export class UI {
   decir(txt, manos = '') {
     if (txt && this.hudEl.querySelector('.nota')) txt = ''; // nunca dos letreros en el mismo lugar
     if (txt === this.gTxt) return; this.gTxt = txt; this.hudEl.querySelectorAll('.guia,.mano').forEach((x) => x.remove()); if (!txt) return;
-    this.hudEl.insertAdjacentHTML('beforeend', `<div class="guia${this.juego.m.j.estado === 'colgado' && !manos.includes('d') ? ' baja' : ''}">${txt}</div>${manos.includes('i') ? '<div class="mano izq"></div>' : ''}${manos.includes('d') ? '<div class="mano der"></div>' : ''}`);
+    this.hudEl.insertAdjacentHTML('beforeend', `<div class="guia${this.juego.m.j.estado === 'colgado' && this.juego.m.nivel.tipo !== 'mapa' && !manos.includes('d') ? ' baja' : ''}">${txt}</div>${manos.includes('i') ? '<div class="mano izq"></div>' : ''}${manos.includes('d') ? '<div class="mano der"></div>' : ''}`);
   }
   // Una sola frase a la vez, solo mientras hace falta, y nunca vuelve cuando ya se aprendió.
   guias(jg, dt, ent) {
     const m = jg.m, j = m.j, id = m.nivel.id, g = L.guia, V = G.vistos; jg.tGuia += dt;
     if (jg.fin || this.hablo || m.salva || jg.cara?.cont.visible || this.tCartel > 0) return this.decir('');
+    if (j.estado === 'colgado' && m.mismo >= 1 && m.ramita === j.colg && !(m.frenesi > 0)) return this.decir(g.inclina, 'i'); // toca y toca sin apuntar
+    this.tFlota = j.estado === 'aire' && Math.abs(ent.x) < 0.2 && !m.nivel.viaje && !(m.frenesi > 0) ? (this.tFlota || 0) + dt : 0; if (this.tFlota > 2.5) return this.decir(g.inclina, 'i'); // flota en el viento sin saber que puede moverse
     if (m.nivel.tipo === 'mapa' && id === 'r1m' && !hecho('r1a2') && !this.globo && !jg.anda) return this.decir(L.x.alaPuerta);
     if (!V.aleteo && !(this.tAle > 0) && (V.avisoAla || 0) < 3 && j.estado === 'aire' && j.vy > 700 && !m.solo && !m.nivel.viaje && m.nivel.tipo !== 'mapa' && !m.adios && hecho('r1a1')) { this.tAle = 1.4; V.avisoAla = (V.avisoAla || 0) + 1; }
     if (m.adios || j.aleteo) { if (j.aleteo) V.aleteo = 1; this.tAle = 0; } if (j.estado !== 'aire') this.tAle = 0; if (this.tAle > 0) { this.tAle -= dt; return this.decir(L.x.otraEnAire); }
@@ -155,9 +157,9 @@ export class UI {
   }
   // En el primer árbol, una flecha brinca sobre la banana más a mano hasta que se cuelga de la primera.
   dedo(jg) {
-    const m = jg.m, j = m.j, ver = m.nivel.id === 'r1a1' && !G.vistos.guia && (m.frutas === 0 || (m.frutas < 8 && j.estado === 'suelo' && m.t - m.ultimaFruta > 1.6)) && j.estado !== 'colgado' && m.t > 0.8 && !jg.fin;
+    const m = jg.m, j = m.j, coco = m.nivel.id === 'r1a2' && !G.vistos.cajas && !jg.fin && j.colg?.fruta !== 'coco', ver = coco || m.nivel.id === 'r1a1' && !G.vistos.guia && (m.frutas === 0 || (m.frutas < 8 && j.estado === 'suelo' && m.t - m.ultimaFruta > 1.6)) && j.estado !== 'colgado' && m.t > 0.8 && !jg.fin;
     if (!ver) { this.dEl?.remove(); this.dEl = null; return; }
-    const c = m.colg.filter((c) => c.clase === 'fruta' && !c.extra && !c.tomado).sort((a, b) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(b.x - j.x, b.y - j.y))[0]; if (!c) return;
+    const c = m.colg.filter((c) => c.clase === 'fruta' && (coco ? c.fruta === 'coco' : !c.extra) && !c.tomado).sort((a, b) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(b.x - j.x, b.y - j.y))[0]; if (!c) return;
     if (!this.dEl?.isConnected) { this.hudEl.insertAdjacentHTML('beforeend', '<div class="dedo"><svg viewBox="0 0 40 46"><path d="M13 4h14v18h10L20 42 3 22h10z"/></svg></div>'); this.dEl = this.hudEl.lastElementChild; }
     const [x, y] = jg.escena.aPantalla(c.x, c.y - 46); this.dEl.style.transform = `translate(${x}px,${y}px)`;
   }

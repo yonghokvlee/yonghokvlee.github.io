@@ -241,4 +241,4 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .placa .dor, .placa.compacta .dor, .placa:not(.zona):not(.compacta) .dor { background: rgba(58, 28, 18, .5); border-radius: 11px; padding: 3px 2px; top: 0; left: calc(100% + 4px); } .placa .dor img { height: 21px; } .placa .dor img:not(.si) { filter: brightness(0) invert(.9); opacity: .55; }
 @media (max-height: 660px) { .papel-g .tabla li { min-height: 25px; font-size: 16px; } }
 .dicho em { display: block; font-style: normal; font-size: 15px; text-align: right; margin: 4px 0 -6px; color: #a8502a; animation: late 1.2s ease-in-out infinite; } @keyframes late { 50% { opacity: .35; } }
-.dicho::before { content: ''; position: absolute; left: -20px; right: -20px; bottom: -20px; top: calc(100% - 100vh + var(--st) + 92px); z-index: -1; }
+.dicho::before { content: ''; position: absolute; left: -20px; right: -20px; bottom: -20px; top: calc(100% - 100vh + var(--st) + 150px); z-index: -1; }
