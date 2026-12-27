@@ -173,6 +173,8 @@ export function atender(texto, clientes, idioma = 'es', memoria = () => 0, hoy =
   { const m = /^(\p{Lu}[\p{L}.]+(?:\s+(?:(?:de|del|la|las|los|y|viuda|vda\.?)\s+){0,3}\p{Lu}[\p{L}.]+)+)\s+(?=\d[\d.,]*(?:\s+\p{Ll}|$)|(?!(?:de|del|la|las|los|el|y|e)\s)\p{Ll}+\s)/u.exec(s); if (m && idioma === 'es' && !/ y (?=(\p{L}+))/u.test(m[1].replace(/ y (\p{L}+)/gu, (x, w) => NOMBRES.has(norm(w)) ? x : ' ' + w)) && m[1].split(' ').length > 2 && !m[1].split(' ').slice(1).some(w => PRODUCTO.has(norm(w)) && !NOMBRES.has(norm(w))) && !clientes.some(c => `${norm(s)} `.startsWith(norm(c.nombre) + ' '))) X.largo = m[1]; }
   // "C. L. 50" son iniciales; "Prueba Uno" sin otro número es un nombre
   { const m = /^((?:\p{Lu}\.\s*){2,3})(?=\s|$)/u.exec(s) || !/\d/.test(s) && /^(\p{Lu}\p{L}+ Uno)$/u.exec(s); if (m) X.largo = m[1].trim(); }
+  // "12 varas 240": con otro número atrás, las varas son medida y no quetzales
+  if (/\d\s+varas(?:\s+de\s+\p{L}+)?\s+(?:a\s+|por\s+)?q?\s*\d[\d.,]*$/iu.test(s)) { X.varas = true; s = s.replace(/varas/i, 'yardas'); }
   if (X.largo) s = s.replace(X.largo, 'Zutana');
   // "Chepe 20 y chino pagó 50": chino es El Chino, si no hay otro
   { const pelado = c => norm(c.nombre).replace(/^(?:el|la|don|dona|seno|nia|senora|senor|sr|sra) /, ''); s = s.replace(/(\sy\s+)(\p{L}{3,})(?=\s+(?:(?:me|ya)\s+)*(?:pag|abon|di[oó]\s|dej|debe\s|llev|\d))/giu, (x, y, w) => { const L = clientes.filter(c => pelado(c) === norm(w)); return L.length === 1 ? y + L[0].nombre : x; }); }
@@ -215,6 +217,7 @@ export function atender(texto, clientes, idioma = 'es', memoria = () => 0, hoy =
   if (X.sinQ && R.length === 1 && R[0].tipo === 'fio' && R[0].centavos === Math.round(parseFloat(X.sinQ) * 100)) Object.assign(R[0], { centavos: 0, debe: false, falta: true, duda: false, concepto: X.sinQ, items: [{ n: X.sinQ, q: parseFloat(X.sinQ), c: 0, p: X.sinQ.replace(/^\S+ /, '') }] });
   // "Hotel San José" y ya hay un "Hotel San José de la Montaña": puede ser el mismo, se pregunta
   for (const r of R) if (!r.cliente && !r.opciones.length && r.nombre && / /.test(r.nombre)) r.opciones = clientes.filter(c => norm(c.nombre).startsWith(norm(r.nombre) + ' ')).slice(0, 5);
+  if (X.varas) for (const r of R) { const v = z => z?.replace(/yarda/gi, 'vara'); r.concepto = v(r.concepto); for (const y of r.items || []) { y.n = v(y.n); if (y.p) y.p = v(y.p); } }
   if (X.apodo) for (const r of R) if (r.cliente) r.parecido = true;
   X.solo = P.pares || P.L.length > 1 ? 2 : 1;
   return { ...base, que: 'apunte', R: R.map(r => cierra(r, s, X, clientes, texto)) };

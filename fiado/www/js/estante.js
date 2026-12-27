@@ -36,6 +36,7 @@ export const GIROS = {
   fruta: { es: ['libra de tomate', 'libra de cebolla', 'libra de papa', 'aguacate', 'banano', 'sandía', 'piña', 'manojo de cilantro'], en: ['pound of tomatoes', 'pound of onions', 'pound of potatoes', 'avocado', 'banana', 'watermelon', 'pineapple', 'bunch of cilantro'], ko: ['토마토 1파운드', '양파 1파운드', '감자 1파운드', '아보카도', '바나나', '수박', '파인애플', '고수 한 단'] },
   ferreteria: { es: ['bolsa de cemento', 'libra de clavo', 'galón de pintura', 'brocha', 'varilla', 'foco', 'tubo de PVC', 'lámina'], en: ['bag of cement', 'pound of nails', 'gallon of paint', 'paint brush', 'steel bar', 'light bulb', 'PVC pipe', 'roofing sheet'], ko: ['시멘트 한 포', '못 1파운드', '페인트 1갤런', '붓', '철근', '전구', 'PVC 파이프', '함석판'] },
   taller: { es: ['aceite', 'filtro', 'llanta', 'bujía', 'pastillas de freno', 'batería', 'parchar llanta', 'mano de obra'], en: ['oil change', 'filter', 'tire', 'spark plug', 'brake pads', 'battery', 'tire patch', 'labor'], ko: ['엔진 오일', '필터', '타이어', '점화 플러그', '브레이크 패드', '배터리', '타이어 때우기', '공임'] },
+  salon: { es: ['corte de pelo', 'tinte', 'peinado', 'uñas acrílicas', 'manicure', 'pestañas', 'cejas', 'planchado de pelo'], en: ['haircut', 'hair color', 'hairstyle', 'acrylic nails', 'manicure', 'eyelashes', 'eyebrows', 'hair straightening'], ko: ['머리 자르기', '염색', '머리 손질', '아크릴 네일', '매니큐어', '속눈썹', '눈썹', '머리 펴기'] },
   otro: { es: [], en: [], ko: [] },
 };
 // El papel que recibe el cliente va en español aunque la app esté en otro idioma

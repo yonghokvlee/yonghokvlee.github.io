@@ -56,6 +56,7 @@ test('empresas, apellidos con "y" y nombres que empiezan igual', () => {
 // Los nombres que se rompieron en cada vuelta, con y sin que ya estén en la lista
 test('nombres de las siete vueltas, enteros y sin inventar a nadie', () => {
   const C2 = [{ id: 'a', nombre: 'Don Chepe' }, { id: 'b', nombre: 'El Chino' }]; assert.deepEqual(atender('Chepe 20 y chino pago 50', C2).R.map(r => [r.cliente?.id, r.tipo, r.centavos]), [['a', 'fio', 2000], ['b', 'pago', 5000]]);
+  { const r = atender('chepe 12 varas 240', C2).R[0]; assert.equal(r.centavos, 24000); assert.match(r.concepto, /varas/); assert.equal(atender('chepe 12 varas', C2).R[0].centavos, 1200); }
   assert.equal(atender('Prueba Uno', []).R[0].nombre, 'Prueba Uno');
   const L = ['C. L.', 'Carmen de la Cruz viuda de Monterroso', 'Olga viuda de Paz', 'Carmen de la Cruz', 'María de los Ángeles Hernández', 'Juan de Dios Pérez', 'Pedro Castañeda y Quiñónez', 'Constructora Hermanos Castillo', 'Transportes Hermanos López', 'Hotel San José de la Montaña', 'Cooperativa Santa Ana', 'Señora María del Carmen Pineda viuda de Barrientos', 'Doña Lupe', 'Ana López', 'Seño Maribel López'];
   for (const n of L) for (const [t, q] of [['pan 5', 500], ['1,234.50', 123450], ['1.234,50', 123450], ['45,50 pan', 4550], ['45.50', 4550], ['mechas 1,250 y corte 50', 130000], ['3 panes a 2', 600]]) for (const C of [[], [{ id: 'z', nombre: n }]]) {

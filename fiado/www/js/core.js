@@ -86,7 +86,7 @@ export const trato = n => /^(?:(la|el|los|las)\s|(hij[oa]|espos[oa]|mam[aá]|pap
 const firma = db => db.tienda ? `Le saludamos de ${db.tienda}.` : '';
 // Tono según cuántas veces ya se le escribió desde su último pago.
 // Lo que va entre paréntesis es una seña para el dueño: al cliente no se le manda
-const seña = n => n.replace(/\s*\([^)]*\)?/g, '').trim() || n;
+export const seña = n => n.replace(/\s*\([^)]*\)?/g, '').trim() || n;
 export function mensaje(db, c, cual, ahora = Date.now()) {
   const d = new Date(ahora), Q = dinero(saldo(db, c.id)), i = `${saludo(d)}${trato(seña(c.nombre)) ? ', ' + trato(seña(c.nombre)) : ''}. ${firma(db)}`.trim();
   if (cual === 'recibo') { const p = movsDe(db, c.id).filter(m => m.tipo === 'pago' && !m.ajuste).at(-1), s = saldo(db, c.id); return `${i} Recibí su pago de ${dinero(p ? p.c : 0)}. ${s > 0 ? `Le quedan pendientes ${Q}.` : 'Su cuenta queda en cero.'} ¡Muchas gracias!`; }

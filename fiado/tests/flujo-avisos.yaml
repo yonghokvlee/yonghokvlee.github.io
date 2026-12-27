@@ -6,7 +6,7 @@ appId: com.yonghokvlee.apuntemelo
 - tapOn: "Ajustes"
 - tapOn: {id: "av"}
 - waitForAnimationToEnd: {timeout: 5000}
-- assertVisible: "Nombre de su tienda"
+- assertVisible: "Nombre de su negocio"
 - takeScreenshot: 8-avisos
 - tapOn: "Cerrar"
 - assertVisible: ".*Beto.*"
