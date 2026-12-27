@@ -115,6 +115,10 @@ export function leeLista(txt) {
     if (f && f[1].trim().length > 1 && !(/\d\s*(?:m|mts?|cm|mm|pulg|ft|in)\s*[x×*]\s*$/i.test(f[1]) && !/[QL$₡₩]/.test(f[2])) && !(/[\d/x×*]\s*$/i.test(f[1]) && !/[QL$₡₩]/.test(f[2]) && (/(^|[^\d.,\p{L}])\d{1,3}\s+$/u.test(f[1]) && /^\s*\d{3}(\D|$)/.test(f[2]) || /[/×*]\s*$|\dx?\s*x\s*$/i.test(f[1])))) { p = leeMonto(f[2]); if (p != null) d = f[1].replace(/[\s:=–-]+$/, '').replace(/\s+(a|de|at|@)$/i, '').replace(/(\p{L})\s+[x×*]$/u, '$1'); }
     const q = d.match(/^(\d+(?:[.,]\d+)?)\s*(?:x\s+)?(?=\p{L}{2})(.+)$/iu);
     if (q && p != null) { c = leeCant(q[1]) || 1; d = q[2].trim(); }
+    // «3 months Office cleaning», «10 m2 alfombra»: la medida va aparte. «2 cajas de registro» no: ahí la caja es la cosa
+    const w = p != null && (q ? d : d.replace(/^\d+(?:[.,]\d+)?\s*/, '')).match(/^(m[23²³]|㎡|metros?|meters?|horas?|hours?|d[ií]as?|days?|semanas?|weeks?|mes(?:es)?|months?|personas?|people|docenas?|dozen|libras?|pounds?|galon(?:es)?|gal[oó]n|gallons?|quintal(?:es)?|cajas?|box(?:es)?|시간|일|주|개월|명|상자|포대)\s+(?!de\s+registro)(?:de\s+|of\s+)?(\p{L}.+)$/iu);
+    const n = w && d.match(/^(\d+(?:[.,]\d+)?)\s*\S/);
+    if (w && (q || n)) return { d: w[2][0].toUpperCase() + w[2].slice(1), c: q ? c : leeCant(n[1]) || 1, p, w: /^people$/i.test(w[1]) ? 'person' : w[1].replace('²', '2').replace('³', '3').replace('㎡', 'm2') };
     return { d: d[0].toUpperCase() + d.slice(1), c, p };
   });
 }
