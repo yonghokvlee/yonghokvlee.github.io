@@ -528,6 +528,7 @@ function moverJugador(m, e, dt) {
     }
     const max = m.nivel.id === 'r1a1' && m.frutas < 4 ? 1e3 : (m.nivel.madura ? 7 : m.nivel.ritmo ? 4 : f.prisa || F.colgarMax) * m.hab.colgar * (1 + m.afloja * 0.9);
     if (m.vigia && (m.vigia.mira || m.vigia.aviso)) j.tColg = Math.min(j.tColg, max - 0.9); // la rama aguanta mientras el guardia mira
+    if (m.t < m.recien) j.tColg = Math.min(j.tColg, 0.6); // recién vuelto: la fruta espera
     if (m.charla) j.tColg = 0; // mientras alguien habla, la rama espera
     if (j.tColg > max) {
       // La rama se cansa: la fruta se suelta igual, pero con un brinco corto.

@@ -6,7 +6,7 @@ const es = {
   viajes: { 1: 'En hoja de banano', 2: 'A lomo de Tuca', 3: 'Canoa por los rápidos', 4: 'Hamaca voladora', 5: 'Teleférico', 6: 'Vagoneta', 7: 'Cohete de piña' },
   vecinos: { cangrejo: 'Tenaza', cabra: 'Peña', nutria: 'Remo', murcielago: 'Colgadito', colibri: 'Zumbo', tapir: 'Don Trompa', iguana: 'Ingeniera Iguana', buho: 'Doña Búho' },
   tuca: {
-    1: ['¡Qué bueno que viniste! Mañana es la Gran Merienda y la canasta está vacía. Pelá los árboles y llenamos la canasta.', 'Ojo con los bananos muy rectos. Uno me saludó ayer.', '¡Los pepinos se llevaron la canasta! ¡Corré por la puerta grande!', 'La canasta volvió… sin fondo. Lo que juntamos se fue cayendo por el camino. Hay que seguir, corazón.'],
+    1: ['¡Viniste! Mañana es la Gran Merienda. ¡Ayudame a llenar la canasta!', 'Ojo con los bananos muy rectos. Uno me saludó ayer.', '¡Los pepinos se llevaron la canasta! ¡Corré por la puerta grande!', 'La canasta volvió… sin fondo. Lo que juntamos se fue cayendo por el camino. Hay que seguir, corazón.'],
     2: ['Acá arriba sopla fuerte. No pelees con el viento: colgate y que él haga el trabajo.', 'Dicen que un brócoli aprendió a volar. Con razón ya no alcanza el hilo en la tienda.', 'Ese globo tira cosas. Subí con el viento y caele encima.', 'Pobre brócoli, se fue desinflando despacito. Me dio no sé qué. Subite, te llevo al río.'],
     3: ['El río creció. La fruta también nada, así que tapate la nariz.', 'Si ves a alguien llorando, no preguntés. Son cebollas.', 'Son tres hermanos y saltan por turnos. Esperá a que caigan.', 'La más chiquita dejó un dibujo: una mesa larga, y ellas afuera, viendo. Lo guardé.'],
     4: ['De noche las pitayas alumbran. Comé una y ves el camino.', 'Encontré un diario: «Día 212. Hoy tampoco nos invitaron». Las hojas están manchadas de morado.', 'La remolacha pinta todo para que nadie la reconozca. Buscá su sombra.', '«Solo queríamos sentarnos a la mesa.» Eso decía la última página. Cuarenta años de meriendas y nunca les guardé una silla.'],
@@ -53,7 +53,7 @@ const en = {
   viajes: { 1: 'Banana-Leaf Raft', 2: 'Tuca Airlines', 3: 'Canoe Down the Rapids', 4: 'Flying Hammock', 5: 'Cable Car', 6: 'Mine Cart', 7: 'Pineapple Rocket' },
   vecinos: { cangrejo: 'Pinch', cabra: 'Cliff', nutria: 'Paddle', murcielago: 'Dangle', colibri: 'Zip', tapir: 'Mr. Snoot', iguana: 'Engineer Iguana', buho: 'Madam Owl' },
   tuca: {
-    1: ['You came! The Big Snack is tomorrow and the basket’s empty. Pick the trees clean and we’ll fill the basket.', 'Watch out for very straight bananas. One waved at me yesterday.', 'The cucumbers took the basket! Quick, through the big door!', 'The basket’s back… minus its bottom. Everything we picked fell out along the way. On we go, dear.'],
+    1: ['You came! The Big Snack is tomorrow. Help me fill the basket!', 'Watch out for very straight bananas. One waved at me yesterday.', 'The cucumbers took the basket! Quick, through the big door!', 'The basket’s back… minus its bottom. Everything we picked fell out along the way. On we go, dear.'],
     2: ['It blows hard up here. Don’t fight the wind. Hang on and let it do the work.', 'I hear a broccoli learned to fly. That explains the string shortage.', 'That balloon drops things. Ride the wind up and land on top.', 'Poor broccoli. He deflated so politely. Hop on, I’ll fly you to the river.'],
     3: ['The river’s up. Fruit can swim, so hold your nose.', 'If you see someone crying, don’t ask. It’s onions.', 'Three brothers, and they take turns jumping. Wait for the landing.', 'The littlest one left a drawing: a long table, and them outside, looking in. I kept it.'],
     4: ['Dragon fruit glows at night. Eat one and you’ll see the way.', 'I found a diary. “Day 212. Not invited today either.” The pages are stained purple.', 'The beet paints everything so nobody will know her. Look for her shadow.', '“We only wanted a seat at the table.” That was the last page. Forty years of snacks, and I never once saved them a chair.'],
@@ -100,7 +100,7 @@ const ko = {
   viajes: { 1: '바나나잎 뗏목', 2: '투카 할머니 등에 타고', 3: '카누로 급류 타기', 4: '하늘 나는 해먹', 5: '케이블카', 6: '덜컹덜컹 광차', 7: '파인애플 로켓' },
   vecinos: { cangrejo: '집게', cabra: '벼랑이', nutria: '첨벙이', murcielago: '대롱이', colibri: '붕붕이', tapir: '코 아저씨', iguana: '이구아나 반장', buho: '부엉 여사' },
   tuca: {
-    1: ['왔구나! 내일이 큰 간식날인데 바구니가 텅 비었단다. 나무마다 과일을 따서 채워 주렴.', '너무 곧은 바나나는 조심하렴. 어제 하나가 나한테 인사를 하더구나.', '오이들이 바구니를 들고 도망갔구나! 큰 문으로 어서 가 보렴!', '바구니는 돌아왔는데… 밑이 빠졌구나. 딴 과일이 길에 다 흘렀단다. 다시 모아 보자꾸나.'],
+    1: ['왔구나! 내일이 큰 간식날이란다. 바구니를 같이 채워 주렴!', '너무 곧은 바나나는 조심하렴. 어제 하나가 나한테 인사를 하더구나.', '오이들이 바구니를 들고 도망갔구나! 큰 문으로 어서 가 보렴!', '바구니는 돌아왔는데… 밑이 빠졌구나. 딴 과일이 길에 다 흘렀단다. 다시 모아 보자꾸나.'],
     2: ['여긴 바람이 세단다. 바람이랑 싸우지 말고 매달려서 실려 가렴.', '브로콜리 하나가 나는 법을 배웠다더구나. 어쩐지 가게에 끈이 없더라니.', '저 열기구는 자꾸 뭘 떨어뜨린단다. 바람을 타고 올라가서 위에서 밟아 주렴.', '브로콜리가 푸시시 내려앉는데, 어찌나 얌전하던지 마음이 짠하구나. 타렴, 강까지 태워 주마.'],
     3: ['강물이 불었구나. 과일도 헤엄을 치니 코를 꼭 막으렴.', '누가 울고 있어도 묻지 말렴. 양파란다.', '삼 형제가 돌아가면서 뛴단다. 내려앉을 때를 기다리렴.', '막내가 그림을 두고 갔구나. 긴 식탁이 있고, 자기들은 창밖에서 들여다보고 있단다. 잘 넣어 두었어.'],
     4: ['밤에는 용과가 빛난단다. 하나 먹으면 길이 보일 거야.', '일기장을 주웠단다. “212일째. 오늘도 초대받지 못했다.” 종이가 온통 보라색이구나.', '비트가 아무도 못 알아보게 온통 칠해 놨단다. 그림자를 찾아보렴.', '“우리도 식탁에 앉고 싶었을 뿐이야.” 마지막 장에 그렇게 써 있더구나. 간식날을 마흔 번 여는 동안 의자 하나 내준 적이 없었어.'],
