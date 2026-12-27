@@ -23,7 +23,7 @@ await Promise.all([[390, 844], [360, 640], [320, 568], [390, 844]].map(async ([w
         else await pon((await est()).salida);
       }
       ok(veces < 40, `niño ${n}: el viaje ${v} no termina`); ok(new Set(tipos).size === tipos.length, `niño ${n}: estorbos repetidos en el viaje ${v}: ${tipos}`);
-      await p.click(".verbos button"); await p.click(".sigue-v"); if (await p.locator(".quienes button").count()) await p.click(".quienes button"); await p.click(".rumbos [data-f]"); if (v < 6) { await p.waitForSelector(".silabas button"); await p.waitForTimeout(500); }
+      await p.click(".verbos button"); await p.click(".sigue-v"); await p.waitForTimeout(300); if (await p.locator(".quienes:not([hidden]) [data-w]").count()) await p.click(".quienes [data-w]"); await p.click(".rumbos [data-f]"); if (v < 6) { await p.waitForSelector(".silabas button"); await p.waitForTimeout(500); }
     }
     ok(paradas.size === 6, `niño ${n}: solo vio ${[...paradas]}`);
     // Del cuaderno: tocar una sombra lleva a un lugar donde esa palabra sí se puede armar.

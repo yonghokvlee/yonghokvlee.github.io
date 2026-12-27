@@ -9,7 +9,7 @@ for (const [t, s, f] of [["bosque", "bos que"], ["calle", "ca lle"], ["milpa", "
 COSAS.caja.img = "v-caja"; // en las lecciones comparte dibujo con "paquete"; aquí es una caja de cartón
 // Una cosa puede servir de varias maneras: la cama es trampolín en el muro y abriga en el frío.
 export const PROPS = Object.entries({
-  flota: "barco cubo canasta pelota balón palo cuna bota", vuela: "globo barrilete nube avión mariposa paloma águila dragón hada pájaro búho nave capa cometa ala", nada: "foca pato delfín ballena tortuga pez pingüino rana sirena",
+  flota: "barco cubo canasta pelota balón palo bota", vuela: "globo barrilete nube avión mariposa paloma águila dragón hada pájaro búho nave capa cometa ala", nada: "foca pato delfín ballena tortuga pez pingüino rana sirena",
   salta: "cama sofá", rompe: "toro moto tren camión dinosaurio elefante gorila martillo auto", palanca: "palo", monta: "mula burro caballo vaca camello jirafa elefante canguro dinosaurio cebra",
   luz: "luna sol vela foco farol estrella fuego rayo cometa nave", abre: "llave", ruido: "gallo nota piano guitarra flauta trompeta violín saxofón teléfono reloj loro perro león robot mano",
   come: "sopa papa pera tomate pepino elote pan melón pastel tarta taco queso ensalada pescado pez banano sandía miel naranja uva piña mango helado huevo manzana cereza arroz cebolla tortilla chocolate fresa coco limón zanahoria hongo ajo kiwi chile ayote poporopo castaña",
