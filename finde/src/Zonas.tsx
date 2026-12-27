@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Ficha } from './base';
+import { Ficha, T } from './base';
 import { DEPTOS, ZONAS } from './elegir';
 import type { Textos } from './textos';
 
@@ -12,6 +12,7 @@ export function Zonas({ id, zona, corto, alElegir, t }: { id: string; zona: stri
       <Ficha testID={`${id}-capital`} texto={t.capital} activa={!lejos} onPress={() => setLejos(false)} />
       <Ficha testID={`${id}-deptos`} texto={t.otroDepto} activa={lejos} onPress={() => setLejos(true)} />
     </View>
+    {lejos ? <T style={{ marginBottom: 10 }}>{t.pueblosCerca}</T> : null}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {Object.keys(lejos ? DEPTOS : ZONAS).map((z) => <Ficha key={z} ancho={lejos ? undefined : 52} testID={`${id}-${z}`} texto={corto ? z.replace('Zona ', 'Z') : z} activa={zona === z} onPress={() => alElegir(z)} />)}
       <Ficha testID={`${id}-no`} texto={t.sinZona} activa={!!corto && !zona} onPress={() => alElegir(null)} />
