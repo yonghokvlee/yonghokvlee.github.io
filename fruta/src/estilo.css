@@ -222,3 +222,4 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .globo:active { transform: translate(-50%, -100%) scale(.97); } .sube:active { transform: translateX(-50%) scale(.97); } .sube.chica:active { transform: scale(.97); }
 #mudo { padding: 0; width: 48px; display: grid; place-items: center; background: rgba(58, 28, 18, .72); color: #fff4dc; } #mudo svg { width: 24px; height: 24px; }
 .rumores { overscroll-behavior: contain; -webkit-mask: linear-gradient(#000 calc(100% - 26px), transparent); mask: linear-gradient(#000 calc(100% - 26px), transparent); padding-bottom: 20px; } .mes span:not(.hoy):not(.si) { opacity: .55; }
+.idiomas button { white-space: nowrap; } @media (max-width: 350px) { .idiomas { gap: 6px; } .idiomas button { padding-left: 10px; padding-right: 10px; } }

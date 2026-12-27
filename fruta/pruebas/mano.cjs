@@ -11,7 +11,9 @@ const [, , URL_, PORT, DIR, MOV, IDIOMA] = process.argv; fs.mkdirSync(DIR, { rec
   const p = await c.newPage(), junta = await c.newPage(), cdp = await c.newCDPSession(p); await p.bringToFront();
   p.on('pageerror', (e) => av.push('error: ' + String(e).slice(0, 200))); p.on('dialog', async (d) => { av.push('dialog: ' + d.message()); await d.accept(); });
   const listo = async () => { await p.waitForSelector('body[data-listo]', { timeout: 60000 }); await p.evaluate(() => { app.ticker.stop(); window.reloj = performance.now(); }); await avanza(0.6); };
-  const avanza = (s) => p.evaluate(async (s) => { const n = Math.max(1, Math.round(s * 60)); for (let i = 0; i < n; i++) { reloj += 1000 / 60; if (i < n - 1) app.renderer.render = () => {}; else delete app.renderer.render; app.ticker.update(reloj); if (i % 6 === 5) await new Promise((r) => setTimeout(r, 0)); } }, s);
+  // Borrar todo recarga la página sola: hay que volver a parar el reloj.
+  const avanza = async (s) => { if (await p.evaluate(() => typeof reloj === 'undefined').catch(() => true)) { await p.waitForSelector('body[data-listo]', { timeout: 60000 }); await p.evaluate(() => { app.ticker.stop(); window.reloj = performance.now(); }); } return corre(s); };
+  const corre = (s) => p.evaluate(async (s) => { const n = Math.max(1, Math.round(s * 60)); for (let i = 0; i < n; i++) { reloj += 1000 / 60; if (i < n - 1) app.renderer.render = () => {}; else delete app.renderer.render; app.ticker.update(reloj); if (i % 6 === 5) await new Promise((r) => setTimeout(r, 0)); } }, s);
   const toca = (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...dedos].map(([id, q]) => ({ id, x: q[0], y: q[1] })) });
   const pon = async (id, q) => { const habia = dedos.has(id); if (!q) { if (habia) { dedos.delete(id); await toca('touchEnd'); } return; } dedos.set(id, q); await toca(habia ? 'touchMove' : 'touchStart'); };
   const abrir = async (h) => { await p.goto(URL_ + '#prueba'); if (h) await p.reload(); await listo(); };
