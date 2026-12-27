@@ -3,7 +3,7 @@
 const Objetos = (() => {
   const LADO = 257;
   /* clases de Pascal VOC que sirven de protagonista: avión, bici, pájaro, bote, bus, carro, gato, vaca, perro, caballo, moto, oveja, tren */
-  const COSAS = [1, 2, 3, 4, 6, 7, 8, 10, 12, 13, 14, 17, 19], GENTE = 15;
+  const COSAS = [1, 2, 3, 4, 6, 7, 8, 10, 12, 13, 14, 17, 19], GENTE = 15, VEHICULOS = [1, 2, 4, 6, 7, 14, 19];
   let red = null;
 
   function cargar(modelo, bytes) {
@@ -98,13 +98,13 @@ const Objetos = (() => {
   }
   /* cuánto le gana la mejor mascota o vehículo a todo lo demás, en cada casilla */
   function juzgar(y) {
-    const n = 33 * 33, cosa = new Float32Array(n); let gente = 0, cosas = 0;
+    const n = 33 * 33, cosa = new Float32Array(n); let gente = 0, cosas = 0, ruedas = 0;
     for (let p = 0; p < n; p++) {
       let a = -1e9, b = -1e9, k = 0, m = -1e9;
       for (let q = 0; q < 21; q++) { const v = y[p * 21 + q]; if (v > m) { m = v; k = q; } if (COSAS.includes(q)) { if (v > a) a = v; } else if (v > b) b = v; }
-      cosa[p] = a - b; if (a > b) cosas++; else if (k === GENTE) gente++;
+      cosa[p] = a - b; if (a > b) { cosas++; if (VEHICULOS.includes(k)) ruedas++; } else if (k === GENTE) gente++;
     }
-    return { cosa, gente: gente / n, cosas: cosas / n };
+    return { cosa, gente: gente / n, cosas: cosas / n, ruedas: ruedas / n };
   }
 
   /* Devuelve null, o dónde está el protagonista y su recorte: {caja, marco, m} con m de 33×33 sobre `marco` */
@@ -121,7 +121,9 @@ const Objetos = (() => {
     if (!d) { m = uno.cosa; r = { x: 0, y: 0, an: W, al: H }; d = c; }
     /* sin seguridad no se recorta: en 24 fotos de prueba, los aciertos pasan de 2.6 y los errores (un muro, monedas, una rama) no llegan a 2 */
     let s = 0, k = 0; for (const v of m) if (v > 0) { s += v; k++; } if (s / k < 2.3) return null;
-    return { marco: r, m, caja: { x: r.x + d[0] / 33 * r.an, y: r.y + d[1] / 33 * r.al, an: (d[2] - d[0] + 1) / 33 * r.an, al: (d[3] - d[1] + 1) / 33 * r.al } };
+    /* un carro chico casi siempre es parte de la foto de una casa o una calle: se ofrece recortarlo, pero no se hace solo */
+    const solo = uno.ruedas < uno.cosas / 2 || uno.cosas > 0.12;
+    return { solo, marco: r, m, caja: { x: r.x + d[0] / 33 * r.an, y: r.y + d[1] / 33 * r.al, an: (d[2] - d[0] + 1) / 33 * r.an, al: (d[3] - d[1] + 1) / 33 * r.al } };
   }
   /* la mancha más grande; las demás se borran si son chicas */
   function cajaDe(m) {

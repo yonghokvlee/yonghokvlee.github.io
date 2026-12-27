@@ -114,7 +114,7 @@
     $('espera').textContent = T('leyendo'); leyendo(true); corriendo = false; callar(); await respira();
     /* después de un video hecho, otra foto es para otra persona: el mensaje empieza vacío */
     if (u) { est.elegido = u.elegido; $('nombre').value = est.texto = u.texto; est.antes = est.antes || u.antes; ideas(); } else if (est.hecho) { if (est.texto) est.antes = est.texto; $('nombre').value = est.texto = ''; ideas(); } est.hecho = !!(u && u.hecho); contar();
-    est.foto = c; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.cosa = u ? u.cosa : Objetos.buscar(c); est.corte = u ? u.corte : Dibujo.encuadre(c, est.cosa); est.lect = Dibujo.leer(c, est.corte, est.liso, { gente: u ? u.gente : undefined, cosa: est.cosa }); est.gente = est.lect.claro; if (est.liso === undefined) est.liso = est.lect.persona;
+    est.foto = c; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.cosa = u ? u.cosa : Objetos.buscar(c); const solo = est.cosa && est.cosa.solo; if (!u && est.cosa) est.liso = solo; est.corte = u ? u.corte : Dibujo.encuadre(c, solo ? est.cosa : null); est.lect = Dibujo.leer(c, est.corte, est.liso, { gente: u ? u.gente : undefined, cosa: est.cosa }); est.gente = est.lect.claro; if (est.liso === undefined) est.liso = est.lect.persona;
     await tender(); leyendo(false); corriendo = true; irA(0);
   }
   const pedir = () => { ponSonido(quiereSonido()); $('archivo').value = ''; $('archivo').click(); };
@@ -145,7 +145,7 @@
     rg.globalCompositeOperation = 'overlay'; rg.fillStyle = grano(); rg.fillRect(0, 0, 640, 800); rg.globalCompositeOperation = 'source-over';
   }
   /* el recorte sabe de personas, mascotas y vehículos: si al abrir la foto no vio nada de eso, no se ofrece. No cambia al mover el marco. */
-  $('liso').onchange = previa;
+  $('liso').onchange = () => { if (est.cosa) { k = Dibujo.encuadre(est.foto, $('liso').checked ? est.cosa : null); centrar(); pintaMarco(); } else previa(); };
   /* alejando del todo entra la foto completa, con el color de la alfombra alrededor */
   const maxAl = () => Math.max(est.foto.height, est.foto.width * 1.25), minAl = () => Math.min(est.foto.height, est.foto.width * 1.25) * 0.16;
   /* con fondo liso la figura se puede poner donde sea; con la foto completa, el marco no se sale */
