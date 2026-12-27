@@ -251,7 +251,7 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 /* Solo cambia de color: una capa animada encima del lienzo, que aparece y desaparece en cada vaivén, frenaba el dibujo en teléfonos lentos. */ .mano.der.aun { animation: none; background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .5); } .mano.der.ya { animation: none; background: #ffd84a; } .lento :is(.mano, .dedo svg, .flecha, .zumo, .nota) { animation: none; }
 #hud .placa { transition: opacity .2s; } #hud.tapa .placa:not(.zona) { background: rgba(58, 28, 18, .28); } #hud .placa .cuenta, #hud .placa .pts { text-shadow: 0 0 3px #3a1c12, 0 1px 2px #3a1c12, 0 0 6px #3a1c12; }
 .islas button.tiembla { animation: tiembla .35s; opacity: 1; } @keyframes tiembla { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
-#hud .zumo { transition: opacity .2s; } #hud .zumo.claro { opacity: .8; }
+#hud .zumo { transition: opacity .2s; } #hud .zumo.claro { opacity: .45; }
 .sec.cima.bajo { top: calc(var(--st) + 112px); }
 
 .rumor.ic { display: flex; align-items: center; } .rumor > img { width: 46px; height: 40px; object-fit: contain; flex: none; margin-right: 11px; } .rumor:not(.si) > img { filter: brightness(0) opacity(.3); }
@@ -266,8 +266,11 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
   .franja .cors { order: 0; padding: 0; gap: 1px; } .franja .cors i { width: 21px; height: 21px; } .franja .cuenta { order: 1; } .franja .cuenta img { height: 32px; } .franja .cuenta { font-size: 23px; } .franja .cuenta small { font-size: 15px; } .franja .vue { order: 2; font-size: 25px; padding: 0; margin-left: 9px !important; } .franja .pedido img { height: 24px; } .franja .pedido img.ya { height: 40px; } .franja .pedido small { font-size: 17px; }
   .franja .placa .vaso { order: 4; position: static !important; width: 31px; height: 42px; margin: 0; filter: none; }
   .franja .placa .pts { position: absolute !important; left: 12px; bottom: -25px; margin: 0; padding: 0 9px 2px 7px; border-radius: 0 0 11px 11px; background: #4a2618; min-height: 19px; } .franja .placa .pts > img { display: none; } .franja .placa .pts:not(.oculto) { display: flex; align-items: center; font-size: 15px; } .franja .placa .met { width: 46px; }
-  .franja .barra { position: absolute !important; left: 50%; bottom: -13px; width: 40%; margin: 0 !important; }
+  .franja .barra { position: absolute !important; left: 43%; bottom: -13px; width: 30%; margin: 0 !important; }
   .franja .ico { width: 44px; height: 44px; } .combo { font-size: 26px; } .combo i { width: 40px; height: 9px; }
-  .cartel.alto { bottom: auto; top: calc(var(--st) + 92px); }
+  .cartel.alto { bottom: auto; top: calc(var(--st) + 92px); } .cartel.alto.espera { max-width: 62vw; left: 42%; } .cartel.alto.espera .t { font-size: 24px; } .cartel.alto.espera p { font-size: 18px; }
+  .extra { top: calc(var(--st) + 92px); } .franja .pts.cero { visibility: hidden; }
 }
 .gorros .no:not(.ya) { opacity: .35; }
+.cuenta.meta { color: #b8ffb0; }
+.saltaCuento.listo { top: auto; bottom: calc(var(--sb) + 7vh); right: 50%; transform: translateX(50%); font-size: 24px; padding: 11px 30px 14px; background: #ff8a2a; color: #fff; border: 4px solid var(--tinta); }

@@ -506,7 +506,7 @@ function moverCarro(m, e, dt) {
   if (j.y < m.nivel.y0 + 330) { j.y = m.nivel.y0 + 330; j.vy = Math.max(0, j.vy); }
   if (j.y >= q) { j.y = q; if (vuela) { j.vy = -420; } else if (j.estado !== 'suelo') { ev(m, 'aterriza', { s: m.sup[0], x: j.x, y: j.y, vy: j.vy }); j.estado = 'suelo'; j.vy = 0; j.tAire = 0; j.doble = false; } }
   for (const c of m.colg) {
-    if (c.tomado || Math.abs(c.x - j.x) > 120) continue; const d = Math.min(Math.hypot(c.x - j.x - 10, c.y + 20 - (j.y - 62)), vuela && c.clase === 'fruta' ? Math.hypot(c.x - j.x, c.y - (j.y - 165)) : 1e9); // volando, los globos también alcanzan la fruta
+    if (c.tomado || Math.abs(c.x - j.x) > 120) continue; const d = Math.min(Math.hypot(c.x - j.x - 10, c.y + 20 - (j.y - 62)), vuela && c.clase === 'fruta' ? Math.hypot(c.x - j.x, c.y - lim(c.y, j.y - 165, j.y - 5)) : 1e9); // volando, los globos también alcanzan la fruta
     if (c.clase === 'fruta' ? d < (c.dorada ? 100 : 74) : d < 52) { if (c.clase === 'fruta') { cosechar(m, c, false); } else if (j.invul <= 0) { c.tomado = true; c.fuera = 99; j.invul = 1.3; m.puaj++; if (m.combo > 1) ev(m, 'comboRoto', { combo: m.combo }); m.combo = 0; ev(m, 'puaj', { c, verdura: c.verdura, seguidas: 1, x: c.x, y: c.y }); } }
     else if (c.clase === 'fruta' && c.x < j.x - 100 && m.combo) { c.tomado = true; c.perdida = 1; c.fuera = 99; }
   }
@@ -907,7 +907,7 @@ export function paso(m, e, dt = DT) {
   const ob = m.nivel.objetivo || 'todas';
   if (!m.terminado && (m.listas || (ob === 'todas' && m.total && m.frutas >= m.total && !m.sueltas.some((o) => o.c)))) { // m.listas: ya no quedan cajas
     // Si quedan doradas a mano, unos segundos de propina para ir por ellas.
-    if (!m.ultima && m.doradas < m.totalDoradas && !m.nivel.vuelos) { m.tFin = m.t; if (m.colg.some((c) => c.dorada && !c.tomado && Math.hypot(c.x - j.x, c.y - j.y) < ORO)) { m.ultima = 8; ev(m, 'propina', {}); } }
+    if (!m.ultima && m.doradas < m.totalDoradas && !m.nivel.vuelos) { m.tFin = m.t; if (m.colg.some((c) => c.dorada && !c.tomado && Math.hypot(c.x - j.x, c.y - j.y) < ORO) || m.nivel.region === 1) { m.ultima = 8; ev(m, 'propina', {}); const f = m.colg.filter((c) => c.dorada && !c.tomado && !c.fuera).sort((a, b) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(b.x - j.x, b.y - j.y))[0]; if (f && Math.hypot(f.x - j.x, f.y - j.y) > ORO) { if (j.colg) soltarColgante(m); const y = f.y + 260; j.viaje = { t: 0, d: 0.9 + Math.abs(j.y - y) / 1500, x0: j.x, y0: j.y, x1: f.x, y1: y, yc: (j.y + y) / 2, tuca: 1 }; m.ultima += j.viaje.d; j.invul = Math.max(j.invul, j.viaje.d + 0.6); j.estado = 'aire'; j.sup = null; ev(m, 'rescate', { x: j.x, y: j.y }); } } } // en la primera isla Tuca lo acerca al sol que quedó lejos
     if (m.ultima) m.ultima -= dt;
     if (m.ultima <= 0 || m.doradas >= m.totalDoradas) { const t = m.ultima ? m.tFin || m.t : m.t; terminar(m); m.tFin = t; }
   }
@@ -1086,7 +1086,7 @@ function moverJefe(m, dt) {
   }
   // Desde el primer golpe, además, pisotea: dos rodadoras salen por el suelo y hay que saltarlas.
   if (q.vidas < q.vidas0 && !q.oculto && q.ruta !== 'fijo') {
-    q.pisa = (q.pisa ?? 3.5) - dt * (q.vidas === 1 ? 1.35 : 1) / (1 + (m.afloja || 0)); if (q.pisa < 0.7 && !q.avisa) { q.avisa = true; ev(m, 'jefeAvisa', { x: q.x, y: q.y - q.alto }); }
+    q.pisa = (q.pisa ?? 3.5) - dt * (q.vidas === 1 ? 1.35 : 1) / (1 + (m.afloja || 0)); if (q.pisa < 1.2 && !q.avisa) { q.avisa = true; ev(m, 'jefeAvisa', { x: q.x, y: q.y - q.alto }); }
     if (q.pisa <= 0) { q.pisa = 6.5; q.avisa = false; for (const s of [-1, 1]) m.tiros.push({ x: q.x + s * 60, y: 0, vx: s * 330, vy: 0, g: 0, max: 0, vida: 3.2, tipo: q.tira || 'brocoli', rueda: true }); ev(m, 'jefePisa', { x: q.x, y: q.y }); }
   }
   if (q.oculto) return;
@@ -1100,7 +1100,7 @@ function moverJefe(m, dt) {
   };
   if (q.con !== 'coco' && dx < q.ancho * 0.55 && encima && j.estado === 'aire' && j.vy > 40) { j.vy = -1250; j.tAire = 9; j.invul = 0.5; dar(); return; }
   if (q.con !== 'pie') for (const o of m.cocos) if (!o.uso && Math.abs(o.x - q.x) < q.ancho * 0.6 && o.y > q.y - q.alto - 30 && o.y < q.y) { o.uso = true; o.vy = -500; dar(); return; }
-  if (dx < q.ancho * 0.42 && j.y - 40 < q.y && j.y > q.y - q.alto * 0.4 && j.estado !== 'colgado' && (q.vidas < q.vidas0 || m.t > 9)) golpear(m, q.x); // hasta el primer golpe, chocar no duele: primero se mira y se prueba
+  if (dx < q.ancho * 0.42 && j.y - 40 < q.y && j.y > q.y - q.alto * 0.4 && j.estado !== 'colgado' && j.invul <= 0) { j.vx = (j.x < q.x ? -1 : 1) * 460; j.vy = -420; j.estado = 'aire'; j.sup = null; j.tAire = 9; j.invul = 0.5; ev(m, 'jefeRebota', { x: j.x, y: j.y }); } // con la flecha encima, chocar solo empuja: lo que duele es lo que tira
 }
 function moverTiros(m, dt) {
   const j = m.j;

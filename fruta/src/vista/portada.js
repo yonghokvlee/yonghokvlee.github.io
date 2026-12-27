@@ -62,7 +62,7 @@ export class Intro extends Base {
   }
   medir() { super.medir(); this.sc?.position.set(this.vw / 2, this.vh * 0.7); this.txt?.position.set(this.vw / 2, this.vh * 0.37); }
   cuadro(dt) {
-    this.t += dt * 0.3; const t = this.t, v = this.v; if (this.ido) return; /* un poco más ágil: a jugar */ this.neg.alpha = t < 0.4 ? 1 - t / 0.4 : t > 5.3 ? Math.min(1, (t - 5.3) / 0.35) : 0; if (t > 5.7) { this.ido = 1; this.fin(); return; }
+    this.t += dt * 0.3; if (this.t > 5.2 && !this.toco) { this.t -= Math.PI / 4; if (!this.aviso) { this.aviso = 1; this.alEsperar?.(); } } /* el cuento no sigue solo: espera un toque */ const t = this.t, v = this.v; if (this.ido) return; /* un poco más ágil: a jugar */ this.neg.alpha = t < 0.4 ? 1 - t / 0.4 : t > 5.3 ? Math.min(1, (t - 5.3) / 0.35) : 0; if (t > 5.7) { this.ido = 1; this.fin(); return; }
     this.lla.scale.y = 1.05 + S(t * 17) * 0.12; this.luz.scale.set(2.4 + S(t * 13) * 0.12); this.luz.alpha = 0.5;
     const e = t < 1 ? 0 : t < 1.6 ? 1 : t < 2.2 ? 2 : 3; if (e !== this.etapa) { this.etapa = e; v.p.cuerpo.s.texture = T[`inicio/cuerpo_${e}.webp`]; const q = this.I['cuerpo_' + e]; v.p.cuerpo.p = { ...v.p.cuerpo.p, px: q.px, py: q.py }; if (e) son('resbala', { v: 0.35, tono: e * 2 }); }
     const tx = L.intro[t < 2.7 ? 0 : 1]; if (this.txt.text !== tx) { this.txt.text = tx; this.tt = t; } this.txt.scale.set(Math.min(1, 0.7 + (t - this.tt) * 2.4));
