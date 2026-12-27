@@ -101,7 +101,12 @@ const L = {
     desperto: '¡Se despertó!',
     bache: '¡BACHE!',
     jala: ['Jale', 'para arriba'],
-    danos: ['Esto no llegó bien: viene 1 menos', 'Se rasgó un poco: viene 1 menos', 'Esto no llegó bien', 'Se rasgó un poco'],
+    danos: [
+      n => `Esto no llegó bien: ${n > 1 ? 'vienen' : 'viene'} ${n}, no ${n + 1}`,
+      n => `Se rasgó un poco: ${n > 1 ? 'vienen' : 'viene'} ${n}, no ${n + 1}`,
+      'Esto no llegó bien',
+      'Se rasgó un poco',
+    ],
     mitades: 'Si la bolsa truena, pierde la mitad',
     cierre: n => `Cerrar con ${n}`,
     sigue: 'Otra fiesta',
@@ -204,7 +209,12 @@ const L = {
     desperto: 'You woke them up!',
     bache: 'BUMP!',
     jala: ['Pull', 'up'],
-    danos: ['These didn’t make it: 1 fewer guest', 'It tore a little: 1 fewer guest', 'These didn’t make it', 'It tore a little'],
+    danos: [
+      n => `These didn’t make it: +${n}, not +${n + 1}`,
+      n => `It tore a little: +${n}, not +${n + 1}`,
+      'These didn’t make it',
+      'It tore a little',
+    ],
     mitades: 'If the bag bursts, you lose half',
     cierre: n => `Close with ${n}`,
     sigue: 'Next party',
@@ -313,7 +323,12 @@ const L = {
     desperto: '이웃이 깼어요!',
     bache: '덜컹!',
     jala: ['', '위로 빼 주세요'],
-    danos: ['깨진 게 있어서 손님이 1명 덜 와요', '조금 찢어져서 손님이 1명 덜 와요', '이건 무사하지 못했어요', '봉지가 조금 찢어졌어요'],
+    danos: [
+      n => `깨진 게 있어서 손님이 ${n + 1}명 말고 ${n}명 와요`,
+      n => `조금 찢어져서 손님이 ${n + 1}명 말고 ${n}명 와요`,
+      '이건 무사하지 못했어요',
+      '봉지가 조금 찢어졌어요',
+    ],
     mitades: '봉지가 터지면 절반을 잃어요',
     cierre: n => `${n}개로 끝내기`,
     sigue: '다음 잔치로',
@@ -980,7 +995,8 @@ function informe() {
     ya = k2.join() + g.rasga.length;
   if (g.informo === ya) return; // eso ya lo dijo
   letra.k2 = k2;
-  letra.s2 = L.danos[(k2.length ? 0 : 1) + (g.informo ? 2 : 0)]; // por no llegar todo entero viene uno menos
+  const d = L.danos[(k2.length ? 0 : 1) + (g.informo ? 2 : 0)];
+  letra.s2 = typeof d === 'string' ? d : d(llegan(vale())); // por no llegar todo entero viene uno menos
   letra.d = Math.max(letra.d, 2.2); // que dé tiempo de leerlo
   g.informo = ya;
 }
@@ -1089,7 +1105,7 @@ function ofrecer() {
     g.dados.push(c.k);
     dadas = [...dadas, c.k].slice(-6);
     c.extra = 1;
-    c.espera = limpio() ? 0.7 : 1.6; // primero se lee qué se dañó
+    c.espera = limpio() ? 0.7 : 2.4; // primero se lee qué se dañó
     g.cinta = [c];
   } else if (g.roto) g.pide = 1;
   else g.solo = 1;
@@ -2135,7 +2151,7 @@ function simular(dt) {
         if (!c.aviso1) c.avisa = c.aviso1 = 0.7;
         g.cuidado = 0.9;
       }
-      if (c.ap > rx[0] * (fragil(c) ? 0.15 : 0.3)) g.cuidado = Math.max(g.cuidado || 0, 0.3);
+      if (c.ap > rx[0] * 0.3) g.cuidado = Math.max(g.cuidado || 0, 0.3);
       if (c.ap > rx[0]) romper(c);
     }
   // lo pesado encima de lo pedido lo va venciendo: hay que quitárselo
@@ -2770,8 +2786,19 @@ function cuadro(dt) {
     }
     // lo demás también se quiebra: se señala lo que está por romperse
     const falta = c => (!fragil(c) || (c.k === g.jefe && !c.extra) || !PASA[c.k] ? 0 : (c.ap || 0) / PASA[c.k][0]),
-      malas = mano && !mano.sola && g.fase === 'mete' && nivel ? g.w.cs.filter(c => falta(c) > 0.15 && !(c.mor > 0.05)) : [];
-    for (const c of malas.sort((p, q) => falta(q) - falta(p)).slice(0, 3)) reloj(c, lim(falta(c), 0, 1), null, lim((falta(c) - 0.15) * 8, 0, 1));
+      malas = mano && !mano.sola && g.fase === 'mete' && nivel ? g.w.cs.filter(c => falta(c) > 0.3 && !(c.mor > 0.05)) : [];
+    for (const c of malas.sort((p, q) => falta(q) - falta(p)).slice(0, 2)) {
+      // un aviso que se entiende solo: ¡esto se rompe!
+      const e = 1 + 0.12 * Math.sin(T * 22);
+      x.beginPath();
+      x.arc(c.x, c.y, 21 * e, 0, 7);
+      x.fillStyle = '#ff4a3a';
+      x.fill();
+      x.lineWidth = 5;
+      x.strokeStyle = '#fff';
+      x.stroke();
+      txt('!', c.x, c.y + 1, 32 * e, '#fff', { g: 0 });
+    }
     x.restore();
   }
   if (modo === 'juego' && !(portada && nivel)) {
@@ -3325,6 +3352,7 @@ function soltarMano() {
   if ((mano.dur || 0) > 0.12 && modo === 'juego') asentar(); // un toquecito no aplasta nada: hay que empujar de verdad
   mano = null;
 }
+let enCasa = -1e9; // el segundo toque de un doble toque no vuelve a entrar
 const aCasa = () => {
   S.toc();
   guardaBolsa(1);
@@ -3335,6 +3363,7 @@ const aCasa = () => {
   nivel = avance.n;
   cliente();
   window.empezo = 0;
+  enCasa = performance.now();
   dispatchEvent(new Event('portada'));
 };
 let vF = 0;
@@ -3638,6 +3667,7 @@ const quitarPortada = () => {
 dedo({
   baja(px, py) {
     if (!g) return;
+    if (portada && performance.now() - enCasa < 400) return;
     dedoEn = { px, py: py - baj };
     if (mano?.sola) soltarMano();
     if (modo === 'album') return ALBUM.baja(px, py);

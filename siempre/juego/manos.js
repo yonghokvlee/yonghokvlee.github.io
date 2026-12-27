@@ -535,7 +535,7 @@ export function guia(g, T, { L, letra, baj }) {
     }
     x.restore();
     if (q.fuerza > 0.85) txt(L.lento, BX, 566, 32, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });
-    else if (q.a < 0.3 && !(q.dedo && q.a > 0.12)) txt(L.gira, BX, 566, 30, '#ffd23f', salta);
+    else if (!(q.dedo && q.a > 0.12)) txt(L.gira, BX, 566, 30, '#ffd23f', salta);
     return;
   }
   const q = g.sa;
