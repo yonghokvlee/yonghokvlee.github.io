@@ -135,7 +135,7 @@ export function cambiar(S, id, costo, f, ahora = Date.now()) {
 
 // Precio o duración nuevos: lo juntado hasta ayer se queda como estaba
 export function precioPieza(S, id, k, n, hoy) {
-  const p = S.piezas.find(q => q.id === id), Z = { ...S, dias: S.dias.filter(d => d.f !== hoy) }, x = pieza(Z, p); congelar(S, juntado(S), id); p.ya = x.apartado; p.yaKm = x.km - p.km0; p[k] = n; if (k === 'costo') p.propio = true; recalcularHoy(S, hoy);
+  const p = S.piezas.find(q => q.id === id), Z = { ...S, dias: S.dias.filter(d => d.f !== hoy) }, x = pieza(Z, p), J = juntado(S), deHoy = pieza(S, p).apartado - x.apartado; congelar(S, J, id); p.ya = Math.max(0, J.de[id] - deHoy); p.yaKm = x.km - p.km0; p[k] = n; if (k === 'costo') p.propio = true; recalcularHoy(S, hoy);
 }
 // Quita el último cambio de una pieza y la deja como estaba
 export function quitarCambio(S, id) { const i = S.cambios.findIndex(c => c.id === id); if (i < 0 || !S.cambios[i].de) return; const c = S.cambios[i], p = S.piezas.find(p => p.id === id), suyo = p.costo !== c.costo && p.costo; Object.assign(p, { desdeF: undefined, ...c.de }); if (suyo) { p.costo = suyo; p.propio = true; } // el precio que corrigió después se queda
