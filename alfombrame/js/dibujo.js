@@ -106,6 +106,13 @@ const Dibujo = (() => {
       let y1 = 255; while (y1 > 0 && fila[y1] < 3) y1--;
       const alto = (y1 - y0) / 256 * H, hasta = Math.min(y1, y0 + Math.max(24, (alto > 1.7 * W * 0.4 ? 0.42 : 0.75) * (y1 - y0)));
       for (let y = y0; y <= hasta; y++) for (let x = 0; x < 256; x++) if (m[y * 256 + x] > 0.6) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+      /* de cuerpo entero la cara quedaría de unos pocos granos: se toma de la cintura para arriba y el ancho lo pone el bulto, no un brazo estirado */
+      if (alto > 1.7 * (x1 - x0) / 256 * W || alto > 0.6 * H) {
+        const col = new Float32Array(256); let s = 0; for (let y = y0; y <= y0 + 0.5 * (y1 - y0); y++) for (let x = 0; x < 256; x++) if (m[y * 256 + x] > 0.6) { col[x]++; s++; }
+        let a = 0, i = 0, j = 255; while (a < s * 0.03) a += col[i++]; a = 0; while (a < s * 0.03) a += col[j--];
+        const cabe = (j - i) / 256 * W * 1.12 * 1.25, al = Math.max(cabe, alto * 0.5), an = al * 0.8;
+        if (al < Math.min(maxAl, (x1 - x0) / 256 * W * 1.45)) { c = { an, al, x: (i + j) / 512 * W - an / 2, y: y0 / 256 * H - al * 0.07 }; c.x = Math.min(W - c.an, Math.max(0, c.x)); c.y = Math.min(H - c.al, Math.max(0, c.y)); return c; }
+      }
       const px = x0 / 256 * W, pan = (x1 - x0) / 256 * W, py = y0 / 256 * H;
       let al = Math.min(maxAl, Math.max(pan * 1.16 * 1.25, H * 0.12));
       const an = al * 0.8;
@@ -305,7 +312,7 @@ const Dibujo = (() => {
     if (c0 < 0.1 && g0 > -50 && g0 < 52 && L > (gente ? 0.2 : 0.3)) { const m = Math.min(1, Math.max(0, (c0 - (gente ? 0.016 : 0.036)) / 0.016)), q = 58 * Math.PI / 180, v = Math.max(c0, 0.05); a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b); }
     /* la piel morena y el pelo café claro traen muy poco color y quedarían grises: se les da su café */
     if ((gente || pelo) && c0 > 0.009 && c0 < 0.05 && g0 > 14 && g0 < 80 && L > 0.24 && L < (gente ? 0.56 : 0.86)) {
-      const m = Math.min(1, (c0 - 0.009) / 0.006), v = Math.max(c0, gente ? 0.039 : Math.min(0.07, c0 * 3)), q = (g0 + (55 - g0) * 0.6) * Math.PI / 180; a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b);
+      const m = Math.min(1, (c0 - 0.009) / 0.006), v = Math.max(c0, gente ? 0.039 : Math.min(0.055, c0 * 2.1)), q = (g0 + (55 - g0) * 0.6) * Math.PI / 180; a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b);
     }
     const c = Math.hypot(a, b), f = c < 0.012 ? 1 : gente ? Math.min(1.7, Math.max(1, 0.15 / c)) : 1 + Math.min(1, Math.max(0, (c - 0.02) / 0.03)) * (Math.min(1.7, Math.max(1, 0.15 / c)) - 1);
     /* el amarillo oscuro se lee verde oliva: se aclara */

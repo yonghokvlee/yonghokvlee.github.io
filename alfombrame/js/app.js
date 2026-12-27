@@ -165,16 +165,16 @@
   function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = dentroDe(k.x, k.an, est.foto.width); k.y = dentroDe(k.y, k.al, est.foto.height); }
   function pintaMarco() { fija(); rg.fillStyle = Dibujo.COMBOS[est.auto][0]; rg.fillRect(0, 0, 640, 800); rg.drawImage(est.foto, k.x, k.y, k.an, k.al, 0, 0, 640, 800); $('zoom').value = 1 - Math.log(k.al / minAl()) / Math.log(maxAl() / minAl()); clearTimeout(pausa); pausa = setTimeout(previa, 450); }
   /* el centro elegido se recuerda: alejar y volver a acercar regresa al mismo lugar */
-  let centro = null, movido = false; const centrar = () => { centro = [k.x + k.an / 2, k.y + k.al / 2]; };
-  function acerca(al) { movido = true; k.al = Math.min(maxAl(), Math.max(minAl(), al)); k.an = k.al * 0.8; k.x = centro[0] - k.an / 2; k.y = centro[1] - k.al / 2; pintaMarco(); }
-  $('encuadrar').onclick = () => { k = { ...est.corte }; movido = est.movido; centrar(); $('liso').checked = est.lect.persona; $('llaveFondo').style.visibility = est.gente || est.cosa ? '' : 'hidden'; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
+  let centro = null, movido = false, tocado = false; const centrar = () => { centro = [k.x + k.an / 2, k.y + k.al / 2]; };
+  function acerca(al) { movido = tocado = true; k.al = Math.min(maxAl(), Math.max(minAl(), al)); k.an = k.al * 0.8; k.x = centro[0] - k.an / 2; k.y = centro[1] - k.al / 2; pintaMarco(); }
+  $('encuadrar').onclick = () => { k = { ...est.corte }; movido = est.movido; tocado = false; centrar(); $('liso').checked = est.lect.persona; $('llaveFondo').style.visibility = est.gente || est.cosa ? '' : 'hidden'; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
   $('zoom').oninput = e => acerca(minAl() * (maxAl() / minAl()) ** (1 - e.target.value));
   const dedos = new Map();
   $('marco').onpointerdown = e => { dedos.set(e.pointerId, e); $('marco').setPointerCapture(e.pointerId); };
   $('marco').onpointerup = $('marco').onpointercancel = e => { dedos.delete(e.pointerId); clearTimeout(pausa); pausa = setTimeout(previa, 250); };
   $('marco').onpointermove = e => {
     const a = dedos.get(e.pointerId); if (!a) return; const esc = k.an / R.clientWidth;
-    if (dedos.size === 1) { movido = true; k.x -= (e.clientX - a.clientX) * esc; k.y -= (e.clientY - a.clientY) * esc; pintaMarco(); centrar(); } else {
+    if (dedos.size === 1) { movido = tocado = true; k.x -= (e.clientX - a.clientX) * esc; k.y -= (e.clientY - a.clientY) * esc; pintaMarco(); centrar(); } else {
       const b = [...dedos.values()].find(d => d.pointerId !== e.pointerId), d0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), d1 = Math.hypot(e.clientX - b.clientX, e.clientY - b.clientY); if (d1 > 8) acerca(k.al * d0 / d1);
     }
     dedos.set(e.pointerId, e);
@@ -231,7 +231,7 @@
   function entrar() { if (dentro) return; dentro = true; try { history.pushState(null, ''); } catch (e) { dentro = false; } }
   addEventListener('popstate', () => {
     dentro = false;
-    if (est.haciendo) { est.haciendo.ya = true; entrar(); } else if (!$('final').hidden) { cerrarFinal(); entrar(); } else if (!$('encuadre').hidden) { if (movido || $('liso').checked !== est.lect.persona) $('bien').onclick(); else { $('encuadre').hidden = true; corriendo = true; irA(10.9); } entrar(); } else if (!$('panel').hidden) { $('panel').hidden = true; $('portada').hidden = false; $('sonido').hidden = true; app.classList.add('inicio'); ponSonido(false); medida(); ofrecer(); }
+    if (est.haciendo) { est.haciendo.ya = true; entrar(); } else if (!$('final').hidden) { cerrarFinal(); entrar(); } else if (!$('encuadre').hidden) { if (tocado) $('bien').onclick(); else { $('encuadre').hidden = true; corriendo = true; irA(10.9); } entrar(); } else if (!$('panel').hidden) { $('panel').hidden = true; $('portada').hidden = false; $('sonido').hidden = true; app.classList.add('inicio'); ponSonido(false); medida(); ofrecer(); }
   });
 
   /* ---------- arranque ---------- */
