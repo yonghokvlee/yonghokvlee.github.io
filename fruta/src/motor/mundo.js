@@ -344,7 +344,7 @@ function salirVolando(m, entrada, tiro = null) {
   const j = m.j, c = j.colg; 
   const s = tiro ? { vx: tiro.vx, vy: tiro.vy, rayo: 0, flota: 0, justo: true } : afinar(m, salida(m, entrada), entrada.x); if (s.coco) tiro = { c: s.coco };
   const f = FRUTAS[c.fruta], era = c.tomado || verde(m, c), ase = agarradera(m, c);
-  j.guiado = !!tiro; if (tiro) j.meta = tiro.c; else { const a = apuntar(m, entrada); j.meta = a.c && a.c.clase === 'fruta' ? a.c : null; }
+  j.guiado = !!tiro; if (tiro) j.meta = tiro.c; else { const a = apuntar(m, entrada); j.meta = a.c && a.c.clase === 'fruta' ? a.c : null; j.pulgar = undefined; if (m.nivel.region === 1 && j.meta) { j.guiado = true; j.pulgar = Math.abs(entrada.x) > 0.1 ? Math.sign(entrada.x) : 0; } } // en la primera isla, lo que muestran los puntos es lo que pasa aunque el pulgar siga puesto; empujar para otro lado lo cambia
   if (!(m.frenesi > 0)) m.vuelos++; for (const q of m.colg) if (q.clase === 'verdura') q.cerca = 0;
   j.vx = s.vx; j.vy = s.vy; j.rayo = s.rayo; j.flota = s.flota;
   j.doble = (!era && !!f.doble) || !!m.hab.doble; if (!era && f.luz) j.luz = f.luz; if (!era && f.estela) j.estela = f.estela;
@@ -568,7 +568,7 @@ function moverJugador(m, e, dt) {
     j.vx = hacia(j.vx, (j.efecto === 'fuego' && !e.x ? j.mira : e.x) * vmax, F.acel * freno * dt);
   } else {
     const meta = e.x * vmax;
-    if ((m.frenesi > 0 || (j.guiado && j.vy < 200)) && j.meta) { /* el tiro ya va apuntado */ } else
+    if ((m.frenesi > 0 || (j.guiado && j.vy < 200 && !(j.pulgar !== undefined && Math.abs(e.x) > 0.3 && Math.sign(e.x) !== j.pulgar))) && j.meta) { /* el tiro ya va apuntado */ } else
     // En el aire no se frena la velocidad ganada si se empuja hacia el mismo lado.
     if (Math.abs(j.vx) > vmax && Math.sign(j.vx) === Math.sign(e.x || j.vx)) j.vx = hacia(j.vx, meta, 420 * dt);
     else if (Math.abs(e.x) > 0.1) j.vx = hacia(j.vx, meta, F.acelAire * m.hab.aire * dt);

@@ -1,5 +1,5 @@
 // Menús y marcadores en HTML, encima del lienzo.
-import { balanceo, guardable } from './motor/mundo.js';
+import { balanceo, guardable, util } from './motor/mundo.js';
 import { toque } from './toque.js';
 import { turno } from './motor/mundo.js';
 import { L, cod, ponerIdioma, IDIOMAS, NOMBRE, nombreNivel } from './textos.js';
@@ -172,6 +172,7 @@ export class UI {
     else if (m.jefe) { if (!m.jefe.oculto) meta = { x: m.jefe.x, y: m.jefe.y - m.jefe.alto * 0.5, i: ['', '', 'brocoli', 'cebolla', 'remolacha', 'berenjena', 'chile', 'zanahoria', 'repollo'][n.region] }; }
     else if (n.tipo === 'mapa') { const s = siguiente(`r${n.region}a0`), p = s && n.puertas.find((q) => q.destino === s); if (p) meta = { x: p.x, y: p.y - 60, i: 'banana' }; }
     else if (m.antojo) cerca(m.colg.filter((c) => c.fruta === m.antojo && !c.tomado && !c.dorada), (c) => ({ x: c.x, y: c.y, i: m.antojo }));
+    else if (n.id === 'r1a2' && !hecho('r1a2')) { if (m.j.colg?.fruta !== 'coco') cerca(m.colg.filter((c) => util(m, c)), (c) => ({ x: c.x, y: c.y, i: 'coco' })); }
     else if (n.objetivo === 'cajas') { if (m.t - m.ultimaFruta > 6 || m.combo > 6) cerca(m.bloques.filter((b) => b.fragil && !b.roto), (b) => ({ x: b.x + b.w / 2, y: b.y, i: 'caja' })); }
     else if (n.objetivo === 'pedido') { const f = n.pedido[m.pedido]; cerca(m.colg.filter((c) => c.fruta === f && !c.tomado && !c.dorada), (c) => ({ x: c.x, y: c.y, i: f })); }
     else if (m.torre && m.torre.length && (m.torre.length > 5 || !m.colg.some((c) => c.clase === 'fruta' && !c.extra && !c.tomado))) cerca(m.sup.filter((s) => s.cesto).map((s) => ({ x: (s.p[0][0] + s.p.at(-1)[0]) / 2, y: s.p[0][1] })), (c) => ({ x: c.x, y: c.y - 40, i: 'canasta' }));
@@ -180,7 +181,7 @@ export class UI {
     else if (!n.viaje && n.objetivo !== 'cima' && n.objetivo !== 'jefe') { const falta = m.colg.filter((c) => c.clase === 'fruta' && !c.extra && !c.tomado); if (falta.length && (falta.length <= 3 || m.t - m.ultimaFruta > (n.id === 'r1a1' ? 4 : 10))) cerca(falta, (c) => ({ x: c.x, y: c.y, i: c.fruta })); }
     let oc = true;
     if (meta && !jg.fin) { const [x, y] = jg.escena.aPantalla(meta.x, meta.y), w = innerWidth, h = innerHeight, M = 38, arriba = (m.combo > 1 && x < 200 ? this.cEl : this.hudEl.firstElementChild).getBoundingClientRect().bottom + 40; oc = x > 10 && x < w - 10 && y > 60 && y < h - 20;
-      if (!oc && (this.tFl = (this.tFl || 0) + 1 / 60) > (n.tipo === 'mapa' ? 0.1 : 1.2)) { const cx = Math.max(M, Math.min(w - M, x)), cy = n.tipo === 'mapa' ? h - 74 : Math.max(arriba, Math.min(h - 60, y)); if (!this.fEl?.isConnected) { this.hudEl.insertAdjacentHTML('beforeend', `<div class="flecha"><img alt="">${n.tipo === 'mapa' ? `<i>${L.sig}</i>` : ''}</div>`); this.fEl = this.hudEl.lastElementChild; if (n.tipo === 'mapa') { this.fEl.classList.add('toca'); this.fEl.addEventListener('click', () => { const s = siguiente(`r${n.region}a0`), p = n.puertas.find((q) => q.destino === s); if (p) { jg.anda = p.x; son('boton', { v: 0.6 }); } }); } } const f = this.fEl; f.style.display = ''; f.style.transform = `translate(${cx}px,${cy}px)`; if (n.tipo === 'mapa') f.style.setProperty('--lado', cx < w / 2 ? '24%' : '0%'); f.style.setProperty('--a', Math.atan2(y - cy, x - cx) + 'rad'); const s = img(meta.i === 'canasta' ? 'arbol/canasta' : meta.i === 'caja' ? 'bloques/fragil' : 'frutas/' + meta.i); if (f.firstElementChild.getAttribute('src') !== s) f.firstElementChild.src = s; return; } }
+      if (!oc && (this.tFl = (this.tFl || 0) + 1 / 60) > (n.tipo === 'mapa' ? 0.1 : n.id === 'r1a2' ? 0.3 : 1.2)) { const cx = Math.max(M, Math.min(w - M, x)), cy = n.tipo === 'mapa' ? h - 74 : Math.max(arriba, Math.min(h - 60, y)); if (!this.fEl?.isConnected) { this.hudEl.insertAdjacentHTML('beforeend', `<div class="flecha"><img alt="">${n.tipo === 'mapa' ? `<i>${L.sig}</i>` : ''}</div>`); this.fEl = this.hudEl.lastElementChild; if (n.tipo === 'mapa') { this.fEl.classList.add('toca'); this.fEl.addEventListener('click', () => { const s = siguiente(`r${n.region}a0`), p = n.puertas.find((q) => q.destino === s); if (p) { jg.anda = p.x; son('boton', { v: 0.6 }); } }); } } const f = this.fEl; f.style.display = ''; f.style.transform = `translate(${cx}px,${cy}px)`; if (n.tipo === 'mapa') f.style.setProperty('--lado', cx < w / 2 ? '24%' : '0%'); f.style.setProperty('--a', Math.atan2(y - cy, x - cx) + 'rad'); const s = img(meta.i === 'canasta' ? 'arbol/canasta' : meta.i === 'caja' ? 'bloques/fragil' : 'frutas/' + meta.i); if (f.firstElementChild.getAttribute('src') !== s) f.firstElementChild.src = s; return; } }
     if (oc) this.tFl = 0; if (this.fEl) this.fEl.style.display = 'none';
   }
 
