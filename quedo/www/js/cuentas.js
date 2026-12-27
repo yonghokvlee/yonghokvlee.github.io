@@ -59,11 +59,11 @@ const desgaste = (S, x, km) => redondo(S, x * km);
 // A las dos semanas lo de antes ya no puede seguir en el tanque: ahí sí se cobra.
 // Cada parte se redondea y lo que falta pasa al día siguiente: 35 en dos días son 18 y 17
 export function tanque(S) {
-  const parte = (q, n) => n > 1 ? S.moneda ? redondo(S, q / n) : q / n : q;
-  let q = 0, n = 0, m = 0, pri = 0, ant = 0; // lo que queda, para cuántos días, y de qué día viene
+  let q = 0, n = 0, m = 0, pri = 0, ant = 0, cent = false; // lo que queda, para cuántos días, y de qué día viene
+  const parte = (q, n) => n < 2 ? q : !S.moneda ? q / n : cent ? Math.round(q / n * 100) / 100 : redondo(S, q / n); // si lo que echó traía centavos, las partes también
   return S.dias.map((d, i) => {
     if (n && !(d.ech && (d.dura || 1) === 1) && d.f && mas(S.dias[pri].f, 35) < d.f) q = n = 0; // después de cinco semanas esa gasolina se gastó en días que no apuntó: no se le cobra a este
-    let solo = 0; if (d.ech && n && (d.dura || 1) === 1) solo = d.ech; else if (d.ech) { ant = n ? q : 0; q = ant + d.ech; n = m = Math.max(d.dura || 1, ant ? n : 0); pri = i; }
+    let solo = 0; if (d.ech && n && (d.dura || 1) === 1) solo = d.ech; else if (d.ech) { ant = n ? q : 0; q = ant + d.ech; n = m = Math.max(d.dura || 1, ant ? n : 0); pri = i; cent = q % 1 > 0; }
     const g = !n || solo && d.f && mas(S.dias[pri].f, 14) >= d.f ? 0 : parte(q, n); if (n && (g || !solo)) { q -= g; n--; }
     const z = { queda: n ? parte(q, n) : 0, resto: n ? q : 0 }; return solo ? { g: g + solo, pri: i, ant: g, n: 1, ...z } : { g, pri, ant, n: m, ...z };
   });
@@ -130,7 +130,7 @@ export function cambiar(S, id, costo, f, ahora = Date.now()) {
   if (S.cambios.find(c => c.id === id)?.f === f) quitarCambio(S, id); // dos veces el mismo día es una corrección
   const p = S.piezas.find(q => q.id === id), J = juntado(S), antes = { ...pieza(S, p), apartado: J.de[id] }, de = { costo: p.costo, propio: p.propio, km0: p.km0, desde: p.desde, desdeF: p.desdeF, ya: p.ya, yaKm: p.yaKm };
   const otras = congelar(S, J, id);
-  S.cambios.unshift({ id, f, costo, apartado: antes.apartado, km: antes.km, de, otras }); p.costo = costo; p.propio = true; p.km0 = 0; p.ya = p.yaKm = 0; p.desde = ahora; p.desdeF = f; return antes;
+  S.cambios.unshift({ id, f, costo, apartado: antes.apartado, uso: Math.min(antes.apartado, costo), km: antes.km, de, otras }); p.costo = costo; p.propio = true; p.km0 = 0; p.ya = Math.max(0, antes.apartado - costo); p.yaKm = 0; /* lo que sobró queda para la próxima */ p.desde = ahora; p.desdeF = f; return antes;
 }
 
 // Precio o duración nuevos: lo juntado hasta ayer se queda como estaba
@@ -145,7 +145,7 @@ export function quitarCambio(S, id) { const i = S.cambios.findIndex(c => c.id ==
 export function ponerKm(S, id, n) { const p = S.piezas.find(q => q.id === id); p.km0 = n - (pieza(S, p).km - p.km0) || .001; } // nunca cero justo: cero quiere decir que no se sabe
 // Lo juntado en cada pieza, repartido para que sume lo mismo que los días, menos lo que ya se usó en cambios
 export function juntado(S) {
-  const R = S.piezas.map(p => pieza(S, p).apartado), e = MONEDAS[S.moneda].f < .3 ? 100 : 1, r = R.reduce((a, x) => a + x, 0) * e, tot = Math.max(0, Math.round((S.dias.reduce((a, d) => a + d.moto, 0) - S.cambios.reduce((a, c) => a + c.apartado, 0)) * e));
+  const R = S.piezas.map(p => pieza(S, p).apartado), e = MONEDAS[S.moneda].f < .3 ? 100 : 1, r = R.reduce((a, x) => a + x, 0) * e, tot = Math.max(0, Math.round((S.dias.reduce((a, d) => a + d.moto, 0) - S.cambios.reduce((a, c) => a + (c.uso ?? c.apartado), 0)) * e));
   const f = r ? tot / r : 0, V = R.map(x => Math.floor(x * e * f)), falta = Math.max(0, tot - V.reduce((a, x) => a + x, 0)), o = R.map((x, i) => i).sort((a, b) => R[b] * e * f % 1 - R[a] * e * f % 1); for (let i = 0; i < falta; i++) V[o[i % o.length]]++; for (let i = V.reduce((a, x) => a + x, 0) - tot; i > 0; i--) V[V.indexOf(Math.max(...V))]--;
   return { total: tot / e, de: Object.fromEntries(S.piezas.map((p, i) => [p.id, V[i] / e])) };
 }
