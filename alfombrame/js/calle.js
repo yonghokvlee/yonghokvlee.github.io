@@ -5,7 +5,7 @@ const Calle = (() => {
   /* El archivo empieza en EMPIEZA: primero se ve la alfombra terminada y la barren, luego se hace. Así la miniatura
      es la alfombra, y el final empalma con el principio. */
   /* capa → [inicio, duración] */
-  const PASOS = [[0, 1.0], [1.0, 1.0], [2.0, 1.0], [3.0, 1.0], [4.0, 0.58], [4.54, 0.58], [5.08, 0.58], [5.62, 0.58], [6.16, 0.58], [6.7, 0.58], [7.24, 0.58], [7.75, 1.0], [8.75, 0.6], [8.75, 0.6], [8.75, 0.6], [8.75, 0.6]];
+  const PASOS = [[0, 1.0], [1.0, 1.0], [2.0, 1.0], [3.0, 1.0], [4.0, 0.58], [4.54, 0.58], [5.08, 0.58], [5.62, 0.58], [6.16, 0.58], [6.7, 0.58], [7.24, 0.58], [7.75, 1.0], [8.75, 0.6], [2.7, 0.5], [2.7, 0.5], [2.7, 0.5]];
   /* con molde de cartón sólo algunas: así se ve crecer el dibujo, y el último lo destapa */
   const CON_MOLDE = { 2: 1, 11: 1 };
   const PINO = 9.0, FOTO = 10.4, ESCOBA = 12.7, BARRIDA = 1.0;
@@ -377,7 +377,7 @@ precision mediump float; in vec3 vc; in float va; out vec4 o; void main(){ vec2 
       gl.uniform1fv(E.u('barrida'), fr); gl.uniform4fv(E.u('escoba'), es);
       /* foto original: cae, y se levanta antes de barrer */
       const f0 = sinFoto ? 0 : curva((t - FOTO) / 0.35), f1 = curva((t - (ESCOBA - 0.35)) / 0.3), fv = f0 * (1 - f1);
-      gl.uniform4f(E.u('foto'), -0.80, 1.60 + 0.5 * (1 - f0) + 1.2 * f1, 0.13 + 0.5 * (1 - f0), fv > 0.01 ? 1 + 0.5 * (1 - fv) : 0);
+      gl.uniform4f(E.u('foto'), -0.84, 1.80 + 0.5 * (1 - f0) + 1.2 * f1, 0.13 + 0.5 * (1 - f0), fv > 0.01 ? 1 + 0.5 * (1 - fv) : 0);
       if (fv < 0.4 && f1 > 0) gl.uniform4f(E.u('foto'), 0, 0, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 

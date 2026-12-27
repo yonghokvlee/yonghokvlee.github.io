@@ -268,7 +268,14 @@ const Dibujo = (() => {
     let L = alisar(P[0], G, an, al, 4, 0.0012);
     const rc = claro ? 7 : 3; P[1] = alisar(P[1], G, an, al, rc, 0.0012); P[2] = alisar(P[2], G, an, al, rc, 0.0012);
     /* resalta ojos, boca y nariz: luz menos la luz de alrededor */
-    const cerca = caja(caja(L, an, al, 24), an, al, 24);
+    /* la persona se compara con la persona y el fondo con el fondo: si se mezclan, queda un filo blanco alrededor */
+    const W = !claro && !cosa ? null : Ms || alisar(M, G, an, al, 8, 0.002);
+    const zona = (f, r) => {
+      if (!W) return caja(caja(f, an, al, r), an, al, r);
+      const lado = k => { const w = new Float32Array(n), v = new Float32Array(n); for (let i = 0; i < n; i++) { w[i] = (W[i] > 0.5) === k ? 1 : 0; v[i] = w[i] * f[i]; } const a = caja(caja(v, an, al, r), an, al, r), b = caja(caja(w, an, al, r), an, al, r); for (let i = 0; i < n; i++) a[i] = b[i] > 0.001 ? a[i] / b[i] : f[i]; return a; };
+      const s = lado(true), o = lado(false); for (let i = 0; i < n; i++) if (W[i] <= 0.5) s[i] = o[i]; return s;
+    };
+    const cerca = zona(L, 24);
     const dif = new Float32Array(n); for (let i = 0; i < n; i++) dif[i] = Math.abs(L[i] - cerca[i]);
     const fuerza = caja(dif, an, al, 30);
     for (let i = 0; i < n; i++) {
@@ -278,7 +285,7 @@ const Dibujo = (() => {
     }
     /* las caras chicas (cuerpo entero, grupos) tienen los rasgos más finos: un segundo paso, más de cerca */
     if (claro) {
-      const f1 = caja(caja(L, an, al, 7), an, al, 7), d1 = new Float32Array(n); for (let i = 0; i < n; i++) d1[i] = Math.abs(L[i] - f1[i]);
+      const f1 = zona(L, 7), d1 = new Float32Array(n); for (let i = 0; i < n; i++) d1[i] = Math.abs(L[i] - f1[i]);
       const f2 = caja(d1, an, al, 9); for (let i = 0; i < n; i++) L[i] += Math.min(1.3, 0.03 / (f2[i] + 0.004)) * (L[i] - f1[i]);
     }
     const dentro = [], fuera = [];
