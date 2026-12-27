@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Boton, Ficha, T } from './base';
+import { Boton, T } from './base';
 import { Edades } from './Edades';
 import type { Prefs } from './datos';
-import { conEdades, DEPTOS, ZONAS } from './elegir';
+import { conEdades } from './elegir';
 import { Foto } from './Foto';
 import type { Foto as Nombre } from './fotos';
 import { Idiomas } from './Idiomas';
 import { C, F } from './tema';
 import type { Textos } from './textos';
+import { Zonas } from './Zonas';
 
 /** Cada columna: fotos y cuánto pesa cada una. */
 const MOSAICO: [Nombre, number][][] = [[['galletas', 2], ['lugar-relieve', 3]], [['lugar-arqueologia', 3], ['lugar-zoo', 3]], [['lugar-sexta', 3], ['crayones', 2]]];
@@ -17,10 +18,7 @@ const MOSAICO: [Nombre, number][][] = [[['galletas', 2], ['lugar-relieve', 3]], 
 export function Portada({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Partial<Prefs>) => void; t: Textos }) {
   const m = useSafeAreaInsets(), { width, height } = useWindowDimensions(), ancha = width >= 800 && width > height, mini = height < 620 || width < 350, [zonas, setZonas] = useState(false);
   const arriba = zonas ? <ScrollView style={{ flex: 1 }} contentContainerStyle={[s.zonas, { paddingTop: m.top + 16 }]} testID="portada-zonas">
-    {Object.keys(ZONAS).map((z) => <Ficha key={z} ancho={52} testID={`p-zona-${z}`} texto={z} activa={prefs.zona === z} onPress={() => { cambiar({ zona: z }); setZonas(false); }} />)}
-    <T role="heading" testID="p-otros-deptos" style={{ width: '100%', fontFamily: F.medio, color: C.verde, marginTop: 14 }}>{t.otrosDeptos}</T>
-    {Object.keys(DEPTOS).map((z) => <Ficha key={z} testID={`p-zona-${z}`} texto={z} activa={prefs.zona === z} onPress={() => { cambiar({ zona: z }); setZonas(false); }} />)}
-    <Ficha testID="p-zona-no" texto={t.sinZona} activa={false} onPress={() => { cambiar({ zona: null }); setZonas(false); }} />
+    <Zonas id="p-zona" zona={prefs.zona} alElegir={(zona) => { cambiar({ zona }); setZonas(false); }} t={t} />
   </ScrollView> : <View style={s.mosaico}>
     {MOSAICO.map((col, k) => <View key={k} style={[s.columna, { marginTop: k === 1 ? 6 : -14, marginBottom: k === 1 ? 0 : 14 }]}>{col.map(([f, n]) => <View key={f} style={{ flex: n }}><Foto cual={f} style={s.foto} /></View>)}</View>)}
   </View>;
@@ -43,7 +41,7 @@ const s = StyleSheet.create({
   mosaico: { flex: 1, flexDirection: 'row', gap: 6, marginHorizontal: -26, overflow: 'hidden' },
   columna: { flex: 1, gap: 6 },
   foto: { height: '100%', borderRadius: 10 },
-  zonas: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 20, paddingBottom: 12, width: '100%', maxWidth: 600, alignSelf: 'center' },
+  zonas: { paddingHorizontal: 20, paddingBottom: 12, width: '100%', maxWidth: 600, alignSelf: 'center' },
   panel: { paddingHorizontal: 22, paddingTop: 10, width: '100%', maxWidth: 560, alignSelf: 'center' },
   panelAncho: { width: 460, paddingHorizontal: 44 },
   titulo: { fontFamily: F.fuerte, fontSize: 30, lineHeight: 36, letterSpacing: -0.8, color: C.verde },

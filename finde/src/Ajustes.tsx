@@ -5,9 +5,10 @@ import { PRIVACIDAD_URL } from './config';
 import { Edades } from './Edades';
 import { Licencias } from './Licencias';
 import type { Prefs } from './datos';
-import { conEdades, DEPTOS, ZONAS } from './elegir';
+import { conEdades } from './elegir';
 import { C, F } from './tema';
 import type { Textos } from './textos';
+import { Zonas } from './Zonas';
 export const IDIOMAS = { es: 'Español', en: 'English', ko: '한국어' };
 export const SIESTAS = ['11-13', '12-14', '13-15', '14-16'];
 export const textoSiesta = (s: string) => s.split('-').map((h) => `${+h}:00`).join('–');
@@ -20,9 +21,7 @@ export function Ajustes({ licencias, setLicencias, visible, cerrar, prefs, cambi
         <View style={[s.f, { marginTop: 8 }]}><Ficha texto={t.cualquiera} activa={prefs.edad === null} onPress={() => cambiar(conEdades([]))} /></View>
         <T style={s.h}>{t.zona}</T>
         <T style={{ color: C.gris, fontSize: 14, marginTop: -4, marginBottom: 8 }}>{t.pocosFuera}</T>
-        <View style={s.f}><Ficha texto={t.sinZona} activa={!prefs.zona} onPress={() => cambiar({ zona: null })} />{Object.keys(ZONAS).map((z) => <Ficha key={z} ancho={60} testID={`zona-${z}`} texto={z.replace('Zona ', 'Z')} activa={prefs.zona === z} onPress={() => cambiar({ zona: z })} />)}</View>
-        <T style={{ fontFamily: F.medio, marginTop: 14, marginBottom: 8 }}>{t.otrosDeptos}</T>
-        <View style={s.f}>{Object.keys(DEPTOS).map((z) => <Ficha key={z} testID={`zona-${z}`} texto={z} activa={prefs.zona === z} onPress={() => cambiar({ zona: z })} />)}</View>
+        <Zonas id="zona" corto zona={prefs.zona} alElegir={(zona) => cambiar({ zona })} t={t} />
         <T style={s.h}>{t.siesta}</T>
         <T style={{ color: C.gris, fontSize: 14, marginTop: -4, marginBottom: 8 }}>{t.paraSiesta}</T>
         <View style={s.f}><Ficha texto={t.noSiesta} activa={!prefs.siesta} onPress={() => cambiar({ siesta: null })} />{SIESTAS.map((x) => <Ficha key={x} testID={`siesta-${x}`} texto={textoSiesta(x)} activa={prefs.siesta === x} onPress={() => cambiar({ siesta: x })} />)}</View>
