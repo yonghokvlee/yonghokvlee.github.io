@@ -4,7 +4,7 @@ const Dibujo = (() => {
   const AN = 800, AL = 1280;                       // tamaño del plano
   const FOTO = { x: 72, y: 72, an: 656, al: 820 };  // ventana de la foto (4:5)
   const FAJA = { x: 72, y: 956, an: 656, al: 252 }; // franja de abajo, para el nombre
-  const TONOS = 6;
+  const TONOS = 8;
 
   /* fondo de la foto, orilla, figura de la orilla, centro de las flores */
   const COMBOS = {
@@ -314,7 +314,7 @@ const Dibujo = (() => {
 
   const bits = (f) => { const c = lienzo(AN, AL), g = c.getContext('2d', { willReadFrequently: true }); f(g); return g.getImageData(0, 0, AN, AL).data; };
 
-  /* Capas: 0 cama, 1 orilla, 2 figura, 3 fondo, 4…9 tonos (claro → oscuro), 10 centros, 11…13 colores de los emojis */
+  /* Capas: 0 cama, 1 orilla, 2 figura, 3 fondo, 4…11 tonos (claro → oscuro), 12 centros, 13…15 colores de los emojis */
   function plano(lect, { combo, texto }) {
     combo = combo || comboPara(lect);
     const cols = COMBOS[combo], idx = new Uint8Array(AN * AL).fill(1);
@@ -342,7 +342,7 @@ const Dibujo = (() => {
     const fig = bits(g => { cen = bits(h => moldeOrilla(g, h, texto)); });
     const emoji = [];
     for (let i = 0; i < idx.length; i++) {
-      if (cen[i * 4 + 3] > 127) { idx[i] = 10; continue; } if (fig[i * 4 + 3] <= 127) continue;
+      if (cen[i * 4 + 3] > 127) { idx[i] = 12; continue; } if (fig[i * 4 + 3] <= 127) continue;
       idx[i] = 2; const R = fig[i * 4], V = fig[i * 4 + 1], A = fig[i * 4 + 2];
       if (texto && Math.max(R, V, A) - Math.min(R, V, A) > 26 || Math.max(R, V, A) < 150) emoji.push(i);
     }
@@ -351,7 +351,7 @@ const Dibujo = (() => {
     if (emoji.length) {
       const Q = [0, 1, 2].map(() => new Float32Array(emoji.length)); emoji.forEach((i, j) => { const v = lab(fig[i * 4], fig[i * 4 + 1], fig[i * 4 + 2]); Q[0][j] = v[0]; Q[1][j] = v[1]; Q[2][j] = v[2]; });
       const e = agrupar(Q, emoji.map((_, j) => j), 3); e.C.forEach((c, q) => { extra[q] = rgbDeLab(...c); });
-      emoji.forEach((i, j) => { let b = 0, m = 1e9; for (let q = 0; q < 3; q++) { const v = e.d2(j, e.C[q]); if (v < m) { m = v; b = q; } } idx[i] = 11 + b; });
+      emoji.forEach((i, j) => { let b = 0, m = 1e9; for (let q = 0; q < 3; q++) { const v = e.d2(j, e.C[q]); if (v < m) { m = v; b = q; } } idx[i] = 13 + b; });
       for (const i of emoji) for (let y = -4; y <= 4; y += 2) for (let x = -4; x <= 4; x += 2) { const j = i + y * AN + x; if (x * x + y * y < 21 && idx[j] === 1) idx[j] = 2; }
     }
     const colores = [[222, 184, 128], hexRgb(cols[1]), hexRgb(cols[2]), hexRgb(cols[0])];

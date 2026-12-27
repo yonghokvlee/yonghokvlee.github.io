@@ -129,12 +129,19 @@
 
   /* ---------- encuadre ---------- */
   const R = $('recorte'), rg = R.getContext('2d'); let k = null, pausa = 0;
+  /* grano de viruta: sin él, los colores planos se ven como manchas y engañan */
+  let trama; function grano() {
+    if (trama) return trama; const c = Dibujo.lienzo(256, 256), g = c.getContext('2d'), r = Dibujo.azar(3);
+    for (let i = 0; i < 16000; i++) { const v = r() * 255 | 0; g.strokeStyle = `rgba(${v},${v},${v},.5)`; const x = r() * 256, y = r() * 256, a = r() * 6.3, l = 2 + r() * 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    return (trama = rg.createPattern(c, 'repeat'));
+  }
   /* al soltar la foto se ve cómo quedará en aserrín */
   function previa() {
     if ($('encuadre').hidden || dedos.size) return;
     const l = Dibujo.leer(est.foto, k, $('liso').checked, est), p = Dibujo.plano(l, { combo: est.combo || est.auto, texto: '' }), F = Dibujo.FOTO, d = rg.createImageData(F.an, F.al), c = Dibujo.lienzo(F.an, F.al);
     for (let y = 0; y < F.al; y++) for (let x = 0; x < F.an; x++) { const v = p.colores[p.idx[(y + F.y) * Dibujo.AN + x + F.x]], i = (y * F.an + x) * 4; d.data[i] = v[0]; d.data[i + 1] = v[1]; d.data[i + 2] = v[2]; d.data[i + 3] = 255; }
     c.getContext('2d').putImageData(d, 0, 0); rg.drawImage(c, 0, 0, 640, 800);
+    rg.globalCompositeOperation = 'overlay'; rg.fillStyle = grano(); rg.fillRect(0, 0, 640, 800); rg.globalCompositeOperation = 'source-over';
   }
   /* el recorte sabe de personas, mascotas y vehículos: si al abrir la foto no vio nada de eso, no se ofrece. No cambia al mover el marco. */
   $('liso').onchange = previa;
