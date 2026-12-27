@@ -37,7 +37,7 @@ export const crea = (v, { nivel = 1, ayuda = 0, mano = 0, primera = false, ense�
   d.toca = (c, desde) => { // el dedo cayó sobre c
     if (d.fase !== "juega" || c.cogida === "yo" || c.espera > d.t) return false;
     if (d.mira.f === 2) { d.mira.f = 3; d.mira.t = .8; empuja(-.8 / v.m); d.dientes--; d.fallo = { mira: 1, t: d.t }; d.racha = 0; d.pausa = .3; ev("pillo"); return true; }
-    if (d.enseña) { ev("asi", c); return false; } if (c.bomba) return d.tira(c); if (c.abierta && d.t - c.abierta < .3) return false; if (c.hielo) { c.hielo = 0; c.mio = d.t + 3; c.quieta = 2.2; if (d.riv.obj === c) { d.riv.obj = null; d.riv.t = M.max(d.riv.t, .8); } ev("rompe", c); return true; } if (c.caja && c.v < .34) { c.caja = false; ev("abre", c); return true; }
+    if (d.enseña) { ev("asi", c); return false; } if (c.bomba) return d.tira(c); if (c.abierta && d.t - c.abierta < .3 && !buena(c)) return false; if (c.hielo) { c.hielo = 0; c.mio = d.t + 3; c.quieta = 2.2; if (d.riv.obj === c) { d.riv.obj = null; d.riv.t = M.max(d.riv.t, .8); } ev("rompe", c); return true; } if (c.caja && c.v < .34) { c.caja = false; ev("abre", c); return true; }
     const robo = d.riv.obj === c; if (robo) { d.riv.obj = null; d.riv.t = ritmo * (.4 + R() * .3); d.riv.asco = 0; d.riv.chasco = .6; }
     d.nToques = 1; coge(c, "yo"); d.lenguas.at(-1).robo = robo && buena(c); return true; };
   d.tira = c => { if (d.fase !== "juega" || c.cogida || c.chile) return false; if (d.mira.f === 2) return d.toca(c); if (d.riv.obj === c) d.riv.obj = null; c.cogida = "tiro"; d.tiros.push({ c, v: 0, punto: !!d.riv.obj || d.lenguas.some(l => l.de === "el") }); ev("tira", c); return true; };

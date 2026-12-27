@@ -21,6 +21,9 @@ for a, b in (('<item name="android:background">@null</item>', '<item name="andro
     s = s.replace(a, b)
 open(p, "w").write(s)
 PY
+# Siempre de pie: el juego está pensado para una mano.
+sed -i "s#android:name=\".MainActivity\"#& android:screenOrientation=\"portrait\"#" android/app/src/main/AndroidManifest.xml
+grep -q screenOrientation android/app/src/main/AndroidManifest.xml
 # Vibración, y el nombre corto bajo el ícono en cada idioma.
 sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
 for p in "en|My Lunch?!" "ko|내 도시락"; do mkdir -p "$R/values-${p%%|*}"; printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">%s</string>\n    <string name="title_activity_main">%s</string>\n</resources>\n' "${p#*|}" "${p#*|}" > "$R/values-${p%%|*}/strings.xml"; done
