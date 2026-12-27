@@ -85,5 +85,10 @@ const assert = require('node:assert/strict');
   await toca('[data-a=atras]'); await toca('nav [data-v=lista]'); await toca('.cosa:has-text("tallos")'); await toca('[data-a=gente][data-v="1"]'); assert.equal(await p.locator('.cosa:has-text("tallos")').count(), 2);
   // Dos toques seguidos en la x quitan una sola cosa.
   const antesN = await p.locator('.fila').count(); await p.locator('[data-a=noCompro] >> nth=0').dblclick(); await p.waitForTimeout(100); assert.equal(await p.locator('.fila').count(), antesN - 1);
+  // Lo que hacen comprado no pide ingredientes; + y − no se mueven de su lugar en una comida suya.
+  ({ p, toca, S, pasa, texto, escribe } = await casa(['caldo_res', 'carne_asada', 'lentejas', 'espagueti']));
+  await toca('nav [data-v=semana]'); await toca('.dia [data-a=cambiar]'); await escribe('suya', 'Pizza a domicilio'); assert.doesNotMatch(await texto('.barra'), /Falta/); assert.doesNotMatch(await texto('.dia'), /falta anotar/);
+  await toca('.dia [data-a=cambiar]'); await escribe('suya', 'Guiso raro'); await toca('[data-a=abrir]:has-text("Guiso raro")'); await escribe('compra', '4 papas, sal'); const alto = () => p.locator('[data-a=gente] >> nth=1').evaluate((x) => x.offsetTop), y0a = await alto(); await toca('[data-a=gente][data-v="1"]'); assert.equal(await alto(), y0a);
+  await toca('[data-a=atras]'); await toca('nav [data-v=lista]'); assert.match(await texto('.revisa'), /aceite y pimienta/); await toca('nav [data-v=hoy]'); await toca('[data-a=cambiarla]'); await toca('[data-a=aTrueque]'); assert.equal(await p.locator('#trueque').count(), 1);
   assert.deepEqual(fallas, []); console.log('bien'); await b.close();
 })().catch((e) => { console.log(e.stack.slice(0, 900)); process.exit(1); });

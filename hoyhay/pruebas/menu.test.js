@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { PLATOS } from '../www/js/platos.js';
-import { CONOCIDAS, CON_FOTO, adivinar, entender, partir } from '../www/js/conocidas.js';
+import { CONOCIDAS, CON_FOTO, adivinar, entender, partir, propio, puestoDe } from '../www/js/conocidas.js';
 import { ING } from '../www/js/ingredientes.js';
 import { T } from '../www/js/textos.js';
 import { CREDITOS } from '../www/js/creditos.js';
@@ -121,4 +121,10 @@ test('tres cosas con "y", medidas que no se suman y gramos exactos', () => {
   assert.deepEqual(partir('papas y cebolla y culantro, leche y crema, 감자와 양파, 사과 2개, 양파 0개'), ['papas', 'cebolla', 'culantro', 'leche', 'crema', '감자', '양파', '사과 2개']);
   assert.equal(entender('huevos 1 carton'), null); assert.equal(entender('육수 2리터'), null);
   assert.equal(Math.round(cantidad(...entender('소고기 500g').slice(0, 3), 4, true) * 450), 500); assert.equal(Math.round(cantidad(...entender('닭고기 1kg').slice(0, 3), 8, true) * 450), 2000);
+});
+
+test('"nada" no es algo que comprar, y cada cosa va en su puesto', () => {
+  assert.deepEqual(partir('repollo y mayonesa, sal y pimienta'), ['repollo', 'mayonesa', 'sal y pimienta']);
+  assert.equal(puestoDe('platano verde'), 'm'); assert.equal(puestoDe('2 latas de frutas'), 't');
+  propio({ id: 'sx', n: 'Pizza', g: 'fuera', compra: ['nada'] }); assert.equal(PLATOS.sx.compra.length, 0); assert.ok(PLATOS.sx.nada); delete PLATOS.sx;
 });

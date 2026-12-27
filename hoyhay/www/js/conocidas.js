@@ -97,7 +97,11 @@ const ING_DE = (x) => TAMBIEN[x] || Object.keys(ING).find((y) => ING[y].slice(0,
 const sabida = (x) => /^\d/.test(x) || !!puestoDe(x);
 const separar = (x) => {
   const p = x.split(/(\s+(?:y|e|and|및)\s+|(?:와|과|이랑|랑|하고)\s+)/i), l = [p[0]];
-  for (let k = 1; k < p.length; k += 2) { const a = l[l.length - 1].trim(), b = p[k + 1]; if ((/^\s/.test(p[k]) ? sabida(b) && (sabida(a) || /^\d/.test(b)) : puestoDe(a) && !/^\d/.test(b) && puestoDe(b)) && !/(libras?|tazas?|cups?|\d)$/i.test(a)) l.push(b); else l[l.length - 1] += p[k] + b; }
+  for (let k = 1; k < p.length; k += 2) {
+    const a = l[l.length - 1].trim(), b = p[k + 1], suelta = /^\s/.test(p[k]); // en coreano va pegada: "사과" no es "사" y otra cosa
+    const dos = suelta ? sabida(b) && (sabida(a) || /^\d/.test(b)) || leerCosa(a).id && /^\S+( \S+)?$/.test(b) : puestoDe(a) && !/^\d/.test(b) && puestoDe(b);
+    if (dos && !/(libras?|tazas?|cups?|\d)$/i.test(a)) l.push(b); else l[l.length - 1] += p[k] + b;
+  }
   return l;
 };
 export const partir = (x) => x.replace(/(\d)\.(\d{3})(?=\s*(?:g|grs?|gramos?|grams?|ml)(?![a-z]))/gi, '$1$2').replace(/(\d),(\d{3})(?!\d)/g, (m, a, b) => (a === '0' ? `0.${b}` : a + b)).replace(/(\d),(\d)/g, '$1.$2').replace(/,\s*(\d+ (?:garraf[oó]n|bolsa|libra|paquete|caja|botella|lata|unidad|docena|litro|manojo|bag|pack|box|bottle|can)(?:e?s)?)\s*(?=$|[,;\n])/gi, '\u0001 $1').replace(/,\s*(Q\.?\s?\d|\d+\s*(?=$|[,;\n]))/g, '\u0001 $1').split(/[,;\n]/).flatMap(separar).map((y) => y.replace(/\u0001/g, ',').trim().replace(/^-\s*(?=\d)/, '')).filter((y, k, l) => y && !/^0+(\.0+)?(\s|$)|\s0+(개|g|kg|컵|큰술|마리|장|단)$/.test(y) && l.findIndex((z) => llano(z) === llano(y)) === k);
@@ -122,10 +126,10 @@ export function entender(txt) {
   return u === MEDIDA[id] ? [id, q, u || undefined, ...(gramos && u === 'lb' ? [true] : [])] : null;
 }
 // En qué puesto se compra algo que no está en las recetas: por lo que dice el nombre.
-const PUESTO = [['t', /salsa|sopa de sobre|consome|en polvo|lata|enlatad/], ['c', /carne|pollo|gallina|\bres\b|cerdo|marrano|chompipe|chunto|\bpavo\b|\bpato\b|conejo|turkey|칠면조|오리고기|costilla|lomo|chorizo|salchich|jamon|huevo|pescado|camaron|mojarra|meat|chicken|beef|pork|egg|fish|고기|달걀|계란|생선|햄/], ['m', /tomate|papa|cebolla|zanahoria|chile|aguacate|limon|fruta|verdura|hierba|guisquil|ejote|elote|banano|manzana|loroco|chaya|culantro|perejil|samat|hierbabuena|apazote|albahaca|laurel|tomillo|oregano|fruit|vegetab|채소|과일|감자|양파|당근/], ['t', /leche|azucar|cafe|aceite|\bsal\b|\bpan(es)?\b|arroz|pasta|queso|crema|harina|frijol|tortilla|avena|cereal|milk|sugar|coffee|\boil\b|\bsalt\b|bread|rice|우유|설탕|커피|기름|소금|빵|쌀/]];
+const PUESTO = [['t', /salsa|sopa de sobre|consome|en polvo|\blatas?\b|enlatad|mayonesa|mostaza|ketchup|mayonnaise|mustard|마요네즈|케첩/], ['c', /carne|pollo|gallina|\bres\b|cerdo|marrano|chompipe|chunto|\bpavo\b|\bpato\b|conejo|turkey|칠면조|오리고기|costilla|lomo|chorizo|salchich|jamon|huevo|pescado|camaron|mojarra|meat|chicken|beef|pork|egg|fish|고기|달걀|계란|생선|햄/], ['m', /yuca|\bcocos?\b|platano|camote|pepino|rabano|espinaca|hongo|pina\b|mango|naranja|sandia|melon|papaya|berro|bledo|tomate|papa|cebolla|zanahoria|chile|aguacate|limon|fruta|verdura|hierba|guisquil|ejote|elote|banano|manzana|loroco|chaya|culantro|perejil|samat|hierbabuena|apazote|albahaca|laurel|tomillo|oregano|fruit|vegetab|채소|과일|감자|양파|당근/], ['t', /leche|azucar|cafe|aceite|\bsal\b|\bpan(es)?\b|arroz|pasta|queso|crema|harina|frijol|tortilla|avena|cereal|milk|sugar|coffee|\boil\b|\bsalt\b|bread|rice|우유|설탕|커피|기름|소금|빵|쌀/]];
 export const puestoDe = (txt) => { const id = leerCosa(txt).id; return id ? ING[id][5] : PUESTO.find(([, r]) => r.test(llano(txt)))?.[0]; };
 // `compra`: lo que no se pudo sumar. { k: como lo escribieron, ing, q, forma, gente }
 export const propio = (o) => {
-  const g = o.gente || 4, c = (o.compra || []).map((x) => [x, entender(x)]);
-  PLATOS[o.id] = { t: 0, c: 'an', g: o.g, n: [o.n, o.n, o.n], i: c.filter((x) => x[1]).map(([, [id, q, ...u]]) => [id, q * 4 / g, ...u]), p: [], compra: c.filter((x) => !x[1]).map(([k]) => { const { id, q, forma } = leerCosa(k); return { k, ing: id, q, forma, gente: g }; }), foto: o.foto, propio: true, fue: o.fue };
+  const NADA = /^(nada|ninguno|nothing|none|없음|없어요)$/i, g = o.gente || 4, c = (o.compra || []).filter((x) => !NADA.test(x.trim())).map((x) => [x, entender(x)]);
+  PLATOS[o.id] = { t: 0, c: 'an', g: o.g, n: [o.n, o.n, o.n], i: c.filter((x) => x[1]).map(([, [id, q, ...u]]) => [id, q * 4 / g, ...u]), p: [], compra: c.filter((x) => !x[1]).map(([k]) => { const { id, q, u, forma } = leerCosa(k); return { k, ing: id, q, u, forma, gente: g }; }), nada: (o.compra || []).some((x) => NADA.test(x.trim())), foto: o.foto, propio: true, fue: o.fue };
 };
