@@ -10,6 +10,7 @@ import Overpass_800ExtraBold from './assets/letras/Overpass_800ExtraBold.ttf';
 import { cerrarEncima } from './src/atras.ts';
 import { alTocarAviso, programar } from './src/avisos';
 import type { Item } from './src/data/tipos.ts';
+import { alCalmar } from './src/calma.ts';
 import { debe, guardar, leer, rondaDe, ultimaNota, type Estado, type Mazo, type Ronda } from './src/guardado.ts';
 import { MiLicencia } from './src/ui/Autos.tsx';
 import { alSeguir, APARTE, armarExamen, azar, esFicha, FICHAS, hecha, hojasDe, item, numDia, paraMemorizar, revolver, siguientePaso, tanda, vistas, type HojaLista, type Paso } from './src/motor.ts';
@@ -51,7 +52,7 @@ function Adentro() {
   useEffect(() => { if (e && letras) SplashScreen.hideAsync().catch(() => {}); }, [e, letras]);
   useEffect(() => { if (e) { activarSonido(e.sonido); guardar(e); } }, [e]);
   // Al cambiar de pantalla, el segundo toque de un toque doble no aprieta lo que acaba de salir en ese lugar.
-  const [quieto, setQuieto] = useState(false); useLayoutEffect(() => { setQuieto(true); const id = setTimeout(() => setQuieto(false), 350); return () => clearTimeout(id); }, [d]);
+  const [quieto, setQuieto] = useState(false), reloj = useRef<ReturnType<typeof setTimeout>>(undefined); useLayoutEffect(() => { const f = (ms: number) => { setQuieto(true); clearTimeout(reloj.current); reloj.current = setTimeout(() => setQuieto(false), ms); }; alCalmar(f); f(350); }, [d]);
   const inicio = useCallback(() => setD({ p: 'inicio' }), []), cambiar = useCallback((f: (x: Estado) => Estado) => setE((x) => (x ? f(x) : x)), []);
   // Los avisos se vuelven a programar cuando cambia algo que los mueve.
   const ultimo = e?.racha.ultimo;

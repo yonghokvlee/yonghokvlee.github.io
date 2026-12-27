@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { Estado, Mazo } from '../guardado.ts';
 import type { Item } from '../data/tipos.ts';
+import { calmar } from '../calma.ts';
 import { senal } from '../data/senales.ts';
 import { DIAS_FICHA } from '../motor.ts';
 import { sonar } from '../sonido.ts';
@@ -26,7 +27,7 @@ export function Memorizar({ e, items, mazo, van: siguen, hoja, w, h, prende, hoy
     cambiar((x) => { const [u, c] = x.fichas?.[it.id] ?? [-1, 0], va = { ...x, mazo: n + 1 < orden.length ? { d: hoy, lic: x.lic, ids: ids(items), van: ids(siguen), hoja, cola: ids(orden), n: n + 1, malas: mal } : undefined }; return !si || u === hoy ? va : { ...va, fichas: { ...x.fichas, [it.id]: [hoy, Math.min(DIAS_FICHA, c + 1)] } }; });
     paso.current = Date.now(); setVe(false); setTrad(false); setJunta(false); setN(n + 1);
   };
-  const fin = n >= cola.length; useEffect(() => { if (fin) sonar('fin'); }, [fin]);
+  const fin = n >= cola.length; useEffect(() => { if (fin) { sonar('fin'); calmar(700); } }, [fin]);
   if (fin) return (
     <View style={{ flex: 1, backgroundColor: C.verde }}>
       <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 20 }}>

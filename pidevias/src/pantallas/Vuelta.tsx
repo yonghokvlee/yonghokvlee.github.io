@@ -59,7 +59,7 @@ export function Vuelta(p: Props & { /** la que se dejó a medias */ ronda?: Rond
   };
   useEffect(() => { if (dicho === null || !bien || lenta || fin) return; const id = setTimeout(seguir, 750); return () => clearTimeout(id); }, [dicho, bien, n]);
   if (fin) return <Fin {...p} fallos={fallos.current} antes={antes.current} />;
-  const repe = yaFallo.has(it.id) || cola.slice(0, n).some((x) => x.id === it.id), soloRepes = new Set(cola.slice(0, n).map((x) => x.id)).size === items.length, quedan = cola.length - n;
+  const repe = yaFallo.has(it.id) || cola.slice(0, n).some((x) => x.id === it.id), soloRepes = new Set(cola.slice(0, n).map((x) => x.id)).size === items.length, quedan = Math.max(1, cola.length - n - (dicho !== null && !bien ? 1 : 0));
   const mal = dicho !== null && !bien, junto = mal && (it.f === 'texto' || it.f === 'senal'), dijo = mal ? elegida(it, dicho, i) : null, corto = mal && !!TRUCOS[it.id] && razon !== n, vuelve = mal && cola.slice(n + 1).some((x) => x.id === it.id) ? `. ${t('vuelveLuego')}` : '';
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>

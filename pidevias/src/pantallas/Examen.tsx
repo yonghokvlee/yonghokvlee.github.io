@@ -11,6 +11,7 @@ import { deTres, nomTema, tx } from '../textos.ts';
 import { Articulo } from '../ui/Articulo.tsx';
 import { BotonCasa, Barra, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
 import { elegida, Enunciado, porque, Pregunta, Respuesta, type Dicho } from '../ui/Pregunta.tsx';
+import { calmar } from '../calma.ts';
 import { Senal } from '../ui/Senal.tsx';
 type Fijos = { e: Estado; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; repasar: (i: Item[]) => void; verTemas: () => void; leer: (h: HojaLista) => void };
 /** Antes de empezar se ven las tres cosas que importan. Si quedó uno a medias, se puede seguir. */
@@ -29,7 +30,7 @@ export function Examen({ armar, resultado, ...r }: Fijos & { /** abre en el últ
       </ScrollView>
       {u && <View style={{ marginHorizontal: 20 }}><Fila id="ver-ultimo" icono="clipboard-check" t={t('exUltimo')} der={<Tx t={19} p="g" c={C.verde}>{`${Math.round((100 * u.r.filter((x) => x.ok).length) / u.ids.length)}/100`}</Tx>} alTocar={() => setVe('ultimo')} /></View>}
       {!medias && <View style={{ marginHorizontal: 20, marginBottom: 14, marginTop: 8 }}>{hizo ? <><Dos i={i} a={hizo.antes} n={hizo.n} /><Pressable testID="ver-aparte" accessibilityRole="button" onPress={() => setVe('aparte')} style={{ minHeight: 44, justifyContent: 'center' }}><Tx t={16} p="m" c={C.verde}>{t('aparteVer')}</Tx></Pressable></> : abre ? <Fila id="aparte-ir" icono="bulb" t={t('aparte')} sub={t('aparteExp')} alTocar={() => nueva(true)} ultima /> : <Tx t={15} c={C.gris}>{t('aparteCierra')}</Tx>}</View>}
-      <View style={{ paddingHorizontal: 20, paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.linea }}><Boton grande id="examen-ir" t={t(medias ? 'examenSeguir' : 'examenIr')} sub={medias && t('examenMedias', { n: medias.r.length, de: medias.ids.length })} icono="arrow-right" alTocar={() => (medias ? setVa(true) : nueva())} />{medias && <Pressable testID="examen-nuevo" accessibilityRole="button" onPress={() => (seguro ? nueva() : setSeguro(true))} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={16.5} p="m" c={seguro ? C.rojo : C.verde} centro>{seguro ? medias.r.length === 1 ? t('examenBorraUna') : t('examenBorra', { n: medias.r.length }) : t('examenNuevo')}</Tx></Pressable>}</View>
+      <View style={{ paddingHorizontal: 20, paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.linea }}><Boton grande id="examen-ir" t={t(medias ? 'examenSeguir' : 'examenIr')} sub={medias && t('examenMedias', { n: medias.r.length, de: medias.ids.length })} icono="arrow-right" alTocar={() => { calmar(); if (medias) setVa(true); else nueva(); }} />{medias && <Pressable testID="examen-nuevo" accessibilityRole="button" onPress={() => { calmar(seguro ? 350 : 900); if (seguro) nueva(); else setSeguro(true); }} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={16.5} p="m" c={seguro ? C.rojo : C.verde} centro>{seguro ? medias.r.length === 1 ? t('examenBorraUna') : t('examenBorra', { n: medias.r.length }) : t('examenNuevo')}</Tx></Pressable>}</View>
     </View>
   );
 }
@@ -52,7 +53,7 @@ function Prueba({ e, w, h, prende, hoy, cambiar, alSalir, repasar, verTemas, lee
       // Las nuevas no entran a la memoria: así no salen en los repasos y siguen siendo nuevas.
       if (p.aparte) cambiar((x) => ({ ...x, prueba: undefined, aparte: { ...x.aparte, [p.lic]: { n: final, antes: ultimaNota(x)?.n ?? null, d: hoy, f: items.flatMap((it, k): [string, number][] => (y[k].ok ? [] : [[it.id, Number(y[k].d)]])) } } }));
       else cambiar((x) => ({ ...x, prueba: undefined, ultimo: { lic: p.lic, ids: items.map((z) => z.id), r: y }, mem: items.reduce((m, it, k) => anotar(m, it.id, y[k].ok, hoy), x.mem), notas: [...x.notas, { n: final, d: hoy, lic: p.lic }].slice(-20), racha: sumarDia(x.racha, hoy) }));
-      sonar('fin'); setFin(true);
+      sonar('fin'); calmar(700); setFin(true);
   };
   if (fin && p.aparte) return <Nuevas i={i} v={{ n: nota, antes, f: items.flatMap((it, k): [string, number][] => (resp[k].ok ? [] : [[it.id, Number(resp[k].d)]])) }} lic={p.lic} leer={leer} verTemas={verTemas} alSalir={alSalir} />;
   if (fin) return <Resultado mem={e.mem} i={i} items={items} resp={resp} alSalir={alSalir} repasar={repasar} />;
