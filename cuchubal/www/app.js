@@ -3,12 +3,15 @@ import { readList, turnToday } from "./read.js";
 import { LANGS } from "./i18n.js";
 import { I } from "./icons.js";
 import { drawCard } from "./card.js";
-import { corta, limpia, entregas, devuelven, sheetText, caption, remindText, accountText, receiptText, neto, debtText, hechoText, near, day, join } from "./msg.js";
+import { corta, limpia, entregas, devuelven, sheetText, caption, remindText, accountText, receiptText, neto, debtText, hechoText, near, day, join, viejos, demasText, sinPagar } from "./msg.js";
 import { atBreak, preload } from "./ads.js";
 import * as D from "./store.js";
 
 const $ = document.getElementById("app");
-const abrio = await D.carga(), S = { ads: {}, names: true, fmt: "img", ...(abrio.s || {}), groups: abrio.s?.groups || [] }; let alarmT;
+const abrio = await D.carga(), S = { ads: {}, fmt: "img", ...(abrio.s || {}), groups: abrio.s?.groups || [] }; let alarmT;
+if (S.names === false) S.groups.forEach(g => { g.names = false; }); delete S.names; // antes era una sola opción para todos los cuchubales
+/** Si el mensaje para el grupo dice quién falta. Cada cuchubal decide lo suyo. */
+const conNombres = g => g.names !== false;
 /** Si el teléfono no deja guardar (sin espacio o bloqueado), la app sigue abierta y lo dice. */
 let sinGuardar = false;
 const save = () => { try { D.guarda(S); sinGuardar = false; } catch { if (!sinGuardar) setTimeout(() => toast(t.nosave), 50); sinGuardar = true; } clearTimeout(alarmT); alarmT = setTimeout(alarms, 400); };
@@ -53,8 +56,8 @@ const pages = {
   home() {
     if (!S.groups.length) return `<section class="cover"><div class="top"><h1>${t.app}</h1>${langs()}</div><p class="lead">${t.lead}</p><button type="button" class="demo" data-a="demo" aria-label="${t.demoLabel}"></button><div class="acts">${btn("new", t.make, "go")}${btn("example", t.tryit, "link")}</div><p class="fine">${t.nomoney}</p><p class="fine">${btn("restore", t.restore)} ${btn("priv", t.priv)}</p></section>`;
     return `${head(t.mine)}<main><ul class="groups">${S.groups.map(g => {
-      const f = L.finished(g), { n, p: q } = L.tally(g), p = f ? g.turns.length : q, o = L.debts(g).reduce((s, d) => s + d.a, 0);
-      return `<li><button type="button" data-a="open:${g.id}">${ring(f ? g.turns.length : n, p)}<span><b>${esc(g.name)}</b><small>${f ? t.end : `${esc(t.gets + " " + L.receiver(g).name)}, ${rel(L.daysLeft(g))}`}</small>${o ? `<small class="due">${t.oldTotal(L.money(o))}</small>` : ""}</span>${I.go}</button></li>`;
+      const f = L.finished(g), { n, p: q } = L.tally(g), p = f ? g.turns.length : q, tarde = !f && L.daysLeft(g) < 0, o = L.debts(g).reduce((s, d) => s + d.a, 0) + (tarde ? L.pendingList(g).reduce((s, x) => s + L.lack(g, x.id), 0) : 0);
+      return `<li><button type="button" data-a="open:${g.id}">${ring(f ? g.turns.length : n, p)}<span><b>${esc(g.name)}</b><small>${f ? t.end : `${esc(t.gets + " " + L.receiver(g).name)}, ${tarde ? `<span class="due">${rel(L.daysLeft(g))}</span>` : rel(L.daysLeft(g))}`}</small>${o ? `<small class="due">${t.oldTotal(L.money(o))}</small>` : ""}</span>${I.go}</button></li>`;
     }).join("")}</ul>${sinGuardar ? `<div class="note"><p>${t.nosave}</p></div>` : ""}<div class="foot">${btn("new", t.neu, "go")}</div></main>`;
   },
   new() {
@@ -63,13 +66,13 @@ const pages = {
   check() {
     const d = draft, n = d.rows.length, g = asGroup(d), k = d.k, now = d.rows[k], v = d.amount, marks = d.rows.filter(r => r.paid).length, nombre = `<label>${t.nameL}<input data-d="name" maxlength="60" value="${esc(d.name)}" placeholder="${esc(mes(d))}" autocomplete="off"></label>`;
     return `${head(t.checkH, "back1")}<main><p class="sum">${sum(d)}</p>${dobles(d).map(([n, k]) => `<div class="note"><p>${esc(t.doble(n, k))}</p>${btn("mismo:" + n.toLowerCase(), t.doble1, "link")}${btn("otro:" + n.toLowerCase(), t.doble2, "link")}</div>`).join("")}${d.avisos.map(x => `<div class="note"><p>${esc(x)}</p></div>`).join("")}${d.skipped.length ? `<p class="hint">${t.skipped(esc(d.skipped.map(x => x.slice(0, 50)).join("”, “")))}</p>` : ""}${!k && d.rows.some(r => r.late) ? `<div class="note"><p>${esc(t.debeUno(join(d.rows.filter(r => r.late).map(r => `${r.name} ${r.late > 0 ? L.money(r.late) : v ? L.money(-r.late * v) : ""}`.trim()), t)))}</p></div>` : ""}
-    <fieldset><legend>${t.per}</legend>${v && !d.chips ? "" : `<div class="chips seis">${[50, 100, 200, 300, 500, 1000].map(x => `<button type="button" data-a="amt:${x}" aria-pressed="${v === x}">${L.money(x)}</button>`).join("")}</div>`}<span class="box q"><i>Q</i><input data-d="amount" inputmode="decimal" value="${v ? plain(v) : ""}" placeholder="${t.other}" aria-label="${t.per}"></span><p class="err" role="alert">${d.falta ? t.needAmount : ""}</p></fieldset>
+    <fieldset><legend>${t.per}</legend>${v && !d.chips ? "" : `<div class="chips seis">${[50, 100, 200, 300, 500, 1000].map(x => `<button type="button" data-a="amt:${x}" aria-pressed="${v === x}">${L.money(x)}</button>`).join("")}</div>`}<span class="box q"><i>Q</i><input data-d="amount" inputmode="decimal" value="${v ? plain(v) : d.falta > 1 ? esc(d.crudo) : ""}" placeholder="${t.other}" aria-label="${t.per}"></span><p class="err" role="alert">${d.falta ? (d.falta > 1 ? t.muchoVal : t.needAmount) : ""}</p></fieldset>
     <fieldset><legend>${t.freqL}</legend>${seg("freq", [["s", t.s], ["q", t.q], ["m", t.m]], d.freq)}</fieldset>
     <div class="dos"><label>${t.whoNow}<select data-d="k">${d.rows.map((r, i) => `<option value="${i}" ${i === k ? "selected" : ""}>${i + 1}. ${esc(r.name)}</option>`).join("")}</select></label><label>${t.dateNow}<input data-d="first" type="date" value="${L.isoDate(L.turnDate(g, k))}"></label></div>
     ${nombre}
     ${marks && d.ask ? `<fieldset><legend>${t.marksL(marks)}</legend>${seg("marks", [["paid", t.marksPaid], ["got", t.marksGot]], d.marks)}</fieldset>` : ""}
     ${k ? `<fieldset><legend>${t.oldL}</legend><p class="hint">${t.oldHint}</p><div class="chips">${uniq(d.rows).map(r => `<button type="button" data-a="late:${d.rows.indexOf(r)}" aria-pressed="${!!r.late}">${esc(r.name)}${r.late ? " " + (r.late > 0 ? L.money(r.late) : v ? L.money(-r.late * v * d.rows.filter(x => same(x, r)).length) : "") : ""}</button>`).join("")}</div></fieldset>` : ""}
-    <section class="order"><h2>${t.orderH}</h2>${k || n < 3 ? "" : btn("draw", d.draw ? t.again2 : t.raffle, "alt")}${k || n < 3 || d.draw ? "" : `<label class="chk"><input type="checkbox" data-d="keep" ${d.keep ? "checked" : ""}><span>${t.keep(esc(d.rows[0].name))}</span></label>`}<p class="hint">${d.sel === undefined ? `${t.editHint} ${d.draw ? t.drawnAs(d.draw.n) : t.swapHint}` : t.swapWith(esc(d.rows[d.sel].name))}</p>${d.sel === undefined && d.rows.some(r => marcaDe(r, d)) ? `<p class="hint">${t.marcaHint}</p>` : ""}${order(d.rows.map((r, i) => ({ name: r.name, sub: wday(g, i), marca: marcaDe(r, d), got: i < k, now: i === k })), k, d.sel, true)}</section>
+    <section class="order"><h2>${t.orderH}</h2>${k || n < 3 ? "" : btn("draw", d.draw ? t.again2 : t.raffle, "alt")}${k || n < 3 || d.draw ? "" : `<label class="chk"><input type="checkbox" data-d="keep" ${d.keep ? "checked" : ""}><span>${t.keep(esc(d.rows[0].name))}</span></label>`}<p class="hint">${t.editHint} ${d.draw ? (d.draw.moved ? t.sorteoMov : t.drawnAs(d.draw.n)) : t.swapHint}</p>${d.rows.some(r => marcaDe(r, d)) ? `<p class="hint">${t.marcaHint}</p>` : ""}${order(d.rows.map((r, i) => ({ name: r.name, sub: wday(g, i), marca: marcaDe(r, d), got: i < k, now: i === k })), k, d.sel, true)}</section>
     <label>${t.quienSoy}<select data-d="yo"><option value="">${t.nadie}</option>${uniq(d.rows).map(r => `<option value="${d.rows.indexOf(r)}" ${r.yo ? "selected" : ""}>${esc(r.name)}</option>`).join("")}</select></label>
     <details ${d.mas ?? !!d.how ? "open" : ""}><summary data-a="mas">${t.mas}</summary><label>${t.how}<input data-d="how" maxlength="120" value="${esc(d.how || "")}" placeholder="${t.howPh}" autocomplete="off"></label>
     <label class="chk"><input type="checkbox" data-d="self" ${d.self ? "checked" : ""}><span>${t.self}</span></label></details>
@@ -77,7 +80,7 @@ const pages = {
   },
   group() {
     const g = grp(), tools = btn("turns", t.turns, "link") + icon("opts", "gear", t.opts), end = L.finished(g), old = L.debts(g);
-    if (end) return `${head(g.name, "home", tools)}<main class="conlista"><section class="now end"><div><h2>${t.end}</h2><p>${old.length ? t.oldTotal(L.money(old.reduce((s, d) => s + d.a, 0))) : t.allClear}</p></div></section>${avisos(g)}${old.length ? `<ul class="mem">${old.map(d => fila(g, d.p, d, true)).join("")}</ul>` : ""}<section><h3>${t.finTotal(L.money(Object.values(g.out).reduce((s, o) => s + L.gave(o), 0)), Object.keys(g.out).length)}</h3>${order(entregados(g), g.round)}</section>${copia(g)}<div class="foot two">${btn("again", t.again, "alt")}${btn("send", t.send, "go")}</div></main>`;
+    if (end) return `${head(g.name, "home", tools)}<main class="conlista"><section class="now end"><div><h2>${t.end}</h2><p>${old.length ? t.oldTotal(L.money(old.reduce((s, d) => s + d.a, 0))) : L.limpia(g) ? t.allClear : t.quedan}</p></div></section>${avisos(g)}${old.length ? `<ul class="mem">${old.map(d => fila(g, d.p, d, true)).join("")}</ul>` : ""}<section><h3>${t.finTotal(L.money(Object.values(g.out).reduce((s, o) => s + L.gave(o), 0)), Object.keys(g.out).length)}</h3>${order(entregados(g), g.round)}</section>${copia(g)}<div class="foot two">${btn("again", t.again, "alt")}${btn("send", t.send, "go")}</div></main>`;
     // Siempre en el orden de los turnos: nada cambia de lugar bajo el dedo.
     const { n, p, d: dobles } = L.tally(g), ps = L.seats(g).filter(s => s.first && L.due(g, s.q.id)).map(s => s.q), full = p === n, left = L.daysLeft(g), rest = old.filter(d => !ps.includes(d.p)), suma = L.received(g), mano = L.inHand(g), faltan = left <= 0 ? sinPoner(g) : [], varios = left <= 0 && ps.length > 1 ? `<div class="varios">${faltan.length > 1 ? btn("todos", t.todos, "link") : ""}</div>` : ""; // el lugar del botón se queda: la lista no se mueve bajo el dedo
     return `${head(g.name, "home", tools)}<main class="conlista"><section class="now"><div><small>${t.gets}</small><h2>${esc(L.receiver(g).name)}</h2><p>${L.money(L.pot(g))}, ${wday(g, g.round)} <span class="${left < 0 ? "due" : ""}">${rel(left)}</span></p></div></section>${avisos(g)}
@@ -87,14 +90,14 @@ const pages = {
   },
   send() {
     const g = grp(), f = S.fmt;
-    return `${head(t.sendH, view.from || "group")}<main>${seg("fmt", [["img", t.asImg], ["txt", t.asTxt]], f)}${S.lang !== "es" || idioma(g) !== "es" ? `<div class="gl"><span>${t.glang}</span>${idiomas("glang", idioma(g))}</div>` : ""}${f === "img" ? `<canvas id="cv" role="img" aria-label="${t.asImg}"></canvas>` : `<div class="bubble">${fmt(sheetText(g, tg(g), S.names))}</div>`}
+    return `${head(t.sendH, view.from || "group")}<main>${seg("fmt", [["img", t.asImg], ["txt", t.asTxt]], f)}${S.lang !== "es" || idioma(g) !== "es" ? `<div class="gl"><span>${t.glang}</span>${idiomas("glang", idioma(g))}</div>` : ""}${f === "img" ? `<canvas id="cv" role="img" aria-label="${t.asImg}"></canvas>` : `<div class="bubble">${fmt(sheetText(g, tg(g), conNombres(g)))}</div>`}
     ${L.finished(g) ? "" : `<label>${t.how}<input data-c="how" maxlength="120" value="${esc(g.how || "")}" placeholder="${t.howPh}" autocomplete="off"></label>`}
-    ${!L.debts(g).length && !(near(g) || L.received(g)) ? "" : `<label class="chk"><input type="checkbox" data-c="names" ${S.names ? "checked" : ""}><span>${t.names}</span></label>`}${S.names && !L.finished(g) && L.daysLeft(g) > 0 && !L.debts(g).length ? `<p class="hint">${t.desdeCuando(day(g, g.round, t))}</p>` : ""}${S.names && !L.finished(g) && L.daysLeft(g) < 0 && L.pendingList(g).length ? `<div class="note"><p>${t.atrasado(day(g, g.round, t))}</p></div>` : ""}
+    ${!L.debts(g).length && !(near(g) || L.received(g)) ? "" : `<label class="chk"><input type="checkbox" data-c="names" ${conNombres(g) ? "checked" : ""}><span>${t.names}</span></label>`}${conNombres(g) && !L.finished(g) && !viejos(g).length && (L.debts(g).length || L.daysLeft(g) > 0) ? `<p class="hint">${t.desdeCuando(day(g, L.debts(g)[0]?.rounds[0].r ?? g.round, t))}</p>` : ""}${conNombres(g) && !L.finished(g) && L.daysLeft(g) < 0 && L.pendingList(g).length ? `<div class="note"><p>${t.atrasado(day(g, g.round, t))}</p></div>` : ""}
     <div class="foot">${btn("share", I.send + t.openWa, "go")}</div></main>`;
   },
   person() {
     const g = grp(), p = L.person(g, view.m), end = L.finished(g), old = L.debts(g).find(d => d.p === p), falta = (old?.a || 0) + (end || (old && !near(g)) ? 0 : L.lack(g, p.id)), i = g.turns.map((id, k) => id === p.id ? k : -1).filter(k => k >= 0), rows = L.account(g, p.id), amt = view.amt ?? falta, fuera = L.past(g).includes(p), urge = old || (falta && near(g)), pagos = L.payments(g, p.id).filter(x => !x.off);
-    return `${head(p.name, view.from || "group")}<main><section class="state ${old ? "due" : falta ? "" : "ok"}"><h2>${!falta && fuera ? t.salioYa : falta ? (!old && !end && L.daysLeft(g) > 0 ? t.proxCuota : t.owes)(L.money(falta)) : t.clear}</h2><p>${i.map(k => k < g.round ? (g.out[k] ? entregas(g.out[k], t) + neto(g.out[k], t) + (L.shorts(g).some(x => x.r === k) ? `. <b class="due">${t.stillGets(L.money(L.shorts(g).find(x => x.r === k).a))}</b>` : "") : t.gotBefore) : t.getsOn(L.money(L.pot(g, k)), wday(g, k))).join("<br>")}</p>${L.avisado(g, p.id) ? `<p>${t.diceNota}</p>` : ""}${(g.hechos || []).filter(h => h.dev && h.de === p.id).map(h => `<p>${esc(hechoText(g, h, t, true))}</p>`).join("")}${(g.hechos || []).filter(h => ["salida", "sobra", "devuelto"].includes(h.c) && h.id === p.id).map(h => `<p>${esc(hechoText(g, h, t, true))}</p>`).join("")}${L.porDevolver(g).flatMap(h => L.resta(h).de.filter(x => x.id === p.id).map(x => `<p>${esc(t.leDevuelve(L.money(x.a), L.person(g, h.id).name))}</p>`)).join("")}</section>
+    return `${head(p.name, view.from || "group")}<main><section class="state ${old ? "due" : falta ? "" : "ok"}"><h2>${!falta && fuera ? t.salioYa : falta ? (!old && !end && L.daysLeft(g) > 0 ? t.proxCuota : t.owes)(L.money(falta)) : t.clear}</h2><p>${i.map(k => k < g.round ? (g.out[k] ? entregas(g.out[k], t) + neto(g.out[k], t) + (L.shorts(g).some(x => x.r === k) ? `. <b class="due">${t.stillGets(L.money(L.shorts(g).find(x => x.r === k).a))}</b>` : "") : t.gotBefore) : t.getsOn(L.money(L.pot(g, k)), wday(g, k))).join("<br>")}</p>${L.avisado(g, p.id) ? `<p>${t.diceNota}</p>` : ""}${(g.hechos || []).filter(h => h.dev && h.de === p.id).map(h => `<p>${esc(hechoText(g, h, t, true))}</p>`).join("")}${(g.hechos || []).filter(h => ["salida", "sobra", "devuelto", "regreso"].includes(h.c) && h.id === p.id && (h.c !== "sobra" || L.resta(h).a)).map(h => `<p>${esc(hechoText(g, h, t, true))}</p>`).join("")}${L.porDevolver(g).flatMap(h => L.resta(h).de.filter(x => x.id === p.id).map(x => `<p>${esc(t.leDevuelve(L.money(x.a), L.person(g, h.id).name))}</p>`)).join("")}${sinPagar(g, p.id).map(r => `<p>${t.noPuso(day(g, r, t))}</p>`).join("")}</section>
     ${falta || view.amt !== undefined ? `<form data-f="pay" class="pay2"><label>${t.payL}<span class="box q"><i>Q</i><input name="amt" inputmode="decimal" value="${amt ? plain(amt) : ""}"></span></label><label>${t.payD}<input name="when" type="date" value="${L.isoDate(new Date())}" max="${L.isoDate(new Date())}"></label><label class="todo">${t.nota}<input name="note" maxlength="60" placeholder="${t.notaPh}" autocomplete="off"></label><p class="hint" id="covers">${covers(g, p.id, amt)}</p><p class="err" role="alert"></p><button class="go">${t.payOk}</button></form>` : ""}${falta && !p.yo ? btn("dice", L.avisado(g, p.id) ? t.diceNo : t.diceSi, "link") : ""}
     ${rows.length ? `<h3>${t.accH}</h3><ul class="acct">${rows.map(x => `<li><span>${x.r < g.from ? t.before : wday(g, x.r)}</span><span class="${x.put >= x.due ? "ok" : x.r < g.round ? "due" : ""}">${x.put >= x.due ? `${L.money(x.put)} ${I.tick}` : `${x.put ? t.partOf(L.money(x.put), L.money(x.due - x.put)) : (x.r === g.round && L.daysLeft(g) > 0 ? t.porPoner : t.missing)(L.money(x.due))}${x.r < g.round && x.r >= g.from ? `<small>${L.owedTo(g, x.r) ? esc(t.forWho(L.owedTo(g, x.r).name)) : t.forYou}</small>` : ""}`}</span></li>`).join("")}</ul>` : ""}
     ${pagos.length ? `<h3>${t.paysH}</h3><ul class="acct pagos">${pagos.map(x => `<li><span><b>${L.money(x.a)}</b>, ${stamp(x.at)}${x.note ? `, ${esc(x.note)}` : ""}${x.de ? `, ${esc(t.pusoDe(x.de))}` : ""}${x.own || x.net >= 0 ? `<small>${t.desc}</small>` : `<small>${partes(g, x.parts)}</small>`}</span>${x.own || x.net >= 0 ? "" : btn(`unpay:${x.k}`, t.undoPay, "link quita")}</li>`).join("")}</ul>` : ""}${falta || fuera || end || view.amt !== undefined || !L.split(g, p.id, 1e9).length ? "" : btn("ahead", t.ahead, "link")}
@@ -103,28 +106,30 @@ const pages = {
   },
   turns() {
     const g = grp();
-    return `${head(t.turns, "group", btn("log:turns", t.log, "link"))}<main>${g.turns.length - g.round > 1 ? `<div class="cambia">${view.mover ? `<p class="hint">${view.sel === undefined ? t.swapHint : t.swapWith(esc(L.receiver(g, view.sel).name))}</p>` : ""}${btn("mover", view.mover ? t.moverYa : t.mover, "link")}</div>` : ""}${order([...entregados(g), ...g.turns.slice(g.round).map((id, i) => ({ name: L.person(g, id).name, now: !i, sub: wday(g, g.round + i), amt: L.money(L.pot(g, g.round + i)) }))], view.mover ? g.round : g.turns.length, view.sel)}${L.past(g).length ? `<section><h3>${t.pasados}</h3>${L.past(g).map(p => btn("person:" + p.id, esc(p.name), "link")).join("")}</section>` : ""}${g.round > g.from ? btn("undo", esc(t.undo(L.receiver(g, g.round - 1).name)), "link") : ""}<div class="foot">${btn("send:turns", I.send + t.sendTurns, "go")}</div></main>`;
+    return `${head(t.turns, "group", btn("log:turns", t.log, "link"))}<main>${g.turns.length - g.round > 1 ? `<div class="cambia">${view.mover ? `<p class="hint">${t.swapHint}</p>` : ""}${btn("mover", view.mover ? t.moverYa : t.mover, "link")}</div>` : ""}${order([...entregados(g), ...g.turns.slice(g.round).map((id, i) => ({ id, name: L.person(g, id).name, now: !i, sub: wday(g, g.round + i), amt: L.money(L.pot(g, g.round + i)) }))], view.mover ? g.round : g.turns.length, view.sel)}${L.past(g).length ? `<section><h3>${t.pasados}</h3>${L.past(g).map(p => btn("person:" + p.id, esc(p.name), "link")).join("")}</section>` : ""}${g.round > g.from ? btn("undo", esc(t.undo(L.receiver(g, g.round - 1).name)), "link") : ""}<div class="foot">${btn("send:turns", I.send + t.sendTurns, "go")}</div></main>`;
   },
   log() {
     const g = grp(), h = L.history(g);
-    const m = L.inHand(g), que = { antes: () => t.mAntes, turno: x => t.mTurno(day(g, x.r, t)), entregar: x => t.mEntregar(L.receiver(g, x.r).name, day(g, x.r, t)), suyo: x => t.mSuyo(day(g, x.r, t)), devolver: x => t.mDevolver(L.person(g, x.id).name), prestado: x => t.mPrest(L.person(g, x.id).name, L.person(g, x.de).name) }, lista = l => (l.length ? `<ul class="cuenta">${l.map(x => `<li><span>${esc(que[x.k](x))}</span><b>${L.money(Math.abs(x.a))}</b></li>`).join("")}</ul>` : "");
+    const m = L.inHand(g), que = { antes: () => t.mAntes, turno: x => t.mTurno(day(g, x.r, t)), entregar: x => t.mEntregar(L.receiver(g, x.r).name, day(g, x.r, t)), suyo: x => t.mSuyo(day(g, x.r, t), quienFalto(g, x.r)), devolver: x => t.mDevolver(L.person(g, x.id).name), prestado: x => t.mPrest(L.person(g, x.id).name, L.person(g, x.de).name) }, lista = l => (l.length ? `<ul class="cuenta">${l.map(x => `<li><span>${esc(que[x.k](x))}</span><b>${L.money(Math.abs(x.a))}</b></li>`).join("")}</ul>` : "");
     return `${head(t.log, view.from || "group")}<main>${h.length ? `<section class="state"><small>${t.manoH}</small><h2>${L.money(m.a)}</h2>${m.a ? "" : `<p>${t.mNada}</p>`}${lista(m.l.filter(x => x.a > 0))}${m.mio ? `<h3 class="mio">${t.puso(L.money(m.mio))}</h3>${lista(m.l.filter(x => x.a < 0))}` : ""}</section>` : ""}${h.length ? `<ul class="log">${h.map((x, i) => { const n = esc(L.person(g, x.id || x.a)?.name || ""), d = day(g, x.r, t), f = stamp(x.at), hora = i && f === stamp(h[i - 1].at) ? "" : f; if (x.k === "hecho") return `<li><time>${hora}</time><span>${esc(hechoText(g, x, t, true))}</span></li>`; if (x.k === "swap") return `<li><time>${hora}</time><span>${esc(t.swapNote(L.person(g, x.a).name, d, L.person(g, x.b).name, day(g, x.q, t)))}</span></li>`; return `<li><time>${hora}</time><span>${x.k === "out" ? `<b>${t.logOut(n, L.money(L.gave(x))) + neto(x, t)}</b>${x.mine ? `, ${t.logMine(L.money(x.mine))}` : ""}` : x.k === "off" ? t.logFix(n, L.money(x.a)) : x.own || x.net >= 0 ? t.descQ(n, L.money(x.a)) : x.off && !x.sale ? `<s>${t.logPay(n, L.money(x.a))}</s>` : t.logPay(n, L.money(x.a))}<small>${x.parts?.length > 1 ? partes(g, x.parts) : t.logTurn(d)}${x.k === "pay" && x.note ? ", " + esc(x.note) : ""}${x.k === "pay" && x.de ? ", " + esc(t.pusoDe(x.de)) : ""}${x.by && stamp(x.by) !== f ? ", " + t.logLater(stamp(x.by)) : ""}</small></span></li>`; }).join("")}</ul>` : `<p class="hint">${t.logNone}</p>`}</main>`;
   },
   opts() {
     const g = grp();
-    return `${head(t.opts, "group")}<main>${langs()}<label>${t.nameL}<input data-c="gname" maxlength="60" value="${esc(g.name)}" autocomplete="off"></label>${L.started(g) ? (L.finished(g) ? "" : `<label>${t.dateFix(esc(L.receiver(g).name))}<input data-c="gdate" type="date" value="${L.isoDate(L.turnDate(g, g.round))}"></label>`) : btn("fix", t.fix, "alt")}${L.started(g) && !L.finished(g) ? `<section><h3>${t.corrH}</h3>${g.antes?.some(x => x.hasta > g.round) ? `<p class="hint">${t.prox(L.money(g.amount), day(g, g.round + 1, t))}</p>` : ""}</section><div class="two">${btn("cuota", t.cuotaB, "alt")}${btn("alta", t.altaB, "alt")}</div><p class="hint">${t.cambioP}</p>` : ""}${btn("log:opts", t.log, "alt")}${native() ? `<label class="chk"><input type="checkbox" data-c="alarm" ${S.alarm ? "checked" : ""}><span>${t.alarm}</span></label>` : ""}
+    return `${head(t.opts, "group")}<main>${langs()}<label>${t.nameL}<input data-c="gname" maxlength="60" value="${esc(g.name)}" autocomplete="off"></label>${L.started(g) ? (L.finished(g) ? "" : `<label>${t.dateFix(esc(L.receiver(g).name))}<input data-c="gdate" type="date" value="${L.isoDate(L.turnDate(g, g.round))}"></label>`) : btn("fix", t.fix, "alt")}${L.started(g) && !L.finished(g) ? `<section><h3>${t.corrH}</h3>${(g.antes || []).filter(x => x.hasta > g.round).map(x => `<p class="hint">${t.prox(L.money(L.fee(g, x.hasta)), day(g, x.hasta, t))}</p>`).join("")}</section><div class="two">${btn("cuota", t.cuotaB, "alt")}${btn("alta", t.altaB, "alt")}</div><p class="hint">${t.cambioP}</p>` : ""}${btn("log:opts", t.log, "alt")}${native() ? `<label class="chk"><input type="checkbox" data-c="alarm" ${S.alarm ? "checked" : ""}><span>${t.alarm}</span></label>` : ""}
     <section><h3>${t.backupH}</h3><p class="hint">${t.backupHint}${S.backup > (g.at || 0) ? " " + t.backupLast(stamp(S.backup)) : S.backup ? " " + t.backupNo : ""}</p></section><div class="two">${btn("backup", t.backup, "alt")}${btn("restore", t.restore2, "alt")}</div><hr>${btn("del", t.del, "danger")}<p class="fine">${btn("priv", t.priv)} ${btn("lic", t.lic)}</p></main>`;
   },
   priv: () => `${head(t.priv, view.from)}<main class="doc">${view.txt[S.lang]}</main>`,
   lic: () => `${head(t.lic, "opts")}<main><pre>${esc(view.txt)}</pre></main>`,
 };
 
+/** Por quién puso quien organiza en un turno. */
+const quienFalto = (g, r) => algunos([...L.pendingList(g, r), ...L.demas(g).filter(x => x.r === r).flatMap(x => x.por)].map(p => p.name));
 /** Los turnos ya entregados: cuánto se le dio a cada quien y cuándo. */
-const entregados = g => g.turns.slice(0, g.round).map((id, i) => { const o = g.out[i], c = L.shorts(g).find(x => x.r === i); return { name: L.person(g, id).name, got: true, sub: o ? (o.more ? entregas(o, t) : stamp(o.at)) + neto(o, t) + (c ? `. ${t.stillGets(L.money(c.a))}` : "") : t.gotBefore, amt: o ? L.money(L.gave(o)) : "", bad: !!c }; });
+const entregados = g => g.turns.slice(0, g.round).map((id, i) => { const o = g.out[i], c = L.shorts(g).find(x => x.r === i); return { id, name: L.person(g, id).name, got: true, sub: o ? (o.more ? entregas(o, t) : stamp(o.at)) + neto(o, t) + (c ? `. ${t.stillGets(L.money(c.a))}` : "") : t.gotBefore, amt: o ? L.money(L.gave(o)) : "", bad: !!c }; });
 /** A quiénes les falta esta cuota y no hay nada más que aclarar con ellos. */
 const sinPoner = g => L.pendingList(g).filter(p => !L.avisado(g, p.id) && !L.debts(g).some(d => d.p === p));
 /** Lista de turnos. Dos toques cambian a dos personas de lugar; quien ya recibió no se mueve. */
-const order = (rows, from, sel, edit) => `<ol class="turns">${rows.map((r, i) => `<li class="${r.now ? "cur" : r.got && !r.bad ? "hechoT" : ""}${sel === i ? " sel" : ""}"><span class="num">${r.got && !r.bad ? I.tick : i + 1}</span><span class="nm">${edit ? `<textarea data-n="${i}" rows="1" maxlength="60" aria-label="${t.fname}" autocomplete="off" spellcheck="false">${esc(r.name)}</textarea>` : esc(r.name)}<small class="${r.bad ? "due" : ""}">${r.sub}</small>${r.marca ? `<button type="button" class="marca" data-a="nopuso:${i}">${r.marca}</button>` : ""}</span>${r.amt ? `<b class="amt">${r.amt}</b>` : ""}${i >= from && rows.length - from > 1 ? icon(`sw:${i}`, "swap", t.swapA(r.name)) : ""}</li>`).join("")}</ol>`;
+const order = (rows, from, sel, edit) => `<ol class="turns">${rows.map((r, i) => `<li class="${r.now ? "cur" : r.got && !r.bad ? "hechoT" : ""}${sel === i ? " sel" : ""}"><span class="num">${r.got && !r.bad ? I.tick : i + 1}</span>${r.id ? `<button type="button" class="nm lk" data-a="person:${r.id}">` : `<span class="nm">`}${edit ? `<textarea data-n="${i}" rows="1" maxlength="60" aria-label="${t.fname}" autocomplete="off" spellcheck="false">${esc(r.name)}</textarea>` : esc(r.name)}<small class="${r.bad || sel === i ? "due" : ""}">${sel === i ? t.conQuien : r.sub}</small>${r.marca ? `<button type="button" class="marca" data-a="nopuso:${i}">${r.marca}</button>` : ""}</${r.id ? "button" : "span"}>${r.amt ? `<b class="amt">${r.amt}</b>` : ""}${i >= from && rows.length - from > 1 ? icon(`sw:${i}`, "swap", t.swapA(r.name)) : ""}</li>`).join("")}</ol>`;
 /** Lo que la lista dice que alguien puso este turno. Un toque lo quita: la lista pudo leerse mal. */
 const marcaDe = (r, d) => (r.part > 0 ? t.putP(L.money(r.part)) : r.short > 0 ? t.shortOf(L.money(r.short)) : r.dice ? t.porConf : !d.k && r.late ? t.shortOf(L.money(r.late > 0 ? Math.min(r.late, d.amount || r.late) : d.amount || 0)) : r.paid && d.marks === "paid" ? t.marksPaid.toLowerCase() : "");
 /** Un renglón por persona: el círculo anota la cuota; el nombre abre su cuenta. */
@@ -137,13 +142,13 @@ function fila(g, p, old, onlyOld) {
 /** Avisos que piden hacer algo: dinero que llegó tarde y hay que entregar. La copia de seguridad va aparte, debajo de la lista. */
 function avisos(g) {
   const h = L.toHand(g).map(x => `<div class="note"><p>${esc(x.p.yo ? t.toHandYo(L.money(x.a)) : t.toHand(L.money(x.a), x.p.name))}<small>${t.logTurn(day(g, x.r, t))}</small></p>${btn("hand:" + x.r, t.handOk, "link")}</div>`).join("");
-  const a = L.inHand(g).l.find(x => x.k === "antes")?.a, v = a ? `<div class="note"><p>${esc(t.antesDio(L.money(a), deAntes(g)))}</p>${btn("hand:antes", t.handOk, "link")}</div>` : "";
+  const a = L.inHand(g).l.find(x => x.k === "antes")?.a, v = a ? `<div class="note"><p>${esc(t.antesDio(L.money(a), ...deAntes(g)))}</p>${btn("hand:antes", t.handOk, "link")}</div>` : "";
   const m = L.prestado(g).map(x => `<div class="note"><p>${esc(t.prest(L.person(g, x.id).name, L.money(L.debeme(x)), L.person(g, x.de).name))}</p>${btn("cobre:" + g.hechos.indexOf(x), t.handOk, "link")}</div>`).join("");
   const s = (g.hechos || []).flatMap((h, i) => ((h.c === "salida" || h.c === "sobra") && L.resta(h).a ? [`<div class="note"><p>${esc(t.porDev(L.person(g, h.id).name, L.money(L.resta(h).a), devuelven(g, h, t, true)))}</p>${btn("devuelto:" + i, t.devOk, "link")}</div>`] : [])).join("");
-  return (sinGuardar ? `<div class="note"><p>${t.nosave}</p></div>` : "") + (g.dudoso ? `<div class="note"><p>${t.dudoso}</p>${btn("revisado", t.dudosoOk, "link")}</div>` : "") + h + v + m + s;
+  return (sinGuardar ? `<div class="note"><p>${t.nosave}</p></div>` : "") + (g.dudoso ? `<div class="note"><p>${t.dudoso}</p>${btn("revisado", t.dudosoOk, "link")}</div>` : "") + h + v + m + s + L.demas(g).map(x => `<div class="note"><p>${esc(demasText(g, x, t, t.usted))} ${t.yaDio}</p>${btn("regreso:" + x.r, t.handOk, "link")}</div>`).join("");
 }
-/** Quién puso lo de antes que todavía no se entrega. */
-const deAntes = g => { const h = Math.max(0, ...(g.hechos || []).filter(x => x.c === "antes").map(x => x.at)); return join([...new Set(g.pays.filter(x => x.r < g.from && !x.off && (x.by || x.at) > h).map(x => L.person(g, x.id).name))], t); };
+/** Quién puso lo de antes que todavía no se entrega, y a quién le tocaba si se sabe: una deuda de más de una cuota puede ser de varios turnos. */
+const deAntes = g => { const h = Math.max(0, ...(g.hechos || []).filter(x => x.c === "antes").map(x => x.at)); const l = g.pays.filter(x => x.r < g.from && !x.off && (x.by || x.at) > h), u = f => join([...new Set(l.map(f))], t); return [u(x => L.person(g, x.id).name), l.every(x => g.old[x.r][x.id] <= g.amount) ? u(x => L.receiver(g, x.r).name) : ""]; };
 function copia(g) {
   const desde = Math.max(S.backup || 0, g.at || 0), due = !g.ex && (Object.values(g.out).some(o => (o.by || o.at) > desde) || g.pays.filter(x => x.at > desde).length > 4) && S.noBackup !== g.id + g.round;
   return !sinGuardar && due ? `<div class="note"><p>${t.backupAsk}</p>${btn("backup", t.backup, "link")}${btn("nobackup", t.askno, "link soft")}</div>` : "";
@@ -163,7 +168,7 @@ function texto(d) {
   return `${d.name || mes(d)} ${d.amount ? L.money(d.amount) : ""} ${t.freq[d.freq]}\n` + d.rows.map((r, i) => `${i + 1}. ${r.name}${r.yo ? " (yo)" : ""}${r.phone ? " " + r.phone : ""}${r.paid ? " ✅" : ""}${r.late ? ": " + (r.late > 0 || d.amount ? t.owesOn(L.money(r.late > 0 ? r.late : -r.late * d.amount * n(r)), "") : `debe ${-r.late}`) : ""}${r.part > 0 ? ": " + t.putP(L.money(r.part)) : r.short > 0 ? ": " + t.shortOf(L.money(r.short)) : ""}${r.dice ? ", " + t.porConf : ""} (${day(g, i, t)})`).join("\n");
 }
 /** Vuelve a pintar solo la imagen o el texto que se va a mandar. */
-const vista = g => { const cv = document.getElementById("cv"), b = document.querySelector(".bubble"); if (cv) drawCard(cv, g, tg(g), { names: S.names }); if (b) b.innerHTML = fmt(sheetText(g, tg(g), S.names)); };
+const vista = g => { const cv = document.getElementById("cv"), b = document.querySelector(".bubble"); if (cv) drawCard(cv, g, tg(g), { names: conNombres(g) }); if (b) b.innerHTML = fmt(sheetText(g, tg(g), S.names)); };
 /** Después de escribir en un campo, vuelve a pintar sin quitarle el toque al botón que se está presionando ni el teclado al campo siguiente. */
 const luego = () => { const v = view; setTimeout(() => { if (view === v && !document.querySelector("dialog") && !document.activeElement?.matches("input:not([type=checkbox]),textarea")) show(true); }, 300); };
 
@@ -192,8 +197,11 @@ function understand(text) {
   const prefix = pre > 0 && ticks.slice(0, pre).every(Boolean); d.marks = d.ask && prefix && (d.k === pre || (!d.k && !r.start && pre > 1)) ? "got" : "paid"; d.pre = pre;
   if (d.marks === "got" && !d.k) d.k = Math.min(pre, n - 1);
   const gone = d.rows.findLastIndex(x => x.got) + 1; if (gone && !r.start && r.turn === null) d.k = Math.min(gone, n - 1);
+  if (d.fix) d.k = Math.min(S.groups.find(x => x.id === d.fix)?.round || 0, n - 1); // corregir un nombre no cambia a quién le toca
   d.first = L.isoDate(r.start ? L.turnDate(g, d.k) : proxima(d.freq, r.dia));
 }
+/** Alguien se escribió como "yo": el grupo no sabría quién es. */
+const conYo = r => r.rows.length > 1 && r.rows.some(m => /^(yo|me|myself|나|저)$/i.test(m.name));
 /** La próxima fecha de cobro: hoy, la quincena que viene o el día del mes que acordaron. */
 const proxima = (freq, dia) => { const h = new Date(), g = { start: L.isoDate(h), freq, day: dia || 0 }, d = L.turnDate(!dia && freq === "m" ? { ...g, freq: "q" } : g, 0); return dia && L.daysBetween(h, d) < 0 ? L.turnDate({ ...g, start: L.isoDate(new Date(h.getFullYear(), h.getMonth() + 1, 1, 12)) }, 0) : d; };
 function build(d) {
@@ -204,7 +212,7 @@ function build(d) {
     const id = p.id, rs = d.rows.filter(x => same(x, p)), toca = g.amount * rs.length, poner = a => a > 0 && L.add(g, id, [{ r: k, a: Math.min(a, L.lack(g, id)) }], { at: now });
     const late = rs.reduce((s, r) => s + (r.late > 0 ? r.late : -r.late * toca), 0); if (late && k) { let i = k - 1; while (i > 0 && turns[i] === id) i--; (g.old[i] ??= {})[id] = late; } // nadie se debe a sí mismo
     const falta = L.lack(g, id), marcas = rs.filter(r => r.paid).length, c = g.amount, todo = rs.find(r => r.short > c); if (!falta) continue;
-    poner(marcas === rs.length && d.marks === "paid" ? falta : todo ? falta - todo.short : rs.reduce((s, r) => s + (r.paid ? (d.marks === "paid" ? c : 0) : r.part ? (r.part > 0 ? r.part : c / 2) : r.short > 0 ? c - r.short : 0), 0));
+    poner(marcas === rs.length && d.marks === "paid" ? falta : todo ? falta - todo.short : rs.reduce((s, r) => s + (r.paid ? (d.marks === "paid" ? c : 0) : r.part ? (r.part > 0 ? r.part : c / 2) : r.short > 0 ? c - r.short : !k && r.late > 0 && r.late < c ? c - r.late : 0), 0));
   }
   for (const p of people) if (d.rows.some(r => r.dice && same(r, p))) (g.dice ??= {})[p.id] = k + 1;
   return g;
@@ -220,7 +228,7 @@ function demo() {
 
 function show(keep) {
   const y = scrollY; $.classList.remove("enter"); document.documentElement.lang = S.lang; document.title = t.app; $.innerHTML = pages[view.p]();
-  const cv = document.getElementById("cv"); if (cv) drawCard(cv, grp(), tg(grp()), { names: S.names });
+  const cv = document.getElementById("cv"); if (cv) drawCard(cv, grp(), tg(grp()), { names: conNombres(grp()) });
   const dark = !!document.querySelector(".cover"); document.querySelector("meta[name=theme-color]").content = dark ? "#7A1730" : "#FFFFFF"; document.body.className = dark ? "dark" : "";
   if (native()) plug("SystemBars").setStyle?.({ style: dark ? "DARK" : "LIGHT" })?.catch(() => {});
   demo(); const m = keep && document.querySelector("main"), corto = m ? y + innerHeight - document.documentElement.scrollHeight : 0; if (corto > 0) m.style.minHeight = m.offsetHeight + corto + "px"; // si la página se acorta, lo que está bajo el dedo no se mueve
@@ -229,7 +237,7 @@ function show(keep) {
 /** La lista a medio hacer también se guarda: el teléfono cierra la app mientras uno va al chat a copiar nombres. */
 let borraT; function borrador() { if (!draft || draft.fix || !["new", "check"].includes(view.p)) return; clearTimeout(borraT); borraT = setTimeout(() => { if (!draft || draft.fix) return; if (!draft.text && !S.draft) return; S.draft = draft.text ? { ...draft, en: view.p } : undefined; save(); }, 250); }
 const go = (p, x = {}) => { document.querySelector(".toast")?.remove(); document.activeElement?.blur?.(); view = { p, g: view.g, ...x }; history.state?.p === "in" || p === "home" || history.pushState({ p: "in" }, ""); show(); $.classList.remove("enter"); void $.offsetWidth; $.classList.add("enter"); };
-function modal(html, setup) { return new Promise(r => { const d = document.createElement("dialog"); d.innerHTML = html; const end = v => { d.close(); d.remove(); r(v); }; d.addEventListener("cancel", e => { e.preventDefault(); end(null); }); d.querySelectorAll("button[value]").forEach(b => { b.onclick = () => end(b.value || null); }); setup?.(d, end); document.body.append(d); d.showModal(); }); }
+function modal(html, setup) { return new Promise(r => { const d = document.createElement("dialog"); d.innerHTML = html; const end = v => { d.close(); d.remove(); r(v); }; d.addEventListener("cancel", e => { e.preventDefault(); end(null); }); d.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input:not([type=checkbox]):not([type=date])")) { e.preventDefault(); d.querySelector(".yes")?.click(); } }); d.querySelectorAll("button[value]").forEach(b => { b.onclick = () => end(b.value || null); }); setup?.(d, end); document.body.append(d); d.showModal(); }); }
 /** El selector de fecha deja escribir cualquier año: ni en el futuro ni de hace más de un año. */
 const fechaOk = v => { if (!v) return true; const k = L.daysBetween(L.parseDate(v), new Date()); return k >= 0 && k < 400; };
 const diaBien = d => { const i = d.querySelector("[type=date]"); if (!i || fechaOk(i.value)) return true; falta(d, i, t.fechaMal); return false; };
@@ -310,13 +318,13 @@ const acts = {
   vaciar() { draft = blank(); S.draft = undefined; save(); show(); document.getElementById("who").focus(); },
   new() { draft = S.draft?.text ? { ...S.draft } : blank(); go("new"); document.getElementById("who").focus({ preventScroll: true }); },
   example() { const g = example(); S.groups.push(g); save(); view.g = g.id; go("group"); },
-  fix() { const g = grp(); draft = { ...blank(), fix: g.id, draw: g.draw || null, rows: g.turns.map(id => ({ name: L.person(g, id).name })), known: 1, how: g.how, name: g.name, amount: g.amount, freq: g.freq, self: g.selfPays, text: g.turns.map((id, i) => `${i + 1}. ${L.person(g, id).name}${L.person(g, id).yo ? " (yo)" : ""}${L.person(g, id).phone ? " " + L.person(g, id).phone : ""}, ${day(g, i, t)}`).join("\n") }; go("new"); },
+  fix() { const g = grp(); draft = { ...blank(), fix: g.id, draw: g.draw || null, rows: g.turns.map(id => ({ name: L.person(g, id).name })), known: 1, how: g.how, name: g.name, amount: g.amount, freq: g.freq, self: g.selfPays, text: g.turns.map((id, i) => `${i + 1}. ${L.person(g, id).name}${L.person(g, id).yo ? " (yo)" : ""}${L.person(g, id).phone ? " " + L.person(g, id).phone : ""}${g.turns.indexOf(id) === i && L.oldDebt(g, id) ? ": " + t.owesOn(L.money(L.oldDebt(g, id)), "") : ""}, ${day(g, i, t)}`).join("\n") }; go("new"); },
   amt(v) { draft.tocado = 1; draft.amount = +v; draft.falta = 0; show(true); }, freq(f) { draft.tocado = 1; draft.freq = f; if (!draft.fijo) draft.first = L.isoDate(proxima(f)); show(true); }, marks(m) { draft.marks = m; if (m === "got") draft.k = Math.min(draft.pre, draft.rows.length - 1); show(true); },
   late(i) { const d = draft, r = d.rows[i], on = r.late > 0 || r.late < -2 ? 0 : (r.late || 0) - 1; d.tocado = 1; d.rows.filter(x => same(x, r)).forEach(x => { x.late = 0; }); r.late = on; show(true); },
   sw(i) {
     const o = view.p === "check" ? draft : view; i = +i; if (o.sel === undefined) { o.sel = i; return show(true); } const j = o.sel; o.sel = undefined; if (i === j) return show(true);
     if (view.p === "check") { const a = draft.rows; [a[i], a[j]] = [a[j], a[i]]; draft.tocado = draft.tocoOrden = 1; if (draft.draw) draft.draw.moved = true; return show(true); }
-    const g = grp(); change(g, () => { if (g.sent) g.ord ??= [...g.turns]; L.swap(g, i, j); if (g.draw) g.draw.moved = true; if (g.sent) cambios(g); }, swapNote(g, Math.min(i, j), Math.max(i, j)) && t.changed);
+    const g = grp(); change(g, () => { if (g.sent) g.ord ??= [...g.turns]; L.swap(g, i, j); if (g.draw) g.draw.moved = true; if (g.sent) cambios(g); }, g.sent ? t.changed : t.cambiados);
   },
   async draw() {
     const d = draft; if (d.draw && !await ask(t.redraw(d.rows[0].name, d.draw.n + 1), t.again2)) return;
@@ -326,7 +334,7 @@ const acts = {
     li.reverse().forEach((x, i) => setTimeout(() => x.classList.remove("tapado"), 500 + i * Math.min(350, 4000 / li.length)));
   },
   async create() {
-    const d = draft; if (!d.amount) { d.falta = 1; d.chips = 1; show(); return document.querySelector("[data-d=amount]").focus({ preventScroll: true }); }
+    const d = draft; if (!d.amount) { d.falta = /^[^-]*[1-9]/.test(d.crudo || "") ? 2 : 1; d.chips = 1; show(); return document.querySelector("[data-d=amount]").focus({ preventScroll: true }); }
     if (dobles(d).length) { document.querySelector("[data-a^=mismo]").closest(".note").scrollIntoView({ block: "center" }); return toast(t.contesta); }
     if (d.suelta && !d.draw && !d.k && !d.tocoOrden && !d.fix && !d.known && d.rows.length > 2) { const r = await modal(`<p>${t.ordenQ}</p><button type="button" class="go" value="1">${t.ordenSi}</button><button type="button" class="alt" value="s">${t.ordenSort}</button><button type="button" class="link" value="">${t.cancel}</button>`); if (r === "s") return acts.draw(); if (!r) return; }
     if (d.fix) S.groups = S.groups.filter(g => g.id !== d.fix); const g = build(d); S.groups = S.groups.filter(x => !x.ex); S.groups.push(g); if (!d.fix) S.draft = undefined; save(); draft = null; view.g = g.id; go("send"); preload();
@@ -334,18 +342,22 @@ const acts = {
   },
   async pay(id) {
     const g = grp(), p = L.person(g, id), had = !L.lack(g, id); if (had && !L.single(g, id)) { go("person", { m: id }); return new Set(L.payments(g, id).filter(x => !x.off && x.parts.some(y => y.r === g.round)).map(x => x.k)).size > 1 && toast(t.elige); }
-    if (!had && L.debts(g).some(x => x.p === p)) return go("person", { m: id }); // debe de antes: se ve qué cubre lo que trae
+    const debe = !had && L.debts(g).find(x => x.p === p); if (debe) { // debe de antes: se pregunta qué fue lo que trajo
+      const a = L.lack(g, id), hoy = [{ r: g.round, a }], v = await modal(`<p>${esc(t.pagoQ(p.name))}</p><button type="button" class="alt" value="hoy">${t.deEste(L.money(a), day(g, g.round, t))}</button><button type="button" class="alt" value="antes">${t.deViejo(L.money(debe.a), join([...new Set(debe.rounds.map(x => (x.r < g.from ? t.before.toLowerCase() : day(g, x.r, t))))], t))}</button><button type="button" class="alt" value="todo">${t.deTodo(L.money(a + debe.a))}</button><button type="button" class="alt" value="otra">${t.other}</button><button type="button" class="link" value="">${t.cancel}</button>`);
+      if (v === "otra") return go("person", { m: id }); if (!v) return; const l = v === "hoy" ? hoy : v === "antes" ? debe.rounds : [...debe.rounds, ...hoy];
+      return change(g, () => L.add(g, id, l), t.noted(p.name, L.money(l.reduce((s, x) => s + x.a, 0))));
+    }
     if (!had) { navigator.vibrate?.(12); change(g, () => L.toggle(g, id), t.noted(p.name, L.money(L.lack(g, id)))); document.querySelector(`[data-a="pay:${id}"] i`)?.classList.add("nuevo"); return void [...document.querySelectorAll(".segs .on")].at(-1)?.classList.add("nuevo"); }
     const x = L.tapped(g, id); if (!L.fresh(x) && !await ask(t.offQ(L.money(x.a), stamp(x.at), p.name), t.undoPay, "danger")) return;
     change(g, () => { L.toggle(g, id); corregir(g, p, [x]); }, t.unpaid(p.name));
   },
   ahead() { const g = grp(); view.amt = L.fee(g, Math.min(g.round + 1, g.turns.length - 1)); show(true); },
-  async unpay(k) { const g = grp(), x = L.payments(g, view.m).find(y => y.k === +k); if (await ask(t.offQ(L.money(x.a), stamp(x.at), L.person(g, view.m).name), t.undoPay, "danger")) change(g, () => { L.unpay(g, view.m, +k); corregir(g, L.person(g, view.m), x.parts); }, t.offed(L.money(x.a))); },
+  async unpay(k) { const g = grp(), x = L.payments(g, view.m).find(y => y.k === +k); const ya = (g.hechos || []).reduce((s, h) => s + (h.c === "devuelto" && h.k === +k && h.id === view.m ? h.a : 0), 0); if (await ask(t.offQ(L.money(x.a), stamp(x.at), L.person(g, view.m).name) + (ya ? " " + t.quitaDev(L.money(ya)) : ""), t.undoPay, "danger")) change(g, () => { L.unpay(g, view.m, +k); corregir(g, L.person(g, view.m), x.parts); }, t.offed(L.money(x.a))); },
   async cuota() {
     const g = grp(), solo = g.round === (g.from || 0), ops = [solo && ["mal", t.cMal], ["este", t.cEste(day(g, g.round, t))], g.round + 1 < g.turns.length && ["sigue", t.cSigue(day(g, g.round + 1, t))]].filter(Boolean); let cual = ops[0][0];
     const a = await modal(`<p>${t.cuotaQ}</p><span class="box q"><i>Q</i><input inputmode="decimal" value="${plain(g.amount)}" aria-label="${t.cuotaQ}"></span><div class="err" role="alert"></div><div class="chips col">${ops.map(([k, l], i) => `<button type="button" data-v="${k}" aria-pressed="${!i}">${l}</button>`).join("")}</div><div class="hint mal">${solo ? t.malHint : t.cuotaHint}</div><button type="button" class="go yes">${t.cuotaOk}</button><button type="button" class="link" value="">${t.cancel}</button>`, (d, end) => {
       const i = d.querySelector("input"), bs = [...d.querySelectorAll("[data-v]")]; bs.forEach(b => { b.onclick = () => { cual = b.dataset.v; d.querySelector(".mal").textContent = cual === "mal" ? t.malHint : g.round ? t.cuotaHint : ""; bs.forEach(x => x.setAttribute("aria-pressed", x === b)); }; });
-      d.querySelector(".yes").onclick = () => { const v = L.toNumber(i.value); if (v) end(v); else falta(d, i, t.needVal); };
+      d.querySelector(".yes").onclick = () => { const v = L.toNumber(i.value); if (v) end(v); else falta(d, i, /^[^-]*[1-9]/.test(i.value) ? t.muchoVal : t.needVal); };
     });
     if (a) change(g, () => { if (L.setFee(g, a, cual)) hecho(g); }, cual === "sigue" ? t.prox(L.money(a), day(g, g.round + 1, t)) : t.cuotaLista(L.money(a)));
   },
@@ -359,12 +371,14 @@ const acts = {
     if (n) change(g, () => { L.join(g, n, dia); hecho(g); }, t.altaLista(n));
   },
   /** Se sale y nadie toma su lugar. Si ya se entregó algún turno, se dice cuánto había puesto y quién lo tiene. */
+  /** Le devolvieron a quien organiza lo que había puesto por alguien que se salió. */
+  regreso(r) { const g = grp(), x = L.demas(g).find(y => y.r === +r); change(g, () => { L.regresa(g, +r); if (g.sent) hecho(g); }, t.hRegreso(x.p.name, L.money(x.a), day(g, +r, t))); },
   async baja() {
     const g = grp(), id = view.m, n = L.person(g, id).name, limpio = L.canLeave(g, id), s = !limpio && L.salir(g, id);
     if (!limpio && !s) return modal(`<p>${esc(g.turns.length < 4 ? t.need2 : t.bajaNo(n))}</p><button type="button" class="go" value="1">${t.ok}</button>`);
     if (!limpio) {
       const fin = structuredClone(g); L.retirar(fin, id); const h = fin.hechos.at(-1);
-      if (await modal(`<p>${esc(t.salQ(n))}</p>${s.a ? `<div class="hint">${esc(t.salDev(L.money(s.a), devuelven(fin, h, t, true)))}</div>` : ""}<div class="hint">${t.salQueda(fin.turns.length, L.money(L.pot(fin, fin.turns.length - 1)))}</div><button type="button" class="danger" value="1">${t.salSi}</button><button type="button" class="link" value="">${t.cancel}</button>`)) { view = { ...view, p: "group" }; change(g, () => { L.retirar(g, id); hecho(g); }, t.bajaLista(n)); }
+      if (await modal(`<p>${esc(t.salQ(n))}</p>${s.a ? `<div class="hint">${esc(t.salDev(L.money(s.a), devuelven(fin, h, t, true)))}</div>` : ""}<div class="hint">${L.demas(fin).filter(x => !L.demas(g).some(y => y.r === x.r)).map(x => esc(demasText(fin, x, t, t.usted)) + " ").join("")}${t.salQueda(fin.turns.length, L.money(L.pot(fin, fin.turns.length - 1)))}</div><button type="button" class="danger" value="1">${t.salSi}</button><button type="button" class="link" value="">${t.cancel}</button>`)) { view = { ...view, p: "group" }; change(g, () => { L.retirar(g, id); hecho(g); }, t.bajaLista(n)); }
       return;
     }
     if (!await ask(t.bajaQ(n), t.baja, "danger")) return; view = { ...view, p: "group" }; change(g, () => { L.leave(g, id); hecho(g); }, t.bajaLista(n));
@@ -400,8 +414,8 @@ const acts = {
   /** toBlob espera a que el teléfono esté libre y a veces tardaba varios segundos; así la imagen sale de una vez. */
   async share() {
     const g = grp(); let r = "shared";
-    if (S.fmt === "txt") wa("", sheetText(g, tg(g), S.names));
-    else try { const b64 = document.getElementById("cv").toDataURL("image/png").split(",")[1], blob = new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: "image/png" }); r = await send("cuchubal.png", "image/png", blob, caption(g, tg(g), S.names)); } catch { return toast(t.failed); }
+    if (S.fmt === "txt") wa("", sheetText(g, tg(g), conNombres(g)));
+    else try { const b64 = document.getElementById("cv").toDataURL("image/png").split(",")[1], blob = new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: "image/png" }); r = await send("cuchubal.png", "image/png", blob, caption(g, tg(g))); } catch { return toast(t.failed); }
     if (r === "cancel") return; g.sent = 1; g.pays.forEach(p => { if (!p.off) p.pub = 1; }); for (const o of Object.values(g.out)) o.pub = 1; g.changes = []; g.told = []; delete g.ord; save(); await atBreak(S.ads, save, t); go(view.from || "group"); if (r === "saved") toast(t.saved); else if (S.fmt === "img") toast(t.sent);
   },
   async close() {
@@ -418,7 +432,7 @@ const acts = {
     save(); go(!L.finished(g) && L.daysLeft(g) < 0 ? "group" : "send"); toast(t.closed(p.name, L.money(v.a)), () => { for (const k of Object.keys(g)) delete g[k]; Object.assign(g, antes); save(); go("group"); });
   },
   async undo() { const g = grp(); if (await ask(t.undoQ(L.receiver(g, g.round - 1).name), t.undoYes)) { const r = g.round - 1, n = L.receiver(g, r).name, a = L.money(L.gave(g.out[r])), u = tg(g), visto = g.out[r].pub; view = { ...view, p: "group" }; change(g, () => { L.reopen(g); if (visto) (g.changes ??= []).push({ s: u.vueltaG(n, a, day(g, r, u)) }); }, t.vuelta(n, a)); } },
-  again() { const g = grp(); draft = { ...blank(), known: 1, how: g.how, name: g.name, amount: g.amount, freq: g.freq, self: g.selfPays }; understand(g.turns.map((id, i) => `${i + 1}. ${L.person(g, id).name} ${L.person(g, id).phone}`).join("\n")); Object.assign(draft, { name: g.name, first: L.isoDate(L.turnDate(g, g.turns.length)) }); go("check"); },
+  again() { const g = grp(); draft = { ...blank(), known: 1, how: g.how, name: g.name, amount: g.amount, freq: g.freq, self: g.selfPays }; understand(g.turns.map((id, i) => `${i + 1}. ${L.person(g, id).name} ${L.person(g, id).phone}`).join("\n")); Object.assign(draft, { name: g.name, first: L.isoDate(L.daysLeft(g, new Date(), g.turns.length) < 0 ? proxima(g.freq, g.day) : L.turnDate(g, g.turns.length)) }); go("check"); },
   rotoya() { listo(); save(); if (S.groups.length === 1) { view.g = S.groups[0].id; return go("group"); } if (S.groups.length) return go("home"); acts.new(); },
   async rotomanda() { try { await send("mi-cuchubal-roto.txt", "text/plain", new Blob([abrio.rotos.join("\n\n")], { type: "text/plain" })); } catch { toast(t.failed); } },
   revisado() { delete grp().dudoso; save(); show(true); },
@@ -436,30 +450,30 @@ document.addEventListener("submit", async e => {
   if (f.dataset.f === "pay") { const g = grp(), id = view.m, a = L.toNumber(f.amt.value), today = f.when.value === L.isoDate(new Date()) || !f.when.value, now = Date.now(); const parts = L.split(g, id, a), deuda = view.amt === undefined ? parts.filter(x => x.r <= g.round).reduce((s, x) => s + x.a, 0) : a; const cabe = parts.reduce((s, x) => s + x.a, 0), mal = !a ? (/^[^-]*[1-9]/.test(f.amt.value) ? t.muchoVal : t.needVal) : a > cabe + .001 ? t.sobra(L.money(a), L.person(g, id).name, L.money(cabe), L.money(a - cabe)) : ""; if (mal) return falta(f, f.amt, mal); if (!fechaOk(f.when.value)) return falta(f, f.when, t.fechaMal);
     if (a > deuda + .001 && !await ask(t.tooMuch(L.money(a), L.money(deuda)), t.tooYes, "go")) return f.amt.focus(); const suyo = parts.reduce((s, x) => s + (x.r < g.round && x.r >= g.from ? Math.min(x.a, L.covered(g, x.r)) : 0), 0);
     view = { ...view, p: "group", amt: undefined }; return change(g, () => L.pay(g, id, a, today ? now : +L.parseDate(f.when.value), now, f.note.value.trim()), t.noted(L.person(g, id).name, L.money(parts.reduce((s, x) => s + x.a, 0))) + (suyo ? ". " + t.isYours(L.money(suyo)) : "")); }
-  const text = f.who.value, r = readList(text), n = r.rows.length; draft.err = n < 2 ? t.need2 : n > 60 ? t.max : r.rows.some(m => /^(yo|me|myself|나|저)$/i.test(m.name)) ? t.noyo : ""; draft.juntos = n === 1 && /^\s*\p{L}+(?:[ \t]+\p{L}+){2,}\s*$/u.test(text) ? text.trim().split(/\s+/).length : 0;
+  const text = f.who.value, r = readList(text), n = r.rows.length; draft.err = n < 2 ? t.need2 : n > 60 ? t.max : conYo(r) ? t.noyo : ""; draft.juntos = n === 1 && /^\s*\p{L}+(?:[ \t]+\p{L}+){2,}\s*$/u.test(text) ? text.trim().split(/\s+/).length : 0;
   if (draft.err) { draft.text = text; show(true); return document.getElementById("who").focus(); }
   draft.err = ""; if (text !== draft.leido || !draft.rows || !draft.first) understand(text); go("check");
 });
 document.addEventListener("input", e => {
   const el = e.target;
-  if (el.id === "who") { draft.text = el.value; borrador(); document.getElementById("heard").innerHTML = heard(el.value); document.querySelector(".err").textContent = ""; }
+  if (el.id === "who") { draft.text = el.value; borrador(); document.getElementById("heard").innerHTML = heard(el.value); document.querySelector(".err").textContent = conYo(readList(el.value)) ? t.noyo : ""; }
   if (el.name === "amt") document.getElementById("covers").textContent = covers(grp(), view.m, L.toNumber(el.value));
-  if (el.dataset.c === "how") { const g = grp(); g.how = el.value.trim(); vista(g); }
+  if (el.dataset.c === "how") { const g = grp(); g.how = el.value.trim(); save(); vista(g); }
   if (el.dataset.d) borrador(); if (el.dataset.d === "name") draft.name = el.value; if (el.dataset.d === "how") draft.how = el.value.trim();
-  if (el.dataset.d === "amount") { draft.amount = L.toNumber(el.value); draft.falta = 0; document.querySelector(".sum").innerHTML = sum(draft); document.querySelector(".err").textContent = ""; document.querySelectorAll("[data-a^=amt]").forEach(b => b.setAttribute("aria-pressed", b.dataset.a === "amt:" + draft.amount)); }
+  if (el.dataset.d === "amount") { draft.amount = L.toNumber(el.value); draft.crudo = el.value; draft.falta = 0; document.querySelector(".sum").innerHTML = sum(draft); document.querySelector(".err").textContent = ""; document.querySelectorAll("[data-a^=amt]").forEach(b => b.setAttribute("aria-pressed", b.dataset.a === "amt:" + draft.amount)); }
 });
 document.addEventListener("change", e => {
   const el = e.target, k = el.dataset.d, c = el.dataset.c, v = typeof el.value === "string" ? el.value.trim() : "", g = c && grp();
   if (el.dataset.n) { const r = draft.rows[el.dataset.n], n = v.replace(/\s+/g, " "); if (n && n !== r.name) { r.name = n; draft.tocado = 1; document.querySelector(".sum").innerHTML = sum(draft); document.querySelector("[data-d=k]").options[+el.dataset.n].text = `${+el.dataset.n + 1}. ${n}`; luego(); } else if (!n && draft.rows.length > 2) { const d = draft, i = +el.dataset.n, antes = { rows: [...d.rows], k: d.k }; d.rows.splice(i, 1); if (i < d.k || d.k >= d.rows.length) d.k--; d.sel = undefined; d.tocado = 1; show(true); return toast(t.sacado(r.name), () => { Object.assign(d, antes); show(true); }); } el.value = r.name; }
   if (c === "gdate" && v) { if (Math.abs(L.daysBetween(L.parseDate(v), new Date())) > 400) { show(true); return toast(t.fechaMal); } change(g, () => L.moverFecha(g, v), noEs(g.freq, v) ? t.quinDia : t.dateOk); }
   if (k) draft.tocado = 1; if (k === "k") { draft.k = +v; draft.sel = undefined; show(true); } if (k === "yo") { draft.rows.forEach(r => { delete r.yo; }); if (v) draft.rows[v].yo = true; borrador(); } if (k === "first" && v) { const mal = Math.abs(L.daysBetween(L.parseDate(v), new Date())) > 400; if (!mal) { draft.first = v; draft.fijo = 1; } show(true); if (mal || noEs(draft.freq, v)) toast(mal ? t.fechaMal : t.quinDia); } if (k === "self" || k === "keep") { draft[k] = el.checked; show(true); }
-  if (c === "how") { g.how = v; save(); vista(g); } if (c === "names") { S.names = el.checked; save(); show(true); } if (c === "alarm") setAlarm(el.checked);
+  if (c === "how") { g.how = v; save(); vista(g); } if (c === "names") { if (el.checked) delete g.names; else g.names = false; save(); show(true); } if (c === "alarm") setAlarm(el.checked);
   if (c === "gname") { if (v) { g.name = v; save(); } else el.value = g.name; }
   if (c === "mphone") { L.person(g, view.m).phone = v.replace(/\D/g, ""); save(); if (v && !L.waPhone(v)) toast(t.telMal); } if (c === "mold") { const ya = L.payments(g, view.m).filter(x => !x.off).flatMap(x => x.parts).filter(x => x.r < g.from).reduce((s, x) => s + x.a, 0); L.setOld(g, view.m, L.toNumber(v)); save(); if (ya > L.toNumber(v)) { show(true); toast(t.viejoPago(L.money(ya))); } else luego(); } if (c === "yo") { for (const p of g.people) delete p.yo; if (el.checked) L.person(g, view.m).yo = 1; save(); show(true); } if (c === "mname") { if (v) nombrar(g, view.m, v); else el.value = L.person(g, view.m).name; }
 });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset?.n) { e.preventDefault(); e.target.blur(); } });
 addEventListener("popstate", () => {
-  const abierto = document.querySelector("dialog"); if (abierto) { history.pushState({ p: "in" }, ""); return void abierto.dispatchEvent(new Event("cancel")); }
+  document.querySelector(".toast")?.remove(); const abierto = document.querySelector("dialog"); if (abierto) { history.pushState({ p: "in" }, ""); return void abierto.dispatchEvent(new Event("cancel")); }
   if (view.p === "home") return; const w = document.getElementById("who"); if (w) draft.text = w.value;
   view = { ...view, p: { priv: view.from, check: "new", lic: "opts", log: view.from || "group", turns: "group", opts: "group", person: view.from || "group", send: view.from || "group" }[view.p] || "home", sel: undefined };
   if (view.p !== "home") history.pushState({ p: "in" }, ""); show();

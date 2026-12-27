@@ -116,11 +116,12 @@ test("mil historias al azar: cambiar cuota, entrar, relevar y corregir nunca des
     for (let q = 0; q < 25; q++) {
       const p = pick(g.people), z = R(), suma = () => g.pays.reduce((x, y) => x + (y.off ? 0 : y.a), 0) + L.porDevolver(g).reduce((x, h) => x + (h.c === "sobra" ? h.a : 0), 0), antes = suma(); let puso = 0;
       if (z < .4) { const a = Math.round(R() * 60000) / 100, l = L.pay(g, p.id, a); puso = l.reduce((x, y) => x + y.a, 0); pasos.push("pago"); }
-      else if (z < .55) { L.toggle(g, p.id, Date.now()); puso = null; } else if (z < .7) { L.close(g, L.received(g)); puso = null; pasos.push("entrega"); }
-      else if (z < .78) { const tipo = pick(["este", "sigue"]); if (!L.finished(g)) { L.setFee(g, pick([50, 150, 400.5]), tipo); pasos.push(tipo); } }
+      else if (z < .55) { L.toggle(g, p.id, Date.now()); puso = null; } else if (z < .7) { L.close(g, R() < .5 ? L.received(g) : L.pot(g)); puso = null; pasos.push("entrega"); }
+      else if (z < .78) { const tipo = pick(["este", "sigue"]); if (!L.finished(g)) { const ya = () => Array.from({ length: g.round }, (_, r) => (r < from ? 0 : L.fee(g, r))), v = ya(); L.setFee(g, pick([50, 150, 400.5]), tipo); eq(ya(), v); pasos.push(tipo); } }
       else if (z < .84 && g.turns.length < 14 && !L.finished(g)) { L.join(g, "J" + q, R() < .5); pasos.push("alta"); }
       else if (z < .92 && !L.finished(g)) { L.replace(g, p.id, "R" + q); pasos.push("relevo"); } else if (z < .94) { const s = L.salir(g, p.id); if (s) { const m = L.inHand(g).a; L.retirar(g, p.id); puso = -s.mano; pasos.push("salida"); assert.ok(Math.abs(L.inHand(g).a - m) < .011, `${k} ${pasos}`); assert.ok(!g.turns.includes(p.id)); } } else if (z < .95) { L.reopen(g); puso = null; pasos.push("volver"); }
       const ahora = suma(); if (puso !== null) assert.ok(Math.abs(ahora - antes - puso) < .011, `${k} ${pasos}`); cuadra(g); entro++;
+      for (let r = from; r < Math.min(g.round, g.turns.length); r++) assert.ok(L.covered(g, r) <= g.people.reduce((x, p) => x + L.lack(g, p.id, r), 0) + (L.demas(g).find(x => x.r === r)?.a || 0) + .011, `${k} ${pasos}: nadie responde por lo que puso quien organiza`);
       assert.ok(g.pays.every(x => x.a > 0 && g.people.some(y => y.id === x.id))); assert.equal(new Set(g.people.map(x => x.id)).size, g.people.length); L.seats(g); L.history(g); const t = L.tally(g); assert.ok(t.p <= t.n, `${k} ${pasos}`);
       const sobra = g.people.filter(x => { for (let r = g.round; r < g.turns.length; r++) if (L.put(g, x.id, r) > L.due(g, x.id, r) + .011) return true; }); assert.equal(sobra.length, 0, `${k} ${pasos} sobra ${sobra.map(x => x.name)}`);
       if (q % 12) continue; const v = readList(sheetText(g, es), now); if (g.people.every(x => L.shares(g, x.id) < 3)) assert.equal(v.rows.length, g.turns.length, sheetText(g, es)); for (const x of g.people) { accountText(g, x.id, es); remindText(g, x.id, es); }
@@ -157,7 +158,7 @@ test("quien dice que ya pagó no cuenta como pagado, y se nota en todo lo que sa
     const t = LANGS[l], g = { id: "g", name: "Oficina", amount: 100, freq: "q", start: L.isoDate(new Date(Date.now() - 20 * 864e5)), selfPays: true, people: ["Ana", "Beto", "Caro"].map((name, i) => ({ id: "p" + i, name, phone: "" })), turns: ["p0", "p1", "p2"], round: 0, from: 0, old: {}, pays: [], out: {}, how: "", changes: [], rem: {} };
     L.toggle(g, "p0"); L.toggle(g, "p2"); L.close(g, 200); L.toggle(g, "p0"); g.dice = { p1: 1 };
     const s = sheetText(g, t), q = readList(s).rows; assert.ok(s.includes(t.porConf), s); assert.deepEqual(q.map(x => x.name), ["Ana", "Beto", "Caro"], s); assert.equal(q[1].dice, 1, s); assert.equal(q[1].late, 100, s); assert.equal(q[1].paid, false);
-    assert.ok(caption(g, t, true).includes(t.confL("Beto Q200")) || caption(g, t, true).includes(t.confL("Beto Q100")), caption(g, t, true)); assert.ok(accountText(g, "p1", t).includes(t.acctConf));
+    assert.ok(accountText(g, "p1", t).includes(t.acctConf));
     L.pay(g, "p1", 100); assert.ok(!L.avisado(g, "p1"));
   }
 });
@@ -179,20 +180,20 @@ test("compartir un número no es haber puesto la mitad", () => {
 });
 test("quien entra tarde se pone al día con todos los que ya recibieron, y se dice lo que puso completo", () => {
   const g = mk(), ya = 1e12; g.sent = 1; for (let r = 0; r < 2; r++) { g.people.forEach(p => { if (r || p.id !== "p2") L.add(g, p.id, [{ r, a: 100 }], { at: ya }); }); L.close(g, L.received(g), ya); } g.pays.forEach(p => { p.pub = 1; });
-  const n = L.join(g, "Nora", true), c = () => caption(g, es, true); assert.match(c(), /Nora se pone al día con Q200, Q100 para cada quien: /);
+  const n = L.join(g, "Nora", true), c = () => sheetText(g, es, true); assert.match(c(), /Nora se pone al día con Q200, Q100 para cada quien: /);
   L.pay(g, n.id, 200, ya, ya); for (const x of L.toHand(g)) L.handOver(g, x.r, ya); assert.match(c(), /Nora ya puso Q200 de lo que tenía pendiente/); // aunque todo se anote en el mismo instante
 });
 test("lo de quien se salió se devuelve por partes y cada cuenta lo dice", () => {
   const g = mk(); for (let r = 0; r < 2; r++) { g.people.forEach(p => L.add(g, p.id, [{ r, a: 100 }])); L.close(g, L.received(g)); }
-  const id = g.turns.at(-1), a = g.turns[0], s = L.salir(g, id); eq(s.a, 200); L.retirar(g, id); const h = g.hechos.at(-1); assert.match(accountText(g, a, es), /Le toca devolverle Q100 a/); assert.match(caption(g, es), /Hay que devolverle Q200/);
-  eq(L.devolver(g, h, [a], false), 100); eq([L.resta(h).a, !!h.ok], [100, false]); assert.doesNotMatch(accountText(g, a, es), /devolverle/); assert.match(caption(g, es), /Hay que devolverle Q100/); eq(L.resta(L.cleanBackup({ app: "cuchubal", v: 2, groups: [g] })[0].hechos.find(x => x.c === "salida")).a, 100);
-  L.devolver(g, h, h.de.map(x => x.id), true); eq([L.resta(h).a, !!h.ok], [0, true]); assert.doesNotMatch(caption(g, es), /Hay que devolver/);
+  const id = g.turns.at(-1), a = g.turns[0], s = L.salir(g, id); eq(s.a, 200); L.retirar(g, id); const h = g.hechos.at(-1); assert.match(accountText(g, a, es), /Le toca devolverle Q100 a/); assert.match(sheetText(g, es), /Hay que devolverle Q200/);
+  eq(L.devolver(g, h, [a], false), 100); eq([L.resta(h).a, !!h.ok], [100, false]); assert.doesNotMatch(accountText(g, a, es), /devolverle/); assert.match(sheetText(g, es), /Hay que devolverle Q100/); eq(L.resta(L.cleanBackup({ app: "cuchubal", v: 2, groups: [g] })[0].hechos.find(x => x.c === "salida")).a, 100);
+  L.devolver(g, h, h.de.map(x => x.id), true); eq([L.resta(h).a, !!h.ok], [0, true]); assert.doesNotMatch(sheetText(g, es), /Hay que devolver/);
 });
 
 test("coma de centavos, entregas en los movimientos y lo que se dice antes de la fecha", () => {
   eq(["150,50", "1,500", "1,500.50", "2,5", "Q 300", "1.500"].map(L.toNumber), [150.5, 1500, 1500.5, 2.5, 300, 1500]);
   const g = mk(); L.toggle(g, "p1"); L.close(g, 100); eq(L.history(g).filter(x => x.k === "out").map(x => [x.r, x.id, L.gave(x)]), [[0, "p0", 100]]);
-  const f = mk(undefined, { start: "2026-12-31" }); L.toggle(f, "p1"); L.close(f, 100); assert.equal(L.debts(f).length, 2); for (const x of [sheetText(f, es), caption(f, es, true)]) assert.doesNotMatch(x, /Marta[^(]*Q100|Pendiente/); // se entregó antes de la fecha: nadie está atrasado todavía
+  const f = mk(undefined, { start: "2026-12-31" }); L.toggle(f, "p1"); L.close(f, 100); assert.equal(L.debts(f).length, 2); for (const x of [sheetText(f, es), caption(f, es)]) assert.doesNotMatch(x, /Marta[^(]*Q100|Pendiente/); // se entregó antes de la fecha: nadie está atrasado todavía
   const h = mk(); (h.dice ??= {}).p2 = 1; L.close(h, 0); assert.ok(L.avisado(h, "p2") && !L.deHoy(h, "p2")); eq(L.dicho(h, "p2"), 100);
 });
 test("quien entra a medio camino dice el monto con la cuota que viene; el relevo no borra lo que puso el otro", () => {
@@ -236,4 +237,27 @@ test("cantidades sin Q, con punto de miles o coma de centavos, y apodos después
   assert.equal(read("cuchubal familia 1,000 mensual\nAna\nBeto").name, "Cuchubal familia"); assert.equal(read("pelota nueva 5 cada semana\nluis, chepe, tono").name, "Pelota nueva");
   const r = read("Cuchubal Q150 quincenal\nAna\nBeto\nCarla\nSandra Xiquin, la Negra\nDon Chepe, Chepito"); eq(names(r), ["Ana", "Beto", "Carla", "Sandra Xiquin (la Negra)", "Don Chepe", "Chepito"]); eq(r.partidas, ["Don Chepe, Chepito"]);
   const m = read("cuchubal mercado Q100 semanal\n1 Ana\n2 doña Chony 2 numeros\n3 Marta\n4 Lucky"); assert.equal(m.rows.length, 5); assert.equal(m.repetido, undefined);
+});
+test("cambiar la cuota dos veces en el mismo turno no toca los que ya se entregaron", () => {
+  const g = mk(); g.people.forEach(p => L.toggle(g, p.id)); L.close(g, 400); L.setFee(g, 300, "este"); L.setFee(g, 250, "este"); eq([L.fee(g, 0), L.fee(g, 1), L.debts(g), L.shorts(g)], [100, 250, [], []]);
+  L.setFee(g, 500, "sigue"); L.setFee(g, 600, "sigue"); eq([0, 1, 2].map(r => L.fee(g, r)), [100, 250, 600]);
+});
+test("si la cuota sube, lo adelantado completa primero este turno", () => {
+  const g = mk(); L.pay(g, "p1", 300); L.setFee(g, 150, "este"); eq([0, 1, 2].map(r => L.put(g, "p1", r)), [150, 150, 0]);
+});
+test("lo que quien organiza puso por alguien que se salió lo devuelve quien lo recibió", () => {
+  const g = mk(["Ana", "Luis", "Marta", "Beto"]); ["p0", "p1", "p2"].forEach(i => L.toggle(g, i)); L.close(g, 400); L.retirar(g, "p3"); eq(L.debts(g), []); eq(L.demas(g).map(x => [x.a, x.p.name, x.por.map(p => p.name)]), [[100, "Ana", ["Beto"]]]); assert.ok(!L.limpia(g));
+  assert.match(sheetText(g, es), /puso Q100 por Beto, que se salió. Se los devuelve Ana/); assert.match(accountText(g, "p3", es), /No puso lo del/); assert.doesNotMatch(receiptText(g, 0, es), /entraron las/);
+  const [c] = L.cleanBackup(JSON.parse(JSON.stringify({ app: "cuchubal", v: 2, groups: [g] }))); L.regresa(c, 0); const [d] = L.cleanBackup(JSON.parse(JSON.stringify({ app: "cuchubal", v: 2, groups: [c] }))); eq([L.demas(d), L.inHand(d).mio, L.limpia(d)], [[], 0, true]);
+});
+test("quitar un pago cuyo sobrante ya se devolvió quita también la devolución", () => {
+  const g = mk(["Ana", "Luis"], { amount: 500 }); L.pay(g, "p1", 1000); L.setFee(g, 100, "este"); const h = L.porDevolver(g); eq(h.reduce((s, x) => s + L.resta(x).a, 0), 800); h.forEach(x => L.devolver(g, x, [], true)); eq(L.inHand(g).a, 200); L.unpay(g, "p1", 1); eq([L.inHand(g).a, L.received(g), g.hechos.map(x => x.c)], [0, 0, ["cuota"]]);
+  assert.equal(L.history(g).filter(x => x.k === "hecho").length, 1);
+});
+test("listas en un solo renglón, fechas pegadas con guion, el mes en que empieza y mensajes con la hora primero", () => {
+  const a = read("1 Seño Maira ✅ 2 tia Lupe 3 abuela Chita ✅ 4 doña Olga (debe la quincena pasada) 5 seño Vicky"); eq(names(a), ["Seño Maira", "tia Lupe", "abuela Chita", "doña Olga", "seño Vicky"]); eq([a.rows[3].late, a.dudas], [-1, []]);
+  const b = read("Cuchubal clientas 200 quincenal doña Marta, Lety, Irma y Sheny"); eq([b.name, b.amount, names(b)], ["Cuchubal clientas", 200, ["doña Marta", "Lety", "Irma", "Sheny"]]);
+  const c = read("Cuchubal Q400\n1. Ana (15-ene)\n2. Beto (30-ene)\n3. Lupita (15-feb)"); eq([names(c), c.freq, c.start], [["Ana", "Beto", "Lupita"], "q", "2027-01-15"]);
+  assert.equal(read("Cuchubal Q250 cada mes, empieza en enero\nAna\nBeto").start, "2027-01-31"); eq(names(read("Q75 semanal\nAna\nBeto\nWendy tal vez se sale")), ["Ana", "Beto", "Wendy"]);
+  const d = read("[14:32, 20/12/2026] Rosa Pérez: Cuchubal vecinas Q400 mensual\n1. Ana\n2. Beto"); eq([d.name, d.start], ["Cuchubal vecinas", undefined]); eq(names(read("Beto 👨‍👩‍👧\nAna")), ["Beto 👨‍👩‍👧", "Ana"]);
 });

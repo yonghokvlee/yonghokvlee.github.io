@@ -91,3 +91,5 @@ details{border-top:1px solid var(--line)}summary{display:flex;align-items:center
 dialog label+.chips,dialog label+.chips.col{margin-top:12px}
 .varios{min-height:48px;display:flex;justify-content:center}.cambia{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}.cambia .hint{margin:0;flex:1}
 .varios{margin:-10px 0}.cambia .link{padding-inline:0}
+.lk{display:block;min-height:56px;padding:6px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+dialog .alt+.alt{margin-top:8px}

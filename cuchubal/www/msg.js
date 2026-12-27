@@ -1,9 +1,9 @@
 // Los textos que salen por WhatsApp. Dicen siempre lo mismo que la pantalla: quién puso, quién falta y qué se debe.
-import { DAY, due, lack, put, debts, person, receiver, turnDate, pot, money, finished, daysLeft, owedTo, account, received, shorts, toHand, gave, covered, pendingList, seats, tally, gone, fee, overdue, avisado, poniendose, resta, porDevolver, dicho, deHoy, debeme } from "./logic.js";
+import { DAY, due, lack, put, debts, person, receiver, turnDate, pot, money, finished, daysLeft, owedTo, account, received, shorts, toHand, gave, covered, pendingList, seats, tally, gone, fee, overdue, avisado, poniendose, resta, porDevolver, dicho, deHoy, debeme, demas, shares, parseDate } from "./logic.js";
 /** Los teléfonos viejos escriben "31 dic." con punto, y al final de una oración quedarían dos. */
 export const limpia = s => s.replace(/(\p{L}{3})\.(?=[\s,]|$)/gu, "$1");
 /** Con año cuando falta o pasó casi un año: en un cuchubal largo, "31 dic" puede ser dos fechas. */
-export const day = (g, i, t, o) => { const d = turnDate(g, i); return limpia(d.toLocaleDateString(t.loc, { ...(o || { day: "numeric", month: "short" }), ...(Math.abs(d - Date.now()) > 330 * DAY ? { year: "numeric" } : {}) })).replace(/ de (?=20\d\d$)/, " "); };
+export const day = (g, i, t, o) => { const d = turnDate(g, i); return limpia(d.toLocaleDateString(t.loc, { ...(o || { day: "numeric", month: "short" }), ...(Math.abs(d - Date.now()) > 330 * DAY || Date.now() - d > 180 * DAY ? { year: "numeric" } : {}) })).replace(/ de (?=20\d\d$)/, " "); };
 export const join = (a, t) => (a.length > 1 ? a.slice(0, -1).join(", ") + t.and + a.at(-1) : a[0] || "");
 /** Ya es momento de decir quién falta: antes, una cuota sin poner no es noticia y ver el nombre de uno ahí ofende. */
 export const cerca = g => ({ s: 4, q: 7, m: 10 })[g.freq], near = g => !finished(g) && daysLeft(g) <= cerca(g);
@@ -28,7 +28,9 @@ export const ultima = (o, t) => corta(o.more?.at(-1)?.at || o.at, t);
 const porNuevo = (g, x) => { const l = debts(g).filter(d => poniendose(g, d) && d.rounds.some(y => y.r === x.r)); return l.reduce((s, d) => s + d.rounds.find(y => y.r === x.r).a, 0) >= x.a - .01 ? l : []; };
 const alDia = (g, t) => { const m = new Map(); for (const x of shorts(g)) for (const d of porNuevo(g, x)) m.set(d.p, [...(m.get(d.p) || []), x.p.name]); return [...m].map(([p]) => { const d = debts(g).find(x => x.p === p), l = [...new Set(d.rounds.map(x => (x.r < (g.from || 0) ? t.before : receiver(g, x.r).name)))], c = d.rounds[0].a; return t.alDiaPara(p.name, money(d.a), join(l.length > 6 ? [...l.slice(0, 5), t.more(l.length - 5)] : l, t), l.length > 1 && l.length === d.rounds.length && d.rounds.every(x => x.a === c) ? money(c) : ""); }); };
 /** Lo que falta entregar, salvo lo que ya dice el aviso de una entrega de hoy. */
-export const shortLines = (g, t, imagen) => [...(imagen && finished(g) ? [] : cortos(g, t)), ...alDia(g, t), ...porDevolver(g).filter(h => !g.changes?.some(c => c.sale === h.id)).map(h => t.porDev(person(g, h.id).name, money(resta(h).a), devuelven(g, h, t)))];
+export const shortLines = (g, t, imagen) => [...(imagen && finished(g) ? [] : cortos(g, t)), ...alDia(g, t), ...porDevolver(g).filter(h => !g.changes?.some(c => c.sale === h.id)).map(h => t.porDev(person(g, h.id).name, money(resta(h).a), devuelven(g, h, t))), ...demas(g).map(x => demasText(g, x, t, g.people.find(p => p.yo)?.name || t.orga))];
+/** Lo que quien organiza puso por alguien que después se salió, y quién se lo devuelve. */
+export const demasText = (g, x, t, quien) => t.demasL(quien, money(x.a), join(x.por.map(p => p.name), t) || t.otro, x.p.name, day(g, x.r, t));
 const cortos = (g, t) => shorts(g).filter(x => (finished(g) || !g.told?.includes(x.r)) && !porNuevo(g, x).length).map(x => t.shortTo(x.p.name, money(x.a), day(g, x.r, t)));
 /** Cómo quedó una entrega, con lo que se descontó, lo que falta y quién lo puso. Con more, lo que se le dio después. */
 export function receiptText(g, r, t, more = 0) {
@@ -36,7 +38,7 @@ export function receiptText(g, r, t, more = 0) {
   return [more ? t.receiptMore(n, money(more), d) : t.receipt(n, money(gave(o)), d), !more && (o.own || o.net) && t.receiptNet(si(o.own), si(o.net)), s ? `${t.stillGets(money(s.a))}.` : completo(g, r, t), s && hay && `${t.listo(money(hay))}.`, mio && t.receiptMine(money(mio), g.people.find(p => p.yo)?.name)].filter(Boolean).join(" ");
 }
 /** La lista ya pasa al turno siguiente, así que aquí se dice si en este pusieron todos. */
-const completo = (g, r, t) => { const { n, p } = tally(g, r); return p === n ? t.receiptAll(n) : t.receiptFull; };
+const completo = (g, r, t) => { const { n, p } = tally(g, r); return p === n && !covered(g, r) ? t.receiptAll(n) : t.receiptFull; };
 /** Cuándo se sorteó, cuántas veces y si después hubo cambios. */
 export const drawText = (g, t) => (g.draw.moved ? t.drawnMoved : t.drawn)(limpia(new Date(g.draw.at).toLocaleString(t.loc, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })), g.draw.n).replace(/\.?$/, ".");
 /** Los avisos que el grupo todavía no ha visto. Quien pagó algo que debía de antes también sale: si no, la lista solo diría que le falta. */
@@ -57,11 +59,12 @@ export function hechoText(g, h, t, todo) {
   if (h.c === "vuelta") return t.vuelta(n(h.id), money(h.a));
   if (h.c === "cobro") return t.hCobro(n(h.id), money(h.a), n(h.de));
   if (h.c === "devuelto") return t.hDev(n(h.id), money(h.a));
+  if (h.c === "regreso") return t.hRegreso(n(h.id), money(h.a), d);
   if (h.c === "sobra") return t.hSobra(n(h.id), money(h.a));
   if (h.c === "antes") return t.hAntes(money(h.a));
   if (h.c === "salida") return t.hSalida(n(h.id), h.n, money(h.p)) + (h.a ? " " + t.salDev(money(h.a), devuelven(g, { ...h, ok: 0, manoOk: 0, de: h.de.map(({ id, a }) => ({ id, a })) }, t, todo)) : "");
   if (h.c === "alta" && !g.turns.includes(h.id)) return t.hAltaFue(n(h.id));
-  return h.c === "cuota" ? (d ? t.hCuota(money(h.a), d) : t.hMal(money(h.a), money(h.de))) : h.c === "alta" ? t.hAlta(n(h.id), day(g, g.turns.lastIndexOf(h.id), t), h.n, money(h.a)) : h.c === "relevo" ? t.hRelevo(n(h.de), n(h.id), d) + (todo && h.dev ? " " + t.hDev(n(h.de), money(h.dev)) : "") : t.hBaja(h.n);
+  return h.c === "cuota" ? (d ? t.hCuota(money(h.a), d) : t.hMal(money(h.a), money(h.de))) : h.c === "alta" ? t.hAlta(n(h.id), h.f ? corta(parseDate(h.f), t) : day(g, g.turns.lastIndexOf(h.id), t), h.n, money(h.a)) : h.c === "relevo" ? t.hRelevo(n(h.de), n(h.id), d) + (todo && h.dev ? " " + t.hDev(n(h.de), money(h.dev)) : "") : t.hBaja(h.n);
 }
 
 /** Quiénes tienen lo que había puesto alguien que se salió. */
@@ -88,18 +91,8 @@ export function sheetText(g, t, names = true) {
   if (g.how) L.push(`${t.payTo}: ${g.how}`);
   return L.join("\n").trim();
 }
-/** Lo que acompaña a la imagen: corto, porque la imagen ya trae la lista. */
-export function caption(g, t, names = false) {
-  const todas = viejos(g), conf = names ? g.people.filter(p => avisado(g, p.id)) : [], old = todas.filter(d => !conf.includes(d.p) && !poniendose(g, d)), falta = pending(g) ? pendingList(g).filter(p => !conf.includes(p)).map(p => p.name + (put(g, p.id) ? ` ${money(lack(g, p.id))}` : "")) : [];
-  const L = [`*${g.name}*`, finished(g) ? t.end : `${t.getsLine(receiver(g).name, money(pot(g)), day(g, g.round, t))}. ${pone(g, t)}.`, ...news(g, names, t), ...shortLines(g, t)];
-  if (names && falta.length) L.push(`${t.faltan(falta.join(", "), falta.length)}.`);
-  if (conf.length) L.push(`${t.confL(conf.map(p => `${p.name} ${money(dicho(g, p.id))}`).join(", "))}.`);
-  if (g.draw && !g.round && !finished(g)) L.push(drawText(g, t));
-  if (!names && todas.length) L.push(`${t.oldTotal(money(todas.reduce((s, d) => s + d.a, 0)))}.`);
-  if (names && old.length) L.push(`${t.deben(old.map(d => `${d.p.name} ${money(d.a)}`).join(", "))}.`);
-  if (g.how) L.push(`${t.payTo}: ${g.how}`);
-  return L.join("\n");
-}
+/** Lo que acompaña a la imagen: solo lo principal, porque la imagen ya trae la lista y los avisos. */
+export const caption = (g, t) => [`*${g.name}*`, finished(g) ? t.end : `${t.getsLine(receiver(g).name, money(pot(g)), day(g, g.round, t))}. ${pone(g, t)}.`, g.how && `${t.payTo}: ${g.how}`].filter(Boolean).join("\n");
 /** Recordatorio para una persona: lo vencido por un lado y, si todavía no vence, la próxima cuota aparte. */
 export function remindText(g, id, t) {
   const p = person(g, id), d = debts(g).find(x => x.p.id === id), n = finished(g) ? 0 : daysLeft(g), falta = finished(g) ? 0 : lack(g, id), L = [], long = { day: "numeric", month: "long" };
@@ -110,6 +103,7 @@ export function remindText(g, id, t) {
     for (const { r, a } of d.rounds) { const w = owedTo(g, r); L.push(`${r < (g.from || 0) ? t.before : day(g, r, t)}: ${money(a)}${w ? `, ${w.yo ? t.aMi : t.forWho(w.name)}` : w === null ? `, ${t.iCovered}` : ""}`); }
     if (falta && n <= 0) L.push(`${day(g, g.round, t)}: ${money(falta)}`); else if (falta) L.push(t.ask.next(money(falta), day(g, g.round, t)));
   }
+  if (falta && shares(g, id) > 1) L.push(t.varios(shares(g, id), money(due(g, id))));
   if (falta && put(g, id)) L.push(t.ask.part(money(put(g, id))));
   if (d && !finished(g) && receiver(g) === p) L.push(t.ask.gets(money(pot(g)), day(g, g.round, t)));
   for (const x of shorts(g)) if (x.p === p) L.push(t.ask.mine(money(x.a), day(g, x.r, t)));
@@ -118,6 +112,8 @@ export function remindText(g, id, t) {
 }
 /** Cada pago con su fecha: "Q200 el 25 dic, Q300 el 24 dic". Es lo que resuelve un "yo ya pagué". */
 export const paysText = (x, t) => { const a = x.pays.filter(p => p.at); return a.length ? a.map(p => (p.by || p.own || p.net >= 0 ? t.on : t.marcado)(money(p.a), corta(p.at, t)) + (p.own || p.net >= 0 ? ` (${t.desc})` : [p.de && t.pusoDe(p.de), p.note].filter(Boolean).length ? ` (${[p.de && t.pusoDe(p.de), p.note].filter(Boolean).join(", ")})` : "")).join(", ") : money(x.put); };
+/** Los turnos que alguien dejó sin poner antes de salirse. */
+export const sinPagar = (g, id) => { const s = (g.salidas || []).find(x => x.id === id), l = []; if (s && !g.turns.includes(id)) for (let r = Math.max(g.from || 0, person(g, id).desde || 0); r < s.r; r++) if (put(g, id, r) < fee(g, r)) l.push(r); return l; };
 /** La cuenta completa de una persona, para que la compare con la suya. */
 export function accountText(g, id, t) {
   const p = person(g, id), L = [t.acctHead(p.name, g.name)];
@@ -125,6 +121,7 @@ export function accountText(g, id, t) {
   for (const x of g.pays) if (x.de === p.name && !x.off) L.push(t.quedoPara(money(x.a), day(g, x.r, t), person(g, x.id).name));
   g.turns.forEach((q, i) => { if (q !== id) return; const o = g.out[i], s = shorts(g).find(x => x.r === i); L.push(o ? entregas(o, t) + neto(o, t) + (s ? `. ${t.stillGets(money(s.a))}${toHand(g).some(h => h.r === i) ? `. ${t.listo(money(toHand(g).find(h => h.r === i).a))}` : ""}` : "") : i < g.round ? t.gotBefore : t.getsOn(money(pot(g, i)), day(g, i, t))); });
   for (const h of g.hechos || []) if ((h.c === "salida" || h.c === "sobra") && h.id === id && h.a) { if (resta(h).a) L.push((h.c === "sobra" ? t.acctSobra : t.acctSale)(money(resta(h).a))); } else if (h.c === "devuelto" && h.id === id) L.push(t.devuelto(money(h.a), corta(h.at, t))); else if (h.c === "salida" && resta(h).de.some(x => x.id === id)) L.push(t.leDevuelve(money(h.de.find(x => x.id === id).a), person(g, h.id).name)); else if (h.dev && h.de === id) L.push(t.devuelto(money(h.dev), corta(h.at, t))); else if (h.mio && !h.ok && h.id === id) L.push(t.meDebe(money(debeme(h)), person(g, h.de).name)); else if (h.dev && !h.mio && h.id === id) L.push(t.leDio(money(h.dev), person(g, h.de).name));
+  for (const r of sinPagar(g, id)) L.push(t.noPuso(day(g, r, t)));
   const debe = debts(g).find(x => x.p.id === id)?.a || 0; if (debe) L.push(`${t.acctTotal(money(debe + (near(g) ? lack(g, id) : 0)))}.`);
   if (avisado(g, id)) L.push(t.acctConf);
   L.push(t.acctBye); return L.join("\n");
