@@ -66,7 +66,7 @@ h1, .estampa { font-family: "Saira Stencil One", "Black Han Sans", sans-serif; f
 #encuadre { position: absolute; inset: 0; background: var(--piedra); display: flex; flex-direction: column; z-index: 5; padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)); gap: 12px; }
 #marco { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; touch-action: none; cursor: grab; }
 #marco canvas { background: #000; max-width: 100%; max-height: 100%; }
-#encuadre p { text-align: center; color: var(--gris); font-size: 15px; }
+#encuadre p { text-align: center; font-size: 16px; text-wrap: balance; }
 input[type=range] { flex: 1; height: 44px; accent-color: var(--tinte); }
 .llave { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-weight: 650; cursor: pointer; }
 .llave input { appearance: none; width: 52px; height: 30px; border-radius: 15px; background: #55575d; position: relative; transition: background .15s; cursor: pointer; }

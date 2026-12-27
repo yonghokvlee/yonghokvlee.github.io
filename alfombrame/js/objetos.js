@@ -122,7 +122,7 @@ const Objetos = (() => {
     /* sin seguridad no se recorta: en 24 fotos de prueba, los aciertos pasan de 2.6 y los errores (un muro, monedas, una rama) no llegan a 2 */
     let s = 0, k = 0; for (const v of m) if (v > 0) { s += v; k++; } if (s / k < 2.3) return null;
     /* un carro chico casi siempre es parte de la foto de una casa o una calle: se ofrece recortarlo, pero no se hace solo */
-    const solo = uno.ruedas < uno.cosas / 2 || uno.cosas > 0.12;
+    const solo = d.lleno > 0.44 && (uno.ruedas < uno.cosas / 2 || uno.cosas > 0.12);
     return { solo, marco: r, m, caja: { x: r.x + d[0] / 33 * r.an, y: r.y + d[1] / 33 * r.al, an: (d[2] - d[0] + 1) / 33 * r.an, al: (d[3] - d[1] + 1) / 33 * r.al } };
   }
   /* la mancha más grande; las demás se borran si son chicas */
@@ -134,7 +134,8 @@ const Objetos = (() => {
       g.push(l);
     }
     if (!g.length) return null; g.sort((a, b) => b.length - a.length); if (g[0].length < 6) return null;
-    const c = [33, 33, 0, 0];
+    /* qué tanto llena su caja la mancha principal: una mascota medio tapada sale como tira y no se entiende sin el fondo */
+    const xs = g[0].map(i => i % 33), ys = g[0].map(i => i / 33 | 0), c = [33, 33, 0, 0]; c.lleno = g[0].length / ((Math.max(...xs) - Math.min(...xs) + 1) * (Math.max(...ys) - Math.min(...ys) + 1));
     for (const l of g) { if (l.length < g[0].length * 0.25) { for (const i of l) m[i] = -4; continue; } for (const i of l) { const x = i % 33, y = i / 33 | 0; c[0] = Math.min(c[0], x); c[1] = Math.min(c[1], y); c[2] = Math.max(c[2], x); c[3] = Math.max(c[3], y); } }
     return c;
   }
@@ -142,7 +143,7 @@ const Objetos = (() => {
   function en(o, x, y) {
     const r = o.marco, fx = (x - r.x) / r.an * 33 - 0.5, fy = (y - r.y) / r.al * 33 - 0.5; if (fx < -0.5 || fy < -0.5 || fx > 32.5 || fy > 32.5) return 0;
     const X = Math.min(32, Math.max(0, fx)), Y = Math.min(32, Math.max(0, fy)), a = Math.min(31, X | 0), b = Math.min(31, Y | 0), u = X - a, v = Y - b, m = o.m;
-    return 1 / (1 + Math.exp(-((m[b * 33 + a] * (1 - u) + m[b * 33 + a + 1] * u) * (1 - v) + (m[b * 33 + 33 + a] * (1 - u) + m[b * 33 + 34 + a] * u) * v)));
+    return 1 / (1 + Math.exp(-0.8 - ((m[b * 33 + a] * (1 - u) + m[b * 33 + a + 1] * u) * (1 - v) + (m[b * 33 + 33 + a] * (1 - u) + m[b * 33 + 34 + a] * u) * v)));
   }
   return { cargar, correr, juzgar, buscar, en };
 })();

@@ -350,7 +350,7 @@ const Dibujo = (() => {
     let cen;
     const fig = bits(g => { cen = bits(h => moldeOrilla(g, h, texto)); });
     /* la letra cambia con la tinta; el emoji trae sus colores: lo que sale igual con dos tintas es emoji */
-    const emoji = [], otra = texto && /[^\u0000-\u024f\u1100-\uffdc]|[\u2000-\u2bff\ufe0f]/.test(texto) ? bits(g => bits(h => moldeOrilla(g, h, texto, '#000'))) : null;
+    const emoji = [], otra = texto && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(texto) ? bits(g => bits(h => moldeOrilla(g, h, texto, '#000'))) : null;
     for (let i = 0; i < idx.length; i++) {
       if (cen[i * 4 + 3] > 127) { idx[i] = 12; continue; } if (fig[i * 4 + 3] <= 127) continue;
       idx[i] = 2; if (otra && Math.abs(fig[i * 4] - otra[i * 4]) + Math.abs(fig[i * 4 + 1] - otra[i * 4 + 1]) + Math.abs(fig[i * 4 + 2] - otra[i * 4 + 2]) < 90) emoji.push(i);
