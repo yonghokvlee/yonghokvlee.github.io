@@ -324,7 +324,7 @@ export const OCTAVA: typeof SEXTA = [
     [2, '¿Cuál número es entero, pero no natural?', '−7', '7', '0.7', '√7', 'Los naturales no traen negativos.'],
     [3, '√16 es un número…', 'racional', 'irracional', 'imaginario', 'negativo', '√16 = 4, que es 4/1.']]],
   ['mat', 2, 1, [
-    [2, '¿Cuánto es (6 + 5i) − (2 + 3i)?', '4 + 2i', '4 + 8i', '8 + 2i', '8 + 8i', 'Se restan reales con reales e imaginarias con imaginarias.'],
+    [2, '¿Cuánto es (6 + 5i) − (2 + 3i)?', '4 + 2i', '4 + 8i', '8 + 2i', '8 + 8i', 'La i es la raíz de −1. Los números solos van con los solos, 6 − 2, y los que llevan i, con los de i, 5i − 3i.'],
     [3, '¿Cuánto vale i⁴?', '1', '−1', 'i', '−i', 'i⁴ = i² · i² = (−1)(−1) = 1.']]],
   ['mat', 4, 2, [
     [2, '¿Cuántos términos tiene el desarrollo de (x + y)⁸?', '9', '8', '16', '7', 'Salen n + 1.'],
