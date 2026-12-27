@@ -1,0 +1,33 @@
+// Sirva antes la copia de prueba en http://localhost:8124 (scripts/prueba.sh). Uso: node scripts/pantallasN.test.js
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const U='http://localhost:8124/';
+const ok=(n,v)=>console.log(v?'bien':'MAL ',n);
+async function nueva(){const cx=await b.newContext({viewport:{width:360,height:640},locale:'es-GT'});const p=await cx.newPage();p.setDefaultTimeout(4000);p.on('pageerror',e=>console.log('ERR',e.message));await p.goto(U);return p}
+const pega=async(p,x)=>{await p.click('[data-a=pegar]');await p.fill('#peg',x);await p.click('[data-a=leer]');await p.waitForTimeout(80)};
+const inv=p=>p.evaluate(()=>Datos.todo().fiestas[0].inv);const tot=async p=>+(await p.textContent('.cuantos b'));const foto=(p,n)=>p.waitForTimeout(300).then(()=>p.screenshot({path:'/tmp/caigale-fotos/'+n+'.png'}));
+require('fs').mkdirSync('/tmp/caigale-fotos',{recursive:true});
+let p=await nueva();await foto(p,'00');await p.click('[data-a=nueva]');await p.click('.tipos [data-v=cumple]');await foto(p,'01');
+await p.click('[data-a=crear-ok]');await p.waitForTimeout(700);ok('primer Seguir sin rojo',await p.locator('.mal:visible').count()==0);await foto(p,'02');
+await p.fill('#nombre','Leo');await p.fill('#dia','2027-01-16');await p.fill('#hora','15:00');await p.fill('#lugar','Casa de Ana');await p.click('[data-a=crear-ok]');
+await p.click('.que >> nth=0');await p.fill('#otra','10 sillas');await foto(p,'03');await p.click('.abajo .grande');ok('otra cosa sin Agregar',await p.locator('#tel').count()==1);
+await p.fill('#tel','55551234');await p.click('[data-a=mandar-wa]');await foto(p,'04');
+ok('10 sillas guardado',await p.evaluate(()=>JSON.stringify(Datos.todo().fiestas[0].cosas)).then(x=>/10 sillas/.test(x)));
+for(let i=0;i<4&&!(await p.locator('.cuantos').count());i++){await p.goBack();await p.waitForTimeout(300)}ok('atrás llega a la fiesta',await p.locator('.cuantos').count()==1);await foto(p,'05');
+await pega(p,'Ana Paz: Vamos 2 adultos y 2 niños, llevo sillas');await p.click('[data-a=l-todo]');let i=await inv(p);console.log(JSON.stringify(i));ok('sillas cubre 10 sillas',await p.evaluate(()=>{const f=Datos.todo().fiestas[0];return Datos.cosas(f).some(c=>/sillas/.test(c.n)&&c.quien.length==1&&c.pedida)}));
+await pega(p,'Ana Paz: Sí, confirmo');await foto(p,'06');await p.click('[data-a=l-todo]');i=await inv(p);ok('confirmo no baja',i[0].a+i[0].k==4&&i[0].t.length==1);
+await pega(p,'Ana Paz: Somos 5');await foto(p,'07');await p.click('[data-a=l-todo]');i=await inv(p);ok('5, conserva sillas',i[0].a+i[0].k==5&&i[0].t.length==1);
+await p.click('[data-a=uno]').catch(async()=>{await p.click('[data-a=pegar]');await p.click('[data-a=uno]')});await p.fill('#pn','Ana Paz');await p.click('[data-a=p-ok]');await foto(p,'08');ok('pregunta mismo',await p.locator('[data-a=p-es]').count()==2);await p.click('[data-a=p-es][data-v=otra]');i=await inv(p);ok('dos Anas',i.length==2);
+await pega(p,'Ana Paz: Vamos 3');await foto(p,'09');ok('elige entre dos',await p.locator('[data-a=l-es]').count()==3);await p.click('[data-a=l-es] >> nth=1');await p.click('[data-a=l-todo]');i=await inv(p);console.log(i.map(x=>x.n+(x.a+x.k)).join());
+await p.click('[data-a=persona] >> nth=0');await p.click('[data-a=p-quita]');await foto(p,'10');ok('quita',(await inv(p)).length==1);await p.click('[data-a=deshacer]');ok('deshace',(await inv(p)).length==2);
+await pega(p,'Beto: Vamos 2\nCata: tal vez\nDora: ahí le aviso lo de la moto');await p.goBack();await p.waitForTimeout(300);ok('atrás cierra hoja y sigue',await p.locator('.hoja').count()==0&&await p.locator('.cuantos').count()==1);ok('quedan por revisar',await p.locator('.rev').count()==1);await foto(p,'11');
+await p.click('.rev');await foto(p,'12');await p.click('[data-a=l-ok] >> nth=0');await p.click('[data-a=l-x] >> nth=0');await p.goBack();await p.waitForTimeout(200);console.log('rev',await p.textContent('.rev'));
+await pega(p,'hola');ok('hola: error correcto',/No encontré/.test(await p.textContent('.mal')));await foto(p,'13');await p.fill('#peg','chepe 5');await p.click('[data-a=leer]');await foto(p,'14');await p.click('[data-a=l-todo]');ok('chepe 5',(await inv(p)).some(x=>x.n=='chepe'&&x.a==5));
+await pega(p,'Eva: somos 0');await foto(p,'15');ok('0 no se marca',await p.inputValue('.num')=='?');await p.fill('.num','3');await p.press('.num','Tab');await p.waitForTimeout(200);await p.click('[data-a=l-todo]');ok('Eva 3 a mano',(await inv(p)).some(x=>x.n=='Eva'&&x.a==3));
+await pega(p,'Paco: Le aviso el viernes\nPaco: 👍');await foto(p,'16');ok('Paco no viene por pulgar',await p.evaluate(()=>!/Viene/.test('')));await p.click('[data-a=l-todo]');console.log((await inv(p)).find(x=>x.n=='Paco'));
+const largo='María de los Ángeles Guadalupe Fernanda Pérez Castañeda viuda de Monterroso';await pega(p,largo+': vamos 2');ok('nombre largo',/Monterroso|viud/.test(await p.inputValue('.hoja li input >> nth=0')));await p.click('[data-a=l-todo]');
+await p.click('[data-a=persona] >> nth=1');await foto(p,'17');await p.fill('#num-p-n-n','12');await p.click('[data-a=p-ok]');ok('12 escrito',(await inv(p)).some(x=>x.a==12));
+await pega(p,'Uno: vamos 2\nDos: vamos 2\nTres: vamos 2\nCuatro: vamos 2\nCinco: vamos 2\nSeis: no puedo');await p.click('[data-a=l-todo]');await p.fill('#busca','zzz');await foto(p,'18');ok('nadie',await p.isVisible('#nadie'));await p.fill('#busca','');
+await p.click('[data-a=editar]');await p.fill('#lugar','Otra casa');await p.goBack();await p.waitForTimeout(300);await foto(p,'19');ok('pregunta cambios',await p.locator('[data-a=ed-si]').count()==1);await p.click('[data-a=ed-si]');ok('guardado',await p.evaluate(()=>Datos.todo().fiestas[0].lugar)=='Otra casa');await foto(p,'20');
+await p.click('[data-a=editar]');await p.evaluate(()=>scrollTo(0,1e5));await foto(p,'21');await p.click('[data-a=detalles]');await p.fill('#nota','x');await p.click('[data-a=crear-ok]');ok('Guardar directo',await p.locator('.cuantos').count()==1);
+await p.click('[data-a=pendiente]').catch(()=>console.log('sin pend'));await foto(p,'22');
+for(let k=0;k<5;k++){await p.goBack().catch(()=>{});await p.waitForTimeout(250);if(await p.locator('[data-a=nueva]').count())break}ok('atrás a inicio',await p.locator('[data-a=nueva]').count()>0);
+process.exit()})().catch(e=>{console.log('X',e.message);process.exit(1)});

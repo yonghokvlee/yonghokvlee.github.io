@@ -78,7 +78,7 @@
     var y = o.y, tm = d.misa ? 44 : o.tam || 54;
     if (d.misa) y = texto(ctx, d.misa, { x: o.x, y: y - 8, ancho: o.ancho, tam: 36, min: 24, letra: o.letra2 || L.texto, estilo: o.suave || '500', color: o.color, al: o.al, inter: 1.2, parte: .1 }) + 4;
     y = texto(ctx, d.cuando, { x: o.x, y: y, ancho: o.ancho, tam: tm, min: 30, letra: o.letra || L.texto, estilo: o.fuerte || '700', color: o.color, al: o.al, inter: 1.15 });
-    y = texto(ctx, d.lugar, { x: o.x, y: y + (d.misa ? 6 : 12), ancho: o.ancho, tam: tm * .74, min: 26, letra: o.letra2 || L.texto, estilo: o.suave || '500', color: o.color, al: o.al, inter: 1.2, parte: .9 });
+    y = texto(ctx, d.lugar, { x: o.x, y: y + (d.misa ? 6 : 12), ancho: o.ancho, tam: tm * .84, min: 28, letra: o.letra2 || L.texto, estilo: o.suave || '500', color: o.color, al: o.al, inter: 1.2, parte: .94 });
     return y;
   }
 

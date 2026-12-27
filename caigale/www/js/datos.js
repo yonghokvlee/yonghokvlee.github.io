@@ -32,10 +32,10 @@
   function igual(a, b) { a = cosa(a); b = cosa(b); return a === b || a + 's' === b || b + 's' === a || a + 'es' === b || b + 'es' === a; }
   /* Lo pedido más lo que ofrecieron sin que se pidiera. */
   function cosas(f) {
-    var l = (f.pide ? f.cosas : []).map(function (c) { return { n: c.n, c: c.c, quien: [], pedida: true }; });
+    var l = (f.pide ? f.cosas : []).map(function (c) { return { n: c.n, c: c.c, quien: [], tal: [], pedida: true }; });
     f.inv.forEach(function (p) {
       if (p.r === 'no' || p.r === '?') return;
-      (p.t || []).forEach(function (x) { var h = l.filter(function (c) { return igual(c.n, x); })[0]; if (!h) { h = { n: x, c: 0, quien: [] }; l.push(h); } if (h.quien.indexOf(p.n) < 0) h.quien.push(p.n); });
+      (p.t || []).forEach(function (x) { var h = l.filter(function (c) { return igual(c.n, x); })[0]; if (!h) { h = { n: x, c: 0, quien: [], tal: [] }; l.push(h); } var l2 = p.r === 'tal' ? h.tal : h.quien; if (l2.indexOf(p.n) < 0) l2.push(p.n); });
     });
     return l;
   }

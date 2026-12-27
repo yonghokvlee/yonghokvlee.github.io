@@ -14,8 +14,21 @@
   /* "[26/12, 2:55 p. m.] Ana: hola"  ·  "26/12/26, 14:55 - Ana: hola" */
   var CAB = /^[\u200e\u200f\u202a-\u202e]*\[?\s*(?:\d{1,4}[\/.\-]\s?\d{1,2}(?:[\/.\-]\s?\d{1,4})?\.?|\d{1,2}:\d\d)[^\]\n]{0,32}?(?:\]|\s-)\s*[\u200e\u200f]*(.*)$/;
   var AJENO = /omitid[oa]|omitted|생략|<media|multimedia|se elimin|elimin\w+ este|eliminaste|deleted this message|cifrad|encrypted|암호화|se unio|joined|\banadi|anadio|creo (el|este) grupo|cambio (el|la|su) |llamada (perdida|de voz)|missed (voice|video)/;
+  /* "doña Marta 3, el muchacho del agua también viene": varias personas en un renglón. */
+  function varias(l) {
+    if (/[:?]|https?/.test(l)) return null;
+    var q = l.split(/[,;]| y (?=[^,;]*\b(?:vienen?|van?|llegan?)\b)/).map(function (x) { return x.trim(); }).filter(Boolean), out = []; if (!q.length) return null;
+    for (var i = 0; i < q.length; i++) {
+      var m = /^([\p{L}][\p{L}'. ]{1,50}?)\s+(?:con\s+)?(\d{1,2})$/u.exec(q[i]), v = /^([\p{L}][\p{L}'. ]{1,50}?)\s+(?:tambi[eé]n\s+|s[ií]\s+|yes\s+)?(no\s+(?:puede|viene|va|llega)|viene|llega)$/iu.exec(q[i]);
+      if (m && !sentido(m[1]) && !COLA.test(llano(m[1]))) out.push({ n: m[1], t: 'somos ' + m[2], o: q[i] });
+      else if (v && !COLA.test(llano(v[1])) && !/^(?:el|ella|mi \w+|si|no|ya|creo|quien|ahi|aqui|que)$/.test(llano(v[1]).trim())) out.push({ n: v[1].replace(/\s+(?:tambi[eé]n|s[ií])$/i, ''), t: /^no/i.test(v[2]) ? 'no puedo' : 'sí voy', o: q[i] });
+      else return null;
+    }
+    return out;
+  }
+  var COLA = /^\s*(?:manana|hoy|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)|lunes|martes|miercoles|jueves|viernes|sabado|domingo|fiesta|la fiesta|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|total|en total|personas|adultos|ninos|today|tomorrow|party)\s*$|\b(?:y|con|de|a|las?|el|zona|mesa|dia|somos|vamos|son|and|with|to|at)$/;
   function mensajes(t) {
-    var out = [], hora = false, act = null;
+    var vs, vk, out = [], hora = false, act = null;
     String(t).split(/\r?\n/).forEach(function (l) {
       var m = CAB.exec(l), p;
       if (m) {
@@ -25,7 +38,8 @@
       else if (l.trim()) {
         p = /^\s*([^:]{2,120}):\s+(.+)$/.exec(l);
         if (p && !/https?$/i.test(p[1])) out.push(act = { n: p[1].trim(), t: p[2] }); else if (act && /#[ri]=|https?:/.test(l)) act.t += '\n' + l;
-        else if ((p = /^\s*([\p{L}][\p{L}'. ]{1,50}?)[\s,=-]+(\d{1,2})\s*$/u.exec(l)) && !sentido(p[1]) && !/\b(?:y|con|de|a|las?|el|zona|mesa|dia|somos|vamos|son|and|with|to|at)$/.test(llano(p[1]))) out.push(act = { n: p[1].trim(), t: 'somos ' + p[2], o: l.trim() }); else out.push(act = { n: '', t: l });
+        else if ((p = /^\s*([\p{L}][\p{L}'. ]{1,50}?)\s*[,=-]\s*(\d{1,2})\s*$/u.exec(l)) && !sentido(p[1]) && !COLA.test(llano(p[1]))) out.push(act = { n: p[1].trim(), t: 'somos ' + p[2], o: l.trim() });
+        else if ((vs = varias(l))) { for (vk = 0; vk < vs.length; vk++) out.push(vs[vk]); act = null; }
       }
     });
     return out.filter(function (m) { return m.t.trim() && !AJENO.test(llano(m.t)); });
@@ -145,16 +159,17 @@
       }
       if (/#i=/.test(m.t)) return;
       var s = sentido(m.t), antes = por[k], dice = raiz.Enlace.limpio(m.o || m.t, 90);
-      if (!s) { var gg = gente(m.t); if (!antes && /\?\s*$/.test(m.t.trim())) preg.push((m.n ? m.n + ': ' : '') + dice); else if (!antes) pone(k, { n: raiz.Enlace.limpio(m.n, 60), r: '', a: gg.a || 1, k: gg.k || 0, t: [], dice: dice, h: m.h || '' }); return; }
+      if (!s) { var gg = /\b(?:y yo|yo y|mi espos[oa]|mi marido|vamos|con mis?)\b/.test(llano(m.t)) || /\d/.test(m.t) ? gente(m.t) : {}; if (!antes && /\?\s*$/.test(m.t.trim())) preg.push((m.n ? m.n + ': ' : '') + dice); else if (!antes) pone(k, { n: raiz.Enlace.limpio(m.n, 80), r: '', a: gg.a || 1, k: gg.k || 0, t: [], dice: dice, h: m.h || '' }); return; }
       /* Un pulgar arriba suelto no cambia lo que ya había escrito. */
       if (antes && antes.r && !/[\p{L}\d]/u.test(m.t)) return;
       if (antes && antes.dice && antes.dice !== dice) dice = raiz.Enlace.limpio(antes.dice + ' · ' + dice, 200);
-      var g = s === 'no' ? { a: 0, k: 0, claro: true } : gente(m.t); if (s !== 'no' && /\b(?:somos|vamos|seremos|llegamos)\s+(?:\d{1,3}[.,]\d{3}|\d{4,})\b/i.test(m.t)) g.cero = true; var l = s === 'no' ? [] : traen(m.t);
+      var g = s === 'no' ? { a: 0, k: 0, claro: true } : gente(m.t), mt = s === 'tal' && !g.exp && re('(?:tal ?vez|quizas?|de repente|a lo mejor|maybe|perhaps)\\W{1,3}(?:unos |como )?' + N + '\\W*$').exec(limpia(m.t));
+      if (mt && n(mt[1]) > 0) g = { a: n(mt[1]), k: 0, claro: true, exp: true, u: n(mt[1]) > 1 }; if (s !== 'no' && /\b(?:somos|vamos|seremos|llegamos)\s+(?:\d{1,3}[.,]\d{3}|\d{4,})\b/i.test(m.t)) g.cero = true; var l = s === 'no' ? [] : traen(m.t);
       var dud = dudoso(m.t, s, g); if (dud) { if (s === 'no') { s = 'si'; g = gente(m.t); } g.claro = false; }
       /* Un segundo mensaje sin número no baja la cuenta que ya había dado. */
       if (antes && antes.r === s && antes.r !== 'no' && !/\d/.test(m.t) && g.a + g.k <= antes.a + antes.k) { if (l.length) antes.t = l; antes.dice = dice; antes.h = m.h || ''; if (!antes.duda) return; }
       if (antes && antes.enlace) { antes.r = s; antes.a = g.a; antes.k = g.k; if (l.length || s === 'no') antes.t = l; antes.ts = 0; antes.dice = dice; antes.h = m.h || ''; antes.duda = !g.claro; antes.nota = ''; return; }
-      pone(k, { n: raiz.Enlace.limpio(m.n, 60), r: s, a: g.a, k: g.k, t: l.length ? l : antes && s !== 'no' ? antes.t : [], dice: dice, h: m.h || '', duda: !g.claro, u: g.u ? 1 : 0, sin: !!g.sin && s !== 'no', cero: !!g.cero, solo: !!g.sin && !dud });
+      pone(k, { n: raiz.Enlace.limpio(m.n, 80), r: s, a: g.a, k: g.k, t: l.length ? l : antes && s !== 'no' ? antes.t : [], dice: dice, h: m.h || '', duda: !g.claro, u: g.u ? 1 : 0, sin: !!g.sin && s !== 'no', cero: !!g.cero, solo: !!g.sin && !dud });
     });
     var sal = orden.map(function (k) { return por[k]; }); sal.preguntas = preg; return sal;
   }
