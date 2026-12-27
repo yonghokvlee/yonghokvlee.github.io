@@ -21,18 +21,24 @@ export function plata(c, mon = 'GTQ') {
 export const crudo = c => c == null ? '' : c % 100 ? (c / 100).toFixed(2) : String(c / 100);
 // Lo mismo, con comas de miles, para mostrarlo ya puesto en una casilla
 export const casilla = c => crudo(c).replace(/^\d+/, n => miles(n, ','));
+// Un número escrito a mano, con coma, punto, espacio o apóstrofo, pasa a "1234.5". Los miles van de tres en tres y hay un solo decimal; lo que no cumple da null:
+// se avisa y no se adivina. Una sola coma o un solo punto con tres cifras detrás es dudoso: en dinero son miles; en cantidades la coma es de miles y el punto, decimal.
+const ancho = x => String(x ?? '').replace(/[\uFF0B-\uFF19]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+function numero(x, dinero) {
+  const s = ancho(x).replace(/[^\d\s.,'’]\s*\.(?=\s*\d)/g, ' ').replace(/[^\d\s.,'’]/g, '').replace(/\s+/g, ' ').replace(/ ?([.,'’]) ?/g, '$1').replace(/’/g, "'").trim().replace(/[.,']$/, '');
+  if (/^\d+$/.test(s)) return s;
+  let m = s.match(/^(\d*)([.,])(\d+)$/); // un solo signo
+  if (m) { const [, e, g, r] = m; if (r.length === 3 && +e && (dinero || g === ',')) return /^[1-9]\d{0,2}$/.test(e) ? e + r : null; return r.length > (dinero || g === ',' ? 3 : 9) ? null : `${e || 0}.${r}`; }
+  // «1,250,50»: la app puso la coma de miles y la persona escribe la suya para los centavos
+  m = s.match(/^([1-9]\d{0,2})([., '])(\d{3}(?:\2\d{3})*)(?:([.,])(\d{1,3}))?$/);
+  return m && (m[2] !== m[4] || m[5].length < 3) ? (m[1] + m[3]).replace(/\D/g, '') + (m[5] ? '.' + m[5] : '') : null;
+}
 // "1,500.50", "1.500,50", "Q 1500", "1.500" → centavos. null si no se entiende.
 export function leeMonto(x, tope = 1e12) {
   if (/[-−–]\s*(?:Q|L|C?\$|S\/|[₡₩])?\s*\d/i.test(String(x ?? ''))) return null; // un menos no se ignora: no es lo que la persona quiso
   const suma = String(x ?? '').split('+'); if (suma.length > 1) { const v = suma.map(y => leeMonto(y, tope)), n = v.reduce((a, b) => a + b, 0); return v.every(y => y != null) && n <= tope ? n : null; } // 85+340
-  if (/\d\s*[^\d.,\s'’][^\d]*\d|\d\s+(?:\d{1,2}(?!\d)|\d{4})/.test(String(x ?? ''))) return null; // dos números sueltos no se pegan en uno
-  let s = String(x ?? '').replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
-  const u = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
-  const dos = u > 0 && s.includes(s[u] === '.' ? ',' : '.') && s.indexOf(s[u]) === u; // con los dos signos, el último es el decimal: 1,250.505
-  if (u >= 0 && s.length - u - 1 > 3) return null; // 1,115150: dos números revueltos
-  if (u >= 0 && (dos || s.length - u - 1 !== 3 || /^0[.,]\d{3}$/.test(s))) s = s.slice(0, u).replace(/[.,]/g, '') + '.' + s.slice(u + 1);
-  else if (u >= 0 && !/^\d{1,3}([.,]\d{3})+$/.test(s)) return null; // 3501,250: dos montos pegados, no uno
-  else s = s.replace(/[.,]/g, '');
+  if (/\d\s*[^\d.,\s'’][^\d]*\d/.test(String(x ?? ''))) return null; // dos números sueltos no se pegan en uno
+  const s = numero(x, true); if (s == null) return null;
   const n = Math.round(parseFloat(s) * 100);
   return Number.isFinite(n) && n <= tope ? n : null;
 }
@@ -42,11 +48,9 @@ const medida = s => { const m = String(s).toLowerCase().replace(/m[²³23]|(?<=\
 export const porMedida = s => !!medida(s);
 export function leeCant(x) {
   const me = medida(x); if (me) { const v = me.map(y => leeCant(y)); return v.every(Boolean) ? Math.round(v.reduce((a, b) => a * b) * 1000) / 1000 || null : null; }
-  let s = String(x ?? '').replace(/[½¼¾⅓⅔⅛]/g, c => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8' }[c]}`).trim(); const f = s.match(/^(?:(\d+)(?:\s+|[-+]))?(\d+)\s*\/\s*(\d+)$/); if (f && +f[3]) return (+f[1] || 0) + f[2] / f[3] || null; // 1/3 se guarda entero, no como 0.333
-  s = s.replace(/m[²³23]/gi, ''); if (/\/|[-−–]\s*\d|\d[\d.,]*[^\d.,]+\d/.test(s)) return null; // tampoco aquí
-  s = s.replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
-  if (/,\d{4,}/.test(s)) return null; // 1,115150: dos números revueltos
-  s = /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
+  let s = ancho(x).replace(/[½¼¾⅓⅔⅛]/g, c => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8' }[c]}`).trim(); const f = s.match(/^(?:(\d+)(?:\s+|[-+]))?(\d+)\s*\/\s*(\d+)$/); if (f && +f[3]) return (+f[1] || 0) + f[2] / f[3] || null; // 1/3 se guarda entero, no como 0.333
+  s = s.replace(/m[²³23]/gi, ''); if (/\/|[-−–]\s*\d|\d[\d.,\s]*[^\d.,\s]+[^\d]*\d/.test(s)) return null; // tampoco aquí
+  s = numero(s); if (s == null) return null;
   const n = Math.round(parseFloat(s) * 1000) / 1000; return Number.isFinite(n) && n < 1e7 ? n : null;
 }
 // Los decimales van con punto; un tercio, que no cabe en decimales, se escribe 1/3
@@ -96,7 +100,7 @@ export function letras(c, mon, lang) {
 export function leeLista(txt) {
   return String(txt).split(/\r?\n/).map(s => s.replace(/^\s*(?:[-*•·–]|\d+[.)](?=\s))\s*/, '').trim()).filter(Boolean).map(s => {
     let p = null, c = 1, d = s;
-    const f = d.match(/^(.*?\D)[\s:=–-]*((?:[QL$₡₩]|C\$|S\/)?\s*\d[\d.,]*)\s*(?:quetzales|pesos|c\/u|cada un[oa]|each|원)?\.?$/i);
+    const f = d.match(/^(.*?\D)[\s:=–-]*((?:[QL$₡₩]|C\$|S\/)\.?\s*[1-9]\d{0,2}(?: \d{3})+(?:[.,]\d{1,2})?|(?:[QL$₡₩]|C\$|S\/)?\s*\d[\d.,]*)\s*(?:quetzales|pesos|c\/u|cada un[oa]|each|원)?\.?$/i);
     if (f && f[1].trim().length > 1) { p = leeMonto(f[2]); d = f[1].replace(/[\s:=–-]+$/, '').replace(/\s+(a|de|at|@)$/i, ''); }
     const q = d.match(/^(\d+(?:[.,]\d+)?)\s*(?:x\s+)?(?=\p{L}{2})(.+)$/iu);
     if (q && p != null) { c = leeCant(q[1]) || 1; d = q[2].trim(); }

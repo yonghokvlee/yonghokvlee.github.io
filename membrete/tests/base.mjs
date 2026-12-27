@@ -22,6 +22,8 @@ export async function abrir(b, o = {}) {
   // Como en un teléfono lento: lo que se deja «para el próximo instante» llega tarde
   await p.addInitScript(() => { const o = window.setTimeout; window.setTimeout = (f, ms, ...a) => o(f, ms || Math.random() * 50, ...a); });
   if (viejo) await bajadas(p);
+  // Guardar el archivo no marca la hoja como enviada: aquí la persona contesta siempre «Ya lo envié». Con o.calla, no contesta
+  if (!o.calla) await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => new MutationObserver(() => { const b = document.querySelector('#aviso button'); if (b && ['Ya lo envié', 'I sent it', '보냈어요'].includes(b.textContent)) b.click(); }).observe(document.querySelector('#aviso') || document.body, { childList: true, subtree: true })));
   p.on('pageerror', e => p.fallas.push('error: ' + e.message)); p.on('console', m => ['error', 'warning'].includes(m.type()) && !/interactive-widget/.test(m.text()) && p.fallas.push(m.text()));
   await p.goto(U); await p.waitForSelector('.barra'); return p;
 }
