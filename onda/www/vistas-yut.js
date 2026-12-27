@@ -17,8 +17,9 @@ export default x => {
   const ORDEN = ["carta", "yut", "bicho", "suenos", "quien", "mano", "mes", "cara", "dias"], GRUPO = { juego: "yut", reglas: "yut", fin: "yut", comp: "quien", nuevo: "quien", grupo: "quien", sueno: "suenos", bichos: "bicho" };
   const vistos = () => x.D.vis?.j === hoy() ? x.D.vis.l : [];
   const marca = v => { const k = GRUPO[v] || v; if (k === "carta" && x.D.carta?.j !== hoy()) return; if (!ORDEN.includes(k) || vistos().includes(k)) return; x.D.vis = { j: hoy(), l: [...vistos(), k] }; save(); };
+  const enCurso = k => jr().g && jr().riv === k || jr().otras?.[k]; // Hay una partida a medias con ese animal.
   const seguir = () => {
-    const k = ORDEN.find(o => !vistos().includes(o) && !(o === "carta" && x.D.carta?.j === hoy())); if (!k) return "";
+    const k = ORDEN.find(o => !vistos().includes(o) && !(o === "yut" && x.ui.v === "bicho") && !(o === "carta" && x.D.carta?.j === hoy())); if (!k) return "";
     const h = S.pilarDia(hoy()) % 12, r = sig() ?? h, [a, p] = M().s[k].map(s => pon(s, { a: nom(r), b: nom(h) }));
     return `<div class="seg">${fila(k === "yut" ? `reta:${r}` : k === "bicho" ? `bicho:${h}` : k === "quien" || k === "suenos" ? `tab:${k}` : k, k === "yut" ? animal(r) : k === "bicho" ? animal(h) : dibujo(k), a, p)}</div>`;
   };
@@ -36,7 +37,7 @@ export default x => {
   }
   const dice = s => { const e = $("dice"); e.textContent = s; e.classList.remove("ve"); void e.offsetWidth; e.classList.add("ve"); };
   const estado = s => { $("que").textContent = s; };
-  const boton = si => { const e = document.querySelector('[data-a="tira"]'); e.disabled = !si; e.textContent = m("tirar"); };
+  const boton = si => { const e = document.querySelector('[data-a="tira"]'); e.disabled = !si; e.classList.remove("pide"); e.textContent = m("tirar"); };
   async function tirada() {
     const v = vez, g = jr().g, sigo = () => v === vez && x.ui.v === "juego"; boton(false); pend = null;
     const r = Y.tirar(), z = $("palos"); z.className = "palos"; void z.offsetWidth; z.classList.add("va"); suena(palos);
@@ -47,7 +48,7 @@ export default x => {
     g.tiro = r; save(); escoge(r, l);
   }
   function escoge(r, l) {
-    const g = jr().g; pend = { r, l }; document.querySelector('[data-a="tira"]').textContent = m("toca_f"); estado(M().sale[r.n]);
+    const g = jr().g; pend = { r, l }; { const e = document.querySelector('[data-a="tira"]'); e.textContent = m("toca_f"); e.classList.add("pide"); } estado(M().sale[r.n]);
     g.f[0].forEach((p, k) => { if (Y.lugar(p) !== "FUERA") { $("f0" + k).disabled = false; $("f0" + k).classList.add("si"); } });
     $("metas").innerHTML = l.map(({ k, a }) => { const [q, c] = sitio(a, 0, 0), f = Y.lugar(a) === "FUERA"; const come = !f && g.f[1].some(p => Y.lugar(p) === Y.lugar(a)); return `<button data-a="ficha:${k}" class="${come ? "come" : ""}" aria-label="${m("destino")}" style="left:${f ? 90 : q}%;top:${(f ? 122 : c) / 1.28}%"></button>`; }).join("");
   }
@@ -75,7 +76,7 @@ export default x => {
   const V = {
     yut() {
       const n = jr().gan.length, r = rival();
-      return `<main><header class="tit"><h1>${m("lobby")}</h1><p>${m(n === 12 ? "todo" : "lobby_p")}</p></header><section class="cer">${jr().g ? b("sigue_g", m("sigue_g", { a: nom(r) }), "go") : b(`reta:${r}`, m("contra", { a: nom(r) }), "go")}${n && n < 12 ? `<p class="mid cen">${m("van", { n })}</p>` : ""}${doce()}</section>${reglas()}${barra()}</main>`;
+      return `<main><header class="tit"><h1>${m("lobby")}</h1><p>${m(n === 12 ? "todo" : "lobby_p")}</p></header><section class="cer">${jr().g ? b("sigue_g", m("sigue_g", { a: nom(r) }), "go") : b(`reta:${r}`, m(enCurso(r) ? "sigue_g" : "contra", { a: nom(r) }), "go")}${n && n < 12 ? `<p class="mid cen">${m("van", { n })}</p>` : ""}${doce()}</section>${reglas()}${barra()}</main>`;
     },
     juego() {
       const k = jr().riv, g = jr().g;
@@ -92,12 +93,12 @@ export default x => {
     fin() {
       const { k, g } = x.ui, r = sig(), [h] = M().cu[k];
       if (g) return `<main class="flu"><div class="av">${equis("yut")}</div><section class="gran finy">${animal(k)}<h1>${m("pierde", { a: nom(k) })}</h1><p>“${M().voz[k][0]}”</p>${b(`reta:${k}`, m("revancha"), "go")}${b("tab:yut", m("lista"), "lk")}</section></main>`;
-      return `<main class="e2"><header class="top finy">${animal(k)}<h1>${m("gana")}</h1><p>“${M().voz[k][3]}”</p></header>${x.ui.re === null || x.ui.re === undefined ? "" : `<section class="esq">${x.estampa(x.ui.re, "ya chica")}<div><b>${m("regalo", { x: x.nomEst(x.ui.re) })}</b></div></section>`}${cuento(k)}<section class="fin">${r === undefined ? "" : b(`reta:${r}`, m("contra", { a: nom(r) }), "go")}<a class="lk" target="_blank" rel="noopener" href="${wa(m("y_msg", { a: nom(k), t: h, u: WEB }))}">${t("mandar_dia")}</a>${b("tab:yut", m("lista"), "sec")}</section>${seguir()}${barra()}</main>`;
+      return `<main class="e2"><header class="top finy">${animal(k)}<h1>${m("gana")}</h1><p>“${M().voz[k][3]}”</p></header>${x.ui.re === null || x.ui.re === undefined ? "" : `<section class="esq">${x.estampa(x.ui.re, "ya chica")}<div><b>${m("regalo", { x: x.nomEst(x.ui.re) })}</b></div></section>`}${cuento(k)}<section class="fin">${r === undefined ? "" : b(`reta:${r}`, m(enCurso(r) ? "sigue_g" : "contra", { a: nom(r) }), "go")}<a class="lk" target="_blank" rel="noopener" href="${wa(m("y_msg", { a: nom(k), t: h, u: WEB }))}">${t("mandar_dia")}</a>${b("tab:yut", m("lista"), "sec")}</section>${seguir()}${barra()}</main>`;
     },
     bichos() { return `<main><header class="tit"><h1>${m("bichos")}</h1><p>${m("bichos_p")}</p></header><section class="cer">${doce()}</section><section class="fin">${b("tab:" + x.casa("bichos"), t("volver"), "sec")}</section>${barra()}</main>`; },
     bicho() {
       const k = x.ui.k, [como, bien] = M().bi[k], si = jr().gan.includes(k);
-      return `<main class="e${[3, 4, 1, 0, 2][k % 5] % 4}"><header class="top finy">${animal(k)}<h1>${T().animales[k]}</h1><p>${como}</p></header><section class="cres"><div><h2>${m("contigo")}</h2><p>${T().ramac[S.ramas(mio().d % 12, k)][0]}</p></div><div><h2>${m("bien")}</h2><p>${bien}</p></div></section>${si ? cuento(k) : `<section class="cue"><h2>${m("cuento")}</h2><p>${m("cerrado")}</p></section>`}<section class="fin">${b(`reta:${k}`, m("contra", { a: nom(k) }), si ? "sec" : "go")}${b("bichos", m("lista"), "lk")}</section>${seguir()}${barra()}</main>`;
+      return `<main class="e${[3, 4, 1, 0, 2][k % 5] % 4}"><header class="top finy">${animal(k)}<h1>${T().animales[k]}</h1><p>${como}</p></header><section class="cres"><div><h2>${m("contigo")}</h2><p>${T().ramac[S.ramas(mio().d % 12, k)][0]}</p></div><div><h2>${m("bien")}</h2><p>${bien}</p></div></section>${si ? cuento(k) : `<section class="cue"><h2>${m("cuento")}</h2><p>${m("cerrado")}</p></section>`}<section class="fin">${b(`reta:${k}`, m(enCurso(k) ? "sigue_g" : "contra", { a: nom(k) }), si ? "sec" : "go")}${b("bichos", m("lista"), "lk")}</section>${seguir()}${barra()}</main>`;
     },
   };
   const A = {

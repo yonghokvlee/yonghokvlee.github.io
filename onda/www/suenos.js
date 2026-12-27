@@ -277,6 +277,8 @@ const VACIAS = /^(fue|fui|era|eran|estaba|estaban|habia|iba|tenia|veia|cuando|co
 export function buscar(texto, lang) {
   texto = texto.replace(/(^|\s)uñas?(?!\p{L})/giu, "$1unas"); // Sin tilde, "uña" se confunde con "una".
   if (lang === "es") texto = texto.replace(/(^|\s)me r[ií]o(?!\p{L})/giu, "$1reir").replace(/(^|\s)me bañ(o|aba)(?!\p{L})/giu, "$1banarse");
+  // "Se me cayó un diente" es el diente, no la caída.
+  const cosa = lang === "es" && texto.match(/(^|\s)se (?:me|te|le) (?:ca|está cay|estaba cay)\p{L}*\s+(.+)/iu); if (cosa) { const r = buscar(cosa[2], lang); if (r.length) return r; }
   const ps = plano(texto).split(/[\s,.¿?!¡]+/).filter(p => p && !VACIAS.test(p)); if (!ps.length) return [];
   return SUENOS.map(s => {
     const nombre = plano(s[lang][0]).split(" "), t = [...nombre, ...plano(s[lang][1]).split(" ")];

@@ -2,7 +2,7 @@
 const l = await (await fetch("http://localhost:9333/json")).json(), ws = new WebSocket(l.find(x => x.type === "page").webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
 let id = 0, mal = false; const wait = ms => new Promise(r => setTimeout(r, ms));
 const ev = x => new Promise((res, rej) => { const i = ++id, h = m => { const d = JSON.parse(m.data); if (d.id !== i) return; ws.removeEventListener("message", h); d.result?.exceptionDetails ? rej(new Error(JSON.stringify(d.result.exceptionDetails.exception))) : res(d.result.result.value); }; ws.addEventListener("message", h); ws.send(JSON.stringify({ id: i, method: "Runtime.evaluate", params: { expression: x, awaitPromise: true, returnByValue: true } })); });
-const hay = a => ev(`!!document.querySelector('[data-a^="${a}"]')`), tap = async a => { if (!await ev(`(()=>{const e=document.querySelector('[data-a^="${a}"]');e?.click();return !!e})()`)) throw new Error("no está " + a); await wait(350); };
+const hay = a => ev(`!!document.querySelector('[data-a^="${a}"]')`), tap = async a => { if (!await ev(`(()=>{const e=document.querySelector('[data-a^="${a}"]');e?.click();return !!e})()`)) throw new Error("no está " + a); await wait(420); };
 const ok = (c, m) => { console.log(c ? "✓" : "✗", m); mal ||= !c; };
 const minuto = async () => { await tap("paso"); await tap("bol:1"); await tap("bsig"); while (await hay("pal:")) { await tap("pal:"); await tap("palsig"); } await tap("listo"); };
 const llenar = "(()=>{bd.value=17;bm.value=5;by.value=1998})()";

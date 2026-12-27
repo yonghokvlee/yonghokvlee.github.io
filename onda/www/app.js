@@ -40,7 +40,7 @@ function camposFecha(id, x = {}, solo) {
 function leerFecha(id, solo) {
   const g = k => parseInt(document.getElementById(id + k)?.value, 10), m = g("m"), d = g("d"); let y = g("y");
   if (isNaN(y) || !solo && (!m || isNaN(d))) return { e: solo ? "malanio" : "falta" };
-  const esteA = S.fecha(hoy())[0]; if (y < 100) y += y <= esteA % 100 ? 2000 : 1900; // "95" es 1995 y "11" es 2011
+  const esteA = S.fecha(hoy())[0]; if (!/^\d\d(\d\d)?$/.test(document.getElementById(id + "y").value.trim())) return { e: "malanio" }; if (y < 100) y += y <= esteA % 100 ? 2000 : 1900; // "95" es 1995 y "11" es 2011
   const x = new Date(Date.UTC(y, m - 1, d)); if (y < 1900 || y > esteA) return { e: "malanio" }; if (solo) return { y }; if (x.getUTCMonth() !== m - 1 || x.getUTCDate() !== d) return { e: "malfecha" }; if (S.jdn(y, m, d) > hoy()) return { e: "futuro" };
   return { y, m, d };
 }
@@ -98,7 +98,7 @@ function minuto(j) {
   empezar(j);
   const k = S.pilarDia(j), hecho = D.hecho[j];
   return `<section class="alb" data-album><div class="esq">${hecho ? estampa(k, "ya chica") : `<button class="abre" data-a="paso">${bolsa("b0")}<span><b>${t("seg_h")}</b><span>${t("seg_p")}</span></span></button>`}${hecho ? `<div><b>${t("va", { n: nAlbum() })}</b><span data-manana>${t("man_e", { x: nomEst((k + 1) % 60) })}</span></div>` : ""}${hecho ? estampa((k + 1) % 60, "falta chica") : ""}</div>
-    ${hecho ? `<div class="${enPal(j) || D.sabe.length > 2 ? "dos" : ""}">${b("album", t("ver_al"), "sec")}${enPal(j) ? b("palabras", t("pal_ir"), "sec") : D.sabe.length > 2 ? b("repaso", t("rep"), "sec") : ""}</div>${yut.seguir()}` : b("paso", t("ganar"), "go")}</section>`;
+    ${hecho ? `<div class="${enPal(j) || D.sabe.length > 1 ? "dos" : ""}">${b("album", t("ver_al"), "sec")}${enPal(j) ? b("palabras", t("pal_ir"), "sec") : D.sabe.length > 1 ? b("repaso", t("rep"), "sec") : ""}</div>${yut.seguir()}` : b("paso", t("ganar"), "go")}</section>`;
 }
 
 /* ---------- pantallas ---------- */
@@ -169,7 +169,7 @@ const V = {
     return `<main><div class="av"><button data-a="atras" class="eq" aria-label="${t("volver")}">${ic("x")}</button></div><header class="tit"><h1>${x.t}</h1><p>${FECHA}</p></header><section class="ley">${x.s.map(([h, y]) => `<h2>${h}</h2><p>${y}</p>`).join("")}<p>${x.c} ${CORREO ? `<a href="mailto:${CORREO}">${CORREO}</a>` : x.falta}</p></section><section class="fin">${b("atras", t("volver"), "sec")}</section></main>`;
   },
   comp() {
-    const p = mio(), q = ui.tmp || D.gente.find(g => g.id === ui.id), z = deEl(q), c = L.compat(p, z), h = L.hoyCon(p, z, hoy()), T1 = T(), vi = T1.vin[c.v].slice(3 * (q.k || 0)), ra = T1.ramac[c.r].slice(2 * ((q.k || 0) % 2)), yo = D.nom || T().mas.g_yo, su = nombre(q), dos = L.quien(p, z, ui.w || 0, T1.dos.length).map(x => [q.t === "chamba" && T1.dosTr[x.i] || T1.dos[x.i], x.yo ? yo : su]);
+    const p = mio(), q = ui.tmp || D.gente.find(g => g.id === ui.id), z = deEl(q), c = L.compat(p, z), h = L.hoyCon(p, z, hoy()), T1 = T(), vi = T1.vin[c.v].slice(3 * (q.k || 0)), ra = T1.ramac[c.r].slice(2 * ((q.k || 0) % 2)), su = nombre(q), yo = D.nom ? D.nom.toLowerCase() === su.toLowerCase() ? `${D.nom} (${T().mas.g_yo.toLowerCase()})` : D.nom : T().mas.g_yo, dos = L.quien(p, z, ui.w || 0, T1.dos.length).map(x => [q.t === "chamba" && T1.dosTr[x.i] || T1.dos[x.i], x.yo ? yo : su]);
     const roce = c.r === 3 || c.r === 4, tit = vi[0], msg = t("msg_c", { a: D.nom || T1.animales[p.d % 12], b: su, n: c.punt, t: tit, q: dos.map(x => `${x[0]}: ${x[1] === yo ? D.nom || T1.animales[p.d % 12] : x[1]}`).join("\n"), u: WEB + "?c=" + encodeURIComponent(L.codigo(D.nom || "", p)) });
     return `<main class="e${c.banda === 2 ? 1 : c.banda ? 0 : 4}"><header class="top co"><div class="duo"><div>${animal(p.d % 12)}<span>${esc(yo)}</span></div><div><b class="num">${c.punt}</b><small>${t("de100")}</small></div><div>${animal(z.d % 12)}<span>${esc(su)}</span></div></div><h1>${tit}</h1><p>${T1.tipo[q.t][c.banda]}${q.y ? " " + t("por_anio") : ""}</p></header>${franja()}
     <section class="hoyn"><small>${t("hoy_c")}</small><b>${T1.hoyc[h.banda][h.frase]}</b></section>
@@ -177,10 +177,10 @@ const V = {
     <section class="fin">${b("salir", t("volver"), "sec")}${q.id && (q.b || q.y) ? b("editar", t("corregir"), "lk") : ""}${q.id ? b("quitar", ui.q ? t("borrar_ok") : t("borrar"), "lk") : ""}</section>${yut.seguir()}${barra()}</main>`;
   },
   yo() {
-    const p = mio(), T1 = T(), bal = S.balance(p), mayor = bal.indexOf(Math.max(...bal)), menor = bal.indexOf(Math.min(...bal)), nw = S.nawal(S.jdn(D.b.y, D.b.m, D.b.d)), [ti, tx] = T1.yo[p.d % 10];
-    return `<main class="yo e${S.elemT(p.d % 10)}"><header class="top co"><div class="cab"><div><span class="ov">${t("soy")}</span><h1>${ti}</h1><p>${tx}</p><p class="ov">${t("tu_an", { x: nomEst(p.d) })}</p></div>${animal(p.d % 12)}</div></header>
+    const p = mio(), T1 = T(), bal = S.balance(p), juntos = n => { const l = bal.map((c, i) => c === n ? i : -1).filter(i => i >= 0).map(i => `${T1.elementos[i].toLowerCase()} (${T1.elemQ[i]})`); return l.length > 1 ? l.slice(0, -1).join(", ") + t("y_mas") + l.at(-1) : l[0]; }, menor = Math.min(...bal), nw = S.nawal(S.jdn(D.b.y, D.b.m, D.b.d)), [ti, tx] = T1.yo[p.d % 10];
+    return `<main class="yo e${S.elemT(p.d % 10)}"><header class="top co"><div class="cab"><div><span class="ov">${t("soy")}</span><h1>${ti}</h1><p>${tx}</p><p class="ov">${t("tu_an", { x: nomEst(p.d) })}${D.b.h === 23 ? " " + t("tu_23") : ""}</p></div>${animal(p.d % 12)}</div></header>
     <section class="idi" aria-label="${t("idioma")}">${idiomas()}</section>
-    <details><summary>${t("elem")}${ic("abajo")}</summary><p class="mid">${t("elem_p")}</p><div class="bal">${bal.map((n, i) => `<div><span class="e${i}" style="height:${6 + n * 14}px"></span><b>${n}</b><small>${T1.elementos[i]}</small></div>`).join("")}</div><p class="mid">${t("elem_q", { a: T1.elementos[mayor], x: T1.elemQ[mayor], b: T1.elementos[menor], y: T1.elemQ[menor] })}</p>
+    <details><summary>${t("elem")}${ic("abajo")}</summary><p class="mid">${t("elem_p")}</p><div class="bal">${bal.map((n, i) => `<div><span class="e${i}" style="height:${6 + n * 14}px"></span><b>${n}</b><small>${T1.elementos[i]}</small></div>`).join("")}</div><p class="mid">${t("elem_q", { a: juntos(Math.max(...bal)) })} ${bal.filter(n => n === menor).length > 2 ? t("elem_par") : t("elem_m", { b: juntos(menor) })}</p>
     <div class="pil">${[["p_h", p.h], ["p_d", p.d], ["p_m", p.m], ["p_a", p.a]].filter(x => x[1] !== null).map(([k, n]) => `<div><small>${t(k)}</small><b>${S.TRONCOS[n % 10]}<br>${S.RAMAS[n % 12]}</b><small>${S.TR_KO[n % 10]}${S.RA_KO[n % 12]} · ${T1.animales[n % 12]}</small></div>`).join("")}</div></details>
     <details><summary>${t("nawal")}${ic("abajo")}</summary><p>${t("nawal_p", { n: nw.n, s: S.NAWALES[nw.s], t: T1.nawal[nw.s] })}</p><p class="mini">${t("nawal_f")}</p></details>
     <section class="aj">${b("album", t("ver_al") + ic("sigue"), "sec")}${b("sonido", `${T().mas.sonido}: ${t(D.mudo ? "no" : "si")}`, "sec")}${b("pasar", T().mas.pasar + ic("sigue"), "sec")}${plug("Onda") ? b("fijar", t("widget"), "sec") : ""}${plug("LocalNotifications") ? b("avisar", (D.avisa ? "✓ " : "") + t(D.avisa ? "aviso_on" : "aviso"), "sec") : ""}${error()}${b("cambiar", t("cambiar") + ic("sigue"), "sec")}<p class="mini">${t("priv")} ${t("juego")} ${t("sobre")} ${Ads.ENCENDIDO ? t("sobre_ad") : ""} ${t("credito")}</p>${b("priv", t("priv_v"), "lk")}${(ui.q ? `<p class="err" role="alert">${t("todo_ok")}</p>` + b("todo", t("todo_si"), "sec rojo") + b("nada", t("todo_no"), "sec") : b("todo", t("borrar_todo"), "lk"))}</section>${barra()}</main>`;
@@ -216,14 +216,15 @@ function draw(keep) {
 function ajustar() { const m = $.querySelector("main"); if ($.querySelector(".cielo")) return; if (/inicio|invita/.test(ui.v)) return m.classList.toggle("bajo", innerHeight < 620 || (m.classList.remove("bajo"), $.querySelector(".go").getBoundingClientRect().bottom + scrollY > innerHeight)); if (ui.v !== "hoy") return; m.classList.remove("j0", "j1", "j2", "j3"); const nv = innerHeight - $.querySelector("nav").offsetHeight; if ($.querySelector(".alb")?.getBoundingClientRect().bottom + scrollY > nv + 16) m.classList.add("j0"); for (const c of ["j1", "j2", "j3"]) if ($.querySelector(".ar:last-child").getBoundingClientRect().bottom + scrollY > innerHeight - $.querySelector("nav").offsetHeight) m.classList.add(c); }
 addEventListener("resize", ajustar); document.fonts?.addEventListener("loadingdone", ajustar);
 const SUB = /priv|comp|nuevo|paso|palabras|reglas|album|repaso|sueno$|anio|dias|mes|carta|mano|cara|grupo|pasar|cargar|yut|juego|^fin$|bicho/;
-let base = "hoy"; const casa = v => v === "album" ? (base === "yo" ? "yo" : "hoy") : base === "hoy" ? "hoy" : "mas";
+let base = "hoy"; const casa = v => v === "album" ? (base === "yo" ? "yo" : "hoy") : /^(hoy|quien|suenos)$/.test(base) ? base : "mas";
 const raiz = () => ui.v === "hoy" && !ui.man || ui.v === "invita" || ui.v === "inicio" && !ui.f, marcaPaso = () => { if (!raiz() && history.state !== 1) history.pushState(1, ""); };
-const go = (v, x = {}) => { apunta(); aviso = ""; const antes = ui.v; if (!SUB.test(antes)) base = antes; ui = { v, ...x }; if (D.b) yut.marca(v); marcaPaso(); draw(); };
+const go = (v, x = {}) => { apunta(); aviso = ""; const antes = ui.v, leia = /^(sueno|comp)$/.test(antes) && /^(carta|bicho|mano|cara|mes|dias)$/.test(v) && { ...ui, sy: ui.sy }; if (!SUB.test(antes)) base = antes; ui = { v, ...(leia ? { leia } : {}), ...x }; if (D.b) yut.marca(v); marcaPaso(); draw(); };
 // Cada pantalla regresa a la de antes: de la partida a la lista, de un animal a los doce, de una pregunta a la anterior. Las pestañas regresan a Hoy.
 function anterior() {
   const { v } = ui, x = { mas: ui.mas, q0: ui.q0, sy: ui.sy };
   if (v === "priv") return ui.de;
   if (/^(mano|cara)$/.test(v) && ui.r?.length && ui.r.length < 3) return { ...ui, r: ui.r.slice(0, -1) };
+  if (ui.leia) return ui.leia;
   if (v === "reglas" && ui.de) return { v: "juego" };
   if (v === "sueno") return { v: "suenos", ...x };
   if (v === "nuevo" && ui.ed) return { v: "comp", id: ui.ed };
@@ -268,7 +269,7 @@ const A = {
   tipo(k) { const c = escrito(); ui.t = k; aviso = ""; draw(1); reponer(c); },
   sa() { const c = escrito(); ui.sa = !ui.sa; aviso = ""; draw(1); reponer(c); },
   guardar() {
-    const f = leerFecha("q", ui.sa), n = document.getElementById("qn").value.trim(), e = ui.t ? f.e || "" : "sin_t";
+    const f = leerFecha("q", ui.sa), n = document.getElementById("qn").value.trim(), e = !ui.t ? "sin_t" : f.e || (/pareja|crush/.test(ui.t) && f.y > S.fecha(hoy())[0] - 13 ? "nene" : "");
     if (e) { const c = escrito(); aviso = e; draw(1); reponer(c); return e === "sin_t" ? $.querySelector(".tip").scrollIntoView({ block: "center" }) : enfoca(); }
     // Si solo se sabe el año, se compara por el animal del año, como en el horóscopo de toda la vida.
     const p = ui.sa ? S.pilares({ y: f.y, m: 7, d: 1 }).a : 0, q = { id: ui.ed || Date.now(), n, t: ui.t, ...(ui.sa ? { y: f.y, p: { d: p, a: p } } : { b: { ...f, h: null } }) }; q.k = turnoDe(q);
@@ -299,10 +300,10 @@ const A = {
 };
 // Ganar una partida devuelve el animal más reciente que se fue sin entrar a la app.
 const regalo = () => { for (let j = hoy() - 1; j >= Math.max(D.primero || hoy(), hoy() - 59); j--) { const k = S.pilarDia(j); if (!D.album[k]) { D.album[k] = 1; return k; } } return null; };
-const pieza = { regalo, estampa, nomEst, S, L, T, t, b, ic, esc, wa, WEB, animal, barra, error, mio, deEl, hoy, idiomas, go, draw, save, get D() { return D; }, set D(x) { D = x; }, get ui() { return ui; }, casa, dice, escrito, avisa: x => { aviso = x; }, tras: () => { programar(); widget(); }, seguir: () => yut.seguir(), marca: k => yut.marca(k), menu: () => yut.menu(), dibujo: k => mas.dibujo(k) };
+const pieza = { regalo, estampa, nomEst, S, L, T, t, b, ic, esc, wa, WEB, animal, barra, error, mio, deEl, hoy, idiomas, go, draw, save, get D() { return D; }, set D(x) { D = x; }, get ui() { return ui; }, casa, dice, escrito, avisa: x => { aviso = x; }, tras: () => { fueras = []; borrador = editado = null; programar(); widget(); }, seguir: () => yut.seguir(), marca: k => yut.marca(k), menu: () => yut.menu(), dibujo: k => mas.dibujo(k) };
 const mas = crear(pieza), yut = crearYut(pieza); Object.assign(V, mas.V, yut.V); Object.assign(A, mas.A, yut.A);
 // Un doble toque no contesta la pregunta siguiente.
-let ulti = 0; $.addEventListener("click", e => { const x = e.target.closest("[data-a]"); if (!x) return; const [k, ...r] = x.dataset.a.split(":"); if (/^(parece|palve|palsig|bsig)$/.test(k)) { if (e.timeStamp - ulti < 350) return; ulti = e.timeStamp; } A[k](r.join(":")); });
+let ulti = 0, ultk = ""; $.addEventListener("click", e => { const x = e.target.closest("[data-a]"); if (!x) return; const [k, ...r] = x.dataset.a.split(":"); if (/^(parece|palve|palsig|bsig|listo)$/.test(k) || k === "cerrar" && ultk === "listo") { if (e.timeStamp - ulti < 350) return; ulti = e.timeStamp; } ultk = k; A[k](r.join(":")); });
 // Al volver otro día con la app abierta, la lectura cambia sola.
 let visto = hoy(); document.addEventListener("visibilitychange", () => { if (!document.hidden && visto !== hoy()) { visto = hoy(); if (D.b) go("hoy"); } });
 if (D.b && !D.primero) { D.primero = hoy(); save(); }

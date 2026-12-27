@@ -175,3 +175,6 @@ button.vac{border-radius:0}.cal .si.on{box-shadow:none;background:radial-gradien
 .rojo{animation:frena .8s}@keyframes frena{0%,90%{opacity:.4}}
 .abre{display:flex;align-items:center;gap:inherit;text-align:left;width:100%}.per .g b{white-space:normal;overflow-wrap:anywhere}
 .abre>span{flex:1;min-width:0}.abre>span b{display:block}.abre>span span{display:block;font-size:15px;line-height:1.4;color:var(--g)}
+.pie .go.pide,.pie .go.pide:disabled{background:none;color:var(--k,#16181A);opacity:1;font-weight:600}
+.cal .hy::after{content:"";position:absolute;bottom:3px;width:14px;height:2px;background:var(--caqui)}
+.fijo p{min-height:4.2em}.cer .go+.mid{margin-top:14px}
