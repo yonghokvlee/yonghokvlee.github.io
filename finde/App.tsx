@@ -15,7 +15,7 @@ import { Rejilla } from './src/Rejilla';
 import { Eventos, LISTA, Vieja, type Lista } from './src/Eventos';
 import { paraEllos, porVenir } from './src/agenda';
 import { diasGuardados } from './src/guardados';
-import { alcanza, aMano, elegirDia, evaluar, finde, FUERA, km, region, MEMORIA, otroDia, type Contexto, type Plan } from './src/elegir';
+import { alcanza, aMano, DEPTOS, elegir, elegirDia, evaluar, finde, FUERA, km, region, MEMORIA, otroDia, type Contexto, type Plan } from './src/elegir';
 import { agendaVieja, alerta, anunciosDe, diaSemana, hoyGuate, periodoEn, proximaVez, sinDatosDelDia, sumar, type Evento, desdeEdad } from './src/logica';
 import { Dibujo } from './src/Dibujo';
 import { TiraDias } from './src/TiraDias';
@@ -43,13 +43,15 @@ function Inicio() {
   const [elegida, setElegida] = useState<string | null>(null), [vista, setVista] = useState<Vista>('hoy'), [ajustes, setAjustes] = useState(false), [lluvia, setLluvia] = useState(false), [saltados, setSaltados] = useState<string[]>([]), [regreso, setRegreso] = useState<string | null>(null), [quitados, setQuitados] = useState<({ nombre: string } & Pick<Prefs, 'guardados' | 'copias' | 'fechas'>)[]>([]), [licencias, setLicencias] = useState(false), [lista, setLista] = useState<Lista>(LISTA), [detalle, setDetalle] = useState<{ plan: Plan; fecha: string } | null>(null), { width } = useWindowDimensions();
   const noche = ahora >= NOCHE, base = noche ? sumar(hoy, 1) : hoy, fecha = elegida && elegida >= hoy ? elegida : base;
   const vieja = agendaVieja(agenda, hoy), zona = prefs?.zona ?? null, recomendables = useMemo(() => aMano(vieja ? agenda.eventos.filter((e) => e.fijo) : agenda.eventos, zona), [agenda, vieja, zona]);
-  const { tres, otro, pagados, sabados } = useMemo(() => {
-    if (!prefs) return { tres: [], otro: null, pagados: false, sabados: [] };
+  const { tres, techoLejos, otro, pagados, sabados } = useMemo(() => {
+    if (!prefs) return { tres: [], techoLejos: false, otro: null, pagados: false, sabados: [] };
     const p: Contexto = { ...prefs, fecha, hoy, ahora, lluvia }, c: Contexto = { ...p, fuera: { ...prefs.fuera, ...Object.fromEntries(saltados.map((id) => [id, fecha])) }, primero: regreso }, gratis = elegirDia(recomendables, c, base), pagados = c.gratis && !gratis.length,
       // Si nada gratis sirve ese día, mejor mostrar lo que cuesta (y decirlo) que una pantalla vacía.
-      tres = pagados ? elegirDia(recomendables, { ...c, gratis: false }, base) : gratis;
-    return { tres, otro: tres.length < 3 ? otroDia(recomendables, c) : null, pagados: pagados && tres.length > 0, sabados: fecha === base ? finde(recomendables, p, base).filter((x) => !lluvia || x.plan.evento.techo) : [] };
-  }, [prefs, recomendables, fecha, base, hoy, ahora, lluvia, saltados, regreso]);
+      cerca = pagados ? elegirDia(recomendables, { ...c, gratis: false }, base) : gratis,
+      // Con lluvia y nada techado cerca, por lo menos se dice cuál es el más cercano.
+      lejano = lluvia && !cerca.length && !saltados.length && zona && zona in DEPTOS ? elegir(vieja ? agenda.eventos.filter((e) => e.fijo) : agenda.eventos, { ...c, vistos: {} }, 1) : [], tres = cerca.length ? cerca : lejano;
+    return { tres, techoLejos: lejano.length > 0, otro: tres.length < 3 ? otroDia(recomendables, c) : null, pagados: pagados && tres.length > 0, sabados: fecha === base ? finde(recomendables, p, base).filter((x) => !lluvia || x.plan.evento.techo) : [] };
+  }, [prefs, recomendables, agenda, vieja, zona, fecha, base, hoy, ahora, lluvia, saltados, regreso]);
   // Lo que se saltó vale para esa búsqueda: con otro día, otro filtro u otra edad se empieza de nuevo.
   const busca = prefs ? [fecha, prefs.gratis, lluvia, prefs.edades.join('-'), prefs.zona, prefs.siesta].join() : '';
   useEffect(() => { setSaltados([]); setRegreso(null); }, [busca]);
@@ -126,7 +128,8 @@ function Inicio() {
           <Ficha testID="lluvia" texto={t.llueve} activa={lluvia} onPress={() => setLluvia(!lluvia)} />
           {agotado ? <Ficha testID="de-nuevo" texto={t.deNuevo} activa={false} onPress={() => setSaltados([])} /> : null}
         </View>
-        {(donde || prefs.zona === FUERA) && (primero || !saltados.length) && !prefs.gratis && !lluvia ? <T testID="solo-capital" style={{ marginBottom: 8 }}>{!donde ? t.elegiCiudad : donde.cerca ? `${t.porAqui(prefs.zona!, donde.cerca)}${donde.abren < donde.cerca ? ` ${t.abrenEse(donde.abren)}` : ''}` : donde.sinHora ? t.sinSuHora(prefs.zona!, donde.sinHora.titulo[i]) : t.aunNo(prefs.zona!)}{donde && alerta(donde.proximo, hoy) ? ` ${alerta(donde.proximo, hoy)![i]}.` : ''}</T> : null}
+        {(donde || prefs.zona === FUERA) && (primero || !saltados.length) && !prefs.gratis && !lluvia ? <T testID="solo-capital" style={{ marginBottom: 8 }}>{!donde ? t.elegiCiudad : !donde.cerca && region(agenda.eventos, prefs.zona, hoy)?.cerca ? t.yaNo(prefs.zona!) : donde.cerca ? `${t.porAqui(prefs.zona!, donde.cerca)}${donde.abren < donde.cerca ? ` ${t.abrenEse(donde.abren)}` : ''}` : donde.sinHora ? t.sinSuHora(prefs.zona!, donde.sinHora.titulo[i]) : t.aunNo(prefs.zona!)}{donde && alerta(donde.proximo, hoy) && !(primero && alerta(primero.evento, hoy)) ? ` ${alerta(donde.proximo, hoy)![i]}.` : ''}</T> : null}
+        {techoLejos ? <T testID="techo-lejos" style={{ marginBottom: 8 }}>{t.techoLejos}</T> : null}
         {pagados ? <T testID="pagados" style={{ marginBottom: 8 }}>{agotado ? (donde ? t.agotadoCerca : t.agotadoGratis) : lluvia ? t.sinGratisLluvia : donde ? t.sinGratisCerca : t.sinGratisHay}</T> : null}
         {primero ? tarjeta(primero, fecha, { forma: 'grande', numero: 1, alOtra: tres.length === 1 && !saltados.length && (!prefs.gratis || pagados) ? undefined : () => otra(primero.evento.id), alVolver: saltados.length ? volver : undefined }) : <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12 }} testID="vacio">{agotado ? t.agotado : lluvia ? t.nadaLluvia : sinDatosDelDia(agenda.eventos, fecha) ? t.feriado : donde ? t.nadaCerca : cuando ? t.nada : t.nadaHoy}</T>}
         {!primero && saltados.length ? <View style={s.filtros}><Ficha testID="previo" texto={t.volver} activa={false} onPress={volver} /></View> : null}

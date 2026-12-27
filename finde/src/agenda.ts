@@ -45,7 +45,7 @@ export function deUnDia(eventos: Evento[], p: Perfil, fecha: string, hoy: string
   return { conFecha: todos.filter((x) => !deSiempre(x.evento) && !largo(x.evento)), varios: todos.filter((x) => !deSiempre(x.evento) && largo(x.evento)), siempre: todos.filter((x) => deSiempre(x.evento)).sort((a, b) => region(a, p) - region(b, p) || grande(a.evento, p) - grande(b.evento, p) || (a.lejos ?? 0) - (b.lejos ?? 0)) };
 }
 /** Centros comerciales. El Instagram es el que enlaza el sitio oficial de cada uno; sin ese enlace no se pone. */
-export const CENTROS: { nombre: string; zona: string; en: RegExp; instagram?: string }[] = [
+export const CENTROS: { nombre: string; zona: string; en: RegExp; instagram?: string; /** Fuera de la capital: solo se muestra a quien vive cerca. */ depto?: true }[] = [
   { nombre: 'Interplaza Villalobos', zona: 'Villa Nueva', en: /Interplaza/, instagram: 'interplazavillalobos' },
   { nombre: 'Parque Las Américas', zona: 'Zona 14', en: /Parque Las Américas/, instagram: 'parquelasamericas' },
   { nombre: 'Ciudad Cayalá', zona: 'Zona 16', en: /Ciudad Cayalá|Cardales de Cayalá/, instagram: 'ciudadcayala' },
@@ -58,10 +58,17 @@ export const CENTROS: { nombre: string; zona: string; en: RegExp; instagram?: st
   { nombre: 'Pradera Vistares', zona: 'Zona 12', en: /Vistares/, instagram: 'praderavistares' },
   { nombre: 'Tikal Futura', zona: 'Zona 11', en: /Tikal Futura/, instagram: 'cctikalfutura' },
   { nombre: 'Spazio', zona: 'Zona 15', en: /Spazio/ },
+  { nombre: 'Pradera Xela', zona: 'Quetzaltenango', en: /Pradera Xela/, depto: true },
+  { nombre: 'Pradera Huehuetenango', zona: 'Huehuetenango', en: /Pradera Huehuetenango/, depto: true },
+  { nombre: 'Pradera Chimaltenango', zona: 'Chimaltenango', en: /Pradera Chimaltenango/, depto: true },
+  { nombre: 'Pradera Escuintla', zona: 'Escuintla', en: /Pradera Escuintla/, depto: true },
+  { nombre: 'Pradera Chiquimula', zona: 'Chiquimula', en: /Pradera Chiquimula/, depto: true },
+  { nombre: 'Pradera Zacapa', zona: 'Zacapa', en: /Pradera Zacapa/, depto: true },
+  { nombre: 'Pradera Puerto Barrios', zona: 'Puerto Barrios', en: /Pradera Puerto Barrios/, depto: true },
 ];
 /** Lo que hay en cada centro comercial, con juegos fijos incluidos. Primero los que quedan más cerca. */
 export function porCentro(eventos: Evento[], p: Perfil, hoy: string, ahora: number, /** Solo lo que abre este día. */ dia: string | null = null) {
   const c = contexto(p, hoy, ahora), cual = (e: Evento, x = c) => { if (!dia) return siguiente(e, x); const v = evaluar(e, { ...x, fecha: dia }); return v && { ...v, fecha: dia }; };
   return CENTROS.map((x) => ({ ...x, dePago: p.gratis ? eventos.filter((e) => x.en.test(e.lugar) && paraEllos(e, p) && cual(e, { ...c, gratis: false })).length : 0, otraEdad: p.edad !== null && eventos.some((e) => x.en.test(e.lugar) && cual(e, { ...c, edad: null, edades: [] })), lejos: p.zona ? km(p.zona, x.zona) : null, planes: eventos.filter((e) => x.en.test(e.lugar)).flatMap((e) => cual(e) ?? []).sort((a, b) => a.fecha.localeCompare(b.fecha) || +!!a.evento.fijo - +!!b.evento.fijo) }))
-    .filter((x) => x.planes.length || x.instagram).sort((a, b) => (a.lejos ?? 0) - (b.lejos ?? 0) || b.planes.length - a.planes.length);
+    .filter((x) => (x.depto ? x.planes.length && x.lejos !== null && x.lejos <= REGION : x.planes.length || x.instagram)).sort((a, b) => (a.lejos ?? 0) - (b.lejos ?? 0) || b.planes.length - a.planes.length);
 }

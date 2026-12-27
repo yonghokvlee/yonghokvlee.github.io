@@ -2722,9 +2722,9 @@
       "precio": 0,
       "edad": null,
       "nota": {
-        "es": "Entrada gratis según una guía de noviembre de 2025. Confirmá al 2375-9906.",
-        "en": "Free entry per a November 2025 guide. Call 2375-9906 to check.",
-        "ko": "2025년 11월 안내 기준 무료예요. 2375-9906으로 확인하세요."
+        "es": "Entrada gratis según una guía de noviembre de 2025. Confirmá antes de ir.",
+        "en": "Free entry per a November 2025 guide. Call to check.",
+        "ko": "2025년 11월 안내 기준 무료예요. 먼저 확인하세요."
       },
       "fuente": {
         "nombre": "Guatemala.com",
@@ -2747,7 +2747,8 @@
         "ko": "쇼핑몰에서 노는 시간"
       },
       "foto": "tobogan",
-      "icono": "bloques"
+      "icono": "bloques",
+      "telefono": "+50223759906"
     },
     {
       "id": "mapa-relieve",
@@ -9308,6 +9309,694 @@
         "tipo": "oficial"
       },
       "publicado": "2026-07-30"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "pradera-xela",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Área de juegos en Pradera Xela",
+        "en": "Play area at Pradera Xela",
+        "ko": "프라데라 셸라 놀이 공간"
+      },
+      "gancho": {
+        "es": "Juegos junto al food court, segundo nivel",
+        "en": "Second-floor play area by the food court",
+        "ko": "2층 푸드코트 옆 놀이 공간"
+      },
+      "lugar": "Pradera Xela, Av. Las Américas 7-12",
+      "zona": "Quetzaltenango",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 10,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "ideal": [
+        1,
+        7
+      ],
+      "fuente": {
+        "nombre": "Pradera",
+        "url": "https://centroscomercialespradera.com/xela/sobre-nosotros/",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "Q10 por 20 minutos. El parqueo cuesta Q1 hasta 4 horas.",
+        "en": "Q10 for 20 minutes. Parking is Q1 for up to 4 hours.",
+        "ko": "20분에 Q10이에요. 주차는 4시간까지 Q1이에요."
+      },
+      "telefono": "+50222291030",
+      "dudoso": true,
+      "duda": {
+        "es": "Es el horario del mall; el de los juegos no lo publican. Llamá antes de ir",
+        "en": "These are the mall’s hours; the play area doesn’t list its own. Call first",
+        "ko": "쇼핑몰 운영 시간이에요. 놀이 공간 시간은 따로 안내가 없으니 먼저 전화해 보세요"
+      },
+      "icono": "bloques",
+      "minimo": true
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "pradera-chimaltenango",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Área de juegos en Pradera Chimaltenango",
+        "en": "Play area at Pradera Chimaltenango",
+        "ko": "프라데라 치말테낭고 놀이 공간"
+      },
+      "gancho": {
+        "es": "Juegos con ambiente de bosque",
+        "en": "Forest-themed play area",
+        "ko": "숲처럼 꾸민 놀이 공간"
+      },
+      "lugar": "Pradera Chimaltenango, diagonal 1, 1-75 zona 6",
+      "zona": "Chimaltenango",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "fijo": true,
+      "ideal": [
+        1,
+        7
+      ],
+      "fuente": {
+        "nombre": "Pradera",
+        "url": "https://centroscomercialespradera.com/chimaltenango/sobre-nosotros/",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "El parqueo cuesta Q1 hasta 5 horas.",
+        "en": "Parking is Q1 for up to 5 hours.",
+        "ko": "주차는 5시간까지 Q1이에요."
+      },
+      "telefono": "+50222291070",
+      "dudoso": true,
+      "duda": {
+        "es": "Es el horario del mall; el de los juegos no lo publican. Llamá antes de ir",
+        "en": "These are the mall’s hours; the play area doesn’t list its own. Call first",
+        "ko": "쇼핑몰 운영 시간이에요. 놀이 공간 시간은 따로 안내가 없으니 먼저 전화해 보세요"
+      },
+      "icono": "bloques"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "pradera-escuintla",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Área de juegos en Pradera Escuintla",
+        "en": "Play area at Pradera Escuintla",
+        "ko": "프라데라 에스쿠인틀라 놀이 공간"
+      },
+      "gancho": {
+        "es": "Juegos con ambiente del fondo del mar",
+        "en": "Undersea-themed play area",
+        "ko": "바닷속처럼 꾸민 놀이 공간"
+      },
+      "lugar": "Pradera Escuintla, 1a. avenida 1-40, zona 3",
+      "zona": "Escuintla",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "fijo": true,
+      "ideal": [
+        1,
+        7
+      ],
+      "fuente": {
+        "nombre": "Pradera",
+        "url": "https://centroscomercialespradera.com/escuintla/sobre-nosotros/",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "El parqueo es gratis.",
+        "en": "Parking is free.",
+        "ko": "주차는 무료예요."
+      },
+      "telefono": "+50222291051",
+      "dudoso": true,
+      "duda": {
+        "es": "Es el horario del mall; el de los juegos no lo publican. Llamá antes de ir",
+        "en": "These are the mall’s hours; the play area doesn’t list its own. Call first",
+        "ko": "쇼핑몰 운영 시간이에요. 놀이 공간 시간은 따로 안내가 없으니 먼저 전화해 보세요"
+      },
+      "icono": "bloques",
+      "alerta": {
+        "hasta": "2027-01-21",
+        "texto": {
+          "es": "Hay estado de sitio en el departamento: puede haber retenes o calles cerradas",
+          "en": "A state of siege is in force in this department: expect checkpoints or closed roads",
+          "ko": "이 지역은 계엄 중이라 검문이나 도로 통제가 있을 수 있어요"
+        },
+        "para": [
+          "Escuintla",
+          "Santa Lucía Cotzumalguapa",
+          "Puerto San José"
+        ],
+        "fuente": {
+          "nombre": "Prensa Libre, 22/12/2026",
+          "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
+        }
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "pradera-zacapa",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Área de juegos en Pradera Zacapa",
+        "en": "Play area at Pradera Zacapa",
+        "ko": "프라데라 사카파 놀이 공간"
+      },
+      "gancho": {
+        "es": "Tres juegos con tema de dinosaurios",
+        "en": "Three dinosaur-themed play modules",
+        "ko": "공룡 놀이 기구 세 개"
+      },
+      "lugar": "Pradera Zacapa, 17 avenida y 1a. calle, zona 3",
+      "zona": "Zacapa",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "fijo": true,
+      "ideal": [
+        1,
+        7
+      ],
+      "fuente": {
+        "nombre": "Pradera",
+        "url": "https://centroscomercialespradera.com/zacapa/sobre-nosotros/",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "El parqueo es gratis.",
+        "en": "Parking is free.",
+        "ko": "주차는 무료예요."
+      },
+      "telefono": "+50222291080",
+      "dudoso": true,
+      "duda": {
+        "es": "Es el horario del mall; el de los juegos no lo publican. Llamá antes de ir",
+        "en": "These are the mall’s hours; the play area doesn’t list its own. Call first",
+        "ko": "쇼핑몰 운영 시간이에요. 놀이 공간 시간은 따로 안내가 없으니 먼저 전화해 보세요"
+      },
+      "icono": "bloques",
+      "alerta": {
+        "hasta": "2027-01-21",
+        "texto": {
+          "es": "Hay estado de sitio en el departamento: puede haber retenes o calles cerradas",
+          "en": "A state of siege is in force in this department: expect checkpoints or closed roads",
+          "ko": "이 지역은 계엄 중이라 검문이나 도로 통제가 있을 수 있어요"
+        },
+        "para": [
+          "Zacapa"
+        ],
+        "fuente": {
+          "nombre": "Prensa Libre, 22/12/2026",
+          "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
+        }
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "pradera-huehue",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Área de juegos en Pradera Huehue",
+        "en": "Play area at Pradera Huehue",
+        "ko": "프라데라 우에우에 놀이 공간"
+      },
+      "gancho": {
+        "es": "Juegos con piso acolchado",
+        "en": "Play area with a padded floor",
+        "ko": "바닥이 푹신한 놀이 공간"
+      },
+      "lugar": "Pradera Huehuetenango, km 259, zona 11",
+      "zona": "Huehuetenango",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "fijo": true,
+      "ideal": [
+        1,
+        7
+      ],
+      "fuente": {
+        "nombre": "News in America",
+        "url": "https://newsinamerica.com/pdcc/noticias/gerenciales/2025/chiquitiboom-donde-jugar-aprender-y-vivir-momentos-magicos-es-parte-de-la-experiencia-pradera/",
+        "tipo": "prensa"
+      },
+      "publicado": "2025-08-11",
+      "telefono": "+50222291010",
+      "dudoso": true,
+      "duda": {
+        "es": "Es el horario del mall; el de los juegos no lo publican. Llamá antes de ir",
+        "en": "These are the mall’s hours; the play area doesn’t list its own. Call first",
+        "ko": "쇼핑몰 운영 시간이에요. 놀이 공간 시간은 따로 안내가 없으니 먼저 전화해 보세요"
+      },
+      "icono": "bloques"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "xela-villa-2026",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Villa Navideña",
+        "en": "Christmas village",
+        "ko": "크리스마스 마을"
+      },
+      "gancho": {
+        "es": "Villa de Navidad en Pradera Xela",
+        "en": "A Christmas village at Pradera Xela",
+        "ko": "프라데라 셸라의 크리스마스 마을"
+      },
+      "lugar": "Pradera Xela, área de ampliación",
+      "zona": "Quetzaltenango",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        1,
+        8
+      ],
+      "fuente": {
+        "nombre": "Pradera",
+        "url": "https://centroscomercialespradera.com/xela/actividades-y-eventos/",
+        "tipo": "oficial"
+      },
+      "telefono": "+50222291030"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "huehue-fotos-2026",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Set de fotos navideño",
+        "en": "Christmas photo set",
+        "ko": "크리스마스 포토존"
+      },
+      "gancho": {
+        "es": "Para la foto de Navidad de los peques",
+        "en": "For the kids’ Christmas photo",
+        "ko": "아이들 크리스마스 사진 찍기"
+      },
+      "lugar": "Pradera Huehuetenango, primer nivel",
+      "zona": "Huehuetenango",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        0,
+        8
+      ],
+      "fuente": {
+        "nombre": "Pradera",
+        "url": "https://centroscomercialespradera.com/huehuetenango/actividades-y-eventos/",
+        "tipo": "oficial"
+      },
+      "telefono": "+50222291010"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "barrios-villa-2026",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Villa de los Deseos",
+        "en": "Village of Wishes",
+        "ko": "소원의 마을"
+      },
+      "gancho": {
+        "es": "Juegos de Navidad en el mall",
+        "en": "Christmas games at the mall",
+        "ko": "쇼핑몰의 크리스마스 놀이"
+      },
+      "lugar": "Pradera Puerto Barrios, frente a Jump Place",
+      "zona": "Puerto Barrios",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-31",
+          "de": "11:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        2,
+        8
+      ],
+      "fuente": {
+        "nombre": "Pradera",
+        "url": "https://centroscomercialespradera.com/puerto-barrios/actividades-y-eventos/",
+        "tipo": "oficial"
+      },
+      "telefono": "+50222291041",
+      "alerta": {
+        "hasta": "2027-01-21",
+        "texto": {
+          "es": "Hay estado de sitio en el departamento: puede haber retenes o calles cerradas",
+          "en": "A state of siege is in force in this department: expect checkpoints or closed roads",
+          "ko": "이 지역은 계엄 중이라 검문이나 도로 통제가 있을 수 있어요"
+        },
+        "para": [
+          "Río Dulce",
+          "Puerto Barrios"
+        ],
+        "fuente": {
+          "nombre": "Prensa Libre, 22/12/2026",
+          "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
+        }
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "escuintla-villancicos-1227",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Concierto de villancicos",
+        "en": "Christmas carols",
+        "ko": "캐럴 공연"
+      },
+      "gancho": {
+        "es": "Música de Navidad en Pradera Escuintla",
+        "en": "Christmas music at Pradera Escuintla",
+        "ko": "프라데라 에스쿠인틀라의 크리스마스 음악"
+      },
+      "lugar": "Pradera Escuintla, Plaza Central",
+      "zona": "Escuintla",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "16:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        1,
+        8
+      ],
+      "fuente": {
+        "nombre": "Pradera",
+        "url": "https://centroscomercialespradera.com/escuintla",
+        "tipo": "oficial"
+      },
+      "telefono": "+50222291051",
+      "icono": "musica",
+      "alerta": {
+        "hasta": "2027-01-21",
+        "texto": {
+          "es": "Hay estado de sitio en el departamento: puede haber retenes o calles cerradas",
+          "en": "A state of siege is in force in this department: expect checkpoints or closed roads",
+          "ko": "이 지역은 계엄 중이라 검문이나 도로 통제가 있을 수 있어요"
+        },
+        "para": [
+          "Escuintla",
+          "Santa Lucía Cotzumalguapa",
+          "Puerto San José"
+        ],
+        "fuente": {
+          "nombre": "Prensa Libre, 22/12/2026",
+          "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
+        }
+      },
+      "puntual": true
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "chimal-regalos-1229",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Regalos de Santa",
+        "en": "Santa’s presents",
+        "ko": "산타의 선물"
+      },
+      "gancho": {
+        "es": "Juegan y buscan los premios de Santa",
+        "en": "Play and look for Santa’s prizes",
+        "ko": "놀면서 산타의 선물 찾기"
+      },
+      "lugar": "Pradera Chimaltenango, áreas de juegos",
+      "zona": "Chimaltenango",
+      "cuando": [
+        {
+          "desde": "2026-12-29",
+          "hasta": "2026-12-29",
+          "de": "10:00",
+          "a": "20:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        2,
+        8
+      ],
+      "fuente": {
+        "nombre": "Pradera",
+        "url": "https://centroscomercialespradera.com/chimaltenango/actividades-y-eventos/",
+        "tipo": "oficial"
+      },
+      "telefono": "+50222291070",
+      "icono": "regalo"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "pradera-chiquimula",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Área de juegos en Pradera Chiquimula",
+        "en": "Play area at Pradera Chiquimula",
+        "ko": "프라데라 치키물라 놀이 공간"
+      },
+      "gancho": {
+        "es": "Los juegos Chiquitiboom del mall",
+        "en": "The mall’s Chiquitiboom play area",
+        "ko": "쇼핑몰의 치키티붐 놀이 공간"
+      },
+      "lugar": "Pradera Chiquimula, km 167.5 de la CA-10",
+      "zona": "Chiquimula",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "fijo": true,
+      "ideal": [
+        1,
+        7
+      ],
+      "fuente": {
+        "nombre": "Pradera",
+        "url": "https://centroscomercialespradera.com/chiquimula/",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "El parqueo es gratis.",
+        "en": "Parking is free.",
+        "ko": "주차는 무료예요."
+      },
+      "telefono": "+50222291040",
+      "dudoso": true,
+      "duda": {
+        "es": "Es el horario del mall; el de los juegos no lo publican. Llamá antes de ir",
+        "en": "These are the mall’s hours; the play area doesn’t list its own. Call first",
+        "ko": "쇼핑몰 운영 시간이에요. 놀이 공간 시간은 따로 안내가 없으니 먼저 전화해 보세요"
+      },
+      "icono": "bloques"
     }
   ]
 }

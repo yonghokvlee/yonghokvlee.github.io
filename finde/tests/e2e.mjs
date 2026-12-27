@@ -204,6 +204,10 @@ const casos = {
     const { p } = await abrir({ fecha: '2027-01-02T09:30:00-06:00', prefs: { idioma: 'es', edad: 4, zona: 'Zona 10', siesta: '14-16', paso: 3 } }); assert.doesNotMatch(await p.getByTestId('listo').innerText(), /Cuentacuentos en Sophos/);
     await p.getByTestId('ver-eventos').click(); await p.getByTestId('por-lugar').click(); await p.getByTestId('ev-dia-2027-01-08').click(); await p.getByTestId('abrir-centro-Pradera Concepción').click(); const x = await p.getByTestId('centro-Pradera Concepción').innerText(); assert.match(x, /Vie 8/); assert.doesNotMatch(x, /Abierto hasta/);
   },
+  async 'con lluvia y nada techado cerca se dice cuál es el más cercano'() {
+    const { p, errores } = await abrir({ fecha: '2027-01-09T09:00:00-06:00', prefs: { paso: 3, edad: 3, zona: 'Cobán' } }); await p.getByTestId('lluvia').click();
+    await p.getByTestId('techo-lejos').waitFor(); const [id] = await picks(p); await p.getByTestId(`abrir-${id}`).click(); assert.match(await p.getByRole('dialog').innerText(), /Bajo techo/); assert.deepEqual(errores, []);
+  },
   async 'quien vive en otro departamento ve lo que tiene cerca o qué es lo más cercano'() {
     const { p, errores } = await abrir({ fecha: '2026-12-29T09:00:00-06:00', prefs: { paso: 0 } }); await p.getByTestId('elegir-zona').click(); await p.getByTestId('p-zona-deptos').click(); await p.getByTestId('p-zona-Cobán').scrollIntoViewIfNeeded(); await p.getByTestId('p-zona-Cobán').click(); await p.getByTestId('empezar').click();
     assert.match(await p.getByTestId('solo-capital').innerText(), /A menos de 25 km de Cobán tenemos 2 lugares/); assert.equal((await picks(p))[0], 'las-victorias');

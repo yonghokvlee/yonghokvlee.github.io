@@ -143,7 +143,7 @@ test('la lista de lugares nunca queda vacía, va de cerca a lejos y no repite ev
   const v = lugares(evs, { ...nadie, zona: 'Zona 10' }, '2027-02-13', 540); assert.ok(v.length > 30 && v.every((x) => x.evento.fijo)); assert.deepEqual(v.map((x) => x.lejos), v.map((x) => x.lejos!).sort((a, b) => a - b));
 });
 test('lo primero que se ve trae precio y datos de este año', () => {
-  for (let d = 0; d < 21; d++) { const f = sumar('2026-12-24', d); for (const edad of [null, 0, 2, 4, 6]) for (const zona of [null, 'Zona 1', 'Zona 10', 'Zona 21', 'Mixco']) { const x = elegir(evs, ctx({ hoy: f, fecha: f, ahora: 540, edad, zona }))[0]?.evento; assert.ok(x && !(x.publicado && diasEntre(x.publicado, f) > 365) && (x.precio !== null || x.compra), `${f} ${edad} ${zona} ${x?.id}`); } }
+  for (let d = 0; d < 21; d++) { const f = sumar('2026-12-24', d); for (const edad of [null, 0, 2, 4, 6]) for (const zona of [null, 'Zona 1', 'Zona 10', 'Zona 21', 'Mixco']) { const x = elegir(aMano(evs, zona), ctx({ hoy: f, fecha: f, ahora: 540, edad, zona }))[0]?.evento; assert.ok(x && !(x.publicado && diasEntre(x.publicado, f) > 365) && (x.precio !== null || x.compra), `${f} ${edad} ${zona} ${x?.id}`); } }
 });
 test('la lista de eventos va por fecha, sin lo que ya pasó ni los parques de siempre', () => {
   const v = porVenir(evs, nadie, '2026-12-26', 17 * 60), l = v.map((x) => x.plan.evento.id);
@@ -153,8 +153,10 @@ test('la lista de eventos va por fecha, sin lo que ya pasó ni los parques de si
 });
 test('cada centro comercial junta lo suyo y su Instagram es el mismo que trae la agenda', () => {
   const v = porCentro(evs, nadie, '2026-12-26', 540), iv = v.find((x) => x.nombre === 'Interplaza Villalobos')!;
-  assert.ok(iv.planes.length >= 9); assert.equal(v.length, CENTROS.length);
+  assert.ok(iv.planes.length >= 9); assert.equal(v.length, CENTROS.filter((x) => !x.depto).length);
   for (const x of CENTROS) if (x.instagram) assert.ok(evs.some((e) => x.en.test(e.lugar) && e.instagram === `https://www.instagram.com/${x.instagram}/`), x.nombre);
+  // Los malls de otros departamentos solo le salen a quien vive cerca.
+  const xela = porCentro(evs, { ...nadie, zona: 'Quetzaltenango' }, '2026-12-28', 600); assert.equal(xela[0].nombre, 'Pradera Xela'); assert.ok(!xela.some((x) => x.nombre === 'Pradera Zacapa')); assert.ok(!porCentro(evs, { ...nadie, zona: 'Zona 1' }, '2026-12-28', 600).some((x) => x.depto && x.nombre !== 'Pradera Chimaltenango' && x.nombre !== 'Pradera Escuintla'));
 });
 test('sin una revisión reciente no se asegura que esté abierto', () => {
   const e = de('zoo-aurora'); assert.ok(seguro(e, '2027-01-20')); assert.ok(!seguro(e, '2027-03-01')); assert.ok(!seguro({ ...e, dudoso: true }, '2027-01-20')); assert.ok(!seguro({ ...e, publicado: '2025-06-19' }, '2027-01-20'));
