@@ -21,10 +21,12 @@
     return r.desc.columns.filter((c) => c.type === "formula" && M.f[c.c]).map((c) => { const v = r.m.rows.map((f) => valor(M, c.c, (k) => val(f, k))); return { c: c.c, name: c.name, v, s: v.every((x) => x !== null) ? redondo(v.reduce((a, b) => a + b, 0)) : null }; });
   }
   const DINERO = (n) => !/^(?:price|qty|disc|weight)$/.test(concept(n) || "") && !/\b(?:prendas|piezas|unidades|cajas|yardas|metros|libras|kilos|horas|kgs?|peso)\b/i.test(n) && (concept(n) === "amount" || /\b(?:cobrado|pagado|neto|recibe)\b/i.test(n));
+  // 이름이 "Gasto", "Cobrar"처럼 낯설어도 수량에 단가를 곱하는 수식이면 돈이다
+  const porPrecio = (r, c) => { const m = /^=?\(?\$?([A-Z]{1,2})\$?\d+\*\$?([A-Z]{1,2})\$?\d+\)?$/.exec(String(r.modelo.f[c]).replace(/\s/g, "")), n = (l) => [...l].reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0); return !!m && [m[1], m[2]].some((l) => { const x = r.desc.columns.find((y) => y.c === n(l)); return x && concept(x.name) === "price"; }); };
   // 돈이 모이는 열을 고른다: 수식 열, 금액 열, 이름을 몰라도 합이 종이와 맞는 열, 한 줄짜리 쪽지는 항목들의 합
   function partes(r, t, cargos) {
     const N = r.cols.filter((c) => c.type === "number"), suma = (c, F) => { const v = F.map((f) => val(f, c.c)); return v.every((x) => x === null) ? null : redondo(v.reduce((a, b) => a + (b || 0), 0)); }, F = r.m.rows, O = r.original.filter((f) => Object.keys(f).length), con = (s) => s !== null && (igual(s, t, F.length) || !!combina(s, t, cargos, F.length));
-    const f = formulas(r).filter((x) => DINERO(x.name) && x.s !== null)[0]; if (f) return { f, cs: [], s: f.s };
+    const f = formulas(r).filter((x) => (DINERO(x.name) || porPrecio(r, x.c)) && x.s !== null)[0]; if (f) return { f, cs: [], s: f.s };
     const a = N.find((c) => concept(c.name) === "amount"), L = a ? [a, ...N.filter((c) => c !== a)] : N, o = L.find((c) => con(suma(c, O.length ? O : F))) || a; if (o) return { cs: [o.c], s: suma(o, F), debil: !con(suma(o, O.length ? O : F)) };
     if (F.length === 1 && N.length < 9) { const v = N.map((c) => val(O[0] || F[0], c.c) || 0); for (let b = 3; b < 1 << N.length; b++) { const I = N.filter((_, i) => b >> i & 1); if (I.length > 1 && igual(I.reduce((x, c) => x + v[N.indexOf(c)], 0), t)) return { cs: I.map((c) => c.c), s: redondo(I.reduce((x, c) => x + (val(F[0], c.c) || 0), 0)) }; } }
     return null;
