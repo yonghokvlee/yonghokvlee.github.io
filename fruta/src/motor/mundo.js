@@ -142,7 +142,8 @@ export function balanceo(m, c) {
   // Con ritmo, el momento justo lo marca la música; si no, los dos primeros balanceos.
   if (m.frenesi > 0) return { sag, w, amp, justo: true };
   if (m.nivel.ritmo) { const p = m.nivel.ritmo, u = (m.t + (m.fase || 0) + 0.09) % p; return { sag, w, amp, justo: u < 0.2 }; }
-  return { sag, w, amp, justo: amp > 16 && e > amp * 0.7 && (m.j.tColg || 0) < F.finZas };
+  const col = m.j.tColg || 0; if (m.nivel.id === 'r1a1' && col >= F.finZas) return { sag, w, amp, justo: col % 1 > 0.5 }; // mientras aprende, el amarillo siempre vuelve
+  return { sag, w, amp, justo: amp > 16 && e > amp * 0.7 && col < F.finZas };
 }
 
 // Trayectoria aproximada al salir volando (para la ayuda de punteria y los puntos de guía).
@@ -342,6 +343,7 @@ function perderFrutas(m, n) {
     c.suelta = true; if (!T) m.frutas--;
     m.sueltas.push({ c, fruta: c.fruta, x: j.x, y: j.y - 60, vx: (i - (n - 1) / 2) * 260 + 40, vy: -620 - i * 60, vida: 7, espera: 0.5 });
   }
+  if (!T && m.sueltas.length) ev(m, 'cayo', { x: j.x, y: j.y - 60 });
   if (m.nivel.racha) return cuentas(m, 4);
   if (m.combo > 1) ev(m, 'comboRoto', { combo: m.combo });
   m.combo = 0;

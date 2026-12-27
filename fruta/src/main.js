@@ -29,7 +29,7 @@ app.ticker.add((t) => { if (document.hidden || t.elapsedMS > 900) { lentos = vis
 const control = new Control(document.querySelector('#toque')), ui = new UI(control), juego = new Juego(app, control, ui);
 let escena = null; const cambiar = (e) => { escena?.destruir(); escena = e; };
 addEventListener('pointerdown', despertar); addEventListener('keydown', despertar);
-document.addEventListener('visibilitychange', () => { callar(document.hidden); if (document.hidden) { guardar(); if (juego.escena && !juego.pausa && !juego.fin) ui.pausa(); } });
+document.addEventListener('visibilitychange', () => { callar(document.hidden); if (document.hidden) { const m = juego.escena && juego.m; G.medio = m && !m.terminado && !m.fallo && !juego.corrida && !m.nivel.diario && !['mapa', 'secreto'].includes(m.nivel.tipo) && m.t > 3 ? m.nivel.id : null; guardar(); if (juego.escena && !juego.pausa && !juego.fin) ui.pausa(); } });
 await Promise.all([cargarBase(), prepararCabezas(datos), document.fonts.load('20px Titulo', 'aA¡'), document.fonts.load('700 20px Texto', 'aA')]);
 if (document.fonts) document.fonts.load('20px Titulo', '가').catch(() => {});
 
@@ -40,6 +40,9 @@ ui.alFinal = async () => { juego.cerrar(); ui.hudEl.innerHTML = ''; ui.limpiar()
 // La mesa de la región: `sale` recibe true si se sigue directo al próximo árbol.
 ui.verMesa = async (op, sale) => { const quien = G.animal || 'coati'; juego.cerrar(); ui.hudEl.innerHTML = ''; ui.limpiar(); tocar('mapa1'); cambiar(await Mesa.abrir(app, { ...op, animal: quien, hechos: hecho, jefe: hecho(`r${op.z}c`) })); const mesa = escena, toca = (e) => { if (!e.target.closest?.('button')) mesa.toca(e.clientX, e.clientY); }; addEventListener('pointerdown', toca); ui.pieMesa(op, (directo) => ui.telon(async () => { removeEventListener('pointerdown', toca); cambiar(null); await sale(directo); })); };
 ui.alJugar = () => {
+  // Si la aplicación se cerró a medio árbol, «Seguir» vuelve a ese árbol y lo dice.
+  const medio = G.medio; G.medio = null;
+  if (G.animal && medio) return ui.telon(async () => { cambiar(null); await juego.abrir(medio); ui.nota(L.x.medio); });
   if (G.animal) return ui.telon(async () => { cambiar(null); await juego.abrir(G.niveles.r1a1?.hecho ? `r${G.mapa || 1}m` : 'r1a1'); if (G.recado && G.mapa == G.recado[1]) ui.alLlegar(juego, G.recado, true); });
   ui.telon(async () => { let ido = false; const sigue = () => { if (ido) return; if (ui.enTelon) return setTimeout(sigue, 200); ido = true; ui.telon(elegir); }; const e = await Intro.abrir(app, sigue); cambiar(e); ui.poner('<button style="position:absolute;inset:0;width:100%" aria-label="Seguir"></button>').addEventListener('click', () => { if (e.t > 0.15) sigue(); }); });
 };

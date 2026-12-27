@@ -39,7 +39,7 @@ export class Juego {
     this.gente(); this.ambiente(); this.cuadroCara(); this.vestir();
     this.anda = null; this.perdio = 0; this.nivel = nivel; this.pausa = false; this.resto = 0; this.fin = 0; this.pasoGuia = 0; this.tGuia = 0;
     tocar(nivel.musica || (this.alternar++ % 2 ? 'arbol2' : 'arbol1'));
-    this.ui.hud(this); if (nivel.tipo !== 'mapa' && nivel.tipo !== 'secreto' && !mundo && id !== 'r1a1') corrida ? letrero(this.ui, corrida) : this.yo && (G.vistos.yo || 0) < 2 ? (G.vistos.yo = (G.vistos.yo || 0) + 1, this.ui.cartel(nombreNivel(id), L.x.contraVos, 3.2)) : this.ui.regla(nivel);
+    this.ui.hud(this); if (nivel.tipo !== 'mapa' && nivel.tipo !== 'secreto' && !mundo && id !== 'r1a1') corrida ? letrero(this.ui, corrida) : this.yo && (G.vistos.yo || 0) < 2 ? (G.vistos.yo = (G.vistos.yo || 0) + 1, this.ui.regla(nivel), this.ui.nota(L.x.contraVos)) : this.ui.regla(nivel);
     if (m.fuga.length && !mundo) this.escena.ver = { o: m.fuga[0], t: 1.7 };
     if (m.jefe && !mundo) this.escena.ver = { o: m.jefe, t: 1.9 };
     this.escena.cam.z = nivel.tipo === 'arbol' && !mundo ? 0.72 : 1; this.escena.cam.vel = 1.8;
@@ -221,7 +221,8 @@ export class Juego {
       case 'casi': son('viaje_salto', { v: 0.5, tono: 4 }); e.letrero(`${L.x.casi} +150`, v.x, v.y - 40, { tam: 26, color: 0xb8ffb0, d: 0.8 }); if (!G.vistos.casi) { G.vistos.casi = 1; this.ui.nota(L.x.verduraNo); } break;
       case 'propina': son('hoja', { v: 0.7 }); this.ui.cartel(L.x.ganado, L.x.propinaQue, 2.6); this.ui.cuenta(); break;
       case 'pedidoSi': son('pedido_si', { v: 0.8 }); this.ui.pedido(m, 1); break;
-      case 'pedidoNo': son('pedido_no', { v: 0.6 }); this.ui.pedido(m, -1); break;
+      case 'cayo': if (!G.vistos.cayo && m.cor !== 0) { G.vistos.cayo = 1; this.ui.nota(L.x.cayo); } break;
+      case 'pedidoNo': son('pedido_no', { v: 0.6 }); e.letrero(L.x.noToca, m.j.x, m.j.y - 170, { tam: 30, color: 0xff8a6a, d: 0.9 }); this.ui.pedido(m, -1); break;
       case 'corazon': if (v.n > 0) { son('pedido_si', { v: 0.8 }); e.letrero('♥', v.x, v.y - 60, { tam: 60, color: 0xff6a7a, d: 1.1 }); } else { e.letrero('−♥', v.x, v.y - 70, { tam: 54, color: 0xff6a7a, d: 1 }); this.camaraLenta(0.35, 0.3); if (!G.vistos.cor && !this.corrida && m.cor) { G.vistos.cor = 1; this.ui.nota(cuida()); } } break;
       case 'ultimoSalto': son('secreto', { v: 0.9, tono: -5 }); son(`voz_${animal}_uy`, { v: 0.9 }); this.camaraLenta(0.3, 1.1); e.cam.golpe = 1; e.cam.tz = 0.86; e.cam.vel = 5; e.estallido('estrella', v.x, v.y - 40, 22, 620, { color: 0xff6a7a, d: 0.9, roce: 1.4 }); break;
       case 'salva': son('zas', { v: 0.8, tono: v.n * 3 }); this.camaraLenta(0.45, 0.25); break;

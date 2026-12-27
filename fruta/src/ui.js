@@ -22,6 +22,8 @@ const PAUSA = svg('<path d="M7 5v14M17 5v14"/>', 5), LIBRO = svg('<path d="M4 5.
   MAPA = svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>'), CALEN = svg('<path d="M4 7h16v13H4zM4 11h16M8 4v4M16 4v4"/><path d="M9 15.500l2 2 4-3.500"/>'), GORRO = svg('<path d="M3 17c4 2.500 14 2.500 18 0M6 16c0-7 2-10 6-10s6 3 6 10"/>'), CANDADO = svg('<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3"/>');
 // El vaso de jugo: se llena con cada fruta; lleno, viene el frenesí.
 const VASO = `<svg class="vaso" viewBox="0 0 44 56"><defs><clipPath id="vaso"><path d="M6 14h32l-4 36q-.6 4-4.600 4H14.600Q10.600 54 10 50z"/></clipPath></defs><path d="M27 15L33 2l7 1" fill="none" stroke="#4a2618" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 15L33 2l7 1" fill="none" stroke="#ff8ac0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 14h32l-4 36q-.6 4-4.600 4H14.600Q10.600 54 10 50z" fill="#fff4dc" fill-opacity=".45"/><g clip-path="url(#vaso)"><path class="jugo" d="M-20 14q8-5 16 0t16 0 16 0 16 0 16 0v50H-20z" fill="#ff9a2e"/></g><path d="M6 14h32l-4 36q-.6 4-4.600 4H14.600Q10.600 54 10 50z" fill="none" stroke="#4a2618" stroke-width="4" stroke-linejoin="round"/><path d="M13 22l1.500 14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg>`;
+// La regla de las cajas nombra la fruta pesada que hay en ese árbol.
+const reglaDe = (n) => (n.colgantes.some((c) => c.fruta === 'coco') ? L.reglas.cajas : L.x.cajasSandia);
 const num = (n) => n.toLocaleString(cod === 'es' ? 'es-GT' : cod), reloj = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
 // Cabeza con cara feliz, para botones y tablas
@@ -94,9 +96,9 @@ export class UI {
   // Letrero corto del principio: cómo se llama el árbol y qué tiene de raro.
   cartel(t, d = '', seg = 2.6) { if (this.avisando && !this.juego?.m?.terminado) { this.av.innerHTML = ''; this.avisando = false; this.vivos = (this.vivos || []).filter((o) => o.e !== this.av); } $('.cartel', this.hudEl)?.remove(); this.hudEl.insertAdjacentHTML('beforeend', `<div class="cartel" style="--d:${seg}s"><div class="t">${t}</div>${d ? `<p>${d}</p>` : ''}</div>`); const e = this.hudEl.lastElementChild; setTimeout(() => e.remove(), seg * 1000); this.tCartel = seg; this.eCartel = e; }
   regla(n) {
-    if (n.ladoB) { const o = L.reglas[n.modo]; return this.cartel(`${nombreNivel(n.id)}`, `${L.x.ladoB}: ${L.x.ladoR[n.ladoB]}${typeof o === 'string' ? '. ' + o : ''}`, 2.8); }
-    if (n.diario) { const o = L.reglas[n.modo]; return this.cartel(nombreNivel(n.id), (typeof o === 'function' ? o(n.vuelos) : o ? o + '. ' : '') + L.x.hoyR[n.diario], 2.8); }
-    const R = L.reglas, d = n.objetivo === 'jefe' ? SF.comoJefe(n.region) || R.jefe : n.tipo === 'fuga' ? (n.region === 7 ? R.fugaTren : R.fuga) : n.viaje ? (n.viaje.modo === 'vuela' ? R.viajeVuela : R.viajeSalta) : n.modo === 'vuelos' ? R.vuelos(n.vuelos) : R[n.modo + (n.giro ? '2' : '')] || R[n.modo] || (n.tipo === 'arbol' ? R.normal : ''); this.cartel((n.reto ? `${R.reto}: ` : '') + nombreNivel(n.id), d, n.objetivo === 'jefe' ? 4 : d ? 2.6 : 1.6);
+    if (n.ladoB) { const o = n.modo === 'cajas' ? reglaDe(n) : L.reglas[n.modo]; return this.cartel(`${nombreNivel(n.id)}`, `${L.x.ladoB}: ${L.x.ladoR[n.ladoB]}${typeof o === 'string' ? '. ' + o : ''}`, 2.8); }
+    if (n.diario) { const o = n.modo === 'cajas' ? reglaDe(n) : L.reglas[n.modo]; return this.cartel(nombreNivel(n.id), (typeof o === 'function' ? o(n.vuelos) : o ? o + '. ' : '') + L.x.hoyR[n.diario], 2.8); }
+    const R = L.reglas, d = n.objetivo === 'jefe' ? SF.comoJefe(n.region) || R.jefe : n.tipo === 'fuga' ? (n.region === 7 ? R.fugaTren : R.fuga) : n.viaje ? (n.viaje.modo === 'vuela' ? R.viajeVuela : R.viajeSalta) : n.modo === 'vuelos' ? R.vuelos(n.vuelos) : n.modo === 'cajas' ? reglaDe(n) : R[n.modo + (n.giro ? '2' : '')] || R[n.modo] || (n.tipo === 'arbol' ? R.normal : ''); this.cartel((n.reto ? `${R.reto}: ` : '') + nombreNivel(n.id), d, n.objetivo === 'jefe' ? 4 : d ? 2.6 : 1.6);
   }
   // Diez segundos de propina: un anillo que se vacía, para que se entienda cuándo y por qué termina el árbol.
   cuenta() { this.hudEl.insertAdjacentHTML('beforeend', `<div class="aro10"><img src="${img('frutas/banana')}" alt=""><b></b></div>`); this.kEl = this.hudEl.lastElementChild; this.vK = 0; }
@@ -135,7 +137,7 @@ export class UI {
     if (m.jefe) { // si pasa un rato sin acertarle al jefe, se dice cómo
       if (this.jV !== m.jefe.vidas || this.jM !== m) { this.jV = m.jefe.vidas; this.jM = m; this.jT = 0; } this.jT += dt; const como = SF.comoJefe(m.nivel.region);
       return this.decir(como && this.jT > 9 && this.jT % 14 > 9 && this.jT < 60 ? como : ''); }
-    if (this.modo === 'cajas' && !V.cajas) { if (m.bloques.some((b) => b.fragil && b.roto)) { V.cajas = 1; guardar(); } else return this.decir(j.estado === 'colgado' && !j.colg.tomado ? '' : L.reglas.cajas); }
+    if (this.modo === 'cajas' && !V.cajas) { if (m.bloques.some((b) => b.fragil && b.roto)) { V.cajas = 1; guardar(); } else return this.decir(j.estado === 'colgado' && !j.colg.tomado ? '' : reglaDe(m.nivel)); }
     if (id === 'r1a1' && !V.casi && m.frutas >= 3 && j.estado === 'colgado' && m.colg.some((c) => c.clase === 'verdura' && Math.hypot(c.x - j.x, c.y - j.y) < 420)) { V.casi = 1; this.nota(L.x.verduraNo); }
     if (j.estado === 'colgado' && Math.abs(ent.x) > 0.4 && (this.tI = (this.tI || 0) + dt) > 0.25) V.inclina = 1; // ya sabe apuntar
     if (id === 'r1a1' && !V.guia) {
