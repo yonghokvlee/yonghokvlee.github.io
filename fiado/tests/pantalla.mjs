@@ -206,7 +206,7 @@ for (const i of ['es', 'en', 'ko']) { const c = await b.newContext({ viewport: {
 { const p = await sesion({ nuevo: true, t: '2026-12-10T10:00:00-06:00' }); await p.click('[data-a=pasar]'); await p.fill('[data-l="0"][data-c=n]', 'Doña Marta'); await p.fill('[data-l="0"][data-c=q]', '45'); await p.click('[data-a=agregar]'); await pausa(p);
   // Cerrar la pregunta vale como "No sé": lo que se tocó agregar queda agregado, y se puede deshacer
   for (const sale of [q => q.click('[data-a=cerrar]'), q => q.goBack()]) { const q = await sesion({ nuevo: true, t: '2026-12-10T10:00:00-06:00' }); await q.click('[data-a=pasar]'); await q.fill('[data-l="0"][data-c=n]', 'Beto'); await q.fill('[data-l="0"][data-c=q]', '45'); await q.click('[data-a=agregar]'); await pausa(q); await sale(q); await pausa(q); await pausa(q); assert.equal(await saldo(q), 'Q45'); await q.close(); }
-  await p.click('[data-a=agregar]'); await p.click('[data-a=paganT][data-i=quincena]'); await pausa(p); assert.equal(await saldo(p), 'Q45'); assert.equal(await p.locator('.cobra').count(), 0);
+  await p.click('[data-a=paganT][data-i=quincena]'); await pausa(p); assert.equal(await saldo(p), 'Q45'); assert.equal(await p.locator('.cobra').count(), 0);
   await p.clock.setFixedTime(new Date('2026-12-15T10:00:00-06:00')); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await pausa(p); assert.match(await p.textContent('.cobra'), /Doña Marta/); }
 // 19. Buscar otra cosa por letras, precio de una sola vez y lo que quedó a medias
 { const p = await sesion(), T = () => p.textContent('.pliego'), U = () => p.evaluate(() => JSON.parse(localStorage.apuntemelo)), marca = async s => { for (const k of s) await p.click(`[data-a=tec][data-i="${k}"]`); };
