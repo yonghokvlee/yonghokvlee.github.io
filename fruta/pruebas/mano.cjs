@@ -17,7 +17,7 @@ const [, , URL_, PORT, DIR, MOV, IDIOMA] = process.argv; fs.mkdirSync(DIR, { rec
   const avanza = async (s) => { if (await p.evaluate(() => typeof reloj === 'undefined').catch(() => true)) { await p.waitForSelector('body[data-listo]', { timeout: 60000 }); await p.evaluate(() => { app.ticker.stop(); window.reloj = performance.now(); }); } return corre(s); };
   const corre = (s) => p.evaluate(async (s) => { const n = Math.max(1, Math.round(s * 60)); for (let i = 0; i < n; i++) { reloj += 1000 / 60; if (i < n - 1) app.renderer.render = () => {}; else delete app.renderer.render; app.ticker.update(reloj); if (i % 6 === 5) await new Promise((r) => setTimeout(r, 0)); } }, s);
   const toca = (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...dedos].map(([id, q]) => ({ id, x: q[0], y: q[1] })) });
-  const pon = async (id, q) => { const habia = dedos.has(id); if (!q) { if (habia) { dedos.delete(id); await toca('touchEnd'); } return; } dedos.set(id, q); await toca(habia ? 'touchMove' : 'touchStart'); };
+  const pon = async (id, q) => { const habia = dedos.has(id); if (!q) { if (habia) { const d = dedos.get(id); dedos.delete(id); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: dedos.size ? [{ id, x: d[0], y: d[1] }] : [] }); } return; } /* touchEnd lleva el dedo que se levanta, no los que quedan */ dedos.set(id, q); await toca(habia ? 'touchMove' : 'touchStart'); };
   const abrir = async (h) => { await p.goto(URL_ + '#prueba'); if (h) await p.reload(); await listo(); };
   await abrir();
   const haz = async (o, tira) => {

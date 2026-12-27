@@ -190,6 +190,7 @@ export class Escena {
   }
   estallido(tex, x, y, n, v, o) { for (let i = 0; i < n; i++) { const a = o.dir !== undefined ? o.dir + (Math.random() - 0.5) * (o.abre || 1.4) : Math.random() * 6.28, k = v * (0.45 + Math.random() * 0.75); this.chispa(tex, x, y, { ...o, vx: Math.cos(a) * k, vy: Math.sin(a) * k, rot: tex === 'raya' ? a : Math.random() * 6, giro: tex === 'raya' ? 0 : (Math.random() - 0.5) * 12, e0: (o.e0 ?? 1) * (0.6 + Math.random() * 0.7) }); } }
   letrero(txt, x, y, { tam = 34, color = 0xffffff, d = 0.8, borde = 0x4a2618, ancho = 0 } = {}) {
+    if (this.callado) return; // ya salió el letrero del final: nada encima
     const t = new Text({ text: txt, style: { fontFamily: this.op.letra || 'Titulo', fontSize: tam, fill: color, stroke: { color: borde, width: tam * 0.2, join: 'round' }, align: 'center', wordWrap: !!ancho, wordWrapWidth: ancho || 100, lineHeight: tam * 1.05 }, resolution: 2 });
     const mitad = this.vw / Math.max(this.cam.z, this.cam.tz) / 2 - t.width * 0.56 - 12; if (mitad < 0) t.scale.set((this.vw / Math.max(this.cam.z, this.cam.tz) - 40) / (t.width * 1.12)); x = mitad > 0 ? Math.max(this.cam.x - mitad, Math.min(this.cam.x + mitad, x)) : this.cam.x;
     for (let i = 0; i < 6 && this.textos.some((q) => q.vida < q.d * 0.8 && Math.abs(q.t.x - x) < (q.t.width + t.width) / 2 && Math.abs(q.t.y - y) < (q.t.height + t.height) * 0.42); i++) y -= tam * 0.9; // dos letreros no se enciman
