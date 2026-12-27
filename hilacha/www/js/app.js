@@ -78,15 +78,16 @@ const paletaDe = (i) => PALETAS[(i * 3 + Math.floor(i / 8)) % 8];
 
 /** Tres agujas por nivel desde el segundo capítulo. Cada mal jalón quiebra una; sin agujas, el enredo vuelve a empezar. */
 const AGUJAS = 3, conAgujas = () => !J.loca && (J.idx === null ? J.dia < 1000 : J.idx >= 6);
-function nuevo(nivel, { idx = null, dia = null, jalados = [], fallos = 0, limpio = true, entrada = true, loca = null } = {}) {
+let naceN = 0;
+function nuevo(nivel, { idx = null, dia = null, jalados = [], fallos = 0, limpio = true, entrada = true, loca = null, ocu = null } = {}) {
   const n = preparar(nivel), est = estudiar(n), pide = loca ? 0 : nivel.m || Math.min(4, tope(n, est)); jalados = [...jalados];
   while (pide && jalados.length && Math.max(0, ...golpes(n, jalados)) < pide && !camino(n, est, jalados, pide)) jalados.pop();
   const sem = loca ? 700 + loca.tableros * 7 : idx ?? dia + 400, pal = paletaDe(sem);
   const pos = reposo(n, jalados);
   J = { n, idx, dia, loca, van: enMarcha(n, jalados), gata: nivel.g ? { t: 0, ida: salidos(n, reposo(n, jalados)) >= nivel.g[2] ? 9 : 0 } : null, est, jal: jalados, pos, vis: [...pos], vel: n.hilos.map(() => 0), pal, prenda: prendaDe(sem), ranuras: Array(carretesDe(n, pos)).fill(null), limpio, golpes: 0, fallos,
     marcas: {}, tiron: {}, pelusas: [], combo: null, corre: {}, vuelos: [], cosido: {}, chispas: [], textos: [], cadena: 0, mejorCadena: 0, fin: 0, entrada: entrada && !quieto ? 0 : null, puntos: n.hilos.map((h) => h.pts), giro: {}, brillo: {}, sugerido: null, toques: 0, atascos: 0 };
-  J.meta = pide; J.vale = {}; J.sube = {}; valorar(); J.mejorCadena = Math.max(0, ...golpes(n, jalados)); J.deGolpe = {}; J.logro = J.mejorCadena >= J.meta ? 1 : 0; J.hecho = !!J.logro;
-  J.oculto = {}; if (idx !== null) for (const i of ocultosDe(n, idx)) if (!jalados.includes(i) && tapado(n, i, pos)) J.oculto[i] = true;
+  J.nace = ++naceN; J.meta = pide; J.vale = {}; J.sube = {}; valorar(); J.mejorCadena = Math.max(0, ...golpes(n, jalados)); J.deGolpe = {}; J.logro = J.mejorCadena >= J.meta ? 1 : 0; J.hecho = !!J.logro;
+  J.oculto = {}; if (idx !== null) for (const i of ocultosDe(n, idx)) if (!jalados.includes(i) && tapado(n, i, pos) && (!ocu || ocu.includes(i))) J.oculto[i] = true;
   J.cortes = n.tijera ? sitios(n, [n.tijera[1]])[0] : null;
   J.oro = idx !== null && !jalados.length ? doradoDe(n, idx, J.est) : null;
   S.ambiente(D.estilo, ambienteDe(idx !== null ? idx : D.niv));
@@ -142,7 +143,7 @@ function jalar(i, solo = false) {
   if (!mal && !solo && !J.hecho && J.idx > 7 && conNumeros() && !guiaEst() && J.maxVale > 1 && !D.vistos.equis) { D.vistos.equis = 1; guardar(); avisar(t('equis', { k: J.maxVale, n: J.meta }), 6500); }
   if (seguia > 1 && !J.pos.every((v, k) => v >= n.hilos[k].largo)) { const queda = J.plan.slice(1); J.paso = (J.paso || 0) + 1; mostrarPista(true); if (J.plan) { const m = J.llega ? J.plan.length : queda.length; J.plan = J.plan.slice(0, m); J.sit = J.sit.slice(0, m); } }
 }
-function guardarCurso() { if (J.loca) return; if (J.dia === null && J.idx !== D.niv) return; D[J.dia !== null ? 'cursoDia' : 'curso'] = J.fin ? null : { v: 5, idx: J.idx, dia: J.dia, jal: J.jal, limpio: J.limpio, fallos: J.fallos, antes: J.antes || undefined }; guardar(); }
+function guardarCurso() { if (J.loca) return; if (J.dia === null && J.idx !== D.niv) return; D[J.dia !== null ? 'cursoDia' : 'curso'] = J.fin ? null : { v: 5, idx: J.idx, dia: J.dia, jal: J.jal, limpio: J.limpio, fallos: J.fallos, antes: J.antes || undefined, est: J.falla?.ultimo !== undefined || (J.sugerido !== null && J.llega) || undefined, ocu: Object.keys(J.oculto).map(Number) }; guardar(); }
 
 function regresar(jal) {
   if (J.oro !== null && !jal.includes(J.oro)) J.oroRoto = J.oroOk = false; // deshacer da otra oportunidad
@@ -171,14 +172,14 @@ function devolver() {
   // Si en los primeros niveles se traba dos veces, la pista se ofrece sola.
   if ((J.malas = (J.malas || 0) + 1) > 1 && J.idx !== null && J.idx < 10) { J.ofrecida = true; setTimeout(() => $('#pis')?.parentElement.classList.add('late'), 60); }
   if (cuenta) { const p = punto(n.hilos[i], J.vis[i]); J.textos.push({ x: Math.max(70, Math.min(ANCHO - 70, p[0])), y: p[1], t: 0, s: t('menosAguja') }); }
-  avisar(t(primera ? 'agu1' : sin ? 'pierdeCar' : debajo.length && solos > 1 && solos < J.meta ? 'pierdeFalta' : debajo.length && solos === 1 ? 'pierdeUno' : debajo.length ? 'pierdeBajo' : solos ? 'pierdeSolo' : 'perdida', { n: J.meta, k: solos, c }) + (cuenta && J.fallos === AGUJAS - 1 ? ` <b>${t('ultimaAguja')}</b>` : '')); if (cuenta) quebrar(1); // el porqué se queda hasta el siguiente toque
+  avisar(t(primera ? 'agu1' : sin ? (n.par[i] !== undefined ? 'pierdeMono' : 'pierdeCar') : debajo.length && solos > 1 && solos < J.meta ? 'pierdeFalta' : debajo.length && solos === 1 ? 'pierdeUno' : debajo.length ? 'pierdeBajo' : solos ? 'pierdeSolo' : 'perdida', { n: J.meta, k: solos, c }) + (cuenta && J.fallos === AGUJAS - 1 ? ` <b>${t('ultimaAguja')}</b>` : '')); if (cuenta) quebrar(1); // el porqué se queda hasta el siguiente toque
   if (sin) J.tiembla = 1;
 }
 /** La pista enseña los toques que siguen, numerados, y explica el primero. */
 function darPista() {
   if (J) J.paso = 0;
   if (J.fin || J.entrada !== null || J.perdida) return;
-  S.suelta(4); mostrarPista();
+  S.suelta(4); mostrarPista(); guardarCurso();
 }
 function mostrarPista(sigue = false) {
   const via = J.meta && !J.hecho ? camino(J.n, J.est, J.jal, J.meta) : null, i = via ? via[0] : pista(J.n, J.est, J.jal); if (i === null) { J.sugerido = null; return; }
@@ -279,7 +280,7 @@ const conNumeros = () => J.idx !== null ? J.idx > 0 && J.idx < 10 : J.dia >= 100
 /** La meta en palabras y con un botón por hilo: se van llenando con los que ya esperan. */
 function pintarMeta() {
   if (!J.meta || J.fin || J.idx === 0) return; const u = J.logroT ?? 1; if (u < 1) { J.logroT = Math.min(1, u + 0.03); sucio = true; }
-  const px = W < 350 ? 17 : 20; let txt; const van = J.logro || J.golpeT < 2 ? J.meta : J.jal.length ? Math.min(J.meta, J.maxVale) : 0; txt = van && !J.logro && J.golpeT === undefined ? t(J.mas === 1 && J.sugerido === null ? 'mas1' : J.mas === 2 ? 'mas2' : van === J.meta ? (guiaEst() ? 'masE' : 'mas0') : quedan() ? 'junta' : 'junta1', { k: quedan() + 1, n: J.meta }) : t(guiaEst() && !J.logro && J.golpeT === undefined ? 'metaE' : 'meta', { n: J.meta }); const extra = J.n.nivel.b > J.meta && J.idx !== null && J.idx > 10 && J.idx === D.niv ? 1 : 0; const lleva = J.jal.length ? llenos() : 0, hechos = J.jal.length - (J.perdida ? 1 : 0), cam = !J.logro && !J.hecho && J.golpeT === undefined && hechos + quedan() > 0 && hechos + quedan() <= 13, T = cam ? hechos + quedan() : 0, N = cam ? T + 1 : J.meta; /* un botón por jalón, desde el principio: lleno el hecho, vacío el que falta y la estrella al final */ const hay = cam ? T - quedan() : van === J.meta ? van : lleva; if (hay !== J.vanAntes) { J.vanT = hay > (J.vanAntes || 0) ? reloj : 0; J.vanDe = J.vanAntes || 0; J.vanAntes = hay; } const salta = quieto || !J.vanT ? 1 : Math.min(1, (reloj - J.vanT) / 0.35); if (salta < 1) sucio = true; g.font = `700 ${px}px Bola`;
+  const px = W < 350 ? 17 : 20; let txt; const van = J.logro || J.golpeT < 2 ? J.meta : J.jal.length ? Math.min(J.meta, J.maxVale) : 0; txt = van && !J.logro && J.golpeT === undefined ? t(J.mas === 1 && J.sugerido === null ? 'mas1' : J.mas === 2 ? 'mas2' : van === J.meta ? (guiaEst() ? 'masE' : 'mas0') : guiaEst() ? 'metaE' : quedan() ? 'junta' : 'junta1', { k: quedan() + 1, n: J.meta }) : t(guiaEst() && !J.logro && J.golpeT === undefined ? 'metaE' : 'meta', { n: J.meta }); const extra = J.n.nivel.b > J.meta && J.idx !== null && J.idx > 10 && J.idx === D.niv ? 1 : 0; const lleva = J.jal.length ? llenos() : 0, hechos = J.jal.length - (J.perdida ? 1 : 0), cam = !J.logro && !J.hecho && J.golpeT === undefined && hechos + quedan() > 0 && hechos + quedan() <= 13, T = cam ? hechos + quedan() : 0, N = cam ? T + 1 : J.meta; /* un botón por jalón, desde el principio: lleno el hecho, vacío el que falta y la estrella al final */ const hay = cam ? T - quedan() : van === J.meta ? van : lleva; if (hay !== J.vanAntes) { J.vanT = hay > (J.vanAntes || 0) ? reloj : 0; J.vanDe = J.vanAntes || 0; J.vanAntes = hay; } const salta = quieto || !J.vanT ? 1 : Math.min(1, (reloj - J.vanT) / 0.35); if (salta < 1) sucio = true; g.font = `700 ${px}px Bola`;
   if (van === J.meta && !J.logro && g.measureText(txt).width + (J.meta + extra * 1.7) * 14 > W - 34) txt = t('mas0c', { n: J.meta }); // con metas largas, menos letra y más botones
   const a = g.measureText(txt).width, paso = Math.min(18, (W - 34 - a) / (N + extra * 1.7)), r = paso * 0.36, w = a + 14 + (N + extra * 1.7) * paso, x = -w / 2; g.save(); g.translate(W / 2, mesaY() - 17); const e = 1 + (u < 1 ? Math.sin(u * Math.PI) * Math.min(0.25, Math.max(0, (W - 16) / w - 1)) : 0); g.scale(e, e);
   g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = J.logro ? '#C2366B' : '#4b2f5c'; g.fillText(txt, x, 1);
@@ -706,9 +707,16 @@ function mirar(i) {
 function soltar(e) { const p = apunta; apunta = null; if (!p) return; clearTimeout(p.t); if (!J) return; const larga = J.mira && !(e && e.timeStamp - p.de < 240); J.mira = null; sucio = true; if (larga) return; // en un teléfono lento manda lo que duró el toque, no el reloj
   if (e && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 26 && escena === 'juego' && !J.fin && !J.perdida) jalar(p.h); }
 addEventListener('pointercancel', () => soltar());
+/* Un segundo toque muy seguido no debe caer en lo que acaba de aparecer: la vista nueva espera un momento. */
+let vista = '', vistaT = -9999;
+const claveVista = () => [escena, J?.nace || 0, J?.fin ? 1 : 0, hoja?.className || '', $('h2', hoja || capa)?.textContent || ''].join();
+new MutationObserver(() => { const k = claveVista(); if (k !== vista) { vista = k; vistaT = performance.now(); } }).observe(document.body, { childList: true, subtree: true });
+const recien = () => performance.now() - vistaT < 350 && !window.hebra.mano;
+addEventListener('click', (e) => { if (e.isTrusted && e.detail && recien()) { e.stopPropagation(); e.preventDefault(); } }, true);
 tela.addEventListener('pointerdown', (e) => {
   S.despertar(); baja = [e.clientX, e.clientY];
   if (escena === 'inicio') { if (!titulo?.punta) return; if (Math.hypot(e.clientX - titulo.punta[0], e.clientY - titulo.punta[1]) < 90) { titulo.arr = baja; sucio = true; } else if (titulo.nueva && titulo.u < CUENTO.fin) { titulo.u = CUENTO.fin; capa.classList.add('ya'); sucio = true; } return; }
+  if (recien()) return;
   if (J.entrada !== null) { J.vis = [...J.pos]; J.entrada = null; alEntrar(); }
   if (J.fin && J.tapado && J.meneo > 0.4) { destapar(); sucio = true; return; } // quien tiene prisa toca y salen los botones
   if (J.fin || J.perdida || (J.falla && performance.now() - J.falla.de < 600)) return; // un toque de más no quiebra otra aguja
@@ -947,10 +955,12 @@ async function compartir() {
 }
 async function seguirJugando() {
   const c = D.curso, i = D.niv, sigue = c && c.idx === i; let nv = nudoDe(i);
-  nuevo(nv, { idx: i, ...(sigue ? { jalados: c.jal, limpio: c.limpio, fallos: c.fallos || 0 } : {}) });
+  nuevo(nv, { idx: i, ...(sigue ? { jalados: c.jal, limpio: c.limpio, fallos: c.fallos || 0, ocu: c.ocu } : {}) }); if (sigue && c.est) verUltimo();
   if (sigue) recuperable(c);
 }
 /** Lo que se quitó con «empezar de nuevo» se puede recuperar aunque se haya cerrado la app. */
+/** Vuelve a marcar el que va de último, si estaba a la vista al salir. */
+const verUltimo = () => { const v = J.meta && !J.hecho && J.jal.length ? camino(J.n, J.est, J.jal, J.meta) : null; if (v && v.length > 1 && !guiaEst()) J.falla = { mal: null, van: [], ultimo: v[v.length - 1], t: 0, bajo: [], de: 0 }; };
 const recuperable = (c) => { if (c.antes && !J.jal.length) { J.antes = c.antes; guardarCurso(); pintarHud(); } };
 /** Las primeras visitas son suaves: nudos de la campaña vistos en un espejo. */
 const SUAVES = [4, 6, 5, 8];
