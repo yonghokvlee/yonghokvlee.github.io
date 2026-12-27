@@ -317,8 +317,8 @@ function cosechar(m, c, justo) {
 // si no hay ninguna a mano, la ramita lo suelta y baja al suelo.
 function repite(m, entrada) {
   const c = m.j.colg; if (c !== m.ramita) { m.ramita = c; m.mismo = 0; m.evita = []; } else m.mismo = (m.mismo || 0) + 1;
-  c.visto = (c.visto || 0) + 1; if (!c.tomado || (m.mismo < 1 && c.visto < 3) || Math.abs(entrada.x) > 0.15 || m.frenesi > 0 || m.ultima || m.salva || m.jefe) return null;
-  const t = tiroFrenesi(m, entrada, true); if (t) m.evita.push(t.c); else c.reposo = true; return t; // si ya se intentó y algo estorba, prueba con otra
+  c.visto = (c.visto || 0) + 1; if (!c.tomado || (m.mismo < 1 && c.visto < 3) || (Math.abs(entrada.x) > 0.15 && (m.nivel.region !== 1 || m.mismo < 1)) || m.frenesi > 0 || m.ultima || m.salva || m.jefe) return null;
+  const t = tiroFrenesi(m, entrada, true); if (t) m.evita.push(t.c); else if (Math.abs(entrada.x) <= 0.15) c.reposo = true; return t; // si ya se intentó y algo estorba, prueba con otra
 }
 
 function salirVolando(m, entrada, tiro = null) {
@@ -718,12 +718,13 @@ function moverSueltas(m, dt) {
     o.vida -= dt; o.vy += 2300 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.giro += o.vx * dt * 0.03;
     for (const b of m.bloques) {
       if (b.roto || o.x < b.x - 24 || o.x > b.x + b.w + 24 || o.y < b.y - 6 || o.y > b.y + b.h + 24) continue;
-      if (b.fragil) { b.roto = true; m.puntos += 200; ev(m, 'rompe', { b }); if (m.nivel.objetivo === 'cajas' && m.bloques.every((q) => !q.fragil || q.roto)) terminar(m); }
+      if (b.fragil) { b.roto = o.dio = true; m.puntos += 200; ev(m, 'rompe', { b }); if (m.nivel.objetivo === 'cajas' && m.bloques.every((q) => !q.fragil || q.roto)) terminar(m); }
       if (b.golpeable && !o.uso) { o.uso = true; b.golpes = (b.golpes || 0) + 1; ev(m, 'toc', { b, n: b.golpes }); if (b.golpes === 3) ev(m, 'secreto', { cual: b.golpeable }); }
     }
     for (const a of m.andantes) if (!a.aturdido && Math.hypot(a.x - o.x, a.y - 35 - o.y) < 55) { a.aturdido = 4; m.puntos += 300; ev(m, 'cocazo', { a }); }
     const s = piso(o, dt);
     if (s) {
+      if (!o.dio && !o.golpes && m.nivel.objetivo === 'cajas') ev(m, 'cocoNada', {});
       if (o.vy > 300) { ev(m, 'cocoBota', { x: o.x, y: o.y, v: o.vy }); if (s.flex) s.vh += o.vy * 0.4; o.golpes++; }
       o.vy = -Math.abs(o.vy) * 0.46; if (o.vy > -80) o.vy = 0;
       if (Math.abs(o.vx) < 60) o.vx = (o.vx < 0 ? -1 : 1) * 60;

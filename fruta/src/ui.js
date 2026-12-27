@@ -1,5 +1,5 @@
 // Menús y marcadores en HTML, encima del lienzo.
-import { guardable } from './motor/mundo.js';
+import { balanceo, guardable } from './motor/mundo.js';
 import { toque } from './toque.js';
 import { turno } from './motor/mundo.js';
 import { L, cod, ponerIdioma, IDIOMAS, NOMBRE, nombreNivel } from './textos.js';
@@ -148,7 +148,7 @@ export class UI {
     if (id === 'r1a1' && !V.casi && m.frutas >= 3 && j.estado === 'colgado' && m.colg.some((c) => c.clase === 'verdura' && Math.hypot(c.x - j.x, c.y - j.y) < 420)) { V.casi = 1; this.nota(L.x.verduraNo); }
     if (j.estado === 'colgado' && Math.abs(ent.x) > 0.4 && (this.tI = (this.tI || 0) + dt) > 0.25) V.inclina = 1; // ya sabe apuntar
     if (id === 'r1a1' && !V.guia) {
-      if (j.estado === 'colgado' && !j.colg.tomado) { if (m.frutas < 2) return this.decir(g.suelta, 'd'); if (m.frutas >= 5 && !V.inclina && j.tColg > 0.5) { return this.decir(g.inclina, 'i'); } return this.decir(''); }
+      if (j.estado === 'colgado' && !j.colg.tomado) { if (m.frutas < 3) { this.decir(g.suelta, 'd'); const d = $('.mano.der', this.hudEl), ya = balanceo(m, j.colg).justo; d?.classList.toggle('ya', ya); d?.classList.toggle('aun', !ya); return; } if (m.frutas >= 5 && !V.inclina && j.tColg > 0.5) { return this.decir(g.inclina, 'i'); } return this.decir(''); }
       if (m.frutas >= 8) { V.guia = 1; guardar(); }
       if (m.frutas === 0) { if (j.estado === 'aire' && !this.volaba) this.nSalta = (this.nSalta || 0) + 1; this.volaba = j.estado === 'aire'; const x = m.colg.filter((c) => c.clase === 'fruta').sort((a, b) => Math.abs(a.x - j.x) + Math.abs(a.y - j.y) - Math.abs(b.x - j.x) - Math.abs(b.y - j.y))[0]?.x || 300; if (Math.abs(ent.x) > 0.4) this.anduvo = true; if (this.nSalta > 1 && this.anduvo && Math.abs(j.x - x) > 60) return this.decir(L.x.haciaBanana, 'id'); if (Math.abs(j.x - x) < 60) V.camina = 1; const cerca = V.camina; return this.decir(cerca ? g.salta : g.mueve, cerca ? 'd' : 'i'); }
       return this.decir('');
