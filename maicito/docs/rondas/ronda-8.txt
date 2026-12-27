@@ -1,0 +1,51 @@
+Ronda 8: 36 personas, 11 min de reloj, 154 min de uso | promedio 98.3, mínimo 91
+sonido 20.0/20, fácil 9.7/10, ajá 10.0/10, atractivo 9.8/10, tiempo 10.0/10, volver 9.7/10, divertido 19.0/20, acabado 10.0/10
+cartas 2320, no oídas 0 | feria: 291 s por persona, sin ganar nada 0 de 14
+
+ 91  Prof. Óscar (carton, es) 52 s {"sonido":20,"facil":6.7,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":14,"acabado":10}
+     la primera carta tardó 29.9 s
+ 91  Marta y sus nietos (carton, es) 61 s {"sonido":20,"facil":6.7,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":14,"acabado":10}
+     la primera carta tardó 34.3 s
+ 91  Glenda, sin cartones (carton, es) 31 s {"sonido":20,"facil":6.7,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":14,"acabado":10}
+     la primera carta tardó 21.1 s
+ 92  Karla, tía fiestera (canta, es) 231 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":12,"acabado":10}
+     casi nadie quedó a una: sin emoción
+ 94  Heidy (carton, es) 12 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":14,"acabado":10}
+ 96  Diego (feria, es) 231 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":16,"acabado":10}
+     ganó 9 de 9: demasiado fácil
+ 97  Jihoon (feria, ko) 303 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":7.3,"divertido":20,"acabado":10}
+     faltan razones para volver
+ 97  Don Tono, guardián (feria, es) 314 s {"sonido":20,"facil":10,"aja":10,"atractivo":6.7,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+     nunca «de volada»
+ 97  Michael (feria, en) 317 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":7.3,"divertido":20,"acabado":10}
+     faltan razones para volver
+ 97  Doña Elvira (feria, es) 359 s {"sonido":20,"facil":10,"aja":10,"atractivo":6.7,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+     nunca «de volada»
+ 97  Ashley (feria, en) 257 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":7.3,"divertido":20,"acabado":10}
+     faltan razones para volver
+ 97  Minji (feria, ko) 278 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":7.3,"divertido":20,"acabado":10}
+     faltan razones para volver
+100  Parroquia San José (canta, es) 138 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Hogar de abuelos (canta, es) 160 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Bob, retired (canta, en) 197 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Padre Julio (canta, es) 283 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Don Beto, tienda (canta, es) 284 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Sofía (feria, es) 285 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Marvin, taxista (feria, es) 286 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Seño Mirna, maestra (canta, es) 251 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Sra. Kim (canta, ko) 321 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Grace, suegra gringa (canta, en) 338 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Rosa, en el bus (feria, es) 302 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Wendy (canta, es) 255 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Tía Lety, rifa sin dinero (canta, es) 134 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Abuelo Chepe (canta, es) 431 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Doña Chonita (canta, es) 430 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Lucía, ve poco (canta, es) 454 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Familia Hernández (canta, es) 297 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Gerente Park (canta, ko) 255 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Emily (canta, en) 267 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Mayra, comité escolar (canta, es) 284 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Paola, dudosa (feria, es) 276 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Andrea, universitaria (feria, es) 268 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Brandon (feria, es) 264 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}
+100  Ingrid, maquila (feria, es) 330 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":20,"acabado":10}

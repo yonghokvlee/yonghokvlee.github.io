@@ -1,0 +1,6 @@
+{
+  "appId": "com.yonghokvlee.maicito",
+  "appName": "Maicito",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false }
+}

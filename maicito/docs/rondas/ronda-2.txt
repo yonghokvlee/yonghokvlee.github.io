@@ -1,0 +1,41 @@
+Ronda 2, cortada a los 9 minutos (faltaron 9 personas) porque la portada cambió. Los 0 son fallas de la herramienta o de la app ya corregidas; ver 개선기록.md.
+
+ 90 Tía Lety, rifa sin dinero [canta] 119 s | pocos cambios de escena
+ 90 Parroquia San José [canta] 127 s | pocos cambios de escena
+ 90 Bob, retired [canta] 147 s | pocos cambios de escena
+ 82 Gerente Park [canta] 179 s | pocos cambios de escena; casi nadie quedó a una: sin emoción
+ 90 Sra. Kim [canta] 207 s | pocos cambios de escena
+ 90 Karla, tía fiestera [canta] 222 s | pocos cambios de escena
+ 90 Seño Mirna, maestra [canta] 224 s | pocos cambios de escena
+ 90 Emily [canta] 246 s | pocos cambios de escena
+ 82 Hogar de abuelos [canta] 261 s | 1 de 35 cartas no se oyeron (c40.34:319); pocos cambios de escena
+ 90 Padre Julio [canta] 267 s | pocos cambios de escena
+ 90 Wendy [canta] 275 s | pocos cambios de escena
+  0 Mayra, comité escolar [canta] 276 s | pocos cambios de escena; ERROR Cannot close a closed AudioContext.
+  0 Familia Hernández [canta] 292 s | 1 de 51 cartas no se oyeron (c23.50:79); pocos cambios de escena; ERROR Cannot close a closed AudioContext.
+ 90 Don Beto, tienda [canta] 294 s | pocos cambios de escena
+ 90 Grace, suegra gringa [canta] 296 s | pocos cambios de escena
+ 94 Glenda, sin cartones [carton] 11 s
+ 94 Prof. Óscar [carton] 25 s
+ 94 Heidy [carton] 8 s
+ 82 Abuelo Chepe [canta] 345 s | pocos cambios de escena; casi nadie quedó a una: sin emoción
+ 77 Diego [feria] 240 s | 8 de 119 cartas no se oyeron (f0.29.8:0,f2.21.10:0,f2.50.19:80,f0.32.7:359,f1.51.10:120,f3.15.17:0,f1.24.14:80,f3.45.17:0); faltan razones para volver
+ 94 Marta y sus nietos [carton] 30 s
+  0 Doña Elvira [feria] - s | 3 de 46 cartas no se oyeron (f1.29.8:0,f2.16.13:0,f3.22.19:0); undefined toques; nunca quedó a una; no ganó ninguna mano; nunca «de volada»; se quedó undefined s; faltan razones para volver; ganó undefined de 3: frustrante; ERROR page.waitForSelector: Timeout 30000ms exceeded.
+ 77 Sofía [feria] 274 s | 4 de 122 cartas no se oyeron (f2.5.13:0,f3.50.19:0,f2.6.11:0,f3.10.18:0); faltan razones para volver
+ 82 Doña Chonita [canta] 400 s | 1 de 49 cartas no se oyeron (c30.48:79); pocos cambios de escena
+ 77 Andrea, universitaria [feria] 253 s | 5 de 123 cartas no se oyeron (f2.44.13:0,f0.45.8:120,f2.29.11:0,f0.23.9:279,f2.48.17:160); faltan razones para volver
+ 77 Brandon [feria] 238 s | 5 de 116 cartas no se oyeron (f2.10.10:0,f0.52.6:160,f1.41.11:79,f2.24.15:0,f3.1.15:0); faltan razones para volver
+  0 Jihoon [feria] - s | 2 de 45 cartas no se oyeron (f2.5.13:0,f3.13.19:0); undefined toques; nunca quedó a una; no ganó ninguna mano; nunca «de volada»; se quedó undefined s; faltan razones para volver; ganó undefined de 3: frustrante; ERROR page.waitForSelector: Timeout 30000ms exceeded.
+ 90 Lucía, ve poco [canta] 420 s | pocos cambios de escena
+  0 Ingrid, maquila [feria] - s | no hubo voz; se quedó undefined s; faltan razones para volver; ERROR page.evaluate: Target page, context or browser has been closed
+  0 Ashley [feria] - s | no hubo voz; se quedó undefined s; faltan razones para volver; ERROR page.evaluate: Target page, context or browser has been closed
+  0 Michael [feria] - s | no hubo voz; se quedó undefined s; faltan razones para volver; ERROR page.evaluate: Target page, context or browser has been closed
+  0 Paola, dudosa [feria] - s | no hubo voz; se quedó undefined s; faltan razones para volver; ERROR locator.click: Target page, context or browser has been closed
+  0 Minji [feria] - s | no hubo voz; se quedó undefined s; faltan razones para volver; ERROR page.evaluate: Target page, context or browser has been closed
+  0 Don Tono, guardián [feria] - s | no hubo voz; undefined toques; nunca quedó a una; no ganó ninguna mano; nunca «de volada»; se quedó undefined s; faltan razones para volver; quien va ganando cambió solo 2 veces; ganó undefined de 3: frustrante; solo oyó 3 ocurrencias de los vecinos; ERROR page.evaluate: Target page, context or browser has been closed
+  0 Marvin, taxista [feria] - s | no hubo voz; se quedó undefined s; faltan razones para volver; ERROR Cannot close a closed AudioContext.
+  0 Rosa, en el bus [feria] 314 s | no hubo voz; faltan razones para volver; ERROR locator.click: Target page, context or browser has been closed
+Ronda 2: 36 personas, 9 min de reloj, 100 min de uso | promedio 58.1, mínimo 0
+sonido 11.7/20, fácil 9.7/10, ajá 10.0/10, atractivo 4.2/10, tiempo 7.5/10, volver 7.1/10, divertido 18.3/20, acabado 10.0/10
+cartas 1318, no oídas 30 | feria: 94 s por persona, sin ganar nada 3 de 14
