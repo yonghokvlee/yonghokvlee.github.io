@@ -118,12 +118,12 @@ export function conAgua(txt, gente, num) {
     .replace(/(\d+|반) ?컵/g, (_, q) => `${num(tazas(CUANTO[q] || +q))}컵`);
 }
 
-// Lo que piden todos los platos juntos, sin redondear plato por plato.
+// Lo que piden todos los platos juntos: la suma de lo que se ve en cada receta, para que cuadre al revisarla.
 export function necesita(pedidos, gente) {
   const m = {};
   for (const { id, fuera = [] } of pedidos) for (const [x, q, u] of PLATOS[id].i) {
     m[x] = m[x] || { id: x, u, q: 0, casa: 0 };
-    m[x][fuera.includes(x) ? 'casa' : 'q'] += q * gente / 4;
+    m[x][fuera.includes(x) ? 'casa' : 'q'] += cantidad(x, q, u, gente);
   }
   return m;
 }

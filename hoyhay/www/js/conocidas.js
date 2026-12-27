@@ -92,12 +92,12 @@ const N = '(\\d+ \\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?|medi[ao]|half an?|half
 const valor = (x) => (/^(medi|half)/.test(x) ? .5 : /^una?$/.test(x) ? 1 : x.split(' ').reduce((s, y) => { const [a, b] = y.split('/'); return s + a / (b || 1); }, 0));
 const ING_DE = (x) => Object.keys(ING).find((y) => ING[y].slice(0, 5).some((z) => llano(z) === x));
 // Separa lo escrito en renglones. La coma de "1,5 libras" no separa.
-export const partir = (x) => x.replace(/(\d),(\d{3})(?!\d)/g, (m, a, b) => (a === '0' ? `0.${b}` : a + b)).replace(/(\d),(\d)/g, '$1.$2').replace(/,\s*(\d+ (?:garraf[oó]n|bolsa|libra|paquete|caja|botella|lata|unidad|docena|litro|manojo|bag|pack|box|bottle|can)(?:e?s)?)\s*(?=$|[,;\n])/gi, ' $1').replace(/,\s*(Q\.?\s?\d)/g, ' $1').replace(/([^,;\n]*),\s*(\d+)\s*(?=$|[,;\n])/g, (_, a, b) => `${a}${/\d/.test(a) ? ' x' : ' '}${b}`).split(/[,;\n]/).map((y) => y.trim()).filter((y, k, l) => y && l.findIndex((z) => llano(z) === llano(y)) === k);
+export const partir = (x) => x.replace(/(\d),(\d{3})(?!\d)/g, (m, a, b) => (a === '0' ? `0.${b}` : a + b)).replace(/(\d),(\d)/g, '$1.$2').replace(/,\s*(\d+ (?:garraf[oó]n|bolsa|libra|paquete|caja|botella|lata|unidad|docena|litro|manojo|bag|pack|box|bottle|can)(?:e?s)?)\s*(?=$|[,;\n])/gi, '\u0001 $1').replace(/,\s*(Q\.?\s?\d|\d+\s*(?=$|[,;\n]))/g, '\u0001 $1').split(/[,;\n]/).map((y) => y.replace(/\u0001/g, ',').trim().replace(/^-\s*(?=\d)/, '')).filter((y, k, l) => y && !/^0+(\.0+)?(\s|$)/.test(y) && l.findIndex((z) => llano(z) === llano(y)) === k);
 // { id, q, u, forma }: qué es, cuánto y en qué medida. Vale "1 1/2 libras de papas", "3 tomates" y "tomates 3".
 // `forma` es el renglón con {} donde va el número, para poder cambiarlo con las personas.
 export function leerCosa(txt) {
   const orig = txt.normalize('NFC').replace(/\s*([½¼¾])/g, (_, c) => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4' }[c]}`).trim().replace(/^(libra|taza) y media/i, '1.5 $1');
-  const x = llano(orig), fin = x.match(new RegExp(`^(\\D+?)\\s*${N}\\s*(${U})?$`));
+  const x = llano(orig).replace(/,(?= \d)/, ' '), fin = x.match(new RegExp(`^(\\D+?)\\s*${N}\\s*(${U})?$`));
   const m = fin ? [0, fin[2], fin[3], fin[1].trim()] : x.match(new RegExp(`^${N}\\s*(?:(${U})(?=\\s))?\\s*(?:de |of )?\\s*(.+)$`));
   if (!m) return { id: ING_DE(x) };
   const q = valor(m[1]), corte = fin && fin[1].length + x.slice(fin[1].length).indexOf(m[1]);

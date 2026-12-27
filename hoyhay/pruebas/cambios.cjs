@@ -53,5 +53,13 @@ const assert = require('node:assert/strict');
   await pasa(24); await toca('nav [data-v=lista]'); await toca('[data-a=regresa] >> nth=1'); for (const [k, y] of Object.entries(compro)) assert.ok((await S()).despensa[k]?.q >= y.q - .01, k); assert.ok(Object.entries((await S()).pedidos).length > 0);
   // Hoy no cocinan: se ve en Hoy y en la semana.
   await toca('nav [data-v=hoy]'); if (await p.locator('[data-a=cambiarla]').count()) await toca('[data-a=cambiarla]'); else await toca('.opcion').then(() => toca('[data-a=cambiarla]')); await toca('[data-a=nada]'); assert.match(await texto('h1'), /Hoy no cocinan/); await toca('nav [data-v=semana]'); assert.match(await texto('.nadie'), /No cocinan/);
+  // Con un filtro puesto, la semana enseña lo mismo que Hoy. Un día sin cocinar se ve en la semana y se puede arrepentir.
+  ({ p, toca, S, pasa, texto, escribe } = await casa(['caldo_res', 'pollo_crema', 'lentejas', 'espagueti', 'pollo_frito', 'carne_asada']));
+  await toca('[data-a=de][data-v=pollo]'); const uno = await texto('.opcion strong'); await toca('nav [data-v=semana]'); assert.equal(await texto('.dia strong'), uno);
+  await toca('.dia [data-a=cambiar] >> nth=2'); await toca('[data-a=nada]'); assert.match(await texto('.nadie'), /No cocinan/);
+  // Tocar y destocar un ingrediente comprado no lo pierde; decir que ayer no cocinaron lo regresa.
+  await toca('nav [data-v=hoy]'); await toca('.opcion'); await toca('nav [data-v=lista]'); await toca('.cosa'); const [k0, y0] = Object.entries((await S()).despensa)[0]; await toca('nav [data-v=hoy]'); await toca('[data-a=abrir] >> nth=1');
+  await toca(`[data-a=tengo][data-v=${k0}]`); await toca(`[data-a=tengo][data-v=${k0}]`); assert.equal((await S()).despensa[k0].q, y0.q);
+  await pasa(24); await toca('nav [data-v=hoy]'); await toca('.ayer:not(.sigue) [data-a=cambiar]'); await toca('[data-a=nada]'); assert.equal((await S()).despensa[k0].q, y0.q); assert.equal((await S()).idos.length, 0);
   assert.deepEqual(fallas, []); console.log('bien'); await b.close();
 })().catch((e) => { console.log(e.stack.slice(0, 900)); process.exit(1); });

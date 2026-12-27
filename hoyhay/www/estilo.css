@@ -195,7 +195,7 @@ html[lang=ko] .vista>.foto .sinfoto b{font-size:36px;line-height:1.15}
 .plato .foto .sinfoto b{display:none!important}.plato .foto:has(.sinfoto){height:84px}
 .platos button,.opcion{padding:0}
 .opciones .opcion{padding-right:14px}
-.vista>.foto:has(.sinfoto){flex:0 0 36vh}
+.vista>.foto:has(.sinfoto){flex:0 0 36vh}.vista.plato>.foto:has(.sinfoto){flex-basis:84px}
 .dice+.botones{margin-top:auto}
 .platos.tresc .sinfoto b{hyphens:auto}
 @media (max-width:350px){.cabeza h1{font-size:25px}html[lang=ko] .cabeza h1{font-size:22px}.opciones .opcion{min-height:92px}.opciones .opcion>:first-child{width:40%}.opciones .opcion strong{font-size:20px}html[lang=ko] .opciones .opcion strong{font-size:16px}.opciones{min-height:285px}.platos.tresc .sinfoto{padding:6px}.platos.tresc .sinfoto b{font-size:14px}}
@@ -233,3 +233,4 @@ html[lang=ko] .vista>.foto .sinfoto b{font-size:36px;line-height:1.15}
 .fila .agrega{flex:1;margin:8px 0}.revisa{margin-top:16px}.quita{width:44px;min-height:44px}
 .nadie{flex:1;padding:14px 0}.nadie small{display:block;color:var(--gris)}
 @media (max-height:700px){.opciones .opcion strong,.opciones .opcion small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.opciones .opcion small{font-size:15px;line-height:1.15;margin-top:3px}}
+.boton[aria-disabled=true]{opacity:.45}
