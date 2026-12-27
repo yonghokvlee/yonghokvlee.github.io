@@ -18,7 +18,7 @@ export function lluvia(g, l) {
   g.dx = g.meta = 0;
 }
 export const enElCielo = g => (g.cielo ? g.cielo.l.length + g.cielo.cae.length : 0);
-const alcance = g => Math.max(56, W / 2 - g.w.ancho * 0.85);
+const alcance = g => Math.max(56, W / 2 - g.w.ancho - 8); // la bolsa no se sale de la pantalla
 export function bajaDedo(g, px) {
   if (!enElCielo(g)) return false;
   g.lleva = { px, dx: g.meta };

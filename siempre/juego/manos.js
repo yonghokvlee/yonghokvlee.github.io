@@ -544,7 +544,22 @@ export function guia(g, T, { L, letra, baj }) {
     const t = (T * 0.7) % 1,
       k = t < 0.6 ? lim(t / 0.45, 0, 1) : Math.max(0, 1 - (t - 0.6) / 0.1);
     q.muestra = 0.42 * k;
-    punto(BX + 70, mez(500, 500 - 0.42 * 130, k), 17);
+    const y = mez(500, 400, k);
+    punto(BX + 70, y, 19);
+    // para arriba y para abajo
+    x.fillStyle = '#ffd23f';
+    x.strokeStyle = '#2a1c3a';
+    x.lineWidth = 5;
+    x.lineJoin = 'round';
+    for (const s of [-1, 1]) {
+      x.beginPath();
+      x.moveTo(BX + 70, y + s * 52);
+      x.lineTo(BX + 56, y + s * 32);
+      x.lineTo(BX + 84, y + s * 32);
+      x.closePath();
+      x.stroke();
+      x.fill();
+    }
     txt(L.suelta, BX, 640, 27, '#ffd23f', salta);
   }
   if (q.dedo || q.cae) q.ocio = 0;

@@ -41,6 +41,7 @@ export function retomar(a) {
   if (!a.r[a.n]) return a;
   const i = (a.n / POR_FIESTA) | 0;
   if (hayFiesta(a, i)) a.n = (i + 1) * POR_FIESTA;
+  if (hayFiesta(a, i) && a.vi === i) return a; // esa foto ya la vio completa: sigue la otra fiesta
   a.f = i; // le falta ver la foto: se le enseña al volver
   return a;
 }

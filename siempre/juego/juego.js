@@ -981,6 +981,7 @@ function informe() {
   if (g.informo === ya) return; // eso ya lo dijo
   letra.k2 = k2;
   letra.s2 = L.danos[(k2.length ? 0 : 1) + (g.informo ? 2 : 0)]; // por no llegar todo entero viene uno menos
+  letra.d = Math.max(letra.d, 2.2); // que dé tiempo de leerlo
   g.informo = ya;
 }
 function cupo() {
@@ -2499,6 +2500,11 @@ function cuadro(dt) {
   }
   if (modo === 'foto') {
     FOTO.cuadro(dt);
+    const f = FOTO.actual();
+    if (f.hay && !f.vieja && f.t > f.tFoto + 1.4 && avance.vi !== f.i) {
+      avance.vi = f.i;
+      AV.guardar(avance);
+    }
     efectos(dt);
     casa(32, 744);
     return;
@@ -3337,8 +3343,13 @@ function hud() {
     // cuántas lleva esta bolsa y, abajo, cuánto va del día
     caja(BX - 62, 8, 124, 66, 22, '#2a1c3a');
     vF += (g.w.cs.length - vF) * 0.2;
-    txt(`${g.res ? diario[reto.d][0] : (diario[reto.d]?.[0] || 0) + g.w.cs.length} / ${reto.tema.meta}`, BX, 60, 17, '#cbbfe0', { g: 0 });
-    return txt('' + (g.trono ? g.res.n : g.w.cs.length), BX, 32, 34, '#ffd23f', { g: 0, e: 1 + 0.3 * lim(Math.abs(g.w.cs.length - vF), 0, 1) });
+    // la meta es de las tres bolsas: en la primera todavía no se ha explicado
+    if (diario[reto.d]?.[0])
+      txt(`${g.res ? diario[reto.d][0] : (diario[reto.d]?.[0] || 0) + g.w.cs.length} / ${reto.tema.meta}`, BX, 60, 17, '#cbbfe0', { g: 0 });
+    return txt('' + (g.trono ? g.res.n : g.w.cs.length), BX, diario[reto.d]?.[0] ? 32 : 42, 34, '#ffd23f', {
+      g: 0,
+      e: 1 + 0.3 * lim(Math.abs(g.w.cs.length - vF), 0, 1),
+    });
   }
   const i = (g.n / POR_FIESTA) | 0;
   // las ocho bolsas de la fiesta
