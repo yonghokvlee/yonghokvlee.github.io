@@ -74,9 +74,10 @@
       (pre || "") + col(c1) + a1 + (a1 ? r1 : +r1 + dr) + (r2 === undefined ? "" : ":" + col(c2) + a2 + (a2 ? r2 : +r2 + dr)));
   }
   const prefixSheet = (p) => p && p.slice(0, -1).replace(/^'|'$/g, "").replace(/''/g, "'");
-  const shiftPair = (a, b, at, k) => [a >= at ? a + k : a, b === null ? null : b >= at ? b + k : b];
+  // k가 음수면 at 앞의 |k|줄이 지워진 것이다. 지워진 줄 하나만 가리키던 수식은 옮길 수 없다
+  const shiftPair = (a, b, at, k) => { if (k < 0) { const d0 = at + k, fuera = (x) => x >= d0 && x < at; if (b === null) { if (fuera(a)) throw new XlsxError("cannot_shift", "ref"); return [a >= at ? a + k : a, null]; } const p = fuera(a) ? d0 : a >= at ? a + k : a, q = fuera(b) ? d0 - 1 : b >= at ? b + k : b; if (q < p) throw new XlsxError("cannot_shift", "ref"); return [p, q]; } return [a >= at ? a + k : a, b === null ? null : b >= at ? b + k : b]; };
   const shiftFormula = (f, at, k, own, sheet) => mapRefs(f, (a, b, i) => (i.prefix ? prefixSheet(i.prefix) === sheet : own) ? shiftPair(a, b, at, k) : null);
-  const shiftSqref = (s, at, k) => s.split(/\s+/).map((x) => mapRefs(x, (a, b) => shiftPair(a, b, at, k))).join(" ");
+  const shiftSqref = (s, at, k) => s.split(/\s+/).map((x) => { try { return mapRefs(x, (a, b) => shiftPair(a, b, at, k)); } catch (e) { if (k < 0 && e instanceof XlsxError) return ""; throw e; } }).filter(Boolean).join(" ") || "XFD1048576";
 
   // ---------- 열기 ----------
   function open(bytes) {
@@ -336,7 +337,7 @@
   // ---------- 값 해석 ----------
   function parseNumber(raw) {
     if (typeof raw === "number") return { v: raw };
-    let s = String(raw).trim().replace(/[\u00a0\u202f\s]/g, "").replace(/^(?:GTQ|USD|KRW|US|Q|S)?[.]?[$₩€Q]?(?=[-(\d.,])/i, "").replace(/(?:원|개|장|pcs|pzs?|uds?|yds?|kg|lbs?|GTQ|USD)\.?$/i, "");
+    let s = String(raw).trim().replace(/[\u00a0\u202f\s]/g, "").replace(/^(?:(?:GTQ|USD|KRW|US|Q|S)[.]?)?[$₩€Q]?(?=[-(\d.,])/i, "").replace(/(?:원|개|장|pcs|pzs?|uds?|yds?|kg|lbs?|GTQ|USD)\.?$/i, "");
     let neg = false, pct = false;
     if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
     if (/%$/.test(s)) { pct = true; s = s.slice(0, -1); }
@@ -420,13 +421,34 @@
   }
 
   // ---------- 추가 ----------
+  // 날짜(14)나 퍼센트(10) 서식이 파일에 없으면 하나 더한다
+  function estilo(book, id) {
+    const K = "xf" + id; if (book[K] !== undefined) return book[K]; let x = book.read(book.stylesPath); const m = /<cellXfs\b([^>]*)>([\s\S]*?)<\/cellXfs>/.exec(x); if (!m) return (book[K] = 0); const n = book.styles.length;
+    x = x.replace(m[0], () => `<cellXfs${setAttr(m[1], "count", n + 1)}>${m[2]}<xf numFmtId="${id}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>`); book.files[book.stylesPath] = enc.encode(x); book.styles.push(id === 14 ? { id, date: true } : { id, pct: true }); return (book[K] = n);
+  }
   // rows: [{ [열번호]: 화면값 }]
-  function append(book, name, headerRow, rows) {
+  // "잔량 = 윗줄 잔량 + 들어온 것 - 나간 것"이 자재마다 이어지는 표: 새 줄의 자재가 윗줄과 다르면 윗줄이 아니라 그 자재의 마지막 줄에서 잇는다. 처음 나온 자재면 첫 줄의 수식을 쓴다
+  const CLAVE = /c[oó]digo|\bcode\b|\bsku\b|art[ií]culo|producto|material|insumo|cuenta|moneda|estilo|품번|품명|자재|코드/i;
+  function seguido(book, sh, d, modelF) {
+    const de = (r, c) => { const x = sh.byR.get(r)?.cells.get(c), v = x ? valueOf(book, x) : null; return blank(v) ? "" : normKey(String(v)); }, plan = new Map(), ref = (c, r) => new RegExp("(^|[^A-Z$!])" + colName(c) + r + "(?!\\d)", "g");
+    for (const c of modelF.keys()) {
+      const F = []; for (let r = d.headerRow + 1; r <= d.lastRow; r++) { const f = formulaOf(sh, r, c); if (f && !f.special) F.push({ r, t: f.text, arriba: ref(c, r - 1).test(f.text) }); }
+      const S = F.filter((x) => x.arriba); if (S.length < 2 || !S.some((x) => x.r === d.lastRow)) continue;
+      const k = d.columns.find((x) => x.type !== "number" && x.type !== "date" && x.type !== "formula" && CLAVE.test(x.name) && S.every((y) => de(y.r, x.c) && de(y.r, x.c) === de(y.r - 1, x.c))); if (k) plan.set(c, { k: k.c, cero: F.find((x) => !x.arriba) });
+    }
+    const nuevas = new Map();
+    return (c, r, vals, normal) => {
+      const p = plan.get(c); if (!p) return normal; const mio = normKey(String(vals[p.k] ?? "")); nuevas.set(r, new Map([...(nuevas.get(r) || []), [p.k, mio]])); if (!mio) return normal; const en = (q) => nuevas.get(q)?.get(p.k) ?? de(q, p.k);
+      if (en(r - 1) === mio) return normal; let q = r - 2; while (q > d.headerRow && en(q) !== mio) q--; if (q > d.headerRow) return normal.replace(ref(c, r - 1), (m, a) => a + colName(c) + q); return p.cero ? translate(p.cero.t, r - p.cero.r) : normal;
+    };
+  }
+  function append(book, name, headerRow, rows, tipos) {
     if (!rows.length) throw new XlsxError("no_rows");
     const d = describe(book, name, headerRow), sh = parseSheet(book, name);
     if (!d.columns.length) throw new XlsxError("no_header");
     if (/<sheetProtection\b[^>]*\bsheet="(1|true)"/.test(sh.tail)) throw new XlsxError("protected");
     if (/<autoFilter\b/.test(sh.tail) && /<filterColumn\b/.test(sh.tail)) d.filtered = true;
+    for (const t of tipos || []) { const c = d.columns.find((x) => x.c === t.c); if (c) { c.type = t.type; if (t.pct) c.pct = true; } } // 방금 더한 열은 아직 값이 없어서 종류를 알려 줘야 한다
     const cols = new Map(d.columns.map((c) => [c.c, c])), log = { inserted: 0, sums: 0, formulas: 0 };
     const start = d.lastRow + 1, need = rows.length, model = d.count ? sh.byR.get(d.lastRow) : null;
     const modelF = new Map(); if (model) for (const c of model.cells.keys()) { const f = formulaOf(sh, d.lastRow, c); if (f && !f.special) modelF.set(c, f.text); }
@@ -436,18 +458,10 @@
       if (free < need) { insertRows(book, name, d.footer, need - free); log.inserted = need - free; }
     }
     const end = start + need - 1;
-    const dateStyle = () => {
-      if (book.dateXf !== undefined) return book.dateXf;
-      let x = book.read(book.stylesPath); const m = /<cellXfs\b([^>]*)>([\s\S]*?)<\/cellXfs>/.exec(x);
-      if (!m) return (book.dateXf = 0);
-      const n = book.styles.length;
-      x = x.replace(m[0], () => `<cellXfs${setAttr(m[1], "count", n + 1)}>${m[2]}<xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>`);
-      book.files[book.stylesPath] = enc.encode(x); book.styles.push({ id: 14, date: true });
-      return (book.dateXf = n);
-    };
+    const dateStyle = () => estilo(book, 14), pctStyle = () => estilo(book, 10);
     let seqNext = null; const seq = d.columns.find((c) => c.seq);
     if (seq && model) seqNext = valueOf(book, model.cells.get(seq.c)) + 1;
-    const written = [];
+    const written = [], corre = seguido(book, sh, d, modelF, name);
     rows.forEach((vals, i) => {
       const r = start + i; let row = sh.byR.get(r);
       if (!row) {
@@ -465,12 +479,13 @@
         if (s === undefined || (+s === 0 && model)) s = (model && attr(model.cells.get(c)?.attrs, "s")) ?? s;
         const A = (extra) => `r="${ref}"${s ? ` s="${s}"` : ""}${extra || ""}`;
         if (had && /<f\b/.test(had.inner)) { rec[c] = "=" ; continue; }
-        if (modelF.has(c)) { row.cells.set(c, { attrs: A(), inner: `<f>${esc(translate(modelF.get(c), r - d.lastRow))}</f>` }); log.formulas++; rec[c] = "="; continue; }
+        if (modelF.has(c)) { row.cells.set(c, { attrs: A(), inner: `<f>${esc(corre(c, r, vals, translate(modelF.get(c), r - d.lastRow)))}</f>` }); log.formulas++; rec[c] = "="; continue; }
         let raw = col ? vals[c] : undefined;
-        if (col && col.seq && seqNext !== null) { const cur = had && valueOf(book, had); raw = typeof cur === "number" ? cur : seqNext; seqNext = raw + 1; }
+        if (col && col.seq && seqNext !== null && (vals[c] === undefined || vals[c] === "")) { const cur = had && valueOf(book, had); raw = typeof cur === "number" ? cur : seqNext; seqNext = raw + 1; }
         const v = col ? toCell(col, raw, book.d1904) : null;
         if (!v) { if (!had && s) row.cells.set(c, { attrs: A(), inner: "" }); continue; }
         if (v.kind === "d" && !(book.styles[+(s || 0)] || {}).date) s = String(dateStyle());
+        if (v.kind === "n" && /%\s*$/.test(String(raw)) && !/%/.test((book.styles[+(s || 0)] || {}).code || "") && !(book.styles[+(s || 0)] || {}).pct && ![9, 10].includes((book.styles[+(s || 0)] || {}).id)) s = String(pctStyle());
         if (v.kind === "s") row.cells.set(c, { attrs: A(' t="inlineStr"'), inner: `<is><t xml:space="preserve">${esc(v.v)}</t></is>` });
         else row.cells.set(c, { attrs: A(), inner: `<v>${v.v}</v>` });
         rec[c] = v.v;
@@ -508,6 +523,22 @@
     escribe(book, sh);
     return { start, end, written, log, filtered: d.filtered };
   }
+  // 앱이 넣은 줄을 엑셀에서도 뺀다. 넣은 값이 그대로 있을 때만 하고, 아래 줄과 합계 범위를 당긴다. esperado: [{ [열번호]: 넣은 화면값 }]
+  function removeRows(book, name, headerRow, a, esperado, cols) {
+    const d = describe(book, name, headerRow), sh = parseSheet(book, name), k = esperado.length, z = a + k - 1; if (/<sheetProtection\b[^>]*\bsheet="(1|true)"/.test(sh.tail)) throw new XlsxError("protected"); if (a <= d.headerRow || z > d.lastRow) throw new XlsxError("cambiado");
+    esperado.forEach((f, i) => { for (const c of cols) { const cell = sh.byR.get(a + i)?.cells.get(c.c); if (cell && /<f\b/.test(cell.inner)) continue; const v = toCell(c, f[c.c], book.d1904), hay = cell ? valueOf(book, cell) : null; if (v ? hay !== v.v : !blank(hay)) throw new XlsxError("cambiado"); } });
+    const tb = tableOf(book, sh, d.headerRow); if (tb && d.count <= k) throw new XlsxError("cannot_shift", "table"); if (sh.merges.some((m) => m.r1 <= z && m.r2 >= a)) throw new XlsxError("cannot_shift", "merge");
+    for (const r of sh.rows) if (r.r >= a && r.r <= z) for (const c of r.cells.keys()) { const f = formulaOf(sh, r.r, c); if (f && f.special) throw new XlsxError("cannot_shift", "array"); }
+    // 지울 줄의 공유 수식을 다른 줄이 쓰고 있을 수 있으니 먼저 모두 푼다
+    for (const r of sh.rows) for (const [c, cell] of r.cells) { const f = formulaOf(sh, r.r, c); if (f && !f.special) cell._f = f.text; } for (const r of sh.rows) for (const cell of r.cells.values()) if (cell._f !== undefined) { const f = cell._f; delete cell._f; cell.inner = cell.inner.replace(/<f\b[^>]*?(?:\/>|>[\s\S]*?<\/f>)/, () => `<f>${esc(f)}</f>`); } sh.shared = {};
+    // 바로 아래 줄의 잔액 수식이 지울 줄의 잔액을 이어받고 있으면, 지울 줄의 윗줄에서 이어받게 한다
+    if (a - 1 > d.headerRow) for (const [c, cell] of sh.byR.get(z + 1)?.cells || []) { const m = /<f>([\s\S]*?)<\/f>/.exec(cell.inner); if (!m) continue; const f = unesc(m[1]), re = new RegExp("(^|[^A-Z$!:])" + colName(c) + z + "(?![\\d:])", "g"), g = f.replace(re, (x, y) => y + colName(c) + (a - 1)); if (g !== f) cell.inner = cell.inner.replace(m[0], () => `<f>${esc(g)}</f>`); }
+    // 표 아래가 비어 있고 "SUM(F4:F500)"처럼 넉넉히 잡은 범위면, 줄을 지워도 끝을 그대로 둔다
+    const fin = Math.max(...sh.rows.filter((r) => [...r.cells.values()].some((c) => c.inner)).map((r) => r.r)); if (fin <= d.lastRow) for (const r of sh.rows) if (r.r < a) for (const cell of r.cells.values()) { const m = /<f>([\s\S]*?)<\/f>/.exec(cell.inner); if (!m || !/:/.test(m[1])) continue; const g = mapRefs(unesc(m[1]), (x, y, i) => (y === null || y <= d.lastRow || (i.prefix && !i.prefix.includes(name)) ? null : [x, y + k])); if (g !== unesc(m[1])) cell.inner = cell.inner.replace(m[0], () => `<f>${esc(g)}</f>`); }
+    sh.rows = sh.rows.filter((r) => r.r < a || r.r > z); sh.byR = new Map(sh.rows.map((r) => [r.r, r])); insertRows(book, name, z + 1, -k); escribe(book, sh); return { k, a };
+  }
+  // 새 줄에 복사될 수식들: 표의 마지막 줄에 있는 것
+  function modelo(book, name, headerRow) { const d = describe(book, name, headerRow), sh = parseSheet(book, name), o = {}; if (!d.count) return null; for (const c of sh.byR.get(d.lastRow)?.cells.keys() || []) { const f = formulaOf(sh, d.lastRow, c); if (f && !f.special) o[c] = f.text; } return { fila: d.lastRow, f: o }; }
   // 표 오른쪽의 빈 자리에 제목을 더한다. 서류에는 있는데 엑셀에는 없던 열을 함께 저장할 때 쓴다
   function libre(book, name, headerRow) { const sh = parseSheet(book, name); let c = 0; for (const r of sh.rows) if (r.r >= headerRow) for (const [k, cell] of r.cells) if (cell.inner && k > c) c = k; for (const m of sh.merges) if (m.r2 >= headerRow && m.c2 > c) c = m.c2; return c + 1; }
   function addColumns(book, name, headerRow, cols) {
@@ -517,7 +548,25 @@
   }
   // 표에 이미 있는 줄들(화면에 보이는 글자 그대로). 같은 서류를 두 번 넣는 것을 막는 데 쓴다
   function filas(book, name, headerRow) { const d = describe(book, name, headerRow), sh = parseSheet(book, name), o = []; for (const r of sh.rows) if (r.r > d.headerRow && r.r <= d.lastRow) o.push({ r: r.r, v: Object.fromEntries(d.columns.map((c) => { const v = valueOf(book, r.cells.get(c.c)); return [c.c, typeof v === "number" && c.type === "date" ? serialToIso(v, book.d1904).slice(0, 10) : v]; })) }); return { columns: d.columns, filas: o }; }
+  // 새로 넣은 줄의 수식과 합계를 미리 셈해 값도 적어 둔다. 휴대폰의 미리 보기는 수식을 다시 셈하지 않아 빈칸으로 보인다. 모르는 수식은 그대로 둔다
+  function precalcula(book, sh) {
+    const listo = new Map(), num = (l) => { let n = 0; for (const ch of l) n = n * 26 + ch.charCodeAt(0) - 64; return n; };
+    const celda = (r, c, n) => { const k = r + ":" + c; if (listo.has(k)) return listo.get(k); const cell = sh.byR.get(r)?.cells.get(c); if (!cell) return null; if (!/<f\b/.test(cell.inner)) { const v = valueOf(book, cell); return v === "" ? null : v; } listo.set(k, undefined); const f = n < 60 && formulaOf(sh, r, c), v = f && !f.special ? evalua(f.text, n + 1) : undefined; listo.set(k, v); return v; };
+    function evalua(txt, n) {
+      if (/["!%&<>=;{}]/.test(txt)) return undefined; const s = txt.replace(/\s+/g, "").toUpperCase(); let i = 0, mal = false;
+      const falla = () => { mal = true; return 0; }, rango = () => { const m = /^\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?/.exec(s.slice(i)); if (!m) return null; i += m[0].length; const a = num(m[1]), z = m[3] ? num(m[3]) : a, r1 = +m[2], r2 = m[4] ? +m[4] : r1, o = []; if ((z - a + 1) * (Math.min(r2, 20000) - r1 + 1) > 60000) { falla(); return o; } for (const r of r1 === r2 ? [r1] : [...sh.byR.keys()].filter((x) => x >= r1 && x <= r2)) for (let c = a; c <= z; c++) { const v = celda(r, c, n); if (v === undefined) mal = true; o.push(v); } return o; };
+      const suma = () => { let v = prod(); while (s[i] === "+" || s[i] === "-") v = s[i++] === "+" ? v + prod() : v - prod(); return v; }, prod = () => { let v = uno(); while (s[i] === "*" || s[i] === "/") { if (s[i++] === "*") v *= uno(); else { const d = uno(); if (!d) mal = true; v /= d || 1; } } return v; };
+      const uno = () => {
+        if (s[i] === "-") { i++; return -uno(); } if (s[i] === "+") { i++; return uno(); } if (s[i] === "(") { i++; const v = suma(); if (s[i++] !== ")") falla(); return v; }
+        const f = /^(SUM|ROUND)\(/.exec(s.slice(i)); if (f) { i += f[0].length; if (f[1] === "SUM") { let v = 0; for (;;) { const k = i, L = rango(); if (L && /[,)]/.test(s[i] || "")) for (const x of L) v += typeof x === "number" ? x : 0; else { i = k; v += suma(); } if (s[i] === ",") { i++; continue; } if (s[i++] !== ")") falla(); return v; } } const v = suma(); if (s[i++] !== ",") return falla(); const d = suma(); if (s[i++] !== ")") falla(); const p = 10 ** d; return Math.sign(v) * Math.round(Math.abs(v) * p + 1e-9) / p; }
+        const m = /^\d+(?:\.\d+)?/.exec(s.slice(i)); if (m) { i += m[0].length; return +m[0]; } const L = rango(); if (!L || L.length !== 1) return falla(); const x = L[0]; return x === null ? 0 : typeof x === "number" ? x : falla();
+      };
+      const v = suma(); return mal || i !== s.length || !isFinite(v) ? undefined : +v.toPrecision(15);
+    }
+    for (const r of sh.rows) for (const [c, cell] of r.cells) { if (!/<f\b/.test(cell.inner) || /\bt="(?:str|s|b|e|inlineStr)"/.test(cell.attrs)) continue; const v = celda(r.r, c, 0); if (v !== undefined && typeof v === "number") cell.inner = cell.inner.replace(/<v\b[^>]*>[\s\S]*?<\/v>|<v\/>/g, "") + `<v>${v}</v>`; }
+  }
   function escribe(book, sh) {
+    try { precalcula(book, sh); } catch { /* 엑셀이 열 때 셈한다 */ }
     const body = sh.rows.map((r) => `<row ${r.attrs}>${[...r.cells.values()].map((c) => (c.inner ? `<c ${c.attrs}>${c.inner}</c>` : `<c ${c.attrs}/>`)).join("")}</row>`).join("");
     book.files[sh.info.path] = enc.encode(`${sh.head}<sheetData>${body}</sheetData>${sh.tail}`);
     delete book.cache[sh.info.path];
@@ -544,8 +593,9 @@
   function fix(book, name, r, col, antes, ahora) {
     const sh = parseSheet(book, name); if (/<sheetProtection\b[^>]*\bsheet="(1|true)"/.test(sh.tail)) throw new XlsxError("protected");
     const row = sh.byR.get(r), had = row && row.cells.get(col.c), a = toCell(col, antes, book.d1904), v = toCell(col, ahora, book.d1904), hay = had ? valueOf(book, had) : null;
-    if (!row || (had && /<f\b/.test(had.inner)) || (a ? hay !== a.v : !blank(hay))) throw new XlsxError("cambiado");
-    const s = had && attr(had.attrs, "s"), at = `r="${colName(col.c) + r}"${s ? ` s="${s}"` : ""}`;
+    if (!row || (had && /<f\b/.test(had.inner)) || (a ? hay !== a.v && !(typeof hay === "number" && parseNumber(String(antes))?.v === hay) : !blank(hay))) throw new XlsxError("cambiado");
+    let s = had && attr(had.attrs, "s"); if (!s || s === "0") for (const q of sh.rows) { const z = q.r > 1 && q.r !== r && q.cells.get(col.c), w = z && typeof valueOf(book, z) === "number" && attr(z.attrs, "s"); if (w && w !== "0") { s = w; if (Math.abs(q.r - r) < 2) break; } } // 비어 있던 칸은 같은 열의 숫자 서식을 따른다
+    const at = `r="${colName(col.c) + r}"${s ? ` s="${s}"` : ""}`;
     row.cells.set(col.c, !v ? { attrs: at, inner: "" } : v.kind === "s" ? { attrs: at + ' t="inlineStr"', inner: `<is><t xml:space="preserve">${esc(v.v)}</t></is>` } : { attrs: at, inner: `<v>${v.v}</v>` });
     row.cells = new Map([...row.cells].sort((x, y) => x[0] - y[0])); escribe(book, sh); return { r, c: col.c, v: v ? v.v : null };
   }
@@ -580,9 +630,10 @@
     const str = (ref, v, s) => `<c r="${ref}"${s ? ` s="${s}"` : ""} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
     const w = headers.map((h, i) => Math.min(42, Math.max(9, ...[h, ...rows.map((r) => r[i])].map((v) => [...String(v ?? "")].reduce((n, ch) => n + (ch > "\u1100" ? 2 : 1), 0) + 2))));
     // 소수가 하나라도 있는 열은 모두 소수 둘째 자리까지 보여 준다(78과 135.50이 섞이지 않게)
-    const deci = headers.map((h, i) => rows.some((r) => { const v = toCell({ type: (types && types[i]) || "auto" }, r[i]); return v && v.kind === "n" && !Number.isInteger(v.v); }));
+    const pct = headers.map((h, i) => { const v = rows.map((r) => String(r[i] ?? "").trim()).filter(Boolean); return v.length > 0 && v.filter((x) => /%$/.test(x)).length > v.length / 2; }), T = (i) => ({ type: (types && types[i]) || "auto", pct: pct[i] });
+    const deci = headers.map((h, i) => rows.some((r) => { const v = toCell(T(i), r[i]); return v && v.kind === "n" && !Number.isInteger(v.v); }));
     let body = `<row r="1">${headers.map((h, i) => str(colName(i + 1) + 1, h, 1)).join("")}</row>`;
-    rows.forEach((r, k) => { body += `<row r="${k + 2}">${headers.map((h, i) => { const v = toCell({ type: (types && types[i]) || "auto" }, r[i]), ref = colName(i + 1) + (k + 2); return !v ? "" : v.kind === "s" ? str(ref, v.v) : `<c r="${ref}"${v.kind === "d" ? ' s="2"' : /%\s*$/.test(String(r[i])) ? ' s="4"' : deci[i] ? ' s="3"' : ""}><v>${v.v}</v></c>`; }).join("")}</row>`; });
+    rows.forEach((r, k) => { body += `<row r="${k + 2}">${headers.map((h, i) => { const v = toCell(T(i), r[i]), ref = colName(i + 1) + (k + 2); return !v ? "" : v.kind === "s" ? str(ref, v.v) : `<c r="${ref}"${v.kind === "d" ? ' s="2"' : pct[i] || /%\s*$/.test(String(r[i])) ? ' s="4"' : deci[i] ? ' s="3"' : ""}><v>${v.v}</v></c>`; }).join("")}</row>`; });
     const f = {
       "[Content_Types].xml": `${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
       "_rels/.rels": `${H}<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
@@ -594,6 +645,6 @@
     return ff.zipSync(Object.fromEntries(Object.entries(f).map(([k, v]) => [k, enc.encode(v)])));
   }
 
-  const api = { libre, addColumns, filas, open, describe, append, fix, save, verify, create, parseNumber, toCell, serialToIso, isoToSerial, normKey, colName, XlsxError, _: { translate, shiftFormula, mapRefs, parseSheet, valueOf, formulaOf } };
+  const api = { removeRows, modelo, libre, addColumns, filas, open, describe, append, fix, save, verify, create, parseNumber, toCell, serialToIso, isoToSerial, normKey, colName, XlsxError, _: { translate, shiftFormula, mapRefs, parseSheet, valueOf, formulaOf } };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.XL = api;
 })(typeof self !== "undefined" ? self : globalThis);

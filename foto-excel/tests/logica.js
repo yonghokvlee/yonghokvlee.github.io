@@ -101,4 +101,112 @@ Object.assign(casos, {
   "원단 검사표: '1 pt', 'Pts/100 yd²'도 제목이고 로트 L88A의 글자를 버리지 않는다"() { const X = [0, 150, 300, 420, 520, 620, 760, 950], { n, t } = lee2(rl([["Rollo", "Lote", "Yardas", "1 pt", "2 pt", "Puntos", "Pts/100 yd²", "Resultado"], ["R-0311", "L88A", "92.5", "5", "2", "13", "8.4", "Aprobado"], ["R-0312", "L88A", "101", "12", "6", "49", "29.4", "Rechazado"], ["R-0313", "L88B", "88.25", "3", "0", "6", "4.1", "Aprobado"], ["R-0314", "L91C", "95", "7", "3", "27", "16.9", "Aprobado"]].map((f) => f.map((v, i) => [X[i], v])))); assert.deepEqual(n, ["Rollo", "Lote", "Yardas", "1 pt", "2 pt", "Puntos", "Pts/100 yd²", "Resultado"]); assert.deepEqual(t.map((r) => r[1]), ["L88A", "L88A", "L88B", "L91C"]); },
   "급여: 날짜 없이 주만 적힌 표는 Semana 열을 넣고, 공제가 없는 사람은 묻지 않는다"() { const X = [0, 200, 340, 480], b = rl([[[0, "Semana: 09/11/2026 - 14/11/2026"]], ...[["Operario", "Devengado", "Descuento", "Líquido"], ["Ana Tun", "891.70", "", "891.70"], ["Eva Coy", "924.19", "50.00", "874.19"], ["Luis Pop", "859.65", "", "859.65"], ["Rosa Batz", "818.30", "125.50", "692.80"]].map((f) => f.map((v, i) => [X[i], v]))]), { n, t, m } = lee2(b); assert.equal(n[0], "Semana"); assert.equal(t[2][0], "09/11/2026 - 14/11/2026"); assert.deepEqual(m.rows.flatMap((r) => Object.values(r)).filter((x) => x.flags.includes("empty")), []); assert.equal(TABLA.findDate(TABLA.periodo(b).inicio, "dmy").iso, "2026-11-09"); },
 });
+// 가상 인물 시험(30회차)에서 나온 모양들
+Object.assign(casos, {
+  "쓰던 엑셀: 제목 말이 달라도 같은 뜻이면 맞는 칸에 넣는다"() { assert.deepEqual(["Part #", "Cantidad Q", "Hay", "Estante", "Stock mínimo"].map(TABLA.concept), ["code", "amount", "final", "loc", "min"]); assert(TABLA.labelScore("Cobró", { name: "Cobrado", type: "number" }, {}) > .8); },
+  "표: 같은 제목이 두 번 나오는 구역별 표는 한 표로 잇고, 끝의 개수 줄은 버린다"() { const X = [0, 160, 420, 560, 700], b = xs([["Código", "Producto", "Cant.", "Precio", "Total"], ["A-1", "Hilo blanco", "10", "5.00", "50.00"], ["A-2", "Aguja fina", "2", "25.00", "50.00"], ["A-3", "Botón azul", "4", "2.50", "10.00"], ["Líneas: 3", "", "", "Total: 110.00", ""]], X), r = leido(b, TABLA.nuevo(b, "Col")); assert.equal(r.length, 3); },
+  "위쪽 정보: 회사 등록 번호를 거래처 이름으로 쓰지 않는다"() { const b = xs([["Empresa: 884213-5"], ["Cant.", "Descripción", "Total"], ["2", "Hilo", "50.00"], ["1", "Aguja", "25.00"], ["3", "Botón", "9.00"]], [0, 120, 400]), m = TABLA.map(b, cols(["Proveedor", "text"], ["Descripción", "text"], ["Total", "number"]), {}); assert(!/884213/.test(m.rows[0][1].text)); assert.equal(m.rows.length, 3); },
+});
+// 31회차에서 나온 모양들
+Object.assign(casos, {
+  "맞춰 보기: 표 밖의 보증금은 줄로 더하자고 묻고, 쓰던 엑셀의 수식 합계도 미리 셈한다"() {
+    const C = require("../app/cuadre.js"), cs = [["Descripción", "text"], ["Cantidad", "number"], ["Precio", "number"]].map(([name, type], i) => ({ c: i + 1, name, type })), F = [["Cilindro", "2", "100.00"], ["Válvula", "1", "50.00"]].map((f) => Object.fromEntries(f.map((text, i) => [i + 1, { text, flags: [] }])));
+    const r = { cols: cs, desc: { columns: cs.concat({ c: 4, name: "Monto", type: "formula" }) }, modelo: { fila: 9, f: { 4: "B9*C9" } }, m: { rows: F }, original: F, papel: { t: 550, n: 1, cargos: [{ n: "Depósito", v: 300 }] } };
+    assert.deepEqual(C.formulas(r)[0].v, [200, 50]); const q = C.cuadre(r); assert.equal(q.estado, "faltan"); assert.equal(q.s, 250); assert.deepEqual(C.filaCargo(r, q.cargos[0]), { 1: "Depósito", 2: "1", 3: "300" }); assert.equal(C.calcula("SUM(B9:C9)-1", 9, (c) => c), 4); assert.equal(C.calcula("VLOOKUP(B9,X:Y,2)", 9, () => 1), null);
+  },
+  "엑셀에서도 줄 지우기: 값이 그대로일 때만 지우고 합계 범위와 아래 줄을 당긴다"() {
+    const XL = require("../app/xlsx.js"), b = XL.create("H", ["Nombre", "Cant"], [["a", "1"], ["b", "2"], ["c", "3"]], ["text", "number"]), k = XL.open(b), C = [{ c: 1, type: "text" }, { c: 2, type: "number" }];
+    assert.throws(() => XL.removeRows(XL.open(b), "H", 1, 3, [{ 1: "b", 2: "9" }], C), /cambiado/); XL.removeRows(k, "H", 1, 3, [{ 1: "b", 2: "2" }], C); const o = XL.open(XL.save(k)); assert.deepEqual(XL.filas(o, "H", 1).filas.map((x) => x.v[1]), ["a", "c"]);
+  },
+  "찾기: 낱말의 첫머리로 찾고, H-20은 통째로, 26 dic은 날짜로 찾는다"() {
+    const A = require("../app/archivo.js"), d = (docno, fecha, desc) => A.resumen({ cols: [{ n: "Descripción", t: "text", k: "desc" }], filas: [[desc]], otros: { docno, date: fecha, party: "Ferretería Sol" }, nombre: "x.xlsx", at: 0 }), L = [d("H-20", "2026-12-26", "Tornillo 26 mm"), d("H-31", "2026-12-20", "Pasta blanca")], n = (q) => A.buscar(L, q);
+    assert.deepEqual(n("H-20").docs.map((x) => x.docno), ["H-20"]); assert.deepEqual(n("26 dic").docs.map((x) => x.docno), ["H-20"]); assert.equal(n("26 dic").filas.length, 0); assert.equal(n("asta").filas.length, 0); assert.equal(n("pasta").filas.length, 1); assert.equal(n("12월 20일").docs.length, 1);
+  },
+  "합계: 저장한 뒤 값을 고치면 청구 금액도 고친 만큼 달라진다"() { const A = require("../app/archivo.js"), x = { cols: [{ n: "Importe", t: "number", k: "amount" }], filas: [["100.00"], ["50.00"]], otros: {}, base: 150, gran: 140 }; assert.equal(A.resumen(x).total, 140); x.filas[0][0] = "110.00"; assert.equal(A.resumen(x).total, 150); },
+});
+// 셋째 바퀴에서 가상 인물이 찾은 모양들. 서류의 이름과 숫자는 모두 지어낸 것이다
+const linea = (y, ...cs) => cs.map(([t, x]) => { const w = t.length * 11; return { text: t, conf: .99, q: [[x, y], [x + w, y], [x + w, y + 20], [x, y + 20]], chars: [...t].map((ch, i) => ({ ch, p: .99, x: (i + .5) / t.length })) }; }), papel = (...L) => L.flatMap((l, i) => linea(100 + i * 34, ...l));
+const nuevas = (cajas) => { const d = TABLA.nuevo(cajas, "Col"), m = TABLA.map(cajas, d, {}), k = (n) => d.columns.find((c) => TABLA.concept(c.name) === n)?.c; return m.rows.map((r) => ["desc", "qty", "amount"].map((n) => r[k(n)]?.text || "").join("|")); };
+Object.assign(casos, {
+  "영수증: 품명이 윗줄에 있으면 숫자 줄마다 바로 위의 이름을 붙인다"() {
+    const f = nuevas(papel([["TIENDA EL ROBLE", 200]], [["DESCRIPCION", 60]], [["CANT", 100], ["PRECIO", 300], ["TOTAL", 500]], [["ACEITE VEGETAL", 60], ["GALON", 330]], [["3", 100], ["89.90", 300], ["269.70", 500]], [["ARROZ LARGO 25LB", 60]], [["2", 100], ["132.75", 300], ["265.50", 500]], [["HARINA DE MAIZ", 60]], [["6", 100], ["27.45", 300], ["164.70", 500]], [["ARTICULOS", 60], ["11", 540]], [["TOTAL", 60], ["Q 699.90", 480]]));
+    assert.deepEqual(f, ["ACEITE VEGETAL GALON|3|269.7", "ARROZ LARGO 25LB|2|265.5", "HARINA DE MAIZ|6|164.7"]);
+  },
+  "영수증: 품명 앞의 숫자는 수량이고, 금액까지 한 덩어리로 읽힌 줄도 나눈다"() {
+    const f = nuevas(papel([["PAN DEL VALLE", 200]], [["Cant Producto", 60], ["Valor", 520]], [["60 Pan dulce", 60], ["45.00", 520]], [["40 Pan de yema", 60], ["50.00", 520]], [["2 Pastel de tres leches 1/4 178.00", 60]], [["24 Champurrada", 60], ["42.00", 520]], [["Total", 60], ["Q. 315.00", 500]]));
+    assert.deepEqual(f, ["Pan dulce|60|45", "Pan de yema|40|50", "Pastel de tres leches 1/4|2|178", "Champurrada|24|42"]);
+  },
+  "열 짝짓기: 할인 비율과 할인 금액, 결제 방법과 상호를 섞지 않는다"() {
+    const s = (a, n, type = "number") => TABLA.labelScore(a, { name: n, type }); assert(s("Desc. %", "Descuento Q") < .7); assert(s("Pago", "A quién se pagó", "text") < .5); assert(s("Pago", "Cómo se pagó", "text") >= .7);
+  },
+  "한 서류를 한 줄로 적는 장부에는 여러 줄을 합계 한 줄로 모은다"() {
+    const C = require(A("cuadre.js")), cols = [{ c: 1, name: "Fecha", type: "date" }, { c: 2, name: "Proveedor", type: "text" }, { c: 3, name: "Total", type: "number" }], r = (docs) => ({ desc: { columns: cols }, m: { rows: docs.map(([p, v]) => ({ 1: { text: "2026-12-03", flags: [] }, 2: { text: p, flags: [] }, 3: { text: v, num: +v, flags: [] } })), sums: [] }, cajas: [] });
+    const u = C.unir(r([["Sol", "10.50"], ["Sol", "20.00"]]), cols); assert.equal(u.rows.length, 1); assert.equal(u.unida, 2); assert.equal(+u.rows[0][3].text, 30.5); assert.equal(u.rows[0][2].text, "Sol"); assert.equal(C.unir(r([["Sol", "10.50"], ["Luna", "20.00"]]), cols), null);
+  },
+});
+// 넷째 바퀴
+Object.assign(casos, {
+  "표도 합계 이름도 없는 영수증: 낸 돈을 확인할 금액으로 읽는다"() {
+    const b = papel([["PARQUEO LA PALMA", 200]], [["Ticket 0457", 60]], [["Entró: 09:12", 60]], [["Pagó: Q 32.00", 60]], [["Gracias por su visita", 60]]), d = { header: true, headerRow: 1, columns: [{ c: 1, name: "Establecimiento", type: "text" }, { c: 2, name: "Total", type: "number" }] }, m = TABLA.map(b, d, {}); assert.equal(+m.rows[0][2].text, 32);
+  },
+  "열 짝짓기: 정가와 할인한 값, 제품 번호, 받은 돈을 제 열에 넣는다"() {
+    const s = (a, n, type = "number") => TABLA.labelScore(a, { name: n, type }); assert(s("P. público", "Precio lista") > s("P. público", "Precio neto")); assert(s("Part number", "Código de parte", "text") >= .8); assert(s("Cobré", "Entró") > .8); assert(s("Cobré", "Salió") < .5); assert(s("Quedó", "Saldo final") >= .7);
+  },
+  "수식이 다른 수식 열을 쓰면 차례로 셈한다"() {
+    const C = require(A("cuadre.js")), columns = [["Cant", "number"], ["Lista", "number"], ["Desc", "number"], ["Neto", "formula"], ["Importe", "formula"]].map(([name, type], i) => ({ c: i + 1, name, type })), r = { desc: { columns }, modelo: { fila: 5, f: { 4: "ROUND(B5*(1-C5),2)", 5: "A5*D5" } }, m: { rows: [{ 1: { text: "4" }, 2: { text: "100.00" }, 3: { text: "25%" } }] } };
+    assert.deepEqual(C.formulas(r).map((x) => x.v[0]), [75, 300]);
+  },
+});
+// 넷째 바퀴의 검사자가 찾은 모양들
+Object.assign(casos, {
+  "쉼표가 소수점인 서류에서는 18,450도 18.45이고, 시각이나 달이 제목인 표도 제목을 찾는다"() {
+    const b = papel([["Material", 60], ["Peso kg", 260], ["Precio", 420], ["Valor", 580]], [["Aluminio", 60], ["869,75", 260], ["18,450", 420], ["16.046,89", 580]], [["Lata", 60], ["2.815,00", 260], ["9,800", 420], ["27.587,00", 580]], [["Cobre", 60], ["46,75", 260], ["61,375", 420], ["2.869,28", 580]]), d = TABLA.nuevo(b, "Col"), m = TABLA.map(b, d, {}), c = d.columns.find((x) => x.name === "Precio").c; assert.deepEqual(m.rows.map((r) => +r[c].text), [18.45, 9.8, 61.375]);
+    const h = TABLA.nuevo(papel([["Equipo", 60], ["6:00", 260], ["10:00", 400], ["14:00", 540]], [["Cuarto 1", 60], ["2.1", 260], ["2.4", 400], ["3.0", 540]], [["Cuarto 2", 60], ["4.8", 260], ["7.5", 400], ["5.1", 540]], [["Vitrina", 60], ["1.0", 260], ["1.2", 400], ["1.5", 540]]), "Col"); assert(h.columns.some((x) => x.name === "10:00"), h.columns.map((x) => x.name).join());
+  },
+  "제목 없이 이어지는 둘째 장은 앞 장의 제목으로 읽는다"() {
+    const f = (n, h, p, k) => [[n, 60], [h, 180], [p, 330], [k, 640]], uno = papel([["Ingreso", 60], ["Hora", 180], ["Mercadería", 330], ["Bultos", 640]], f("5101", "6:12", "Azúcar", "134"), f("5102", "6:27", "Frijol", "228"), f("5103", "6:37", "Jabón", "162")), dos = papel([["Vienen: 524", 60]], f("5104", "7:01", "Arroz", "33"), f("5105", "7:18", "Atún", "104"), f("5106", "7:37", "Aceite", "67")), vacio = { columns: [], relations: [] };
+    const P = TABLA.plantilla(TABLA.map(uno, vacio, {})); assert(P); const c = TABLA.continua(dos, TABLA.map(dos, vacio, {}), P); assert(c); const d = TABLA.nuevo(c, "Col"); assert.deepEqual(d.columns.map((x) => x.name), ["Ingreso", "Hora", "Mercadería", "Bultos"]); assert.equal(TABLA.map(c, d, {}).rows.length, 3); assert.equal(TABLA.continua(uno, TABLA.map(uno, vacio, {}), P), null);
+  },
+  "엑셀에서 줄을 지워도 넉넉히 잡은 합계 범위는 줄지 않는다"() {
+    const XL = require("../app/xlsx.js"), b = XL.open(XL.create("H", ["Nombre", "Cant", "Suma"], [["a", "1", ""], ["b", "2", ""], ["c", "3", ""]], ["text", "number", "text"])), p = "xl/worksheets/sheet1.xml", s = b.read(p); b.files[p] = new TextEncoder().encode(s.replace(/(<row [^>]*r="1"[^>]*>[\s\S]*?)<\/row>/, '$1<c r="E1"><f>SUM(B2:B500)</f></c></row>'));
+    const o = XL.open(XL.save(b)); XL.removeRows(o, "H", 1, 3, [{ 1: "b", 2: "2" }], [{ c: 1, type: "text" }, { c: 2, type: "number" }]); assert(/SUM\(B2:B500\)/.test(o.read(p)), o.read(p).slice(0, 900));
+  },
+  "세금 뺀 금액은 세금이 아니고, 세금 든 단가는 금액이 아니다"() { assert.equal(TABLA.concept("Importe s/IVA"), "amount"); assert.equal(TABLA.concept("IVA 12%"), "tax"); assert.equal(TABLA.concept("P. Unitario con IVA (Q)"), "price"); assert.equal(TABLA.concept("발주수량"), "qty"); },
+  "넣지 않기로 고른 열은 다른 규칙으로도 돌아오지 않고, 두 칸이 붙은 손글씨는 나뉜다"() {
+    const w = (t, x, y) => ({ text: t, conf: .99, q: [[x, y], [x + t.length * 10, y], [x + t.length * 10, y + 20], [x, y + 20]], chars: [...t].map((ch, i) => ({ ch, p: .99, x: (i + .5) / t.length })) }), P = [["Mango Tommy", 88, "6.25", "550.00"], ["Papaya Maradol", 42, "6.00", "252.00"], ["Piña Azucarón", 56, "5.50", "308.00"]];
+    const C = [w("Clase de grano", 20, 20), w("lbs", 300, 20), w("Precio lb", 420, 20), w("hace", 560, 20)]; P.forEach((f, i) => { const y = 60 + i * 40; C.push(w(f[0], 20, y), w(String(f[1]), 300, y), w(f[2], 420, y), w(f[3], 560, y)); });
+    const d = { columns: [{ c: 1, name: "Producto", type: "text" }, { c: 2, name: "Libras", type: "number" }, { c: 3, name: "Precio lb", type: "number" }], relations: [] }, m = TABLA.map(C, d, {}); assert.equal(m.rows[1][2].text, "42"); assert.equal(m.rows[0][1].text, "Mango Tommy");
+    assert.equal(TABLA.map(C, d, { aliases: { [TABLA.tight("Clase de grano")]: null } }).rows[0][1].text, "");
+    const V = [w("Fecha", 20, 20), w("Subí en", 160, 20), w("Bajé en", 400, 20), w("Valor", 700, 20)]; ["7/12/2026", "8/12/2026", "9/12/2026"].forEach((f, i) => V.push(w(f, 20, 60 + i * 40), w("Mercado Sur" + " ".repeat(13) + "Portón Rojo", 160, 60 + i * 40), w((5 + i) + ".00", 700, 60 + i * 40)));
+    const n = TABLA.nuevo(V, "Col"), r = TABLA.map(V, n, {}), x = Object.fromEntries(n.columns.map((c) => [c.name, r.rows[0][c.c].text])); assert.equal(x["Subí en"], "Mercado Sur"); assert.equal(x["Bajé en"], "Portón Rojo");
+  },
+  "표보다 위에 적힌 총액에는 아래의 IVA도 견주고, 유효 기한은 서류의 날짜가 아니다"() {
+    const w = (t, x, y) => ({ text: t, conf: .99, q: [[x, y], [x + t.length * 10, y], [x + t.length * 10, y + 20], [x, y + 20]], chars: [...t].map((ch, i) => ({ ch, p: .99, x: (i + .5) / t.length })) });
+    const c = TABLA.cobro([w("Total Q 112.00", 20, 20), w("Cargo", 20, 100), w("Valor", 400, 100), w("Agua", 20, 140), w("60.00", 400, 140), w("Drenaje", 20, 180), w("40.00", 400, 180), w("IVA 12.00", 400, 220)]); assert.equal(c.t, 112); assert.deepEqual(c.cargos, [{ n: "IVA", v: 12 }]);
+    const d = { columns: [{ c: 1, name: "Fecha", type: "date" }], relations: [] }; assert.equal(TABLA.map([w("Válido hasta 20/12/26", 20, 20), w("Canjeado el: 03/12/26", 20, 60), w("Tractor azul", 20, 100)], d, {}).rows[0]?.[1].text, "2026-12-03");
+  },
+  "이름이 나뉜 두 표는 어느 쪽인지 열로 남기고, 아래의 셈은 품목이 아니다"() {
+    const H = [[0, "Modelo"], [160, "Repuesto"], [420, "Cant."], [540, "Valor"]], b = hoja([[[0, "1. DEVUELVE"]], H, [[0, "Zumo A"], [160, "Pantalla"], [420, "1"], [540, "139.50"]], [[0, "Kolio B"], [160, "Batería"], [420, "2"], [540, "114.50"]], [[0, "2. SE LLEVA"]], H, [[0, "Zumo A"], [160, "Marco"], [420, "1"], [540, "144.00"]], [[0, "Kolio B"], [160, "Tapa"], [420, "2"], [540, "132.00"]]]);
+    const n = TABLA.nuevo(b, "Col"), m = TABLA.map(b, n, {}), c = n.columns.find((x) => x.name === "Apartado"); assert.ok(c); assert.deepEqual(m.rows.map((r) => r[c.c].text), ["1. DEVUELVE", "1. DEVUELVE", "2. SE LLEVA", "2. SE LLEVA"]);
+  },
+  "숫자와 비고가 붙은 칸을 나누고, 시각은 들어온 수량이 되지 않는다"() {
+    const b = hoja([[[0, "Nombre"], [300, "Dio Nota"]], [[0, "Ana Paz"], [300, "25"]], [[0, "Beto Luna"], [300, "10 trae 15"]], [[0, "Caro Sol"], [300, "25"]], [[0, "Dina Roca"], [300, "faltó"]], [[0, "Eva Pérez"], [300, "20"]]]), n = TABLA.nuevo(b, "Col"), m = TABLA.map(b, n, {}), k = (x) => n.columns.find((c) => c.name === x)?.c;
+    assert.deepEqual(m.rows.map((r) => r[k("Dio")].text), ["25", "10", "25", "", "20"]); assert.equal(m.rows[1][k("Nota")].text, "trae 15"); assert.equal(m.rows[3][k("Nota")].text, "faltó");
+    const d = { columns: [{ c: 1, name: "Artículo", type: "text" }, { c: 2, name: "Entró", type: "number" }], relations: [] }, e = TABLA.map(hoja([[[0, "Llegó: 9:35"]], [], [[0, "Material"], [300, "Pedidos"], [460, "Buenos"]], [[0, "Cemento gris"], [300, "60"], [460, "58"]], [[0, "Cal fina"], [300, "25"], [460, "24"]]]), d, {}); assert.ok(e.rows.every((r) => r[2].text !== "9.35"));
+  },
+  "'Costo total'은 단가가 아니라 금액이다"() { assert.equal(TABLA.concept("Costo total"), "amount"); assert.equal(TABLA.concept("Costo c/u"), "price"); },
+  "손글씨 파운드, 붙은 단가와 금액, 해가 없는 날짜를 읽고 서명 줄은 뺀다"() {
+    const b = hoja([[[0, "Pedidos"], [900, "sábado 19 dic."]], [[0, "Quién"], [220, "Qué"], [460, "Cuánto"], [640, "a Son"]], [[0, "Chayo Paz"], [220, "queso"], [460, "3 1b"], [640, "2884"]], [[0, "Lencho Gil"], [220, "crema"], [460, "2 1b"], [640, "15 30 ya pagó"]], [[0, "Telma Ruiz"], [220, "queso seco"], [460, "1.5 16"], [640, "28 42"]]]), n = TABLA.nuevo(b, "Col"), m = TABLA.map(b, n, {}), k = (x) => n.columns.find((c) => c.name === x)?.c;
+    assert.deepEqual(m.rows.map((r) => r[k("a")].text + "|" + r[k("Son")].text), ["28|84", "15|30", "28|42"]); assert.equal(m.rows[1][k("Nota")].text, "ya pagó"); assert.match(m.rows[0][k("Cuánto")].text, /^3( lb)?$/); assert.match(m.rows[2][k("Cuánto")].text, /^1\.5( lb)?$/); assert.match(m.rows[0][n.columns.find((c) => c.type === "date").c].text, /-12-19$/);
+    const f = hoja([[[0, "Día"], [160, "Puesto"], [400, "Horas"]], [[0, "lunes 7"], [160, "Garita"], [400, "12"]], [[0, "martes 8"], [160, "Portón"], [400, "12"]], [[0, "jueves 10"], [160, "Garita"], [400, "12"]], [[0, "Firma del agente"], [400, "Supervisor"]]]), g = TABLA.nuevo(f, "Col"); assert.equal(TABLA.map(f, g, {}).rows.length, 3);
+  },
+  "한 덩어리로 읽힌 수량, 단가, 금액은 곱이 맞는 자리에서 나눈다"() {
+    const b = hoja([[[0, "Nombre"], [200, "Piezas"], [340, "c/u"], [520, "Q"]], [[0, "Lidia"], [200, "1850.4583.25"]], [[0, "Yoselin"], [200, "160 0.60 96.00"]], [[0, "Chepe"], [200, "2400.35"], [500, "84.00"]], [[0, "Rosa"], [200, "190 0.50 95.00 10 por arreglar"]]]), n = TABLA.nuevo(b, "Col"), m = TABLA.map(b, n, {}), k = (x) => n.columns.find((c) => c.name === x)?.c;
+    assert.deepEqual(m.rows.map((r) => ["Piezas", "c/u", "Q"].map((x) => r[k(x)].text).join("|")), ["185|0.45|83.25", "160|0.6|96", "240|0.35|84", "190|0.5|95"]); assert.equal(m.rows[3][k("Nota")].text, "10 por arreglar");
+  },
+  "IVA 아래에 항목이 더 있고 모두 더해 합계가 되면 IVA도 한 줄로 넣는다"() {
+    const b = (t) => hoja([[[0, "Detalle del cobro"], [500, "Quetzales"]], [[0, "Cargo fijo"], [500, "14.35"]], [[0, "Energía"], [500, "229.22"]], [[0, "IVA 12%"], [500, "29.23"]], [[0, "Alumbrado público"], [500, "32.50"]], [[400, "Total Q " + t]]]), n = (t) => { const x = b(t); return TABLA.map(x, TABLA.nuevo(x, "Col"), {}).rows.length; };
+    assert.equal(n("305.30"), 4); assert.equal(n("243.57"), 2);
+  },
+});
 (async () => { let mal = 0; for (const [n, f] of Object.entries(casos)) { try { await f(); console.log("통과", n); } catch (e) { mal++; console.log("실패", n, "\n  ", e.message); } } process.exit(mal ? 1 : 0); })();

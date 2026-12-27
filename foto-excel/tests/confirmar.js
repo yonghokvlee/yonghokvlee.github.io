@@ -1,5 +1,5 @@
 /* 확인 화면을 사람처럼 끝까지 넘긴다: 의심되는 칸과 물음에 답하고, 표를 끝까지 본다. 저장 버튼은 누르지 않는다. */
-const ORDEN = ["[data-duda] .fichas button.si", "[data-duda] .fichas button", "#avisos .fichas button", "#b-sin", ".fila.abierta .ok:enabled"];
+const ORDEN = ["[data-duda] .fichas button.si", "[data-duda] .fichas button", "#b-otratabla", "#avisos .fichas button", "#b-sin", ".fila.abierta .ok:enabled"];
 module.exports = async (p, toca = async (z) => z && p.click(z), antes) => {
   for (let g = 0; g < 120; g++) {
     const paso = await p.getAttribute("#b-guardar", "data-paso").catch(async (e) => { console.log("저장 버튼이 없음:", (await p.innerText("main")).slice(0, 300)); if (process.env.VER) await p.screenshot({ path: process.env.VER }); throw e; }); if (paso === "listo") { await p.waitForSelector("#b-guardar:enabled"); return true; }

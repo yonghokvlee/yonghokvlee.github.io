@@ -176,7 +176,7 @@
       const all = boxes.map((b, i) => i), first = all.filter((i) => HAN.test(T(res[i])) || avg(res[i]) < .8 || hole(i) || opt.lang === "ko");
       const hits = await again(first, false);
       // 한글이 여러 줄이면 한국어 서류다. 숫자가 아닌 나머지 줄도 한국어 모델로 읽는다
-      if (hits >= 3) await again(all.filter((i) => !first.includes(i) && !numeric(T(res[i]))), true);
+      if (hits >= 3) await again(all.filter((i) => !first.includes(i) && (!numeric(T(res[i])) || /[()]/.test(T(res[i])))), true);
     }
     const fin = boxes.map((b, i) => { const gap = gapIn(res[i], b), c = trim(res[i]); return { q: b.q, gap, text: c.map((x) => x.ch).join(""), conf: avg(c), min: c.reduce((m, x) => Math.min(m, x.p), 1), chars: c.map((x) => ({ ch: x.ch, p: x.p, x: x.x, alt: x.alt, ap: x.ap })) }; }).filter((b) => b.text && b.conf > .3);
     fin.giro = giro; return fin;
