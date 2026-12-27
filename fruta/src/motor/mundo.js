@@ -243,7 +243,7 @@ function alCoco(m, x) {
   const j = m.j; if (m.nivel.id !== 'r1a2' || (j.colg && util(m, j.colg)) || m.frenesi > 0) return null;
   const [hx, hy] = manos(j); let mejor = null;
   for (const c of m.colg) {
-    const dx = c.x - hx, dy = c.y - hy, d = Math.hypot(dx, dy); if (d > 430 || dy > 190 || !util(m, c) || (Math.abs(x) > 0.2 && dx * x < 0 && Math.abs(dx) > 50)) continue;
+    const dx = c.x - hx, dy = c.y - hy, d = Math.hypot(dx, dy); if (d > 520 || dy > 190 || !util(m, c) || (Math.abs(x) > 0.2 && dx * x < 0 && Math.abs(dx) > 50)) continue;
     if (!mejor || d < mejor.d) mejor = { c, d, dx, dy };
   }
   if (!mejor) return null; const { c, dx, dy } = mejor, t = dy > 0 ? (420 + Math.sqrt(420 * 420 + 2 * F.g * dy)) / F.g : lim(Math.sqrt((130 - dy) / 1000) * 0.9, 0.36, 0.72);
@@ -509,6 +509,7 @@ function moverCarro(m, e, dt) {
 function moverJugador(m, e, dt) {
   const j = m.j, n = m.nivel, dentro = m.zonas;
   if (n.viaje) { if (m.terminado) { j.x += j.vx * dt; return; } moverCarro(m, e, dt); return; }
+  if (j.viaje?.tuca && j.viaje.t > 0.35 && m.toque) { j.viaje = null; j.estado = 'aire'; j.vx = e.x * 260; j.vy = -300; j.tAire = 9; j.tMemoria = 9; j.saltando = false; } // un toque lo baja de Tuca
   if (j.viaje) { viajar(m, dt); return; }
   // Quedan pocas y llevan rato sin caer: Tuca se ofrece a llevar hasta la que falta, para no recorrer todo el árbol otra vez.
   if (!m.rescate && j.estado === 'suelo' && m.t - m.ultimaFruta > 9 && m.t > (m.tBusca || 0) && !m.terminado && !m.ultima && n.tipo === 'arbol' && (n.objetivo || 'todas') === 'todas' && !n.vuelos) {
@@ -517,7 +518,7 @@ function moverJugador(m, e, dt) {
   }
   if (m.rescate) {
     const q = m.rescate; q.t -= dt; if (q.sola && (q.sola -= dt) <= 0) e = { ...e, rescate: 1 };
-    if (e.rescate === 1 || e.rescate === true) { j.colg = null; j.viaje = { t: 0, d: 0.9 + Math.abs(j.y - q.y) / 1500, x0: j.x, y0: j.y, x1: q.x, y1: q.y - 12, yc: (j.y + q.y) / 2, tuca: 1 }; j.estado = 'aire'; j.sup = null; j.mira = Math.sign(q.x - j.x) || 1; m.rescate = null; m.rescates = (m.rescates || 0) + 1; ev(m, 'rescate', { x: j.x, y: j.y }); return; }
+    if (e.rescate === 1 || e.rescate === true) { j.colg = null; j.viaje = { t: 0, d: 0.9 + Math.abs(j.y - q.y) / 1500, x0: j.x, y0: j.y, x1: q.x, y1: q.y - 12, yc: (j.y + q.y) / 2, tuca: 1 }; j.invul = Math.max(j.invul, j.viaje.d + 0.6); /* montado en Tuca, nada lo pincha */ j.estado = 'aire'; j.sup = null; j.mira = Math.sign(q.x - j.x) || 1; m.rescate = null; m.rescates = (m.rescates || 0) + 1; ev(m, 'rescate', { x: j.x, y: j.y }); return; }
     if (q.t <= 0) { m.rescate = null; if (!q.fruta) { m.refugio = j.sup?.tipo === 'rama' ? [j.x, j.y] : null; m.pico = j.y; } }
   }
   if (m.resorte && j.estado === 'suelo' && j.sup.tipo === 'suelo' && Math.abs(j.x - n.resorte[0]) < 70) {
