@@ -6,7 +6,7 @@ import { AppState, Pressable, ScrollView, StyleSheet, useWindowDimensions, View 
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ajustes } from './src/Ajustes';
 import { useAtras } from './src/atras';
-import { Boton, Ficha, T } from './src/base';
+import { Boton, Ficha, rutas, T } from './src/base';
 import { copia, useAgenda, usePrefs, type Copia, type Prefs } from './src/datos';
 import { Portada } from './src/Portada';
 import { textoEdad, textoEdades } from './src/Edades';
@@ -16,13 +16,13 @@ import { Eventos, LISTA, Vieja, type Lista } from './src/Eventos';
 import { paraEllos, porVenir } from './src/agenda';
 import { diasGuardados } from './src/guardados';
 import { alcanza, aMano, AQUI, DEPTOS, elegir, elegirDia, evaluar, finde, FUERA, km, region, MEMORIA, otroDia, type Contexto, type Plan } from './src/elegir';
-import { agendaVieja, alerta, anunciosDe, diaSemana, hoyGuate, periodoEn, prudente, proximaVez, sinDatosDelDia, sumar, type Evento, desdeEdad } from './src/logica';
+import { agendaVieja, alerta, anunciosDe, diaSemana, hoyGuate, periodoEn, porConfirmar, prudente, proximaVez, sinDatosDelDia, sumar, type Evento, desdeEdad } from './src/logica';
 import { Dibujo } from './src/Dibujo';
 import { TiraDias } from './src/TiraDias';
 import { Espacio } from './src/Patrocinio';
 import { inicial, Tarjeta, type Opciones } from './src/Tarjeta';
 import { C, F, repetidas, tieneFoto } from './src/tema';
-import { diaFila, fechaCorta, fechaLarga, nombreDia, TEXTOS } from './src/textos';
+import { cuesta, diaFila, fechaCorta, fechaLarga, horario, nombreDia, TEXTOS } from './src/textos';
 
 const minutoGuate = () => { const d = new Date(Date.now() - 6 * 3_600_000); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
 /** Fecha y hora de Guatemala, al día aunque la app quede abierta de noche. */
@@ -92,6 +92,8 @@ function Inicio() {
       cambiar({ guardados: [...prefs.guardados.filter((x) => x !== id), ...(sigue ? [id] : [])], copias: sigue && e ? { ...copias, [id]: prefs.copias[id] ?? copia(e) } : copias, fechas: quedan.length ? { ...fechas, [id]: quedan } : fechas });
     } };
   };
+  /** Todo lo guardado para un día en un solo mensaje: cada lugar con su horario, su precio y cómo llegar. */
+  const planDelDia = (l: Evento[], d: string) => [fechaLarga(d, i), ...l.map((e) => { const p = periodoEn(e, d)!, aviso = [alerta(e, hoy)?.[i], porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : ''].filter(Boolean).join('. '); return [`*${e.titulo[i]}*`, horario(p, e, t, hoy), cuesta(e, prefs.edades, t), `${e.lugar}, ${e.zona}`, aviso, rutas(`${e.lugar}, ${e.zona}`).maps].filter(Boolean).join('\n'); }), t.visto].join('\n\n');
   const lejosDe = (e: Evento) => { const d = prefs.zona ? km(prefs.zona, e.zona) : null; return d === null ? undefined : Math.round(d); };
   const guard = agenda.eventos.filter((e) => prefs.guardados.includes(e.id)).flatMap((e) => diasGuardados(e, prefs.fechas, hoy, ahora).map((f) => ({ e, f }))).sort((a, b) => a.f.localeCompare(b.f));
   // Un plan guardado nunca desaparece sin decir por qué, y si cambió de fecha se avisa hasta que lo abran.
@@ -120,7 +122,8 @@ function Inicio() {
     <ScrollView ref={hoja} key={vista} contentContainerStyle={{ paddingBottom: 28, alignItems: 'center' }}><View style={[s.ancho, amplio, { paddingHorizontal: 16 }]}>
       {vista === 'guardados' ? <View>
         <T role="heading" style={s.titulo}>{t.guardados}</T>
-        {[...new Set(guard.map((x) => x.f))].map((d) => <View key={d}><T role="heading" style={s.fecha}>{fechaLarga(d, i)}</T><Rejilla lista={guard.filter((x) => x.f === d)} conFoto={(x) => tieneFoto(x.e)} dibujar={({ e, f }, o) => <Fragment key={e.id}>{cambio(e) ? <T testID={`cambio-${e.id}`} style={{ fontFamily: F.medio, marginTop: 8 }}>{t.cambio}</T> : null}{tarjeta({ evento: e, periodo: periodoEn(e, f)!, razones: [], puntos: 0, lejos: lejosDe(e) }, f, o)}</Fragment>} /></View>)}
+        {[...new Set(guard.map((x) => x.f))].map((d) => <View key={d}><T role="heading" style={s.fecha}>{fechaLarga(d, i)}</T><Rejilla lista={guard.filter((x) => x.f === d)} conFoto={(x) => tieneFoto(x.e)} dibujar={({ e, f }, o) => <Fragment key={e.id}>{cambio(e) ? <T testID={`cambio-${e.id}`} style={{ fontFamily: F.medio, marginTop: 8 }}>{t.cambio}</T> : null}{tarjeta({ evento: e, periodo: periodoEn(e, f)!, razones: [], puntos: 0, lejos: lejosDe(e) }, f, o)}</Fragment>} />
+          {guard.filter((x) => x.f === d).length > 1 ? <Boton renglon testID={`mandar-${d}`} texto={t.mandarDia} etiqueta={`${t.mandarDia}: ${fechaLarga(d, i)}`} url={`https://wa.me/?text=${encodeURIComponent(planDelDia(guard.filter((x) => x.f === d).map((x) => x.e), d))}`} /> : null}</View>)}
         {idos.map(({ id, c }) => { const fin = c?.cuando.reduce((m, p) => (p.hasta > m ? p.hasta : m), '') ?? ''; return <View key={id} testID={`ido-${id}`} style={s.ido}><View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte, fontSize: 16 }}>{c?.titulo[i] ?? '—'}</T>{fin ? <T style={{ fontSize: 14, color: C.gris }}>{`${c!.lugar.split(',')[0]} · ${fechaCorta(fin, i, hoy)}`}</T> : null}<T style={{ marginTop: 2 }}>{pie(id, fin)}</T></View><Boton chico borde testID={`quitar-${id}`} texto={t.quitarlo} etiqueta={`${t.quitarlo}: ${c?.titulo[i] ?? ''}`} onPress={guarda(id).alGuardar} /></View>; })}
         {!guard.length && !idos.length ? <View style={s.vacio}>
           <T style={{ lineHeight: 25, marginBottom: 16 }}>{t.vacioG}</T>

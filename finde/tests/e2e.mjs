@@ -219,13 +219,15 @@ const casos = {
     await p.getByTestId('ver-eventos').click(); await p.getByTestId('siempre').waitFor(); assert.match(await p.getByTestId('siempre').innerText(), /Las Victorias/); assert.deepEqual(errores, []);
   },
   async 'buscar trenes los encuentra, y al borrar vuelve la lista'() {
-    const { p, errores } = await abrir({ fecha: '2027-01-09T09:30:00-06:00', escala: 2, prefs: { paso: 3, edades: [2, 6], zona: 'Zona 6', gratis: true } }); await p.getByTestId('ver-eventos').click();
+    const { p, errores } = await abrir({ fecha: '2027-01-09T09:30:00-06:00', escala: 2, prefs: { paso: 3, edades: [2, 6], zona: 'Zona 6' } }); await p.getByTestId('ver-eventos').click();
+    await p.getByTestId('buscar').fill('Trenes'); await p.getByTestId('evento-pradera-trencito').waitFor(); await p.getByTestId('eventos-gratis').click(); assert.equal(await p.getByTestId('evento-pradera-trencito').count(), 0); await p.getByTestId('eventos-gratis').click();
     await p.getByTestId('buscar').fill('Trenes'); await p.getByTestId('evento-pradera-trencito').waitFor(); assert.match(await p.getByTestId('evento-ferrocarril').innerText(), /Dom 10/); assert.equal(await p.getByTestId('por-lugar').count(), 0); await p.screenshot({ path: 'pruebas/buscar.png' });
     await p.getByTestId('buscar').fill('zzzz'); assert.match(await p.getByTestId('hallados').innerText(), /No tenemos nada con «zzzz»/); await p.getByTestId('borrar-busca').click(); await p.getByTestId('por-lugar').waitFor(); assert.deepEqual(errores, []);
   },
   async 'buscar con un día elegido guarda para ese día'() {
     const { p } = await abrir({ fecha: '2027-01-24T10:00:00-06:00', escala: 2, prefs: { paso: 3, edades: [1, 5], zona: 'Zona 7' } }); await p.getByTestId('dia-2027-01-30').click(); await p.getByTestId('ver-eventos').click(); await p.getByTestId('buscar').fill('zoologico');
-    assert.match(await p.getByTestId('evento-zoo-aurora').innerText(), /Sáb 30/); await p.screenshot({ path: 'pruebas/buscar-dia.png' }); await p.getByTestId('guardar-zoo-aurora').click(); await p.getByTestId('guardados').click(); await p.getByText('Sábado, 30 de enero').waitFor(); await p.getByTestId('ver-hoy').click(); await p.screenshot({ path: 'pruebas/hoy-vieja.png' });
+    assert.match(await p.getByTestId('evento-zoo-aurora').innerText(), /Sáb 30/); await p.screenshot({ path: 'pruebas/buscar-dia.png' }); await p.getByTestId('guardar-zoo-aurora').click(); await p.getByTestId('guardados').click(); await p.getByText('Sábado, 30 de enero').waitFor(); assert.equal(await p.getByTestId('mandar-2027-01-30').count(), 0);
+    await p.getByTestId('ver-eventos').click(); await p.getByTestId('buscar').fill('antigua'); await p.getByTestId('guardar-cerro-cruz').click(); assert.equal(await p.getByTestId('evento-ferrocarril').count(), 0); await p.getByTestId('guardados').click(); const m = decodeURIComponent(await p.getByTestId('mandar-2027-01-30').getAttribute('href')); for (const x of ['Sábado, 30 de enero', 'Animales del zoológico', 'Cerro de la Cruz', 'google.com/maps']) assert.ok(m.includes(x), x); await p.screenshot({ path: 'pruebas/mandar.png' }); await p.getByTestId('ver-hoy').click(); await p.screenshot({ path: 'pruebas/hoy-vieja.png' });
   },
   async 'al pedir otra idea a media pantalla, la nueva se ve desde arriba'() {
     const { p } = await abrir({ fecha: '2027-01-09T09:30:00-06:00', prefs: { paso: 3, edades: [2, 5], zona: 'Zona 6' } }); const tope = async () => (await p.getByTestId('titulo-dia').boundingBox()).y, antes = await tope();

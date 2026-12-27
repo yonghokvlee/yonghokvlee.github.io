@@ -6803,16 +6803,16 @@
         "ko": "커피나무 사이 걷기"
       },
       "nota": {
-        "es": "El recorrido guiado del café se paga aparte: Q70 y Q100 (octubre 2026).",
-        "en": "The guided coffee tour is extra: Q70 and Q100 (October 2026).",
-        "ko": "커피 안내 투어는 따로 내요. Q70와 Q100이에요(2026년 10월)."
+        "es": "Se paga aparte: recorrido guiado del café (Q70 niños, Q100 adultos), museos (Q30 y Q40), minigolf (Q30) y parqueo (Q20).",
+        "en": "Paid separately: guided coffee tour (Q70 kids, Q100 adults), museums (Q30 and Q40), mini-golf (Q30) and parking (Q20).",
+        "ko": "따로 내는 것: 커피 안내 투어(아이 Q70, 어른 Q100), 박물관(Q30, Q40), 미니 골프(Q30), 주차(Q20)."
       },
       "fuente": {
         "nombre": "Living in Guatemala",
         "url": "https://livinginguatemala.com/antigua/antigua-guatemala-with-kids/",
         "tipo": "prensa"
       },
-      "verificado": "2026-12-25"
+      "verificado": "2026-12-27"
     },
     {
       "id": "ciudad-vieja-globos",

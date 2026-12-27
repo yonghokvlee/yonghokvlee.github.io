@@ -22,8 +22,9 @@ export const LISTA: Lista = { dia: null, centros: false, hasta: TANDA, antes: fa
 export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambiar, tarjeta, estado, alCambiar, i, t }: {
   /** Toda la agenda, también lo que queda lejos: solo para buscar. */ todo: Evento[]; eventos: Evento[]; lista: Agendado[]; /** Desde cuándo no llega una agenda nueva; null si está al día. */ vieja: string | null; hoy: string; ahora: number; prefs: Prefs; cambiar: (p: Partial<Prefs>) => void; tarjeta: (p: Plan, fecha: string, o?: Opciones) => ReactNode; estado: Lista; alCambiar: (x: Partial<Lista>) => void; i: Idioma; t: Textos;
 }) {
-  const [abierto, setAbierto] = useState(''), [texto, setTexto] = useState(''), [escribe, setEscribe] = useState(false), busca = texto.trim(), { centros, hasta, antes } = estado, elegido = estado.dia && estado.dia >= hoy ? estado.dia : null, hallados = busca ? buscar(vieja ? todo.filter((e) => e.fijo) : todo, busca, prefs, i, hoy, ahora, elegido) : [];
+  const [abierto, setAbierto] = useState(''), [texto, setTexto] = useState(''), [escribe, setEscribe] = useState(false), busca = texto.trim(), { centros, hasta, antes } = estado, elegido = estado.dia && estado.dia >= hoy ? estado.dia : null, hallo = busca ? buscar(vieja ? todo.filter((e) => e.fijo) : todo, busca, prefs, i, hoy, ahora, elegido) : [];
   const paraEllos = (e: Evento) => sirve(e, prefs);
+  const suyos = hallo.filter((x) => paraEllos(x.plan.evento)), hallados = elegido ? suyos.filter((x) => x.fecha === elegido) : suyos, otrosDias = elegido ? suyos.filter((x) => x.fecha !== elegido) : [], fila = (x: { plan: Plan; fecha: string }) => tarjeta(x.plan, x.fecha, { forma: 'fila', conDia: true });
   const mayores = lista.filter((x) => !paraEllos(x.plan.evento)), cortos = lista.filter((x) => paraEllos(x.plan.evento) && (!x.largo || x.fecha === hoy)), largos = lista.filter((x) => paraEllos(x.plan.evento) && x.largo && x.fecha !== hoy), dias = [...new Set(cortos.map((x) => x.fecha))];
   const todos = lugares(eventos, prefs, hoy, ahora), siempre = todos.filter((x) => paraEllos(x.evento)), sinFoto = repetidas([...cortos, ...largos].map((x) => x.plan.evento).concat(siempre.map((x) => x.evento)));
   const conFoto = (x: Agendado) => tieneFoto(x.plan.evento) && !!x.plan.periodo.de && !sinFoto.has(x.plan.evento.id);
@@ -57,6 +58,7 @@ export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambia
       {paraGrandes(otros)}
     </View>;
   };
+  const gratis = <Ficha testID="eventos-gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />;
   const tira = <View style={{ marginTop: 12 }}><TiraDias id="ev-dia" hoy={hoy} elegido={elegido} todos={() => alCambiar({ dia: null })} alElegir={(dia) => alCambiar({ dia })} i={i} t={t} /></View>;
   return <View testID="eventos">
     <T role="heading" style={s.titulo}>{t.eventos}</T>
@@ -64,14 +66,17 @@ export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambia
       <TextInput testID="buscar" onFocus={() => setEscribe(true)} onBlur={() => setEscribe(false)} value={texto} onChangeText={(x) => { setTexto(x); alCambiar({ hasta: TANDA }); }} placeholder={t.buscarAqui} accessibilityLabel={t.buscarAqui} placeholderTextColor={C.gris} autoCorrect={false} returnKeyType="search" maxLength={40} maxFontSizeMultiplier={1.3} style={[s.campo, SIN_MARCO]} />
       {texto ? <Pressable testID="borrar-busca" accessibilityRole="button" accessibilityLabel={t.borrar} onPress={() => setTexto('')} style={s.borrar}><T maxFontSizeMultiplier={1} style={{ fontSize: 24, lineHeight: 28 }}>×</T></Pressable> : null}
     </View>
-    {busca ? <View testID="hallados">{tira}<T accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>{hallados.length ? t.nEncontrados(hallados.length) : t.nadaBuscado(busca)}</T>
-      {hallados.slice(0, hasta).map((x) => tarjeta(x.plan, x.fecha, { forma: 'fila', conDia: true }))}
+    {busca ? <View testID="hallados">{tira}<View style={[s.fila, { marginTop: 8 }]}>{gratis}</View>
+      <T accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>{hallados.length ? t.nEncontrados(hallados.length) : otrosDias.length ? t.nadaEseDia : hallo.length ? t.soloGrandes : t.nadaBuscado(busca)}</T>
+      {hallados.slice(0, hasta).map(fila)}
       {hallados.length > hasta ? <Boton testID="mas-hallados" texto={t.verMas} onPress={() => alCambiar({ hasta: hasta + TANDA })} /> : null}
+      {otrosDias.length ? <View testID="otros-dias"><T role="heading" style={s.dia}>{t.otrosDias}</T>{otrosDias.slice(0, hasta).map(fila)}</View> : null}
+      {paraGrandes(hallo.filter((x) => !paraEllos(x.plan.evento)).map((x) => ({ ...x.plan, fecha: x.fecha })), true)}
     </View> : <>
     <View style={s.fila}>
       <Ficha testID="por-fecha" texto={t.porFecha} activa={!centros} onPress={() => alCambiar({ centros: false })} />
       <Ficha testID="por-lugar" texto={t.porLugar} activa={centros} onPress={() => alCambiar({ centros: true })} />
-      <Ficha testID="eventos-gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />
+      {gratis}
     </View>
     {tira}
     {vieja ? <View style={{ marginTop: 14 }}><Vieja f={vieja} hoy={hoy} i={i} t={t} /></View> : null}

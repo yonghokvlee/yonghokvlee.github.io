@@ -6,8 +6,9 @@ import { calendario } from './calendario';
 import { CONTACTO } from './config';
 import type { Plan } from './elegir';
 import { Foto } from './Foto';
-import { alerta as oficial, familia, notaDe, seguro, porConfirmar, sinRevisar, type Evento, type Idioma, notaVieja } from './logica';
+import { alerta as oficial, diasEntre, sumar, familia, notaDe, seguro, porConfirmar, sinRevisar, type Evento, type Idioma, notaVieja } from './logica';
 import { DEL_LUGAR } from './lugares';
+import { inicial } from './Tarjeta';
 import { C, F, fotoDe } from './tema';
 import { fechaCorta, fechaLarga, horario, mesAnio, precioDe, type Textos } from './textos';
 
@@ -30,7 +31,9 @@ export function Detalle({ plan, fecha, hoy, edades, i, t, guardado, alGuardar, a
   const paraQuien = e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : e.ideal ? t.creemos(...e.ideal) : t.edadNo, costo = [precio, e.previa ? t.previa : ''].filter(Boolean).join(' · ');
   const avisa = e.fijo && (nota?.[i].length ?? 0) > 120 ? dudas : alerta; // de un lugar de siempre, solo las notas cortas: el mensaje se lee de un vistazo
   const mensaje = `${e.titulo[i]}\n${costo}\n${fechaLarga(fecha, i)}\n${[hora, sigue].filter(Boolean).join(' · ')}\n${sitio}\n${r.maps}\n${e.edad ? `${t.edad}: ${paraQuien}\n` : ''}${avisa ? `${avisa}\n` : ''}${e.fuente.url}\n${t.visto}`;
-  const datos: [string, string][] = [[t.cuando, (e.sinDia ? [t.sinDia(fechaCorta(p.desde, i), fechaCorta(p.hasta, i))] : [`${fechaLarga(fecha, i)}`, hora, sigue]).filter(Boolean).join('\n')], [t.donde, `${sitio}${plan.lejos ? ` · ${t.recta(plan.lejos)}` : ''}${e.techo === null ? (e.enMall ? `\n${t.enMall}` : '') : `\n${e.techo ? t.r.techo : t.aireLibre}`}`], [t.precio, precio], [t.edad, paraQuien], [t.fuente, `${e.fuente.nombre} · ${t.revisado(fechaCorta(e.verificado, i, hoy))}`]];
+  // Lo que se repite dice qué días, para poder elegir otro.
+  const abre = diasEntre(p.desde, p.hasta) > 7 ? [1, 2, 3, 4, 5, 6, 0].filter((n) => e.cuando.some((x) => x.desde <= fecha && x.hasta >= fecha && diasEntre(x.desde, x.hasta) > 7 && (x.dias ?? [0, 1, 2, 3, 4, 5, 6]).includes(n))) : null;
+  const datos: [string, string][] = [[t.cuando, (e.sinDia ? [t.sinDia(fechaCorta(p.desde, i), fechaCorta(p.hasta, i))] : [`${fechaLarga(fecha, i)}`, hora, sigue, abre && abre.length < 7 ? t.abre(abre.map((n) => inicial(sumar('2027-01-03', n), i)).join(', ')) : '']).filter(Boolean).join('\n')], [t.donde, `${sitio}${plan.lejos ? ` · ${t.recta(plan.lejos)}` : ''}${e.techo === null ? (e.enMall ? `\n${t.enMall}` : '') : `\n${e.techo ? t.r.techo : t.aireLibre}`}`], [t.precio, precio], [t.edad, paraQuien], [t.fuente, `${e.fuente.nombre} · ${t.revisado(fechaCorta(e.verificado, i, hoy))}`]];
   const foto = fotoDe(e), hay = !!(foto || e.imagen);
   return <Hoja visible cerrar={cerrar} etiqueta={t.cerrar} testID={`detalle-${e.id}`}>
       <View style={s.barra}><T numberOfLines={1} style={{ flex: 1, color: C.gris }}>{e.lugar.split(',')[0]}</T>
