@@ -33,8 +33,13 @@ function numero(x, dinero) {
   m = s.match(/^([1-9]\d{0,2})([., '])(\d{3}(?:\2\d{3})*)(?:([.,])(\d{1,3}))?$/);
   return m && (m[2] !== m[4] || m[5].length < 3) ? (m[1] + m[3]).replace(/\D/g, '') + (m[5] ? '.' + m[5] : '') : null;
 }
+// Números dichos con palabras: «2 y medio», «media», «dos y cuarto»
+const UNOS = { un: 1, una: 1, uno: 1, one: 1, dos: 2, two: 2, tres: 3, three: 3, cuatro: 4, four: 4, cinco: 5, five: 5, seis: 6, six: 6, siete: 7, seven: 7, ocho: 8, eight: 8, nueve: 9, nine: 9, diez: 10, ten: 10 };
+export const palabras = x => ancho(x).toLowerCase().replace(/(^|\s)(?:una? |an? )?(?:medi[oa]|half|반)(?![\p{L}])/gu, '$11/2').replace(/((?:\sy|\sand)\s)(?:(?:un |a )?cuarto|(?:a |one )?quarter)(?![\p{L}])/gu, '$11/4').replace(/((?:\sy|\sand)\s)(?:tres cuartos|three quarters)(?![\p{L}])/gu, '$13/4')
+  .replace(/^\s*(\p{L}+)(?=\s|$)/u, (s, w) => UNOS[w] || s).replace(/(\d)\s+(?:y|and|con)\s+(?=\d+\/\d)/g, '$1 ');
 // "1,500.50", "1.500,50", "Q 1500", "1.500" → centavos. null si no se entiende.
 export function leeMonto(x, tope = 1e12) {
+  const mil = ancho(x).match(/^(.*\d)\s*(mil|k|thousand|천|만|mill[oó]n(?:es)?|millions?)(?![\p{L}\d])\D*$/iu); if (mil) { const v = leeMonto(mil[1], tope), n = v * (/^mill/i.test(mil[2]) ? 1e6 : mil[2] === '만' ? 1e4 : 1e3); return v != null && n <= tope ? n : null; } // «15 mil» no son 15
   if (/[-−–]\s*(?:Q|L|C?\$|S\/|[₡₩])?\s*\d/i.test(String(x ?? ''))) return null; // un menos no se ignora: no es lo que la persona quiso
   const suma = String(x ?? '').split('+'); if (suma.length > 1) { const v = suma.map(y => leeMonto(y, tope)), n = v.reduce((a, b) => a + b, 0); return v.every(y => y != null) && n <= tope ? n : null; } // 85+340
   if (/\d\s*[^\d.,\s'’][^\d]*\d/.test(String(x ?? ''))) return null; // dos números sueltos no se pegan en uno
@@ -48,8 +53,8 @@ const medida = s => { const m = String(s).toLowerCase().replace(/m[²³23]|(?<=\
 export const porMedida = s => !!medida(s);
 export function leeCant(x) {
   const me = medida(x); if (me) { const v = me.map(y => leeCant(y)); return v.every(Boolean) ? Math.round(v.reduce((a, b) => a * b) * 1000) / 1000 || null : null; }
-  let s = ancho(x).replace(/[½¼¾⅓⅔⅛]/g, c => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8' }[c]}`).trim(); const f = s.match(/^(?:(\d+)(?:\s+|[-+]))?(\d+)\s*\/\s*(\d+)$/); if (f && +f[3]) return (+f[1] || 0) + f[2] / f[3] || null; // 1/3 se guarda entero, no como 0.333
-  s = s.replace(/m[²³23]/gi, ''); if (/\/|[-−–]\s*\d|\d[\d.,\s]*[^\d.,\s]+[^\d]*\d/.test(s)) return null; // tampoco aquí
+  let s = palabras(x).replace(/[½¼¾⅓⅔⅛]/g, c => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8' }[c]}`).trim(); const f = s.match(/^(?:(\d+)(?:\s+|[-+]))?(\d+)\s*\/\s*(\d+)(?:\s*[^\d\s/.,-][^\d/]*)?$/); if (f && +f[3]) return (+f[1] || 0) + f[2] / f[3] || null; // 1/3 se guarda entero, no como 0.333
+  s = s.replace(/m[²³23]/gi, ''); if (/\/|[-−–]\s*\d|\d[\d.,\s]*[^\d.,\s]+[^\d]*\d|\d\s*(?:y|e|and|con|más|mas|plus)(?![\p{L}])/u.test(s)) return null; // tampoco aquí, ni «2 y pico»
   s = numero(s); if (s == null) return null;
   const n = Math.round(parseFloat(s) * 1000) / 1000; return Number.isFinite(n) && n < 1e7 ? n : null;
 }
@@ -99,9 +104,12 @@ export function letras(c, mon, lang) {
 // ---- Pegar una lista entera (por ejemplo, de un mensaje): un renglón por línea
 export function leeLista(txt) {
   return String(txt).split(/\r?\n/).map(s => s.replace(/^\s*(?:[-*•·–]|\d+[.)](?=\s))\s*/, '').trim()).filter(Boolean).map(s => {
+    // Si el número del final se puede leer de dos formas (hierro 1 250, tabla 2 x 4, cola 1/2, silla 1..5), no se adivina: queda escrito como venía y sin precio, y la app lo pide
     let p = null, c = 1, d = s;
-    const f = d.match(/^(.*?\D)[\s:=–-]*((?:[QL$₡₩]|C\$|S\/)\.?\s*[1-9]\d{0,2}(?: \d{3})+(?:[.,]\d{1,2})?|(?:[QL$₡₩]|C\$|S\/)?\s*\d[\d.,]*)\s*(?:quetzales|pesos|c\/u|cada un[oa]|each|원)?\.?$/i);
-    if (f && f[1].trim().length > 1) { p = leeMonto(f[2]); d = f[1].replace(/[\s:=–-]+$/, '').replace(/\s+(a|de|at|@)$/i, ''); }
+    const S = '(?:[QL$₡₩]|C\\$|S\\/)\\.?', fin = '\\s*(?:quetzales|pesos|c\\/u|cada un[oa]|each|원)?\\.?$', por = d.match(new RegExp(`^(.*?\\D)[\\s:=–-]*(\\d+)\\s*[x×*]\\s*(${S}\\s*\\d[\\d.,]*|\\d[\\d.,]*[.,]\\d\\d)${fin}`, 'iu'));
+    if (por && leeMonto(por[3]) && /\p{L}/u.test(por[1])) return { d: por[1][0].toUpperCase() + por[1].slice(1).replace(/[\s:=–-]+$/, ''), c: leeCant(por[2]) || 1, p: leeMonto(por[3]) };
+    const f = d.match(new RegExp(`^(.*?\\D)[\\s:=–-]*(${S}\\s*[1-9]\\d{0,2}(?: \\d{3})+(?:[.,]\\d{1,2})?|(?:${S})?\\s*\\d[\\d.,]*)${fin}`, 'iu'));
+    if (f && f[1].trim().length > 1 && !(/[\d/x×*]\s*$/i.test(f[1]) && !/[QL$₡₩]/.test(f[2]) && (/(^|[^\d.,\p{L}])\d{1,3}\s+$/u.test(f[1]) && /^\s*\d{3}(\D|$)/.test(f[2]) || /[/×*]\s*$|\dx?\s*x\s*$/i.test(f[1])))) { p = leeMonto(f[2]); if (p != null) d = f[1].replace(/[\s:=–-]+$/, '').replace(/\s+(a|de|at|@)$/i, ''); }
     const q = d.match(/^(\d+(?:[.,]\d+)?)\s*(?:x\s+)?(?=\p{L}{2})(.+)$/iu);
     if (q && p != null) { c = leeCant(q[1]) || 1; d = q[2].trim(); }
     return { d: d[0].toUpperCase() + d.slice(1), c, p };
