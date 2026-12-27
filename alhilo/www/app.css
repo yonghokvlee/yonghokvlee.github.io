@@ -118,3 +118,5 @@ button.pregunta{display:flex;align-items:center;justify-content:center;gap:8px}b
 #c-alta[hidden]{display:none}
 .zoom{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9;overflow:auto;background:#fff}.zoom img{display:block;width:150%;margin-top:58px;max-width:none;height:auto;cursor:zoom-out}.zoom .ic{position:fixed;top:10px;right:10px;background:#fff;border-radius:50%}.quit .enl{flex:none;white-space:nowrap;margin-left:12px}.compra #n-cuesta{margin-top:6px}
 .rot{font-weight:700;margin:0 0 8px}#c-vent[hidden]{display:none}#c-vent .nota{margin-top:8px}
+.alcl{margin-top:16px}.alcl ul{list-style:none;margin:8px 0;padding:0}.alcl li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #D6D9D4;color:var(--tinta,#15191A)}.alcl li img{width:34px;height:34px;object-fit:contain}.alcl li span{flex:1}.alcl li small{font-weight:400;color:var(--suave)}.alcl p{margin:6px 0}.aprox details{border:0}.aprox summary{min-height:44px;font-weight:400}
+.ojo.aprox.vacio{background:none;border-color:transparent;color:var(--suave);padding-left:0}
