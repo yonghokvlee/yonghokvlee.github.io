@@ -39,7 +39,7 @@ export class Juego {
     this.gente(); this.ambiente(); this.cuadroCara(); this.vestir();
     this.anda = null; this.perdio = 0; this.nivel = nivel; this.pausa = false; this.resto = 0; this.fin = 0; this.pasoGuia = 0; this.tGuia = 0;
     tocar(nivel.musica || (this.alternar++ % 2 ? 'arbol2' : 'arbol1'));
-    this.ui.hud(this); if (nivel.tipo !== 'mapa' && nivel.tipo !== 'secreto' && !mundo && id !== 'r1a1') corrida ? letrero(this.ui, corrida) : this.yo && (G.vistos.yo || 0) < 2 ? (G.vistos.yo = (G.vistos.yo || 0) + 1, this.ui.regla(nivel), this.ui.nota(L.x.contraVos)) : this.ui.regla(nivel);
+    this.ui.hud(this); if (nivel.tipo !== 'mapa' && nivel.tipo !== 'secreto' && !mundo && id !== 'r1a1') corrida ? letrero(this.ui, corrida) : this.yo && (G.vistos.yo || 0) < 2 ? (G.vistos.yo = (G.vistos.yo || 0) + 1, this.ui.regla(nivel), this.ui.nota(L.x.contraVos, true)) : this.ui.regla(nivel);
     if (m.fuga.length && !mundo) this.escena.ver = { o: m.fuga[0], t: 1.7 };
     if (m.jefe && !mundo) this.escena.ver = { o: m.jefe, t: 1.9 };
     this.escena.cam.z = nivel.tipo === 'arbol' && !mundo ? 0.72 : 1; this.escena.cam.vel = 1.8;
