@@ -81,7 +81,7 @@
     if (est.ejemplo) return; clearTimeout(anota);
     anota = setTimeout(async () => {
       const f = est.foto; if (!blob || blob.de !== f) { const b = await new Promise(s => f.toBlob(s, 'image/jpeg', 0.92)); if (!b || est.foto !== f) return; blob = { de: f, b: await b.arrayBuffer() }; }
-      almacen.pon({ foto: blob.b, corte: est.corte, liso: est.liso, gente: est.gente, cosa: est.cosa, combo: est.combo || est.auto, elegido: est.elegido, texto: est.texto });
+      almacen.pon({ foto: blob.b, corte: est.corte, liso: est.liso, gente: est.gente, cosa: est.cosa, combo: est.combo || est.auto, elegido: est.elegido, texto: est.texto, hecho: est.hecho, antes: est.antes });
     }, 120);
   }
   async function ofrecer() { const u = await almacen.lee(); $('seguir').hidden = !u; }
@@ -112,7 +112,7 @@
     app.classList.remove('inicio'); $('portada').hidden = true; $('panel').hidden = false; $('sonido').hidden = false; $('final').hidden = true; $('encuadre').hidden = true; medida(); entrar();
     $('espera').textContent = T('leyendo'); leyendo(true); corriendo = false; callar(); await respira();
     /* después de un video hecho, otra foto es para otra persona: el mensaje empieza vacío */
-    if (u) { est.elegido = u.elegido; $('nombre').value = est.texto = u.texto; } else if (est.hecho) { if (est.texto) est.antes = est.texto; $('nombre').value = est.texto = ''; ideas(); } est.hecho = false; contar();
+    if (u) { est.elegido = u.elegido; $('nombre').value = est.texto = u.texto; est.antes = est.antes || u.antes; ideas(); } else if (est.hecho) { if (est.texto) est.antes = est.texto; $('nombre').value = est.texto = ''; ideas(); } est.hecho = !!(u && u.hecho); contar();
     est.foto = c; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.cosa = u ? u.cosa : Objetos.buscar(c); est.corte = u ? u.corte : Dibujo.encuadre(c, est.cosa); est.lect = Dibujo.leer(c, est.corte, est.liso, { gente: u ? u.gente : undefined, cosa: est.cosa }); est.gente = est.lect.claro; if (est.liso === undefined) est.liso = est.lect.persona;
     await tender(); leyendo(false); corriendo = true; irA(0);
   }
@@ -179,7 +179,7 @@
     c.width = est.ancho || 720; c.height = Math.round(c.width * 8 / 9) * 2;
     try {
       est.video = await Video.hacer({ calle, dura: Calle.DURA, aac: bytes(D.pista), son, avance, corte: est.haciendo });
-      est.hecho = true;
+      est.hecho = true; recordar();
       const v = $('peli'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(est.video);
       const puede = navigator.canShare && navigator.canShare({ files: [new File([est.video], nombreArchivo(), { type: est.video.type })] });
       $('mandar').hidden = !puede; $('guardar').classList.toggle('solo', !puede);
