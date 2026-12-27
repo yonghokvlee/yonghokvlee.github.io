@@ -46,7 +46,7 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
   // Un toque en la marca guarda el precio; el lugar y lo que echó se agregan después, si quiere
   const anotar = !nota ? <View testID="anotar" style={{ gap: 10 }}>
     <T accessibilityRole="header" style={s.titulo}>{t.enCual}</T>
-    <View style={s.marcas}>{[...MARCAS.filter((m) => !sabe(m)), ...conocidas, ...sueltas, OTRA].map((m) => <Pressable key={m} testID={`en-${m}`} accessibilityRole="button" accessibilityLabel={`${t.guardar}, ${m === OTRA ? t.otraMarca : m}`} onPress={() => { if (asentada.current) guardar(m); }} style={({ pressed }) => [s.marca, { maxWidth: 230 }, pressed && { backgroundColor: C.ambar }]}><T numberOfLines={1}>{m === OTRA ? t.otraMarca : m}</T></Pressable>)}</View>
+    <View style={s.marcas}>{[...MARCAS.filter((m) => !sabe(m)), ...conocidas, ...sueltas, OTRA].map((m) => <Pressable key={m} testID={`en-${m}`} accessibilityRole="button" accessibilityLabel={`${t.guardar}, ${m === OTRA ? t.otraMarca : m}`} onPress={() => { if (asentada.current) guardar(m); }} style={({ pressed }) => [s.marca, { maxWidth: 230 }, pressed && { backgroundColor: C.ambar }]}><T numberOfLines={2}>{m === OTRA ? t.otraMarca : m}</T></Pressable>)}</View>
     <View style={[s.fila, { marginTop: 4 }]}>{otroPrecio}</View>
   </View> : <View testID="guardado" accessibilityLiveRegion="polite" style={{ gap: 12 }}>
     <View style={[s.fila, { alignItems: 'center' }]}><Icono de="listo" tam={24} color={C.bajo} /><T numberOfLines={echo ? undefined : 2} style={[s.titulo, { flex: 1, minWidth: 0 }]}>{t.guardado}: {nota.marca === OTRA ? nombreGas({ est: dicho }, t) : [nota.marca, dicho].filter(Boolean).join(', ')}{echo ? `, ${echo}` : ''}</T>

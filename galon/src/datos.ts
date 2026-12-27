@@ -79,7 +79,7 @@ export const montoDe = (x: string) => { const n = numero(x); return n >= 1 && n 
 /** El precio de un galón, o cero si no puede ser. 2850 sin punto es 28.50, como en el teclado de precios. */
 export const galonDe = (x: string) => { const n = /^\d{4}$/.test(x) ? Number(x) / 100 : numero(x); return n > 10 && n < 80 ? Math.round(n * 100) / 100 : 0; };
 /** Cómo se llama en pantalla una gasolinera anotada; las que se guardaron sin nombre lo dicen en el idioma de ahora. */
-export const nombreGas = (x: { est?: string; mun?: string }, t: Textos) => (x.est === '' ? t.otraGas : x.est ?? x.mun ?? '');
+export const nombreGas = (x: { est?: string; mun?: string }, t: Textos) => (x.est === '' ? t.sinNombre : x.est ?? x.mun ?? '');
 /** Antes el nombre de relleno se guardaba en el idioma del momento. */
 const sinRelleno = (x: Carga): Carga => (Object.values(TEXTOS).some((t) => t.otraGas === x.est) ? { ...x, est: '' } : x);
 const sinUso = (x: Carga) => !!x.supuesto && !x.gal;
