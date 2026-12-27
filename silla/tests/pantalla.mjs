@@ -97,7 +97,7 @@ await Promise.all([
     const s = await p.lee(), c = s.cit.at(-1); assert.equal(s.cit.length, n + 1); assert.deepEqual([c.d, c.h, c.srv[0], c.q], ['2026-12-24', 960, 'gel', 150]); assert.equal(await p.locator('.papel').count() && await p.locator('#hoja:not(.baja) .papel').count(), 0);
   }),
   caso('una línea escrita o dictada apunta la cita', async () => {
-    const p = await abre(); await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'karla jueves 4 pedicure'); assert.match(await p.innerText('.accion'), /Mañana, jue 24, 4:00 pm · Pedicure · Q125 · 1 h\s+«Karla» es otra persona\s+Apuntar a Karla Méndez/); await p.click('.accion .fuerte'); await p.waitForTimeout(60); let c = (await p.lee()).cit.at(-1); assert.deepEqual([c.d, c.h, c.srv[0]], ['2026-12-24', 960, 'pedi']);
+    const p = await abre(); await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'karla jueves 4 pedicure'); assert.match(await p.innerText('.accion'), /Mañana, jue 24, 4:00 pm · Pedicure · Q125 · 1\sh\s+«Karla» es otra persona\s+Apuntar a Karla Méndez/); await p.click('.accion .fuerte'); await p.waitForTimeout(60); let c = (await p.lee()).cit.at(-1); assert.deepEqual([c.d, c.h, c.srv[0]], ['2026-12-24', 960, 'pedi']);
     await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Berta Ruiz 5555 9876 el lunes a las 10'); await p.press('#nom', 'Enter'); await p.waitForTimeout(60); const s = await p.lee(); c = s.cit.at(-1); assert.deepEqual([c.d, c.h], ['2026-12-28', 600]); assert.deepEqual([s.cli.at(-1).n, s.cli.at(-1).tel], ['Berta Ruiz', '55559876']);
   }),
   caso('escribir un nombre a medias pregunta quién es, y las tocayas se distinguen por el número', async () => {
@@ -263,6 +263,15 @@ await Promise.all([
     let s = await p.lee(); assert.equal(s.cfg.no.length, 13); assert.equal(s.cli.length, 0); assert.match(await p.innerText('#aviso'), /del lun 11 ene al sáb 23 ene/);
     await p.click('footer [data-a=ajustes]'); await p.click('[data-v=horario]'); await p.click('[data-a=abreNo]'); assert.equal((await p.lee()).cfg.no.length, 0);
     await p.click('[data-a=variosNo]'); await p.fill('[data-m="c.d"]', '2027-02-01'); await p.clock.runFor(1200); await p.fill('[data-m=hasta]', '2027-02-05'); await p.clock.runFor(1200); await p.click('[data-a=noDias]'); await p.waitForTimeout(80); assert.equal((await p.lee()).cfg.no.length, 5);
+  }),
+  caso('el motivo escrito no quita el botón de cerrar el día, el cuaderno entiende «ayer» y a quien no dio nombre, y una cita temprana se ve en el mes', async () => {
+    const p = await abre({ vacia: true }); await p.click('[data-a=paso]'); await p.click('[data-a=oficio][data-v=unas]'); await p.click('[data-a=oficio][data-v=pestanas]'); await p.click('[data-a=empezar]');
+    await p.fill('#frase1', 'Doña Marta mañana 3 cejas y uñas'); await p.click('[data-a=frase1]'); assert.match(await p.innerText('.accion'), /¿Cuál es «uñas»\?/); await p.click('.cabeza [data-a=cerrar]'); await p.clock.runFor(400);
+    await p.click('footer [data-a=ajustes]'); await p.click('[data-v=horario]'); await p.click('[data-a=variosNo]'); await p.fill('[data-m="c.txt"]', 'Finca'); await p.click('.accion [data-a=noDias]'); await p.waitForTimeout(80); let s = await p.lee(); assert.deepEqual([s.cfg.no.length, Object.values(s.cfg.mot)], [1, ['Finca']]);
+    await p.click('footer [data-a=ajustes]'); await p.click('#hoja [data-v=pegar], #hoja [data-a=pegar]'); await p.fill('[data-m=txt]', 'Ayer\n9:10 Selvin gel 35\n10:40 gel 30\n11:30 Sin nombre gel 30'); await p.click('[data-a=pegaOk]'); await p.waitForTimeout(80);
+    s = await p.lee(); assert.deepEqual([s.cit.length, new Set(s.cit.map(c => c.d)).size, s.cit[0].d < s.cfg.no[0], s.cli.filter(c => c.paso).length], [3, 1, true, 2]);
+    await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Wendy viernes 7 gel 125'); await p.fill('[data-m=tel]', '5512 34'); assert.match(await p.innerText('.accion'), /tiene 6 cifras/); await p.click('.accion .fuerte'); await p.waitForTimeout(80); s = await p.lee();
+    await p.click('[data-a=mes]'); assert.notEqual(await p.getAttribute(`.mes [data-d="${s.cit.at(-1).d}"] i`, 'style'), 'width:0%');
   }),
   caso('con la hora tocada «Pedro Domingo» es un apellido, y un 20 al final es el precio', async () => {
     const p = await abre({ vacia: true }); await p.click('[data-a=paso]'); await p.click('[data-a=oficio][data-v=unas]'); await p.click('[data-a=empezar]');
@@ -439,7 +448,7 @@ await Promise.all([
     await p.click('[data-a=paso]'); await p.click('[data-a=oficio][data-v=cabello]'); await p.click('[data-a=empezar]');
     assert.match(await esc('juana 3 trensas'), /Juana · .*3:00 pm · Trenzas/); await sal(); assert.match(await esc('Petrona 3 colochos'), /Petrona · .*3:00 pm.*Colochos/); await sal(); assert.match(await esc('Rosa jueves 3 corte 125'), /Rosa · .*24, 3:00 pm · Corte · Q125/); await sal();
     await p.click('.semana [data-d="2026-12-22"]'); assert.match(await esc('Marisol 11 corte y peinado Q1,150.25'), /Marisol · mar 22 dic, 11:00 am · .*Q1,150\.25/); await sal(); assert.match(await esc('Marisol 11 corte 150'), /mar 22 dic, 11:00 am · Corte · Q150/); await sal();
-    await va('Lesbia Tzoc jueves 11 corte 100'); await va('Lesvia jueves 3 corte 90'); assert.equal((await p.lee()).cfg.renglon, 2);
+    await va('Lesbia Tzoc jueves 11 corte 100'); await va('Lesvia jueves 3 corte 90'); assert.equal((await p.lee()).cfg.renglon, 3);
     await p.click('.nav [data-a=clientela]'); await p.click('.gente >> text=Lesvia').catch(() => p.click('text=Lesvia')); await p.click('[data-a=edPer]'); await p.fill('[data-m="p.n"]', 'Lesbia Tzoc'); await p.click('.accion .fuerte'); await p.clock.runFor(400); await p.click('text=Juntarlas'); await p.waitForTimeout(80);
     let s = await p.lee(); assert.deepEqual([s.cli.length, new Set(s.cit.map(c => c.cli)).size, s.cit.length], [1, 1, 2]); await p.click('#aviso [data-v="0"]'); await p.waitForTimeout(80); assert.equal((await p.lee()).cli.length, 2);
     await p.click('.nav [data-a=ajustes]'); await p.click('[data-v=servicios]'); await p.click('[data-a=srvEd] >> nth=0'); await p.fill('[data-m="q.dur"]', '60180'); await p.click('[data-a=srvOk]'); assert.match(await p.innerText('.accion'), /12 horas/);

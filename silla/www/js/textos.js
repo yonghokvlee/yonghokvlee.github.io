@@ -3,6 +3,7 @@ import { PAISES, cliente, servicio, entre } from './core.js';
 
 export const T = {
   es: {
+    sigsEn: l => `Queda encima de otra cita: ${l}`,
     comoEspera: 'Para poner a alguien en espera: Apuntar, su nombre y, abajo, «Poner en lista de espera».', otraMas: 'Apuntar otra cita además',
     hastaDia: 'Hasta qué día, si son varios seguidos', cierraEse: d => `No atender en todo el ${d}`, cierraVar: (a, b) => `No atender del ${a} al ${b}`, cerradoVar: (a, b, n) => `Cerrado del ${a} al ${b}${n ? `. Ya tenía ${n === 1 ? '1 cita' : n + ' citas'} esos días` : ''}`, variosNo: 'Varios días seguidos', esCierre: 'Parece que no va a atender.', otrasHoras: 'Ver todas las horas', tocaVolver: d => `Le toca volver: ${d}`, noVinoHoy: 'No llegó', guardaEl: d => `Guardar para ${d}`, cierraOk: 'Listo', desdeDia: 'Desde', motivoDia: 'Finca, viaje, feria',
     yaSigs: n => n === 1 ? 'También la siguiente' : `También las ${n} siguientes`, sigsOk: n => n === 1 ? 'También se cambió la cita siguiente' : `También se cambiaron las ${n} citas siguientes`, cobroCon: a => `El total, con los ${a} de anticipo. Se guarda solo.`, esFer: 'Ese día es feriado',
@@ -68,6 +69,7 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrílico', retoque: 'Retoque', mani: 'Manicure', pedi: 'Pedicure', corte: 'Corte', tinte: 'Tinte', secado: 'Secado', trata: 'Tratamiento', mechas: 'Mechas', alisado: 'Alisado', peinado: 'Peinado', trenza: 'Trenzas', corteh: 'Corte', barba: 'Barba', corteb: 'Corte y barba', ext: 'Extensiones de pestañas', retoquep: 'Retoque de pestañas', cejas: 'Cejas', lifting: 'Lifting' },
   },
   en: {
+    sigsEn: l => `Overlaps another appointment: ${l}`,
     comoEspera: 'To add someone: tap Book, type their name and, at the bottom, “Put on the waiting list”.', otraMas: 'Book a second visit instead',
     hastaDia: 'Until which day, if several in a row', cierraEse: d => `Take all of ${d} off`, cierraVar: (a, b) => `Take ${a} to ${b} off`, cerradoVar: (a, b, n) => `Off from ${a} to ${b}${n ? `. You still have ${n === 1 ? '1 appointment' : n + ' appointments'} then` : ''}`, variosNo: 'Several days in a row', esCierre: 'Looks like you’ll be off.', otrasHoras: 'See every time', tocaVolver: d => `Due back: ${d}`, noVinoHoy: 'No-show', guardaEl: d => `Save for ${d}`, cierraOk: 'Done', desdeDia: 'From', motivoDia: 'Trip, holiday',
     yaSigs: n => n === 1 ? 'Change the next one too' : `Change the next ${n} too`, sigsOk: n => n === 1 ? 'The next one is changed too' : `The next ${n} are changed too`, cobroCon: a => `The full price, ${a} deposit included. Saves on its own.`, esFer: 'That’s a holiday',
@@ -133,6 +135,7 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrylics', retoque: 'Fill', mani: 'Manicure', pedi: 'Pedicure', corte: 'Haircut', tinte: 'Color', secado: 'Blowout', trata: 'Treatment', mechas: 'Highlights', alisado: 'Straightening', peinado: 'Updo', trenza: 'Braids', corteh: 'Haircut', barba: 'Beard trim', corteb: 'Cut and beard', ext: 'Lash extensions', retoquep: 'Lash fill', cejas: 'Brows', lifting: 'Lash lift' },
   },
   ko: {
+    sigsEn: l => `다른 예약과 겹쳐요: ${l}`,
     comoEspera: '기다리는 손님은 예약에서 이름을 쓰고 맨 아래 “대기 명단에 넣기”를 누르면 들어가요.', otraMas: '새 예약으로 하나 더 잡기',
     hastaDia: '며칠 이어서 쉬면 마지막 날', cierraEse: d => `${d} 하루 쉬기`, cierraVar: (a, b) => `${a}부터 ${b}까지 쉬기`, cerradoVar: (a, b, n) => `${a}부터 ${b}까지 휴무로 바꿨어요${n ? `. 이미 잡힌 예약이 ${n}건 있어요` : ''}`, variosNo: '며칠 이어서 쉬기', esCierre: '쉬는 날을 적으신 것 같아요.', otrasHoras: '모든 시간 보기', tocaVolver: d => `다시 오실 때: ${d}`, noVinoHoy: '안 왔어요', guardaEl: d => `${d} 예약 저장`, cierraOk: '다 됐어요', desdeDia: '첫날', motivoDia: '여행, 명절',
     yaSigs: n => `다음 ${n}건도 바꾸기`, sigsOk: n => `다음 예약 ${n}건도 똑같이 바꿨어요`, cobroCon: a => `예약금 ${a}까지 합친 금액이에요. 적으면 바로 저장돼요.`, esFer: '그날은 공휴일이에요',
