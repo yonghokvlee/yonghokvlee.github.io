@@ -13,7 +13,7 @@ export const paisDe = (z = Intl.DateTimeFormat().resolvedOptions().timeZone || '
 // [clave, minutos, días en que suele tocar volver, color]
 export const OFICIOS = {
   unas: [['gel', 60, 21, 0], ['acrilico', 120, 21, 2], ['retoque', 90, 21, 1], ['mani', 45, 15, 3], ['pedi', 60, 30, 5]],
-  cabello: [['corte', 45, 42, 4], ['tinte', 120, 42, 7], ['secado', 45, 0, 3], ['trata', 60, 30, 6], ['mechas', 150, 70, 1], ['alisado', 150, 90, 5], ['peinado', 60, 0, 2]],
+  cabello: [['corte', 45, 42, 4], ['tinte', 120, 42, 7], ['secado', 45, 0, 3], ['trata', 60, 30, 6], ['mechas', 150, 70, 1], ['alisado', 150, 90, 5], ['peinado', 60, 0, 2], ['trenza', 90, 0, 0]],
   barberia: [['corteh', 30, 21, 4], ['barba', 20, 15, 6], ['corteb', 45, 21, 0]],
   pestanas: [['ext', 120, 21, 5], ['retoquep', 60, 21, 1], ['cejas', 30, 30, 2], ['lifting', 60, 45, 3]],
 };
@@ -48,7 +48,7 @@ export function buscar(s, q) {
   const n = normal(q), num = (q || '').replace(/\D/g, '');
   const uso = new Map(); for (const c of s.cit) if (c.cli && (uso.get(c.cli) || '') < c.d) uso.set(c.cli, c.d);
   return s.cli.filter(c => !c.paso)
-    .map(c => { const m = normal(c.n); return [c, !n ? 1 : m.startsWith(n) ? 3 : m.includes(' ' + n) ? 2 : m.includes(n) || (num.length > 2 && c.tel.includes(num)) ? 1 : 0]; })
+    .map(c => { const m = normal(c.n); return [c, !n ? 1 : m.startsWith(n) ? 3 : m.includes(' ' + n) ? 2 : n.length > 3 && m.includes(n) || /[가-힣]/.test(n) && m.includes(n) || (num.length > 2 && c.tel.includes(num)) ? 1 : 0]; })
     .filter(x => x[1])
     .sort((a, b) => b[1] - a[1] || (uso.get(b[0].id) || '').localeCompare(uso.get(a[0].id) || '') || a[0].n.localeCompare(b[0].n))
     .map(x => x[0]);
@@ -270,9 +270,9 @@ export function guardaCita(s, c) {
   if (c.id && i >= 0) { const v = s.cit[i]; if (v.d !== c.d || v.h !== c.h) { if (v.e !== 'vino' || c.d > v.d) c.e = ''; } s.cit[i] = c; } else {
     c.id = id(s);
     if (c.cli) { // si se le escribió hace poco o estaba esperando, ese espacio se llenó gracias a eso
-      const k = cliente(s, c.cli), e = (s.esp || []).find(q => q.cli === c.cli && (!q.d || q.d === c.d));
+      const k = cliente(s, c.cli), e = (s.esp || []).find(q => q.cli === c.cli && (!q.d ? !c.hoy || c.d >= c.hoy : q.d === c.d) && (!q.srv?.length || !c.srv?.length || q.srv.some(i => c.srv.includes(i))));
       if (e || c.hoy && k?.esc && entre(k.esc, c.hoy) <= 14) { c.gan = 1; if (k) delete k.esc; }
-      if (e) s.esp = s.esp.filter(q => q.cli !== c.cli || q.d && q.d !== c.d);
+      if (e) s.esp = s.esp.filter(q => q !== e && (q.cli !== c.cli || q.d && q.d !== c.d || q.srv?.length && c.srv?.length && !q.srv.some(i => c.srv.includes(i))));
     }
     delete c.hoy; s.cit.push(c);
   }

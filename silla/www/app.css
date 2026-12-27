@@ -488,3 +488,4 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 .diasT select { width: auto; } @media (max-width: 400px) { .portada .oficios button { font-size: 16px; } }
 .portada .oficios { grid-template-columns: 2fr 3fr; } .diasT { margin-top: 8px; } .diasT h2 { margin-bottom: 4px; } @media (max-width: 340px) { .oficios h2 small { display: none; } }
 .cuales { flex-basis: 100%; } .cuales p { font-size: 14px; font-weight: 600; margin: 4px 0; } .cuales .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 2px; padding: 0 16px; } .cuales .chip { flex: none; min-height: 44px; } .luego { margin: -16px 0 24px; width: 100%; text-align: left; }
+.avisar .nom .liga { min-height: 0; padding: 0; margin-top: 2px; text-decoration: underline; } .cierre strong[data-a] { cursor: pointer; }

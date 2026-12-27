@@ -369,5 +369,15 @@ await Promise.all([
     let s = await p.lee(), c = s.cit.at(-1); assert.deepEqual([c.srv.length, c.q, s.cli.at(-1).nota], [2, 225, 'Alergia al pegamento']);
     assert.match(await esc('Juana viernes 9 trenzas'), /¿Cuánto tarda\?/); await p.click('[data-a=tarda][data-v="120"]'); await p.click('.accion .fuerte'); await p.waitForTimeout(80); s = await p.lee(); c = s.cit.at(-1); assert.deepEqual([c.dur, c.nota], [120, 'Trenzas']);
   }),
+  caso('una línea corta en un día pasado, lo que no está en la lista, minutos de más, y juntar dos fichas', async () => {
+    const p = await abre({ vacia: true }), esc = async t => { await p.click('footer [data-a=nueva]'); await p.fill('#nom', t); return p.innerText('.accion'); }, sal = async () => { await p.click('.cabeza [data-a=cerrar]'); await p.clock.runFor(400); }, va = async t => { await esc(t); await p.click('.accion .fuerte'); await p.waitForTimeout(80); };
+    await p.click('[data-a=paso]'); await p.click('[data-a=oficio][data-v=cabello]'); await p.click('[data-a=empezar]');
+    assert.match(await esc('juana 3 trensas'), /Juana · .*3:00 pm · Trenzas/); await sal(); assert.match(await esc('Petrona 3 colochos'), /Petrona · .*3:00 pm.*Colochos/); await sal(); assert.match(await esc('Rosa jueves 3 corte 125'), /Rosa · .*24, 3:00 pm · Corte · Q125/); await sal();
+    await p.click('.semana [data-d="2026-12-22"]'); assert.match(await esc('Marisol 11 corte y peinado Q1,150.25'), /Marisol · mar 22 dic, 11:00 am · .*Q1,150\.25/); await sal(); assert.match(await esc('Marisol 11 corte 150'), /mar 22 dic, 11:00 am · Corte · Q150/); await sal();
+    await va('Lesbia Tzoc jueves 11 corte 100'); await va('Lesvia jueves 3 corte 90'); assert.equal((await p.lee()).cfg.renglon, 2);
+    await p.click('.nav [data-a=clientela]'); await p.click('.gente >> text=Lesvia').catch(() => p.click('text=Lesvia')); await p.click('[data-a=edPer]'); await p.fill('[data-m="p.n"]', 'Lesbia Tzoc'); await p.click('.accion .fuerte'); await p.clock.runFor(400); await p.click('text=Juntarlas'); await p.waitForTimeout(80);
+    let s = await p.lee(); assert.deepEqual([s.cli.length, new Set(s.cit.map(c => c.cli)).size, s.cit.length], [1, 1, 2]); await p.click('#aviso [data-v="0"]'); await p.waitForTimeout(80); assert.equal((await p.lee()).cli.length, 2);
+    await p.click('.nav [data-a=ajustes]'); await p.click('[data-v=servicios]'); await p.click('[data-a=srvEd] >> nth=0'); await p.fill('[data-m="q.dur"]', '60180'); await p.click('[data-a=srvOk]'); assert.match(await p.innerText('.accion'), /12 horas/);
+  }),
 ]);
 await b.close(); sv.cierra(); console.log(`${bien} bien`); if (ERR.length) { console.error(ERR.join('\n')); process.exit(1); }
