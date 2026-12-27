@@ -78,16 +78,30 @@ const PISTAS = [['pollo', /pollo|pechuga|gallina|chicken|닭/i], ['cerdo', /cerd
 export const adivinar = (nombre) => PISTAS.find(([, r]) => r.test(nombre))?.[0] || 'otro';
 // "2 libras de tomate" se suma con el tomate de los demás platos; lo que no se entiende queda como lo escribieron.
 const llano = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-const UNIDAD = { libra: 'lb', libras: 'lb', lb: 'lb', taza: 't', tazas: 't', cup: 't', cups: 't', manojo: 'm', manojos: 'm', bunch: 'm', diente: 'd', dientes: 'd' };
-const MEDIDA = {}; for (const p of Object.values(PLATOS)) for (const [x, , u] of p.i) MEDIDA[x] ??= u || '';
+const UNIDAD = { libra: 'lb', libras: 'lb', lb: 'lb', lbs: 'lb', taza: 't', tazas: 't', cup: 't', cups: 't', manojo: 'm', manojos: 'm', bunch: 'm', bunches: 'm', diente: 'd', dientes: 'd', clove: 'd', cloves: 'd' };
+const U = Object.keys(UNIDAD).sort((a, b) => b.length - a.length).join('|');
+const MEDIDA = {}; for (const p of Object.values(PLATOS)) for (const [x, , u] of p.i) if (!(x in MEDIDA)) MEDIDA[x] = u || '';
+const N = '(\\d+ \\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?|medi[ao]|half an?|half|una?)';
+const valor = (x) => (/^(medi|half)/.test(x) ? .5 : /^una?$/.test(x) ? 1 : x.split(' ').reduce((s, y) => { const [a, b] = y.split('/'); return s + a / (b || 1); }, 0));
+const ING_DE = (x) => Object.keys(ING).find((y) => ING[y].slice(0, 5).some((z) => llano(z) === x));
+// Separa lo escrito en renglones. La coma de "1,5 libras" no separa.
+export const partir = (x) => x.replace(/(\d),(\d{3})(?!\d)/g, (m, a, b) => (a === '0' ? `0.${b}` : a + b)).replace(/(\d),(\d)/g, '$1.$2').split(/[,;\n]/).map((y) => y.trim()).filter(Boolean);
+// { id, q, u, resto }: qué es, cuánto y lo demás del renglón sin el número. Vale "1 1/2 libras de papas", "3 tomates" y "tomates 3".
+export function leerCosa(txt) {
+  let x = llano(txt.replace(/\s*([½¼¾])/g, (_, c) => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4' }[c]}`)).replace(/^(libra|taza) y media/, '1.5 $1');
+  const alFinal = x.match(new RegExp(`^(\\D+?)\\s+${N}\\s*(${U})?$`));
+  if (alFinal) x = [alFinal[2], alFinal[3], alFinal[1]].filter(Boolean).join(' ');
+  const m = x.match(new RegExp(`^${N}\\s*(?:(${U})(?=\\s))?\\s*(?:de |of )?\\s*(.+)$`));
+  if (!m) return { id: ING_DE(x) };
+  const q = valor(m[1]), u = UNIDAD[m[2]] || '';
+  return { id: ING_DE(m[3]), q: q > 0 ? q : undefined, u, resto: alFinal ? null : x.slice(m[1].length).trim() };
+}
 export function entender(txt) {
-  const m = llano(txt).match(/^(\d+(?:[.,]\d+)?|½|media)\s*(?:(libras?|lb|tazas?|cups?|manojos?|bunch|dientes?)\s+)?(?:de\s+|of\s+)?(.+)$/);
-  if (!m) return null;
-  const q = { '½': .5, media: .5 }[m[1]] || Number(m[1].replace(',', '.'));
-  const id = Object.keys(ING).find((x) => ING[x].slice(0, 5).some((y) => llano(y) === m[3])), u = UNIDAD[m[2]] || '';
+  const { id, q, u } = leerCosa(txt);
   return id && q > 0 && u === MEDIDA[id] ? [id, q, u || undefined] : null;
 }
+// `compra`: lo que no se pudo sumar. { k: como lo escribieron, ing, q, resto, gente }
 export const propio = (o) => {
-  const c = (o.compra || []).map((x) => [x, entender(x)]);
-  PLATOS[o.id] = { t: 0, c: 'an', g: o.g, n: [o.n, o.n, o.n], i: c.filter((x) => x[1]).map(([, [id, q, u]]) => [id, q * 4 / (o.gente || 4), u]), p: [], compra: c.filter((x) => !x[1]).map((x) => x[0]), foto: o.foto, propio: true };
+  const g = o.gente || 4, c = (o.compra || []).map((x) => [x, entender(x)]);
+  PLATOS[o.id] = { t: 0, c: 'an', g: o.g, n: [o.n, o.n, o.n], i: c.filter((x) => x[1]).map(([, [id, q, u]]) => [id, q * 4 / g, u]), p: [], compra: c.filter((x) => !x[1]).map(([k]) => { const { id, q, resto } = leerCosa(k); return { k, ing: id, q, resto, gente: g }; }), foto: o.foto, propio: true, fue: o.fue };
 };

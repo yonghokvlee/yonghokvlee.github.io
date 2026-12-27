@@ -15,14 +15,14 @@ const distancia = (a, b) => Math.round(Math.abs(new Date(a + 'T12:00') - new Dat
 // Cuántos días hace (antes de esa fecha) que no se come. null = no está anotado.
 export function hace(id, d, diario) {
   const l = Object.keys(diario).filter((x) => x < d && diario[x] === id).sort();
-  return l.length ? distancia(l.at(-1), d) : null;
+  return l.length ? distancia(l[l.length - 1], d) : null;
 }
 
 // Sus propias comidas, de la que más toca a la que menos. `diario` es { fecha: plato }, pasado y futuro.
 // `pasadas` es { plato: veces que lo vieron y no lo quisieron desde la última vez que lo comieron }.
 // Lo que dice que tiene: también vale un plato que lo lleva en el nombre (huevos con chorizo). `sin` = sin carne.
 const SIN = ['huevo', 'frijol', 'verdura', 'legumbre'], NOMBRE = { huevo: /huevo|omelet/i, frijol: /frijol/i };
-const vale = (id, g) => { const p = PLATOS[id]; return g === 'sin' ? SIN.includes(p.g) && !p.i.some(([x]) => x === 'chorizo') : p.g === g || PARECE[p.g] === g || !!NOMBRE[g]?.test(p.n[0]); };
+export const vale = (id, g) => { const p = PLATOS[id]; return g === 'sin' ? SIN.includes(p.g) && !p.i.some(([x]) => x === 'chorizo') : p.g === g || PARECE[p.g] === g || !!NOMBRE[g]?.test(p.n[0]); };
 
 export function rotar({ fecha, comidas, diario, g = null, pasadas = {}, tarde = false }) {
   const d = clave(fecha), sem = fecha.getDay(), finde = sem === 0 || sem === 6, cerca = Object.entries(diario).filter(([x]) => x !== d);
@@ -77,7 +77,8 @@ const ENTERO = new Set(['huevo', 'chorizo', 'mojarra', 'tortilla', 'tostada', 'p
 export const cantidad = (id, q, medida, gente) => {
   const x = q * gente / 4;
   if (medida === 'lb' || medida === 't') return Math.max(.25, Math.round(x * 4) / 4);
-  if (medida || ENTERO.has(id)) return Math.max(1, Math.ceil(x - .01));
+  if (medida === 'b') return Math.max(.5, Math.ceil(x * 2 - .01) / 2);
+  if (medida || ENTERO.has(id) || x > 2) return Math.max(1, Math.ceil(x - .01));
   return Math.max(.5, Math.ceil(x * 2 - .01) / 2);
 };
 
@@ -94,11 +95,26 @@ export function paraComprar({ id, q, u }) {
   return { q: n, u, rinde: n };
 }
 
+// El agua de los pasos, para las personas que son. Lo que hierve mucho rato se evapora igual con poca comida: va un poco más.
+const CUANTO = { media: .5, una: 1, half: .5, a: 1, '반': .5 };
+export function conAgua(txt, gente, num) {
+  const f = gente / 4, sobra = f < 1 ? .1 : 0;
+  if (gente === 4) return txt;
+  const litros = (q) => Math.max(.5, Math.round(q * (f + sobra) * 4) / 4), tazas = (q) => Math.max(.25, Math.round(q * f * 4) / 4);
+  return txt
+    .replace(/(\d+(?:\.\d+)?) litros?( y medio)?/g, (_, q, m) => { const n = litros(+q + (m ? .5 : 0)); return `${num(n)} ${n > 1 ? 'litros' : 'litro'}`; })
+    .replace(/(\d+|media|una) tazas?(?= )/g, (_, q) => { const n = tazas(CUANTO[q] || +q); return `${num(n)} ${n > 1 ? 'tazas' : 'taza'}`; })
+    .replace(/(\d+(?:\.\d+)?) litres?/g, (_, q) => { const n = litros(+q); return `${num(n)} ${n > 1 ? 'litres' : 'litre'}`; })
+    .replace(/(\d+|\bhalf a|\ba) cups?(?= )/g, (_, q) => { const n = tazas(CUANTO[q.split(' ')[0]] || +q); return `${num(n)} ${n > 1 ? 'cups' : 'cup'}`; })
+    .replace(/(\d+(?:\.\d+)?)리터/g, (_, q) => `${num(litros(+q))}리터`)
+    .replace(/(\d+|반) ?컵/g, (_, q) => `${num(tazas(CUANTO[q] || +q))}컵`);
+}
+
 // Lo que piden todos los platos juntos, sin redondear plato por plato.
 export function necesita(pedidos, gente) {
   const m = {};
   for (const { id, fuera = [] } of pedidos) for (const [x, q, u] of PLATOS[id].i) {
-    m[x] ||= { id: x, u, q: 0, casa: 0 };
+    m[x] = m[x] || { id: x, u, q: 0, casa: 0 };
     m[x][fuera.includes(x) ? 'casa' : 'q'] += q * gente / 4;
   }
   return m;

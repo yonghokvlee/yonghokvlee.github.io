@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { PLATOS } from '../www/js/platos.js';
-import { CONOCIDAS, CON_FOTO, adivinar, entender } from '../www/js/conocidas.js';
+import { CONOCIDAS, CON_FOTO, adivinar, entender, partir } from '../www/js/conocidas.js';
 import { ING } from '../www/js/ingredientes.js';
 import { T } from '../www/js/textos.js';
 import { CREDITOS } from '../www/js/creditos.js';
-import { rotar, tres, semana, sumar, clave, hace, paraComprar, cantidad, necesita } from '../www/js/menu.js';
+import { rotar, tres, semana, sumar, clave, hace, paraComprar, cantidad, necesita, conAgua } from '../www/js/menu.js';
 
 const hoy = new Date(2026, 11, 28, 12);
 const casas = Array.from({ length: 30 }, (_, k) => { // treinta casas, de 4 a 18 comidas cada una
@@ -99,4 +99,14 @@ test('lo que escriben con cantidad se suma con lo demás; lo que no se entiende 
 test('con huevos en casa sale su huevo con chorizo, y "sin carne" no trae carne', () => {
   assert.deepEqual(rotar({ fecha: hoy, comidas: ['huevo_chorizo', 'pollo_frito'], diario: {}, g: 'huevo' }), ['huevo_chorizo']);
   assert.ok(rotar({ fecha: hoy, comidas: CON_FOTO, diario: {}, g: 'sin' }).every((id) => !['pollo', 'pechuga', 'res', 'hueso', 'falda', 'bistec', 'molida', 'chorizo', 'mojarra'].some((x) => PLATOS[id].i.some((y) => y[0] === x))));
+});
+test('lo que escriben a mano: comas, quebrados y cantidad al final', () => {
+  assert.deepEqual(partir('1,5 libras de pollo, 1 1/2 tazas de crema; tomates 4'), ['1.5 libras de pollo', '1 1/2 tazas de crema', 'tomates 4']);
+  assert.deepEqual(partir('1,234.50 libras de arroz'), ['1234.50 libras de arroz']);
+  assert.deepEqual(entender('1 1/2 tazas de crema'), ['crema', 1.5, 't']); assert.deepEqual(entender('½ libra de queso'), ['queso', .5, 'lb']); assert.deepEqual(entender('tomates 4'), ['tomate', 4, undefined]);
+});
+test('el agua de los pasos cambia con las personas', () => {
+  const n = (x) => String(x);
+  assert.equal(conAgua('con 3 litros de agua', 1, n), 'con 1 litro de agua'); assert.equal(conAgua('con media taza de agua', 8, n), 'con 1 taza de agua');
+  assert.equal(conAgua('2 litros y medio de agua', 8, n), '5 litros de agua'); assert.equal(conAgua('물 반 컵을', 8, n), '물 1컵을'); assert.equal(conAgua('half a cup of water', 8, n), '1 cup of water');
 });
