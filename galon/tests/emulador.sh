@@ -14,7 +14,7 @@ adb install -r android/app/build/outputs/apk/release/app-release.apk
 adb logcat -c
 adb shell am start -W -n "$P/.MainActivity"
 # Si algo falla, deja en el registro del trabajo lo que había en pantalla y el error de la app
-trap 'r=$?; [ $r -eq 0 ] || { echo "== falló con $r; en pantalla:"; for f in pruebas/*.xml; do echo "$f"; grep -oE "(text|resource-id|package)=\"[^\"]+\"" "$f" | sort -u | head -40; done; adb logcat -d | grep -E "AndroidRuntime|ReactNative|ANR in|$P" | tail -60; }' EXIT
+trap 'r=$?; [ $r -eq 0 ] || { echo "== falló con $r; en pantalla:"; for f in pruebas/*.xml; do echo "$f"; grep -oE "(text|resource-id|package)=\"[^\"]+\"" "$f" | sort -u | head -40; done; echo "== caídas, enteras"; adb logcat -d -b crash | head -160; adb logcat -d | grep -E "AndroidRuntime|ReactNative|ANR in|$P" | tail -60; }' EXIT
 for _ in 1 2 3 4 5 6; do sleep 8; ver lamina; grep -q 'resource-id="intro-saltar"' pruebas/lamina.xml && break; done
 grep -q 'resource-id="intro-saltar"' pruebas/lamina.xml
 tocar intro-saltar lamina
@@ -43,4 +43,7 @@ ver avisos; grep -q 'resource-id="ajustes"' pruebas/avisos.xml && exit 1
 adb shell dumpsys jobscheduler | grep -q "$P" && echo "revisión en segundo plano programada"
 adb logcat -d | grep -E "FATAL EXCEPTION|ANR in $P" && exit 1
 adb logcat -d | grep -i "FirebaseApp" | tail -3 || true
+# Una vez se cayó al abrir, en código nativo y sin repetirse (27 dic): se abre en frío muchas veces para no dejarlo pasar
+for n in $(seq 25); do adb shell am force-stop "$P"; adb shell am start -W -n "$P/.MainActivity" >/dev/null; sleep 4; [ -n "$(adb shell pidof "$P")" ] || { echo "se cayó al abrir, vez $n"; exit 1; }; done
+[ "$(adb logcat -d -b crash | grep -c "$P" || true)" -eq 0 ]
 echo "responde al precio"
