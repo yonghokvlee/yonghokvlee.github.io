@@ -1,0 +1,24 @@
+{
+  "name": "leo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/contenido.mjs && node tests/motor.mjs && node tests/recorrido.mjs && node tests/viaje.mjs",
+    "sim": "node tests/sim.mjs",
+    "ui": "node tests/pantalla.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/local-notifications": "9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "acorn": "^8.19.2",
+    "esbuild": "^0.28.2",
+    "postcss": "^8.5.35"
+  }
+}
