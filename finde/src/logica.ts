@@ -12,7 +12,7 @@ export type Evento = {
   precio: number | null;
   /** Lo que paga el adulto que acompaña. Sin este dato no se suma nada. */ adulto?: number;
   /** Hasta qué edad, sin incluirla, no paga el niño. */ libreHasta?: number; /** El lugar lo mide por altura (menos de 1 m); la edad es nuestro cálculo. */ porAltura?: boolean;
-  /** Se entra con una factura de compra de al menos estos quetzales. */ compra?: number;
+  /** Se entra con una factura de compra de al menos estos quetzales; true si sirve cualquier factura. */ compra?: number | true; /** El mall anuncia el mes, pero no qué días: se muestra el rango y no el día que se está viendo. */ sinDia?: boolean; /** El precio es por estos minutos. */ minutos?: number;
   /** Edades que publica la fuente; null = no lo publica. */
   edad: [number, number] | null;
   /** Qué van a hacer ahí, en una línea corta. */
@@ -135,7 +135,9 @@ export function errores(e: any): string[] {
   }
   if (e.precio !== null && !(typeof e.precio === 'number' && e.precio >= 0)) m.push('precio inválido');
   if ([e.adulto, e.libreHasta].some((n) => n !== undefined && !(typeof n === 'number' && n >= 0))) m.push('adulto o libreHasta inválido');
-  if (e.compra !== undefined && !(typeof e.compra === 'number' && e.compra > 0 && e.precio === null)) m.push('compra inválida');
+  if (e.compra !== undefined && !((e.compra === true || (typeof e.compra === 'number' && e.compra > 0)) && e.precio === null)) m.push('compra inválida');
+  if (e.minutos !== undefined && !(typeof e.minutos === 'number' && e.minutos > 0 && e.precio)) m.push('minutos inválidos');
+  if (e.sinDia !== undefined && !(typeof e.sinDia === 'boolean' && e.cuando?.every((p: Periodo) => !p.de))) m.push('sinDia solo va sin hora');
   if (e.edad !== null && !(Array.isArray(e.edad) && e.edad.length === 2 && e.edad.every((n: unknown) => typeof n === 'number') && e.edad[0] <= e.edad[1])) m.push('edad inválida');
   if (!fechaOk(e.verificado)) m.push('falta fecha de verificación');
   if (e.reserva !== undefined && !https(e.reserva)) m.push('reserva sin https');

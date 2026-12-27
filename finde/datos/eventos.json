@@ -2028,9 +2028,9 @@
       "icono": "bloques"
     },
     {
-      "precio": 1,
+      "precio": 5,
       "edad": null,
-      "verificado": "2026-12-26",
+      "verificado": "2026-12-27",
       "peques": false,
       "techo": true,
       "id": "ferrocarril",
@@ -2049,6 +2049,7 @@
           "de": "09:00",
           "a": "16:00",
           "dias": [
+            0,
             2,
             3,
             4,
@@ -2072,45 +2073,17 @@
             "2027-12-25",
             "2027-12-31"
           ]
-        },
-        {
-          "desde": "2026-12-23",
-          "hasta": "2027-12-31",
-          "de": "10:00",
-          "a": "16:00",
-          "dias": [
-            0,
-            6
-          ],
-          "salvo": [
-            "2026-12-24",
-            "2026-12-25",
-            "2026-12-31",
-            "2027-01-01",
-            "2027-03-25",
-            "2027-03-26",
-            "2027-03-27",
-            "2027-05-01",
-            "2027-06-30",
-            "2027-08-15",
-            "2027-09-15",
-            "2027-10-20",
-            "2027-11-01",
-            "2027-12-24",
-            "2027-12-25",
-            "2027-12-31"
-          ]
         }
       ],
       "fuente": {
-        "nombre": "Ministerio de Cultura y Deportes",
-        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/museo-del-ferrocarril/",
+        "nombre": "Agencia Guatemalteca de Noticias",
+        "url": "https://agn.gt/reabren-al-publico-el-museo-del-ferrocarril/",
         "tipo": "oficial"
       },
       "nota": {
-        "es": "El paseo en locomotora se paga aparte: en marzo de 2026 costaba Q75.",
-        "en": "The locomotive ride is extra: it was Q75 in March 2026.",
-        "ko": "기관차 타기는 따로 내요. 2026년 3월에는 Q75였어요."
+        "es": "El paseo sale a las 10, 11 y 12, dura 30 minutos y es gratis hasta los 4 años. El parqueo cuesta Q25. La ficha del Ministerio todavía trae el horario de antes, con sábados abiertos.",
+        "en": "The train ride leaves at 10, 11 and 12, lasts 30 minutes and is free up to age 4. Parking is Q25. The Ministry’s page still shows the old hours, with Saturdays open.",
+        "ko": "기관차는 10시, 11시, 12시에 떠나고 30분 걸려요. 4세까지는 무료예요. 주차는 Q25예요. 문화부 안내에는 토요일에도 연다는 예전 시간이 그대로 있어요."
       },
       "fijo": true,
       "ideal": [
@@ -2123,12 +2096,14 @@
         "ko": "옛 기관차를 가까이에서"
       },
       "foto": "lugar-tren",
-      "adulto": 2,
+      "adulto": 15,
       "aparte": {
-        "es": "paseo en locomotora (en marzo de 2026 costaba Q75)",
-        "en": "train ride (it was Q75 in March 2026)",
-        "ko": "기관차 타기 (2026년 3월에는 Q75)"
-      }
+        "es": "paseo en locomotora (Q75)",
+        "en": "train ride (Q75)",
+        "ko": "기관차 타기 (Q75)"
+      },
+      "telefono": "+50239941310",
+      "publicado": "2026-03-22"
     },
     {
       "id": "kanajuyu",
@@ -5145,7 +5120,8 @@
         "ko": "놀이기구"
       },
       "libreHasta": 3,
-      "porAltura": true
+      "porAltura": true,
+      "telefono": "+50222992800"
     },
     {
       "verificado": "2026-12-23",
@@ -7646,9 +7622,9 @@
       "porAltura": true,
       "telefono": "+50278241300",
       "aparte": {
-        "es": "juegos (Q60)",
-        "en": "rides (Q60)",
-        "ko": "놀이기구 (Q60)"
+        "es": "juegos (Q60 por persona)",
+        "en": "rides (Q60 each)",
+        "ko": "놀이기구 (1인당 Q60)"
       },
       "foto": "lugar-xetulul"
     },
@@ -7997,7 +7973,12 @@
         "tipo": "oficial"
       },
       "publicado": "2026-07-30",
-      "adulto": 30
+      "adulto": 30,
+      "nota": {
+        "es": "Q30 según el Ministerio de Cultura. El recorrido guiado costaba Q75 en 2024: preguntá qué incluye.",
+        "en": "Q30 per the Culture Ministry. The guided tour was Q75 in 2024, so ask what’s included.",
+        "ko": "문화부 안내로는 Q30이에요. 2024년에 안내인과 함께 도는 코스는 Q75였으니 무엇이 포함되는지 물어보세요."
+      }
     },
     {
       "verificado": "2026-12-27",
@@ -8092,9 +8073,9 @@
       },
       "publicado": "2026-12-07",
       "nota": {
-        "es": "Q20 para guatemaltecos, Q75 para extranjeros; menores de 5 años gratis. Se llega en lancha, unos 15 minutos.",
-        "en": "Q20 for Guatemalans, Q75 for foreigners; free under 5. It’s about 15 minutes by boat.",
-        "ko": "과테말라인 Q20, 외국인 Q75, 5세 미만 무료. 배로 15분쯤 가요."
+        "es": "Q20 para guatemaltecos, Q75 para extranjeros; menores de 5 años gratis. Se llega en lancha, unos 15 minutos. No encontramos cuánto cuesta la lancha.",
+        "en": "Q20 for Guatemalans, Q75 for foreigners; free under 5. It’s about 15 minutes by boat. We couldn’t find the boat fare.",
+        "ko": "과테말라인 Q20, 외국인 Q75, 5세 미만 무료. 배로 15분쯤 가요. 뱃삯은 찾지 못했어요."
       },
       "adulto": 20,
       "libreHasta": 5,
@@ -9345,9 +9326,9 @@
         "tipo": "oficial"
       },
       "nota": {
-        "es": "Q10 por 20 minutos. El parqueo cuesta Q1 hasta 4 horas.",
-        "en": "Q10 for 20 minutes. Parking is Q1 for up to 4 hours.",
-        "ko": "20분에 Q10이에요. 주차는 4시간까지 Q1이에요."
+        "es": "El parqueo cuesta Q1 hasta 4 horas.",
+        "en": "Parking is Q1 for up to 4 hours.",
+        "ko": "주차는 4시간까지 Q1이에요."
       },
       "telefono": "+50222291030",
       "dudoso": true,
@@ -9357,7 +9338,7 @@
         "ko": "쇼핑몰 운영 시간이에요. 놀이 공간 시간은 따로 안내가 없으니 먼저 전화해 보세요"
       },
       "icono": "bloques",
-      "minimo": true
+      "minutos": 20
     },
     {
       "verificado": "2026-12-27",
@@ -10022,11 +10003,7 @@
       "telefono": "+50278840400",
       "compra": 50,
       "icono": "arte",
-      "nota": {
-        "es": "Necesitás una factura de Q50 o más de cualquier tienda.",
-        "en": "You need a receipt of Q50 or more from any store.",
-        "ko": "어느 매장이든 Q50 이상 산 영수증이 필요해요."
-      }
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10067,7 +10044,8 @@
       "instagram": "https://www.instagram.com/interplazaxela/",
       "telefono": "+50278840400",
       "puntual": true,
-      "icono": "globo"
+      "icono": "globo",
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10108,7 +10086,8 @@
       "instagram": "https://www.instagram.com/interplazaxela/",
       "telefono": "+50278840400",
       "puntual": true,
-      "icono": "circo"
+      "icono": "circo",
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10148,7 +10127,8 @@
         "tipo": "oficial"
       },
       "instagram": "https://www.instagram.com/interplazaxela/",
-      "telefono": "+50278840400"
+      "telefono": "+50278840400",
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10195,10 +10175,12 @@
       "telefono": "+50278840400",
       "icono": "arte",
       "nota": {
-        "es": "Se entra con una factura de cualquier tienda del mall. Cada factura sirve para una participación.",
-        "en": "Bring any receipt from the mall. Each receipt covers one participant.",
-        "ko": "쇼핑몰 영수증이면 어떤 것이든 돼요. 영수증 한 장에 한 명이에요."
-      }
+        "es": "Una factura de cualquier tienda sirve para una participación.",
+        "en": "One receipt from any store covers one participant.",
+        "ko": "영수증 한 장에 한 명이 참여할 수 있어요."
+      },
+      "compra": true,
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10238,7 +10220,8 @@
       },
       "instagram": "https://www.instagram.com/metroplaza.jutiapa/",
       "telefono": "+50224132600",
-      "icono": "arte"
+      "icono": "arte",
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10278,7 +10261,8 @@
         "tipo": "oficial"
       },
       "instagram": "https://www.instagram.com/metroplaza.jutiapa/",
-      "telefono": "+50224132600"
+      "telefono": "+50224132600",
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10319,10 +10303,11 @@
       "telefono": "+50224132600",
       "dudoso": true,
       "duda": {
-        "es": "El mall no publica la hora: llamá antes de ir",
-        "en": "The mall doesn’t list a time: call first",
-        "ko": "쇼핑몰이 시간을 알리지 않았어요. 먼저 전화해 보세요"
-      }
+        "es": "Llamá para saber la hora",
+        "en": "Call for the time",
+        "ko": "시간은 전화로 확인하세요"
+      },
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10364,10 +10349,12 @@
       "icono": "arte",
       "dudoso": true,
       "duda": {
-        "es": "El mall no publica días ni horas: llamá antes de ir",
-        "en": "The mall doesn’t list days or times: call first",
-        "ko": "요일과 시간 안내가 없어요. 먼저 전화해 보세요"
-      }
+        "es": "Llamá para saber qué días",
+        "en": "Call for the days",
+        "ko": "요일은 전화로 확인하세요"
+      },
+      "sinDia": true,
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10408,10 +10395,11 @@
       "telefono": "+50224132600",
       "dudoso": true,
       "duda": {
-        "es": "El mall no publica la hora: llamá antes de ir",
-        "en": "The mall doesn’t list a time: call first",
-        "ko": "쇼핑몰이 시간을 알리지 않았어요. 먼저 전화해 보세요"
-      }
+        "es": "Llamá para saber la hora",
+        "en": "Call for the time",
+        "ko": "시간은 전화로 확인하세요"
+      },
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10454,7 +10442,8 @@
         "tipo": "oficial"
       },
       "instagram": "https://www.instagram.com/plaza.americas/",
-      "telefono": "+50224132600"
+      "telefono": "+50224132600",
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10512,7 +10501,8 @@
           "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
         }
       },
-      "puntual": true
+      "puntual": true,
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10570,7 +10560,8 @@
           "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
         }
       },
-      "puntual": true
+      "puntual": true,
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10611,7 +10602,8 @@
       "instagram": "https://www.instagram.com/metroplaza.mundomaya/",
       "telefono": "+50224132600",
       "puntual": true,
-      "icono": "juegos"
+      "icono": "juegos",
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10651,7 +10643,8 @@
         "tipo": "oficial"
       },
       "instagram": "https://www.instagram.com/metroplaza.mundomaya/",
-      "telefono": "+50224132600"
+      "telefono": "+50224132600",
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10692,7 +10685,8 @@
       },
       "instagram": "https://www.instagram.com/metroplaza4caminos/",
       "telefono": "+50224132600",
-      "icono": "arte"
+      "icono": "arte",
+      "enMall": true
     },
     {
       "verificado": "2026-12-27",
@@ -10778,9 +10772,9 @@
       "telefono": "+50278241000",
       "icono": "aire",
       "aparte": {
-        "es": "juegos (Q60)",
-        "en": "rides (Q60)",
-        "ko": "놀이기구 (Q60)"
+        "es": "juegos (Q60 por persona)",
+        "en": "rides (Q60 each)",
+        "ko": "놀이기구 (1인당 Q60)"
       }
     },
     {
@@ -10854,9 +10848,748 @@
       "adulto": 175,
       "icono": "piscina",
       "aparte": {
-        "es": "juegos de agua (Q80)",
-        "en": "water rides (Q80)",
-        "ko": "물놀이 (Q80)"
+        "es": "juegos de agua (Q80 por persona)",
+        "en": "water rides (Q80 each)",
+        "ko": "물놀이 (1인당 Q80)"
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "historia-natural",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Museo de Historia Natural",
+        "en": "Natural History Museum",
+        "ko": "자연사 박물관"
+      },
+      "gancho": {
+        "es": "Animales, mariposas y volcanes",
+        "en": "Animals, butterflies and volcanoes",
+        "ko": "동물과 나비, 화산 전시"
+      },
+      "lugar": "Museo de Historia Natural, a la par del Museo de Arqueología",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "16:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "12:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 5,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "ideal": [
+        3,
+        12
+      ],
+      "fuente": {
+        "nombre": "Asociación de Museos, ICOM",
+        "url": "https://museosdeguatemala.org/museo/museo-nacional-de-historia-natural-jorge-a-ibarra/",
+        "tipo": "prensa"
+      },
+      "publicado": "2025-08-06",
+      "nota": {
+        "es": "Q5 para guatemaltecos. Mostramos las horas en que coinciden las fuentes; los domingos no coinciden, así que llamá.",
+        "en": "Q5 for Guatemalans. We show the hours all sources agree on; they differ on Sundays, so call first.",
+        "ko": "과테말라인은 Q5예요. 여러 안내가 일치하는 시간만 적었어요. 일요일은 서로 달라서 전화로 확인하세요."
+      },
+      "dudoso": true,
+      "duda": {
+        "es": "Las fuentes dan horarios distintos: confirmá",
+        "en": "Sources give different hours: check first",
+        "ko": "자료마다 시간이 달라요. 먼저 확인하세요"
+      },
+      "icono": "animales",
+      "adulto": 5,
+      "telefono": "+50224720468"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "mundo-maya-museo",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Museo Regional Mundo Maya",
+        "en": "Mundo Maya museum",
+        "ko": "문도 마야 박물관"
+      },
+      "gancho": {
+        "es": "Piezas mayas junto a las ruinas de Tayasal",
+        "en": "Maya pieces by the Tayasal ruins",
+        "ko": "타야살 유적 옆 마야 유물"
+      },
+      "lugar": "Museo Regional Mundo Maya, San Miguel",
+      "zona": "Flores, Petén",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "ideal": [
+        4,
+        12
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura",
+        "url": "https://noticias.mcd.gob.gt/2026/02/02/explora-el-pasado-prehispanico-en-el-museo-regional-mundo-maya/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-02-02",
+      "nota": {
+        "es": "San Miguel queda al otro lado del lago: se llega en lancha o por tierra.",
+        "en": "San Miguel is across the lake; you can get there by boat or by road.",
+        "ko": "산미겔은 호수 건너편이라 배나 찻길로 가요."
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "ixpanpajul",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Parque Ixpanpajul",
+        "en": "Ixpanpajul park",
+        "ko": "익스판파훌 자연공원"
+      },
+      "gancho": {
+        "es": "Puentes colgantes entre los árboles",
+        "en": "Hanging bridges in the trees",
+        "ko": "숲 위로 걷는 출렁다리"
+      },
+      "lugar": "Parque Natural Ixpanpajul, km 468 de la ruta a Río Dulce",
+      "zona": "Flores, Petén",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "16:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 75,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        4,
+        12
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/ixpanpajul-park-flores/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-11-25",
+      "nota": {
+        "es": "Precio de los puentes para guatemaltecos; menores de 5 años gratis. El canopy se paga aparte.",
+        "en": "Bridge price for Guatemalans; free under 5. The canopy costs extra.",
+        "ko": "과테말라인의 출렁다리 요금이고 5세 미만은 무료예요. 집라인은 따로 내요."
+      },
+      "adulto": 125,
+      "libreHasta": 5,
+      "telefono": "+50223360576"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "hun-nal-ye",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Parque Hun Nal Ye",
+        "en": "Hun Nal Ye park",
+        "ko": "훈 날 예 자연공원"
+      },
+      "gancho": {
+        "es": "Piscinas bajitas para los peques",
+        "en": "Shallow pools for little ones",
+        "ko": "아이들이 놀기 좋은 얕은 물놀이터"
+      },
+      "lugar": "Hun Nal Ye, San Vicente Chicatal",
+      "zona": "San Pedro Carchá, Alta Verapaz",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 100,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        3,
+        12
+      ],
+      "fuente": {
+        "nombre": "Inguat",
+        "url": "https://visitguatemala.gt/en/blog/hun-nal-ye-alta-verapaz-adventure-guide-natural-pools-great-outdoors/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-09-17",
+      "nota": {
+        "es": "Queda a hora y media de Cobán, por caminos en mal estado. Hay que reservar y llevar efectivo. No encontramos un teléfono público.",
+        "en": "It’s an hour and a half from Cobán on rough roads. Book ahead and bring cash. We couldn’t find a public phone number.",
+        "ko": "코반에서 한 시간 반 걸리고 길이 좋지 않아요. 예약하고 현금을 챙기세요. 공개된 전화번호는 찾지 못했어요."
+      },
+      "adulto": 100,
+      "libreHasta": 3,
+      "previa": true,
+      "icono": "piscina"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "valle-dorado",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Valle Dorado, parque acuático",
+        "en": "Valle Dorado water park",
+        "ko": "바예 도라도 워터파크"
+      },
+      "gancho": {
+        "es": "Juegos de agua y piscina de olas",
+        "en": "Kids’ water games and a wave pool",
+        "ko": "어린이 물놀이터와 파도 풀"
+      },
+      "lugar": "Valle Dorado, km 149 de la ruta al Atlántico",
+      "zona": "Río Hondo, Zacapa",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        12
+      ],
+      "fuente": {
+        "nombre": "Valle Dorado",
+        "url": "https://hotelvalledorado.com/ValleDoradoWeb/Home/Promociones",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "El parque no publica el precio de un día. Una guía decía Q75 adultos y Q50 niños: preguntá por teléfono.",
+        "en": "The park doesn’t list a day price. One guide said Q75 adults and Q50 children, so call to ask.",
+        "ko": "하루 입장료는 안내가 없어요. 한 안내서에는 어른 Q75, 아이 Q50으로 나와 있으니 전화로 물어보세요."
+      },
+      "telefono": "+50277902121",
+      "icono": "piscina",
+      "alerta": {
+        "hasta": "2027-01-21",
+        "texto": {
+          "es": "Hay estado de sitio en el departamento: puede haber retenes o calles cerradas",
+          "en": "A state of siege is in force in this department: expect checkpoints or closed roads",
+          "ko": "이 지역은 계엄 중이라 검문이나 도로 통제가 있을 수 있어요"
+        },
+        "para": [
+          "Zacapa"
+        ],
+        "fuente": {
+          "nombre": "Prensa Libre, 22/12/2026",
+          "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
+        }
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "museo-lacustre",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Museo Lacustre",
+        "en": "Lake museum",
+        "ko": "호수 박물관"
+      },
+      "gancho": {
+        "es": "Lo que se halló bajo el lago de Atitlán",
+        "en": "What was found under Lake Atitlán",
+        "ko": "아티틀란 호수 밑에서 나온 유물"
+      },
+      "lugar": "Museo Lacustre, Posada de Don Rodrigo, calle Santander",
+      "zona": "Panajachel",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "ideal": [
+        5,
+        12
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/museo-lacustre-atitlan-panajachel/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-22",
+      "adulto": 30,
+      "telefono": "+50278329858"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "horacio-alejos",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Museo de Arqueología de Retalhuleu",
+        "en": "Retalhuleu archaeology museum",
+        "ko": "레탈룰레우 고고학 박물관"
+      },
+      "gancho": {
+        "es": "Piezas mayas frente al parque central",
+        "en": "Maya pieces by the central park",
+        "ko": "중앙공원 앞 마야 유물"
+      },
+      "lugar": "Museo Horacio Alejos, 6a. avenida 5-68, zona 1",
+      "zona": "Retalhuleu",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "16:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "pausa": [
+            "12:00",
+            "14:00"
+          ]
+        },
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "12:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 5,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "ideal": [
+        5,
+        12
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/museo-horacio-alejos-retalhuleu/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-22",
+      "adulto": 5,
+      "telefono": "+50277710557"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "corazon-bosque",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Parque Corazón del Bosque",
+        "en": "Corazón del Bosque park",
+        "ko": "코라손 델 보스케 숲 공원"
+      },
+      "gancho": {
+        "es": "Bosque, columpios y churrasqueras",
+        "en": "Forest, swings and grills",
+        "ko": "숲과 그네, 바비큐 자리"
+      },
+      "lugar": "Corazón del Bosque, km 145 de la Interamericana",
+      "zona": "Santa Lucía Utatlán, Sololá",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 10,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        12
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/corazon-del-bosque/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-22",
+      "adulto": 10,
+      "telefono": "+50277234140",
+      "dudoso": true,
+      "duda": {
+        "es": "Es el horario del restaurante: llamá antes de ir",
+        "en": "These are the restaurant’s hours: call first",
+        "ko": "식당 운영 시간이에요. 먼저 전화해 보세요"
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "monte-alto",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Cabezas de piedra de Monte Alto",
+        "en": "Monte Alto stone heads",
+        "ko": "몬테 알토 돌머리 조각"
+      },
+      "gancho": {
+        "es": "Cabezas gigantes en el parque",
+        "en": "Giant stone heads in the park",
+        "ko": "공원에 놓인 커다란 돌머리"
+      },
+      "lugar": "Museo de La Democracia, frente al parque central",
+      "zona": "La Democracia, Escuintla",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "16:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "15:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 5,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        3,
+        12
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/la-democracia-monte-alto-stone-heads/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-22",
+      "nota": {
+        "es": "Las cabezas del parque se ven gratis a cualquier hora. Los Q5 son del museo.",
+        "en": "You can see the heads in the park for free at any time. The Q5 is for the museum.",
+        "ko": "공원의 돌머리는 언제든 무료로 볼 수 있어요. Q5는 박물관 입장료예요."
+      },
+      "adulto": 5,
+      "telefono": "+50278803650",
+      "alerta": {
+        "hasta": "2027-01-21",
+        "texto": {
+          "es": "Hay estado de sitio en el departamento: puede haber retenes o calles cerradas",
+          "en": "A state of siege is in force in this department: expect checkpoints or closed roads",
+          "ko": "이 지역은 계엄 중이라 검문이나 도로 통제가 있을 수 있어요"
+        },
+        "para": [
+          "Escuintla",
+          "Santa Lucía Cotzumalguapa",
+          "Puerto San José"
+        ],
+        "fuente": {
+          "nombre": "Prensa Libre, 22/12/2026",
+          "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
+        }
       }
     }
   ]

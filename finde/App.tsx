@@ -15,7 +15,7 @@ import { Rejilla } from './src/Rejilla';
 import { Eventos, LISTA, Vieja, type Lista } from './src/Eventos';
 import { paraEllos, porVenir } from './src/agenda';
 import { diasGuardados } from './src/guardados';
-import { alcanza, aMano, DEPTOS, elegir, elegirDia, evaluar, finde, FUERA, km, region, MEMORIA, otroDia, type Contexto, type Plan } from './src/elegir';
+import { alcanza, aMano, AQUI, DEPTOS, elegir, elegirDia, evaluar, finde, FUERA, km, region, MEMORIA, otroDia, type Contexto, type Plan } from './src/elegir';
 import { agendaVieja, alerta, anunciosDe, diaSemana, hoyGuate, periodoEn, proximaVez, sinDatosDelDia, sumar, type Evento, desdeEdad } from './src/logica';
 import { Dibujo } from './src/Dibujo';
 import { TiraDias } from './src/TiraDias';
@@ -49,7 +49,7 @@ function Inicio() {
       // Si nada gratis sirve ese día, mejor mostrar lo que cuesta (y decirlo) que una pantalla vacía.
       cerca = pagados ? elegirDia(recomendables, { ...c, gratis: false }, base) : gratis,
       // Con lluvia y nada techado cerca, por lo menos se dice cuál es el más cercano.
-      lejano = lluvia && !cerca.length && !saltados.length && zona && zona in DEPTOS ? elegir(vieja ? agenda.eventos.filter((e) => e.fijo) : agenda.eventos, { ...c, vistos: {} }, 1) : [], tres = cerca.length ? cerca : lejano;
+      lejano = lluvia && !cerca.length && !saltados.length && zona && zona in DEPTOS ? elegir(vieja ? agenda.eventos.filter((e) => e.fijo) : agenda.eventos, { ...c, vistos: {} }, 1).filter((x) => (x.lejos ?? 0) <= 120) : [], tres = cerca.length ? cerca : lejano;
     return { tres, techoLejos: lejano.length > 0, otro: tres.length < 3 ? otroDia(recomendables, c) : null, pagados: pagados && tres.length > 0, sabados: fecha === base ? finde(recomendables, p, base).filter((x) => !lluvia || x.plan.evento.techo) : [] };
   }, [prefs, recomendables, agenda, vieja, zona, fecha, base, hoy, ahora, lluvia, saltados, regreso]);
   // Lo que se saltó vale para esa búsqueda: con otro día, otro filtro u otra edad se empieza de nuevo.
@@ -103,6 +103,8 @@ function Inicio() {
   // Si llega una agenda nueva con la hoja abierta, la hoja muestra lo nuevo; si el plan ya no está, se cierra.
   const actual = detalle && agenda.eventos.find((e) => e.id === detalle.plan.evento.id), dia = actual && detalle ? (periodoEn(actual, detalle.fecha) ? detalle.fecha : proximaVez(actual, hoy, ahora)) : null, abierto = detalle && actual && dia ? { plan: { ...detalle.plan, evento: actual, periodo: periodoEn(actual, dia)! }, fecha: dia } : null;
   const sinHora = donde && !donde.cerca && donde.sinHora && !lluvia && !prefs.gratis ? evaluar(donde.sinHora, { ...prefs, fecha, hoy, ahora, lluvia, lista: true }) : null; // el aviso lo nombra: que se pueda abrir
+  // Lo que hay ahí mismo ese día y no publica la hora no se recomienda, pero se dice que existe.
+  const deAqui = donde && !lluvia && !prefs.gratis && !vieja ? agenda.eventos.filter((e) => !e.fijo && !e.cuando.some((p) => p.de) && paraEllos(e, prefs) && !((prefs.fuera[e.id] ?? '') >= fecha) && (km(prefs.zona!, e.zona) ?? Infinity) <= AQUI).flatMap((e) => evaluar(e, { ...prefs, fecha, hoy, ahora, lluvia, lista: true }) ?? []) : [], sinHoras = [...(sinHora ? [sinHora] : []), ...deAqui];
   const agotado = (!primero || pagados) && saltados.length > 0;
   const [ad] = anunciosDe(agenda, hoy, 1);
   const amplio = { maxWidth: width >= 1100 && vista !== 'hoy' ? 1040 : width >= 680 ? 760 : 560 }; // en pantallas anchas la lista usa más columnas
@@ -132,14 +134,15 @@ function Inicio() {
           {!prefs.zona ? <Ficha testID="poner-zona" texto={t.ponerZona} activa={false} onPress={() => setAjustes(true)} /> : null}
           {agotado ? <Ficha testID="de-nuevo" texto={t.deNuevo} activa={false} onPress={() => setSaltados([])} /> : null}
         </View>
-        {(donde || prefs.zona === FUERA) && (primero || !saltados.length) && !prefs.gratis && !lluvia ? <T testID="solo-capital" style={{ marginBottom: 8 }}>{!donde ? t.elegiCiudad : !donde.cerca && region(agenda.eventos, prefs.zona, hoy)?.cerca ? t.yaNo(prefs.zona!) : donde.cerca ? `${t.porAqui(prefs.zona!, donde.cerca)}${donde.abren < donde.cerca ? ` ${t.abrenEse(donde.abren)}` : ''}${donde.conAviso ? ` ${t.conAviso(donde.conAviso)}` : ''}` : donde.sinHora ? t.sinSuHora(prefs.zona!, donde.sinHora.titulo[i]) : t.aunNo(prefs.zona!)}{donde && alerta(donde.proximo, hoy) && !(primero && alerta(primero.evento, hoy)) ? ` ${alerta(donde.proximo, hoy)![i]}.` : ''}</T> : null}
+        {(donde || prefs.zona === FUERA) && (primero || (!saltados.length && !(donde && !donde.cerca && region(agenda.eventos, prefs.zona, hoy)?.cerca))) && !prefs.gratis && !lluvia ? <T testID="solo-capital" style={{ marginBottom: 8 }}>{!donde ? t.elegiCiudad : !donde.cerca && region(agenda.eventos, prefs.zona, hoy)?.cerca ? t.yaNo(prefs.zona!) : donde.cerca ? `${t.porAqui(prefs.zona!, donde.cerca)}${donde.abren < donde.cerca ? ` ${t.abrenEse(donde.abren)}` : ''}${donde.conAviso ? ` ${t.conAviso(donde.conAviso)}` : ''}` : donde.sinHora ? t.sinSuHora(prefs.zona!, donde.sinHora.titulo[i]) : t.aunNo(prefs.zona!)}{donde && alerta(donde.proximo, hoy) && !(primero && alerta(primero.evento, hoy)) ? ` ${alerta(donde.proximo, hoy)![i]}.` : ''}</T> : null}
         {techoLejos ? <T testID="techo-lejos" style={{ marginBottom: 8 }}>{t.techoLejos}</T> : null}
+        {prefs.gratis && !pagados && !lluvia && donde && primero && (primero.lejos ?? 0) > AQUI ? <T testID="gratis-lejos" style={{ marginBottom: 8 }}>{t.gratisLejos}</T> : null}
         {pagados ? <T testID="pagados" style={{ marginBottom: 8 }}>{agotado ? (donde ? t.agotadoCerca : t.agotadoGratis) : lluvia ? t.sinGratisLluvia : donde ? t.sinGratisCerca : t.sinGratisHay}</T> : null}
         {primero ? tarjeta(primero, fecha, { forma: 'grande', numero: 1, alOtra: tres.length === 1 && !saltados.length && (!prefs.gratis || pagados) ? undefined : () => otra(primero.evento.id), alVolver: saltados.length ? volver : undefined }) : <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12 }} testID="vacio">{agotado ? t.agotado : lluvia ? t.nadaLluvia : sinDatosDelDia(agenda.eventos, fecha) ? t.feriado : donde ? t.nadaCerca : cuando ? t.nada : t.nadaHoy}</T>}
         {!primero && saltados.length ? <View style={s.filtros}><Ficha testID="previo" texto={t.volver} activa={false} onPress={volver} /></View> : null}
         <Rejilla fija lista={resto} conFoto={(x) => tieneFoto(x.evento)} dibujar={(x, o) => tarjeta(x, fecha, { ...o, alto: 0.7, numero: 2, sinFoto: sinFoto.has(x.evento.id) })} />
         {cercano ? <View testID="cercano" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{t.masCercano}</T>{tarjeta(cercano, fecha, { forma: 'fila' })}</View> : null}
-        {sinHora ? <View testID="sin-hora" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{t.r.tuZona}</T>{tarjeta(sinHora, fecha, { forma: 'fila' })}</View> : null}
+        {sinHoras.length ? <View testID="sin-hora" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{t.r.tuZona}</T>{sinHoras.map((x) => tarjeta(x, fecha, { forma: 'fila' }))}</View> : null}
         {donde?.evitado ? <T testID="evitado" style={{ marginTop: 12 }}>{t.evitado(`${donde.evitado.titulo[i]}, ${donde.evitado.zona}`)}</T> : null}
         {otro ? <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="otro-dia" fuerte texto={t.mejor(nombreDia(otro, i), fechaCorta(otro, i))} onPress={() => irDia(otro)} /></View> : null}
         {tres.length < 3 && prefs.gratis && !pagados ? <Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /> : null}

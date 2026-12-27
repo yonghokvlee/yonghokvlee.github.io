@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { deUnDia, lugares, paraEllos as sirve, porCentro, type Agendado } from './agenda';
 import { Boton, Ficha, rutas, T } from './base';
 import type { Prefs } from './datos';
-import { AQUI, DEPTOS, REGION, type Plan } from './elegir';
+import { DEPTOS, REGION, type Plan } from './elegir';
 import type { Evento, Idioma } from './logica';
 import { TiraDias } from './TiraDias';
 import { Rejilla } from './Rejilla';
@@ -38,17 +38,18 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
   </View> : null;
   const unDia = () => {
     const x = deUnDia(vieja ? eventos.filter((e) => e.fijo) : eventos, prefs, elegido!, hoy, ahora), si = (l: Plan[]) => l.filter((y) => paraEllos(y.evento)), d = { conFecha: si(x.conFecha), varios: si(x.varios), siempre: si(x.siempre) }, otros = [...x.conFecha, ...x.varios, ...x.siempre].filter((y) => !paraEllos(y.evento)), rep = repetidas([...d.conFecha, ...d.varios, ...d.siempre].map((x) => x.evento)), foto = (x: Plan) => tieneFoto(x.evento) && !!x.periodo.de && !rep.has(x.evento.id);
-    const cerca = d.siempre.filter((x) => !otroDepto || (x.lejos ?? 0) <= REGION), lejos = d.siempre.filter((x) => !cerca.includes(x));
+    const quedaCerca = (x: Plan) => !otroDepto || (x.lejos ?? 0) <= REGION, cerca = d.siempre.filter(quedaCerca), conFecha = [...d.conFecha, ...d.varios], eventosCerca = conFecha.filter(quedaCerca), porKm = (a: Plan, b: Plan) => (a.lejos ?? 0) - (b.lejos ?? 0);
+    const lejos = [...conFecha, ...d.siempre].filter((x) => !quedaCerca(x)).sort(porKm);
     const deEseDia = cerca.length ? <><T role="heading" style={s.dia}>{t.siempre}</T>
         {cerca.slice(0, hasta).map((x) => tarjeta(x, elegido!, { forma: 'fila', sinFoto: rep.has(x.evento.id) }))}
         {cerca.length > hasta ? <Boton testID="otra-tanda" texto={t.verMas} onPress={() => alCambiar({ hasta: hasta + TANDA })} /> : null}</> : null;
     return <View testID="un-dia"><T role="heading" style={s.dia}>{fechaLarga(elegido!, i)}</T>
-      {!d.conFecha.length && !d.varios.length && !d.siempre.length ? <T>{t.enEsteDia}</T> : null}
-      {!d.conFecha.length && !d.varios.length && d.siempre.length ? <T>{t.sinEventosDia}</T> : null}
-      {otroDepto ? <>{cerca.length && d.conFecha.length + d.varios.length ? <T>{t.eventosAbajo}</T> : null}{deEseDia}{d.conFecha.length + d.varios.length ? <T role="heading" style={s.dia}>{t.eventosDia}</T> : null}</> : null}
-      {/* Fuera de la capital, lo de su zona no queda debajo de las fotos de lejos. */}
-      {[(x: Plan) => otroDepto && (x.lejos ?? 0) <= AQUI, (x: Plan) => !(otroDepto && (x.lejos ?? 0) <= AQUI)].map((si, k) => <Rejilla key={k} lista={[...d.conFecha, ...d.varios].filter(si)} conFoto={foto} dibujar={(x, o) => tarjeta(x, elegido!, { ...o, sinFoto: rep.has(x.evento.id) })} />)}
-      {otroDepto ? null : deEseDia}
+      {!conFecha.length && !d.siempre.length ? <T>{t.enEsteDia}</T> : null}
+      {!conFecha.length && d.siempre.length ? <T>{t.sinEventosDia}</T> : conFecha.length && !eventosCerca.length ? <T testID="sin-cerca">{t.sinCercaDia}</T> : null}
+      {/* Fuera de la capital van primero los eventos que tienen cerca, del más cercano al más lejano. */}
+      {otroDepto ? (eventosCerca.length ? <View testID="eventos-cerca"><T role="heading" style={s.dia}>{t.eventosCerca}</T>{eventosCerca.sort(porKm).map((x) => tarjeta(x, elegido!, { forma: 'fila', sinFoto: rep.has(x.evento.id) }))}</View> : null)
+        : <Rejilla lista={conFecha} conFoto={foto} dibujar={(x, o) => tarjeta(x, elegido!, { ...o, sinFoto: rep.has(x.evento.id) })} />}
+      {deEseDia}
       {masLejos(lejos.map((x) => tarjeta(x, elegido!, { forma: 'fila', sinFoto: true })))}
       {paraGrandes(otros)}
     </View>;
