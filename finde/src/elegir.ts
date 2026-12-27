@@ -6,7 +6,7 @@ export const ZONAS: Record<string, [number, number]> = {
   'Zona 7': [14.637, -90.547], 'Zona 8': [14.620, -90.529], 'Zona 9': [14.605, -90.518], 'Zona 10': [14.598, -90.507], 'Zona 11': [14.613, -90.550],
   'Zona 12': [14.583, -90.545], 'Zona 13': [14.588, -90.526], 'Zona 14': [14.580, -90.512], 'Zona 15': [14.604, -90.489], 'Zona 16': [14.610, -90.478],
   'Zona 17': [14.637, -90.455], 'Zona 18': [14.668, -90.455], 'Zona 21': [14.553, -90.547],
-  Mixco: [14.633, -90.606], 'Villa Nueva': [14.527, -90.588], Amatitlán: [14.490, -90.619], 'San Miguel Petapa': [14.503, -90.555], 'San Lucas Sacatepéquez': [14.610, -90.657], 'Carretera a El Salvador': [14.545, -90.455], Fraijanes: [14.465, -90.441], 'Antigua Guatemala': [14.557, -90.733], 'Ciudad Vieja': [14.523, -90.765],
+  Mixco: [14.633, -90.606], 'Villa Nueva': [14.527, -90.588], Amatitlán: [14.490, -90.619], 'San Miguel Petapa': [14.503, -90.555], 'San Lucas Sacatepéquez': [14.610, -90.657], 'Carretera a El Salvador': [14.545, -90.455], Fraijanes: [14.465, -90.441], 'San José Pinula': [14.546, -90.411], 'Antigua Guatemala': [14.557, -90.733], 'Ciudad Vieja': [14.523, -90.765],
 };
 /** Ciudades fuera de la capital y alrededores, para quien vive en otro departamento. */
 export const DEPTOS: Record<string, [number, number]> = {
@@ -15,7 +15,7 @@ export const DEPTOS: Record<string, [number, number]> = {
   Salamá: [15.104, -90.318], 'San Marcos': [14.965, -91.795], 'Santa Cruz del Quiché': [15.030, -91.149], 'Santa Lucía Cotzumalguapa': [14.333, -91.023], Sololá: [14.774, -91.183], Totonicapán: [14.911, -91.361], Zacapa: [14.972, -89.530],
 };
 /** Municipios donde hay algún lugar, pero que no se ofrecen al elegir la zona. */
-const SITIOS: Record<string, [number, number]> = { 'Cantel, Quetzaltenango': [14.811, -91.455], 'Masagua, Escuintla': [14.201, -90.860], 'San Pedro Carchá, Alta Verapaz': [15.678, -90.320], 'Río Hondo, Zacapa': [15.043, -89.585], 'Santa Lucía Utatlán, Sololá': [14.795, -91.245], 'La Democracia, Escuintla': [14.231, -90.947], 'La Esperanza, Quetzaltenango': [14.872, -91.562], 'San Cristóbal Totonicapán': [14.918, -91.441], 'San José del Golfo': [14.763, -90.376], 'San Juan Ostuncalco': [14.868, -91.621], 'San Pedro Sacatepéquez, San Marcos': [14.966, -91.777], 'Santa Ana Huista': [15.682, -91.816], 'San Martín Zapotitlán, Retalhuleu': [14.606, -91.604], 'Guanagazapa, Escuintla': [14.087, -90.585], 'El Progreso, Jutiapa': [14.355, -89.849], 'Estanzuela, Zacapa': [14.998, -89.573] };
+const SITIOS: Record<string, [number, number]> = { 'Cantel, Quetzaltenango': [14.811, -91.455], 'Masagua, Escuintla': [14.201, -90.860], 'San Pedro Carchá, Alta Verapaz': [15.678, -90.320], 'Río Hondo, Zacapa': [15.043, -89.585], 'Santa Lucía Utatlán, Sololá': [14.795, -91.245], 'La Democracia, Escuintla': [14.231, -90.947], 'La Esperanza, Quetzaltenango': [14.872, -91.562], 'San Cristóbal Totonicapán': [14.918, -91.441], 'San José del Golfo': [14.763, -90.376], 'San Juan Ostuncalco': [14.868, -91.621], 'San Pedro Sacatepéquez, San Marcos': [14.966, -91.777], 'Santa Ana Huista': [15.682, -91.816], 'San Martín Zapotitlán, Retalhuleu': [14.606, -91.604], 'Guanagazapa, Escuintla': [14.087, -90.585], 'El Progreso, Jutiapa': [14.355, -89.849], 'Estanzuela, Zacapa': [14.998, -89.573], 'Taxisco, Santa Rosa': [14.070, -90.463] };
 const PUNTOS = { ...ZONAS, ...DEPTOS, ...SITIOS };
 /** Lo guardaba una versión anterior: viven en otro departamento, sin decir en cuál. */
 export const FUERA = 'fuera';

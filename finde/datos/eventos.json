@@ -11221,7 +11221,7 @@
           ]
         }
       ],
-      "precio": null,
+      "precio": 70,
       "edad": null,
       "techo": false,
       "fijo": true,
@@ -11235,9 +11235,9 @@
         "tipo": "oficial"
       },
       "nota": {
-        "es": "El parque no publica el precio de un día. Una guía decía Q75 adultos y Q50 niños: preguntá por teléfono.",
-        "en": "The park doesn’t list a day price. One guide said Q75 adults and Q50 children, so call to ask.",
-        "ko": "하루 입장료는 안내가 없어요. 한 안내서에는 어른 Q75, 아이 Q50으로 나와 있으니 전화로 물어보세요."
+        "es": "El parque no publica el precio de un día; una guía de 2026 dice desde Q70 por persona. Preguntá por teléfono.",
+        "en": "The park doesn’t list a day price; a 2026 guide says from Q70 per person. Call to ask.",
+        "ko": "하루 입장료는 공원 안내에 없고, 2026년 안내서에는 한 사람에 Q70부터라고 나와요. 전화로 물어보세요."
       },
       "telefono": "+50277902121",
       "icono": "piscina",
@@ -11255,7 +11255,9 @@
           "nombre": "Prensa Libre, 22/12/2026",
           "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
         }
-      }
+      },
+      "minimo": true,
+      "dudoso": true
     },
     {
       "verificado": "2026-12-27",
@@ -11595,6 +11597,563 @@
           "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
         }
       }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "la-finka",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Animales de La Finka",
+        "en": "Animals at La Finka",
+        "ko": "라 핀카 동물 농장"
+      },
+      "gancho": {
+        "es": "Capibaras, cabras y lémures de cerca",
+        "en": "Capybaras, goats and lemurs up close",
+        "ko": "카피바라와 염소, 여우원숭이 만나기"
+      },
+      "lugar": "La Finka, km 20.7 de la carretera a San José Pinula",
+      "zona": "San José Pinula",
+      "cuando": [
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "16:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "18:00",
+          "dias": [
+            6,
+            0
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 20,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "La Finka",
+        "url": "https://restaurantelafinka.com/tierra-encantada-y-perdida-2026/",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "Q20 es la visita a la granja. Aparte: lémures Q35, resbaladero gigante Q25 y capibaras Q100. Se entra comiendo en el restaurante. El horario es de una nota de 2025: llamá antes.",
+        "en": "Q20 covers the farm visit. Extra: lemurs Q35, giant slide Q25, capybaras Q100. You enter by eating at the restaurant. The hours come from a 2025 article, so call first.",
+        "ko": "Q20는 농장 체험 값이에요. 여우원숭이 Q35, 대형 미끄럼틀 Q25, 카피바라 Q100는 따로예요. 식당을 이용하면 들어갈 수 있어요. 시간은 2025년 기사 기준이니 먼저 전화해 보세요."
+      },
+      "adulto": 20,
+      "telefono": "+50224581518",
+      "instagram": "https://www.instagram.com/lafinkaguatemala/",
+      "icono": "animales",
+      "dudoso": true,
+      "publicado": "2026-08-28"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "finca-santiago",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Finca Santiago",
+        "en": "Finca Santiago",
+        "ko": "핀카 산티아고"
+      },
+      "gancho": {
+        "es": "Granja ecológica con área de juegos",
+        "en": "Eco farm with a play area",
+        "ko": "놀이터가 있는 친환경 농장"
+      },
+      "lugar": "Finca Santiago, km 25.5 de la carretera a Mataquescuintla",
+      "zona": "San José Pinula",
+      "cuando": [
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "18:00",
+          "dias": [
+            6,
+            0
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 25,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/lugares-turisticos-en-san-jose-pinula-guatemala/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Q25 los menores de 6 años y Q50 los demás. El dato es de 2024: confirmá antes de salir.",
+        "en": "Q25 under age 6 and Q50 for everyone else. This is from 2024, so check before you go.",
+        "ko": "6세 미만은 Q25, 그 밖에는 Q50예요. 2024년 정보라 가기 전에 확인하세요."
+      },
+      "adulto": 50,
+      "ninoHasta": 6,
+      "icono": "animales",
+      "dudoso": true,
+      "publicado": "2024-05-16"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "hobbitenango",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Hobbitenango",
+        "en": "Hobbitenango",
+        "ko": "호비테낭고"
+      },
+      "gancho": {
+        "es": "Casitas de hobbits y minigolf",
+        "en": "Hobbit houses and mini-golf",
+        "ko": "호빗 집 구경과 미니 골프"
+      },
+      "lugar": "Hobbitenango, Vuelta Grande",
+      "zona": "Antigua Guatemala",
+      "cuando": [
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "18:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "19:00",
+          "dias": [
+            5,
+            6,
+            0
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 30,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        4,
+        12
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/atracciones-en-hobbitenango-el-parque-tematico-cerca-de-antigua-guatemala",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Los juegos van incluidos y terminan a las 17:00. No dicen hasta qué edad se paga como niño, y otra guía da precios un poco más altos: confirmá antes de ir.",
+        "en": "Games are included and stop at 17:00. They don’t say up to what age kids pay the child price, and another guide lists slightly higher prices, so check first.",
+        "ko": "놀이는 입장료에 들어 있고 17시에 끝나요. 아이 요금이 몇 살까지인지는 안내가 없고, 값이 조금 더 비싸다는 안내서도 있으니 먼저 확인하세요."
+      },
+      "adulto": 50,
+      "dudoso": true,
+      "publicado": "2026-03-23"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "cerro-baul",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Cerro El Baúl",
+        "en": "Cerro El Baúl park",
+        "ko": "세로 엘 바울 공원"
+      },
+      "gancho": {
+        "es": "Resbaladero gigante entre los árboles",
+        "en": "A giant slide among the trees",
+        "ko": "숲속의 대형 미끄럼틀"
+      },
+      "lugar": "Cerro El Baúl, zona 4",
+      "zona": "Quetzaltenango",
+      "cuando": [
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "16:00",
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        3,
+        12
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/aventura/resbaladeros-gigantes-toboganes-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "También hay juegos infantiles y mirador. Una nota de 2026 dice Q10 por carro y otra de 2025, Q10 por persona. Unas fuentes dan de 08:00 a 17:00; ponemos el horario más corto.",
+        "en": "There’s also a playground and a lookout. A 2026 article says Q10 per car; one from 2025 says Q10 per person. Some sources say 08:00 to 17:00; we show the shorter hours.",
+        "ko": "놀이터와 전망대도 있어요. 2026년 기사는 차 한 대에 Q10, 2025년 기사는 한 사람에 Q10라고 해요. 8시부터 17시까지라는 곳도 있어서 더 짧은 시간을 적었어요."
+      },
+      "adentro": true,
+      "aparte": {
+        "es": "Q10 por carro",
+        "en": "Q10 per car",
+        "ko": "차 한 대에 Q10"
+      },
+      "dudoso": true,
+      "publicado": "2026-02-24"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "zoo-minerva",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Zoológico Minerva de Xela",
+        "en": "Minerva Zoo in Xela",
+        "ko": "셸라 미네르바 동물원"
+      },
+      "gancho": {
+        "es": "Animales y juegos de madera",
+        "en": "Animals and wooden play structures",
+        "ko": "동물 구경과 나무 놀이터"
+      },
+      "lugar": "Zoológico Minerva, Avenida Las Américas 0-50, zona 3",
+      "zona": "Quetzaltenango",
+      "cuando": [
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "16:00",
+          "dias": [
+            3,
+            5,
+            0
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 5,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        1,
+        10
+      ],
+      "fuente": {
+        "nombre": "La Prensa de Occidente",
+        "url": "https://laprensadeoccidente.com.gt/zoologico-minerva-abre-sus-puertas-casi-3-anos-despues/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "El horario y los precios son de 2023. Otra guía dice que abre de martes a domingo: confirmá antes de ir.",
+        "en": "Hours and prices are from 2023. Another guide says it opens Tuesday to Sunday, so check first.",
+        "ko": "시간과 가격은 2023년 정보예요. 화요일부터 일요일까지 연다는 안내서도 있으니 먼저 확인하세요."
+      },
+      "adulto": 10,
+      "icono": "animales",
+      "dudoso": true,
+      "publicado": "2023-03-03"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "mongoy",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Eco Parque Mongoy",
+        "en": "Mongoy eco park",
+        "ko": "몽고이 물놀이 공원"
+      },
+      "gancho": {
+        "es": "Piscinas y toboganes junto al río",
+        "en": "Pools and slides by the river",
+        "ko": "강가 수영장과 미끄럼틀"
+      },
+      "lugar": "Eco Parque Mongoy, km 156",
+      "zona": "Jutiapa",
+      "cuando": [
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 20,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        4,
+        12
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/aventura/resbaladeros-gigantes-toboganes-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Unos toboganes caen a una poza natural del río: tené a los peques siempre a la mano.",
+        "en": "Some slides drop into a natural river pool, so keep little ones within reach.",
+        "ko": "강물 웅덩이로 떨어지는 미끄럼틀도 있으니 어린아이는 꼭 곁에 두세요."
+      },
+      "adulto": 30,
+      "icono": "piscina",
+      "publicado": "2026-02-24"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "h2o-olas",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque acuático H2O Olas",
+        "en": "H2O Olas water park",
+        "ko": "H2O 올라스 워터파크"
+      },
+      "gancho": {
+        "es": "Piscina con juegos y piscina de olas",
+        "en": "Kids’ water games and a wave pool",
+        "ko": "물놀이터와 파도 풀"
+      },
+      "lugar": "H2O Olas, km 117 de la carretera a Monterrico",
+      "zona": "Taxisco, Santa Rosa",
+      "cuando": [
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            6,
+            0
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 40,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        12
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/aventura/resbaladeros-gigantes-toboganes-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Hay piscina familiar, baños y vestidores.",
+        "en": "There’s a family pool, restrooms and changing rooms.",
+        "ko": "가족 수영장과 화장실, 탈의실이 있어요."
+      },
+      "adulto": 40,
+      "icono": "piscina",
+      "publicado": "2026-02-24"
     }
   ]
 }
