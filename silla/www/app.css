@@ -501,3 +501,5 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 .cita.corta.marca:not(.fina) { padding-right: 40px; } .cita em.pago.vacia { background: none; color: var(--tinta); border: 1.5px solid; }
 .cita i.mudo { opacity: 0; } .cuales p small { font-weight: 400; }
 .h-ajustes .menu button svg:last-child { margin-left: auto; flex: none; } .sem .renglon em { font-variant-numeric: normal; } .cita.fina.marca:not(.corta) span { padding-right: 22px; } .queda1 .enl { display: inline; min-height: 0; padding: 0; font: inherit; }
+.yat { margin: 4px 0; } .yat .liga { min-height: 40px; }
+.tres.tri { margin-bottom: 12px; }
