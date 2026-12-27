@@ -32,7 +32,8 @@ appId: com.yonghokvlee.satis
 - tapOn: { id: "listo" }
 # «Ver todos los temas» baja hasta la prueba abierta: el botón grande queda arriba.
 - extendedWaitUntil: { visible: { id: "materia-len" }, timeout: 20000 }
-- scrollUntilVisible: { element: { id: "subida" }, direction: UP }
+# Hasta arriba del todo: con letra grande el botón asomaba apenas bajo la barra del teléfono y el toque caía fuera.
+- scrollUntilVisible: { element: { id: "ajustes" }, direction: UP }
 - takeScreenshot: 4-inicio
 # El botón abre la lección del tema.
 - tapOn: { id: "subida" }

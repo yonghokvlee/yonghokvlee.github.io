@@ -20,7 +20,7 @@ export const NOVENA: typeof SEXTA = [
     [2, 'Sumá 13 y 9 en maya. ¿Cómo queda?', 'Un punto arriba y dos puntos abajo', 'Dos puntos arriba y dos puntos abajo', 'Un punto arriba y dos barras abajo', 'Cuatro barras y dos puntos en un nivel', '13 + 9 = 22: un 20 arriba y sobran 2.'],
     [3, 'Un número tiene 2 arriba y 15 abajo. Le sumás 8. ¿Qué queda?', '3 arriba y 3 abajo', '2 arriba y 23 abajo', '3 arriba y 13 abajo', '10 arriba y 15 abajo', '15 + 8 = 23: quedan 3 y pasa un 20. Arriba, 2 + 1 = 3.'],
     [3, 'Tenés 2 arriba y 4 abajo, y vas a restar 9. ¿Qué hacés primero?', 'Bajar un punto de arriba, que vale 20', 'Cambiar el 4 por una barra', 'Restar 9 del nivel de arriba', 'Poner una concha abajo', 'A 4 no le podés quitar 9. Con el que baja son 24, y 24 − 9 = 15.'],
-    [2, 'En la numeración maya, 1 arriba y 0 abajo menos 1 da…', '19', '9', '0', '10', '1 arriba y 0 abajo es 20, y 20 − 1 = 19.']]],
+    [2, 'Un número maya tiene 1 arriba y 0 abajo. Si le restás 1, ¿cuánto queda?', '19', '9', '0', '10', '1 arriba y 0 abajo es 20, y 20 − 1 = 19.']]],
   ['mat', 2, 3, [
     g('venn Fútbol|Basquet|12|5|8|', 1, '¿Cuántos practican los dos deportes?', '5', '20', '12', '25', 'Los de los dos están donde los círculos se cruzan.'),
     g('venn Fútbol|Basquet|12|5|8|', 2, 'Mirá el diagrama. ¿Cuántos practican fútbol en total?', '17', '12', '5', '20', 'Todo el círculo de fútbol: 12 solo fútbol más 5 que hacen los dos.'),

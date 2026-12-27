@@ -227,3 +227,8 @@ test('Una cuenta corta no se parte entre dos renglones', () => {
   for (const x of ['−1 ≤ x < 5', 'a² + b² = c²', 'sen 30° = 0.5', '5 + 5 + 3 = 13']) assert.ok(!junta(x).includes(' '), x);
   assert.ok(junta('CH₄ + 2O₂ → CO₂ + 2H₂O').split(' ').length === 2); assert.equal(junta('El 5 está en los dos.'), 'El 5 está en los dos.');
 });
+
+test('Lo anunciado se cumple: al terminar un tema sigue el que se dijo, no el que va antes de otro', () => {
+  const y = { m: 'mat', t: 5, s: 0, ya: true } as const, x = { m: 'mat', t: 3, s: 1, ya: true, antes: { m: 'mat', t: 4, s: 0 } } as const, l = siguientes({}, ['mat', 'len'], 14000, 3, {}, { m: 'mat', n: 3, x, y });
+  assert.deepEqual(l.slice(0, 2).map(clave), [clave(x), clave(y)]); assert.deepEqual(l[0].antes, x.antes);
+});
