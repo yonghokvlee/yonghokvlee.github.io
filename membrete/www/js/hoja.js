@@ -130,7 +130,7 @@ export function acomodar(d, neg) {
     y = yf + 62 + 13 * partir(neg.nombre || L.firma, 'R', 10.5, 160).length;
   }
   p.H = Math.ceil(Math.max(rec ? AL : ALCOT, y + PIE + 6));
-  zn = null; pags.forEach((q, i) => { p = q; const b = p.H - 20; ln(M, b - 15, X); tx(M, b, rec ? L.pieRec : L.pieCot, 'R', cabe(rec ? L.pieRec : L.pieCot, 'R', 9.5, X - M - (pags.length > 1 ? 70 : 0)), GRIS); if (pags.length > 1) tx(X, b, L.pag(i + 1, pags.length), 'R', 9.5, GRIS, 'r'); });
+  zn = null; pags.forEach((q, i) => { p = q; const b = p.H - 20; ln(M, b - 15, X); tx(M, b, rec ? L.pieRec : L.pieCot, 'R', cabe(rec ? L.pieRec : L.pieCot, 'R', 11.5, X - M - (pags.length > 1 ? 70 : 0)), TX); if (pags.length > 1) tx(X, b, L.pag(i + 1, pags.length), 'R', 9.5, GRIS, 'r'); });
   return { W, H: pags[0].H, pags };
 }
 

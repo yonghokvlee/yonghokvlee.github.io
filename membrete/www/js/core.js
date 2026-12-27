@@ -33,9 +33,13 @@ export function leeMonto(x, tope = 1e12) {
   return Number.isFinite(n) && n <= tope ? n : null;
 }
 // Cantidad: el punto siempre es decimal; la coma con tres cifras detrás son miles
+// Una medida escrita como «1.80 x 2.10» (o por tres) se multiplica
+const medida = s => { const m = String(s).toLowerCase().replace(/m[²2]|(?<=\d)\s*(?:mts?|m)\b/g, ' ').match(/^\s*([\d.,]+)\s*[x×*]\s*([\d.,]+)\s*(?:[x×*]\s*([\d.,]+)\s*)?$/); return m && m.slice(1).filter(Boolean); };
+export const porMedida = s => !!medida(s);
 export function leeCant(x) {
+  const me = medida(x); if (me) { const v = me.map(y => leeCant(y)); return v.every(Boolean) ? Math.round(v.reduce((a, b) => a * b) * 1000) / 1000 || null : null; }
   let s = String(x ?? '').replace(/[½¼¾⅓⅔⅛]/g, c => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8' }[c]}`).trim(); const f = s.match(/^(?:(\d+)(?:\s+|[-+]))?(\d+)\s*\/\s*(\d+)$/); if (f && +f[3]) return (+f[1] || 0) + f[2] / f[3] || null; // 1/3 se guarda entero, no como 0.333
-  if (/\/|[-−–]\s*\d/.test(s)) return null; s = s.replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
+  s = s.replace(/m[²2]/gi, ''); if (/\/|[-−–]\s*\d|\d[\d.,]*[^\d.,]+\d/.test(s)) return null; // dos números sueltos no se pegan en uno s = s.replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
   s = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
   const n = Math.round(parseFloat(s) * 1000) / 1000; return Number.isFinite(n) && n < 1e7 ? n : null;
 }
