@@ -170,3 +170,5 @@ body.conhoja{overflow:hidden}#hoja .panel{overscroll-behavior:contain}
 #hoja .nm.aviso{margin:4px 0 10px}#hoja .nm.aviso:empty{display:none}
 .alfinal{text-align:center;margin-top:18px}footer .salio{grid-column:1/-1;flex-basis:100%;margin:0 0 2px;text-align:center}footer.dos .sec{margin:0}
 .titmis{display:flex;align-items:baseline;justify-content:space-between}
+#aviso{pointer-events:none;z-index:5}#aviso button{pointer-events:auto}#hoja{position:relative;z-index:4}
+.total .mueve{border-bottom:0}
