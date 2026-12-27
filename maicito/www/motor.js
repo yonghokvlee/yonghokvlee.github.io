@@ -31,15 +31,19 @@ export class Cantador {
   async seguir() {
     if (this.estado === "cantando" || this.estado === "fin") return;
     const t = ++this.turno; this.estado = "cantando";
+    if (this.ritmo === "mano" && this.i >= 0 && this.oida) { this.poner("cantando"); await this.aguardar(t); } // a mano, volver no saca carta: espera el toque
     if (this.i < 0) await this.voz.decir([JUEGOS[this.juego].inicio]);
     while (t === this.turno) {
       if (this.oida || this.i < 0) { if (this.i >= this.total - 1) { this.poner("fin"); this.voz.decir([JUEGOS[this.juego].fin]); return; } this.i++; this.oida = false; }
       this.poner("cantando");
       if (!await this.decirActual(t)) return;
       this.oida = true; this.guardar(this.foto());
-      this.salta = false; if (this.ritmo === "mano") this.cambio(this);
-      for (let w = 0; t === this.turno && !this.salta && w < PAUSAS[this.ritmo]; w += 100) await this.esperar(100); // si cambian la velocidad, vale de una vez
+      await this.aguardar(t);
     }
+  }
+  async aguardar(t) {
+    this.salta = false; if (this.ritmo === "mano") this.cambio(this);
+    for (let w = 0; t === this.turno && !this.salta && w < PAUSAS[this.ritmo]; w += 100) await this.esperar(100); // si cambian la velocidad, vale de una vez
   }
   async decirActual(t) {
     for (let k = 0; k < INTENTOS; k++) {

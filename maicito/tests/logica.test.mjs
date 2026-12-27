@@ -46,3 +46,7 @@ test("gestos: los dos lados tienen las mismas nueve cartas, siempre hay carta qu
   }
   console.log("gestos: cartas por partida", (turnos / 600).toFixed(1), "· terminan en línea", (lineas / 6).toFixed(0) + "%");
 });
+test("a mano: revisar un cartón y seguir no saca otra carta", async () => {
+  const k = new Cantador({ voz: { decir: async () => "ok", callar() {}, revivir: async () => {} }, esperar: () => new Promise(r => setTimeout(r, 1)) }), pausa = ms => new Promise(r => setTimeout(r, ms));
+  k.ajustar({ ritmo: "mano" }); k.seguir(); await pausa(30); assert.equal(k.i, 0); k.pausar(); k.seguir(); await pausa(30); assert.equal(k.i, 0); assert.equal(k.estado, "cantando"); k.siguiente(); await pausa(30); assert.equal(k.i, 1); k.pausar();
+});
