@@ -33,7 +33,7 @@ const assert = require('node:assert/strict');
   assert.match(await p.locator('.lista').innerText(), /pollo\s+1½ libras/); await toca('[data-a=gente][data-v="1"]'); assert.match(await p.locator('.lista').innerText(), /pata de res\s+Ceviche\s+4 libras/);
   await escribe('otro', 'crema, jabón'); assert.deepEqual((await S()).otros.map((x) => x.txt), ['jabón']);
   await toca('.cosa:has-text("harina")'); await toca('[data-a=limpiar]'); assert.ok(!/\bharina\b/.test(await p.locator('.cosa').allInnerTexts().then((l) => l.join(';'))));
-  await pasa(24); await toca('nav [data-v=semana]'); await toca('nav [data-v=hoy]'); await toca('.ayer:not(.sigue) [data-a=cambiar]').catch(() => {}); await p.goBack(); await p.waitForTimeout(100);
+  await pasa(24); await toca('nav [data-v=semana]'); await toca('nav [data-v=hoy]'); if (await p.locator('[data-a=regresa]').count()) await toca('[data-a=regresa]'); await toca('.ayer:not(.sigue) [data-a=cambiar]').catch(() => {}); await p.goBack(); await p.waitForTimeout(100);
   assert.equal((await S()).diario['2026-12-29'], id);
   // Lo comprado para un plato no se da por comprado en otro, "Hacerla hoy" se deshace y no pierde lo del plato que movió.
   ({ p, toca, S, pasa, texto, escribe } = await casa(['caldo_res', 'pollo_crema', 'lentejas', 'espagueti', 'pollo_frito', 'carne_asada']));
@@ -50,7 +50,7 @@ const assert = require('node:assert/strict');
   await toca('.opcion'); const cuenta = await texto('nav i'); await toca('nav [data-v=semana]'); await toca('.dia [data-a=cambiar] >> nth=3'); await toca('[data-a=trocar] >> nth=2'); assert.equal(await texto('nav i'), cuenta);
   await toca('.dia [data-a=abrir] >> nth=1'); const plato = await texto('.titulo h1'); await toca('[data-a=alista]'); await toca('[data-a=atras]'); await toca('nav [data-v=lista]'); await toca('.cosa'); await toca('.cosa[aria-pressed=false]'); await pasa(24); await toca('nav [data-v=hoy]'); assert.equal(await texto('.dice h1'), plato); await toca('nav [data-v=lista]'); await toca('.cosa[aria-pressed=false]'); await toca('.cosa[aria-pressed=false]'); const compro = (await S()).despensa;
   // Si no la hicieron, lo comprado no se gasta y pasa a un día.
-  await pasa(24); await toca('nav [data-v=lista]'); await toca('[data-a=regresa] >> nth=1'); for (const [k, y] of Object.entries(compro)) assert.ok((await S()).despensa[k]?.q >= y.q - .01, k); assert.ok(Object.entries((await S()).pedidos).length > 0);
+  await pasa(24); await toca('nav [data-v=lista]'); await toca('nav [data-v=hoy]'); await toca('[data-a=regresa] >> nth=1'); for (const [k, y] of Object.entries(compro)) assert.ok((await S()).despensa[k]?.q >= y.q - .01, k); assert.ok(Object.entries((await S()).pedidos).length > 0);
   // Hoy no cocinan: se ve en Hoy y en la semana.
   await toca('nav [data-v=hoy]'); if (await p.locator('[data-a=cambiarla]').count()) await toca('[data-a=cambiarla]'); else await toca('.opcion').then(() => toca('[data-a=cambiarla]')); await toca('[data-a=nada]'); assert.match(await texto('h1'), /Hoy no cocinan/); await toca('nav [data-v=semana]'); assert.match(await texto('.nadie'), /No cocinan/);
   // Con un filtro puesto, la semana enseña lo mismo que Hoy. Un día sin cocinar se ve en la semana y se puede arrepentir.
@@ -60,7 +60,7 @@ const assert = require('node:assert/strict');
   // Tocar y destocar un ingrediente comprado no lo pierde; decir que ayer no cocinaron lo regresa.
   await toca('nav [data-v=hoy]'); await toca('.opcion'); await toca('nav [data-v=lista]'); await toca('.cosa'); const [k0, y0] = Object.entries((await S()).despensa)[0]; await toca('nav [data-v=hoy]'); await toca('[data-a=abrir] >> nth=1');
   await toca(`[data-a=tengo][data-v=${k0}]`); await toca(`[data-a=tengo][data-v=${k0}]`); assert.equal((await S()).despensa[k0].q, y0.q);
-  await pasa(24); await toca('nav [data-v=hoy]'); await toca('.ayer:not(.sigue) [data-a=cambiar]'); await toca('[data-a=nada]'); assert.equal((await S()).despensa[k0].q, y0.q); assert.equal((await S()).idos.length, 0);
+  await pasa(24); await toca('nav [data-v=hoy]'); if (await p.locator('[data-a=regresa]').count()) await toca('[data-a=regresa]'); await toca('.ayer:not(.sigue) [data-a=cambiar]'); await toca('[data-a=nada]'); assert.equal((await S()).despensa[k0].q, y0.q); assert.equal((await S()).idos.length, 0);
   // La x saca de la lista sin decir que lo hay en casa. Cambiar hoy por un día sin cocinar cambia los dos.
   ({ p, toca, S, pasa, texto, escribe } = await casa(['caldo_res', 'pollo_crema', 'lentejas', 'espagueti', 'pollo_frito', 'carne_asada']));
   await toca('.opcion'); await toca('nav [data-v=lista]'); await toca('[data-a=noCompro]'); assert.match(await texto('.tenia'), /Quitaste/); assert.deepEqual(Object.keys((await S()).dijo), []); await toca('[data-a=faltaba]'); assert.equal((await S()).pedidos[0].fuera.length, 0);
@@ -70,12 +70,20 @@ const assert = require('node:assert/strict');
   ({ p, toca, S, pasa, texto, escribe } = await casa(['caldo_res', 'carne_asada', 'lentejas', 'espagueti', 'pollo_frito', 'huevos_arroz']));
   await toca('nav [data-v=semana]'); await toca('.dia [data-a=cambiar]'); await toca('[data-a=poner][data-v=carne_asada], [data-a=trocar]:has-text("Churrasco")'); await toca('nav [data-v=hoy]'); await toca('.foto'); await toca('.cosa[data-v=aguacate]'); await toca('[data-a=atras]'); await toca('nav [data-v=semana]'); await toca('[data-a=listaSemana]');
   await escribe('otro', '0 limones'); assert.match(await texto('.barra'), /cantidad es 0/);
-  await pasa(24); await toca('nav [data-v=hoy]'); await toca('.ayer:not(.sigue) [data-a=cambiar]'); await toca('[data-a=nada]'); assert.ok((await S()).despensa.aguacate.q >= 1);
+  await pasa(24); await toca('nav [data-v=hoy]'); if (await p.locator('[data-a=regresa]').count()) await toca('[data-a=regresa]'); await toca('.ayer:not(.sigue) [data-a=cambiar]'); await toca('[data-a=nada]'); assert.ok((await S()).despensa.aguacate.q >= 1);
   await toca('nav [data-v=semana]'); assert.match(await texto('[data-a=listaSemana]'), /Poner el (lunes|martes|miércoles|jueves|viernes|sábado|domingo) en la lista/);
   // Ayer: "no cocinamos" y luego "sí, eso": lo usado se vuelve a descontar. Lo escrito igual que una receta no regresa al quitar lo comprado.
-  await toca('nav [data-v=hoy]'); await toca('.ayer:not(.sigue) [data-a=cambiar]'); await toca('[data-a=poner][data-v=carne_asada], [data-a=trocar]:has-text("Churrasco")'); assert.equal((await S()).despensa.aguacate, undefined);
+  await toca('nav [data-v=hoy]'); if (await p.locator('[data-a=regresa]').count()) await toca('[data-a=regresa]'); await toca('.ayer:not(.sigue) [data-a=cambiar]'); await toca('[data-a=poner][data-v=carne_asada], [data-a=trocar]:has-text("Churrasco")'); assert.equal((await S()).despensa.aguacate, undefined);
   ({ p, toca, S, pasa, texto, escribe } = await casa(['caldo_res', 'carne_asada', 'lentejas', 'espagueti']));
   await toca('nav [data-v=lista]'); await escribe('otro', 'zanahorias, 2 jabones'); await toca('[data-a=edita] >> nth=1'); await escribe('edita', '0 jabones'); assert.equal((await S()).otros.length, 1);
   await toca('nav [data-v=semana]'); await toca('[data-a=listaSemana]'); assert.equal(await p.locator('.cosa:has-text("zanahorias")').count(), 1); await toca('.cosa:has-text("zanahorias")'); await toca('[data-a=limpiar]'); assert.equal(await p.locator('.cosa:has-text("zanahorias")').count(), 0);
+  // Una comida suya: agregar un ingrediente con otra cantidad de personas no cambia lo que ya estaba; deshacerla la quita; en gramos se suma.
+  ({ p, toca, S, pasa, texto, escribe } = await casa(['caldo_res', 'carne_asada', 'lentejas', 'espagueti']));
+  await toca('nav [data-v=semana]'); await toca('.dia [data-a=cambiar]'); await escribe('suya', 'Guiso raro'); await toca('[data-a=deshacer]'); assert.equal((await S()).propias.length, 0); assert.equal((await S()).comidas.length, 4);
+  await toca('.dia [data-a=cambiar]'); await escribe('suya', 'Guiso raro'); await toca('[data-a=abrir]:has-text("Guiso raro")'); await escribe('compra', '4 papas, 1.000 gramos de carne molida, 2 paquetes de tallos'); for (let k = 0; k < 4; k++) await toca('[data-a=gente][data-v="1"]');
+  await escribe('compra', '4 papas, 1.000 gramos de carne molida, 2 paquetes de tallos, 2 bananos'); assert.match(await texto('.cosa[data-v=papa]'), /8/);
+  await toca('[data-a=atras]'); await toca('nav [data-v=lista]'); await toca('.cosa:has-text("tallos")'); await toca('[data-a=gente][data-v="1"]'); assert.equal(await p.locator('.cosa:has-text("tallos")').count(), 2);
+  // Dos toques seguidos en la x quitan una sola cosa.
+  const antesN = await p.locator('.fila').count(); await p.locator('[data-a=noCompro] >> nth=0').dblclick(); await p.waitForTimeout(100); assert.equal(await p.locator('.fila').count(), antesN - 1);
   assert.deepEqual(fallas, []); console.log('bien'); await b.close();
 })().catch((e) => { console.log(e.stack.slice(0, 900)); process.exit(1); });

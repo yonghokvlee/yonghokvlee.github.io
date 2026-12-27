@@ -60,6 +60,6 @@ const assert = require('node:assert/strict');
   }
   console.log('ocho días:', vistas.join(' · ')); assert.ok(vistas.every((x, k) => x !== vistas[k + 1] && x !== vistas[k + 2]));
   assert.equal((await S()).comidas.length, 9, 'lo que probaron se quedó');
-  await toca('nav [data-v=lista]'); assert.ok(await p.locator('.aviso').count(), 'avisa de lo que se quitó'); await toca('[data-a=regresa] >> nth=0');
+  await toca('nav [data-v=lista]'); await toca('nav [data-v=hoy]'); assert.ok(await p.locator('[data-a=regresa]').count(), 'pregunta por lo que no compraron'); await toca('[data-a=regresa] >> nth=0');
   assert.deepEqual(fallas, []); console.log('bien'); await b.close();
 })().catch((e) => { console.log(e.stack.slice(0, 900)); process.exit(1); });

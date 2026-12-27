@@ -1,6 +1,7 @@
 // Cada idioma se escribe aparte; no son traducciones palabra por palabra.
 export const T = {
   es: {
+    paraEsos: (n) => `Estas cantidades son para ${n === 1 ? '1 persona' : `${n} personas`}.`, editarSuyas: 'Cambiar o borrar las que agregaron',
     quedo: (n) => `Ya tenés ${n} ${n === 1 ? 'cosa' : 'cosas'} de antes`, quedoTxt: 'Abajo ya está descontado. Tocá lo que ya se acabó o ya no sirve.', congelar: 'La carne, el pollo y el pescado que no cocinen en dos días, al congelador.',
     tCuantos: '¿Para cuántos cocinan?', anotaQue: 'Anotá qué lleva para ponerlo en la lista', faltaUna: 'Falta anotar ingredientes', faltaDe: (n) => `Falta anotar qué lleva ${n}.`, seFue: (n) => `¿Hicieron ${n} ayer?`, regresa: 'No, dejarla para otro día',
     hoy: 'Hoy hay', manana: 'Mañana hay', semana: 'Semana',
@@ -36,6 +37,7 @@ export const T = {
     siHicimos: 'Sí, la hicimos', comieronEl: (d) => `¿Qué comieron el ${d}?`,
   },
   en: {
+    paraEsos: (n) => `These amounts are for ${n === 1 ? '1 person' : `${n} people`}.`, editarSuyas: 'Edit or delete the ones you added',
     quedo: (n) => `You already have ${n} ${n === 1 ? 'thing' : 'things'} from before`, quedoTxt: 'Already taken off the amounts below. Tap any that ran out or went bad.', congelar: 'Freeze any meat, chicken or fish you won’t cook within two days.',
     tCuantos: 'How many do you cook for?', anotaQue: 'Note what it takes to put it on the list', faltaUna: 'Some ingredients are missing', faltaDe: (n) => `Nothing noted yet for ${n}.`, seFue: (n) => `Did you make ${n} yesterday?`, regresa: 'No, save it for another day',
     hoy: "Today it's", manana: "Tomorrow it's", semana: 'Week',
@@ -71,6 +73,7 @@ export const T = {
     siHicimos: 'Yes, we made it', comieronEl: (d) => `What did you eat on ${d}?`,
   },
   ko: {
+    paraEsos: (n) => `${n}인분으로 적은 양이에요.`, editarSuyas: '직접 넣은 음식 고치거나 지우기',
     quedo: (n) => `전에 산 재료 ${n}가지가 남아 있어요`, quedoTxt: '아래 목록에서 이만큼은 이미 뺐어요. 다 썼거나 상한 것은 눌러 주세요.', congelar: '이틀 안에 요리하지 않을 고기와 생선은 냉동실에 넣어 두세요.',
     tCuantos: '몇 명이 드세요?', anotaQue: '필요한 재료를 적으면 장보기에 넣어 드려요', faltaUna: '재료를 안 적은 음식이 있어요', faltaDe: (n) => `${n}에 필요한 재료가 아직 없어요.`, seFue: (n) => `어제 ${n}, 해 드셨어요?`, regresa: '아니요, 다른 날로 옮기기',
     hoy: '오늘은', manana: '내일은', semana: '일주일',
