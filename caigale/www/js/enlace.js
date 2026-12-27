@@ -24,7 +24,7 @@
   function fechaOk(d) { return /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(new Date(d + 'T12:00:00')); }
 
   function invitacion(e) {
-    var p = ['1', e.id, TIPOS.indexOf(e.tipo) + '' + DIS.indexOf(e.dis).toString(36) + e.v + IDI.indexOf(e.idioma) + (e.pide ? 1 : 0), limpio(e.nombre, 60), limpio(e.edad, 3),
+    var p = ['1', e.id, TIPOS.indexOf(e.tipo) + '' + DIS.indexOf(e.dis).toString(36) + e.v + IDI.indexOf(e.idioma) + (e.pide ? 1 : 0), limpio(e.nombre, 80), limpio(e.edad, 3),
       (e.dia || '').replace(/-/g, '').slice(2), (e.hora || '').replace(':', ''), limpio(e.lugar, 120), e.tel || '', limpio(e.nota, 200), (e.antes || '').replace(/-/g, '').slice(2),
       limpio(e.mapa, 200), limpio(e.frase, 80), (e.pide ? e.cosas : []).map(function (c) { return limpio(c.n, 40) + SUB + c.c; }).join(SUB), limpio(e.misa, 120), limpio(e.ropa, 60)];
     return cierra(p.join(SEP).replace(/\u001f+$/, ''));
@@ -38,7 +38,7 @@
       var k = p[2], co = (p[13] || '').split(SUB), cosas = [];
       for (var i = 0; i + 1 < co.length; i += 2) { var n = limpio(co[i], 40); if (n) cosas.push({ n: n, c: Math.max(1, Math.min(99, +co[i + 1] || 1)) }); }
       return { id: p[1], tipo: TIPOS[k[0]] || 'otra', dis: DIS[parseInt(k[1], 36)] || 'numero', v: Math.min(2, +k[2] || 0), idioma: IDI[k[3]] || 'es', pide: k[4] === '1',
-        nombre: limpio(p[3], 60), edad: limpio(p[4], 3), dia: dia6(p[5]), hora: /^([01]\d|2[0-3])[0-5]\d$/.test(p[6]) ? p[6].slice(0, 2) + ':' + p[6].slice(2) : '',
+        nombre: limpio(p[3], 80), edad: limpio(p[4], 3), dia: dia6(p[5]), hora: /^([01]\d|2[0-3])[0-5]\d$/.test(p[6]) ? p[6].slice(0, 2) + ':' + p[6].slice(2) : '',
         lugar: limpio(p[7], 120), tel: String(p[8] || '').replace(/\D/g, '').slice(0, 15), nota: limpio(p[9], 200), antes: dia6(p[10] || ''),
         mapa: /^https:\/\//i.test(p[11] || '') ? limpio(p[11], 200) : '', frase: limpio(p[12], 80), cosas: cosas, misa: limpio(p[14], 120), ropa: limpio(p[15], 60) };
     } catch (_) { return null; }

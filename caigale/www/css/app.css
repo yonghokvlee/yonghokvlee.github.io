@@ -160,7 +160,7 @@ textarea{resize:vertical;line-height:1.4}
 .vistab{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:0 16px;position:sticky;top:0;z-index:5;font-size:15px}.vistab button{min-height:48px;font-weight:700;text-decoration:underline}
 .inv{flex:1;background:var(--tono)}
 .lam{max-width:520px;margin:0 auto}
-.ficha{background:#fff;padding:22px 20px 30px;border-radius:20px 20px 0 0;margin-top:-18px;position:relative}
+.ficha{background:#fff;padding:22px 20px 30px;position:relative}
 .ficha h2{font-size:25px;line-height:1.15;letter-spacing:-.01em}
 .notag{font-size:18px;font-weight:600;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--raya);overflow-wrap:anywhere}
 .viene{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.viene button{min-height:60px;padding:6px;font-size:16px}
@@ -224,3 +224,5 @@ section[hidden]{display:none}
 
 .quitada{background:#f4f1f3;border-radius:10px;padding:2px 14px;display:flex;align-items:center;justify-content:space-between}
 .son{margin:6px 0 4px;min-height:44px}.cambioi{background:#fff1c9;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-weight:600}
+
+.busca .grupo h2 span{display:none}.info .prev{font-weight:700;font-size:14px}

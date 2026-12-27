@@ -1,4 +1,4 @@
-// Sirva antes la copia de prueba en http://localhost:8124 (scripts/prueba.sh). Uso: node scripts/pantallasN.test.js
+// Sirva antes la copia de prueba en http://localhost:8124 (scripts/prueba.sh). Uso: node scripts/pantallas1.test.js
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const U='http://localhost:8124/';
 const ok=(n,v)=>console.log(v?'bien':'MAL ',n);
 async function nueva(){const cx=await b.newContext({viewport:{width:360,height:640},locale:'es-GT'});const p=await cx.newPage();p.setDefaultTimeout(4000);p.on('pageerror',e=>console.log('ERR',e.message));await p.goto(U);return p}

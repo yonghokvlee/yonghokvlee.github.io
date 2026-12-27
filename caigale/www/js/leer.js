@@ -14,6 +14,12 @@
   /* "[26/12, 2:55 p. m.] Ana: hola"  ·  "26/12/26, 14:55 - Ana: hola" */
   var CAB = /^[\u200e\u200f\u202a-\u202e]*\[?\s*(?:\d{1,4}[\/.\-]\s?\d{1,2}(?:[\/.\-]\s?\d{1,4})?\.?|\d{1,2}:\d\d)[^\]\n]{0,32}?(?:\]|\s-)\s*[\u200e\u200f]*(.*)$/;
   var AJENO = /omitid[oa]|omitted|생략|<media|multimedia|se elimin|elimin\w+ este|eliminaste|deleted this message|cifrad|encrypted|암호화|se unio|joined|\banadi|anadio|creo (el|este) grupo|cambio (el|la|su) |llamada (perdida|de voz)|missed (voice|video)/;
+  /* "tía Marta sí viene con sus 3 hijos": el nombre va antes de la respuesta, sin dos puntos. */
+  function renglon(l) {
+    var m = /^\s*([\p{L}][\p{L}'.]*(?: [\p{L}][\p{L}'.]*){0,4}?),?\s+((?:s[ií]|no|tal vez|quiz[aá]s?|vienen?|van?|llegan?|yes|maybe|is coming|can't|can’t)(?=[\s.,!]|$).*)$/iu.exec(l);
+    if (!m || /^(?:yo|nosotr\w+|ahi|aqui|alla|creo|claro|que|pues|ya|gracias|hola|buen\w*|much\w*|ok|okay|dale|por|para|eso|asi|con|en|al?|si|no|tal|quizas?|como|cuando|donde|todos|ellos|ellas|el (?:si|no)|igual|tambien|entonces|perfecto|we|i|they|it|so|of|sure|hi|hey|maybe)\b/.test(llano(m[1]).trim()) || COLA.test(llano(m[1]))) return null;
+    return { n: m[1].trim(), o: l.trim(), t: m[2].replace(/\bvienen\b|\bvan\b|\bllegan\b/gi, 'vamos').replace(/\b(?:viene|va|llega)\b/gi, 'voy').replace(/\bsus\b/gi, 'mis').replace(/\bsu\b/gi, 'mi').replace(/^is coming/i, 'yes, coming') };
+  }
   /* "doña Marta 3, el muchacho del agua también viene": varias personas en un renglón. */
   function varias(l) {
     if (/[:?]|https?/.test(l)) return null;
@@ -26,7 +32,7 @@
     }
     return out;
   }
-  var COLA = /^\s*(?:manana|hoy|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)|lunes|martes|miercoles|jueves|viernes|sabado|domingo|fiesta|la fiesta|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|total|en total|personas|adultos|ninos|today|tomorrow|party)\s*$|\b(?:y|con|de|a|las?|el|zona|mesa|dia|somos|vamos|son|and|with|to|at)$/;
+  var COLA = /^\s*(?:manana|hoy|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)|lunes|martes|miercoles|jueves|viernes|sabado|domingo|fiesta|la fiesta|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|total|en total|personas|adultos|ninos|today|tomorrow|party)\s*$|\b(?:y|con|de|a|las?|el|zona|mesa|dia|somos|vamos|son|van?|vienen?|llegan?|and|with|to|at)$/;
   function mensajes(t) {
     var vs, vk, out = [], hora = false, act = null;
     String(t).split(/\r?\n/).forEach(function (l) {
@@ -40,6 +46,7 @@
         if (p && !/https?$/i.test(p[1])) out.push(act = { n: p[1].trim(), t: p[2] }); else if (act && /#[ri]=|https?:/.test(l)) act.t += '\n' + l;
         else if ((p = /^\s*([\p{L}][\p{L}'. ]{1,50}?)\s*[,=-]\s*(\d{1,2})\s*$/u.exec(l)) && !sentido(p[1]) && !COLA.test(llano(p[1]))) out.push(act = { n: p[1].trim(), t: 'somos ' + p[2], o: l.trim() });
         else if ((vs = varias(l))) { for (vk = 0; vk < vs.length; vk++) out.push(vs[vk]); act = null; }
+        else out.push(act = renglon(l) || { n: '', t: l });
       }
     });
     return out.filter(function (m) { return m.t.trim() && !AJENO.test(llano(m.t)); });
@@ -136,7 +143,7 @@
       x = x.replace(/\bpara (?=\d)/, ' ');
     }
     if (!g.exp && !g.k && re('(?:^|\\W)' + N).test(x.replace(/\b(?:un|una|uno|one)\b/g, ' '))) return true;
-    if (g.cero) return true;
+    if (g.cero || (g.sin && /^\W*(?:primero|si) dios(?: quiere| lo permite| nos presta vida)?\W*$/.test(x))) return true;
     x = x.replace(/\b(?:el|la|mi|un|una|con|my|the) (?:nen[ea]|nin[oa]|bebe|bebita?o?|patoj[oa]|chiquit[oa]|baby|kid)\b/g, ' ').replace(new RegExp('(?:\\b(?:mis|los|las|my|sus) )?(?:\\d+|\\b(?:' + Object.keys(NUM).filter(function (k) { return /^[a-z]+$/.test(k); }).join('|') + ')\\b) ?(?:' + CRIO + '\\b)?', 'g'), ' ').replace(new RegExp('\\b(?:mi|my) ' + UNO + '\\b', 'g'), ' ').replace(/\bmis (?:papas|padres|suegros|abuelos)\b|\bmy parents\b/g, ' ').replace(/\b(?:de|en) (?:la|mi|nuestra) (?:familia|casa|parte)\b|\bde mi parte\b/g, ' ');
     return desconocidas(x).length > 0;
   }
