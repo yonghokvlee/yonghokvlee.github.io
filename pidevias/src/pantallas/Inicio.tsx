@@ -58,7 +58,7 @@ export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memoriz
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7, marginTop: 6, marginBottom: -20 }}><Tx testID="puntos" t={primera ? 24 : w < 350 ? 30 : 36} p="g" c="#fff" style={{ letterSpacing: -1 }}>{bien}</Tx><Tx t={w < 350 ? 14.5 : 16} p="m" c="#fff">{t('acertadas', { de })}</Tx></View>
         <Marcador p={p} lic={e.lic} idioma={i} w={w - 40} prende={prende} />
-        {!primera && <Tx testID="vistas" t={15} p="m" c="#fff" style={{ marginTop: h > 660 ? 8 : 4, lineHeight: 19 }}>{pts < DICE ? t('metaBien', { n: Math.ceil((de * 0.75) / 10) * 10 }) : t(w < 380 ? 'valenCorto' : 'valen', { n: va })}</Tx>}
+        {!primera && <Tx testID="vistas" t={15} p="m" c="#fff" style={{ marginTop: h > 660 ? 8 : 4, lineHeight: 19 }}>{pts < DICE ? t('metaBien', { n: Math.ceil(de * 0.75) }) : t(w < 380 ? 'valenCorto' : 'valen', { n: va })}</Tx>}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16 }}>
         <Losa chica={w < 350} id="ir-memorizar" icono="cards" t={t('memorizar')} sub={fichas >= 10 ? t('porRepasarN', { n: FICHAS }) : undefined} alTocar={memorizar} />

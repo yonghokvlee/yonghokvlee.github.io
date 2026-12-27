@@ -100,4 +100,6 @@ function Adentro() {
     </View></MiLicencia.Provider></AlInicio.Provider>
   );
 }
+// En la web, dos toques seguidos pintaban el texto de la pantalla que sigue. En el teléfono no pasa.
+if (typeof document !== 'undefined') document.documentElement.style.setProperty('-webkit-user-select', 'none'), document.documentElement.style.setProperty('user-select', 'none');
 export default function App() { return <SafeAreaProvider><Adentro /></SafeAreaProvider>; }
