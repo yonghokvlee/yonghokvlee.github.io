@@ -167,7 +167,7 @@ export function salida(m, entrada) {
     const d = Math.abs(entrada.x) > 0.25 ? Math.sign(entrada.x) : j.mira;
     return { vx: d * v * 0.98, vy: -v * 0.54, rayo: 0.26, flota: 0, justo: b.justo };
   }
-  const ang = lim(entrada.x, -1, 1) * F.angulo;
+  const ang = (m.nivel.region === 1 && Math.abs(entrada.x) < 0.15 ? 0 : lim(entrada.x, -1, 1)) * F.angulo; // un temblor del pulgar no cambia el tiro
   return { vx: Math.sin(ang) * v, vy: -Math.cos(ang) * v, rayo: 0, flota: f.flota || 0, justo: b.justo };
 }
 
@@ -292,7 +292,9 @@ export function apuntar(m, entrada, n = 30, dt = 0.028) {
   return { p, c: null, justo: s.justo };
 }
 
-function terminar(m) { if (m.terminado) return; m.terminado = true; m.tFin = m.t; ev(m, 'completo', {}); }
+// El sol dorado que ya tiene en la mano cuenta aunque el árbol termine antes de soltarlo.
+function enMano(m) { const c = m.j.colg; if (c?.dorada && !c.tomado && c.clase === 'fruta') cosechar(m, c, false); }
+function terminar(m) { if (m.terminado) return; m.terminado = true; m.tFin = m.t; enMano(m); ev(m, 'completo', {}); }
 
 // En un pedido, la fruta que no toca no da puntos ni cadena. En la primera isla ni siquiera se corta: sirve de agarradera.
 const ajena = (m, c) => !!m.nivel.pedido && !c.dorada && c.clase === 'fruta' && c.fruta !== m.nivel.pedido[m.pedido];
@@ -799,7 +801,7 @@ function moverFuga(m, dt) {
     if (Math.abs(f.x - j.x) < (f.tren || f.vagon ? 95 : 54) && Math.abs(f.y - 40 - (j.y - 45)) < (f.tren || f.vagon ? 125 : 95)) {
       if (f.vagon) for (const q of m.fuga) if (!q.atrapado && q !== f) { q.v = 640; q.susto = 0; q.cansado = 0; } // los demás salen disparados del susto
       f.atrapado = true; f.t = m.t; m.puntos += 1500; if (j.estado === 'aire') { j.vy = -700; } ev(m, 'atrapa', { f, x: f.x, y: f.y, n: m.fuga.filter((q) => q.atrapado).length });
-      if (m.fuga.every((q) => q.atrapado)) { m.terminado = true; m.tFin = m.t; ev(m, 'completo', {}); }
+      if (m.fuga.every((q) => q.atrapado)) { m.terminado = true; m.tFin = m.t; enMano(m); ev(m, 'completo', {}); }
     }
   }
 }
