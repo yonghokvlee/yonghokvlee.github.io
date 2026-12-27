@@ -8,7 +8,7 @@ export const SEPTIMA: typeof SEXTA = [
     [2, '¿Cuál oración usa bien los dos puntos?', 'Traé tres cosas: lápiz, borrador y regla.', 'Traé: tres cosas lápiz, borrador y regla.', 'Traé tres: cosas, lápiz, borrador y regla.', 'Traé tres cosas lápiz: borrador y regla.', 'Los dos puntos van justo antes de la lista que anuncian.'],
     [3, '¿Qué signo falta en el espacio? «Vinieron Ana, la doctora ___ Luis, el chofer, y Eva, la maestra».', 'Punto y coma', 'Dos puntos', 'Punto', 'Signo de interrogación', 'Cada parte ya trae una coma: el punto y coma las separa sin confundirlas.']]],
   ['len', 0, 5, [
-    [2, '«Según el INE, tres de cada diez hogares cocinan con leña.» ¿En qué parte del discurso va ese dato?', 'En el desarrollo', 'En el saludo', 'En la despedida', 'En el título', 'Las pruebas y los datos van en el desarrollo.'],
+    [2, '«En nuestra encuesta, siete de cada diez alumnos vienen en bus.» ¿En qué parte del discurso va ese dato?', 'En el desarrollo', 'En el saludo', 'En la despedida', 'En el título', 'Las pruebas y los datos van en el desarrollo.'],
     [2, 'Un orador empieza con una pregunta al público. ¿Qué busca?', 'Ganar la atención', 'Resumir sus pruebas', 'Cerrar el tema', 'Citar sus fuentes', 'Es un recurso típico de la introducción.']]],
   ['len', 1, 2, [
     [2, '¿Cuál es comunicación verbal?', 'Un mensaje escrito en un papel', 'Un guiño', 'El color de una bandera', 'El timbre de salida', 'Lo escrito usa palabras, aunque nadie hable.'],

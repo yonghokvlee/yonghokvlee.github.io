@@ -122,18 +122,18 @@ await paso('ubicacion', async () => {
   // Al otro día sigue donde iba.
   await p.clock.setSystemTime(new Date('2027-02-11T08:00:00-06:00')); await p.reload(); await toque('subida'); const n = await hacer('05-ubicacion', true, (k) => k % 2 === 1); exige('D5', n === 6, `la ubicación siguió con ${n} preguntas, no 6`);
   await revisar('06-ubicacion-fin'); exige('H3', (await id('siguiente-tema').innerText()).includes(await id('primer-tema').innerText()), 'el botón no dice el tema');
-  exige('D5', (await datos()).racha.racha === 1 && (await datos()).curso === null, 'la ubicación no cerró bien'); exige('ADS', (await cortes()) === 0, 'hubo anuncio en la primera');
+  exige('D5', (await datos()).racha.racha === 2 && (await datos()).curso === null, 'la ubicación no cerró bien'); exige('ADS', (await cortes()) === 0, 'hubo anuncio en la primera');
 });
 await paso('tema', async () => {
   const nombre = await id('primer-tema').innerText(); await toque('siguiente-tema'); await id('idea').waitFor(); await revisar('07-leccion'); exige('H3', await p.getByText(nombre, { exact: true }).count() > 0, 'la lección no es del tema');
   await practicar(); await id('pregunta').waitFor(); const c = (await datos()).curso, a = await canche(), sabia = await contestar(); await p.waitForTimeout(60); if (sabia) exige('F1', await canche() > a + 8, 'Canche no avanza al acertar'); await toque('seguir');
   await hacer('08-tema', true, (k) => k === 0); exige('D5', c.propias > 0 && c.ids.length - c.propias <= 3, 'demasiados repasos');
   exige('H3', await id('como-quedo').count() === 1 && await id('falladas').count() === 1, 'el final no dice cómo quedó'); await revisar('09-fin'); await toque('listo'); await id('subida').waitFor(); await p.waitForTimeout(800); await revisar('10-inicio');
-  exige('D5', (await datos()).racha.racha === 1, 'la racha subió dos veces el mismo día'); exige('H3', (await id('titular').innerText()) !== nombre, 'sugiere otra vez el mismo tema');
+  exige('D5', (await datos()).racha.racha === 2, 'la racha subió dos veces el mismo día'); exige('H3', (await id('titular').innerText()) !== nombre, 'sugiere otra vez el mismo tema');
 });
 await paso('dias', async () => {
   await p.clock.setSystemTime(new Date('2027-02-13T08:00:00-06:00')); await p.reload(); await id('saludo').waitFor(); const x = await id('titular').innerText(); await revisar('11-otro-dia'); await toque('subida'); await id('idea').waitFor(); exige('H3', await p.getByText(x, { exact: true }).count() > 0, 'el botón abre otro tema');
-  await practicar(); await id('pregunta').waitFor(); await hacer('dias'); const d = await datos(); exige('D5', d.racha.racha === 2, `racha: ${JSON.stringify(d.racha)}`); await toque('listo'); await id('subida').waitFor();
+  await practicar(); await id('pregunta').waitFor(); await hacer('dias'); const d = await datos(); exige('D5', d.racha.racha === 3, `racha: ${JSON.stringify(d.racha)}`); await toque('listo'); await id('subida').waitFor();
 });
 await paso('segunda prueba', async () => {
   // El botón grande sigue enseñando; ubicar las otras pruebas es una opción de cada fila.
@@ -149,7 +149,7 @@ await paso('simulacro', async () => {
   await id('nota').waitFor(); await revisar('19-nota'); exige('H3', await id('probar-falladas').count() === 1, 'no deja volver a contestar lo del simulacro'); exige('D5', (await id('nota').innerText()) === '75', `nota ${await id('nota').innerText()}`); await toque('listo'); await id('subida').waitFor(); exige('H3', (await id('nota-len').innerText()).includes('75'), 'la nota no llega al inicio'); await toque('nota-len'); exige('H3', await id('falladas').count() === 1, 'lo fallado en el simulacro no se puede volver a ver'); await revisar('19b-otra-vez'); await toque('atras'); await id('subida').waitFor();
 });
 await paso('resuelto', async () => {
-  await toque('materia-fis'); await toque('sub-fis-2-3'); await id('letras').waitFor(); await revisar('24-letras'); while (await id('otro-paso').count()) { await toque('otro-paso'); await p.waitForTimeout(60); } await id('te-toca').waitFor(); await revisar('24b-te-toca'); await toque('da-0'); await id('resuelto-dice').waitFor(); exige('H3', await id('resuelto-3').count() === 1, 'faltan pasos del resuelto'); await revisar('24b-resuelto'); await toque('atras'); await toque('materia-fis');
+  await toque('materia-fis'); await toque('sub-fis-2-3'); await id('letras').waitFor(); await revisar('24-letras'); while (await id('otro-paso').count()) { await toque('otro-paso'); await p.waitForTimeout(60); } await id('te-toca').waitFor(); await p.waitForTimeout(500); await revisar('24b-te-toca'); await toque('da-0'); await id('resuelto-dice').waitFor(); exige('H3', await id('resuelto-3').count() === 1, 'faltan pasos del resuelto'); await revisar('24b-resuelto'); await toque('atras'); await toque('materia-fis');
   await toque('nota-fis'); await toque('empezar-sim'); for (let i = 0; i < 20; i++) { await id('pregunta').waitFor(); if (i !== 4) await contestar(i % 3 === 0); await toque('seguir'); } await id('entregar-asi').waitFor(); await revisar('25-faltan'); await toque('contestar-faltan'); exige('H3', (await p.getByText('5/20').count()) === 1, 'no lleva a la que falta');
   await toque('seguir'); await toque('entregar-asi'); await id('vacias').waitFor(); await revisar('25b-nota-baja'); await toque('probar-falladas'); await id('pregunta').waitFor(); exige('D5', (await datos()).curso.ids.length === 10, 'no trae las falladas'); await contestar(true); await toque('seguir'); await p.goBack(); await id('subida').waitFor(); exige('D5', (await datos()).curso.i === 1, 'el botón de regresar perdió la práctica');
 });

@@ -11,7 +11,7 @@ export const SUBTEMAS: Record<Materia, string[][]> = {
     ['Lengua, habla y dialecto', 'Signo lingüístico', 'Lenguaje verbal y no verbal', 'Signo, señal y símbolo', 'Denotación y connotación', 'Registros', 'Disciplinas', 'Fonema, morfema y grafema'],
     ['B, v y m', 'Puntuación', 'Reglas de acento', 'Tilde diacrítica', 'Diptongo e hiato', 'Mayúsculas', 'Abreviaturas', 'Siglas', 'Numerales', 'Porque, sino, haber y ahí', 'La h', 'C, s, z y x', 'G, j, qu y rr'],
     ['Clases de palabras', 'Sujeto y predicado', 'Tiempos y modos', 'Concordancia', 'Queísmo y dequeísmo', 'Muletillas', 'Formación de palabras', 'Sinónimos y antónimos', 'Homónimos y parónimos', 'Campos semánticos', 'Prefijos y raíces', 'Complementos del verbo', 'Oración compuesta', 'Gerundio, participio y voz pasiva'],
-    ['Adecuación al hablar', 'Párrafo', 'Descripción', 'Narración', 'Exposición', 'Argumentación', 'Informe y fichas', 'Resumen, ensayo y reseña', 'Organizadores gráficos', 'Debate, panel y simposio', 'Conectores'],
+    ['Adecuación al hablar y escribir', 'Párrafo', 'Descripción', 'Narración', 'Exposición', 'Argumentación', 'Informe y fichas', 'Resumen, ensayo y reseña', 'Organizadores gráficos', 'Debate, panel y simposio', 'Conectores'],
     ['Datos que dice el texto', 'Idea principal', 'Secuencia', 'Causa y efecto', 'Comparación', 'Inferir', 'Símil, metáfora y personificación', 'Géneros literarios', 'Literatura guatemalteca', 'Literatura hispanoamericana', 'Analogías', 'Intención, narrador y tipo de texto', 'Hechos, opiniones y argumentos', 'Significado por el contexto', 'Figuras de sonido y de orden', 'Ironía, paradoja y metonimia'],
   ],
   mat: [
