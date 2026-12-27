@@ -13,3 +13,6 @@ if (!globalThis.crypto?.randomUUID && globalThis.crypto) crypto.randomUUID = () 
 // Las letras se dibujan en un lienzo aparte y se pasan a la tarjeta gráfica. Con ese lienzo también en la tarjeta,
 // Android espera a que termine toda la cola antes de copiarlo: segundos, en un teléfono lento. En memoria, la copia es inmediata.
 for (const C of [globalThis.HTMLCanvasElement, globalThis.OffscreenCanvas]) if (C) { const de = C.prototype.getContext; C.prototype.getContext = function (t, o) { return de.call(this, t, t === '2d' ? { willReadFrequently: true, ...o } : o); }; }
+// PixiJS junta hasta 16 dibujos por tanda con un programa enorme, y en las tarjetas gráficas sencillas cada combinación nueva lo compila otra vez:
+// la primera vez que el animal se colgaba, el cuadro tardaba cuatro veces más. Con cuatro por tanda el programa es chico y todo va más parejo.
+for (const P of [globalThis.WebGLRenderingContext, globalThis.WebGL2RenderingContext]) if (P) { const de = P.prototype.getParameter; P.prototype.getParameter = function (k) { const v = de.call(this, k); return k === 0x8872 ? Math.min(4, v) : v; }; }
