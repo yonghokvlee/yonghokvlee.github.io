@@ -92,7 +92,7 @@ export const agendaVieja = (a: Pick<Agenda, 'actualizado'>, hoy: string) => dias
 /** Feriado en que casi ningún lugar nos dijo si abre. */
 export const sinDatosDelDia = (eventos: Evento[], f: string) => eventos.filter((e) => e.fijo && e.cuando.some((p) => p.desde <= f && f <= p.hasta && p.salvo?.includes(f))).length > 10;
 /** Q por un adulto y todos los hermanos; null si la fuente no da los dos precios. */
-export const familia = (e: Evento, edades: number[]) => { const v = (edades.length ? edades : [null]).map((n) => entreDos(e, n)); return v[0] === null ? null : v.reduce<number>((s, q) => s + q! - e.adulto!, e.adulto!); };
+export const familia = (e: Evento, edades: number[], adultos = 1) => { const v = (edades.length ? edades : [null]).map((n) => entreDos(e, n)); return v[0] === null ? null : v.reduce<number>((s, q) => s + q! - e.adulto!, e.adulto! * adultos); };
 /** Q por un niño de esa edad y un adulto; null si la fuente no da los dos precios. */
 export const entreDos = (e: Evento, edad: number | null) => (e.precio === null || e.adulto === undefined ? null : e.adulto + (edad !== null && e.libreHasta !== undefined && edad < e.libreHasta ? 0 : edad !== null && e.ninoHasta !== undefined && edad >= e.ninoHasta ? e.adulto : e.precio));
 

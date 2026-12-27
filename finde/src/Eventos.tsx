@@ -22,7 +22,7 @@ export const LISTA: Lista = { dia: null, centros: false, hasta: TANDA, antes: fa
 export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambiar, tarjeta, estado, alCambiar, i, t }: {
   /** Toda la agenda, también lo que queda lejos: solo para buscar. */ todo: Evento[]; eventos: Evento[]; lista: Agendado[]; /** Desde cuándo no llega una agenda nueva; null si está al día. */ vieja: string | null; hoy: string; ahora: number; prefs: Prefs; cambiar: (p: Partial<Prefs>) => void; tarjeta: (p: Plan, fecha: string, o?: Opciones) => ReactNode; estado: Lista; alCambiar: (x: Partial<Lista>) => void; i: Idioma; t: Textos;
 }) {
-  const [abierto, setAbierto] = useState(''), [texto, setTexto] = useState(''), [escribe, setEscribe] = useState(false), busca = texto.trim(), { centros, hasta, antes } = estado, elegido = estado.dia && estado.dia >= hoy ? estado.dia : null, hallo = busca ? buscar(vieja ? todo.filter((e) => e.fijo) : todo, busca, prefs, i, hoy, ahora, elegido) : [];
+  const [abierto, setAbierto] = useState(''), [texto, setTexto] = useState(''), [escribe, setEscribe] = useState(false), busca = texto.trim(), { centros, hasta, antes } = estado, elegido = estado.dia && estado.dia >= hoy ? estado.dia : null, hallazgo = busca ? buscar(vieja ? todo.filter((e) => e.fijo) : todo, busca, prefs, i, hoy, ahora, elegido) : null, hallo = hallazgo?.planes ?? [];
   const paraEllos = (e: Evento) => sirve(e, prefs);
   const suyos = hallo.filter((x) => paraEllos(x.plan.evento)), hallados = elegido ? suyos.filter((x) => x.fecha === elegido) : suyos, otrosDias = elegido ? suyos.filter((x) => x.fecha !== elegido) : [], fila = (x: { plan: Plan; fecha: string }) => tarjeta(x.plan, x.fecha, { forma: 'fila', conDia: true });
   const mayores = lista.filter((x) => !paraEllos(x.plan.evento)), cortos = lista.filter((x) => paraEllos(x.plan.evento) && (!x.largo || x.fecha === hoy)), largos = lista.filter((x) => paraEllos(x.plan.evento) && x.largo && x.fecha !== hoy), dias = [...new Set(cortos.map((x) => x.fecha))];
@@ -67,7 +67,7 @@ export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambia
       {texto ? <Pressable testID="borrar-busca" accessibilityRole="button" accessibilityLabel={t.borrar} onPress={() => setTexto('')} style={s.borrar}><T maxFontSizeMultiplier={1} style={{ fontSize: 24, lineHeight: 28 }}>×</T></Pressable> : null}
     </View>
     {busca ? <View testID="hallados">{tira}<View style={[s.fila, { marginTop: 8 }]}>{gratis}</View>
-      <T accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>{hallados.length ? t.nEncontrados(hallados.length) : otrosDias.length ? t.nadaEseDia : hallo.length ? t.soloGrandes : t.nadaBuscado(busca)}</T>
+      <T accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>{hallazgo?.enVez ? `${t.enVez(hallazgo.enVez)} ` : ''}{hallazgo?.vacia && hallo.length ? t.zonaVacia(hallazgo.vacia) : hallados.length ? t.nEncontrados(hallados.length) : otrosDias.length ? t.nadaEseDia : hallo.length ? t.soloGrandes : t.nadaBuscado(busca)}</T>
       {hallados.slice(0, hasta).map(fila)}
       {hallados.length > hasta ? <Boton testID="mas-hallados" texto={t.verMas} onPress={() => alCambiar({ hasta: hasta + TANDA })} /> : null}
       {otrosDias.length ? <View testID="otros-dias"><T role="heading" style={s.dia}>{t.otrosDias}</T>{otrosDias.slice(0, hasta).map(fila)}</View> : null}

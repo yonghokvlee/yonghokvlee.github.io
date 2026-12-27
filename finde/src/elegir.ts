@@ -16,7 +16,7 @@ export const DEPTOS: Record<string, [number, number]> = {
 };
 /** Municipios donde hay algún lugar, pero que no se ofrecen al elegir la zona. */
 const SITIOS: Record<string, [number, number]> = { 'Cantel, Quetzaltenango': [14.811, -91.455], 'Masagua, Escuintla': [14.201, -90.860], 'San Pedro Carchá, Alta Verapaz': [15.678, -90.320], 'Río Hondo, Zacapa': [15.043, -89.585], 'Santa Lucía Utatlán, Sololá': [14.795, -91.245], 'La Democracia, Escuintla': [14.231, -90.947], 'La Esperanza, Quetzaltenango': [14.872, -91.562], 'San Cristóbal Totonicapán': [14.918, -91.441], 'San José del Golfo': [14.763, -90.376], 'San Juan Ostuncalco': [14.868, -91.621], 'San Pedro Sacatepéquez, San Marcos': [14.966, -91.777], 'Santa Ana Huista': [15.682, -91.816], 'San Martín Zapotitlán, Retalhuleu': [14.606, -91.604], 'Guanagazapa, Escuintla': [14.087, -90.585], 'El Progreso, Jutiapa': [14.355, -89.849], 'Estanzuela, Zacapa': [14.998, -89.573], 'Taxisco, Santa Rosa': [14.070, -90.463] };
-const PUNTOS = { ...ZONAS, ...DEPTOS, ...SITIOS };
+export const PUNTOS: Record<string, [number, number]> = { ...ZONAS, ...DEPTOS, ...SITIOS };
 /** Lo guardaba una versión anterior: viven en otro departamento, sin decir en cuál. */
 export const FUERA = 'fuera';
 export function km(a: string, b: string): number | null {

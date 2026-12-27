@@ -19,6 +19,9 @@ export function Ajustes({ licencias, setLicencias, visible, cerrar, prefs, cambi
         <T style={[s.h, { marginTop: 0 }]}>{t.edadPeque}</T>
         <Edades edades={prefs.edades} alElegir={(v) => cambiar(conEdades(v))} id="edad" fondo={C.hoja} t={t} />
         <View style={[s.f, { marginTop: 8 }]}><Ficha texto={t.cualquiera} activa={prefs.edad === null} onPress={() => cambiar(conEdades([]))} /></View>
+        <T style={s.h}>{t.cuantosVan}</T>
+        <T style={{ color: C.gris, fontSize: 14, marginTop: -4, marginBottom: 8 }}>{t.paraSumar}</T>
+        <View style={s.f}>{[1, 2, 3, 4].map((n) => <Ficha key={n} testID={`adultos-${n}`} ancho={56} texto={`${n}`} activa={prefs.adultos === n} onPress={() => cambiar({ adultos: n })} />)}</View>
         <T style={s.h}>{t.zona}</T>
         <T style={{ color: C.gris, fontSize: 14, marginTop: -4, marginBottom: 8 }}>{t.pocosFuera}</T>
         <Zonas id="zona" corto zona={prefs.zona} alElegir={(zona) => cambiar({ zona })} t={t} />
