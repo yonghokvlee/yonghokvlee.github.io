@@ -23,7 +23,7 @@ export const SE_PONE = new Set(L("sombrero gorra casco"));
 export const TIPOS = {
   rio: { sirve: "flota vuela nada", fondos: "lago bosque", s: ["be co fo nu pa to|bo cu lu na ra ta", "bú ho lo ma pa ro|ba hi lo lón ma pa", "bo ca fo glo nas ta|bar co glo bo pan ta|güi lo ma no pa pin"] },
   hambre: { sirve: "come", fondos: "milpa mercado", quien: "puma", s: ["co ma no pa so ta", "cas no pe pi ta ña|go lón man me ta tar", "go hon man pas pez tel"] },
-  muro: { sirve: "vuela salta monta rompe", fondos: "escenario bosque", s: ["ca la ma mu sa va|la mu nu be ro to", "fá lo ma pa sal so|bu lo ma pa ro rro", "ca fá ma mión so va|bra ca ce fo mión va"] },
+  muro: { sirve: "vuela salta monta rompe", fondos: "escenario bosque", s: ["ca la ma mu sa va|lo au nu be ro to", "fá lo ma pa sal so|bu lo ma pa ro rro", "ca fá ma mión so va|bra ca ce fo mión va"] },
   noche: { sirve: "luz", fondos: "calle bosque", s: ["la lu mu na ro ve", "fa lu na ra rol yo", "fue go lu na ra yo"] },
   reja: { sirve: "abre rompe vuela", fondos: "mercado calle", s: ["", "lla ve to ro pa lo", "au bú ho pa ro to"] },
   siesta: { sirve: "ruido", fondos: "playa milpa", quien: "vaca", s: ["lo ma me no ro ta", "gui lo ma no rra ta|le lo ma no ta ón", "flau ma no pia ta tren|flau no pe rro ta trom"] },
