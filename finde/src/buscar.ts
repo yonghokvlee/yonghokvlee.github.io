@@ -10,12 +10,14 @@ const raiz = (x: string) => (x.length > 5 && /[^aeiou]es$/.test(x) ? x.slice(0, 
 const tiene = (texto: string, palabra: string) => (/[가-힣]{2}/.test(palabra) ? texto.includes(palabra) : /[가-힣]/.test(palabra) ? ` ${texto} `.includes(` ${palabra} `) : ` ${texto}`.includes(` ${palabra}`));
 const limpio = (...x: (string | undefined)[]) => llano(x.filter(Boolean).join(' ')).replace(/[^a-z0-9ñ가-힣]+/g, ' ');
 
-const claves = (texto: string) => limpio(texto).split(' ').filter((x) => x && !/^(de|del|la|las|el|los|en|para|con|bajo|the|of|in|for)$/.test(x));
+/** «Q10 por carro» habla del parqueo, no de carritos para jugar. */
+const sinCarro = (x?: string) => x?.replace(/[^.;,]*(parqueo|(por|en) (el )?carro|parking|\bdrive\b|per car|주차|차로)[^.;,]*/gi, ' ');
+const claves = (texto: string) => limpio(texto).split(' ').filter((x) => x && !/^(de|del|la|las|el|los|en|para|con|bajo|donde|que|hay|un|una|al?|y|ir|cerca|lugar|lugares|the|of|in|for|where|to|an|near|places?)$/.test(x));
 /** Cuánto se parece un plan a lo que escribieron: 2 si lo dice el título o el lugar, 1 si lo dice lo demás, 0 si no. */
 export function parecido(e: Evento, texto: string, i: Idioma): number {
   const palabras = claves(texto).map(raiz);
   if (!palabras.length) return 0;
-  const alto = limpio(e.titulo[i], e.titulo.es, e.lugar, e.zona, e.icono), bajo = limpio(e.gancho?.[i], e.gancho?.es, e.nota?.[i], e.nota?.es, e.techo ? 'techo' : '', e.techo === false ? 'aire libre outdoor 야외' : '', e.precio === 0 && !e.adulto ? 'gratis free 무료' : '').replace(/piscinas? de pelotas|ball pit|볼풀/g, 'pelotas'), vale = palabras.map((p) => { const v = IGUALES.find((g) => g.some((x) => p.startsWith(x))) ?? [p], cual = (x: string) => v.some((y) => tiene(x, y)); return cual(alto) || tiene(alto, p) ? 2 : cual(bajo) || tiene(bajo, p) ? 1 : 0; });
+  const alto = limpio(e.titulo[i], e.titulo.es, e.lugar, e.zona, e.icono), bajo = limpio(sinCarro(e.gancho?.[i]), sinCarro(e.gancho?.es), sinCarro(e.nota?.[i]), sinCarro(e.nota?.es), /aire|parque/.test(e.categoria) ? 'correr corra run 뛰어놀기' : '', e.techo ? 'techo' : '', e.techo === false ? 'aire libre outdoor 야외' : '', e.precio === 0 && !e.adulto ? 'gratis free 무료' : '').replace(/piscinas? de pelotas|ball pit|볼풀/g, 'pelotas'), vale = palabras.map((p) => { const v = IGUALES.find((g) => g.some((x) => p.startsWith(x))) ?? [p], cual = (x: string) => v.some((y) => tiene(x, y)); return cual(alto) || tiene(alto, p) ? 2 : cual(bajo) || tiene(bajo, p) ? 1 : 0; });
   return Math.min(...vale);
 }
 /** Una letra de más, de menos o cambiada. */

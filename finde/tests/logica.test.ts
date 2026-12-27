@@ -218,6 +218,7 @@ test('buscar encuentra por tema, lugar o zona, sin tildes y en los tres idiomas'
   const ani = buscar(agenda.eventos, 'animales', p, 'es', '2027-01-24', 600).planes.map((x) => km('Zona 6', x.plan.evento.zona)!), corte = ani.findIndex((x) => x > 60); assert.ok(corte > 0 && ani.slice(corte).every((x) => x > 60), 'lo lejano va al final'); assert.ok(ids('비', 'ko').includes('ferrocarril') || ids('실내', 'ko').includes('ferrocarril'));
   const z6 = buscar(agenda.eventos, 'zona 6', p, 'es', '2027-01-08', 1140); assert.equal(z6.vacia, 'Zona 6'); assert.ok(z6.planes.length > 0 && z6.planes.every((x) => km('Zona 6', x.plan.evento.zona)! <= 12));
   assert.ok(buscar(agenda.eventos, 'Zona 1', p, 'es', '2027-01-08', 1140).planes.every((x) => x.plan.evento.zona === 'Zona 1')); const pic = buscar(agenda.eventos, 'picina', p, 'es', '2027-01-08', 1140); assert.equal(pic.enVez, 'piscina'); assert.ok(pic.planes.length > 5);
+  assert.ok(ids('donde correr').length > 10); assert.ok(!ids('carros').includes('cerro-cruz'));
   assert.deepEqual(ids('   '), []); assert.deepEqual(ids('zzzz'), []);
   assert.equal(parecido(agenda.eventos[0], 'de la', 'es'), 0);
 });

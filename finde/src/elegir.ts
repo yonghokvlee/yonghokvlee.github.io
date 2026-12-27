@@ -123,7 +123,7 @@ export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   while (van.length < cuantos && quedan.length) {
     const ya = van.some(nuevo), ultimo = van.length === cuantos - 1;
     // Lo que ya se les mostró hoy se queda mientras todavía sirva.
-    const nota = (x: Plan) => x.puntos + (c.vistos?.[c.fecha]?.includes(x.evento.id) ? 6 : 0) + (!van.length && c.prometidos?.[c.fecha] === x.evento.id ? 15 : 0) + turno(x.evento.id, c.fecha) - repetido(x, c) - (van.length ? 0 : dudas(x, c) + 12 * Math.max(0, sobra(x.evento, c) - minimo)) - (van.length && sobran >= cuantos && sobra(x.evento, c) ? 8 : 0) + (!van.length && x.evento.id === c.primero ? 1000 : 0) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 4 * van.filter((v) => v.evento.categoria === x.evento.categoria).length - (van.length && depto && (x.lejos ?? 0) > AQUI && quedan.some((q) => (q.lejos ?? 99) <= AQUI) ? 30 : 0)
+    const nota = (x: Plan) => x.puntos + (c.vistos?.[c.fecha]?.includes(x.evento.id) ? 6 : 0) + (!van.length && c.prometidos?.[c.fecha] === x.evento.id ? 30 : 0) + turno(x.evento.id, c.fecha) - repetido(x, c) - (van.length ? 0 : dudas(x, c) + 12 * Math.max(0, sobra(x.evento, c) - minimo)) - (van.length && sobran >= cuantos && sobra(x.evento, c) ? 8 : 0) + (!van.length && x.evento.id === c.primero ? 1000 : 0) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 4 * van.filter((v) => v.evento.categoria === x.evento.categoria).length - (van.length && depto && (x.lejos ?? 0) > AQUI && quedan.some((q) => (q.lejos ?? 99) <= AQUI) ? 30 : 0)
       + (nuevo(x) ? (ya && x.evento.fijo ? -6 : ultimo && !ya ? 12 : 0) : 0);
     quedan.sort((a, b) => nota(b) - nota(a) || a.evento.id.localeCompare(b.evento.id));
     const x = quedan.shift()!;
@@ -134,7 +134,7 @@ export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
 /** Los tres de un día que todavía no llega: cuenta lo que saldría antes, para que al ver la semana no se repita siempre lo mismo. */
 export function elegirDia(eventos: Evento[], c: Contexto, desde: string): Plan[] {
   const vistos = { ...c.vistos };
-  for (let f = desde; f < c.fecha; f = sumar(f, 1)) vistos[f] ??= elegir(eventos, { ...c, fecha: f, lluvia: false, vistos }).map((x) => x.evento.id);
+  for (let f = desde; f < c.fecha; f = sumar(f, 1)) vistos[f] ??= elegir(eventos, { ...c, fecha: f, lluvia: false, vistos }).slice(0, f === desde ? 3 : 1).map((x) => x.evento.id); // de los días de en medio, solo el primero: lo demás de esos días quizá ni lo vean, y lo cercano no debe gastarse
   return elegir(eventos, { ...c, vistos });
 }
 /** Un plan distinto para el sábado y otro para el domingo de esta semana. El sábado queda solo el domingo, y el domingo ninguno. */

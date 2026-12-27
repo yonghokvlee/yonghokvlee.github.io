@@ -143,6 +143,7 @@ function Inicio() {
         {techoLejos ? <T testID="techo-lejos" style={{ marginBottom: 8 }}>{t.techoLejos}</T> : null}
         {prefs.gratis && !pagados && !lluvia && donde && primero && (primero.lejos ?? 0) > AQUI ? <T testID="gratis-lejos" style={{ marginBottom: 8 }}>{t.gratisLejos}</T> : null}
         {pagados ? <T testID="pagados" style={{ marginBottom: 8 }}>{agotado ? (donde ? t.agotadoCerca : t.agotadoGratis) : lluvia ? t.sinGratisLluvia : donde ? t.sinGratisCerca : t.sinGratisHay}</T> : null}
+        {primero && !vieja && fecha !== base && !prefs.gratis && !lluvia && !recomendables.some((e) => !e.fijo && periodoEn(e, fecha)) ? <T testID="sin-eventos-dia" style={{ marginBottom: 8 }}>{t.sinEventosDia}</T> : null}
         {primero ? tarjeta(primero, fecha, { forma: 'grande', numero: 1, alOtra: tres.length === 1 && !saltados.length && (!prefs.gratis || pagados) ? undefined : () => otra(primero.evento.id), alVolver: saltados.length ? volver : undefined }) : <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12 }} testID="vacio">{agotado ? t.agotado : lluvia ? t.nadaLluvia : sinDatosDelDia(agenda.eventos, fecha) ? t.feriado : donde ? t.nadaCerca : cuando ? t.nada : t.nadaHoy}</T>}
         {!primero && saltados.length ? <View style={s.filtros}><Ficha testID="previo" texto={t.volver} activa={false} onPress={volver} /></View> : null}
         <Rejilla fija lista={resto} conFoto={(x) => tieneFoto(x.evento)} dibujar={(x, o) => tarjeta(x, fecha, { ...o, alto: 0.7, numero: 2, sinFoto: sinFoto.has(x.evento.id) })} />

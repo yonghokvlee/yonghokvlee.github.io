@@ -247,6 +247,14 @@ const casos = {
     assert.equal(await p.getByTestId('pick-viejo-oeste').count(), 1); await p.getByTestId('ver-eventos').click(); await p.getByTestId('buscar').fill('h2o'); await p.getByTestId('abrir-h2o-olas').click(); assert.match(await p.getByTestId('viejo-h2o-olas').innerText(), /Donde viven hay estado de sitio/); await p.getByTestId('cerrar-detalle').click();
     await p.getByTestId('guardados').click(); await p.getByTestId('ver-eventos').click(); assert.equal(await p.getByTestId('buscar').inputValue(), 'h2o');
   },
+  async 'con Gratis puesto, la búsqueda dice que hay de pago'() {
+    const { p } = await abrir({ fecha: '2027-01-12T13:00:00-06:00', escala: 2, prefs: { paso: 3, edades: [4], zona: 'Zona 1', gratis: true } }); await p.getByTestId('ver-eventos').click(); await p.getByTestId('eventos-gratis').click(); if ((await p.getByTestId('eventos-gratis').getAttribute('aria-pressed')) !== 'true') await p.getByTestId('eventos-gratis').click();
+    await p.getByTestId('buscar').fill('museo de los niños'); await p.getByTestId('busca-sin-gratis').click(); assert.ok(await p.getByTestId('evento-museo-ninos-fin-2026').count() || /Niños/.test(await p.getByTestId('hallados').innerText()));
+  },
+  async 'al cerrar un detalle la lista queda donde estaba'() {
+    const { p } = await abrir({ fecha: '2027-01-12T13:00:00-06:00', prefs: { paso: 3, edades: [4], zona: 'Zona 1' } }); await p.getByTestId('todos-eventos').scrollIntoViewIfNeeded(); const b = p.getByTestId('todos-eventos'), antes = (await b.boundingBox()).y, t = p.locator('[data-testid^="pick-"] [data-testid^="abrir-"]').last(), c = await t.boundingBox();
+    await p.mouse.click(c.x + 40, c.y + c.height - 10); await p.getByTestId('cerrar-detalle').click(); await p.waitForTimeout(600); assert.equal((await b.boundingBox()).y, antes);
+  },
   async 'al pedir otra idea a media pantalla, la nueva se ve desde arriba'() {
     const { p } = await abrir({ fecha: '2027-01-09T09:30:00-06:00', prefs: { paso: 3, edades: [2, 5], zona: 'Zona 6' } }); const tope = async () => (await p.getByTestId('titulo-dia').boundingBox()).y, antes = await tope();
     await p.getByTestId('listo').hover(); await p.mouse.wheel(0, 150); await p.waitForTimeout(200); assert.ok((await tope()) < antes); await p.getByTestId('otra').click(); await p.waitForTimeout(200); assert.equal(await tope(), antes);

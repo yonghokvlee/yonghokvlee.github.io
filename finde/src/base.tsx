@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import React from 'react';
 import { Linking, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type TextProps, type ViewStyle } from 'react-native';
 import { Dibujo } from './Dibujo';
@@ -38,6 +39,13 @@ export function Guardar({ id, titulo, guardado, onPress, t, sobre, hoja }: { id:
 }
 /** Hoja sobre la pantalla: abajo en el teléfono y va al centro en una tableta. El fondo cubre todo. */
 export function Hoja({ visible, cerrar, alVolver = cerrar, etiqueta, testID, style, children }: { visible: boolean; cerrar: () => void; /** «Atrás» de Android, si no debe cerrar. */ alVolver?: () => void; etiqueta: string; testID: string; style?: ViewStyle; children: React.ReactNode }) {
+  useEffect(() => { // al cerrar, el navegador vuelve a enfocar la tarjeta y movía la lista: se deja donde estaba
+    if (Platform.OS !== 'web' || !visible) return;
+    let x: HTMLElement | null = document.activeElement as HTMLElement | null;
+    while (x && !x.scrollTop) x = x.parentElement;
+    const y = x?.scrollTop ?? 0;
+    return () => { if (x) requestAnimationFrame(() => { x!.scrollTop = y; }); };
+  }, [visible]);
   const { width, height } = useWindowDimensions(), centro = width >= 768;
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={alVolver}>
     <View style={[s.capa, centro && { justifyContent: 'center' }]}>
