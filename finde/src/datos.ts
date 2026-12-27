@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import incluida from '../datos/eventos.json';
 import { AGENDA_URL } from './config';
-import { conEdades, FUERA, ZONAS, type Perfil } from './elegir';
+import { conEdades, DEPTOS, FUERA, ZONAS, type Perfil } from './elegir';
 import { leerAgenda, type Agenda, type Evento, type Idioma } from './logica';
 
 const K_AGENDA = 'finde:agenda', K_PREFS = 'finde:prefs';
@@ -43,7 +43,7 @@ export function usePrefs() {
     json(K_PREFS).then((x) => setPrefs({
       idioma: ['es', 'en', 'ko'].includes(x?.idioma) ? x.idioma : INICIAL.idioma,
       ...conEdades(Array.isArray(x?.edades) && x.edades.length ? x.edades.filter((n: unknown): n is number => typeof n === 'number' && n >= 0 && n <= 6) : typeof x?.edad === 'number' ? [Math.min(x.edad, 6)] : []),
-      zona: typeof x?.zona === 'string' && (x.zona in ZONAS || x.zona === FUERA) ? x.zona : null,
+      zona: typeof x?.zona === 'string' && (x.zona in ZONAS || x.zona in DEPTOS || x.zona === FUERA) ? x.zona : null,
       siesta: /^\d\d-\d\d$/.test(x?.siesta ?? '') ? x.siesta : null,
       gratis: x?.gratis === true,
       vistos: x?.vistos && typeof x.vistos === 'object' ? Object.fromEntries(Object.entries(x.vistos).filter((v): v is [string, string[]] => Array.isArray(v[1]))) : {},

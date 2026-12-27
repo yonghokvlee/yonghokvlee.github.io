@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Boton, Ficha, T } from './base';
 import { Edades } from './Edades';
 import type { Prefs } from './datos';
-import { conEdades, FUERA, ZONAS } from './elegir';
+import { conEdades, DEPTOS, ZONAS } from './elegir';
 import { Foto } from './Foto';
 import type { Foto as Nombre } from './fotos';
 import { Idiomas } from './Idiomas';
@@ -17,8 +17,9 @@ const MOSAICO: [Nombre, number][][] = [[['galletas', 2], ['lugar-relieve', 3]], 
 export function Portada({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Partial<Prefs>) => void; t: Textos }) {
   const m = useSafeAreaInsets(), { width, height } = useWindowDimensions(), ancha = width >= 800 && width > height, mini = height < 620 || width < 350, [zonas, setZonas] = useState(false);
   const arriba = zonas ? <ScrollView style={{ flex: 1 }} contentContainerStyle={[s.zonas, { paddingTop: m.top + 16 }]} testID="portada-zonas">
-    <Ficha testID="p-zona-fuera" texto={t.fueraCapital} activa={prefs.zona === FUERA} onPress={() => { cambiar({ zona: FUERA }); setZonas(false); }} />
     {Object.keys(ZONAS).map((z) => <Ficha key={z} ancho={52} testID={`p-zona-${z}`} texto={z} activa={prefs.zona === z} onPress={() => { cambiar({ zona: z }); setZonas(false); }} />)}
+    <T role="heading" testID="p-otros-deptos" style={{ width: '100%', fontFamily: F.medio, color: C.verde, marginTop: 14 }}>{t.otrosDeptos}</T>
+    {Object.keys(DEPTOS).map((z) => <Ficha key={z} testID={`p-zona-${z}`} texto={z} activa={prefs.zona === z} onPress={() => { cambiar({ zona: z }); setZonas(false); }} />)}
     <Ficha testID="p-zona-no" texto={t.sinZona} activa={false} onPress={() => { cambiar({ zona: null }); setZonas(false); }} />
   </ScrollView> : <View style={s.mosaico}>
     {MOSAICO.map((col, k) => <View key={k} style={[s.columna, { marginTop: k === 1 ? 6 : -14, marginBottom: k === 1 ? 0 : 14 }]}>{col.map(([f, n]) => <View key={f} style={{ flex: n }}><Foto cual={f} style={s.foto} /></View>)}</View>)}
@@ -31,8 +32,8 @@ export function Portada({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Part
       <T style={{ fontSize: 15, lineHeight: 21, color: C.verde, marginTop: 4 }}>{t.introQue}</T>
       <T style={[s.rotulo, mini && { marginTop: 8 }]}>{t.edadCorta}</T>
       <Edades edades={prefs.edades} alElegir={(v) => cambiar(conEdades(v))} id="p-edad" t={t} />
-      <Pressable testID="elegir-zona" accessibilityRole="button" aria-expanded={zonas} onPress={() => setZonas(!zonas)} style={s.zona}><T style={{ fontSize: 15, color: C.verde }}>{t.zonaCorta}</T><T numberOfLines={1} style={{ fontFamily: F.fuerte, flexShrink: 1 }}>{prefs.zona === FUERA ? t.fueraCapital : prefs.zona ?? t.elegir}  {zonas ? '−' : '+'}</T></Pressable>
-      {zonas || prefs.zona === FUERA ? <T testID="p-solo-capital" style={{ fontSize: 15, lineHeight: 21, marginBottom: 8 }}>{t.soloCapital}</T> : null}
+      <Pressable testID="elegir-zona" accessibilityRole="button" aria-expanded={zonas} onPress={() => setZonas(!zonas)} style={s.zona}><T style={{ fontSize: 15, color: C.verde }}>{t.zonaCorta}</T><T numberOfLines={1} style={{ fontFamily: F.fuerte, flexShrink: 1 }}>{prefs.zona ?? t.elegir}  {zonas ? '−' : '+'}</T></Pressable>
+      {zonas ? <T testID="p-solo-capital" style={{ fontSize: 15, lineHeight: 21, marginBottom: 8 }}>{t.pocosFuera}</T> : null}
       <Boton testID="empezar" fuerte texto={t.empezar} onPress={() => cambiar({ paso: 3 })} />
     </View>
   </View>;

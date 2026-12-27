@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-26",
+  "actualizado": "2026-12-27",
   "eventos": [
     {
       "id": "pla-chocolateria-1226",
@@ -761,7 +761,8 @@
         "ko": "마야의 그릇과 조각 구경"
       },
       "foto": "lugar-miraflores",
-      "adulto": 35
+      "adulto": 35,
+      "telefono": "+50222080550"
     },
     {
       "id": "munae",
@@ -2815,7 +2816,8 @@
       "foto": "lugar-relieve",
       "adulto": 5,
       "libreHasta": 6,
-      "extranjero": 25
+      "extranjero": 25,
+      "telefono": "+50240919188"
     },
     {
       "id": "museo-ixchel",
@@ -7190,6 +7192,1619 @@
       },
       "icono": "postre",
       "dolares": 20
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "poza-virgen",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque Poza de la Virgen",
+        "en": "Poza de la Virgen park",
+        "ko": "포사 데 라 비르헨 공원"
+      },
+      "gancho": {
+        "es": "Columpios y resbaladeros",
+        "en": "Swings and slides",
+        "ko": "그네와 미끄럼틀"
+      },
+      "lugar": "Parque Poza de la Virgen, aldea Agua Tibia",
+      "zona": "San Juan Ostuncalco",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "00:00",
+          "a": "23:59"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        1,
+        8
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/parque-poza-de-la-virgen/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-04-04",
+      "nota": {
+        "es": "También tiene pista de patinaje, cancha y mesas.",
+        "en": "There’s also a skating rink, a court and tables.",
+        "ko": "스케이트장과 운동장, 탁자도 있어요."
+      },
+      "telefono": "+50277638777"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "coatepeque-infantil",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque Infantil de Coatepeque",
+        "en": "Coatepeque children’s park",
+        "ko": "코아테페케 어린이 공원"
+      },
+      "gancho": {
+        "es": "Juegos y mucha área verde",
+        "en": "Play equipment and lots of green",
+        "ko": "놀이기구와 넓은 풀밭"
+      },
+      "lugar": "Parque Infantil, 1a. avenida",
+      "zona": "Coatepeque",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        1,
+        8
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/parque-infantil/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-09-21"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "san-pedro-sm",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Parque Regional de San Pedro",
+        "en": "San Pedro regional park",
+        "ko": "산페드로 지역 공원"
+      },
+      "gancho": {
+        "es": "Juegos, bosque y una catarata",
+        "en": "Playground, forest and a waterfall",
+        "ko": "놀이터와 숲, 작은 폭포"
+      },
+      "lugar": "Parque Regional Municipal, sector Las Lagunas",
+      "zona": "San Pedro Sacatepéquez, San Marcos",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/parque-regional-municipal-san-pedro-sacatepequez-san-marcos/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-07-22",
+      "telefono": "+50277601213"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": false,
+      "id": "regional-san-marcos",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Parque Regional de San Marcos",
+        "en": "San Marcos regional park",
+        "ko": "산마르코스 지역 공원"
+      },
+      "gancho": {
+        "es": "Senderos y paseo a caballo",
+        "en": "Trails and horse rides",
+        "ko": "숲길 산책과 말타기"
+      },
+      "lugar": "Parque Regional Municipal, San Rafael Soche",
+      "zona": "San Marcos",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "16:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        4,
+        12
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/parque-regional-municipal-san-marcos/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-07-20",
+      "telefono": "+50277609240"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": false,
+      "id": "zaculeu",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Zaculeu",
+        "en": "Zaculeu ruins",
+        "ko": "사쿨레우 유적"
+      },
+      "gancho": {
+        "es": "Pirámides y grama para correr",
+        "en": "Pyramids and grass to run on",
+        "ko": "피라미드와 뛰어놀 잔디밭"
+      },
+      "lugar": "Zaculeu",
+      "zona": "Huehuetenango",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "16:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 5,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        3,
+        12
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/guides/things-to-do-in-huehuetenango",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-10",
+      "nota": {
+        "es": "Q5 para guatemaltecos, Q50 para extranjeros.",
+        "en": "Q5 for Guatemalans, Q50 for foreigners.",
+        "ko": "과테말라인 Q5, 외국인 Q50."
+      },
+      "adulto": 5,
+      "extranjero": 50
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "victoria-center",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque acuático Victoria Center",
+        "en": "Victoria Center water park",
+        "ko": "빅토리아 센터 물놀이장"
+      },
+      "gancho": {
+        "es": "Agua y personajes para niños",
+        "en": "Water play and kids’ characters",
+        "ko": "캐릭터가 있는 물놀이장"
+      },
+      "lugar": "Victoria Center",
+      "zona": "Santa Ana Huista",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/parque-acuatico-victoria-center/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-03-12",
+      "telefono": "+50250533602",
+      "foto": "piscina"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "xetulul",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Xetulul, del IRTRA",
+        "en": "Xetulul theme park",
+        "ko": "셰툴룰 놀이공원"
+      },
+      "gancho": {
+        "es": "Juegos mecánicos y plazas",
+        "en": "Rides and little town squares",
+        "ko": "놀이기구와 예쁜 광장"
+      },
+      "lugar": "Xetulul",
+      "zona": "San Martín Zapotitlán, Retalhuleu",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-01-03",
+          "de": "10:00",
+          "a": "17:00",
+          "duda": true,
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2027-01-07",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "17:00",
+          "dias": [
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-07",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "18:00",
+          "dias": [
+            0,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 50,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/xocomil-xetulul-irtra-parks/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-23",
+      "nota": {
+        "es": "El adulto sin carné del IRTRA paga Q100; niños de 1 m a 1.40 m, Q50; de menos de 1 m, gratis. Los juegos se pagan aparte.",
+        "en": "Adults without an IRTRA card pay Q100; children from 1 m to 1.40 m, Q50; under 1 m, free. Rides cost extra.",
+        "ko": "IRTRA 카드가 없는 어른은 Q100, 키 1m~1.4m 아이는 Q50, 1m 미만은 무료예요. 놀이기구는 따로 내요."
+      },
+      "adulto": 100,
+      "libreHasta": 3,
+      "porAltura": true,
+      "telefono": "+50278241300",
+      "aparte": {
+        "es": "juegos",
+        "en": "rides",
+        "ko": "놀이기구"
+      },
+      "foto": "rueda"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "xocomil",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Xocomil, del IRTRA",
+        "en": "Xocomil water park",
+        "ko": "쇼코밀 워터파크"
+      },
+      "gancho": {
+        "es": "Piscinas y toboganes",
+        "en": "Pools and slides",
+        "ko": "수영장과 물 미끄럼틀"
+      },
+      "lugar": "Xocomil",
+      "zona": "San Martín Zapotitlán, Retalhuleu",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-01-03",
+          "de": "09:00",
+          "a": "17:00",
+          "duda": true,
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2027-01-07",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 50,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        12
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/xocomil-xetulul-irtra-parks/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-23",
+      "nota": {
+        "es": "El adulto sin carné del IRTRA paga Q100; niños de 1 m a 1.40 m, Q50; de menos de 1 m, gratis.",
+        "en": "Adults without an IRTRA card pay Q100; children from 1 m to 1.40 m, Q50; under 1 m, free.",
+        "ko": "IRTRA 카드가 없는 어른은 Q100, 키 1m~1.4m 아이는 Q50, 1m 미만은 무료예요."
+      },
+      "adulto": 100,
+      "libreHasta": 3,
+      "porAltura": true,
+      "telefono": "+50278241200",
+      "foto": "tobogan"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "aposentos",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Parque Los Aposentos",
+        "en": "Los Aposentos park",
+        "ko": "로스 아포센토스 공원"
+      },
+      "gancho": {
+        "es": "Laguna, lanchas y patos",
+        "en": "A lagoon, boats and ducks",
+        "ko": "호수에서 배 타고 오리 구경"
+      },
+      "lugar": "Parque Los Aposentos, camino a San Andrés Itzapa",
+      "zona": "Chimaltenango",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 5,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        1,
+        10
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/los-aposentos-chimaltenango/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-22",
+      "nota": {
+        "es": "El parqueo cuesta Q5. Por la tarde hace frío: lleven suéter.",
+        "en": "Parking is Q5. Afternoons get cold, so bring a sweater.",
+        "ko": "주차는 Q5예요. 오후에는 쌀쌀하니 겉옷을 챙기세요."
+      },
+      "adulto": 5,
+      "telefono": "+50279616363",
+      "aparte": {
+        "es": "lancha (Q5)",
+        "en": "boat (Q5)",
+        "ko": "배 (Q5)"
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "reserva-atitlan",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Reserva Natural Atitlán",
+        "en": "Atitlán Nature Reserve",
+        "ko": "아티틀란 자연 보호구역"
+      },
+      "gancho": {
+        "es": "Mariposas, puentes y pizotes",
+        "en": "Butterflies, bridges and coatis",
+        "ko": "나비와 출렁다리, 코아티"
+      },
+      "lugar": "Reserva Natural Atitlán, finca San Buenaventura",
+      "zona": "Panajachel",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 50,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        3,
+        12
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/reserva-natural-atitlan/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-10",
+      "nota": {
+        "es": "Q90 adultos y Q50 menores de 12 años. Tiene área de juegos.",
+        "en": "Q90 adults, Q50 under 12. It has a play area.",
+        "ko": "어른 Q90, 12세 미만 Q50. 놀이터가 있어요."
+      },
+      "adulto": 90,
+      "ninoHasta": 12,
+      "telefono": "+50277622565",
+      "foto": "colgante"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "las-victorias",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Parque Las Victorias",
+        "en": "Las Victorias park",
+        "ko": "라스 빅토리아스 공원"
+      },
+      "gancho": {
+        "es": "Bosque y juegos en plena ciudad",
+        "en": "Forest and a playground in town",
+        "ko": "도심 속 숲과 놀이터"
+      },
+      "lugar": "Parque Nacional Las Victorias, 3a. calle, zona 1",
+      "zona": "Cobán",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "16:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 5,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        1,
+        10
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/las-victorias-national-park-coban/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-22",
+      "adulto": 10,
+      "extranjero": 25,
+      "telefono": "+50277238503",
+      "dudoso": true,
+      "duda": {
+        "es": "No todas las fuentes dicen que abra los lunes y el fin de semana: confirmá antes de ir",
+        "en": "Sources disagree about Mondays and weekends: check before you go",
+        "ko": "월요일과 주말에 여는지 안내가 서로 달라요. 먼저 확인하세요"
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": false,
+      "id": "orquigonia",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Orquigonia, bosque de orquídeas",
+        "en": "Orquigonia orchid forest",
+        "ko": "오르키고니아 난초 숲"
+      },
+      "gancho": {
+        "es": "Orquídeas en un sendero de piedra",
+        "en": "Orchids along a stone path",
+        "ko": "돌길 따라 난초 구경"
+      },
+      "lugar": "Orquigonia, km 206 de la ruta a Cobán",
+      "zona": "Cobán",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "16:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 30,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        4,
+        12
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/orquigonia-parque-dedicado-a-la-conservacion-de-orquideas/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-07-30",
+      "adulto": 30
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "petencito",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Zoológico Petencito",
+        "en": "Petencito zoo",
+        "ko": "페텐시토 동물원"
+      },
+      "gancho": {
+        "es": "Animales y paseo en lancha",
+        "en": "Animals and a boat ride",
+        "ko": "배 타고 가는 동물원"
+      },
+      "lugar": "Zoológico Petencito",
+      "zona": "Flores, Petén",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "07:30",
+          "a": "17:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "17:00",
+          "dias": [
+            1
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 20,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        12
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/petencito-zoo-flores/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-07",
+      "nota": {
+        "es": "Q20 para guatemaltecos, Q75 para extranjeros; menores de 5 años gratis. Se llega en lancha, unos 15 minutos.",
+        "en": "Q20 for Guatemalans, Q75 for foreigners; free under 5. It’s about 15 minutes by boat.",
+        "ko": "과테말라인 Q20, 외국인 Q75, 5세 미만 무료. 배로 15분쯤 가요."
+      },
+      "adulto": 20,
+      "libreHasta": 5,
+      "extranjero": 75,
+      "telefono": "+50255225487",
+      "aparte": {
+        "es": "lancha",
+        "en": "boat",
+        "ko": "배"
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "jutiapa-infantil",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parquecito Infantil de Jutiapa",
+        "en": "Jutiapa children’s park",
+        "ko": "후티아파 어린이 공원"
+      },
+      "gancho": {
+        "es": "Un rato al aire libre, gratis",
+        "en": "Some free time outdoors",
+        "ko": "무료로 바깥바람 쐬기"
+      },
+      "lugar": "Parquecito Infantil, 1a. calle",
+      "zona": "Jutiapa",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "06:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        1,
+        8
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/parquecito-infantil-de-jutiapa/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-08-20"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "tio-juan",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Turicentro Tío Juan",
+        "en": "Tío Juan pools",
+        "ko": "티오 후안 물놀이장"
+      },
+      "gancho": {
+        "es": "Piscinas, juegos y dinosaurios",
+        "en": "Pools, playground and dinosaurs",
+        "ko": "수영장과 놀이터, 공룡 모형"
+      },
+      "lugar": "Turicentro Tío Juan, ruta 23, El Chiltepe",
+      "zona": "Jutiapa",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 35,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/turicentro-tio-juan/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-11-03",
+      "adulto": 35,
+      "foto": "piscina"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "isla-fantasia",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Balneario Isla de la Fantasía",
+        "en": "Isla de la Fantasía pools",
+        "ko": "이슬라 데 라 판타시아 물놀이장"
+      },
+      "gancho": {
+        "es": "Piscinas para niños y adultos",
+        "en": "Pools for kids and grown-ups",
+        "ko": "아이용, 어른용 수영장"
+      },
+      "lugar": "Isla de la Fantasía",
+      "zona": "El Progreso, Jutiapa",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 15,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/balneario-isla-de-la-fantasia/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-07-24",
+      "adulto": 25,
+      "foto": "piscina"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": false,
+      "id": "tatasirire",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Parque Tatasirire",
+        "en": "Tatasirire park",
+        "ko": "타타시리레 공원"
+      },
+      "gancho": {
+        "es": "Bosque, miradores y columpios",
+        "en": "Forest, lookouts and big swings",
+        "ko": "숲과 전망대, 큰 그네"
+      },
+      "lugar": "Parque Ecológico Tatasirire, camino a Mataquescuintla",
+      "zona": "Jalapa",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "16:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        4,
+        12
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/tatasirire-parque-ecologico/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-03-18",
+      "telefono": "+50252024150"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "chatun",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque Chatun",
+        "en": "Chatun park",
+        "ko": "차툰 공원"
+      },
+      "gancho": {
+        "es": "Un día entero en familia",
+        "en": "A full family day",
+        "ko": "온 가족이 하루 보내기"
+      },
+      "lugar": "Parque Chatun, km 226.2 de la ruta a Honduras",
+      "zona": "Esquipulas",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 30,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        12
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/guides/things-to-do-in-esquipulas",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-22",
+      "nota": {
+        "es": "Q50 adultos, Q30 niños; menores de 5 años gratis. Llevar comida tiene un cobro aparte.",
+        "en": "Q50 adults, Q30 children; free under 5. There’s a charge for bringing food.",
+        "ko": "어른 Q50, 아이 Q30, 5세 미만 무료. 음식을 가져가면 따로 돈을 내요."
+      },
+      "adulto": 50,
+      "libreHasta": 5,
+      "telefono": "+50278730909"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": false,
+      "id": "senderos-alux",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Senderos de Alux",
+        "en": "Senderos de Alux park",
+        "ko": "센데로스 데 알룩스 공원"
+      },
+      "gancho": {
+        "es": "Puentes colgantes y volcanes",
+        "en": "Hanging bridges and volcano views",
+        "ko": "출렁다리와 화산 전망"
+      },
+      "lugar": "Senderos de Alux, carretera Panamericana",
+      "zona": "San Lucas Sacatepéquez",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "16:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 10,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        4,
+        12
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/parque-ecologico-senderos-de-alux-sacatepequez/",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "Q20 mayores de 12 años, Q10 de 2 a 12. Parqueo gratis.",
+        "en": "Q20 over 12, Q10 ages 2 to 12. Free parking.",
+        "ko": "12세 초과 Q20, 2~12세 Q10. 주차 무료."
+      },
+      "adulto": 20,
+      "libreHasta": 2,
+      "telefono": "+50232390178",
+      "foto": "colgante"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "santa-lucia-infantil",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque Infantil Club de Leones",
+        "en": "Club de Leones children’s park",
+        "ko": "클럽 데 레오네스 어린이 공원"
+      },
+      "gancho": {
+        "es": "Un rato al aire libre, gratis",
+        "en": "Some free time outdoors",
+        "ko": "무료로 바깥바람 쐬기"
+      },
+      "lugar": "Parque Infantil Club de Leones, 3a. avenida, zona 1",
+      "zona": "Santa Lucía Cotzumalguapa",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        1,
+        8
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura, SIC",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/parque-infantil-de-santa-lucia-cotzumalguapa/",
+        "tipo": "oficial"
+      },
+      "publicado": "2026-11-10",
+      "alerta": {
+        "hasta": "2027-01-21",
+        "texto": {
+          "es": "Hay estado de sitio en el departamento: puede haber retenes o calles cerradas",
+          "en": "A state of siege is in force in this department: expect checkpoints or closed roads",
+          "ko": "이 지역은 계엄 중이라 검문이나 도로 통제가 있을 수 있어요"
+        },
+        "para": [
+          "Escuintla",
+          "Santa Lucía Cotzumalguapa",
+          "Puerto San José"
+        ]
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "auto-safari",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Auto Safari Chapín",
+        "en": "Auto Safari Chapín",
+        "ko": "아우토 사파리 차핀"
+      },
+      "gancho": {
+        "es": "Jirafas y leones desde el carro",
+        "en": "Giraffes and lions from your car",
+        "ko": "차에서 보는 기린과 사자"
+      },
+      "lugar": "Auto Safari Chapín, km 87.5 de la ruta a Taxisco",
+      "zona": "Guanagazapa, Escuintla",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:30",
+          "a": "16:00",
+          "dias": [
+            0,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 75,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        1,
+        12
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/es/actividades/auto-safari-chapin/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-22",
+      "nota": {
+        "es": "Q75 por persona desde los 2 años. Incluye las piscinas.",
+        "en": "Q75 per person from age 2. Pools included.",
+        "ko": "2세부터 1인당 Q75. 수영장이 포함돼요."
+      },
+      "adulto": 75,
+      "libreHasta": 2,
+      "telefono": "+50222447400",
+      "alerta": {
+        "hasta": "2027-01-21",
+        "texto": {
+          "es": "Hay estado de sitio en el departamento: puede haber retenes o calles cerradas",
+          "en": "A state of siege is in force in this department: expect checkpoints or closed roads",
+          "ko": "이 지역은 계엄 중이라 검문이나 도로 통제가 있을 수 있어요"
+        },
+        "para": [
+          "Escuintla",
+          "Santa Lucía Cotzumalguapa",
+          "Puerto San José"
+        ]
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": false,
+      "id": "castillo-san-felipe",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Castillo de San Felipe",
+        "en": "San Felipe castle",
+        "ko": "산펠리페 성"
+      },
+      "gancho": {
+        "es": "Un castillo de piratas de verdad",
+        "en": "A real castle from pirate days",
+        "ko": "해적을 막던 진짜 성"
+      },
+      "lugar": "Castillo de San Felipe de Lara",
+      "zona": "Río Dulce",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "16:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        3,
+        12
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/castillo-san-felipe-rio-dulce/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-09",
+      "nota": {
+        "es": "Adultos Q25, extranjeros Q75. No encontramos cuánto pagan los menores de 12 años. Afuera hay columpios.",
+        "en": "Adults Q25, foreigners Q75. We couldn’t find the price for under-12s. There are swings outside.",
+        "ko": "어른 Q25, 외국인 Q75. 12세 미만 요금은 찾지 못했어요. 밖에 그네가 있어요."
+      },
+      "telefono": "+50247957494",
+      "extranjero": 75,
+      "alerta": {
+        "hasta": "2027-01-21",
+        "texto": {
+          "es": "Hay estado de sitio en el departamento: puede haber retenes o calles cerradas",
+          "en": "A state of siege is in force in this department: expect checkpoints or closed roads",
+          "ko": "이 지역은 계엄 중이라 검문이나 도로 통제가 있을 수 있어요"
+        },
+        "para": [
+          "Río Dulce",
+          "Puerto Barrios"
+        ]
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": false,
+      "id": "estanzuela",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Museo de Paleontología",
+        "en": "Paleontology museum",
+        "ko": "에스탄수엘라 고생물 박물관"
+      },
+      "gancho": {
+        "es": "Huesos de animales gigantes",
+        "en": "Bones of giant animals",
+        "ko": "거대한 옛 동물의 뼈"
+      },
+      "lugar": "Museo de Paleontología, 5a. avenida",
+      "zona": "Estanzuela, Zacapa",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "ideal": [
+        3,
+        12
+      ],
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/activities/estanzuela-paleontology-museum/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-22",
+      "telefono": "+50233483502",
+      "alerta": {
+        "hasta": "2027-01-21",
+        "texto": {
+          "es": "Hay estado de sitio en el departamento: puede haber retenes o calles cerradas",
+          "en": "A state of siege is in force in this department: expect checkpoints or closed roads",
+          "ko": "이 지역은 계엄 중이라 검문이나 도로 통제가 있을 수 있어요"
+        },
+        "para": [
+          "Zacapa"
+        ]
+      }
     }
   ]
 }

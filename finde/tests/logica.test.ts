@@ -2,7 +2,7 @@ import { DEL_LUGAR } from '../src/lugares.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { elegir, elegirDia, espera, evaluar, finde, km, otroDia, type Contexto } from '../src/elegir.ts';
+import { elegir, elegirDia, espera, evaluar, finde, km, otroDia, type Contexto, aMano, DEPTOS, region } from '../src/elegir.ts';
 import { calendario } from '../src/calendario.ts';
 import { existsSync } from 'node:fs';
 import { CENTROS, lugares, porCentro, porVenir } from '../src/agenda.ts';
@@ -192,4 +192,15 @@ test('primero sale lo que ya es para su edad, y no se manda a un lugar que está
     assert.ok(grandes <= 3, `${zona} ${edad} ${grandes}`);
   }
   for (const zona of ['Zona 11', 'Antigua Guatemala']) for (const x of elegir(evs, ctx({ edad: 2, zona, hoy: '2027-01-07', fecha: '2027-01-07', ahora: 960 }))) if (!x.evento.puntual && x.periodo.a) assert.ok(+x.periodo.a.slice(0, 2) * 60 + +x.periodo.a.slice(3) - 960 >= 60 + 2 * (x.lejos ?? 0), x.evento.id);
+});
+
+test('fuera de la capital siempre hay algo, dicho con su distancia, y a la capital no le salen otros departamentos', () => {
+  const hoy = '2026-12-29', lejanos = Object.keys(DEPTOS);
+  for (const zona of lejanos) {
+    const v = elegir(aMano(evs, zona), ctx({ edad: 3, zona, hoy, fecha: hoy, ahora: 540 })), r = region(evs, zona, hoy)!; assert.ok(v.length, zona); assert.ok(r.lejos < 90, zona);
+    for (const x of v) assert.ok(!x.evento.alerta || x.evento.alerta.para.includes(zona), `${zona} ${x.evento.id}`);
+  }
+  assert.equal(elegir(aMano(evs, 'Cobán'), ctx({ edad: 3, zona: 'Cobán', hoy, fecha: hoy, ahora: 540 }))[0].evento.zona, 'Cobán');
+  for (const zona of ['Zona 1', 'Mixco', null]) assert.ok(!aMano(evs, zona).some((e) => /Cobán|Petén|Jutiapa/.test(e.zona)));
+  assert.equal(region(evs, 'Zona 1', hoy), null); assert.equal(region(evs, 'Salamá', hoy)!.cerca, 0);
 });

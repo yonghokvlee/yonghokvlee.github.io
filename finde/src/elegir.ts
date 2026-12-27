@@ -1,4 +1,4 @@
-import { diasEntre, familia, periodoEn, proxima, sumar, type Evento, type Periodo, diaSemana, seguro } from './logica.ts';
+import { prudente, diasEntre, familia, periodoEn, proxima, sumar, type Evento, type Periodo, diaSemana, seguro } from './logica.ts';
 
 /** Centro aproximado de cada zona. Solo sirve para decir cerca, medio o lejos; no es una ubicación exacta. */
 export const ZONAS: Record<string, [number, number]> = {
@@ -8,11 +8,37 @@ export const ZONAS: Record<string, [number, number]> = {
   'Zona 17': [14.637, -90.455], 'Zona 18': [14.668, -90.455], 'Zona 21': [14.553, -90.547],
   Mixco: [14.633, -90.606], 'Villa Nueva': [14.527, -90.588], Amatitlán: [14.490, -90.619], 'San Miguel Petapa': [14.503, -90.555], 'San Lucas Sacatepéquez': [14.610, -90.657], 'Carretera a El Salvador': [14.545, -90.455], Fraijanes: [14.465, -90.441], 'Antigua Guatemala': [14.557, -90.733], 'Ciudad Vieja': [14.523, -90.765],
 };
-/** Viven en otro departamento: no hay desde dónde medir. */
+/** Ciudades fuera de la capital y alrededores, para quien vive en otro departamento. */
+export const DEPTOS: Record<string, [number, number]> = {
+  Chimaltenango: [14.661, -90.820], Chiquimula: [14.797, -89.544], Coatepeque: [14.704, -91.862], Cobán: [15.470, -90.371], Cuilapa: [14.278, -90.299], Escuintla: [14.305, -90.785], Esquipulas: [14.566, -89.352], 'Flores, Petén': [16.930, -89.892], Guastatoya: [14.855, -90.069], Huehuetenango: [15.319, -91.471],
+  Jalapa: [14.633, -89.989], Jutiapa: [14.291, -89.896], Mazatenango: [14.534, -91.503], Panajachel: [14.741, -91.159], Poptún: [16.331, -89.417], 'Puerto Barrios': [15.727, -88.594], 'Puerto San José': [13.925, -90.824], Quetzaltenango: [14.845, -91.518], Retalhuleu: [14.537, -91.678], 'Río Dulce': [15.659, -89.003],
+  Salamá: [15.104, -90.318], 'San Marcos': [14.965, -91.795], 'Santa Cruz del Quiché': [15.030, -91.149], 'Santa Lucía Cotzumalguapa': [14.333, -91.023], Sololá: [14.774, -91.183], Totonicapán: [14.911, -91.361], Zacapa: [14.972, -89.530],
+};
+/** Municipios donde hay algún lugar, pero que no se ofrecen al elegir la zona. */
+const SITIOS: Record<string, [number, number]> = { 'San Juan Ostuncalco': [14.868, -91.621], 'San Pedro Sacatepéquez, San Marcos': [14.966, -91.777], 'Santa Ana Huista': [15.682, -91.816], 'San Martín Zapotitlán, Retalhuleu': [14.606, -91.604], 'Guanagazapa, Escuintla': [14.087, -90.585], 'El Progreso, Jutiapa': [14.355, -89.849], 'Estanzuela, Zacapa': [14.998, -89.573] };
+const PUNTOS = { ...ZONAS, ...DEPTOS, ...SITIOS };
+/** Lo guardaba una versión anterior: viven en otro departamento, sin decir en cuál. */
 export const FUERA = 'fuera';
 export function km(a: string, b: string): number | null {
-  const x = ZONAS[a], y = ZONAS[b];
+  const x = PUNTOS[a], y = PUNTOS[b];
   return x && y ? Math.hypot((x[0] - y[0]) * 110.6, (x[1] - y[1]) * 107.7) : null;
+}
+const CAPITAL = 'Zona 1', PASEO = 45;
+export const REGION = 60;
+/** Kilómetros en línea recta hasta donde algo se siente «por aquí». */
+export const AQUI = 25;
+/** Lo que se puede proponer a quien vive ahí. Desde la capital no se mandan a otro departamento; desde otro departamento, a lo de su región y, si no hay nada, a lo más cercano. */
+export function aMano(eventos: Evento[], zona: string | null): Evento[] {
+  const lejos = (e: Evento) => km(zona && zona in PUNTOS ? zona : CAPITAL, e.zona) ?? 0;
+  if (!zona || !(zona in DEPTOS)) return eventos.filter((e) => lejos(e) <= PASEO);
+  const max = Math.max(REGION, Math.min(...eventos.filter((e) => e.fijo).map(lejos)) + 20);
+  return eventos.filter((e) => lejos(e) <= max);
+}
+/** Para quien vive en otro departamento: cuántos lugares hay por ahí y cuál es el más cercano. */
+export function region(eventos: Evento[], zona: string | null, hoy: string): { cerca: number; proximo: Evento; lejos: number } | null {
+  if (!zona || !(zona in DEPTOS)) return null;
+  const v = eventos.filter((e) => e.fijo && prudente(e, zona, hoy)).map((e) => ({ e, k: km(zona, e.zona) ?? Infinity })).sort((a, b) => a.k - b.k);
+  return v.length ? { cerca: v.filter((x) => x.k <= AQUI).length, proximo: v[0].e, lejos: Math.round(v[0].k) } : null;
 }
 export type Perfil = { /** La del menor, si son varios: manda para saber desde cuándo le sirve. */ edad: number | null; /** Las de todos, de menor a mayor. */ edades?: number[]; zona: string | null; siesta: string | null; gratis: boolean };
 export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde medianoche. */ ahora: number; lluvia: boolean; /** Para las listas: entra todo lo que todavía les puede servir, aunque hoy le quede grande a alguno. */ lista?: boolean; /** El primero que ya se les propuso para un día que viene: se respeta cuando llega. */ prometidos?: Record<string, string>; /** Qué salió entre los tres cada día. */ vistos?: Record<string, string[]>; /** Regresaron a esta idea: va de primera. */ primero?: string | null; /** Lo que la familia apartó, y hasta qué día. */ fuera?: Record<string, string> };
@@ -67,7 +93,7 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
 /** Minutos entre que se abre la app y cierra el lugar. Una cita o lo que no dice a qué hora cierra no cuenta. */
 const queda = ({ evento: e, periodo: p }: Plan, c: Contexto) => (c.fecha !== c.hoy || e.puntual || !p.a ? Infinity : minutos(p.a) - c.ahora);
 /** Solo recomendamos lo que tiene hora publicada, no le queda muy grande al peque y, si llueve, sabemos que es bajo techo. Lo demás va en la lista de abajo. */
-const recomendable = (x: Plan, c: Contexto) => !!x.periodo.de && !(queda(x, c) < RATO + 2 * (x.lejos ?? 0)) && !(c.lluvia && !x.evento.techo) && !((c.edad ?? 6) < Math.max(x.evento.desdeAntes ?? 0, (x.evento.ideal?.[0] ?? 0) - (c.edad === null ? 0 : 2)));
+const recomendable = (x: Plan, c: Contexto) => !!x.periodo.de && prudente(x.evento, c.zona, c.hoy) && !(queda(x, c) < RATO + 2 * (x.lejos ?? 0)) && !(c.lluvia && !x.evento.techo) && !((c.edad ?? 6) < Math.max(x.evento.desdeAntes ?? 0, (x.evento.ideal?.[0] ?? 0) - (c.edad === null ? 0 : 2)));
 /** Cuántos días se recuerda lo que ya salió: lo que nunca ha salido es nuevo para la familia. */
 export const MEMORIA = 120;
 /** Un lugar de siempre descansa unas tres semanas después de salir; un evento de varios días, una semana. El mismo día no cuenta: los tres no cambian al reabrir. */

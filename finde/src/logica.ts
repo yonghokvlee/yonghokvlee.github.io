@@ -38,6 +38,7 @@ export type Evento = {
   /** Lugar que abre todo el año: sus fechas no son un final que haya que anunciar. */ fijo?: boolean;
   /** La fuente se contradice o no dice hasta cuándo: se avisa en la tarjeta y nunca va de primero si hay otra cosa. */ dudoso?: boolean;
   /** Fecha de la fuente cuando es de un año anterior. */ publicado?: string;
+  /** Aviso de las autoridades para esa zona. Mientras dura se dice en la tarjeta y solo se propone a quien ya vive ahí. */ alerta?: { hasta: string; texto: Texto; /** Las zonas donde viven quienes ya están ahí. */ para: string[] };
   fuente: { nombre: string; url: string; tipo: 'oficial' | 'prensa' | 'organizador' };
   verificado: string;
 };
@@ -74,14 +75,16 @@ export function proximaVez(e: Evento, hoy: string, ahora: number): string | null
 export const sinRevisar = (e: Evento, hoy: string) => diasEntre(e.verificado, hoy) > (e.fijo ? 35 : 7);
 /** De cuándo es la nota, si ya tiene más de dos meses. */
 export const notaVieja = (e: Evento, hoy: string) => (e.publicado && diasEntre(e.publicado, hoy) > 60 ? e.publicado : null);
+export const alerta = (e: Evento, hoy: string) => (e.alerta && hoy <= e.alerta.hasta ? e.alerta.texto : null);
+export const prudente = (e: Evento, zona: string | null, hoy: string) => !alerta(e, hoy) || (!!zona && e.alerta!.para.includes(zona));
 /** Si la fuente es de este año, no se contradice y la revisamos hace poco. Sin eso no se dice «abierto»: se dice qué suele abrir y se pide confirmar. */
-export const seguro = (e: Evento, hoy: string, p?: Periodo) => !sinRevisar(e, hoy) && !e.publicado && !e.dudoso && !p?.duda;
+export const seguro = (e: Evento, hoy: string, p?: Periodo) => !sinRevisar(e, hoy) && !e.publicado && !e.dudoso && !p?.duda && !alerta(e, hoy);
 /** Desde qué edad va bien: la que pide el lugar o, si no dice, la que nos parece. */
 export const desdeEdad = (e: Evento) => Math.max(e.edad?.[0] ?? 0, e.ideal?.[0] ?? 0);
 /** La fuente misma deja dudas: esto se dice con palabras en cada tarjeta. */
 export const flojo = (e: Evento, p: Periodo) => !!(e.dudoso || p.duda || (!e.fijo && !p.de));
 /** Hay que confirmar antes de salir: la fuente deja dudas, es de hace más de dos meses o no la revisamos hace poco. */
-export const porConfirmar = (e: Evento, hoy: string, p: Periodo) => flojo(e, p) || !!notaVieja(e, hoy) || sinRevisar(e, hoy);
+export const porConfirmar = (e: Evento, hoy: string, p: Periodo) => flojo(e, p) || !!alerta(e, hoy) || !!notaVieja(e, hoy) || sinRevisar(e, hoy);
 export const notaDe = (e: Evento, hoy: string, p?: Periodo) => (e.nota && !(e.notaHasta && hoy > e.notaHasta) && !(e.notaDuda && p && !p.duda) ? e.nota : null);
 /** Pasadas dos semanas sin una agenda nueva, los eventos con fecha ya no se recomiendan: pudieron cambiar o cancelarse. */
 export const agendaVieja = (a: Pick<Agenda, 'actualizado'>, hoy: string) => diasEntre(a.actualizado, hoy) > 14;
@@ -111,6 +114,7 @@ export function errores(e: any): string[] {
   if (e.instagram !== undefined && !/^https:\/\/www\.instagram\.com\/[\w.]+\/$/.test(e.instagram)) m.push('instagram debe ser un perfil');
   if (e.imagen !== undefined && !(IMAGEN.test(e.imagen?.url) && typeof e.imagen.credito === 'string' && e.imagen.credito.trim() && fechaOk(e.imagen.permiso))) m.push('imagen sin permiso, sin crédito o fuera de nuestro sitio');
   if (e.telefono !== undefined && !/^\+502\d{8}$/.test(e.telefono)) m.push('teléfono inválido');
+  if (e.alerta !== undefined && !(fechaOk(e.alerta?.hasta) && Array.isArray(e.alerta.para) && textoOk(e.alerta.texto))) m.push('alerta incompleta');
   if (e.aparte !== undefined && !textoOk(e.aparte)) m.push('aparte incompleto');
   if (e.notaHasta !== undefined && !fechaOk(e.notaHasta)) m.push('notaHasta inválida');
   if ([e.previa, e.minimo, e.notaDuda].some((x) => x !== undefined && typeof x !== 'boolean')) m.push('previa o minimo inválido');

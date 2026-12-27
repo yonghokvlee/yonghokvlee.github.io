@@ -56,7 +56,7 @@ const casos = {
   async 'sin nada gratis lo dice y muestra lo que cuesta'() { const { p } = await abrir({ remoto: { ...agenda, eventos: agenda.eventos.map((e) => (e.precio === 0 ? { ...e, precio: 5 } : e)) } }); await p.getByText('Q5').first().waitFor(); await p.getByTestId('gratis').click(); assert.equal(await p.getByTestId('pagados').count(), 1); assert.ok((await picks(p)).length); },
   async 'la agenda nueva llega sin actualizar la app'() {
     const e = { ...agenda.eventos[0], id: 'nuevo', titulo: { es: 'Plan nuevo', en: 'New', ko: '새 행사' }, zona: 'Zona 9', lugar: 'Otro lugar' };
-    const { p } = await abrir({ remoto: { ...agenda, actualizado: '2026-12-26', eventos: [e, ...agenda.eventos] } }); await p.getByTestId('ver-eventos').click(); await p.getByText('Plan nuevo').waitFor({ timeout: 5000 });
+    const { p } = await abrir({ remoto: { ...agenda, actualizado: '2026-12-27', eventos: [e, ...agenda.eventos] } }); await p.getByTestId('ver-eventos').click(); await p.getByText('Plan nuevo').waitFor({ timeout: 5000 });
   },
   async 'el anuncio va debajo de los tres planes, dice Anuncio y no tapa los enlaces'() {
     const x = { es: 'Fiesta de prueba', en: 'Test party', ko: '테스트' }, p0 = { id: 'x', negocio: 'Negocio', titulo: x, texto: x, url: 'https://ejemplo.com/', desde: '2026-12-01', hasta: '2026-12-31' };
@@ -75,7 +75,7 @@ const casos = {
   },
   async 'cómo llegar está a un toque en la primera tarjeta'() { const { p, c, salio } = await abrir(); const [id] = await picks(p); const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId(`ir-${id}`).click()]); await n.waitForLoadState(); assert.ok(salio.some((u) => u.startsWith('https://www.google.com/maps/dir/'))); },
   async 'un plan publicado con la app abierta aparece sin cerrarla'() {
-    const remoto = { ...agenda, actualizado: '2026-12-26' }, e = { ...agenda.eventos.find((x) => x.precio === 0 && x.techo), id: 'nuevo-vivo', lugar: 'Lugar nuevo', zona: 'Zona 10', titulo: { es: 'Recién publicado', en: 'New', ko: '새 행사' }, cuando: [{ desde: '2026-12-26', hasta: '2026-12-26', de: '15:00' }], puntual: true, fijo: undefined };
+    const remoto = { ...agenda, actualizado: '2026-12-27' }, e = { ...agenda.eventos.find((x) => x.precio === 0 && x.techo), id: 'nuevo-vivo', lugar: 'Lugar nuevo', zona: 'Zona 10', titulo: { es: 'Recién publicado', en: 'New', ko: '새 행사' }, cuando: [{ desde: '2026-12-26', hasta: '2026-12-26', de: '15:00' }], puntual: true, fijo: undefined };
     const { p } = await abrir({ remoto, reloj: true }); await p.getByTestId('ver-eventos').click(); assert.equal(await p.getByText('Recién publicado').count(), 0);
     remoto.eventos = [e, ...agenda.eventos]; await p.clock.runFor(10 * 60_000 + 500); await p.getByText('Recién publicado').waitFor({ timeout: 5000 });
   },
@@ -203,6 +203,12 @@ const casos = {
   async 'por mall respeta el día y lo que cae en la siesta no se propone'() {
     const { p } = await abrir({ fecha: '2027-01-02T09:30:00-06:00', prefs: { idioma: 'es', edad: 4, zona: 'Zona 10', siesta: '14-16', paso: 3 } }); assert.doesNotMatch(await p.getByTestId('listo').innerText(), /Cuentacuentos en Sophos/);
     await p.getByTestId('ver-eventos').click(); await p.getByTestId('por-lugar').click(); await p.getByTestId('ev-dia-2027-01-08').click(); await p.getByTestId('abrir-centro-Pradera Concepción').click(); const x = await p.getByTestId('centro-Pradera Concepción').innerText(); assert.match(x, /Vie 8/); assert.doesNotMatch(x, /Abierto hasta/);
+  },
+  async 'quien vive en otro departamento ve lo que tiene cerca o qué es lo más cercano'() {
+    const { p, errores } = await abrir({ fecha: '2026-12-29T09:00:00-06:00', prefs: { paso: 0 } }); await p.getByTestId('elegir-zona').click(); await p.getByTestId('p-zona-Cobán').scrollIntoViewIfNeeded(); await p.getByTestId('p-zona-Cobán').click(); await p.getByTestId('empezar').click();
+    assert.match(await p.getByTestId('solo-capital').innerText(), /Cerca de Cobán tenemos 2 lugares/); assert.equal((await picks(p))[0], 'las-victorias');
+    await p.getByTestId('perfil').click(); await p.getByTestId('zona-Salamá').click(); await p.getByTestId('cerrar-ajustes').click(); assert.match(await p.getByTestId('solo-capital').innerText(), /todavía no tenemos.*Cobán, a unos \d+ km/s);
+    await p.getByTestId('ver-eventos').click(); await p.getByTestId('siempre').waitFor(); assert.match(await p.getByTestId('siempre').innerText(), /Las Victorias/); assert.deepEqual(errores, []);
   },
   async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId('perfil').click(); await p.getByTestId(`idioma-${i}`).click(); await p.getByTestId('cerrar-ajustes').click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
 };

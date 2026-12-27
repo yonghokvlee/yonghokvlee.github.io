@@ -6,7 +6,7 @@ import { calendario } from './calendario';
 import { CONTACTO } from './config';
 import type { Plan } from './elegir';
 import { Foto } from './Foto';
-import { familia, notaDe, seguro, porConfirmar, sinRevisar, type Evento, type Idioma, notaVieja } from './logica';
+import { alerta as oficial, familia, notaDe, seguro, porConfirmar, sinRevisar, type Evento, type Idioma, notaVieja } from './logica';
 import { DEL_LUGAR } from './lugares';
 import { C, F, fotoDe } from './tema';
 import { fechaCorta, fechaLarga, horario, mesAnio, precioDe, type Textos } from './textos';
@@ -26,7 +26,7 @@ export function Detalle({ plan, fecha, hoy, edades, i, t, guardado, alGuardar, a
   const m = useSafeAreaInsets(), { evento: e, periodo: p } = plan, sitio = `${e.lugar}, ${e.zona}`, r = rutas(sitio), hora = horario(p, e, t, hoy), total = familia(e, edades), precio = [precioDe(e, t, edades.length === 1 ? edades[0] : null), edades.length > 1 && total ? t.losDos(total, edades.length) : '', e.aparte ? t.aparte(e.aparte[i]) : '', e.extranjero && i !== 'es' ? t.extranjero(e.extranjero) : ''].filter(Boolean).join(' · ');
   const ultimo = e.cuando.reduce((a, x) => (x.hasta > a ? x.hasta : a), ''), sigue = !e.fijo && !e.dudoso && ultimo > fecha ? `${t.hasta} ${fechaCorta(ultimo, i)}` : null;
   // Lo mismo que se advierte en la pantalla viaja con el mensaje y con el recordatorio.
-  const nota = notaDe(e, hoy, p), viejo = [notaVieja(e, hoy) ? t.deEl(mesAnio(e.publicado!, i)) : '', sinRevisar(e, hoy) ? t.viejo(fechaCorta(e.verificado, i, hoy)) : ''].filter(Boolean), dudas = viejo.length ? viejo.join(' ') : porConfirmar(e, hoy, p) ? `${t.confirma}.` : '', alerta = [dudas, nota?.[i]].filter(Boolean).join(' ');
+  const nota = notaDe(e, hoy, p), viejo = [notaVieja(e, hoy) ? t.deEl(mesAnio(e.publicado!, i)) : '', sinRevisar(e, hoy) ? t.viejo(fechaCorta(e.verificado, i, hoy)) : ''].filter(Boolean), dudas = viejo.length ? viejo.join(' ') : porConfirmar(e, hoy, p) ? `${t.confirma}.` : '', alerta = [oficial(e, hoy)?.[i], dudas, nota?.[i]].map((x) => x && !/[.!?]$/.test(x) ? `${x}.` : x).filter(Boolean).join(' ');
   const paraQuien = e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : e.ideal ? t.creemos(...e.ideal) : t.edadNo, costo = [precio, e.previa ? t.previa : ''].filter(Boolean).join(' · ');
   const avisa = e.fijo && (nota?.[i].length ?? 0) > 120 ? dudas : alerta; // de un lugar de siempre, solo las notas cortas: el mensaje se lee de un vistazo
   const mensaje = `${e.titulo[i]}\n${fechaLarga(fecha, i)}\n${[hora, sigue].filter(Boolean).join(' · ')}\n${sitio}\n${r.maps}\n${costo}\n${e.edad || e.ideal ? `${e.edad ? `${t.edad}: ${paraQuien}` : paraQuien.split('. ')[0]}\n` : ''}${avisa ? `${avisa}\n` : ''}${e.fuente.url}\n${t.visto}`;

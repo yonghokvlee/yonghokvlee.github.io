@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { deUnDia, lugares, paraEllos as sirve, porCentro, type Agendado } from './agenda';
 import { Boton, Ficha, rutas, T } from './base';
 import type { Prefs } from './datos';
-import type { Plan } from './elegir';
+import { DEPTOS, type Plan } from './elegir';
 import type { Evento, Idioma } from './logica';
 import { TiraDias } from './TiraDias';
 import { Rejilla } from './Rejilla';
@@ -28,6 +28,11 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
     <Boton renglon testID="abrir-mayores" texto={t.mayores(l.length)} onPress={() => setAbierto(abierto === 'mayores' ? '' : 'mayores')} />
     {abierto === 'mayores' ? l.map((x) => tarjeta(x, x.fecha ?? elegido!, { forma: 'fila', conDia, sinFoto: true })) : null}
   </View> : null);
+  const otroDepto = !!prefs.zona && prefs.zona in DEPTOS; // los eventos con fecha son de la capital: primero lo que tienen cerca
+  const deSiempre = siempre.length ? <View testID="siempre"><T role="heading" style={s.dia}>{t.siempre}</T>
+    {siempre.slice(0, hasta).map((x) => tarjeta(x, x.fecha, { forma: 'fila', conDia: true, sinFoto: sinFoto.has(x.evento.id) }))}
+    {siempre.length > hasta ? <Boton testID="otra-tanda" texto={t.verMas} onPress={() => alCambiar({ hasta: hasta + TANDA })} /> : null}
+  </View> : null;
   const unDia = () => {
     const x = deUnDia(vieja ? eventos.filter((e) => e.fijo) : eventos, prefs, elegido!, hoy, ahora), si = (l: Plan[]) => l.filter((y) => paraEllos(y.evento)), d = { conFecha: si(x.conFecha), varios: si(x.varios), siempre: si(x.siempre) }, otros = [...x.conFecha, ...x.varios, ...x.siempre].filter((y) => !paraEllos(y.evento)), rep = repetidas([...d.conFecha, ...d.varios, ...d.siempre].map((x) => x.evento)), foto = (x: Plan) => tieneFoto(x.evento) && !!x.periodo.de && !rep.has(x.evento.id);
     return <View testID="un-dia"><T role="heading" style={s.dia}>{fechaLarga(elegido!, i)}</T>
@@ -67,6 +72,7 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
         </View> : null}
       </View>;
     })}</View> : elegido ? unDia() : <>
+      {otroDepto ? deSiempre : null}
       {vieja && lista.length ? <View><Boton testID="anunciados" texto={t.anunciados(lista.length)} onPress={() => alCambiar({ antes: !antes })} />{antes ? <T style={s.chico}>{t.sinRevisarMas}</T> : null}</View> : null}
       {!vieja || antes ? <>
       {dias.map((d) => <Fragment key={d}><T role="heading" style={s.dia}>{d === hoy ? `${t.hoy}, ` : ''}{d === hoy && i === 'es' ? fechaLarga(d, i).toLowerCase() : fechaLarga(d, i)}</T><Rejilla lista={cortos.filter((x) => x.fecha === d)} conFoto={conFoto} dibujar={(x, o) => tarjeta(x.plan, x.fecha, { ...o, sinFoto: sinFoto.has(x.plan.evento.id) })} /></Fragment>)}
@@ -74,10 +80,7 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
       <Rejilla lista={largos} conFoto={conFoto} dibujar={(x, o) => tarjeta(x.plan, x.fecha, { ...o, conDia: true, sinFoto: sinFoto.has(x.plan.evento.id) })} />
       </> : null}
       {!lista.length && !vieja ? <T testID="sin-eventos" style={{ marginTop: 16 }}>{t.sinEventos}</T> : null}
-      {siempre.length ? <View testID="siempre"><T role="heading" style={s.dia}>{t.siempre}</T>
-        {siempre.slice(0, hasta).map((x) => tarjeta(x, x.fecha, { forma: 'fila', conDia: true, sinFoto: sinFoto.has(x.evento.id) }))}
-        {siempre.length > hasta ? <Boton testID="otra-tanda" texto={t.verMas} onPress={() => alCambiar({ hasta: hasta + TANDA })} /> : null}
-      </View> : null}
+      {otroDepto ? null : deSiempre}
       {paraGrandes([...(vieja && !antes ? [] : mayores.map((x) => ({ ...x.plan, fecha: x.fecha }))), ...todos.filter((x) => !paraEllos(x.evento))], true)}
     </>}
     <T style={[s.chico, { marginTop: 20 }]}>{t.ambientes}</T>
