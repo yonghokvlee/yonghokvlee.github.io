@@ -185,5 +185,15 @@ Object.assign(casos, {
     const c = TABLA.cobro([w("Total Q 112.00", 20, 20), w("Cargo", 20, 100), w("Valor", 400, 100), w("Agua", 20, 140), w("60.00", 400, 140), w("Drenaje", 20, 180), w("40.00", 400, 180), w("IVA 12.00", 400, 220)]); assert.equal(c.t, 112); assert.deepEqual(c.cargos, [{ n: "IVA", v: 12 }]);
     const d = { columns: [{ c: 1, name: "Fecha", type: "date" }], relations: [] }; assert.equal(TABLA.map([w("Válido hasta 20/12/26", 20, 20), w("Canjeado el: 03/12/26", 20, 60), w("Tractor azul", 20, 100)], d, {}).rows[0]?.[1].text, "2026-12-03");
   },
+  "이름이 나뉜 두 표는 어느 쪽인지 열로 남기고, 아래의 셈은 품목이 아니다"() {
+    const H = [[0, "Modelo"], [160, "Repuesto"], [420, "Cant."], [540, "Valor"]], b = hoja([[[0, "1. DEVUELVE"]], H, [[0, "Zumo A"], [160, "Pantalla"], [420, "1"], [540, "139.50"]], [[0, "Kolio B"], [160, "Batería"], [420, "2"], [540, "114.50"]], [[0, "2. SE LLEVA"]], H, [[0, "Zumo A"], [160, "Marco"], [420, "1"], [540, "144.00"]], [[0, "Kolio B"], [160, "Tapa"], [420, "2"], [540, "132.00"]]]);
+    const n = TABLA.nuevo(b, "Col"), m = TABLA.map(b, n, {}), c = n.columns.find((x) => x.name === "Apartado"); assert.ok(c); assert.deepEqual(m.rows.map((r) => r[c.c].text), ["1. DEVUELVE", "1. DEVUELVE", "2. SE LLEVA", "2. SE LLEVA"]);
+  },
+  "숫자와 비고가 붙은 칸을 나누고, 시각은 들어온 수량이 되지 않는다"() {
+    const b = hoja([[[0, "Nombre"], [300, "Dio Nota"]], [[0, "Ana Paz"], [300, "25"]], [[0, "Beto Luna"], [300, "10 trae 15"]], [[0, "Caro Sol"], [300, "25"]], [[0, "Dina Roca"], [300, "faltó"]], [[0, "Eva Pérez"], [300, "20"]]]), n = TABLA.nuevo(b, "Col"), m = TABLA.map(b, n, {}), k = (x) => n.columns.find((c) => c.name === x)?.c;
+    assert.deepEqual(m.rows.map((r) => r[k("Dio")].text), ["25", "10", "25", "", "20"]); assert.equal(m.rows[1][k("Nota")].text, "trae 15"); assert.equal(m.rows[3][k("Nota")].text, "faltó");
+    const d = { columns: [{ c: 1, name: "Artículo", type: "text" }, { c: 2, name: "Entró", type: "number" }], relations: [] }, e = TABLA.map(hoja([[[0, "Llegó: 9:35"]], [], [[0, "Material"], [300, "Pedidos"], [460, "Buenos"]], [[0, "Cemento gris"], [300, "60"], [460, "58"]], [[0, "Cal fina"], [300, "25"], [460, "24"]]]), d, {}); assert.ok(e.rows.every((r) => r[2].text !== "9.35"));
+  },
+  "'Costo total'은 단가가 아니라 금액이다"() { assert.equal(TABLA.concept("Costo total"), "amount"); assert.equal(TABLA.concept("Costo c/u"), "price"); },
 });
 (async () => { let mal = 0; for (const [n, f] of Object.entries(casos)) { try { await f(); console.log("통과", n); } catch (e) { mal++; console.log("실패", n, "\n  ", e.message); } } process.exit(mal ? 1 : 0); })();
