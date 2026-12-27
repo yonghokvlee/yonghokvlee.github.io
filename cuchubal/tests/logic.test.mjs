@@ -380,3 +380,8 @@ test("ronda trece: 502 con fecha, recados y deuda de quien va después de los qu
   eq(readList("Q100 mensual\n1. Ana\n2. Beto\n3. 55123344", now).huecos, [3]); eq(readList("Q300\nAna\nElsa 300 ok\nFito transferencia 300", now).rows.map(x => [x.name, x.paid]), [["Ana", false], ["Elsa", true], ["Fito", true]]);
   const g = mk(["Ana", "Leo", "Eva"], { freq: "q", start: "2026-12-31" }); L.setFreq(g, "m"); eq([0, 1, 2].map(i => L.isoDate(L.turnDate(g, i))), ["2026-12-31", "2027-01-31", "2027-02-28"]);
 });
+test("vuelta 14: nombre con la cuota al lado en el último renglón", () => {
+  const leer = x => readList("Ana\nBeto\nlucia\n" + x), n = r => r.rows.length;
+  const r = leer("magda 200 al mes"); eq([names(r), r.amount, r.freq, r.dudas.length], [["Ana", "Beto", "lucia", "magda"], 200, "m", 1]);
+  for (const x of ["Pagan Q200 al mes", "Son Q200 al mes", "Monto Q200 quincenal", "Q200 mensual cada quien", "Pago Q200 semanal"]) eq(n(leer(x)), 3);
+});
