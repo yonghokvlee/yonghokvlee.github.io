@@ -9,3 +9,7 @@ pon(Promise, 'any', (l) => new Promise((si, no) => { let n = 0; const e = []; fo
 if (!globalThis.structuredClone) globalThis.structuredClone = (v) => JSON.parse(JSON.stringify(v));
 if (!globalThis.WeakRef) globalThis.WeakRef = class { constructor(o) { this.o = o; } deref() { return this.o; } };
 if (!globalThis.crypto?.randomUUID && globalThis.crypto) crypto.randomUUID = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+// Las letras se dibujan en un lienzo aparte y se pasan a la tarjeta gráfica. Con ese lienzo también en la tarjeta,
+// Android espera a que termine toda la cola antes de copiarlo: segundos, en un teléfono lento. En memoria, la copia es inmediata.
+for (const C of [globalThis.HTMLCanvasElement, globalThis.OffscreenCanvas]) if (C) { const de = C.prototype.getContext; C.prototype.getContext = function (t, o) { return de.call(this, t, t === '2d' ? { willReadFrequently: true, ...o } : o); }; }

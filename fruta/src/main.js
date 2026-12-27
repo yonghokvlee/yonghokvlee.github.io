@@ -21,13 +21,16 @@ abrir(); ponerIdioma(G.idioma || idiomaInicial()); volumen.musica = G.op.musica;
 // Todo dentro de una función: los WebView viejos no aceptan `await` suelto en el archivo.
 (async () => {
 const app = new Application();
-await app.init({ resizeTo: window, antialias: true, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true, background: 0x2f9fb4, preference: 'webgl', powerPreference: 'high-performance' });
+// Un teléfono muy lento arranca ya con los puntos que le quedaron cómodos la última semana.
+let corta = 9; try { const [q, d] = (localStorage.frutaR || '').split(' '); if (Date.now() - d < 6e8) corta = +q; } catch { /* modo privado */ }
+if (corta < 1) document.body.classList.add('lento');
+await app.init({ resizeTo: window, antialias: corta >= 1, resolution: Math.min(2, devicePixelRatio || 1, corta), autoDensity: true, background: 0x2f9fb4, preference: 'webgl', powerPreference: 'high-performance' });
 document.querySelector('#lienzo').append(app.canvas);
 // En un teléfono lento se dibuja con menos puntos antes que perder fluidez: si dos segundos seguidos van a menos de 40 cuadros, baja un escalón.
 // Si ni así alcanza (menos de 20 cuadros), baja también de un punto por punto.
-let lentos = 0, muy = 0, vistos = 0, salto = false; const nitidez = (r) => { app.renderer.resolution = r; app.resize(); };
+let lentos = 0, muy = 0, vistos = 0, salto = false; const nitidez = (r) => { app.renderer.resolution = r; app.resize(); try { if (r < 1) localStorage.frutaR = `${r} ${Date.now()}`; } catch { /* modo privado */ } }; // cambiarla cuesta segundos en un teléfono lento: se hace una vez y se recuerda
 app.ticker.add((t) => { if (t.elapsedMS > 700) console.info(`CUADRO ${Math.round(t.elapsedMS)} ms r=${app.renderer.resolution} ${juego.m?.nivel.id} t=${juego.m?.t.toFixed(1)} fr=${juego.m?.frenesi > 0} fin=${juego.fin} tx=${juego.escena?.textos?.length} dib=${salto}`); if (document.hidden || t.elapsedMS > 900) { lentos = muy = vistos = 0; return; } vistos += t.elapsedMS; if (t.elapsedMS > 25 || salto) lentos += t.elapsedMS; if (t.elapsedMS > 50 || salto) muy += t.elapsedMS;
-  if (vistos > 2000) { const r = app.renderer.resolution, piso = muy > vistos * 0.6 ? 0.7 : 1; if (piso < 1) document.body.classList.add('lento'); if (lentos > vistos * 0.75 && r > piso) nitidez(Math.max(piso, r - 0.35)); lentos = muy = vistos = 0; } });
+  if (vistos > 2000) { const r = app.renderer.resolution, piso = muy > vistos * 0.6 ? 0.7 : 1; if (piso < 1) document.body.classList.add('lento'); if (lentos > vistos * 0.75 && r > piso) nitidez(piso < 1 ? piso : Math.max(piso, r - 0.35)); lentos = muy = vistos = 0; } });
 // La tarjeta gráfica puede ir más despacio que el juego: sin freno, los cuadros se amontonan y el teléfono deja de responder.
 // Con dos cuadros sin terminar se salta el dibujo (el juego sigue corriendo) hasta que se desocupe.
 { const gl = app.renderer.gl, dibuja = app.renderer.render.bind(app.renderer), cola = [];
