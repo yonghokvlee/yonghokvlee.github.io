@@ -60,13 +60,13 @@ function atrasados(g, t) {
 /** Cuánto se pone y para cuándo. Con números dobles, se dice por número. */
 export const pone = (g, t) => (tally(g).d ? t.dueNum : t.dueBy)(money(fee(g)), day(g, g.round, t));
 /** El nombre en la lista. Si alguien recibió y después otra persona siguió poniendo en su lugar, salen los dos. */
-export const nombre = (s, t) => (s.p === s.q ? s.p.name : t.sigue(s.p.name, s.q.name));
+export const nombre = (s, t) => (s.p === s.q ? s.p.name : s.luego ? t.sigue(s.q.name, s.p.name) : t.sigue(s.p.name, s.q.name));
 /** Quien ya no está y todavía debe. */
 export const idos = (g, t) => { const l = gone(g); return l.length ? [t.idos(l.map(d => `${d.p.name} ${money(d.a)}`).join(", "))] : []; };
 /** Cambios en el grupo: la cuota, quién entró y quién tomó el lugar de quién. */
 export function hechoText(g, h, t, todo) {
   const d = h.r >= 0 && h.r < g.turns.length ? day(g, h.r, t) : "", n = i => person(g, i)?.name || "";
-  if (h.c === "fecha") return t.hFecha(corta(parseDate(h.de), t), corta(parseDate(h.f), t));
+  if (h.c === "fecha") { const f = x => { const s = corta(parseDate(x), t); return h.de.slice(0, 4) === h.f.slice(0, 4) || s.includes(x.slice(0, 4)) ? s : `${s} ${x.slice(0, 4)}`; }; return t.hFecha(f(h.de), f(h.f)); }
   if (h.c === "vuelta") return t.vuelta(n(h.id), money(h.a));
   if (h.c === "cobro") return t.hCobro(n(h.id), money(h.a), n(h.de));
   if (h.c === "devuelto") return t.hDev(n(h.id), money(h.a));
@@ -124,7 +124,7 @@ export function remindText(g, id, t) {
 /** Cada pago con su fecha: "Q200 el 25 dic, Q300 el 24 dic". Es lo que resuelve un "yo ya pagué". */
 export const paysText = (x, t) => { const a = x.pays.filter(p => p.at); return a.length ? a.map(p => (p.by || p.own || p.net >= 0 ? t.on : t.marcado)(money(p.a), corta(p.at, t)) + (p.own || p.net >= 0 ? ` (${t.desc})` : [p.de && t.pusoDe(p.de), p.note].filter(Boolean).length ? ` (${[p.de && t.pusoDe(p.de), p.note].filter(Boolean).join(", ")})` : "")).join(", ") : money(x.put); };
 /** Los turnos que alguien dejó sin poner antes de salirse. */
-export const sinPagar = (g, id) => { const s = (g.salidas || []).find(x => x.id === id), l = []; if (s && !g.turns.includes(id)) for (let r = Math.max(g.from || 0, person(g, id).desde || 0); r < s.r; r++) if (put(g, id, r) < fee(g, r)) l.push(r); return l; };
+export const sinPagar = (g, id) => { const s = (g.salidas || []).find(x => x.id === id), l = []; if (s && !g.turns.includes(id)) for (let r = Math.max(g.from || 0, person(g, id).desde || 0); r < s.r; r++) if (!put(g, id, r)) l.push(r); return l; };
 /** La cuenta completa de una persona, para que la compare con la suya. */
 export function accountText(g, id, t) {
   const p = person(g, id), L = [t.acctHead(p.name, g.name)];

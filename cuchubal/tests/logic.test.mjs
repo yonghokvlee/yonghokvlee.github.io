@@ -297,3 +297,16 @@ test("los avisos se redactan al mandarlos", () => {
 });
 test("quien se va y lo reemplazan: se sabe cuánto había puesto", () => { const g = mk(undefined, { round: 2, from: 2 }); eq(L.puesto(g, "p3").a, 200); eq(L.puesto(g, "p0").a, 0); const p = L.replace(g, "p3", "Wendy"); assert.match(accountText(g, "p3", es), /puso Q200/); eq(L.puesto(g, p.id).a, 0); assert.ok(L.cleanBackup({ app: "cuchubal", v: 2, groups: [g] })); });
 test("no queda una sola persona y mover la fecha queda anotado", () => { const g = mk(["Ana", "Beto", "Ana"]); eq(L.salir(g, "p1"), null); eq(L.canLeave(g, "p1"), false); L.moverFecha(g, "2026-12-15"); eq(g.hechos.at(-1).c, "fecha"); assert.match(hechoText(g, g.hechos.at(-1), es), /30 nov pasó al 15 dic/); });
+
+test("ordinales, teléfonos de Corea, pagos en coreano, fin de mes y partes", () => {
+  const f = s => readList(s, now).rows.map(x => [x.name, x.paid]);
+  eq(f("Cuchubal Q100 semanal\n1ro Pati pagó\n2do Kevin\n3ra Lety\n4ta Rosa\n5to. Leo"), [["Pati", true], ["Kevin", false], ["Lety", false], ["Rosa", false], ["Leo", false]]);
+  eq(f("Q100 weekly\n1st Ana\n2nd Bob\n3rd Cy"), [["Ana", false], ["Bob", false], ["Cy", false]]);
+  const k = readList("회사 계 Q100 매주\n1번 김민수 완료\n2번 이영희 010-1234-5678\n3번 정다은 입금완료\n4번 박번영", now); eq(k.rows.map(x => [x.name, x.paid, x.phone]), [["김민수", true, ""], ["이영희", false, "01012345678"], ["정다은", true, ""], ["박번영", false, ""]]);
+  eq(f("Q100 semanal\n1. Tomás\n2. Noemí\n3. Dora\n4. Vanessa"), [["Tomás", false], ["Noemí", false], ["Dora", false], ["Vanessa", false]]);
+  for (const s of ["Q1,000 mensual fin de mes", "Q1,000 cada fin de mes", "Q1,000 monthly end of the month", "Q1,000 매달 말일"]) { const r = readList(s + "\nBayron, Wilmer, Elmer, Nery", now); eq([r.name, r.freq, r.dia, r.amount, r.rows.length], ["", "m", 31, 1000, 4], s); }
+  eq(readList("Q200 el 15 y fin de mes\nAna, Beto, Caro", now).freq, "q"); eq(readList("Electricistas Q100 quincenal\nElías, Marcos, Pedro 2 partes, Lucas", now).rows.map(x => x.name).join(), "Elías,Marcos,Pedro,Pedro,Lucas");
+});
+test("corregir la cuota no borra el cambio ya acordado", () => { const g = mk(); L.setFee(g, 400, "sigue"); L.setFee(g, 150, "mal"); eq([L.fee(g, 0), L.fee(g, 1)], [150, 400]); L.setFee(g, 300, "sigue"); eq([L.fee(g, 0), L.fee(g, 1), g.hechos.filter(h => h.c === "cuota" && h.r === 1).length], [150, 300, 1]); });
+test("al deshacer una entrega, lo de quien se salió vuelve a la mano", () => { const g = mk(["Ana", "Beto", "Caro", "Dany"]); for (const p of g.people) L.toggle(g, p.id); L.close(g, 400); L.retirar(g, "p3"); eq(L.porDevolver(g)[0].de, [{ id: "p0", a: 100 }]); L.reopen(g); const h = L.porDevolver(g)[0]; eq([h.de, h.mano, h.a, L.pot(g), L.inHand(g).a], [[], 100, 100, 300, 400]); });
+test("antes del relevo, la lista nombra a quien le tocaba poner", () => { const g = mk(); L.close(g, 300); L.replace(g, "p3", "Luz"); L.reopen(g); assert.match(sheetText(g, es), /4\. Beto \(sigue Luz\)/); });

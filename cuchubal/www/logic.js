@@ -197,6 +197,8 @@ export const gave = o => r2(o.a - (o.own || 0) - (o.net || 0));
 export function reopen(g) {
   if (g.round <= (g.from || 0)) return;
   g.round--; hecho(g, { c: "vuelta", id: g.turns[g.round], r: g.round, a: gave(g.out[g.round]) }); delete g.out[g.round]; g.pays = g.pays.filter(p => p.net !== g.round && (p.r !== g.round || !p.own)); g.changes = (g.changes || []).filter(c => c.r !== g.round); g.told = (g.told || []).filter(r => r !== g.round);
+  // Lo que alguien que se salió puso en ese turno ya no lo tiene quien recibió: volvió a manos de quien organiza.
+  for (const h of porDevolver(g)) { const x = h.c === "salida" && !h.manoOk && h.de.find(y => y.id === g.turns[g.round] && !y.ok), a = x ? Math.min(x.a, put(g, h.id, g.round)) : 0; if (a > 0) { saca(g, h.id, g.round, a, Date.now()); x.a = r2(x.a - a); h.mano = r2(h.mano + a); h.de = h.de.filter(y => y.a > 0); } }
   for (const p of g.people) acomoda(g, p.id); // si la cuota bajó en medio, lo que sobra sigue contando
 }
 /** Cambia lo que alguien debía de antes de usar la app. Lo que ya pagó de eso no se pierde. */
@@ -237,10 +239,10 @@ export function setFee(g, a, cual) {
   const v = fee(g); if (!(a > 0) || (a === v && a === g.amount)) return false;
   if (cual === "mal") {
     const d = []; for (let r = g.from || 0; r < g.turns.length; r++) for (const p of g.people) { const n = due(g, p.id, r); if (n && !lack(g, p.id, r)) d.push([p.id, r]); }
-    g.amount = a; g.antes = [];
+    const luego = (g.antes || []).filter(x => x.hasta > g.round); if (luego.length) { luego[0].a = a; g.antes = luego; } else { g.amount = a; g.antes = []; } // un cambio ya acordado para después sigue en pie
     for (const [id, r] of d) { const x = r2(due(g, id, r) - put(g, id, r)), l = vivos(g, id, r).filter(y => !y.by && !y.note), p = l.at(-1); if (l.length > 1 && Math.abs(l.reduce((s, y) => s + y.a, 0) + x - l.reduce((s, y) => s + r2(y.a * a / v), 0)) < .01) for (const y of l) y.a = r2(y.a * a / v); else if (p && p.a + x > 0) p.a = r2(p.a + x); }
   } else {
-    const r = g.round + (cual === "sigue" ? 1 : 0), w = r ? fee(g, r - 1) : v; g.antes = (g.antes || []).filter(x => x.hasta < r); if (r) g.antes.push({ hasta: r, a: w }); g.amount = a;
+    const r = g.round + (cual === "sigue" ? 1 : 0), w = r ? fee(g, r - 1) : v; g.antes = (g.antes || []).filter(x => x.hasta < r); g.hechos = (g.hechos || []).filter(h => h.c !== "cuota" || h.r < r); if (r) g.antes.push({ hasta: r, a: w }); g.amount = a;
   }
   for (const p of g.people) { jala(g, p.id); acomoda(g, p.id); }
   hecho(g, { c: "cuota", de: v, a, r: cual === "mal" ? -1 : g.round + (cual === "sigue" ? 1 : 0) }); return true;
@@ -313,7 +315,7 @@ export function seats(g) {
   return g.turns.map((id, i) => {
     const q = holder(g, i, r), first = !v.has(q), x = v.get(q) || { k: 0, dicho: 0, llenos: end ? 0 : Math.floor((put(g, q) + .001) / fee(g)), falta: end ? 0 : lack(g, q) }; v.set(q, x);
     const pone = !end && (g.selfPays || i !== r) && due(g, q) > 0, ok = pone && (x.k++ < x.llenos || !x.falta), dice = pone && !ok, parte = dice && !x.dicho ? r2(put(g, q) - x.llenos * fee(g)) : 0; if (dice) x.dicho = 1;
-    return { i, p: person(g, id), q: person(g, q), first, ok, falta: dice ? r2(fee(g) - parte) : 0, parte };
+    return { i, p: person(g, id), q: person(g, q), ...((g.relevos || []).some(y => y.a === id && r < y.r) ? { luego: 1 } : {}), first, ok, falta: dice ? r2(fee(g) - parte) : 0, parte };
   });
 }
 /** Quienes estuvieron y ya no: su cuenta se sigue pudiendo ver y mandar. */
