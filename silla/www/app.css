@@ -472,3 +472,5 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 .h-ajustes .menu b { flex: none; } .h-ajustes .menu span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .h-persona .menu b { flex: none; }
 .grande { overflow-wrap: anywhere; } h1.titulo { font-size: min(26px, 6.4vw); white-space: nowrap; }
 @media (max-width: 899px) { .papel.h-horario { height: 93%; } } button.queda1 { text-align: left; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; } .estrena .mihora { margin-top: 4px; }
+.muestrario em { top: auto; bottom: 84%; border-top: 0; border-bottom: 1px dashed var(--raya); } .mes .rej { min-height: 300px; align-content: start; } .vacio .liga + .liga { margin-left: 24px; } .datos b[data-a], .hist li[data-a] { cursor: pointer; }
+.h-pegar .renglon b { max-width: calc(100% - 116px); } .dcual + .gris { margin: -4px 0 12px; }

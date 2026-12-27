@@ -23,3 +23,7 @@ export async function pon(cli, d, archivo) {
 }
 export async function quita(cli, id) { await pide('readwrite', o => o.delete(id)); olvida(cli); }
 export async function borraDe(cli) { try { for (const f of await de(cli)) await pide('readwrite', o => o.delete(f.id)); } catch { /* nada que borrar */ } olvida(cli); }
+/** Las fotos de alguien borrado se quitan al volver a abrir la app: mientras tanto se puede deshacer. */
+const BASURA = 'silla-fotos-fuera', fuera = () => { try { return JSON.parse(localStorage.getItem(BASURA)) || []; } catch { return []; } };
+export function basura(cli, va = true) { const l = fuera().filter(q => q !== cli); if (va) l.push(cli); try { l.length ? localStorage.setItem(BASURA, JSON.stringify(l)) : localStorage.removeItem(BASURA); } catch { /* sin almacenamiento */ } }
+export async function vacia() { for (const q of fuera()) { await borraDe(q); basura(q, false); } }

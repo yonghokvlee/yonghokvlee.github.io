@@ -101,7 +101,7 @@ await Promise.all([
     await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Berta Ruiz 5555 9876 el lunes a las 10'); await p.press('#nom', 'Enter'); await p.waitForTimeout(60); const s = await p.lee(); c = s.cit.at(-1); assert.deepEqual([c.d, c.h], ['2026-12-28', 600]); assert.deepEqual([s.cli.at(-1).n, s.cli.at(-1).tel], ['Berta Ruiz', '55559876']);
   }),
   caso('escribir un nombre a medias pregunta quién es, y las tocayas se distinguen por el número', async () => {
-    const p = await abre(), n = (await p.lee()).cli.length, ult = async () => { const s = await p.lee(); return [s.cli.length, s.cli.find(c => c.id === s.cit.at(-1).cli).n]; }, pone = async t => { await p.click('footer [data-a=nueva]'); await p.click('.hr:not(.oc):not(.poco) >> nth=0'); await p.fill('#nom', t); };
+    const p = await abre(), n = (await p.lee()).cli.length, ult = async () => { const s = await p.lee(); return [s.cli.length, s.cli.find(c => c.id === s.cit.at(-1).cli).n]; }, pone = async t => { await p.click('footer [data-a=nueva]'); await p.click('[data-a=cDia][data-v="2026-12-29"]'); await p.click('.hr:not(.oc):not(.poco) >> nth=0'); await p.fill('#nom', t); };
     await pone('karla'); await p.click('.accion >> text=Apuntar a Karla Méndez'); await p.waitForTimeout(60); assert.deepEqual(await ult(), [n, 'Karla Méndez']); await pone('Karla'); await p.click('.accion >> text=es otra persona'); await p.waitForTimeout(60); assert.deepEqual(await ult(), [n + 1, 'Karla']);
     await pone('Karla'); await p.fill('[data-m=tel]', '4444 2222'); await p.click('[data-a=guardar] >> nth=0'); await p.waitForTimeout(60); await pone('Karla'); await p.click('.accion >> text=es otra persona'); await p.waitForTimeout(60); await pone('Karla'); assert.equal(await p.locator('.accion .b').count(), 2);
   }),
@@ -151,7 +151,7 @@ await Promise.all([
     const q = await abre({ equipo: true }); await q.click('[data-a=ajustes]'); await q.click('[data-v=equipo]'); await q.click('[data-a=eqNo][data-v=b]'); await q.fill('#eq', 'rosa'); await q.click('[data-a=eqOk]'); const e = (await q.lee()).eq; assert.equal(e.length, 2); assert.ok(!e[1].off);
   }),
   ...['es', 'en', 'ko'].map(l => caso(`la llamada de práctica se termina tocando solo lo marcado: ${l}`, async () => {
-    const p = await abre({ vacia: true, w: 320, h: 568 }); await p.click(`[data-a=lang][data-v=${l}]`); await p.click('[data-a=practica]'); let n = 0; while (!await p.locator('.resumen').count() && n < 9) { assert.equal(await p.locator('.aqui').count(), 1); await p.click('.aqui', { force: false }); await p.clock.runFor(400); n++; }
+    const p = await abre({ vacia: true, w: 320, h: 568 }); await p.click(`[data-a=lang][data-v=${l}]`); await p.click('[data-a=practica]'); let n = 0; while (!await p.locator('.resumen').count() && n < 9) { assert.equal(await p.locator('.aqui').count(), 1); await p.click('.aqui', { force: false }); await p.clock.runFor(n === 4 ? 1600 : 400); n++; }
     assert.equal(n, 5); await p.click('.accion [data-a=mio]'); await p.waitForSelector('.oficios'); await p.click('[data-a=oficio][data-v=unas]'); await p.click('[data-a=empezar]'); const s = await p.lee(); assert.equal(s.cit.length + s.cli.length, 0); assert.equal(await p.locator('.guia, .aqui, .demo').count(), 0);
   })),
   caso('la agenda recién abierta dice qué hacer a cualquier hora, y la práctica devuelve la propia sin tocarla', async () => {
@@ -238,6 +238,16 @@ await Promise.all([
   caso('un servicio que no está se agrega sin perder la cita', async () => {
     const p = await abre(); await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Berta'); await p.click('[data-a=srvOtro]'); await p.fill('[data-m="q.n"]', 'Tinte de cejas'); await p.click('[data-a=srvOk]'); await p.waitForTimeout(80);
     assert.equal(await p.inputValue('#nom'), 'Berta'); assert.match(await p.innerText('.chips .si'), /Tinte de cejas/);
+  }),
+  caso('clientas borradas seguidas regresan con sus citas, y un recado no se lleva el Deshacer', async () => {
+    const p = await abre(), a = await p.lee(); await p.click('.nav [data-a=clientela]');
+    for (let i = 0; i < 2; i++) { await p.locator('.lista ul:last-of-type [data-a=persona]').nth(0).click(); await p.click('[data-a=edPer]'); await p.click('[data-a=borrarCli]'); await p.click('[data-a=borrarCli]'); await p.clock.runFor(700); }
+    let s = await p.lee(); assert.ok(s.cli.filter(c => !c.paso).length === a.cli.length - 2); for (let i = 0; i < 2; i++) { await p.click('#aviso button >> text=Deshacer'); await p.clock.runFor(700); }
+    s = await p.lee(); assert.deepEqual(s.cli.map(c => c.n).sort(), a.cli.map(c => c.n).sort()); assert.deepEqual(s.cit.map(c => [c.id, c.cli]).sort(), a.cit.map(c => [c.id, c.cli]).sort());
+  }),
+  caso('el precio escrito no lo cambia el servicio que se toca después, y atrás guarda lo cobrado', async () => {
+    const p = await abre(); await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Zoila viernes 4 algo raro Q400 anticipo 100'); await p.click('[data-a=srv] >> nth=0'); await p.waitForTimeout(60); assert.match(await p.innerText('.accion'), /Q400/); await p.keyboard.press('Escape'); await p.clock.runFor(400); await p.reload();
+    await p.locator('.cita').first().click(); if (!await p.locator('[data-m=cobro]').count()) await p.click('[data-a=estado][data-v=vino]'); await p.fill('[data-m=cobro]', '45,50'); await p.goBack(); await p.waitForTimeout(150); assert.ok((await p.lee()).cit.some(c => c.q === 45.5));
   }),
   caso('quitar un servicio se deshace, y desde la semana se mandan los espacios de esa semana', async () => {
     const p = await abre(); await p.click('[data-a=ajustes]'); await p.click('[data-a=hoja][data-v=servicios]'); const n = await p.locator('[data-a=srvEd]').count(); await p.click('[data-a=srvEd] >> nth=0'); await p.click('[data-a=srvNo]'); assert.equal(await p.locator('[data-a=srvEd]').count(), n - 1); await p.click('#aviso [data-a=aviso]'); assert.equal(await p.locator('[data-a=srvEd]').count(), n);
