@@ -93,6 +93,11 @@ const Dibujo = (() => {
   /* Busca a la persona y propone el encuadre: cara y hombros, no el cuerpo entero. */
   function encuadre(foto, cosa, nadie) {
     const W = foto.width, H = foto.height;
+    if (cosa && cosa.ave && nadie) {
+      /* un ave se ve de cerca, pero con su rama */
+      const b = cosa.caja, al = Math.min(H, W * 1.25, Math.max(b.an * 1.25, b.al, H * 0.2) * 1.35), an = al * 0.8;
+      return { an, al, x: Math.min(W - an, Math.max(0, b.x + b.an / 2 - an / 2)), y: Math.min(H - al, Math.max(0, b.y + b.al / 2 - al / 2)) };
+    }
     if (cosa) {
       /* mascota o vehículo entero, con aire alrededor. Si es ancho, el marco puede pasarse de la foto: ahí va el fondo liso */
       const b = cosa.caja, orillas = (b.x < W * 0.03) + (b.y < H * 0.03) + (b.x + b.an > W * 0.97) + (b.y + b.al > H * 0.97);
@@ -290,6 +295,11 @@ const Dibujo = (() => {
     }
     const dentro = [], fuera = [];
     for (let i = 0; i < n; i++) (es(i) ? dentro : fuera).push(i);
+    /* foto con velo azul (sombra, noche): se le quita, o la cara sale celeste */
+    if (claro) {
+      const med = (f, l = dentro) => Float32Array.from(l.filter((_, j) => j % 13 === 0), i => f[i]).sort(), A = med(P[1]), B = med(P[2]), Z = med(P[2], fuera), z = Z.length ? Z[Z.length >> 1] : 0, a = A[A.length >> 1], b = B[B.length >> 1];
+      if (z < -0.012 && b < -0.012 && b > -0.045 && Math.hypot(a, b) < 0.05) for (let i = 0; i < n; i++) { P[1][i] -= 0.9 * a; P[2][i] -= 0.9 * b - 0.004; }
+    }
     /* estira la luz de la persona de negro a blanco */
     const h = Float32Array.from(dentro, i => L[i]).sort(), lo = h[h.length * 0.02 | 0], hi = h[h.length * 0.985 | 0], e = Math.min(2.2, 0.74 / Math.max(0.05, hi - lo));
     const centro = (hi + lo) / 2, meta = 0.5 * centro + 0.5 * 0.6;

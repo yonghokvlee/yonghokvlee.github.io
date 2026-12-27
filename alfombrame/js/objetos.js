@@ -3,7 +3,7 @@
 const Objetos = (() => {
   const LADO = 257;
   /* clases de Pascal VOC que sirven de protagonista: avión, bici, pájaro, bote, bus, carro, gato, vaca, perro, caballo, moto, oveja, tren */
-  const COSAS = [1, 2, 3, 4, 6, 7, 8, 10, 12, 13, 14, 17, 19], GENTE = 15, VEHICULOS = [1, 2, 4, 6, 7, 14, 19];
+  const COSAS = [1, 2, 3, 4, 6, 7, 8, 10, 12, 13, 14, 17, 19], GENTE = 15, AVE = 3, VEHICULOS = [1, 2, 4, 6, 7, 14, 19];
   let red = null;
 
   function cargar(modelo, bytes) {
@@ -98,13 +98,13 @@ const Objetos = (() => {
   }
   /* cuánto le gana la mejor mascota o vehículo a todo lo demás, en cada casilla */
   function juzgar(y) {
-    const n = 33 * 33, cosa = new Float32Array(n), quien = new Uint8Array(n); let gente = 0, cosas = 0, ruedas = 0;
+    const n = 33 * 33, cosa = new Float32Array(n), quien = new Uint8Array(n); let gente = 0, cosas = 0, ruedas = 0, aves = 0;
     for (let p = 0; p < n; p++) {
       let a = -1e9, b = -1e9, k = 0, m = -1e9;
       for (let q = 0; q < 21; q++) { const v = y[p * 21 + q]; if (v > m) { m = v; k = q; } if (COSAS.includes(q)) { if (v > a) a = v; } else if (v > b) b = v; }
-      cosa[p] = a - b; if (a > b) { cosas++; if (VEHICULOS.includes(k)) ruedas++; } else if (k === GENTE) { gente++; quien[p] = 1; }
+      cosa[p] = a - b; if (a > b) { cosas++; if (VEHICULOS.includes(k)) ruedas++; if (k === AVE) aves++; } else if (k === GENTE) { gente++; quien[p] = 1; }
     }
-    return { cosa, quien, gente: gente / n, cosas: cosas / n, ruedas: ruedas / n };
+    return { cosa, quien, gente: gente / n, cosas: cosas / n, ruedas: ruedas / n, aves: aves / n };
   }
 
   /* Devuelve null, o dónde está el protagonista y su recorte: {caja, marco, m} con m de 33×33 sobre `marco` */
@@ -128,8 +128,10 @@ const Objetos = (() => {
     /* un carro chico casi siempre es parte de la foto de una casa o una calle: se ofrece recortarlo, pero no se hace solo */
     const conGente = uno.ruedas >= uno.cosas / 2 && uno.gente > 0.0035, 
       /* si la foto le corta la cabeza o dos lados, sin el fondo se vería cortado a regla */
-      toca = (d[0] / 33 * r.an + r.x < W * 0.02) + ((d[2] + 1) / 33 * r.an + r.x > W * 0.98) + 2 * (d[1] / 33 * r.al + r.y < H * 0.02), solo = !conGente && toca < 2 && d.lleno > 0.44 && (uno.ruedas < uno.cosas / 2 || uno.cosas > 0.12);
-    return { solo, cortada: toca > 1 && uno.ruedas < uno.cosas / 2, marco: r, m, caja: { x: r.x + d[0] / 33 * r.an, y: r.y + d[1] / 33 * r.al, an: (d[2] - d[0] + 1) / 33 * r.an, al: (d[3] - d[1] + 1) / 33 * r.al } };
+      toca = (d[0] / 33 * r.an + r.x < W * 0.02) + ((d[2] + 1) / 33 * r.an + r.x > W * 0.98) + 2 * (d[1] / 33 * r.al + r.y < H * 0.02), 
+      /* un ave casi siempre está entre ramas: sin ellas pierde la cola y no se entiende */
+      solo = !conGente && uno.aves < uno.cosas / 2 && toca < 2 && d.lleno > 0.44 && (uno.ruedas < uno.cosas / 2 || uno.cosas > 0.12);
+    return { solo, ave: uno.aves >= uno.cosas / 2, cortada: toca > 1 && uno.ruedas < uno.cosas / 2, marco: r, m, caja: { x: r.x + d[0] / 33 * r.an, y: r.y + d[1] / 33 * r.al, an: (d[2] - d[0] + 1) / 33 * r.an, al: (d[3] - d[1] + 1) / 33 * r.al } };
   }
   /* la mancha más grande; las demás se borran si son chicas */
   function cajaDe(m) {

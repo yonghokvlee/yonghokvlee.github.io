@@ -65,7 +65,7 @@
     /* teléfono lento: menos puntos en la vista previa, el video sale igual */
     if (dtProm > 34 && calidad > 0.5 && ++lentos > 25) { calidad *= 0.8; lentos = 0; dtProm = 20; medida(); }
     /* recién cambiado algo, la alfombra terminada se queda quieta un rato antes de que la barran */
-    if (!(ahora < quieta && reloj > 12)) reloj = (reloj + dt / 1000) % Calle.DURA;
+    if (!(ahora < quieta && reloj > 12)) { const r = reloj; reloj = (reloj + dt / 1000) % Calle.DURA; if (r < 12 && reloj >= 12) quieta = Math.max(quieta, ahora + 4000); }
     calle.pinta(reloj, est.ejemplo);
   }
   function irA(t) { reloj = t; sonar(); }
@@ -125,11 +125,11 @@
     if (u) { est.elegido = u.elegido; $('nombre').value = est.texto = u.texto; est.antes = est.antes || u.antes; ideas(); } else if (est.hecho) { if (est.texto) est.antes = est.texto; $('nombre').value = est.texto = ''; ideas(); } est.hecho = !!(u && u.hecho); contar();
     est.foto = c; est.movido = !!u; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.cosa = u ? u.cosa : Objetos.buscar(c); const solo = est.cosa && est.cosa.solo; if (!u && est.cosa) est.liso = solo;
     const a = !u && !est.cosa && Dibujo.acuerdo(c, Objetos.gente(c)), duda = a && a.s > 0.02 && a.sobra > 0.45; if (duda) est.liso = false;
-    est.corte = u ? u.corte : Dibujo.encuadre(c, solo || (est.cosa && est.cosa.cortada) ? est.cosa : null, est.cosa || duda);
+    est.corte = u ? u.corte : Dibujo.encuadre(c, solo || (est.cosa && (est.cosa.cortada || est.cosa.ave)) ? est.cosa : null, est.cosa || duda);
     /* mucha gente en una foto acostada: que salgan todos */
     if (duda && a.sobra < 0.8 && c.width > c.height * 0.85) { const al = c.width * 1.25; est.corte = { an: c.width, al, x: 0, y: (c.height - al) / 2 }; } est.lect = Dibujo.leer(c, est.corte, est.liso, { gente: u ? u.gente : undefined, cosa: est.cosa }); est.gente = est.lect.claro; rotulo(); if (est.liso === undefined) est.liso = est.lect.persona;
     await tender(); if (u && u.vale) { const v = await almacen.lee('video'); if (v && v.sello === u.vale) { est.video = new Blob([v.datos], { type: v.tipo }); est.sello = v.sello; listo(); } }
-    leyendo(false); corriendo = true; irA(0);
+    leyendo(false); corriendo = true; quieta = performance.now() + 5000; irA(10.9);
   }
   const pedir = () => { ponSonido(quiereSonido()); $('archivo').value = ''; $('archivo').click(); };
   $('elegir').onclick = $('otra').onclick = pedir;
