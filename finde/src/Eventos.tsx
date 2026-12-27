@@ -63,7 +63,7 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
       return <View key={x.nombre} testID={`centro-${x.nombre}`} style={s.centro}>
         <Pressable testID={`abrir-centro-${x.nombre}`} accessibilityRole="button" aria-expanded={si} accessibilityState={{ expanded: si }} onPress={() => setAbierto(si ? '' : x.nombre)} style={s.cabeza}>
           <View style={{ flex: 1 }}><T style={s.nombre}>{x.nombre}</T><T style={s.chico}>{x.zona}{x.lejos ? ` · ≈${Math.round(x.lejos)} km` : ''}</T></View>
-          <T style={[s.chico, suyos.length ? s.cuantos : null, { flexShrink: 1, textAlign: 'right' }]}>{!suyos.length && otros.length ? t.mayores(otros.length) : !x.planes.length && x.otraEdad ? t.nadaEdad : !x.planes.length && x.dePago ? t.dePago(x.dePago) : t.nPlanes(suyos.length)}</T><T style={{ width: 14, textAlign: 'center' }}>{si ? '−' : '+'}</T>
+          <T style={[s.chico, suyos.length ? s.cuantos : null, { maxWidth: '42%', textAlign: 'right' }]}>{!suyos.length && otros.length ? t.mayores(otros.length) : !x.planes.length && x.otraEdad ? t.nadaEdad : !x.planes.length && x.dePago ? t.dePago(x.dePago) : t.nPlanes(suyos.length)}</T><T style={{ width: 14, textAlign: 'center' }}>{si ? '−' : '+'}</T>
         </Pressable>
         {si ? <View style={{ paddingBottom: 8 }}>
           <View style={[s.fila, { marginBottom: 16 }]}>

@@ -100,6 +100,7 @@ function Inicio() {
   const [primero, ...resto] = tres;
   // Si llega una agenda nueva con la hoja abierta, la hoja muestra lo nuevo; si el plan ya no está, se cierra.
   const actual = detalle && agenda.eventos.find((e) => e.id === detalle.plan.evento.id), dia = actual && detalle ? (periodoEn(actual, detalle.fecha) ? detalle.fecha : proximaVez(actual, hoy, ahora)) : null, abierto = detalle && actual && dia ? { plan: { ...detalle.plan, evento: actual, periodo: periodoEn(actual, dia)! }, fecha: dia } : null;
+  const sinHora = donde && !donde.cerca && donde.sinHora && !lluvia && !prefs.gratis ? evaluar(donde.sinHora, { ...prefs, fecha, hoy, ahora, lluvia, lista: true }) : null; // el aviso lo nombra: que se pueda abrir
   const agotado = (!primero || pagados) && saltados.length > 0;
   const [ad] = anunciosDe(agenda, hoy, 1);
   const amplio = { maxWidth: width >= 1100 && vista !== 'hoy' ? 1040 : width >= 680 ? 760 : 560 }; // en pantallas anchas la lista usa más columnas
@@ -135,6 +136,7 @@ function Inicio() {
         {!primero && saltados.length ? <View style={s.filtros}><Ficha testID="previo" texto={t.volver} activa={false} onPress={volver} /></View> : null}
         <Rejilla fija lista={resto} conFoto={(x) => tieneFoto(x.evento)} dibujar={(x, o) => tarjeta(x, fecha, { ...o, alto: 0.7, numero: 2, sinFoto: sinFoto.has(x.evento.id) })} />
         {cercano ? <View testID="cercano" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{t.masCercano}</T>{tarjeta(cercano, fecha, { forma: 'fila' })}</View> : null}
+        {sinHora ? <View testID="sin-hora" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{t.r.tuZona}</T>{tarjeta(sinHora, fecha, { forma: 'fila' })}</View> : null}
         {donde?.evitado ? <T testID="evitado" style={{ marginTop: 12 }}>{t.evitado(`${donde.evitado.titulo[i]}, ${donde.evitado.zona}`)}</T> : null}
         {otro ? <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="otro-dia" fuerte texto={t.mejor(nombreDia(otro, i), fechaCorta(otro, i))} onPress={() => irDia(otro)} /></View> : null}
         {tres.length < 3 && prefs.gratis && !pagados ? <Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /> : null}

@@ -625,7 +625,7 @@
         "en": "Zoo animals",
         "ko": "동물원"
       },
-      "lugar": "Zoológico La Aurora",
+      "lugar": "Zoológico La Aurora, 5a. calle, interior Finca La Aurora",
       "zona": "Zona 13",
       "cuando": [
         {
@@ -670,9 +670,9 @@
       "peques": true,
       "techo": false,
       "nota": {
-        "es": "Q60 adultos y Q30 niños (diciembre 2026). En la Granjita, de 11 a 13 se cepillan cabras por Q5 más.",
-        "en": "Q60 adults, Q30 children (December 2026). At the petting farm you can brush goats from 11 to 1 for Q5 more.",
-        "ko": "어른 Q60, 아이 Q30이에요(2026년 12월). 꼬마 농장에서는 11시~13시에 Q5를 더 내면 염소를 빗질할 수 있어요."
+        "es": "En la Granjita, de 11 a 13 se cepillan cabras por Q5 más.",
+        "en": "At the petting farm you can brush goats from 11 to 1 for Q5 more.",
+        "ko": "꼬마 농장에서는 11시~13시에 Q5를 더 내면 염소를 빗질할 수 있어요."
       },
       "instagram": "https://www.instagram.com/zoolaaurora/",
       "fijo": true,
@@ -744,11 +744,6 @@
       "verificado": "2026-12-23",
       "peques": false,
       "techo": true,
-      "nota": {
-        "es": "Q25 niños, Q35 adultos.",
-        "en": "Q25 children, Q35 adults.",
-        "ko": "아이 Q25, 어른 Q35."
-      },
       "instagram": "https://www.instagram.com/museomiraflores/",
       "fijo": true,
       "ideal": [
@@ -2113,9 +2108,9 @@
         "tipo": "oficial"
       },
       "nota": {
-        "es": "Q1 niños, Q2 adultos. El paseo en locomotora se paga aparte: en marzo de 2026 costaba Q75.",
-        "en": "Q1 kids, Q2 adults. The train ride is extra: it was Q75 in March 2026.",
-        "ko": "어린이 Q1, 어른 Q2. 기관차 타기는 따로 내요. 2026년 3월에는 Q75였어요."
+        "es": "El paseo en locomotora se paga aparte: en marzo de 2026 costaba Q75.",
+        "en": "The locomotive ride is extra: it was Q75 in March 2026.",
+        "ko": "기관차 타기는 따로 내요. 2026년 3월에는 Q75였어요."
       },
       "fijo": true,
       "ideal": [
@@ -5823,11 +5818,6 @@
       },
       "foto": "sombras",
       "publicado": "2026-07-24",
-      "nota": {
-        "es": "Q15 adultos y Q10 niños menores de 6.",
-        "en": "Q15 adults and Q10 for children under 6.",
-        "ko": "어른 Q15, 6세 미만 아이 Q10이에요."
-      },
       "adulto": 15,
       "ninoHasta": 6
     },
@@ -6833,9 +6823,9 @@
         "ko": "커피나무 사이 걷기"
       },
       "nota": {
-        "es": "Q10 niños y Q20 adultos por entrar (octubre 2026). El recorrido guiado del café se paga aparte: Q70 y Q100.",
-        "en": "Q10 children, Q20 adults to get in (October 2026). The guided coffee tour is extra: Q70 and Q100.",
-        "ko": "입장료는 아이 Q10, 어른 Q20이에요(2026년 10월). 커피 안내 투어는 따로 아이 Q70, 어른 Q100이에요."
+        "es": "El recorrido guiado del café se paga aparte: Q70 y Q100 (octubre 2026).",
+        "en": "The guided coffee tour is extra: Q70 and Q100 (October 2026).",
+        "ko": "커피 안내 투어는 따로 내요. Q70와 Q100이에요(2026년 10월)."
       },
       "fuente": {
         "nombre": "Living in Guatemala",
@@ -7874,9 +7864,9 @@
       },
       "publicado": "2026-12-10",
       "nota": {
-        "es": "Q90 adultos y Q50 menores de 12 años. Tiene área de juegos.",
-        "en": "Q90 adults, Q50 under 12. It has a play area.",
-        "ko": "어른 Q90, 12세 미만 Q50. 놀이터가 있어요."
+        "es": "Tiene área de juegos.",
+        "en": "There’s a playground.",
+        "ko": "놀이터가 있어요."
       },
       "adulto": 90,
       "ninoHasta": 12,
@@ -8426,9 +8416,9 @@
       },
       "publicado": "2026-12-22",
       "nota": {
-        "es": "Q50 adultos, Q30 niños; menores de 5 años gratis. Llevar comida tiene un cobro aparte.",
-        "en": "Q50 adults, Q30 children; free under 5. There’s a charge for bringing food.",
-        "ko": "어른 Q50, 아이 Q30, 5세 미만 무료. 음식을 가져가면 따로 돈을 내요."
+        "es": "Llevar comida tiene un cobro aparte.",
+        "en": "Bringing your own food costs extra.",
+        "ko": "음식을 가져가면 돈을 따로 내요."
       },
       "adulto": 50,
       "libreHasta": 5,
