@@ -127,6 +127,21 @@ const Dibujo = (() => {
     return { C, d2 };
   }
 
+  /* quita del recorte los pedazos sueltos: gente u objetos del fondo que quedaron a medias */
+  function sinPedazos(m, an, al) {
+    const n = an * al, de = new Int32Array(n), cola = new Int32Array(n), areas = [0];
+    for (let s = 0; s < n; s++) {
+      if (de[s] || m[s] <= 0.5) continue;
+      const id = areas.length; let a = 0, b = 0; cola[b++] = s; de[s] = id;
+      while (a < b) {
+        const i = cola[a++], x = i % an;
+        for (const j of [x ? i - 1 : -1, x < an - 1 ? i + 1 : -1, i - an, i + an]) if (j >= 0 && j < n && !de[j] && m[j] > 0.5) { de[j] = id; cola[b++] = j; }
+      }
+      areas.push(b);
+    }
+    const mayor = Math.max(...areas); for (let i = 0; i < n; i++) if (de[i] && areas[de[i]] < mayor * 0.08) m[i] = 0;
+  }
+
   /* Lo caro: se hace una vez por encuadre. */
   function leer(foto, c, fondoLiso) {
     const an = 328, al = 410, n = an * al, t = lienzo(an, al), g = t.getContext('2d', { willReadFrequently: true });
@@ -146,6 +161,7 @@ const Dibujo = (() => {
     const claro = hay > 0.1 * n && duda < 0.42 * hay;
     const persona = fondoLiso === undefined ? claro : fondoLiso && hay > 0.02 * n;
     const Ms = persona ? alisar(M, P[0], an, al, 5, 0.002) : null;
+    if (persona) sinPedazos(Ms, an, al);
 
     const G = P[0].slice();
     let L = alisar(P[0], G, an, al, 3, 0.0012);
@@ -172,20 +188,23 @@ const Dibujo = (() => {
       let y0 = al, y1 = 0; for (const i of dentro) { const y = i / an | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       const corte = (y0 + (y1 - y0) * 0.5 | 0) * an; for (const i of dentro) if (i < corte) arriba.push(i);
     }
-    const { C, d2 } = agrupar(P, dentro.concat(arriba, arriba), k);
+    /* sin personas, los colores vivos pesan más: el pico de un tucán o las manchas de un gato son pocas y son lo que se reconoce */
+    const vivos = claro ? [] : dentro.filter(i => Math.hypot(P[1][i], P[2][i]) > 0.075);
+    const { C, d2 } = agrupar(P, vivos.length < n * 0.3 ? dentro.concat(arriba, arriba, vivos, vivos, vivos) : dentro.concat(arriba, arriba), k);
     const clase = new Uint8Array(n);
     for (const i of dentro) { let b = 0, q2 = 1e9; for (let q = 0; q < k; q++) { const v = d2(i, C[q]); if (v < q2) { q2 = v; b = q; } } clase[i] = b; }
     if (persona) for (const i of fuera) clase[i] = 255;
     const area = C.map((_, q) => { let s = 0; for (let i = 0; i < n; i++) if (clase[i] === q) s++; return s / dentro.length; });
-    return { an, al, clase, C, area, persona };
+    return { an, al, clase, C, area, persona, claro };
   }
 
   /* color de la foto → color de aserrín teñido */
-  function tenir([L, a, b]) {
-    /* la piel rosada o gris se ve enferma en aserrín: se lleva hacia el tono madera */
+  function tenir([L, a, b], gente = true) {
+    /* la piel rosada o gris se ve enferma en aserrín: se lleva hacia el tono madera.
+       Sin gente sólo se corrige el pelo anaranjado; lo blanco y lo gris se quedan como son */
     const c0 = Math.hypot(a, b), g0 = Math.atan2(b, a) * 180 / Math.PI;
-    if (c0 < 0.1 && g0 > -50 && g0 < 52 && L > 0.3) { const m = Math.min(1, Math.max(0, (c0 - 0.016) / 0.016)), q = 58 * Math.PI / 180, v = Math.max(c0, 0.05); a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b); }
-    const c = Math.hypot(a, b), f = c < 0.012 ? 1 : Math.min(1.7, Math.max(1, 0.15 / c));
+    if (c0 < 0.1 && g0 > -50 && g0 < 52 && L > 0.3) { const m = Math.min(1, Math.max(0, (c0 - (gente ? 0.016 : 0.036)) / 0.016)), q = 58 * Math.PI / 180, v = Math.max(c0, 0.05); a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b); }
+    const c = Math.hypot(a, b), f = c < 0.012 ? 1 : gente ? Math.min(1.7, Math.max(1, 0.15 / c)) : 1 + Math.min(1, Math.max(0, (c - 0.02) / 0.03)) * (Math.min(1.7, Math.max(1, 0.15 / c)) - 1);
     return rgbDeLab(Math.min(0.97, 0.14 + L * 0.85), a * f, b * f);
   }
 
@@ -193,7 +212,7 @@ const Dibujo = (() => {
     let mejor = 'turquesa', top = -1;
     for (const [n, c] of Object.entries(COMBOS)) {
       const f = lab(...hexRgb(c[0])); let s = 0;
-      lect.C.forEach((q, i) => { const v = lab(...tenir(q)); s += lect.area[i] * Math.min(0.32, Math.hypot(1.2 * (v[0] - f[0]), v[1] - f[1], v[2] - f[2])); });
+      lect.C.forEach((q, i) => { const v = lab(...tenir(q, lect.claro)); s += lect.area[i] * Math.min(0.32, Math.hypot(1.2 * (v[0] - f[0]), v[1] - f[1], v[2] - f[2])); });
       if (s > top) { top = s; mejor = n; }
     }
     return mejor;
@@ -259,7 +278,7 @@ const Dibujo = (() => {
 
   const bits = (f) => { const c = lienzo(AN, AL), g = c.getContext('2d', { willReadFrequently: true }); f(g); return g.getImageData(0, 0, AN, AL).data; };
 
-  /* Capas: 0 cama, 1 orilla, 2 figura, 3 fondo, 4…9 tonos (claro → oscuro), 10 centros */
+  /* Capas: 0 cama, 1 orilla, 2 figura, 3 fondo, 4…9 tonos (claro → oscuro), 10 centros, 11…13 colores de los emojis */
   function plano(lect, { combo, texto }) {
     combo = combo || comboPara(lect);
     const cols = COMBOS[combo], idx = new Uint8Array(AN * AL).fill(1);
@@ -285,11 +304,24 @@ const Dibujo = (() => {
     }
     let cen;
     const fig = bits(g => { cen = bits(h => moldeOrilla(g, h, texto)); });
-    for (let i = 0; i < idx.length; i++) { if (cen[i * 4 + 3] > 127) idx[i] = 10; else if (fig[i * 4 + 3] > 127 && fig[i * 4] * 0.3 + fig[i * 4 + 1] * 0.59 + fig[i * 4 + 2] * 0.11 > 88) idx[i] = 2; }
+    const emoji = [];
+    for (let i = 0; i < idx.length; i++) {
+      if (cen[i * 4 + 3] > 127) { idx[i] = 10; continue; } if (fig[i * 4 + 3] <= 127) continue;
+      idx[i] = 2; const R = fig[i * 4], V = fig[i * 4 + 1], A = fig[i * 4 + 2];
+      if (texto && Math.max(R, V, A) - Math.min(R, V, A) > 26 || Math.max(R, V, A) < 150) emoji.push(i);
+    }
+    /* los emojis llevan sus propios colores (tres aserrines) y un borde del color de la letra para que se despeguen del fondo */
+    const extra = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+    if (emoji.length) {
+      const Q = [0, 1, 2].map(() => new Float32Array(emoji.length)); emoji.forEach((i, j) => { const v = lab(fig[i * 4], fig[i * 4 + 1], fig[i * 4 + 2]); Q[0][j] = v[0]; Q[1][j] = v[1]; Q[2][j] = v[2]; });
+      const e = agrupar(Q, emoji.map((_, j) => j), 3); e.C.forEach((c, q) => { extra[q] = rgbDeLab(...c); });
+      emoji.forEach((i, j) => { let b = 0, m = 1e9; for (let q = 0; q < 3; q++) { const v = e.d2(j, e.C[q]); if (v < m) { m = v; b = q; } } idx[i] = 11 + b; });
+      for (const i of emoji) for (let y = -4; y <= 4; y += 2) for (let x = -4; x <= 4; x += 2) { const j = i + y * AN + x; if (x * x + y * y < 21 && idx[j] === 1) idx[j] = 2; }
+    }
     const colores = [[222, 184, 128], hexRgb(cols[1]), hexRgb(cols[2]), hexRgb(cols[0])];
-    const tonos = C.map(tenir);
+    const tonos = C.map(c => tenir(c, lect.claro));
     if (!persona) colores[3] = tonos.shift();
-    colores.push(...tonos, hexRgb(cols[3]));
+    colores.push(...tonos, hexRgb(cols[3]), ...extra);
     /* caja que ocupa cada capa, para saber por dónde pasa el colador */
     const cajas = colores.map(() => [AN, AL, 0, 0]);
     for (let y = 0; y < AL; y += 4) for (let x = 0; x < AN; x += 4) {

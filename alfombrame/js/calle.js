@@ -5,7 +5,7 @@ const Calle = (() => {
   /* El archivo empieza en EMPIEZA: primero se ve la alfombra terminada y la barren, luego se hace. Así la miniatura
      es la alfombra, y el final empalma con el principio. */
   /* capa → [inicio, duración] */
-  const PASOS = [[0, 1.0], [1.0, 1.0], [2.0, 1.0], [3.0, 1.0], [4.0, 0.8], [4.75, 0.8], [5.5, 0.8], [6.25, 0.8], [7.0, 0.8], [7.75, 1.0], [8.75, 0.6]];
+  const PASOS = [[0, 1.0], [1.0, 1.0], [2.0, 1.0], [3.0, 1.0], [4.0, 0.8], [4.75, 0.8], [5.5, 0.8], [6.25, 0.8], [7.0, 0.8], [7.75, 1.0], [8.75, 0.6], [8.75, 0.6], [8.75, 0.6], [8.75, 0.6]];
   /* con molde de cartón sólo algunas: así se ve crecer el dibujo, y el último lo destapa */
   const CON_MOLDE = { 2: 1, 9: 1 };
   const PINO = 9.0, FOTO = 10.4, ESCOBA = 12.7, BARRIDA = 1.0;
@@ -35,7 +35,7 @@ precision highp float; precision highp int;
 in vec2 q; out vec4 o;
 uniform vec2 res; uniform float t; uniform vec3 ojo,mira; uniform float zoom;
 uniform sampler2D tIdx,tPiedra,tGrano,tPino,tHerr,tFoto,tRuido;
-uniform vec3 col[11]; uniform vec4 caja[11]; uniform vec2 paso[11];
+uniform vec3 col[14]; uniform vec4 caja[14]; uniform vec2 paso[14];
 uniform vec4 colador; uniform float moldeZ; uniform int molde; uniform float moldeA; uniform vec4 moldeB; /* centro y mitad del cartón */
 uniform vec4 escoba; uniform vec4 foto; uniform float barrida[3];
 const vec3 SOL=normalize(vec3(-.55,.5,.86));
@@ -192,7 +192,7 @@ void main(){
 precision highp float; in float n; out vec3 vc; out float va;
 uniform vec2 res; uniform vec3 ojo,mira; uniform float zoom,t; uniform vec4 sem; /* modo, inicio, dura, - */
 uniform vec4 cj; uniform vec3 tinte; uniform float par; uniform float barrida[3];
-uniform vec3 col[11];
+uniform vec3 col[14];
 float h(float a){ return fract(sin(a*12.9898)*43758.5453); }
 void main(){
   float a=h(n+.1),b=h(n+.37),c=h(n+.71),e=h(n+.93); vec3 P; va=1.; vc=tinte*(.55+.75*e);
@@ -323,7 +323,7 @@ precision mediump float; in vec3 vc; in float va; out vec4 o; void main(){ vec2 
       if (mejor) gl.texParameterf(gl.TEXTURE_2D, mejor.TEXTURE_MAX_ANISOTROPY_EXT, 4); }
     sube(T.tGrano, granos()); sube(T.tRuido, ruido()); sube(T.tPino, pino()); sube(T.tHerr, herramientas(), true); sube(T.tFoto, lienzo(4, 4));
 
-    let col = new Float32Array(33), cajas = new Float32Array(44), listo = false;
+    let col = new Float32Array(42), cajas = new Float32Array(56), listo = false;
     const mundo = (x, y) => [(x / Dibujo.AN * 2 - 1) * LX, (1 - y / Dibujo.AL * 2) * LY];
 
     function poner(plano, foto) {
@@ -337,7 +337,7 @@ precision mediump float; in vec3 vc; in float va; out vec4 o; void main(){ vec2 
 
     function camara(t) {
       /* [t, ojo xyz, mira xy] */
-      const R = [[0, 0, -2.9, 2.5, 0, 0.5], [1.1, 0, -2.6, 2.7, 0, 0.15], [3.1, 0.18, -1.5, 4.3, 0, -0.05], [4.6, -0.2, -1.05, 3.7, 0, 0.26], [8.2, 0.2, -0.75, 3.35, 0, 0.34], [9.1, 0.1, -1.1, 4.4, 0, 0.1], [10.4, 0, -0.55, 5.0, 0, 0.04], [12.6, 0, -0.45, 4.8, 0, 0.04], [13.6, 0, -1.2, 4.8, 0, 0], [15.0, 0, -2.4, 3.6, 0, 0.3], [16, 0, -2.9, 2.5, 0, 0.5]];
+      const R = [[0, 0, -2.9, 2.5, 0, 0.5], [1.1, 0, -2.6, 2.7, 0, 0.15], [3.1, 0.18, -1.5, 4.3, 0, -0.05], [4.6, -0.2, -1.2, 4.2, 0, 0.05], [8.2, 0.2, -0.95, 4.0, 0, 0.08], [9.1, 0.1, -1.1, 4.4, 0, 0.1], [10.4, 0, -0.55, 5.0, 0, 0.04], [12.6, 0, -0.45, 4.8, 0, 0.04], [13.6, 0, -1.2, 4.8, 0, 0], [15.0, 0, -2.4, 3.6, 0, 0.3], [16, 0, -2.9, 2.5, 0, 0.5]];
       let i = 0; while (i < R.length - 2 && t > R[i + 1][0]) i++;
       const a = R[i], b = R[i + 1], h = b[0] - a[0], s = tope((t - a[0]) / h);
       /* Catmull-Rom con pendientes suaves */

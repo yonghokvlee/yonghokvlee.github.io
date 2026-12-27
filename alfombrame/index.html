@@ -37,6 +37,9 @@ h1, .estampa { font-family: "Saira Stencil One", "Black Han Sans", sans-serif; f
 .principal svg { width: 24px; height: 24px; flex: none; }
 .nota { text-align: center; font-size: 14px; color: #D9D7D0; margin-top: 10px; }
 
+#seguir { display: block; width: 100%; min-height: 48px; margin-top: 8px; background: #1B1C1Fb3; border-radius: 6px; font-weight: 650; }
+.leyendo #panel { opacity: .45; }
+
 /* taller */
 #panel { padding: 12px 16px max(14px, env(safe-area-inset-bottom)); display: grid; gap: 11px; }
 .fila { display: flex; gap: 8px; align-items: center; }
@@ -45,6 +48,8 @@ h1, .estampa { font-family: "Saira Stencil One", "Black Han Sans", sans-serif; f
 #colores i { display: block; width: 100%; height: 100%; border-radius: 50%; }
 #colores [aria-pressed=true] { border-color: var(--cal); }
 #nombre { flex: 1; width: 100%; height: 48px; padding: 0 14px; background: var(--loseta); border: 0; border-radius: 6px; font-size: 17px; }
+#cajaNombre { position: relative; display: flex; } #cajaNombre:has(#cuenta:not([hidden])) #nombre { padding-right: 62px; }
+#cuenta { position: absolute; right: 12px; top: 0; bottom: 0; display: grid; place-items: center; font-size: 14px; color: var(--gris); pointer-events: none; } #cuenta.lleno { color: #FFB02E; font-weight: 700; }
 #nombre::placeholder { color: var(--gris); opacity: 1; }
 #ideas { justify-content: space-between; margin: -4px 0; gap: 0; }
 #ideas button { flex: none; padding: 0 4px; font-size: 15px; color: var(--cal); text-decoration: underline; text-decoration-color: #6b6d73; text-underline-offset: 5px; }
@@ -97,12 +102,13 @@ input[type=range] { flex: 1; height: 44px; accent-color: var(--tinte); }
     </div>
     <div>
       <button class="principal" id="elegir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="m3.500 17 5-5.500 4 4 3-3 5 4.500"/><circle cx="15.800" cy="8.700" r="1.400" fill="currentColor"/></svg><span data-t="elegir"></span></button>
+      <button id="seguir" data-t="seguir" hidden></button>
       <p class="nota" data-t="privado"></p>
     </div>
   </section>
   <section id="panel" hidden>
     <div class="fila" id="colores" role="group"></div>
-    <input id="nombre" maxlength="40" autocomplete="off" enterkeyhint="done">
+    <div id="cajaNombre"><input id="nombre" maxlength="60" autocomplete="off" enterkeyhint="done"><span id="cuenta" hidden></span></div>
     <div class="fila" id="ideas"></div>
     <div class="fila dos"><button id="encuadrar" data-t="encuadrar"></button><button id="otra" data-t="otra"></button></div>
     <div class="fila dos" id="filaCancelar" hidden><button id="cancelar" data-t="cancelar"></button></div>
@@ -112,7 +118,7 @@ input[type=range] { flex: 1; height: 44px; accent-color: var(--tinte); }
     <p data-t="mover"></p>
     <div id="marco"><canvas id="recorte" width="640" height="800"></canvas></div>
     <div class="fila"><label for="zoom" data-t="acercar"></label><input type="range" id="zoom" min="0" max="1" step="0.005"></div>
-    <label class="llave"><span data-t="fondo"></span><input type="checkbox" id="liso"></label>
+    <label class="llave" id="llaveFondo"><span data-t="fondo"></span><input type="checkbox" id="liso"></label>
     <button class="principal" id="bien" data-t="bien"></button>
   </section>
   <section id="final" hidden>
@@ -2041,7 +2047,7 @@ const TEXTOS = {
     hacer: 'Hacer mi video', haciendo: 'Haciendo tu video', cancelar: 'Cancelar', mandar: 'Mandar', guardar: 'Guardar', listo: 'Tu video está listo', editar: 'Cambiar algo',
     mover: 'Mové la foto con el dedo. Con dos dedos, acercala.', fondo: 'Quitar el fondo', bien: 'Así está bien', acercar: 'Acercar',
     leyendo: 'Cortando los moldes…', noFoto: 'No pude abrir esa foto. Probá con otra o con una captura de pantalla.', noWeb: 'Este navegador no puede dibujar la alfombra. Abrila en Chrome actualizado.',
-    noVideo: 'No se pudo hacer el video en este teléfono. Cerrá otras aplicaciones y probá otra vez.', guardado: 'Video guardado', frase: 'Me hicieron alfombra', sonido: 'Sonido', idioma: 'Idioma', lento: 'Dejá la pantalla abierta mientras termina',
+    noVideo: 'No se pudo hacer el video en este teléfono. Cerrá otras aplicaciones y probá otra vez.', guardado: 'Video guardado', frase: 'Mirá esta alfombra de aserrín', seguir: 'Seguir con mi última foto', sonido: 'Sonido', idioma: 'Idioma', lento: 'Dejá la pantalla abierta mientras termina',
   },
   en: {
     lema: 'Your photo becomes a sawdust carpet, on video', elegir: 'Choose a photo', privado: 'Your photo never leaves your phone',
@@ -2049,7 +2055,7 @@ const TEXTOS = {
     hacer: 'Make my video', haciendo: 'Making your video', cancelar: 'Cancel', mandar: 'Send', guardar: 'Save', listo: 'Your video is ready', editar: 'Change something',
     mover: 'Drag the photo. Pinch to zoom.', fondo: 'Remove background', bien: 'Looks good', acercar: 'Zoom',
     leyendo: 'Cutting the stencils…', noFoto: 'That photo would not open. Try another one, or a screenshot of it.', noWeb: 'This browser can’t draw the carpet. Try an up-to-date Chrome.',
-    noVideo: 'The video could not be made on this phone. Close other apps and try again.', guardado: 'Video saved', frase: 'They made me into a carpet', sonido: 'Sound', idioma: 'Language', lento: 'Keep the screen open until it’s done',
+    noVideo: 'The video could not be made on this phone. Close other apps and try again.', guardado: 'Video saved', frase: 'Look at this sawdust carpet', seguir: 'Continue with my last photo', sonido: 'Sound', idioma: 'Language', lento: 'Keep the screen open until it’s done',
   },
   ko: {
     lema: '내 사진이 톱밥 카펫이 되는 영상', elegir: '사진 고르기', privado: '사진은 휴대폰 밖으로 나가지 않아요',
@@ -2057,7 +2063,7 @@ const TEXTOS = {
     hacer: '영상 만들기', haciendo: '영상을 만드는 중', cancelar: '취소', mandar: '보내기', guardar: '저장', listo: '영상이 다 됐어요', editar: '고치기',
     mover: '손가락으로 옮기고, 두 손가락으로 키워 보세요.', fondo: '배경 지우기', bien: '이대로 할게요', acercar: '크게',
     leyendo: '본을 뜨고 있어요…', noFoto: '이 사진은 열리지 않아요. 다른 사진이나 화면 캡처로 해 보세요.', noWeb: '이 브라우저에서는 그릴 수 없어요. 최신 크롬에서 열어 주세요.',
-    noVideo: '이 휴대폰에서는 영상을 만들지 못했어요. 다른 앱을 닫고 다시 해 보세요.', guardado: '저장했어요', frase: '내가 톱밥 카펫이 됐어요', sonido: '소리', idioma: '언어', lento: '끝날 때까지 화면을 켜 두세요',
+    noVideo: '이 휴대폰에서는 영상을 만들지 못했어요. 다른 앱을 닫고 다시 해 보세요.', guardado: '저장했어요', frase: '톱밥으로 만든 카펫이에요', seguir: '하던 사진 이어서 하기', sonido: '소리', idioma: '언어', lento: '끝날 때까지 화면을 켜 두세요',
   },
 };
 
@@ -2325,6 +2331,21 @@ const Dibujo = (() => {
     return { C, d2 };
   }
 
+  /* quita del recorte los pedazos sueltos: gente u objetos del fondo que quedaron a medias */
+  function sinPedazos(m, an, al) {
+    const n = an * al, de = new Int32Array(n), cola = new Int32Array(n), areas = [0];
+    for (let s = 0; s < n; s++) {
+      if (de[s] || m[s] <= 0.5) continue;
+      const id = areas.length; let a = 0, b = 0; cola[b++] = s; de[s] = id;
+      while (a < b) {
+        const i = cola[a++], x = i % an;
+        for (const j of [x ? i - 1 : -1, x < an - 1 ? i + 1 : -1, i - an, i + an]) if (j >= 0 && j < n && !de[j] && m[j] > 0.5) { de[j] = id; cola[b++] = j; }
+      }
+      areas.push(b);
+    }
+    const mayor = Math.max(...areas); for (let i = 0; i < n; i++) if (de[i] && areas[de[i]] < mayor * 0.08) m[i] = 0;
+  }
+
   /* Lo caro: se hace una vez por encuadre. */
   function leer(foto, c, fondoLiso) {
     const an = 328, al = 410, n = an * al, t = lienzo(an, al), g = t.getContext('2d', { willReadFrequently: true });
@@ -2344,6 +2365,7 @@ const Dibujo = (() => {
     const claro = hay > 0.1 * n && duda < 0.42 * hay;
     const persona = fondoLiso === undefined ? claro : fondoLiso && hay > 0.02 * n;
     const Ms = persona ? alisar(M, P[0], an, al, 5, 0.002) : null;
+    if (persona) sinPedazos(Ms, an, al);
 
     const G = P[0].slice();
     let L = alisar(P[0], G, an, al, 3, 0.0012);
@@ -2370,20 +2392,23 @@ const Dibujo = (() => {
       let y0 = al, y1 = 0; for (const i of dentro) { const y = i / an | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       const corte = (y0 + (y1 - y0) * 0.5 | 0) * an; for (const i of dentro) if (i < corte) arriba.push(i);
     }
-    const { C, d2 } = agrupar(P, dentro.concat(arriba, arriba), k);
+    /* sin personas, los colores vivos pesan más: el pico de un tucán o las manchas de un gato son pocas y son lo que se reconoce */
+    const vivos = claro ? [] : dentro.filter(i => Math.hypot(P[1][i], P[2][i]) > 0.075);
+    const { C, d2 } = agrupar(P, vivos.length < n * 0.3 ? dentro.concat(arriba, arriba, vivos, vivos, vivos) : dentro.concat(arriba, arriba), k);
     const clase = new Uint8Array(n);
     for (const i of dentro) { let b = 0, q2 = 1e9; for (let q = 0; q < k; q++) { const v = d2(i, C[q]); if (v < q2) { q2 = v; b = q; } } clase[i] = b; }
     if (persona) for (const i of fuera) clase[i] = 255;
     const area = C.map((_, q) => { let s = 0; for (let i = 0; i < n; i++) if (clase[i] === q) s++; return s / dentro.length; });
-    return { an, al, clase, C, area, persona };
+    return { an, al, clase, C, area, persona, claro };
   }
 
   /* color de la foto → color de aserrín teñido */
-  function tenir([L, a, b]) {
-    /* la piel rosada o gris se ve enferma en aserrín: se lleva hacia el tono madera */
+  function tenir([L, a, b], gente = true) {
+    /* la piel rosada o gris se ve enferma en aserrín: se lleva hacia el tono madera.
+       Sin gente sólo se corrige el pelo anaranjado; lo blanco y lo gris se quedan como son */
     const c0 = Math.hypot(a, b), g0 = Math.atan2(b, a) * 180 / Math.PI;
-    if (c0 < 0.1 && g0 > -50 && g0 < 52 && L > 0.3) { const m = Math.min(1, Math.max(0, (c0 - 0.016) / 0.016)), q = 58 * Math.PI / 180, v = Math.max(c0, 0.05); a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b); }
-    const c = Math.hypot(a, b), f = c < 0.012 ? 1 : Math.min(1.7, Math.max(1, 0.15 / c));
+    if (c0 < 0.1 && g0 > -50 && g0 < 52 && L > 0.3) { const m = Math.min(1, Math.max(0, (c0 - (gente ? 0.016 : 0.036)) / 0.016)), q = 58 * Math.PI / 180, v = Math.max(c0, 0.05); a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b); }
+    const c = Math.hypot(a, b), f = c < 0.012 ? 1 : gente ? Math.min(1.7, Math.max(1, 0.15 / c)) : 1 + Math.min(1, Math.max(0, (c - 0.02) / 0.03)) * (Math.min(1.7, Math.max(1, 0.15 / c)) - 1);
     return rgbDeLab(Math.min(0.97, 0.14 + L * 0.85), a * f, b * f);
   }
 
@@ -2391,7 +2416,7 @@ const Dibujo = (() => {
     let mejor = 'turquesa', top = -1;
     for (const [n, c] of Object.entries(COMBOS)) {
       const f = lab(...hexRgb(c[0])); let s = 0;
-      lect.C.forEach((q, i) => { const v = lab(...tenir(q)); s += lect.area[i] * Math.min(0.32, Math.hypot(1.2 * (v[0] - f[0]), v[1] - f[1], v[2] - f[2])); });
+      lect.C.forEach((q, i) => { const v = lab(...tenir(q, lect.claro)); s += lect.area[i] * Math.min(0.32, Math.hypot(1.2 * (v[0] - f[0]), v[1] - f[1], v[2] - f[2])); });
       if (s > top) { top = s; mejor = n; }
     }
     return mejor;
@@ -2457,7 +2482,7 @@ const Dibujo = (() => {
 
   const bits = (f) => { const c = lienzo(AN, AL), g = c.getContext('2d', { willReadFrequently: true }); f(g); return g.getImageData(0, 0, AN, AL).data; };
 
-  /* Capas: 0 cama, 1 orilla, 2 figura, 3 fondo, 4…9 tonos (claro → oscuro), 10 centros */
+  /* Capas: 0 cama, 1 orilla, 2 figura, 3 fondo, 4…9 tonos (claro → oscuro), 10 centros, 11…13 colores de los emojis */
   function plano(lect, { combo, texto }) {
     combo = combo || comboPara(lect);
     const cols = COMBOS[combo], idx = new Uint8Array(AN * AL).fill(1);
@@ -2483,11 +2508,24 @@ const Dibujo = (() => {
     }
     let cen;
     const fig = bits(g => { cen = bits(h => moldeOrilla(g, h, texto)); });
-    for (let i = 0; i < idx.length; i++) { if (cen[i * 4 + 3] > 127) idx[i] = 10; else if (fig[i * 4 + 3] > 127 && fig[i * 4] * 0.3 + fig[i * 4 + 1] * 0.59 + fig[i * 4 + 2] * 0.11 > 88) idx[i] = 2; }
+    const emoji = [];
+    for (let i = 0; i < idx.length; i++) {
+      if (cen[i * 4 + 3] > 127) { idx[i] = 10; continue; } if (fig[i * 4 + 3] <= 127) continue;
+      idx[i] = 2; const R = fig[i * 4], V = fig[i * 4 + 1], A = fig[i * 4 + 2];
+      if (texto && Math.max(R, V, A) - Math.min(R, V, A) > 26 || Math.max(R, V, A) < 150) emoji.push(i);
+    }
+    /* los emojis llevan sus propios colores (tres aserrines) y un borde del color de la letra para que se despeguen del fondo */
+    const extra = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+    if (emoji.length) {
+      const Q = [0, 1, 2].map(() => new Float32Array(emoji.length)); emoji.forEach((i, j) => { const v = lab(fig[i * 4], fig[i * 4 + 1], fig[i * 4 + 2]); Q[0][j] = v[0]; Q[1][j] = v[1]; Q[2][j] = v[2]; });
+      const e = agrupar(Q, emoji.map((_, j) => j), 3); e.C.forEach((c, q) => { extra[q] = rgbDeLab(...c); });
+      emoji.forEach((i, j) => { let b = 0, m = 1e9; for (let q = 0; q < 3; q++) { const v = e.d2(j, e.C[q]); if (v < m) { m = v; b = q; } } idx[i] = 11 + b; });
+      for (const i of emoji) for (let y = -4; y <= 4; y += 2) for (let x = -4; x <= 4; x += 2) { const j = i + y * AN + x; if (x * x + y * y < 21 && idx[j] === 1) idx[j] = 2; }
+    }
     const colores = [[222, 184, 128], hexRgb(cols[1]), hexRgb(cols[2]), hexRgb(cols[0])];
-    const tonos = C.map(tenir);
+    const tonos = C.map(c => tenir(c, lect.claro));
     if (!persona) colores[3] = tonos.shift();
-    colores.push(...tonos, hexRgb(cols[3]));
+    colores.push(...tonos, hexRgb(cols[3]), ...extra);
     /* caja que ocupa cada capa, para saber por dónde pasa el colador */
     const cajas = colores.map(() => [AN, AL, 0, 0]);
     for (let y = 0; y < AL; y += 4) for (let x = 0; x < AN; x += 4) {
@@ -2508,7 +2546,7 @@ const Calle = (() => {
   /* El archivo empieza en EMPIEZA: primero se ve la alfombra terminada y la barren, luego se hace. Así la miniatura
      es la alfombra, y el final empalma con el principio. */
   /* capa → [inicio, duración] */
-  const PASOS = [[0, 1.0], [1.0, 1.0], [2.0, 1.0], [3.0, 1.0], [4.0, 0.8], [4.75, 0.8], [5.5, 0.8], [6.25, 0.8], [7.0, 0.8], [7.75, 1.0], [8.75, 0.6]];
+  const PASOS = [[0, 1.0], [1.0, 1.0], [2.0, 1.0], [3.0, 1.0], [4.0, 0.8], [4.75, 0.8], [5.5, 0.8], [6.25, 0.8], [7.0, 0.8], [7.75, 1.0], [8.75, 0.6], [8.75, 0.6], [8.75, 0.6], [8.75, 0.6]];
   /* con molde de cartón sólo algunas: así se ve crecer el dibujo, y el último lo destapa */
   const CON_MOLDE = { 2: 1, 9: 1 };
   const PINO = 9.0, FOTO = 10.4, ESCOBA = 12.7, BARRIDA = 1.0;
@@ -2538,7 +2576,7 @@ precision highp float; precision highp int;
 in vec2 q; out vec4 o;
 uniform vec2 res; uniform float t; uniform vec3 ojo,mira; uniform float zoom;
 uniform sampler2D tIdx,tPiedra,tGrano,tPino,tHerr,tFoto,tRuido;
-uniform vec3 col[11]; uniform vec4 caja[11]; uniform vec2 paso[11];
+uniform vec3 col[14]; uniform vec4 caja[14]; uniform vec2 paso[14];
 uniform vec4 colador; uniform float moldeZ; uniform int molde; uniform float moldeA; uniform vec4 moldeB; /* centro y mitad del cartón */
 uniform vec4 escoba; uniform vec4 foto; uniform float barrida[3];
 const vec3 SOL=normalize(vec3(-.55,.5,.86));
@@ -2695,7 +2733,7 @@ void main(){
 precision highp float; in float n; out vec3 vc; out float va;
 uniform vec2 res; uniform vec3 ojo,mira; uniform float zoom,t; uniform vec4 sem; /* modo, inicio, dura, - */
 uniform vec4 cj; uniform vec3 tinte; uniform float par; uniform float barrida[3];
-uniform vec3 col[11];
+uniform vec3 col[14];
 float h(float a){ return fract(sin(a*12.9898)*43758.5453); }
 void main(){
   float a=h(n+.1),b=h(n+.37),c=h(n+.71),e=h(n+.93); vec3 P; va=1.; vc=tinte*(.55+.75*e);
@@ -2826,7 +2864,7 @@ precision mediump float; in vec3 vc; in float va; out vec4 o; void main(){ vec2 
       if (mejor) gl.texParameterf(gl.TEXTURE_2D, mejor.TEXTURE_MAX_ANISOTROPY_EXT, 4); }
     sube(T.tGrano, granos()); sube(T.tRuido, ruido()); sube(T.tPino, pino()); sube(T.tHerr, herramientas(), true); sube(T.tFoto, lienzo(4, 4));
 
-    let col = new Float32Array(33), cajas = new Float32Array(44), listo = false;
+    let col = new Float32Array(42), cajas = new Float32Array(56), listo = false;
     const mundo = (x, y) => [(x / Dibujo.AN * 2 - 1) * LX, (1 - y / Dibujo.AL * 2) * LY];
 
     function poner(plano, foto) {
@@ -2840,7 +2878,7 @@ precision mediump float; in vec3 vc; in float va; out vec4 o; void main(){ vec2 
 
     function camara(t) {
       /* [t, ojo xyz, mira xy] */
-      const R = [[0, 0, -2.9, 2.5, 0, 0.5], [1.1, 0, -2.6, 2.7, 0, 0.15], [3.1, 0.18, -1.5, 4.3, 0, -0.05], [4.6, -0.2, -1.05, 3.7, 0, 0.26], [8.2, 0.2, -0.75, 3.35, 0, 0.34], [9.1, 0.1, -1.1, 4.4, 0, 0.1], [10.4, 0, -0.55, 5.0, 0, 0.04], [12.6, 0, -0.45, 4.8, 0, 0.04], [13.6, 0, -1.2, 4.8, 0, 0], [15.0, 0, -2.4, 3.6, 0, 0.3], [16, 0, -2.9, 2.5, 0, 0.5]];
+      const R = [[0, 0, -2.9, 2.5, 0, 0.5], [1.1, 0, -2.6, 2.7, 0, 0.15], [3.1, 0.18, -1.5, 4.3, 0, -0.05], [4.6, -0.2, -1.2, 4.2, 0, 0.05], [8.2, 0.2, -0.95, 4.0, 0, 0.08], [9.1, 0.1, -1.1, 4.4, 0, 0.1], [10.4, 0, -0.55, 5.0, 0, 0.04], [12.6, 0, -0.45, 4.8, 0, 0.04], [13.6, 0, -1.2, 4.8, 0, 0], [15.0, 0, -2.4, 3.6, 0, 0.3], [16, 0, -2.9, 2.5, 0, 0.5]];
       let i = 0; while (i < R.length - 2 && t > R[i + 1][0]) i++;
       const a = R[i], b = R[i + 1], h = b[0] - a[0], s = tope((t - a[0]) / h);
       /* Catmull-Rom con pendientes suaves */
@@ -3041,6 +3079,24 @@ const Video = (() => {
   }
   function irA(t) { reloj = t; sonar(); }
 
+  /* ---------- la última foto se queda en el teléfono ----------
+     Si se cierra la página o entra una llamada, no hay que empezar otra vez. */
+  const almacen = {
+    abre() { return new Promise((s, n) => { const p = indexedDB.open('alfombrame', 1); p.onupgradeneeded = () => p.result.createObjectStore('x'); p.onsuccess = () => s(p.result); p.onerror = p.onblocked = n; }); },
+    async lee() { try { const d = await this.abre(); return await new Promise((s, n) => { const q = d.transaction('x').objectStore('x').get('ultima'); q.onsuccess = () => { d.close(); s(q.result); }; q.onerror = n; }); } catch (e) { return null; } },
+    async pon(v) { try { const d = await this.abre(), t = d.transaction('x', 'readwrite'); t.objectStore('x').put(v, 'ultima'); t.oncomplete = () => d.close(); } catch (e) { /* sin memoria */ } },
+  };
+  let anota, blob = null;
+  function recordar() {
+    if (est.ejemplo) return; clearTimeout(anota);
+    anota = setTimeout(async () => {
+      const f = est.foto; if (!blob || blob.de !== f) { const b = await new Promise(s => f.toBlob(s, 'image/jpeg', 0.92)); if (!b || est.foto !== f) return; blob = { de: f, b: await b.arrayBuffer() }; }
+      almacen.pon({ foto: blob.b, corte: est.corte, liso: est.liso, combo: est.combo || est.auto, elegido: est.elegido, texto: est.texto });
+    }, 400);
+  }
+  async function ofrecer() { const u = await almacen.lee(); $('seguir').hidden = !u; }
+  $('seguir').onclick = async () => { const u = await almacen.lee(); if (u) { ponSonido(true); abrir(new Blob([u.foto], { type: 'image/jpeg' }), u); } };
+
   /* ---------- foto → alfombra ---------- */
   function polaroid() {
     const c = Dibujo.lienzo(464, 560), g = c.getContext('2d'), k = est.corte; g.imageSmoothingQuality = 'high';
@@ -3052,19 +3108,22 @@ const Video = (() => {
     const [fondo, orilla] = Dibujo.COMBOS[p.combo], claro = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11 > 150; };
     const b = claro(fondo) ? (claro(orilla) ? fondo : orilla) : fondo;
     document.documentElement.style.setProperty('--tinte', b); document.documentElement.style.setProperty('--sobre', claro(b) ? '#1B1C1F' : '#fff');
-    document.querySelectorAll('#colores button').forEach(e => e.setAttribute('aria-pressed', e.dataset.c === p.combo));
+    document.querySelectorAll('#colores button').forEach(e => e.setAttribute('aria-pressed', e.dataset.c === p.combo)); recordar();
   }
+  const leyendo = v => { $('espera').hidden = !v; app.classList.toggle('leyendo', v); };
   const respira = () => new Promise(s => requestAnimationFrame(() => setTimeout(s, 20)));
-  async function abrir(archivo) {
+  async function abrir(archivo, u) {
     let img;
     try { img = await createImageBitmap(archivo, { imageOrientation: 'from-image' }); } catch (e) {
       try { const u = URL.createObjectURL(archivo); img = await new Promise((s, n) => { const i = new Image(); i.onload = () => s(i); i.onerror = n; i.src = u; }); } catch (e2) { return avisar(T('noFoto')); }
     }
     const f = Math.min(1, 1600 / Math.max(img.width, img.height)), c = Dibujo.lienzo(Math.max(1, img.width * f | 0), Math.max(1, img.height * f | 0)), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); if (img.close) img.close();
     app.classList.remove('inicio'); $('portada').hidden = true; $('panel').hidden = false; $('sonido').hidden = false; $('final').hidden = true; $('encuadre').hidden = true; medida(); entrar();
-    $('espera').textContent = T('leyendo'); $('espera').hidden = false; corriendo = false; callar(); await respira();
-    est.foto = c; est.liso = undefined; est.ejemplo = false; est.combo = est.elegido || null; est.corte = Dibujo.encuadre(c); est.lect = Dibujo.leer(c, est.corte);
-    await tender(); $('espera').hidden = true; corriendo = true; irA(0);
+    $('espera').textContent = T('leyendo'); leyendo(true); corriendo = false; callar(); await respira();
+    /* después de un video hecho, otra foto es para otra persona: el mensaje empieza vacío */
+    if (u) { est.elegido = u.elegido; $('nombre').value = est.texto = u.texto; } else if (est.hecho) { $('nombre').value = est.texto = ''; } est.hecho = false; contar();
+    est.foto = c; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.corte = u ? u.corte : Dibujo.encuadre(c); est.lect = Dibujo.leer(c, est.corte, est.liso);
+    await tender(); leyendo(false); corriendo = true; irA(0);
   }
   const pedir = () => { ponSonido(true); $('archivo').value = ''; $('archivo').click(); };
   $('elegir').onclick = $('otra').onclick = pedir;
@@ -3073,7 +3132,8 @@ const Video = (() => {
   /* al cambiar algo, se muestra la alfombra ya terminada */
   const ver = () => { if (reloj < 10.2 || reloj > 12) irA(10.9); };
   $('colores').replaceChildren(...Object.entries(Dibujo.COMBOS).map(([n, c]) => { const b = document.createElement('button'), i = document.createElement('i'); b.dataset.c = n; b.setAttribute('aria-label', n); i.style.background = `radial-gradient(circle,${c[2]} 0 20%,${c[0]} 21% 58%,${c[1]} 59%)`; b.append(i); b.onclick = async () => { est.combo = est.elegido = n; await tender(); ver(); }; return b; }));
-  let espera; function cambiaTexto() { clearTimeout(espera); espera = setTimeout(async () => { const t = $('nombre').value.trim(); if (t === est.texto) return; est.texto = t; est.combo = est.auto; await tender(); ver(); }, 220); }
+  function contar() { const n = $('nombre').value.length; $('cuenta').hidden = n < 40; $('cuenta').textContent = n + '/60'; $('cuenta').classList.toggle('lleno', n >= 60); }
+  let espera; function cambiaTexto() { contar(); clearTimeout(espera); espera = setTimeout(async () => { const t = $('nombre').value.trim(); if (t === est.texto) return; est.texto = t; est.combo = est.auto; await tender(); ver(); }, 220); }
   $('nombre').oninput = cambiaTexto; $('nombre').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 
   /* ---------- encuadre ---------- */
@@ -3085,14 +3145,17 @@ const Video = (() => {
     for (let y = 0; y < F.al; y++) for (let x = 0; x < F.an; x++) { const v = p.colores[p.idx[(y + F.y) * Dibujo.AN + x + F.x]], i = (y * F.an + x) * 4; d.data[i] = v[0]; d.data[i + 1] = v[1]; d.data[i + 2] = v[2]; d.data[i + 3] = 255; }
     c.getContext('2d').putImageData(d, 0, 0); rg.drawImage(c, 0, 0, 640, 800);
     if (lisoPedido() === undefined) $('liso').checked = l.persona;
+    conLlave(l);
   }
   let tocoLiso = false; const lisoPedido = () => (tocoLiso ? $('liso').checked : est.liso);
+  /* el recorte sólo sabe de personas: si no ve ninguna, no se ofrece */
+  const conLlave = l => { $('llaveFondo').style.visibility = l.claro || l.persona ? '' : 'hidden'; };
   $('liso').onchange = () => { tocoLiso = true; previa(); };
   const maxAl = () => Math.min(est.foto.height, est.foto.width * 1.25), minAl = () => maxAl() * 0.16;
   function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = Math.min(est.foto.width - k.an, Math.max(0, k.x)); k.y = Math.min(est.foto.height - k.al, Math.max(0, k.y)); }
   function pintaMarco() { fija(); rg.fillStyle = '#fff'; rg.fillRect(0, 0, 640, 800); rg.drawImage(est.foto, k.x, k.y, k.an, k.al, 0, 0, 640, 800); $('zoom').value = 1 - Math.log(k.al / minAl()) / Math.log(maxAl() / minAl()); clearTimeout(pausa); pausa = setTimeout(previa, 450); }
   function acerca(al, cx = 0.5, cy = 0.5) { const px = k.x + k.an * cx, py = k.y + k.al * cy; k.al = al; k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = px - k.an * cx; k.y = py - k.al * cy; pintaMarco(); }
-  $('encuadrar').onclick = () => { k = { ...est.corte }; tocoLiso = false; $('liso').checked = est.lect.persona; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
+  $('encuadrar').onclick = () => { k = { ...est.corte }; tocoLiso = false; $('liso').checked = est.lect.persona; conLlave(est.lect); $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
   $('zoom').oninput = e => acerca(minAl() * (maxAl() / minAl()) ** (1 - e.target.value));
   const dedos = new Map();
   $('marco').onpointerdown = e => { dedos.set(e.pointerId, e); $('marco').setPointerCapture(e.pointerId); };
@@ -3106,9 +3169,9 @@ const Video = (() => {
   };
   $('marco').onwheel = e => { e.preventDefault(); acerca(k.al * (e.deltaY > 0 ? 1.08 : 0.93)); };
   $('bien').onclick = async () => {
-    $('encuadre').hidden = true; $('espera').textContent = T('leyendo'); $('espera').hidden = false; await respira();
+    $('encuadre').hidden = true; $('espera').textContent = T('leyendo'); leyendo(true); await respira();
     clearTimeout(pausa); est.corte = k; est.liso = lisoPedido();
-    est.lect = Dibujo.leer(est.foto, k, est.liso); est.combo = est.auto; await tender(); $('espera').hidden = true; corriendo = true; irA(10.9);
+    est.lect = Dibujo.leer(est.foto, k, est.liso); est.combo = est.auto; await tender(); leyendo(false); corriendo = true; irA(10.9);
   };
 
   /* ---------- video ---------- */
@@ -3123,6 +3186,7 @@ const Video = (() => {
     c.width = est.ancho || 720; c.height = Math.round(c.width * 8 / 9) * 2;
     try {
       est.video = await Video.hacer({ calle, dura: Calle.DURA, aac: bytes(D.pista), son, avance, corte: est.haciendo });
+      est.hecho = true;
       const v = $('peli'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(est.video);
       const puede = navigator.canShare && navigator.canShare({ files: [new File([est.video], nombreArchivo(), { type: est.video.type })] });
       $('mandar').hidden = !puede; $('guardar').classList.toggle('solo', !puede);
@@ -3150,12 +3214,12 @@ const Video = (() => {
   function entrar() { if (dentro) return; dentro = true; try { history.pushState(null, ''); } catch (e) { dentro = false; } }
   addEventListener('popstate', () => {
     dentro = false;
-    if (est.haciendo) { est.haciendo.ya = true; entrar(); } else if (!$('final').hidden) { cerrarFinal(); entrar(); } else if (!$('encuadre').hidden) { $('encuadre').hidden = true; corriendo = true; irA(10.9); entrar(); } else if (!$('panel').hidden) { $('panel').hidden = true; $('portada').hidden = false; $('sonido').hidden = true; app.classList.add('inicio'); ponSonido(false); medida(); }
+    if (est.haciendo) { est.haciendo.ya = true; entrar(); } else if (!$('final').hidden) { cerrarFinal(); entrar(); } else if (!$('encuadre').hidden) { $('encuadre').hidden = true; corriendo = true; irA(10.9); entrar(); } else if (!$('panel').hidden) { $('panel').hidden = true; $('portada').hidden = false; $('sonido').hidden = true; app.classList.add('inicio'); ponSonido(false); medida(); ofrecer(); }
   });
 
   /* ---------- arranque ---------- */
   async function empezar() {
-    traducir();
+    traducir(); ofrecer();
     Recorte.cargar(D.modelo, bytes(D.pesos).buffer);
     calle = Calle.crear($('calle')); if (!calle) { $('elegir').disabled = true; return avisar(T('noWeb')); }
     $('calle').addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
