@@ -16,6 +16,8 @@ export function marcarDia(r: Racha, hoy: number): Racha {
 }
 /** La fecha que puso, si todavía no pasa: una vieja no debe quedar marcada mientras el inicio pregunta por la nueva. */
 export const vigente = (prueba: string, hoy: Date) => (diasPara(prueba, hoy) === null ? '' : prueba);
+/** Desde aquí conviene más un simulacro y volver a lo fallado que ver temas nuevos. */
+export const CERCA = 14;
 /** Días que faltan para la prueba. Si solo puso el mes, se cuenta hasta el primero, para no prometer de más. 0: ya es ese mes. null: no lo puso o ya pasó. */
 export function diasPara(prueba: string, hoy: Date): number | null {
   const x = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(prueba); if (!x) return null;

@@ -58,7 +58,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     [
       ['Adecuado es el texto que respeta a quién va dirigido, para qué y dónde. Escogé el tono antes que las palabras.', 'Para pedir una beca: «Estimado licenciado:», no «Qué onda».'],
       ['Cada párrafo desarrolla una idea y su oración principal la dice. Tiene coherencia si las ideas van con lógica y cohesión si las oraciones están bien unidas, sin repetir. Deductivo: primero la idea y luego los detalles. Inductivo: al revés.', '«El agua se está acabando. Los pozos bajan cada año y los ríos llegan secos»: primero la idea y después los detalles. Es deductivo.'],
-      ['Prosopografía describe el físico de una persona; etopeya, su carácter; retrato, las dos cosas; topografía, un lugar. Objetiva da datos que cualquiera ve; subjetiva, lo que siente quien escribe.', '«Es alto y canoso» es prosopografía. «Es terco, pero noble» es etopeya. «El valle termina en un río» es topografía.'],
+      ['La prosopografía describe el físico de una persona; la etopeya, su carácter; el retrato, las dos cosas; la topografía, un lugar. La objetiva da datos que cualquiera ve; la subjetiva, lo que siente quien escribe.', '«Es alto y canoso» es prosopografía. «Es terco, pero noble» es etopeya. «El valle termina en un río» es topografía.'],
       ['Fábula: animales y moraleja. Mito: el origen del mundo, sagrado. Leyenda: relato de un pueblo que mezcla lo real y lo fantástico. Crónica: hechos en orden de tiempo. Biografía: la vida de otro; autobiografía, la propia.', '«La liebre y la tortuga» es fábula y la Siguanaba, leyenda. Un cuento tiene inicio, nudo (el conflicto) y desenlace.'],
       ['Exponer es explicar para que se entienda, sin tratar de convencer. Lleva introducción, desarrollo y conclusión.', '«Las teclas de la marimba son de hormigo» expone. «La marimba es lo mejor» opina.'],
       ['Argumentar es defender una idea. La tesis es lo que se defiende y los argumentos son las razones o pruebas.', 'Tesis: «Hay que cobrar menos pasaje». Argumento: «El 60 % gasta un quinto de su sueldo en buses».'],
@@ -69,7 +69,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['El conector dice cómo se une una idea con la otra. Suma: además. Opone: sin embargo, no obstante, pero. Causa: porque. Consecuencia: por lo tanto, por consiguiente. Aclara: es decir. Ejemplo: por ejemplo. Cierra: en conclusión.', '«Salió temprano; ___, llegó tarde»: la segunda parte rompe lo esperado, así que va «sin embargo».'],
     ],
     [
-      ['Un detalle está escrito tal cual. Volvé al texto y poné el dedo en la línea que lo dice; no contestés de memoria.', 'Si preguntan cuándo, buscá fechas y horas en el texto.'],
+      ['Un detalle está escrito tal cual. Volvé al texto y poné el dedo en la línea que lo dice; no contestés de memoria.', 'Texto: «El mercado abre a las 6 y cierra los lunes». ¿Qué día no abre? El lunes: el texto lo dice. ¿Por qué cierra? No lo dice, así que no se puede contestar.'],
       ['La idea principal cubre todo el texto. Descartá la opción que solo habla de una parte y la que dice más que el autor.', 'Si tres oraciones hablan de por qué cuidar el agua, la idea es cuidarla, no «los ríos».'],
       ['Buscá las palabras de tiempo: primero, antes de, después, por último. Lo que se cuenta primero no siempre pasó primero.', '«Cenó después de bañarse»: primero se bañó.'],
       ['La causa es por qué pasa algo; el efecto es lo que resulta. Preguntá «¿por qué?» y llegás a la causa.', '«Se cortó la luz, así que se derritió el hielo»: el corte es la causa.'],

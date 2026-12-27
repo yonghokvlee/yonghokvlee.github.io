@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { apartar, clase, sanear } from '../src/guardado.ts';
+import { apartar, clase, sanear, sigueEspera } from '../src/guardado.ts';
 import { partirCuenta } from '../src/logic/cuenta.ts';
 import { conSemilla } from '../src/logic/azar.ts';
 import { proximos } from '../src/logic/avisos.ts';
@@ -106,8 +106,10 @@ test('En una práctica no salen dos preguntas casi iguales si hay otras', () => 
 test('Empezar otra cosa no borra lo que quedó a medias', () => {
   const c = (x: object) => ({ dia: 1, ids: ['len-1', 'len-2'], propias: 0, i: 0, fallas: [], bien: 0, semilla: 1, seg: 0, ...x }), d = (curso: unknown, espera: unknown[] = []) => sanear({ curso, espera });
   const diag = c({ diag: 'fis', i: 1 }), tema = c({ i: 1 }), nueva = c({}) as never;
-  assert.deepEqual(apartar(d(diag), nueva).map(clase), ['fis']); assert.deepEqual(apartar(d(c({})), nueva), [], 'lo que ni se empezó no espera'); assert.deepEqual(apartar(d(c({ puso: 2 })), diag as never).map(clase), ['tema'], 'con una contestada ya cuenta');
-  assert.deepEqual(apartar(d(tema, [diag]), nueva).map(clase), ['fis'], 'otra práctica toma el lugar de la práctica'); assert.deepEqual(apartar(d(tema, [diag]), c({ diag: 'qui' }) as never).map(clase), ['fis', 'tema']);
+  assert.deepEqual(apartar(d(diag), nueva).map(clase), ['fis']); assert.deepEqual(apartar(d(c({})), nueva), [], 'lo que ni se empezó no espera'); assert.deepEqual(apartar(d(c({ puso: 2 })), diag as never).map(clase), ['repaso'], 'con una contestada ya cuenta');
+  const otro = c({ i: 1, tema: { m: 'len', t: 1, s: 0 } }); assert.deepEqual(apartar(d(otro, [diag]), nueva).map(clase), ['fis', 'len-1-0'], 'cada tema a medias se guarda'); assert.deepEqual(apartar(d(tema, [diag, otro]), otro as never).map(clase), ['fis', 'repaso'], 'el que se retoma ya no espera');
+  const quita = { ...d(null, [diag, otro]), mats: ['len' as const] }; assert.equal(clase(sigueEspera(quita).curso!), 'len-1-0'); assert.equal(sigueEspera({ ...quita, mats: ['bio'] }).curso, null); assert.equal(sigueEspera({ ...quita, mats: ['bio'] }).espera.length, 2, 'lo de una prueba que quitó se guarda');
+  assert.equal(sanear({ simu: { m: 'len', ids: ['a'], semilla: 1, r: [null], i: 0, tope: 0, seg: 9 } }).simus.len?.seg, 9, 'el simulacro guardado antes se conserva');
   assert.deepEqual(d({ ids: 3 }, [{ ids: 3 }, null]).espera, [], 'lo guardado con forma rara se descarta');
 });
 test('Una fecha que ya pasó no queda marcada', () => {

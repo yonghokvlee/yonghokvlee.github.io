@@ -2,6 +2,7 @@ import { abrir, ITEMS, POR_ID } from '../data/banco.ts';
 import { MATERIAS } from '../data/materias.ts';
 import type { Materia } from '../data/tipos.ts';
 import { DE_SUBTEMA, estado, SUBTEMA, type Estado } from './alcance.ts';
+import { CERCA } from './dias.ts';
 import { mezclar, type Azar } from './azar.ts';
 import { deTema, POR_TEMA, ESPERA, parecidas, type Memoria } from './repaso.ts';
 
@@ -128,7 +129,8 @@ export function siguientes(mem: Memoria, mats: Materia[], hoy: number, cuantos =
   if (fija) { const base = baseDe(mem, fija, hechos), vistas = preguntas(clave(fija)).filter((id) => mem[id]); l.push({ ...(base ?? fija), mal: base ? 0 : vistas.filter((id) => mem[id].e).length, vio: base ? 0 : vistas.length, ...(base ? { antes: fija } : {}), v: 99 }); }
   // Aun concentrada en una prueba, ninguna otra pasa muchos días sin tocarse: a los tres de empezar ya vio algo de todas, y después vuelve cada semana.
   const sola = (m: Materia) => { const d = Object.keys(hechos).filter((k) => k.startsWith(m)).map((k) => hechos[k]); return d.length ? hoy - Math.max(...d) >= CADA : hoy - primero >= ESTRENO; };
-  const va = (x: Sugerido & { v: number }) => (x.v === 99 ? 3 : sola(x.m) ? 2 : +(foco.n > 0 && x.m === foco.m));
+  // A días de la prueba, volver a lo que falló va antes que un tema nuevo: es lo que el inicio le aconseja.
+  const cerca = dias !== null && dias <= CERCA, va = (x: Sugerido & { v: number }) => (cerca && (x.mal || x.antes) ? 4 : x.v === 99 ? 3 : sola(x.m) ? 2 : +(foco.n > 0 && x.m === foco.m));
   // De la prueba que toca por turno entra un solo tema: con tres seguidos parecía que se había olvidado la que más cuesta.
   const una = new Set<Materia>(), rango = new Map(l.sort((a, b) => b.v - a.v).map((x) => { let k = va(x); if (k === 2) { if (una.has(x.m)) k = +(foco.n > 0 && x.m === foco.m); una.add(x.m); } return [x, k] as const; }));
   l.sort((a, b) => rango.get(b)! - rango.get(a)! || b.v - a.v); for (let i = l.length - 1; i > 0; i--) if (l.slice(0, i).some((x) => clave(x) === clave(l[i]))) l.splice(i, 1);
@@ -136,6 +138,8 @@ export function siguientes(mem: Memoria, mats: Materia[], hoy: number, cuantos =
   const sale = l.slice(0, cuantos), ajena = l.find((x) => x.m !== sale[0].m); if (ajena && cuantos > 1 && sale.every((x) => x.m === sale[0].m)) sale[sale.length - 1] = ajena;
   return sale.map(({ v: _, ...x }) => x);
 }
+/** Si de verdad falló algo de este tema. El que se había anunciado como «Después» también puede llevar una base antes, y decía «no te salió» de algo que nunca se preguntó. */
+export const fallo = (mem: Memoria, x: Paso) => preguntas(clave(x)).some((id) => mem[id]?.e);
 /** Lo que ya leyó y más le costó: al menos dos falladas sin resolver y dos días de descanso. Volvía solo en los repasos, y a quien sacó 2 de 5 nadie le ofrecía leerlo otra vez. */
 export function costo(mem: Memoria, mats: Materia[], hechos: Hechos, hoy: number): (Paso & { mal: number }) | undefined {
   return mats.flatMap((m) => DE_SUBTEMA[m].flatMap((ss, t) => ss.map((ids, s) => ({ m, t, s, mal: ids.filter((id) => mem[id]?.e).length })))).filter((x) => x.mal > 1 && hoy - (hechos[clave(x)] ?? hoy) >= 2).sort((a, b) => b.mal - a.mal || hechos[clave(a)] - hechos[clave(b)])[0];

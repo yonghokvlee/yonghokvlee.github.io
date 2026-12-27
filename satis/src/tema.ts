@@ -3,3 +3,5 @@ export const C = { noche: '#0D3B45', alba: '#5E9492', horizonte: '#F5C795', nube
 /** Barlow nació de los rótulos de carretera; la versión angosta sirve para alturas y títulos, como los letreros de un sendero. */
 export const F = { t: 'Bar', m: 'BarM', g: 'BarG' };
 export const TIENDA = 'https://play.google.com/store/apps/details?id=com.yonghokvlee.satis';
+/** Correo público para reportar errores. Vacío: el botón no sale. Antes abría GitHub, en inglés y con cuenta, y nadie pudo reportar nada. */
+export const CORREO: string = '';

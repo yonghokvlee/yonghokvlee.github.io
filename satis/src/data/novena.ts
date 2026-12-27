@@ -44,7 +44,7 @@ export const NOVENA: typeof SEXTA = [
     g('plano recta:1,1 | recta:−1,3', 3, '¿Cuál es la solución del sistema que forman estas dos rectas?', 'x = 1, y = 2', 'x = 2, y = 1', 'x = 0, y = 3', 'x = 0, y = 1', 'Es el punto donde se cruzan.')]],
   ['mat', 7, 5, [
     [1, '¿Qué hace la función inversa?', 'Deshace lo que hizo la función', 'Cambia el signo del resultado', 'Multiplica la función por −1', 'Da 1 entre el resultado', 'Si f lleva el 2 al 7, la inversa lleva el 7 al 2.'],
-    [2, 'Si f(3) = 10, ¿cuánto es f⁻¹(10)?', '3', '10', '1/10', '−10', 'La inversa regresa al valor de donde se salió.'],
+    [2, 'Si f(3) = 10, ¿cuánto es f⁻¹(10)?', '3', '10', '1/10', '−10', 'La inversa va de regreso: f lleva 3 a 10, así que f⁻¹ lleva 10 a 3. Ese ⁻¹ no quiere decir 1 entre 10.'],
     [2, '¿Cuál es la inversa de f(x) = x + 4?', 'f⁻¹(x) = x − 4', 'f⁻¹(x) = −x − 4', 'f⁻¹(x) = 4x', 'f⁻¹(x) = 1/(x + 4)', 'Lo contrario de sumar 4 es restar 4.'],
     [3, '¿Cuál es la inversa de f(x) = 2x + 6?', 'f⁻¹(x) = (x − 6)/2', 'f⁻¹(x) = x/2 + 6', 'f⁻¹(x) = −2x − 6', 'f⁻¹(x) = (x + 6)/2', 'Se deshace al revés: primero restás 6 y después dividís entre 2.'],
     [3, '¿Qué función NO tiene inversa si x puede ser cualquier real?', 'f(x) = x²', 'f(x) = x + 1', 'f(x) = 3x', 'f(x) = −x', 'El 2 y el −2 dan 4: al regresar no se sabe a cuál.'],
