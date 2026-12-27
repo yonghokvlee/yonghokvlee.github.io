@@ -174,3 +174,6 @@ body.conhoja{overflow:hidden}#hoja .panel{overscroll-behavior:contain}
 .total .mueve{border-bottom:0}
 .prendas{min-height:100dvh;align-content:start}footer .salio{background:var(--fondo);padding:6px 0;border-radius:6px}
 #hoja.ya .panel,#hoja.ya .velo{animation:none}
+.detalle>header h1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fila1.todas{overflow:visible}.fila1.todas .chips{flex-wrap:wrap;width:auto}
+@media not all and (orientation:landscape) and (max-height:480px){#paso{display:flex;flex-direction:column;min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px)}#paso .tznav{margin-top:auto}}
