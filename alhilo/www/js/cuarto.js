@@ -5,11 +5,11 @@ export const NUEVO_CUARTO = () => ({ tipo: 'cuarto', largo: 4, ancho: 3, alto: 2
 // alta: hoy no se compra la lámina, pero la pared ya se levanta para llevarla
 export const subida = j => (j.techo || j.alta ? j.ancho * PEND : 0);
 const grosor = j => BLOCKS[j.block].ancho;
-const PUERTA = { y: 0, ancho: 0.9, alto: 2.1 }, VENTANA = { y: 1, ancho: 1.2, alto: 1 };
+const PUERTA = { y: 0, ancho: 0.9, alto: 2.1 }, VENTANA = { y: 1, ancho: 1.2, alto: 1 }; export const VENTANAS = { '': VENTANA, g: { y: 0.9, ancho: 1.8, alto: 1.2 }, c: { y: 1.5, ancho: 0.6, alto: 0.5 } };
 // Reparte puertas y ventanas: primero el frente, luego el lado derecho y al final las dos que no se ven
 export function vanos(j) {
   const G = grosor(j), lados = { a: j.largo, b: j.ancho - 2 * G, c: j.pegado === 'largo' ? 0 : j.largo, d: j.pegado === 'ancho' ? 0 : j.ancho - 2 * G }, en = { a: [], b: [], c: [], d: [] }, usa = { a: 0, b: 0, c: 0, d: 0 };
-  const cola = []; for (let i = 0; i < Math.max(j.puertas, j.ventanas); i++) { if (i < j.puertas) cola.push(PUERTA); if (i < j.ventanas) cola.push(VENTANA); }
+  const cola = []; for (let i = 0; i < Math.max(j.puertas, j.ventanas); i++) { if (i < j.puertas) cola.push(PUERTA); if (i < j.ventanas) cola.push(VENTANAS[j.vent || ''] || VENTANA); }
   for (const v of cola) for (const l of 'abcd') { const n = en[l].length + 1; if (usa[l] + v.ancho + 0.4 * (n + 1) > lados[l] + 1e-6) continue; en[l].push({ ...v }); usa[l] += v.ancho; break; }
   for (const l of 'abcd') { const hueco = (lados[l] - usa[l]) / (en[l].length + 1); let x = 0; for (const v of en[l]) { x += hueco; v.x = +x.toFixed(2); x += v.ancho; } }
   return en;
