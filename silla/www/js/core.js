@@ -232,7 +232,7 @@ export const falta = c => Math.max(0, (c.q || 0) - dado(c));
 /** Pone el anticipo de `c` en `total`. Lo que sube se recibió hoy (o el día de la cita, si ya se había cobrado); lo que baja se quita de lo último. */
 export function ponAnticipo(c, total, hoy) {
   const l = abonos(c).map(a => ({ ...a })); let dif = r2(total - dado(c));
-  if (dif > 0) { const d = c.e === 'vino' && c.d < hoy ? c.d : hoy, a = l.find(a => a.d === d); if (a) a.q = r2(a.q + dif); else l.push({ d, q: dif }); }
+  if (dif > 0) { const d = c.d < hoy ? c.d : hoy, a = l.find(a => a.d === d); if (a) a.q = r2(a.q + dif); else l.push({ d, q: dif }); }
   while (dif < 0 && l.length) { const a = l.at(-1), k = Math.min(a.q, -dif); a.q = r2(a.q - k); dif = r2(dif + k); if (!a.q) l.pop(); }
   delete c.antD; if (l.length) { c.ab = l; c.ant = r2(dado({ ab: l })); } else { delete c.ab; delete c.ant; } return c;
 }

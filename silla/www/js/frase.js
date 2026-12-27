@@ -23,7 +23,7 @@ const raiz = w => w.replace(/[aeo]?s?$/, '');
 function acomoda(s, d, h, m, med) {
   if (h > 12 || h === 0) return h * 60 + m;
   if (med) return (h % 12 + (/^(p|오후|낮|저녁|밤)|tarde|noche|afternoon|evening/.test(med) ? 12 : 0)) * 60 + m;
-  const a = (h % 12) * 60 + m, j = jornada(s, d) || s.cfg.horas.find(q => q), lejos = q => q < j[0] ? j[0] - q : Math.max(0, q - j[1]); if (j) { for (const q of [a, a + 720]) if (q >= j[0] && q < j[1]) return q; return lejos(a) < lejos(a + 720) ? a : a + 720; }
+  const a = (h % 12) * 60 + m, j = jornada(s, d) || s.cfg.horas.find(q => q), lejos = q => q < j[0] ? j[0] - q : Math.max(0, q - j[1]); if (j) { for (const q of [a, a + 720]) if (q >= j[0] && q < j[1]) return q; return lejos(a) <= lejos(a + 720) ? a : a + 720; }
   return h < 7 || h === 12 ? a + 720 : a;
 }
 

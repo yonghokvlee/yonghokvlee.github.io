@@ -3,6 +3,7 @@ import { PAISES, cliente, servicio, entre } from './core.js';
 
 export const T = {
   es: {
+    yaSigs: n => n === 1 ? 'También la siguiente' : `También las ${n} siguientes`, sigsOk: n => n === 1 ? 'La siguiente cita quedó igual' : `Las ${n} citas siguientes quedaron igual`, cobroCon: a => `El total, con los ${a} de anticipo. Se guarda solo.`, esFer: 'Ese día es feriado',
     telRaro: n => `Revise el número: tiene ${n} cifras`, feriadoC: 'Feriado',
     yaTiene: (d) => `Ya tiene cita: ${d}`, mueveEsa: 'Mover esa cita aquí', siBorrar: 'Sí, borrar', listoEj: 'Eso es todo. Ahora, con sus citas.', enCitas: 'en sus citas',
     esFeriado: 'Feriado: en «Varios días» no se ofrece',
@@ -65,6 +66,7 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrílico', retoque: 'Retoque', mani: 'Manicure', pedi: 'Pedicure', corte: 'Corte', tinte: 'Tinte', secado: 'Secado', trata: 'Tratamiento', mechas: 'Mechas', alisado: 'Alisado', peinado: 'Peinado', trenza: 'Trenzas', corteh: 'Corte', barba: 'Barba', corteb: 'Corte y barba', ext: 'Extensiones de pestañas', retoquep: 'Retoque de pestañas', cejas: 'Cejas', lifting: 'Lifting' },
   },
   en: {
+    yaSigs: n => n === 1 ? 'Change the next one too' : `Change the next ${n} too`, sigsOk: n => n === 1 ? 'The next one matches now' : `The next ${n} match now`, cobroCon: a => `The full price, ${a} deposit included. Saves on its own.`, esFer: 'That’s a holiday',
     telRaro: n => `Check the number: it has ${n} digits`, feriadoC: 'Holiday',
     yaTiene: (d) => `Already booked: ${d}`, mueveEsa: 'Move that one here', siBorrar: 'Yes, delete', listoEj: 'That’s all there is to it. Now with your own.', enCitas: 'in your bookings',
     esFeriado: 'Holiday: left out of “Several days”',
@@ -127,6 +129,7 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrylics', retoque: 'Fill', mani: 'Manicure', pedi: 'Pedicure', corte: 'Haircut', tinte: 'Color', secado: 'Blowout', trata: 'Treatment', mechas: 'Highlights', alisado: 'Straightening', peinado: 'Updo', trenza: 'Braids', corteh: 'Haircut', barba: 'Beard trim', corteb: 'Cut and beard', ext: 'Lash extensions', retoquep: 'Lash fill', cejas: 'Brows', lifting: 'Lash lift' },
   },
   ko: {
+    yaSigs: n => `다음 ${n}건도 바꾸기`, sigsOk: n => `다음 예약 ${n}건도 똑같이 바꿨어요`, cobroCon: a => `예약금 ${a}까지 합친 금액이에요. 적으면 바로 저장돼요.`, esFer: '그날은 공휴일이에요',
     telRaro: n => `번호를 확인해 주세요: ${n}자리예요`, feriadoC: '공휴일',
     yaTiene: (d) => `이미 예약이 있어요: ${d}`, mueveEsa: '그 예약을 여기로 옮기기', siBorrar: '네, 삭제할게요', listoEj: '이게 전부예요. 이제 내 예약으로 써 보세요.', enCitas: '예약에 쓴 값',
     esFeriado: '공휴일이라 ‘여러 날’ 답장에서 빠져요',
@@ -231,7 +234,7 @@ export function fRatos(l, r) {
 /* Mensajes */
 /** «María José» y «José Antonio» son un solo nombre: «Hola María» sería otra persona. */
 const sinT = w => w.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), DOBLE = /^(maria|jose|juan|ana|luis|carlos|marco|rosa|luz|miguel|jorge|julio)$/, SEGUNDO = /^(jose|maria|luis|luisa|carlos|antonio|fernanda|elena|isabel|angel|angeles|manuel|pablo|lucia|cristina|teresa|victoria|paula|sofia|andres|francisco|miguel|alberto|enrique|eduardo|roberto|fernando|david|daniel|gabriel|gabriela|alejandra|eugenia|mercedes|amalia|marina|clara|estela|marta|laura|ramon|rafael|alfredo|vicente|diego|del|belen|julia|karla|carla)$/;
-const primero = n => { const p = n.split(' '); return /^(do[ñn]a|don|se[ñn]o|sra?\.?|srta\.?|ni[ñn]a)$/i.test(p[0]) && p[1] ? p[0] + ' ' + p[1] : p[1] && DOBLE.test(sinT(p[0])) && SEGUNDO.test(sinT(p[1])) ? p[0] + ' ' + p[1] : p[0]; };
+const primero = n => { const p = n.split(' '); return /^(do[ñn]a|don|se[ñn]o(?:ra?|rita)?|sra?\.?|srta\.?|ni[ñn]a|lic(?:da|do)?\.?|ing\.?|dra?\.?|prof(?:a|e)?\.?|arq\.?|mrs?\.?|ms\.?|miss)$/i.test(p[0]) && p[1] ? p[0] + ' ' + p[1] : p[1] && DOBLE.test(sinT(p[0])) && SEGUNDO.test(sinT(p[1])) ? p[0] + ' ' + p[1] : p[0]; };
 /** Un servicio de fábrica que nadie renombró se dice en el idioma del mensaje. */
 const srvEn = (q, l) => l && q?.k && Object.values(T).some(z => z.srv[q.k] === q.n) && T[l].srv[q.k] || q?.n || '';
 export const nomSrv = (s, c, l) => c.srv.map(i => srvEn(servicio(s, i), l)).filter(Boolean).join(' + ');
