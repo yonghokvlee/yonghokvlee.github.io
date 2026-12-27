@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import incluidos from '../datos/precios.json';
 import { hoyEs, leerDatos, numero, porFecha, type Carga, type Comb, type Datos, type Idioma, type Lugar, type Servicio } from './logica';
+import { TEXTOS, type Textos } from './textos';
 
 /** Se publica con el sitio: los precios cambian sin subir otra versión a Play. */
 const URL_DATOS = 'https://yonghokvlee.github.io/galon/datos/precios.json';
@@ -10,8 +11,8 @@ export const URL_PRIVACIDAD = 'https://yonghokvlee.github.io/galon/tienda/privac
 /** La página del Ministerio de donde salen los precios. */
 export const FUENTE = 'https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-downstream/precios-combustible-nacionales/';
 const K_DATOS = 'galon:datos', K_PREFS = 'galon:prefs', K_CARGAS = 'galon:cargas';
-export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; auto: number; elegido: boolean; visto: boolean; rinde: number; avisos: boolean; area: string; dinero: string; km: string };
-const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, auto: 12, elegido: false, visto: false, rinde: 0, avisos: false, area: '', dinero: '100', km: '100' };
+export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; auto: number; elegido: boolean; visto: boolean; rinde: number; avisos: boolean; area: string; dinero: string; km: string; propio: { x: string; de: string } | null };
+const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, auto: 12, elegido: false, visto: false, rinde: 0, avisos: false, area: '', dinero: '100', km: '100', propio: null };
 export const TANQUE = { min: 1, max: 60 };
 /** Tamaños aproximados para empezar; se ajustan galón por galón en los ajustes. */
 export const AUTOS = [['moto', 3], ['carro', 12], ['pickup', 18]] as const;
@@ -54,7 +55,7 @@ export function usePrefs() {
         idioma: ['es', 'en', 'ko'].includes(x?.idioma) ? x.idioma : delTelefono(),
         dep: hay ? x.dep : INICIAL.dep, mun: hay ? x.mun : INICIAL.mun,
         comb: [0, 1, 2].includes(x?.comb) ? x.comb : INICIAL.comb,
-        elegido: x?.elegido === true, rinde: x?.rinde > 0 && x?.rinde <= 400 ? x.rinde : 0, avisos: x?.avisos === true, visto: x?.visto === true || (x?.visto === undefined && x?.elegido === true), area: typeof x?.area === 'string' ? x.area : '', dinero: typeof x?.dinero === 'string' ? x.dinero : INICIAL.dinero, km: typeof x?.km === 'string' ? x.km : INICIAL.km,
+        elegido: x?.elegido === true, rinde: x?.rinde > 0 && x?.rinde <= 400 ? x.rinde : 0, avisos: x?.avisos === true, visto: x?.visto === true || (x?.visto === undefined && x?.elegido === true), area: typeof x?.area === 'string' ? x.area : '', dinero: typeof x?.dinero === 'string' ? x.dinero : INICIAL.dinero, km: typeof x?.km === 'string' ? x.km : INICIAL.km, propio: typeof x?.propio?.x === 'string' ? x.propio : null,
         servicio: x?.servicio === 'c' ? 'c' : 'a',
         tanque, auto: AUTOS.some(([, g]) => g === x?.auto) ? x.auto : autoDe(tanque),
       });
@@ -71,12 +72,18 @@ export function usePrefs() {
 export const limpio = (x: string) => x.replace(/[^\d.,-]/g, '').slice(0, 12);
 /** Lo que se pagó, o cero si no puede ser una carga. */
 export const montoDe = (x: string) => { const n = numero(x); return n >= 1 && n < 1e4 ? Math.round(n * 100) / 100 : 0; };
+/** El precio de un galón, o cero si no puede ser. 2850 sin punto es 28.50, como en el teclado de precios. */
+export const galonDe = (x: string) => { const n = /^\d{4}$/.test(x) ? Number(x) / 100 : numero(x); return n > 10 && n < 80 ? Math.round(n * 100) / 100 : 0; };
+/** Cómo se llama en pantalla una gasolinera anotada; las que se guardaron sin nombre lo dicen en el idioma de ahora. */
+export const nombreGas = (x: { est?: string; mun?: string }, t: Textos) => (x.est === '' ? t.otraGas : x.est ?? x.mun ?? '');
+/** Antes el nombre de relleno se guardaba en el idioma del momento. */
+const sinRelleno = (x: Carga): Carga => (Object.values(TEXTOS).some((t) => t.otraGas === x.est) ? { ...x, est: '' } : x);
 /** Galones que alcanzan con ese dinero. */
 export const galDe = (monto: number, precio: number) => Math.round((monto / precio) * 1e4) / 1e4;
 /** Las cargas anotadas, de la más nueva a la más vieja. Se quedan en el teléfono. */
 export function useCargas() {
   const [lista, setLista] = useState<Carga[]>([]), [borradas, setBorradas] = useState<Carga[]>([]);
-  useEffect(() => { json(K_CARGAS).then((x) => { if (Array.isArray(x)) setLista(x.filter((y) => y?.precio > 0 && y?.gal >= 0 && typeof y?.f === 'string' && [0, 1, 2].includes(y?.comb))); }); }, []);
+  useEffect(() => { json(K_CARGAS).then((x) => { if (Array.isArray(x)) setLista(x.filter((y) => y?.precio > 0 && y?.gal >= 0 && typeof y?.f === 'string' && [0, 1, 2].includes(y?.comb)).map(sinRelleno)); }); }, []);
   const poner = (f: (l: Carga[]) => Carga[]) => setLista((l) => { const n = f(l).sort(porFecha).slice(0, 1000); AsyncStorage.setItem(K_CARGAS, JSON.stringify(n)).catch(() => {}); return n; });
   return {
     lista, borradas,

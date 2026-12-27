@@ -146,7 +146,7 @@ test('vecinos: solo diferencias que se notan, con el informe reciente y en los d
   assert.equal(vecinos(real, 'San Marcos', 0, 'a', dia('2026-12-31')).lista.length, 0);
 });
 test('un monto se entiende con coma, con punto y con miles', () => {
-  for (const [x, y] of [['45.50', 45.5], ['45,50', 45.5], ['45,5', 45.5], ['1,000', 1000], ['1.000', 1000], ['1,234.50', 1234.5], ['1.234,50', 1234.5], ['1,234,567', 1234567], ['0,125', 0.125], ['0.125', 0.125], ['.5', 0.5], ['40,', 40], ['', 0], [',', 0], ['Q 28.50', 28.5]] as const) assert.equal(numero(x), y, x);
+  for (const [x, y] of [['45.50', 45.5], ['45,50', 45.5], ['45,5', 45.5], ['1,000', 1000], ['1.000', 1000], ['1,234.50', 1234.5], ['1.234,50', 1234.5], ['1,234,567', 1234567], ['0,125', 0.125], ['0.125', 0.125], ['.5', 0.5], ['40,', 40], ['', 0], ['1,520000', 0], [',', 0], ['Q 28.50', 28.5]] as const) assert.equal(numero(x), y, x);
 });
 test('la búsqueda perdona una letra, los espacios y las letras dobles', () => {
   for (const [x, y] of [['puerto barios', 'Puerto Barrios'], ['villanueva', 'Villa Nueva'], ['livinston', 'Livingston'], ['huehuetenago', 'Huehuetenango'], ['chimaltenago', 'Chimaltenango']]) assert.equal(buscar(real, x)[0]?.mun, y, x);

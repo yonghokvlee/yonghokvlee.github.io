@@ -75,7 +75,7 @@ export function semana(d: Datos, dep: string, c: Comb): Semana {
   return { precio: u.v, cambio: Math.abs(cambio) < 0.05 ? 0 : cambio, mes: Math.abs(mes) < 0.05 ? 0 : mes, fecha: u.f, est: u.est };
 }
 
-/** Un precio anotado por la persona. `justo` es lo usual de ese día, para saber si era caro (0 si no había dato vigente); `gal` es 0 cuando solo vio el precio, sin echar. */
+/** Un precio anotado por la persona. `justo` es lo usual de ese día, para saber si era caro (0 si no había dato vigente); `gal` es 0 cuando solo vio el precio, sin echar; `est` va vacío si la guardó sin decir cuál. */
 export type Carga = { id: number; f: string; comb: Comb; mun: string; dep?: string; precio: number; gal: number; justo: number; est?: string; serv?: Servicio };
 export const pagado = (x: Carga) => r2(x.precio * x.gal);
 /** Lo gastado en el mes de `hoy` (AAAA-MM-DD) y cuánto fue contra la referencia. */
@@ -83,12 +83,14 @@ export function resumen(l: Carga[], hoy: string) {
   const m = l.filter((x) => x.gal > 0 && x.f.slice(0, 7) === hoy.slice(0, 7));
   return { n: m.length, total: r2(m.reduce((a, x) => a + pagado(x), 0)), gal: r2(m.reduce((a, x) => a + x.gal, 0)), dif: r2(m.reduce((a, x) => a + (x.justo ? (x.precio - x.justo) * x.gal : 0), 0)), comparadas: m.filter((x) => x.justo).length };
 }
-/** Lee 45.50, 45,50, 1,000, 1,234.50 y 1.234,50. Con tres cifras después del signo son miles; con una o dos, centavos. Lo que no es número cuenta como cero, y lo negativo también. */
+/** Lee 45.50, 45,50, 1,000, 1,234.50 y 1.234,50. Con tres cifras después del signo son miles; con una o dos, centavos; con más, es un dedazo. Lo que no es número cuenta como cero, y lo negativo también. */
 export function numero(x: string): number {
   if (x.includes('-')) return 0;
   const y = x.replace(/[^\d.,]/g, ''), i = Math.max(y.lastIndexOf('.'), y.lastIndexOf(',')), solo = (z: string) => z.replace(/[.,]/g, '');
   if (i < 0) return Number(y);
-  const antes = y.slice(0, i), cola = y.slice(i + 1), mixto = /[.,]/.test(antes) && !antes.includes(y[i]);
+  const antes = y.slice(0, i), cola = y.slice(i + 1);
+  if (cola.length > 3) return 0;
+  const mixto = /[.,]/.test(antes) && !antes.includes(y[i]);
   return Number(!mixto && (antes.includes(y[i]) || (cola.length === 3 && Number(antes) > 0)) ? solo(y) : `${solo(antes) || 0}.${cola || 0}`);
 }
 /** El municipio; con su departamento cuando hay otro que se llama igual, como San José. */
@@ -113,7 +115,7 @@ export function usualAl(d: Datos, x: Carga, f: string): number {
 /** Las gasolineras que anotó la persona en este departamento, de la más barata a la más cara contra lo usual del día en que vio cada precio. Así un precio de hace tres semanas se puede comparar con uno de ayer. */
 export function mias(d: Datos, dep: string, l: Carga[], c: Comb, s: Servicio): { est: string; precio: number; f: string; dif: number }[] {
   const r = new Map<string, { est: string; precio: number; f: string; dif: number }>();
-  for (const x of [...l].sort(porFecha)) if (x.est && esDe(d, dep, x) && x.justo && x.comb === c && (x.serv ?? s) === s && !r.has(sinTilde(x.est))) r.set(sinTilde(x.est), { est: x.est, precio: x.precio, f: x.f, dif: r2(x.precio - x.justo) });
+  for (const x of [...l].sort(porFecha)) if (x.est !== undefined && esDe(d, dep, x) && x.justo && x.comb === c && (x.serv ?? s) === s && !r.has(sinTilde(x.est))) r.set(sinTilde(x.est), { est: x.est, precio: x.precio, f: x.f, dif: r2(x.precio - x.justo) });
   return [...r.values()].sort((a, b) => a.dif - b.dif);
 }
 /** Fecha de hoy en Guatemala. */
