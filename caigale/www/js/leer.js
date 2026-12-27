@@ -51,6 +51,8 @@
     });
     return out.filter(function (m) { return m.t.trim() && !AJENO.test(llano(m.t)); });
   }
+  /* "vamos 2, no llevo nada": ese "no" habla de cosas, no de si vienen. */
+  var SINLLEVAR = /[,;.]?\s*(?:\b(?:pero|y|but|and)\s+)?(?:\b(?:yo|i|we)\s+)?(?:\bno\s+(?:creo que\s+)?(?:(?:puedo|podemos|podr[eé]|podremos|voy a|vamos a)\s+)?(?:llev|traig|traer)[a-zé]*|\b(?:can['’]?t|won['’]?t|cannot|not)\s+(?:be\s+)?(?:able to\s+)?bring(?:ing)?)(?!\s+(?:a|al|mis?|my|carro|car|nin[a-z]*|niñ[a-z]*|kids|the kids|him|her)\b)(?![a-zé])[^,.;\n]*?(?=\s+(?:pero|y|but|and)\s+(?:s[ií]|vamos|voy|somos|llegamos|llego|we|i)\b|[,.;\n]|$)/gi;
   function giros(s) {
     return s.replace(/\bno (?:voy|vamos|llego|llegamos|ire|vengo|llegare) (?:sol[oa]s?|alone)\b/g, ' voy ').replace(/no (hay|es) (ningun )?(problema|pena|clavo)|no (se|te) preocup\w+|no tenga pena|no worries|no problem/g, ' ')
       .replace(/no me (lo|la) (pierdo|perderia|voy a perder)( por nada)?|no (te |le |les |me |nos )?(voy|vamos) a (faltar|fallar)|no (falto|faltamos|faltare|faltaremos|fallo|fallamos)|sin falta|wouldn'?t miss it|can'?t wait( to \w+)?/g, ' voy ');
@@ -85,6 +87,7 @@
   }
   function gente(txt) {
     var s = limpia(txt), m, k = 0, a = 0, tot = 0;
+    s = s.replace(new RegExp('\\b(?:pero |y |but )?(?:(?:mi|my) ' + UNO + '|mis (?:papas|padres|suegros|abuelos|hijos|ninos|patojos)|my (?:parents|kids)) (?:ya )?(?:no (?:creo que )?(?:va a |van a )?(?:pued|pod|va\\b|van\\b|ira|vien|lleg|quier|asist)\\w*|(?:can\'?t|won\'?t|cannot|isn\'?t|is not)\\b(?: (?:come|make it|coming))?)', 'g'), ' ');
     s = s.replace(re('\\bya no (?:somos|vamos|seremos|llegamos) ' + N), ' ').replace(/\b\d{1,2}:\d{2}\b(?: ?[ap]\.? ?m\b\.?)?/g, ' ')
       .replace(/\b(?:pregunt\w+|avis\w+|dig[oa]|permiso|habl\w+|consult\w+)(?: (?:con|a|de|primero|antes))* (?:mis?|my) \w+/g, ' ');
     /* Lo que no son personas: horas, carros, minutos. */
@@ -102,7 +105,7 @@
     var co = re('(?:\\bsolo (?:vamos |somos |llegamos )?|o sea,? |\\bahora (?:somos )?|now it\'?s |mejor )' + N).exec(s) || /했는데.*?(\d{1,2}|한|두|세|네|다섯)\s?명/.exec(s);
     if (co && tot) { tot = n(co[1]); k = 0; } else if (co && !tot) { tot = n(co[1]); m = co; }
     /* "llego con 3": quien escribe más tres. */
-    if (!tot && !k && (m = re('\\b(?:llego|voy|ire|llegare|caigo|cuent\\w+ conmigo|coming|yo)\\b[^.,\\d]{0,14}\\b(?:con|with|y|mas) (?:mis |los |las |otr[oa]s )?' + N).exec(s))) return { a: n(m[1]) + 1, k: 0, claro: false };
+    if (!tot && !k && (m = re('\\b(?:llego|voy|ire|llegare|asistire|caigo|cuent\\w+ conmigo|coming|yo)\\b[^.,\\d]{0,14}\\b(?:con|with|y|mas) (?:mis |los |las |otr[oa]s )?' + N).exec(s))) return { a: n(m[1]) + 1, k: 0, claro: false, u: 1 };
     if (tot > 0) {
       var fin = m.index + m[0].length, c = limpia(txt).indexOf(m[0].trim());
       if (re('^[^.]{0,3} y mi ' + UNO).test(s.slice(fin))) tot++;
@@ -110,11 +113,13 @@
       if (k && k < tot) return { a: tot - k, k: k, claro: true, exp: true, partes: true, fin: fin };
       return { a: tot, k: 0, claro: true, exp: true, fin: fin, u: tot > 1 };
     }
+    /* "mi esposo y mis 3 nietos": los nietos se suman, sin suponer si son niños. */
+    var otr = re('(?:^|\\W)(?:mis |los |las |my )?' + N + ' (?:niet|sobrin|prim|herman|amig|cunad|compa|grandkid|cousin|friend|niece|nephew)').exec(s), mas = otr ? n(otr[1]) : 0;
     /* Familia nombrada: "mi esposa, los 2 nenes y yo", "yo y mis papás". */
     var fam = (s.match(new RegExp('\\b(?:mi|my) ' + UNO, 'g')) || []).length + (/\b(mis (papas|padres|suegros|abuelos)|my parents)\b/.test(s) ? 2 : 0) + (/(남편|아내|와이프|여자친구|남자친구|부부)/.test(s) ? 1 : 0);
     var vago = /\bmis (hij|nen|nin|herman|prim|patoj|ti[oa]s|sobrin)|toda la familia|la familia|todos|with the kids|가족|아이들/.test(s) && !k;
     var plural = /\b(vamos|llegamos|iremos|llegaremos|estaremos|caemos|nosotros|nos vemos|cuenten? con nosotros|conta con nosotros|confirmamos|apuntenos|anotenos|we|us)\b/.test(s);
-    return { a: 1 + fam, k: k, claro: !vago && !(plural && !fam && !k), u: fam && !k && /\b(?:mi|my) (?:herman|prim|sobrin|niet|hij|amig|son|daughter|brother|sister|friend)/.test(s) ? 1 : 0, sin: !fam && !k && !vago && !/\d/.test(s), cero: /\b(?:somos|vamos|seremos|llegamos) (?:0|cero)\b|\d[.,]\d{3}\b|\b\d{4,}\b/.test(s) };
+    return { a: 1 + fam + mas, k: k, claro: !mas && !vago && !(plural && !fam && !k), u: mas && !k ? 1 : fam && !k && /\b(?:mi|my) (?:herman|prim|sobrin|niet|hij|amig|son|daughter|brother|sister|friend)/.test(s) ? 1 : 0, sin: !fam && !k && !vago && !/\d/.test(s), cero: /\b(?:somos|vamos|seremos|llegamos) (?:0|cero)\b|\d[.,]\d{3}\b|\b\d{4,}\b/.test(s) };
   }
   /* Señales de que el número puede no ser el que parece. */
   var RIESGO = /\bpero\b(?! (?:(?:llego|llegamos|voy|vamos) )?(?:un (?:poco|poquito) )?tarde)|\bya no\b|\bmenos\b|except|\bsin (?!falta|problema|pena|clavo)|\bqued(?:a|an|aria|arian)\b|\bno (?:va|van|viene|vienen|puede|pueden|llega|llegan|ira|iran|podra|podran|quiere|quieren|se)\b|\+|\beramos\b|\baunque\b|\btal ?vez\b|\bquizas?\b|si acaso|\btambien (?:va|van|llega|llegan|viene|vienen)\b|\bdocena|\bo (?:\d|dos|tres|cuatro|cinco|seis)|\d ?[-\/] ?\d|\baparte\b|\bademas\b|\bcada\b|\bbut\b|without|except|\bplus\b|못 ?[가와]|빼고|제외|\bmas o menos\b/;
@@ -161,7 +166,7 @@
     for (i = 0; i < par.length; i += 2) {
       var c = par[i].trim(), l = llano(c);
       if (!c || /\b(?:somos|vamos|voy|vienen?|llego|llegamos|seremos|confirm\w*|gracias|personas?|adultos?|people|adults?|coming|we|i|si|no|pero|but)\b/.test(l) || new RegExp('^(?:mis?|el|la|los|las|un|una|my|\\d+)? ?(?:' + UNO + '|' + CRIO + ')\\b').test(l) || /^\d+$/.test(l)) { if (!i) return null; break; }
-      out.push(c.replace(/&/, /plates/i.test(c) ? ' and ' : ' y ').replace(/^(?:el|la|los|las|un|una|unos|unas|the|a|some) /i, '').replace(/\s+(?:para|a) (?:la|el|todos|compartir).*$/i, '').slice(0, 40).trim()); largo += (i ? par[i - 1].length : 0) + par[i].length;
+      out.push(c.replace(/&/, /plates/i.test(c) ? ' and ' : ' y ').replace(/^(?:el|la|los|las|un|una|unos|unas|the|a|some) /i, '').replace(/\s+(?:para|a) (?:la|el|todos|compartir).*$/i, '').slice(0, 60).trim()); largo += (i ? par[i - 1].length : 0) + par[i].length;
     }
     return { l: out, sale: m[0].slice(0, m[0].length - m[1].length + largo) };
   }
@@ -180,6 +185,7 @@
         if (r) { r.enlace = true; r.h = m.h || ''; if (!m.n) k = 'g' + r.ev + r.g; var v = por[k]; if (v && v.enlace && v.g !== r.g) k = 'g' + r.ev + r.g; if (!(por[k] && por[k].enlace && por[k].ts > r.ts)) pone(k, r); return; }
       }
       if (/#i=/.test(m.t)) return;
+      var nl = m.t.replace(SINLLEVAR, ' '); if (nl !== m.t) { m.o = m.o || m.t; m.t = /[\p{L}\d]/u.test(nl) ? nl.trim() : '…'; }
       var s = sentido(m.t), soloTrae = false, antes = por[k], dice = raiz.Enlace.limpio(m.o || m.t, 90);
       if (!s && traen(m.t).length && !/\?/.test(m.t)) { s = 'si'; soloTrae = true; }
       if (!s) { var gg = /\b(?:y yo|yo y|mi espos[oa]|mi marido|vamos|con mis?)\b/.test(llano(m.t)) || /\d/.test(m.t) ? gente(m.t) : {}; if (!antes && /\?\s*$/.test(m.t.trim())) preg.push((m.n ? m.n + ': ' : '') + dice); else if (!antes) pone(k, { n: raiz.Enlace.limpio(m.n, 80), r: '', a: gg.a || 1, k: gg.k || 0, t: [], dice: dice, h: m.h || '' }); return; }

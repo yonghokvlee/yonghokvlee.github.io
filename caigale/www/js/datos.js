@@ -28,7 +28,7 @@
     f.inv.forEach(function (p) { c.g[p.r].push(p); if (p.r === 'si') { if (p.u) { c.u += p.a; c.k += p.k; } else { c.a += p.a; c.k += p.k; } } else if (p.r === 'tal') c.tal += Math.max(1, p.a + p.k); });
     c.n = c.a + c.k + c.u; return c;
   }
-  function cosa(s) { s = Leer.llano(s).replace(/^\s*(?:\d+|un|una|unos|unas|el|la|los|las|mi|mis|a|some|the)\s+/, '').trim(); return /^(?:(?:las? )?aguas?|aguas? gaseosas?|gaseosas?|refrescos?|sodas?|bebidas?|drinks|soft drinks|음료수?)$/.test(s) ? 'bebidas' : s; }
+  function cosa(s) { s = Leer.llano(s).replace(/\s*[,(:].*$/, '').replace(/^\s*(?:\d+|un|una|unas|unos|dos|tres)?\s*(?:ollas?|libras?|bolsas?|cajas?|docenas?|litros?|paquetes?|platos?|bandejas?|bags?|boxes|box|pounds?|dozen|trays?|pots?) (?:de|of) /, '').replace(/^\s*(?:\d+|un|una|unos|unas|el|la|los|las|mi|mis|a|some|the)\s+/, '').trim(); return /^(?:(?:las? )?aguas?|aguas? gaseosas?|gaseosas?|refrescos?|sodas?|bebidas?|drinks|soft drinks|음료수?)$/.test(s) ? 'bebidas' : s; }
   function igual(a, b) { a = cosa(a); b = cosa(b); return a === b || a + 's' === b || b + 's' === a || a + 'es' === b || b + 'es' === a; }
   /* Lo pedido más lo que ofrecieron sin que se pidiera. */
   function cosas(f) {
@@ -61,7 +61,7 @@
     t = [[q[1], q[0]], [q[0], q[1]]].filter(function (x) { return x[0] <= 12 && x[1] <= 31; }).map(function (x) { return +new Date(a, x[0] - 1, x[1], hh, mi); }).filter(function (x) { return x < Date.now() + 864e5; });
     return t.length ? Math.max.apply(null, t) : 0;
   }
-  function vieja(f, r) { if (!f.cambio) return false; if (r.v) return r.v !== Enlace.version(f); var c = f.cambioTs, x = cuando(r.h); return !!(c && x && x + 432e5 < c || c && x && x + 6e4 < c && new Date(x).toDateString() !== new Date(c).toDateString()); }
+  function vieja(f, r) { if (!f.cambio || f.suave) return false; if (r.v) return r.v !== Enlace.version(f); var c = f.cambioTs, x = cuando(r.h); return !!(c && x && x + 432e5 < c || c && x && x + 6e4 < c && new Date(x).toDateString() !== new Date(c).toDateString()); }
   function firma(r) { return r.h ? Leer.llano(r.n0 == null ? r.n : r.n0) + '|' + r.h + '|' + r.dice : ''; }
   /* Lo que quedaría anotado. Un mensaje escrito a mano solo cambia lo que dice: si no
      habla de cuántos son o de qué trae, eso se queda como estaba. */
