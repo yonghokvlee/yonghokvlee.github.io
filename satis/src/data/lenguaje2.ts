@@ -77,7 +77,7 @@ const MAS: Record<number, Fila[]> = {
     [1, '«Mañana viajaré a Xela.» ¿En qué tiempo está el verbo?', 'Futuro', 'Pretérito', 'Presente', 'Copretérito', 'Todavía no ocurre.'],
     [1, 'En «Ella llegó», la palabra «ella» es…', 'pronombre', 'artículo', 'adjetivo', 'sustantivo', 'Reemplaza el nombre de una persona.'],
     [2, '¿Cuál es un sustantivo colectivo?', 'enjambre', 'abeja', 'miel', 'abejas', 'En singular nombra a un grupo.'],
-    [2, '¿Cuál es un sustantivo abstracto?', 'libertad', 'mesa', 'Guatemala', 'perro', 'No se puede percibir con los sentidos.'],
+    [2, '¿Cuál es un sustantivo abstracto?', 'libertad', 'mesa', 'Guatemala', 'perro', 'Es una idea: no se ve ni se toca. Guatemala, una mesa y un perro sí están en el mundo.'],
     [2, '¿Cuál oración está bien escrita, según la norma culta?', 'Se sentó detrás de mí', 'Se sentó detrás mío', 'Se sentó atrás mío', 'Se sentó detrás mía', 'Con adverbios se usa «de mí», no «mío».'],
   ],
   4: [

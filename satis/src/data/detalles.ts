@@ -98,7 +98,7 @@ export const DETALLES: Record<Materia, Record<string, string[]>> = {
     '6.4': ['x³ + 64 = (x + 4)(x² − 4x + 16). El del medio lleva el signo contrario al del primer paréntesis.', 'Los cubos que más salen: 8, 27, 64 y 125, que son 2³, 3³, 4³ y 5³.'],
     '6.1': ['Si se puede factorizar, factorizá y cancelá: (x² + 5x + 6) ÷ (x + 2) = x + 3, con x distinto de −2.'],
     '6.2': ['Una fracción no existe donde su denominador vale 0.', 'Con el mismo denominador se suman los de arriba: 2/y + 5/y = 7/y.'],
-    '7.0': ['f(g(2)): primero sacá g(2) y ese resultado metelo en f.', 'Con negativos usá paréntesis: si f(x) = x² + 1, f(−3) = (−3)² + 1 = 10.', 'Si te dan el resultado, igualá y despejá: 3x + 1 = 13 da x = 4.'],
+    '7.0': ['Dos funciones seguidas: si g(x) = x + 1 y f(x) = 3x, en f(g(2)) primero va g(2) = 2 + 1 = 3, y ese 3 entra en f: f(3) = 9.', 'Con negativos usá paréntesis: si f(x) = x² + 1, f(−3) = (−3)² + 1 = 10.', 'Si te dan el resultado, igualá y despejá: 3x + 1 = 13 da x = 4.'],
     '7.1': ['Un cuadrado nunca da negativo, por eso su rango empieza en 0.'],
     '7.2': ['Lineal: la x va a la 1, sin cuadrado, sin raíz y sin estar dividiendo. Paralelas: misma pendiente.', 'Cobro fijo más tanto por kilómetro: y = precio × km + fijo. Para saber cuándo cuestan igual dos, igualá las dos fórmulas.'],
     '7.3': ['La altura del vértice sale metiendo esa x en la función. En y = x² + 5 el vértice es (0, 5).'],

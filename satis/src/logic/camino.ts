@@ -75,7 +75,7 @@ export const FOCO = 5;
 /** `x`: el tema con el que hay que empezar, por lo que falló en el simulacro. */
 /** Un tema que ya se le dijo que venía: se cumple tal cual, sin cambiarlo por el que va antes. */
 export type Anunciado = Paso & { antes?: Paso; ya?: boolean };
-export type Foco = { m: Materia | ''; n: number; /** Lo que el inicio ya anunció, en orden: primero `x` y luego `y`. */ x?: Anunciado; y?: Anunciado; /** Temas vistos de todo un poco desde que terminó la última tanda. */ libre?: number };
+export type Foco = { m: Materia | ''; n: number; /** Lo que el inicio ya anunció, en orden: `x`, `y` y `z`. Con dos, el tercero que se veía en la lista desaparecía sin haberlo hecho. */ x?: Anunciado; y?: Anunciado; z?: Anunciado; /** Temas vistos de todo un poco desde que terminó la última tanda. */ libre?: number };
 /** Desde qué parte acertada a la primera una prueba ya no necesita tandas propias. */
 const VA_BIEN = 0.75;
 /** Cómo sigue la concentración después de un tema. Al terminar una tanda va la prueba que ubicó y todavía no ha empezado; si no hay, unos temas de todo un poco, y otra tanda de la que más le cuesta. Antes, después de cinco temas se perdía: quien dijo que le costaba Matemática no volvía a ver una semana suya, y la que ubicó después esperaba quince días. */
@@ -129,11 +129,11 @@ export function siguientes(mem: Memoria, mats: Materia[], hoy: number, cuantos =
       if (sigue && y && y.k !== 2) l.push({ m, t, s: y.s, mal: y.mal, vio: y.vio, v: 1 });
     });
   }
-  for (const [fija, v] of [[foco.x, 99], [foco.y, 98]] as const) if (fija && mats.includes(fija.m) && preguntas(clave(fija)).length) { const base = vispera || fija.ya ? undefined : baseDe(mem, fija, hechos), vistas = preguntas(clave(fija)).filter((id) => mem[id]); l.push({ ...(base ?? { m: fija.m, t: fija.t, s: fija.s }), mal: base ? 0 : vistas.filter((id) => mem[id].e).length, vio: base ? 0 : vistas.length, ...(base ? { antes: { m: fija.m, t: fija.t, s: fija.s } } : fija.antes ? { antes: fija.antes } : {}), v }); }
+  for (const [fija, v] of [[foco.x, 99], [foco.y, 98], [foco.z, 97]] as const) if (fija && mats.includes(fija.m) && preguntas(clave(fija)).length) { const base = vispera || fija.ya ? undefined : baseDe(mem, fija, hechos), vistas = preguntas(clave(fija)).filter((id) => mem[id]); l.push({ ...(base ?? { m: fija.m, t: fija.t, s: fija.s }), mal: base ? 0 : vistas.filter((id) => mem[id].e).length, vio: base ? 0 : vistas.length, ...(base ? { antes: { m: fija.m, t: fija.t, s: fija.s } } : fija.antes ? { antes: fija.antes } : {}), v }); }
   // Aun concentrada en una prueba, ninguna otra pasa muchos días sin tocarse: a los tres de empezar ya vio algo de todas, y después vuelve cada semana.
   const sola = (m: Materia) => { const d = Object.keys(hechos).filter((k) => k.startsWith(m)).map((k) => hechos[k]); return d.length ? hoy - Math.max(...d) >= CADA : hoy - primero >= ESTRENO; };
   // A días de la prueba, volver a lo que falló va antes que un tema nuevo: es lo que el inicio le aconseja.
-  const cerca = dias !== null && dias <= CERCA, va = (x: Sugerido & { v: number }) => (cerca && (x.mal || x.antes) ? 4 : x.v === 99 ? 3 : x.v === 98 ? 2.5 : sola(x.m) ? 2 : +(foco.n > 0 && x.m === foco.m));
+  const cerca = dias !== null && dias <= CERCA, va = (x: Sugerido & { v: number }) => (cerca && (x.mal || x.antes) ? 4 : x.v === 99 ? 3 : x.v === 98 ? 2.5 : x.v === 97 ? 2.2 : sola(x.m) ? 2 : +(foco.n > 0 && x.m === foco.m));
   // De la prueba que toca por turno entra un solo tema: con tres seguidos parecía que se había olvidado la que más cuesta.
   const una = new Set<Materia>(), rango = new Map(l.sort((a, b) => b.v - a.v).map((x) => { let k = va(x); if (k === 2) { if (una.has(x.m)) k = +(foco.n > 0 && x.m === foco.m); una.add(x.m); } return [x, k] as const; }));
   l.sort((a, b) => rango.get(b)! - rango.get(a)! || b.v - a.v); for (let i = l.length - 1; i > 0; i--) if (l.slice(0, i).some((x) => clave(x) === clave(l[i]))) l.splice(i, 1);

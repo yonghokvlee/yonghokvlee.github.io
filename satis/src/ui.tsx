@@ -12,7 +12,7 @@ import { junta } from './texto.ts';
 const COREANO = Platform.OS === 'web' ? ({ wordBreak: 'keep-all', overflowWrap: 'break-word' } as unknown as TextStyle) : null;
 /** Barlow no trae hangul y el teléfono lo pintaba siempre delgado: en coreano se usa la letra del sistema con su grosor real. */
 const GROSOR: Record<string, TextStyle['fontWeight']> = { [F.t]: '400', [F.m]: '600', [F.g]: '700' };
-export function T({ children, style, ...r }: { children: ReactNode; style?: StyleProp<TextStyle>; accessibilityRole?: 'header'; accessibilityLiveRegion?: 'polite'; testID?: string }) {
+export function T({ children, style, ...r }: { children: ReactNode; style?: StyleProp<TextStyle>; accessibilityRole?: 'header' | 'link'; onPress?: () => void; accessibilityLiveRegion?: 'polite'; testID?: string }) {
   const f = StyleSheet.flatten([e.t, COREANO, style]) as TextStyle, texto = typeof children === 'string' ? junta(children) : children;
   return <Text maxFontSizeMultiplier={1.4} {...r} style={idiomaActual() === 'ko' ? [f, { fontFamily: undefined, fontWeight: GROSOR[f.fontFamily ?? F.t] }] : f}>{texto}</Text>;
 }
@@ -62,7 +62,7 @@ export function Ficha({ texto, activa, onPress, testID }: { texto: string; activ
   </Pressable>;
 }
 export function Barra({ v, casi = 0, color = C.maiz, alto = 8 }: { v: number; /** Lo visto que todavía no se practicó bien: el mismo color, más claro. */ casi?: number; color?: string; alto?: number }) {
-  return <View style={{ height: alto, borderRadius: alto, backgroundColor: C.linea, overflow: 'hidden' }}>{casi > v ? <View style={{ position: 'absolute', height: alto, borderRadius: alto, opacity: 0.4, width: `${Math.max(3, Math.min(100, casi * 100))}%`, backgroundColor: color }} /> : null}<View style={{ height: alto, borderRadius: alto, width: `${Math.max(v > 0 ? 3 : 0, Math.min(100, v * 100))}%`, backgroundColor: color }} /></View>;
+  return <View style={{ height: alto, borderRadius: alto, backgroundColor: C.linea, overflow: 'hidden' }}>{casi > v ? <View style={{ position: 'absolute', height: alto, borderRadius: alto, opacity: 0.4, width: `${Math.max(1.5, Math.min(100, casi * 100))}%`, backgroundColor: color }} /> : null}<View style={{ height: alto, borderRadius: alto, width: `${Math.max(v > 0 ? 1.5 : 0, Math.min(100, v * 100))}%`, backgroundColor: color }} /></View>;
 }
 /** En el navegador, el botón de regresar sacaba de la app a media práctica. Una entrada de más en el historial lo recibe, y aquí hace lo mismo que la flecha. */
 const pila: { current: (() => void) | undefined }[] = [];

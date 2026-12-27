@@ -62,6 +62,8 @@ export function sanear(x: unknown): Datos {
   // Antes se guardaba uno solo, en `simu`.
   const viejo = o.simu as SimAbierto | undefined; if (viejo && typeof viejo === 'object') r.simus = { [viejo.m]: viejo, ...r.simus };
   r.simus = Object.fromEntries(Object.entries(r.simus).filter(([m, s]) => s && s.m === m && MATS.includes(m) && Array.isArray(s.ids) && s.ids.length && Array.isArray(s.r) && [s.semilla, s.i, s.tope, s.seg].every(Number.isFinite)));
+  // Abrió las primeras preguntas de otra prueba y cerró la app sin contestar ninguna: es como si hubiera salido con la flecha.
+  if (r.curso?.diag && !r.curso.i && r.curso.puso === undefined && Object.keys(r.mem).length) Object.assign(r, sigueEspera(r));
   return r;
 }
 export function useDatos() {

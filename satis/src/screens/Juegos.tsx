@@ -9,6 +9,7 @@ import { SUBTEMA } from '../logic/alcance.ts';
 import { conSemilla } from '../logic/azar.ts';
 import { avance, siguientes } from '../logic/camino.ts';
 import { diasPara } from '../logic/dias.ts';
+import { reloj } from '../logic/ritmo.ts';
 import { existe, simulacro } from '../logic/repaso.ts';
 import { abrir, Hoja } from '../Pregunta.tsx';
 import { sonar } from '../sonido.ts';
@@ -17,7 +18,6 @@ import { Renglon, type Tema } from './Mas.tsx';
 import { DOBLE, Falladas } from './Subida.tsx';
 import { Barra, Boton, H, Pantalla, T, useAtras } from '../ui.tsx';
 
-const reloj = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 /** Segundos que faltan, con la hora real: si la app se va al fondo, el tiempo igual corre. */
 function useReloj(seg: number, corre: boolean, fin: () => void) {
   const [q, setQ] = useState(seg), f = useRef(fin); f.current = fin;
@@ -31,7 +31,7 @@ export function Simulacro({ lugar, ver, datos, dia, salir, acabar, fin, tema, de
   const base = useMemo(() => previo?.semilla ?? Date.now() % 1e6, [m]), ids = useMemo(() => previo?.ids ?? (m ? simulacro(m, conSemilla(base), sabia) : []), [m, base]), ps = useMemo(() => ids.map((x, k) => abrir(x, base + k)), [ids, base]);
   const abierto = datos.simus[de]?.ids.every(existe) ? datos.simus[de]! : null;
   const cerrar = (sinTiempo = false) => { if (!m || nota >= 0) return; setFalta(false); setS(false); setTarde(sinTiempo); const b = ps.map((p, k) => ({ id: p.id, bien: p.op[r[k] ?? -1] === p.ok })), n = Math.round((100 * b.filter((x) => x.bien).length) / ps.length); setNota(n); lugar.current = 0; sonar('fin'); /* Las que no alcanzó a ver bajan la nota, pero no son preguntas falladas. */ fin(m, n, b.filter((_, k) => k <= tope), { ids, semilla: base, r: ps.map((_, k) => r[k] ?? null) }); };
-  const q = useReloj(seg, !!m && nota < 0, () => cerrar(true)), pasar = (k: number, y = r) => { const t = Math.max(tope, k); setI(k); setTope(t); if (m) guardar({ m, ids, semilla: base, r: ps.map((_, j) => y[j] ?? null), i: k, tope: t, seg: q }); }, pedir = () => { if (m && nota < 0 && !seguro && (tope >= 2 || r.some((x) => (x ?? null) !== null))) { pasar(i); setS(true); } else salir(); }; useAtras(falta ? () => setFalta(false) : pedir);
+  const q = useReloj(seg, !!m && nota < 0 && !seguro, () => cerrar(true)), pasar = (k: number, y = r) => { const t = Math.max(tope, k); setI(k); setTope(t); if (m) guardar({ m, ids, semilla: base, r: ps.map((_, j) => y[j] ?? null), i: k, tope: t, seg: q }); }, pedir = () => { if (m && nota < 0 && !seguro && (tope >= 2 || r.some((x) => (x ?? null) !== null))) { pasar(i); /* Mientras decide si lo deja, el tiempo se detiene. */ setSeg(q); setS(true); } else salir(); }; useAtras(falta ? () => setFalta(false) : pedir);
   // El tiempo se guarda aunque se quede pensando en la misma pregunta: antes, al salir y volver, regresaban esos segundos.
   useEffect(() => { if (m && nota < 0 && q < seg) pasar(i); }, [Math.floor(q / 5)]);
   // «Siguiente», «Saltar» y «Entregar» comparten lugar: el segundo toque de un toque doble saltaba una pregunta sin verla.
