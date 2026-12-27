@@ -98,12 +98,12 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     [
       ['Una proposición es una oración que es verdadera o falsa; preguntas, órdenes y deseos no lo son. Negarla, ¬p, es decir que no ocurre. La negación de «todos» es «alguno no», y la de «alguno» es «ninguno».', '«Cobán está en Alta Verapaz» sí lo es. «¿Qué hora es?» no. Negar «todos ganaron» es «alguno no ganó».'],
       ['Con n proposiciones hay 2ⁿ filas. p ∧ q (y): verdadera solo con V y V. p ∨ q (o): falsa solo con F y F. p → q (si…, entonces): falsa solo con V y F. p ↔ q (si y solo si): verdadera cuando valen lo mismo.', 'Con p verdadera y q falsa: p ∧ q es F, p ∨ q es V, p → q es F y p ↔ q es F.'],
-      ['∧ es «y», ∨ es «o», → es «si…, entonces» y ¬ es «no». Al negar, la «y» cambia por «o»: ¬(p ∧ q) = ¬p ∨ ¬q. Negar p → q es p ∧ ¬q. La contrapositiva, ¬q → ¬p, vale lo mismo que p → q.', '«Si llueve, me mojo» vale lo mismo que «si no me mojo, no llueve». Su negación: «llueve y no me mojo».'],
+      ['p y q son oraciones, como «llueve». ∧ es «y», ∨ es «o», → es «si…, entonces» y ¬ es «no». Al negar, la «y» cambia por «o»: ¬(p ∧ q) = ¬p ∨ ¬q. Negar p → q es p ∧ ¬q. La contrapositiva, ¬q → ¬p, vale igual que p → q.', '«Si llueve, me mojo» vale lo mismo que «si no me mojo, no llueve». Su negación: «llueve y no me mojo».'],
       ['Tautología: sale verdadera en todas las filas. Contradicción: sale falsa en todas.', '«Llueve o no llueve» es tautología. «Llueve y no llueve» es contradicción.'],
       ['Contingencia: unas filas salen verdaderas y otras falsas. Depende del caso.', '«Hoy llueve y es lunes»: algunos días sí, otros no.'],
     ],
     [
-      ['Naturales: 1, 2, 3… Enteros: agregan el 0 y los negativos. Racionales: se escriben como fracción. Irracionales: decimales que no terminan ni se repiten.', '−3 es entero y también racional (−3/1). √2 y π son irracionales.'],
+      ['Naturales: 1, 2, 3… Enteros: agregan el 0 y los negativos. Racionales: se escriben como fracción. Irracionales: decimales que no terminan ni se repiten.', '−3 es entero y también racional (−3/1). √2 y π son irracionales. √16 no: da 4 exacto.'],
       ['i es la raíz de −1, así que i² = −1. Las partes reales se suman con las reales y las imaginarias con las imaginarias.', '(5 + 2i) + (3 − 6i) = 8 − 4i. √−9 = 3i.'],
       ['Aritmética: siempre se suma lo mismo, y aₙ = a₁ + (n − 1)d. Geométrica: siempre se multiplica por lo mismo, y aₙ = a₁ · rⁿ⁻¹.', '3, 7, 11…: el décimo es 3 + 9 × 4 = 39.'],
       ['Unión (∪): lo que está en uno, en otro o en los dos. Intersección (∩): lo que está en los dos. Al sumar dos grupos, restá los repetidos.', '20 hablan inglés, 15 francés y 5 los dos: 20 + 15 − 5 = 30 personas.'],

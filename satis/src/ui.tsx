@@ -56,9 +56,9 @@ export function Pantalla({ children, titulo, salir, pie, fondo = C.hoja, cabeza,
     {pie ? <View style={{ backgroundColor: tinte, borderTopWidth: 1, borderColor: sigue ? C.linea : 'transparent', paddingHorizontal: 20, paddingTop: 12, paddingBottom: Math.max(m.bottom, 12) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 8, opacity: typeof pie === 'function' && fin === null ? 0 : 1 }]}>{typeof pie === 'function' ? pie({ cabe, fin: !!fin, bajar: () => rollo.current?.scrollTo({ y: med.y + med.ve * 0.8, animated: true }) }) : pie}</View></View> : null}
   </View>;
 }
-export function Ficha({ texto, activa, onPress, testID }: { texto: string; activa: boolean; onPress: () => void; testID?: string }) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={texto} accessibilityState={{ selected: activa }} testID={testID} onPress={onPress} style={[e.ficha, activa && { backgroundColor: C.tinta, borderColor: C.tinta }]}>
-    <T style={{ fontFamily: F.m, fontSize: 17, lineHeight: 22, color: activa ? C.nube : C.tinta }}>{texto}</T>
+export function Ficha({ texto, activa, onPress, testID, marca }: { /** Lleva un cheque o un más: parecía un botón para entrar y al tocarlo se quitaba. */ marca?: boolean; texto: string; activa: boolean; onPress: () => void; testID?: string }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={texto} accessibilityState={{ selected: activa }} testID={testID} onPress={onPress} style={[e.ficha, marca && { flexDirection: 'row', alignItems: 'center', gap: 6 }, activa && { backgroundColor: C.tinta, borderColor: C.tinta }]}>
+    {marca ? <View style={{ transform: [{ rotate: activa ? '0deg' : '45deg' }] }}><Icono d={activa ? I.si : I.x} color={activa ? C.nube : C.gris} tam={16} /></View> : null}<T style={{ fontFamily: F.m, fontSize: 17, lineHeight: 22, color: activa ? C.nube : C.tinta }}>{texto}</T>
   </Pressable>;
 }
 export function Barra({ v, casi = 0, color = C.maiz, alto = 8 }: { v: number; /** Lo visto que todavía no se practicó bien: el mismo color, más claro. */ casi?: number; color?: string; alto?: number }) {

@@ -18,7 +18,7 @@ export const MATEMATICA: Fila[][] = [
   [ // Conjuntos numéricos
     [1, '¿Cuál número es irracional?', '√2', '0.5', '−7', '3/4', 'No se puede escribir como fracción de enteros.'],
     [1, '¿Cuál número es primo?', '29', '27', '21', '39', '27 = 3·9, 21 = 3·7 y 39 = 3·13.'],
-    [2, '¿Cuánto vale i², si i es la unidad imaginaria?', '−1', '1', 'i', '0', 'Por definición, i = √−1.'],
+    [2, '¿Cuánto vale i², si i es la unidad imaginaria?', '−1', '1', 'i', '0', 'Por definición, i = √−1. Al elevarla al cuadrado, la raíz se va y queda −1.'],
     [2, '¿Cuál fracción equivale a 0.75?', '3/4', '7/5', '4/3', '5/7', '75/100 se simplifica a 3/4.'],
   ],
   [ // Razones y proporciones
