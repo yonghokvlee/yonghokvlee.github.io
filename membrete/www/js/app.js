@@ -136,7 +136,7 @@ const atrasada = d => { if (!d.env || cambio(d)) return false; if (d.tipo === 'c
 const vencio = d => { const v = d.c.val; if (!v?.n || !v.u) return false; const f = new Date((d.revF || d.fecha) + 'T12:00'); if (v.u === 'm') f.setMonth(f.getMonth() + v.n); else if (v.u === 'a') f.setFullYear(f.getFullYear() + v.n); else f.setDate(f.getDate() + v.n * (v.u === 's' ? 7 : 1)); return f < new Date(hoy() + 'T00:00'); };
 const acabada = d => d.env || d.hecho || d.listo && d.lineas.length;
 function estado(d) {
-  if (V.cob && !recibido(E.docs, d) && !acepto(d)) return h(t.aceptoPor($$(d.si, d.mon))); if (V.cob) return h(t.queda1($$(porCobrar(d), d.mon))) + (cambio(d) || atrasada(d) ? `, <span class="falta">${t.cambio}</span>` : ''); if (!d.env) return `<span class="falta">${acabada(d) ? t.borrador : t.sinTerminar}</span>`; if (cambio(d) || atrasada(d)) return `<span class="falta">${t.cambio}</span>`; if (d.tipo === 'rec') return t.recEnv;
+  if (V.cob && !recibido(E.docs, d) && !acepto(d)) return h(t.aceptoPor($$(d.si, d.mon))); if (V.cob) return h(t.queda1($$(porCobrar(d), d.mon))) + (cambio(d) || atrasada(d) ? `, <span class="falta">${t.cambio.toLowerCase()}</span>` : ''); if (!d.env) return `<span class="falta">${acabada(d) ? t.borrador : t.sinTerminar}</span>`; if (cambio(d) || atrasada(d)) return `<span class="falta">${t.cambio}</span>`; if (d.tipo === 'rec') return t.recEnv;
   const r = recibido(E.docs, d), T = totales(d).total; return !r ? (acepto(d) ? t.aceptada : vencio(d) ? `<span class="falta">${t.vencida}</span>` : t.enviada) : r > T ? `<span class="falta">${h(t.demas1($$(r - T, d.mon)))}</span>` : r === T ? t.pagada : h(t.queda1($$(T - r, d.mon)));
 }
 const cuanto = d => d.tipo === 'rec' ? d.monto || 0 : totales(d).total;
