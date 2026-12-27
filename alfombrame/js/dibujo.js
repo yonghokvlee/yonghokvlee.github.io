@@ -202,7 +202,7 @@ const Dibujo = (() => {
 
   /* el modelo ve en grueso y se come orejas y dedos: en la franja de la orilla decide también el color,
      según se parezca más a la figura o al fondo */
-  function afinar(M, P, an, al) {
+  function afinar(M, P, an, al, grueso) {
     const n = an * al, D = new Float32Array(n); for (let i = 0; i < n; i++) D[i] = M[i] > 0.5 ? 1 : 0;
     const B = caja(D, an, al, 20), si = [], no = [];
     for (let i = 0; i < n; i++) { if (M[i] > 0.93) si.push(i); else if (M[i] < 0.07 && B[i] > 0) no.push(i); }
@@ -210,7 +210,7 @@ const Dibujo = (() => {
     const F = agrupar(P, si, 7), G = agrupar(P, no, 7), cerca = (A, i) => { let m = 1e9; for (const c of A.C) m = Math.min(m, A.d2(i, c)); return m + 0.0012; };
     for (let i = 0; i < n; i++) {
       if (B[i] <= 0.02 || B[i] >= 0.995) continue;
-      const p = Math.min(0.985, Math.max(0.015, M[i])), g = Math.log(cerca(G, i) / cerca(F, i));
+      const p = Math.min(0.985, Math.max(grueso ? 0.09 : 0.015, M[i])), g = Math.log(cerca(G, i) / cerca(F, i));
       M[i] = 1 / (1 + Math.exp(-Math.log(p / (1 - p)) - 1.4 * Math.max(M[i] > 0.93 ? -1.6 : -3, Math.min(3, g))));
     }
   }
@@ -255,7 +255,7 @@ const Dibujo = (() => {
     /* si el recorte no está claro, mejor usar la foto entera */
     const claro = cosa ? false : gente === undefined ? hay > 0.1 * n && duda < 0.42 * hay : gente;
     const persona = fondoLiso === undefined ? claro || !!cosa : fondoLiso && hay > 0.02 * n;
-    if (persona) afinar(M, P, an, al);
+    if (persona) afinar(M, P, an, al, !!cosa);
     const Ms = persona ? alisar(M, P[0], an, al, 8, 0.002) : null;
     if (persona) sinPedazos(Ms, an, al);
 
@@ -299,7 +299,7 @@ const Dibujo = (() => {
     /* un paisaje de día nublado quedaría gris: sus colores se avivan. Una foto en blanco y negro se queda como es */
     if (!claro) {
       const cs = Float32Array.from(dentro.filter((_, j) => j % 11 === 0), i => Math.hypot(P[1][i], P[2][i])).sort(), alto = cs[cs.length * 0.85 | 0];
-      if (alto > 0.025) { const f = Math.min(cosa ? 1.4 : 1.8, Math.max(1, 0.085 / alto)); for (const i of dentro) { /* lo negro sigue negro */ const q = 1 + (f - 1) * Math.min(1, Math.max(0, (L[i] - 0.2) / 0.3)); P[1][i] *= q; P[2][i] *= q; } }
+      if (alto > 0.025) { const f = Math.min(cosa ? 1.2 : 1.8, Math.max(1, 0.085 / alto)); for (const i of dentro) { /* lo negro sigue negro */ const q = 1 + (f - 1) * Math.min(1, Math.max(0, (L[i] - 0.2) / 0.3)); P[1][i] *= q; P[2][i] *= q; } }
     }
     P[0] = L;
     const k = fondo ? TONOS : TONOS + 1, arriba = [];
@@ -319,7 +319,7 @@ const Dibujo = (() => {
     for (const i of dentro) { let b = 0, q2 = 1e9; for (let q = 0; q < k; q++) { const v = d2(i, C[q]); if (v < q2) { q2 = v; b = q; } } clase[i] = b; }
     if (fondo) for (const i of fuera) clase[i] = 255;
     const area = C.map((_, q) => { let s = 0; for (let i = 0; i < n; i++) if (clase[i] === q) s++; return s / dentro.length; });
-    return { an, al, clase, C, area, persona, claro, fondo, pelo: !!cosa && persona, hueco: sobra && !persona ? [Math.max(0, x0) / an, Math.min(an, x1) / an, Math.max(0, y0) / al, Math.min(al, y1) / al] : null };
+    return { an, al, clase, C, area, persona, claro, fondo, pelo: !!cosa && (persona || cosa.cortada), hueco: sobra && !persona ? [Math.max(0, x0) / an, Math.min(an, x1) / an, Math.max(0, y0) / al, Math.min(al, y1) / al] : null };
   }
 
   /* color de la foto → color de aserrín teñido */
@@ -329,7 +329,7 @@ const Dibujo = (() => {
     const c0 = Math.hypot(a, b), g0 = Math.atan2(b, a) * 180 / Math.PI;
     if (c0 < 0.1 && g0 > -50 && g0 < 52 && L > (gente ? 0.2 : 0.3)) { const m = Math.min(1, Math.max(0, (c0 - (gente ? 0.016 : 0.036)) / 0.016)), q = 58 * Math.PI / 180, v = Math.max(c0, 0.05); a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b); }
     /* la piel morena y el pelo café claro traen muy poco color y quedarían grises: se les da su café */
-    if ((gente || pelo) && c0 > 0.009 && c0 < 0.05 && g0 > 14 && g0 < 80 && L > 0.24 && L < (gente ? 0.56 : 0.86)) {
+    if ((gente || pelo) && c0 > 0.009 && c0 < 0.05 && g0 > 14 && g0 < 80 && L > 0.24 && L < (gente ? 0.56 : 0.74)) {
       const m = Math.min(1, (c0 - 0.009) / 0.006), v = Math.max(c0, gente ? 0.039 : Math.min(0.055, c0 * 2.1)), q = (g0 + (55 - g0) * 0.6) * Math.PI / 180; a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b);
     }
     const c = Math.hypot(a, b), f = c < 0.012 ? 1 : gente ? Math.min(1.7, Math.max(1, 0.15 / c)) : 1 + Math.min(1, Math.max(0, (c - 0.02) / 0.03)) * (Math.min(1.7, Math.max(1, 0.15 / c)) - 1);

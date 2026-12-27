@@ -20,7 +20,7 @@
   /* si había un mensaje de la foto anterior, queda a un toque */
   function ideas() {
     $('ideas').classList.toggle('mas', !!est.antes); $('ideas').scrollLeft = 0;
-    $('ideas').replaceChildren(...[...(est.antes ? [est.antes] : []), ...T('ideas')].map(t => { const b = document.createElement('button'); const l = [...t]; b.textContent = l.length > 20 ? l.slice(0, 19).join('').trim() + '…' : t; b.onclick = () => { $('nombre').value = t; cambiaTexto(); }; return b; }));
+    $('ideas').replaceChildren(...[...(est.antes ? [est.antes] : []), ...T('ideas')].map(t => { const b = document.createElement('button'); const l = [...t]; b.textContent = l.length > 16 ? l.slice(0, 15).join('').trim() + '…' : t; b.onclick = () => { $('nombre').value = t; cambiaTexto(); }; return b; }));
   }
   $('idiomas').onclick = e => { const i = e.target.dataset.i; if (i) { idioma = i; memoria.pon('idioma', i); traducir(); } };
   let quita; function avisar(t) { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(quita); quita = setTimeout(() => { $('aviso').hidden = true; }, 4500); }
@@ -125,7 +125,7 @@
     if (u) { est.elegido = u.elegido; $('nombre').value = est.texto = u.texto; est.antes = est.antes || u.antes; ideas(); } else if (est.hecho) { if (est.texto) est.antes = est.texto; $('nombre').value = est.texto = ''; ideas(); } est.hecho = !!(u && u.hecho); contar();
     est.foto = c; est.movido = !!u; est.liso = u ? u.liso : undefined; est.ejemplo = false; est.combo = u ? u.combo : est.elegido || null; est.cosa = u ? u.cosa : Objetos.buscar(c); const solo = est.cosa && est.cosa.solo; if (!u && est.cosa) est.liso = solo;
     const a = !u && !est.cosa && Dibujo.acuerdo(c, Objetos.gente(c)), duda = a && a.s > 0.02 && a.sobra > 0.45; if (duda) est.liso = false;
-    est.corte = u ? u.corte : Dibujo.encuadre(c, solo ? est.cosa : null, est.cosa || duda);
+    est.corte = u ? u.corte : Dibujo.encuadre(c, solo || (est.cosa && est.cosa.cortada) ? est.cosa : null, est.cosa || duda);
     /* mucha gente en una foto acostada: que salgan todos */
     if (duda && a.sobra < 0.8 && c.width > c.height * 0.85) { const al = c.width * 1.25; est.corte = { an: c.width, al, x: 0, y: (c.height - al) / 2 }; } est.lect = Dibujo.leer(c, est.corte, est.liso, { gente: u ? u.gente : undefined, cosa: est.cosa }); est.gente = est.lect.claro; rotulo(); if (est.liso === undefined) est.liso = est.lect.persona;
     await tender(); if (u && u.vale) { const v = await almacen.lee('video'); if (v && v.sello === u.vale) { est.video = new Blob([v.datos], { type: v.tipo }); est.sello = v.sello; listo(); } }
@@ -165,12 +165,15 @@
   /* alejando del todo entra la foto completa, con el color de la alfombra alrededor */
   const maxAl = () => Math.max(est.foto.height, est.foto.width * 1.25), minAl = () => Math.min(est.foto.height, est.foto.width * 1.25) * 0.16;
   /* con fondo liso la figura se puede poner donde sea; con la foto completa, el marco no se sale */
-  const dentroDe = (v, marco, total) => $('liso').checked ? Math.min(total - marco * 0.3, Math.max(-marco * 0.7, v)) : (marco > total ? (total - marco) / 2 : Math.min(total - marco, Math.max(0, v)));
+  const dentroDe = (v, marco, total) => $('liso').checked ? Math.min(total - marco * 0.5, Math.max(-marco * 0.5, v)) : (marco > total ? (total - marco) / 2 : Math.min(total - marco, Math.max(0, v)));
   function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = dentroDe(k.x, k.an, est.foto.width); k.y = dentroDe(k.y, k.al, est.foto.height); }
   function pintaMarco() { fija(); rg.fillStyle = Dibujo.COMBOS[est.auto][0]; rg.fillRect(0, 0, 640, 800); rg.drawImage(est.foto, k.x, k.y, k.an, k.al, 0, 0, 640, 800); $('zoom').value = 1 - Math.log(k.al / minAl()) / Math.log(maxAl() / minAl()); clearTimeout(pausa); pausa = setTimeout(previa, 450); }
   /* el centro elegido se recuerda: alejar y volver a acercar regresa al mismo lugar */
-  let centro = null, movido = false, tocado = false; const centrar = () => { centro = [k.x + k.an / 2, k.y + k.al / 2]; };
-  function acerca(al) { movido = tocado = true; k.al = Math.min(maxAl(), Math.max(minAl(), al)); k.an = k.al * 0.8; k.x = centro[0] - k.an / 2; k.y = centro[1] - k.al / 2; pintaMarco(); }
+  let centro = null, movido = false, tocado = false; const centrar = () => { centro = [k.x + k.an / 2, k.y + k.al / 2, k.al]; };
+  function acerca(al) { movido = tocado = true; k.al = Math.min(maxAl(), Math.max(minAl(), al)); k.an = k.al * 0.8; 
+    /* al alejar, la foto vuelve poco a poco al centro */
+    const q = Math.min(1, Math.max(0, (k.al - centro[2]) / Math.max(1, maxAl() - centro[2])));
+    k.x = centro[0] + (est.foto.width / 2 - centro[0]) * q - k.an / 2; k.y = centro[1] + (est.foto.height / 2 - centro[1]) * q - k.al / 2; pintaMarco(); }
   $('encuadrar').onclick = () => { k = { ...est.corte }; movido = est.movido; tocado = false; centrar(); $('liso').checked = est.lect.persona; $('llaveFondo').style.visibility = est.gente || est.cosa ? '' : 'hidden'; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
   $('zoom').oninput = e => acerca(minAl() * (maxAl() / minAl()) ** (1 - e.target.value));
   const dedos = new Map();

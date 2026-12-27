@@ -126,8 +126,10 @@ const Objetos = (() => {
     let s = 0, k = 0; for (const v of m) if (v > 0) { s += v; k++; } if (s / k < 2.3) return null;
     /* si alguien posa junto al carro, recortar sólo el carro lo borraría */
     /* un carro chico casi siempre es parte de la foto de una casa o una calle: se ofrece recortarlo, pero no se hace solo */
-    const conGente = uno.ruedas >= uno.cosas / 2 && uno.gente > 0.0035, solo = !conGente && d.lleno > 0.44 && (uno.ruedas < uno.cosas / 2 || uno.cosas > 0.12);
-    return { solo, marco: r, m, caja: { x: r.x + d[0] / 33 * r.an, y: r.y + d[1] / 33 * r.al, an: (d[2] - d[0] + 1) / 33 * r.an, al: (d[3] - d[1] + 1) / 33 * r.al } };
+    const conGente = uno.ruedas >= uno.cosas / 2 && uno.gente > 0.0035, 
+      /* si la foto le corta la cabeza o dos lados, sin el fondo se vería cortado a regla */
+      toca = (d[0] / 33 * r.an + r.x < W * 0.02) + ((d[2] + 1) / 33 * r.an + r.x > W * 0.98) + 2 * (d[1] / 33 * r.al + r.y < H * 0.02), solo = !conGente && toca < 2 && d.lleno > 0.44 && (uno.ruedas < uno.cosas / 2 || uno.cosas > 0.12);
+    return { solo, cortada: toca > 1 && uno.ruedas < uno.cosas / 2, marco: r, m, caja: { x: r.x + d[0] / 33 * r.an, y: r.y + d[1] / 33 * r.al, an: (d[2] - d[0] + 1) / 33 * r.an, al: (d[3] - d[1] + 1) / 33 * r.al } };
   }
   /* la mancha más grande; las demás se borran si son chicas */
   function cajaDe(m) {
