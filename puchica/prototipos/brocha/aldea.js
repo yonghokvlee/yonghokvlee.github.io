@@ -63,5 +63,5 @@ function pintaCuento(alto) {
   for (let k = 0; k < 3; k++) { g.fillStyle = k === i ? '#FFC61A' : 'rgba(255,246,224,.6)'; g.beginPath(); g.arc(174 + k * 22, alto - 40, k === i ? 7 : 5, 0, 7); g.fill(); }
   g.font = `17px ${TX}`; const a = g.measureText(tr('salta')).width; caja(393 - a - 44, 16, a + 30, 42, 21, 'rgba(61,10,18,.8)'); tx(tr('salta'), 393 - a / 2 - 29, 38, 17, '#FFF6E0', TX);
 }
-const sigueCuento = (dt) => { if (cuento.para) return; cuento.t += dt; if (cuento.t > [3.4, 2.8, 2.6][cuento.i]) cambia(() => cuento && avanza()); };
+const sigueCuento = (dt) => { if (cuento.para) return; cuento.t += dt; if (cuento.t > [4.2, 2.8, 2.6][cuento.i]) cambia(() => cuento && avanza()); };
 const avanza = (todo) => { cuento.i++; cuento.t = 0; if (todo || cuento.i > 2) { cuento = null; G.cuento = 1; guarda(); dedo = false; dedos.clear(); sale(); suena('bocina', 1.1, 0.6); } else suena('cabal', 1 + cuento.i * 0.12, 0.5); };
