@@ -123,3 +123,4 @@ button.pregunta{display:flex;align-items:center;justify-content:center;gap:8px}b
 .una[open]>summary svg{transform:rotate(180deg)}.total small[data-a]{text-decoration:underline;text-underline-offset:3px;cursor:pointer}.veredicto:empty{display:none}
 .modos{gap:clamp(12px,5vw,22px);overflow-x:auto;scrollbar-width:none}.modos::-webkit-scrollbar{display:none}.modos button{flex:none}
 .zoom.mas img{width:170%}
+.todav{padding:16px 20px 0}.pto{font-style:normal}.parb{display:flex;gap:10px}.parb .pri{flex:1.6;width:auto;padding:0 10px}.parb .sec{flex:1}.pre>b{overflow-wrap:anywhere}
