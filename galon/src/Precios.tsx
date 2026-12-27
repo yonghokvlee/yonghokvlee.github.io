@@ -14,7 +14,7 @@ const Rotulo = ({ valor, texto, id }: { valor: number; texto: string; id: string
   <T testID={`${id}-precio`} accessibilityLabel={q(valor)} maxFontSizeMultiplier={1} style={s.moneda}>Q<T maxFontSizeMultiplier={1} style={s.numero}>{valor.toFixed(2)}</T></T>
   <T testID={`${id}-fecha`} style={s.rotulo}>{texto}</T>
 </View>;
-/** El promedio de cada semana. Con servicio completo solo se enseña cuánto subió o bajó, y el precio de una semana sale al tocarla, diciendo que es de autoservicio: un número suelto se confundía con el de la persona. El dedo, o las flechas del lector de pantalla, pasan de una semana a otra. */
+/** El promedio de cada semana. Con servicio completo un título dice que es del autoservicio y no hay número grande: al lado del propio, se tomaban por el mismo precio. El dedo, o las flechas del lector de pantalla, pasan de una semana a otra. */
 function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
   const AL = Math.max(180, Math.min(330, useWindowDimensions().height - (p.servicio === 'c' ? 570 : 490))), [largo, setLargo] = useState(0), [sel, setSel] = useState<number | null>(null), an = Math.min(520, useWindowDimensions().width) - M * 2, der = an - 34;
   const todo = serie(d, p.dep, p.comb), fin = Date.parse(todo.at(-1)!.f), l = todo.filter((x) => fin - Date.parse(x.f) <= (largo ? 366 : 92) * 864e5);
@@ -37,7 +37,7 @@ function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
         <Path d={tramo(true)} stroke={C.ambar} strokeWidth={2.5} strokeDasharray="2 4" fill="none" /><Path d={tramo(false)} stroke={C.ambar} strokeWidth={2.5} strokeLinecap="round" fill="none" />
         <Line x1={x(a.f)} x2={x(a.f)} y1={ARRIBA} y2={AL - ABAJO} stroke={C.blanco} strokeWidth={1} /><Circle cx={x(a.f)} cy={y(a.v)} r={6} fill={C.ambar} stroke={C.noche} strokeWidth={2} />
       </Svg>
-      {p.servicio === 'a' && lineas.map((v) => <T key={v} maxFontSizeMultiplier={1} style={[s.eje, { position: 'absolute', right: 0, top: y(v) - 9 }]}>{Number.isInteger(v) ? `Q${v}` : `Q${v.toFixed(1)}`}</T>)}
+      {lineas.map((v) => <T key={v} maxFontSizeMultiplier={1} style={[s.eje, { position: 'absolute', right: 0, top: y(v) - 9 }]}>{Number.isInteger(v) ? `Q${v}` : `Q${v.toFixed(1)}`}</T>)}
       <View style={[s.meses, { width: der }]}>{[l[0], l[l.length >> 1], hoy].map((o, k) => <T key={k} maxFontSizeMultiplier={1} style={s.eje}>{corta(o.f)}</T>)}</View></View>
     </View>
     <Opciones oscuro activa={largo} elegir={setLargo} lista={t.periodo.map((texto, k) => ({ k, id: `periodo-${k}`, texto }))} />
@@ -52,7 +52,7 @@ export function Precios({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; c
   return <View testID="precios" style={{ flexGrow: 1 }}>
     <View style={s.pantalla}>
       <Opciones<Comb> oscuro activa={p.comb} elegir={(comb) => cambiar({ comb })} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
-      {p.servicio === 'c' && <View testID="en-completo"><Rotulo id="completo" valor={co.techo} texto={t.enCompleto(fecha(co.fecha, p.idioma))} /><T style={s.linea}>{t.soloAuto}</T></View>}
+      {p.servicio === 'c' && <View testID="en-completo" style={{ paddingTop: 10 }}><T accessibilityRole="header" style={s.fuerte}>{t.soloAuto}</T><T style={s.linea}>{t.enCompleto(q(co.techo), fecha(co.fecha, p.idioma))}</T></View>}
       <Grafica d={d} p={p} t={t} />
     </View>
     {h && <View style={[s.bloque, s.raya]}><T testID="suele">{t.suele(h.de10, h.veces, h.va === 'sube')}</T></View>}

@@ -25,7 +25,7 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
   // Las independientes que la app recomienda en la capital no están entre las marcas de siempre
   const sueltas = p.dep === 'Guatemala' ? estaciones(d, p.comb, p.servicio, Date.now()).filter((e) => e[0] === 'Independiente').slice(0, 2).map((e) => e[1].replace(/^Gasolinera /, '')).filter((x, i, l) => !conocidas.includes(x) && l.indexOf(x) === i) : [];
   // Quien echa lo mismo cada día lo repite con un toque. Va al final, y las gasolineras en orden alfabético, para que ningún botón cambie de lugar
-  const ultima = cargas.lista.find((x) => x.gal > 0 && x.id !== nota?.id), montos = [...new Set([50, 100, 200, ...(ultima ? [pagado(ultima)] : [])])], enQ = (x: number) => (Number.isInteger(x) ? `Q${x}` : plata(x));
+  const ultima = cargas.lista.find((x) => x.gal > 0 && x.id !== nota?.id), montos = [...new Set([...(p.tanque <= 5 ? [20, 30, 50] : [50, 100, 200]), ...(ultima ? [pagado(ultima)] : [])])], enQ = (x: number) => (Number.isInteger(x) ? `Q${x}` : plata(x));
   // En la capital «Tus gasolineras» queda debajo de la lista oficial; lo recién guardado se ve antes en las notas
   const aHoy = p.dep !== 'Guatemala', limpiar = () => { setN(''); setCierto(false); setNota(null); setSitio(''); setMonto(''); setEcho(''); };
   // Cambiar de combustible y regresar no debe dejar el mismo precio anotado dos veces

@@ -64,7 +64,7 @@ const s = StyleSheet.create({
   cuerpo: { flexGrow: 1, width: '100%', maxWidth: 520, alignSelf: 'center' },
   cabeza: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: M },
   lugar: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48 },
-  mun: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 25, flexShrink: 1 },
+  mun: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 25, flexShrink: 1, paddingVertical: 6 },
   idioma: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'flex-end' },
   idiomaT: { fontSize: 17, lineHeight: 22, textDecorationLine: 'underline' },
   pie: { minHeight: 44, justifyContent: 'center', paddingHorizontal: M, paddingVertical: 10, borderTopWidth: 1, borderColor: C.linea },

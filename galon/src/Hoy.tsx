@@ -74,7 +74,7 @@ function Capital({ d, p, t, l, lista, ahorro, an, cambiar, rodar }: { rodar: (y:
   const [abierto, setAbierto] = useState<Record<string, boolean>>({}), [yo, setYo] = useState<Aqui | null>(null), [busca, setBusca] = useState<'' | 'si' | 'no'>(''), [lejos, setLejos] = useState<{ dep: string; mun: string } | null>(null);
   // Quien viene de otro departamento compara con lo que paga allá
   const usual = veredicto(d, p, p.comb, p.servicio, 30).techo, ahorra = ahorro >= minimo(p.tanque);
-  const tratan = p.servicio === 'a' ? atiendenIgual(d, l, p.comb, Date.now()) : [], solas = lista.filter((e) => !tratan.some((x) => x[1] === e[1] && x[2] === e[2])), union = [...tratan, ...solas], area = union.some((e) => e[7] === p.area) ? p.area : '';
+  const tratan = p.servicio === 'a' ? atiendenIgual(d, l, p.comb, Date.now()) : [], solas = lista.filter((e) => !tratan.some((x) => x[2] === e[2] && x[3] === e[3])), union = [...tratan, ...solas], area = union.some((e) => e[7] === p.area) ? p.area : '';
   const grupos = [tratan, solas].map((g, i) => ({ trato: !i, ...(yo ? convienen(g, p.comb, yo, usual, p.tanque, rindeDe(p), minimo(p.tanque)) : { vale: false, orden: g.map((e) => ({ e, km: null, neto: null })) }) })).filter((g) => g.orden.length);
   // Al mismo precio, que lo atiendan a uno vale un par de kilómetros más
   const [uno, otro] = grupos, gana = !yo ? null : otro && !uno.vale && (otro.vale || (otro.orden[0].km ?? 1e9) + CORTESIA < (uno.orden[0].km ?? 1e9)) ? otro : uno, mejor = gana?.orden[0];

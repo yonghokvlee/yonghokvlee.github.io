@@ -6,26 +6,26 @@ import { fecha, numero, plata, q, veredicto, type Comb, type Datos } from './log
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
-const Campo = ({ id, rotulo, antes, despues, valor, poner }: { id: string; rotulo: string; antes?: string; despues?: string; valor: string; poner: (x: string) => void }) => { const caja = useRef<TextInputInstance>(null); return <Pressable accessible={false} tabIndex={-1} onPress={() => caja.current?.focus()} style={s.campo}>
+const Campo = ({ id, rotulo, antes, despues, valor, poner, alSalir }: { alSalir?: () => void;  id: string; rotulo: string; antes?: string; despues?: string; valor: string; poner: (x: string) => void }) => { const caja = useRef<TextInputInstance>(null); return <Pressable accessible={false} tabIndex={-1} onPress={() => caja.current?.focus()} style={s.campo}>
   <T style={{ flex: 1 }}>{rotulo}</T>
   <View style={s.caja}>{antes && <T style={s.unidad}>{antes}</T>}
-  <TextInput ref={caja} testID={id} value={valor} onChangeText={(x) => poner(limpio(x))} keyboardType="decimal-pad" selectTextOnFocus maxLength={12} maxFontSizeMultiplier={1.2} accessibilityLabel={[rotulo, antes, despues].filter(Boolean).join(' ')} style={s.entrada} /></View>{despues && <T style={s.unidad}>{despues}</T>}
+  <TextInput ref={caja} testID={id} value={valor} onChangeText={(x) => poner(limpio(x))} keyboardType="decimal-pad" onBlur={alSalir} selectTextOnFocus maxLength={12} maxFontSizeMultiplier={1.2} accessibilityLabel={[rotulo, antes, despues].filter(Boolean).join(' ')} style={s.entrada} /></View>{despues && <T style={s.unidad}>{despues}</T>}
 </Pressable>; };
 // Las notas no se quitan al escribir: el campo de abajo se movía justo cuando la persona iba a tocarlo
 const miles = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export function Calcular({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void }) {
   const { dinero, km } = p, [rinde, setRinde] = useState(String(rindeDe(p)));
-  const v = veredicto(d, p, p.comb, p.servicio, 30), de = [v.fecha, p.dep, p.mun, p.comb, p.servicio].join('/'), propio = p.propio?.de === de ? p.propio.x : null, texto = propio ?? v.techo.toFixed(2), precio = galonDe(texto), r = numero(rinde), gal = precio ? montoDe(dinero) / precio : 0, viaje = r ? numero(km) / r : 0;
+  const v = veredicto(d, p, p.comb, p.servicio, 30), de = [v.fecha, p.dep, p.mun, p.comb, p.servicio].join('/'), propio = p.propio?.de === de ? p.propio.x : null, texto = propio ?? v.techo.toFixed(2), precio = galonDe(texto), rn = numero(rinde), r = rn >= 1 && rn <= 400 ? rn : 0, gal = precio ? montoDe(dinero) / precio : 0, viaje = r ? numero(km) / r : 0;
   // El precio escrito se queda mientras valga la comparación: con otro informe, lugar o combustible vuelve lo usual
   const poner = (x: string) => cambiar({ propio: { x, de } });
   // El aviso va debajo del campo que hay que corregir
   const falta = (id: string, texto = t.falta) => <T testID={`falta-${id}`} accessibilityLiveRegion="polite" style={s.falta}>{texto}</T>;
   return <View testID="calcular" style={s.todo}>
     <Opciones<Comb> activa={p.comb} elegir={(comb) => { cambiar({ comb }); }} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
-    <Campo id="calc-precio" rotulo={`${t.conPrecio}, ${(p.servicio === 'c' ? t.completo : t.auto).toLowerCase()}`} antes="Q" valor={texto} poner={poner} />
+    <Campo id="calc-precio" rotulo={`${t.conPrecio}, ${(p.servicio === 'c' ? t.completo : t.auto).toLowerCase()}`} antes="Q" valor={texto} poner={poner} alSalir={() => { if (propio !== null && precio && /^\d{4}$/.test(propio)) poner(precio.toFixed(2)); }} />
     {!precio ? falta('calc-precio', t.precioMal) : <T testID="calc-fecha" style={s.gris}>{propio === null ? t.calcFecha(fecha(v.fecha, p.idioma)) : t.loUsual(q(v.techo))}</T>}
     <Campo id="calc-rinde" rotulo={t.rinde} despues={t.porGal} valor={rinde} poner={(x) => { setRinde(x); const n = numero(x); if (n >= 1 && n <= 400) cambiar({ rinde: n }); }} />
-    {!r ? falta('calc-rinde') : <T aria-hidden={!!p.rinde} style={[s.gris, !!p.rinde && { opacity: 0 }]}>{t.rindeNota}</T>}
+    {!r ? falta('calc-rinde', t.rindeMal) : <T aria-hidden={!!p.rinde} style={[s.gris, !!p.rinde && { opacity: 0 }]}>{t.rindeNota}</T>}
     <T accessibilityRole="header" style={s.titulo}>{t.alcanza}</T>
     <Campo id="calc-dinero" rotulo={t.dinero} antes="Q" valor={dinero} poner={(x) => cambiar({ dinero: x })} />
     {!montoDe(dinero) && falta('calc-dinero', t.montoMal)}

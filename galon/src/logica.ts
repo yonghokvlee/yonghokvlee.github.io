@@ -78,10 +78,10 @@ export function semana(d: Datos, dep: string, c: Comb): Semana {
 /** Un precio anotado por la persona. `justo` es lo usual de ese día, para saber si era caro (0 si no había dato vigente); `gal` es 0 cuando solo vio el precio, sin echar; `est` va vacío si la guardó sin decir cuál. */
 export type Carga = { id: number; f: string; comb: Comb; mun: string; dep?: string; precio: number; gal: number; justo: number; est?: string; serv?: Servicio };
 export const pagado = (x: Carga) => r2(x.precio * x.gal);
-/** Lo gastado en el mes de `hoy` (AAAA-MM-DD) y cuánto fue contra la referencia. */
+/** Los galones se suman ya redondeados, para que cuadren con los que se ven en cada nota. Lo gastado en el mes de `hoy` (AAAA-MM-DD) y cuánto fue contra la referencia. */
 export function resumen(l: Carga[], hoy: string) {
   const m = l.filter((x) => x.gal > 0 && x.f.slice(0, 7) === hoy.slice(0, 7));
-  return { n: m.length, total: r2(m.reduce((a, x) => a + pagado(x), 0)), gal: r2(m.reduce((a, x) => a + x.gal, 0)), dif: r2(m.reduce((a, x) => a + (x.justo ? (x.precio - x.justo) * x.gal : 0), 0)), comparadas: m.filter((x) => x.justo).length };
+  return { n: m.length, total: r2(m.reduce((a, x) => a + pagado(x), 0)), gal: r2(m.reduce((a, x) => a + r2(x.gal), 0)), dif: r2(m.reduce((a, x) => a + (x.justo ? (x.precio - x.justo) * x.gal : 0), 0)), comparadas: m.filter((x) => x.justo).length };
 }
 /** Lee 45.50, 45,50, 1,000, 1,234.50 y 1.234,50. Con tres cifras después del signo son miles; con una o dos, centavos; con más, es un dedazo. Lo que no es número cuenta como cero, y lo negativo también. */
 export function numero(x: string): number {
