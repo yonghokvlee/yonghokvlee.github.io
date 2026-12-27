@@ -213,6 +213,8 @@ test('buscar encuentra por tema, lugar o zona, sin tildes y en los tres idiomas'
   const p = { edad: 2, edades: [2, 6], zona: 'Zona 6', gratis: true, siesta: null }, ids = (x: string, i: 'es' | 'en' | 'ko' = 'es') => buscar(agenda.eventos, x, p, i, '2027-01-09', 570).map((y) => y.plan.evento.id);
   for (const [x, i] of [['trenes', 'es'], ['Tren', 'es'], ['train', 'en'], ['기차', 'ko']] as const) assert.ok(ids(x, i).includes('pradera-trencito') && ids(x, i).includes('ferrocarril'), x);
   assert.ok(ids('cayala').length > 0 && ids('petén').length > 0 && ids('xetulul').includes('xetulul'));
+  assert.ok(ids('nadar').length > 0 && !ids('nadar').includes('vistares-construccion')); assert.ok(ids('bajo techo').includes('ferrocarril') && ids('lluvia').length === ids('bajo techo').length);
+  const sab = buscar(agenda.eventos, 'animales', p, 'es', '2027-01-24', 600, '2027-01-30'); assert.equal(sab[0].fecha, '2027-01-30'); assert.equal(sab.find((x) => x.plan.evento.id === 'zoo-aurora')!.fecha, '2027-01-30');
   assert.deepEqual(ids('   '), []); assert.deepEqual(ids('zzzz'), []);
   assert.equal(parecido(agenda.eventos[0], 'de la', 'es'), 0);
 });

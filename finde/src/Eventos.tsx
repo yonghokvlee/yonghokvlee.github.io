@@ -22,7 +22,7 @@ export const LISTA: Lista = { dia: null, centros: false, hasta: TANDA, antes: fa
 export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambiar, tarjeta, estado, alCambiar, i, t }: {
   /** Toda la agenda, también lo que queda lejos: solo para buscar. */ todo: Evento[]; eventos: Evento[]; lista: Agendado[]; /** Desde cuándo no llega una agenda nueva; null si está al día. */ vieja: string | null; hoy: string; ahora: number; prefs: Prefs; cambiar: (p: Partial<Prefs>) => void; tarjeta: (p: Plan, fecha: string, o?: Opciones) => ReactNode; estado: Lista; alCambiar: (x: Partial<Lista>) => void; i: Idioma; t: Textos;
 }) {
-  const [abierto, setAbierto] = useState(''), [texto, setTexto] = useState(''), [escribe, setEscribe] = useState(false), busca = texto.trim(), hallados = busca ? buscar(vieja ? todo.filter((e) => e.fijo) : todo, busca, prefs, i, hoy, ahora) : [], { centros, hasta, antes } = estado, elegido = estado.dia && estado.dia >= hoy ? estado.dia : null;
+  const [abierto, setAbierto] = useState(''), [texto, setTexto] = useState(''), [escribe, setEscribe] = useState(false), busca = texto.trim(), { centros, hasta, antes } = estado, elegido = estado.dia && estado.dia >= hoy ? estado.dia : null, hallados = busca ? buscar(vieja ? todo.filter((e) => e.fijo) : todo, busca, prefs, i, hoy, ahora, elegido) : [];
   const paraEllos = (e: Evento) => sirve(e, prefs);
   const mayores = lista.filter((x) => !paraEllos(x.plan.evento)), cortos = lista.filter((x) => paraEllos(x.plan.evento) && (!x.largo || x.fecha === hoy)), largos = lista.filter((x) => paraEllos(x.plan.evento) && x.largo && x.fecha !== hoy), dias = [...new Set(cortos.map((x) => x.fecha))];
   const todos = lugares(eventos, prefs, hoy, ahora), siempre = todos.filter((x) => paraEllos(x.evento)), sinFoto = repetidas([...cortos, ...largos].map((x) => x.plan.evento).concat(siempre.map((x) => x.evento)));
@@ -57,13 +57,14 @@ export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambia
       {paraGrandes(otros)}
     </View>;
   };
+  const tira = <View style={{ marginTop: 12 }}><TiraDias id="ev-dia" hoy={hoy} elegido={elegido} todos={() => alCambiar({ dia: null })} alElegir={(dia) => alCambiar({ dia })} i={i} t={t} /></View>;
   return <View testID="eventos">
     <T role="heading" style={s.titulo}>{t.eventos}</T>
     <View style={[s.busca, escribe && { borderColor: C.verde, borderWidth: 2, paddingLeft: 11 }]}><Dibujo cual="lupa" lado={20} color={C.gris} />
       <TextInput testID="buscar" onFocus={() => setEscribe(true)} onBlur={() => setEscribe(false)} value={texto} onChangeText={(x) => { setTexto(x); alCambiar({ hasta: TANDA }); }} placeholder={t.buscarAqui} accessibilityLabel={t.buscarAqui} placeholderTextColor={C.gris} autoCorrect={false} returnKeyType="search" maxLength={40} maxFontSizeMultiplier={1.3} style={[s.campo, SIN_MARCO]} />
       {texto ? <Pressable testID="borrar-busca" accessibilityRole="button" accessibilityLabel={t.borrar} onPress={() => setTexto('')} style={s.borrar}><T maxFontSizeMultiplier={1} style={{ fontSize: 24, lineHeight: 28 }}>×</T></Pressable> : null}
     </View>
-    {busca ? <View testID="hallados"><T accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>{hallados.length ? t.nEncontrados(hallados.length) : t.nadaBuscado(busca)}</T>
+    {busca ? <View testID="hallados">{tira}<T accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>{hallados.length ? t.nEncontrados(hallados.length) : t.nadaBuscado(busca)}</T>
       {hallados.slice(0, hasta).map((x) => tarjeta(x.plan, x.fecha, { forma: 'fila', conDia: true }))}
       {hallados.length > hasta ? <Boton testID="mas-hallados" texto={t.verMas} onPress={() => alCambiar({ hasta: hasta + TANDA })} /> : null}
     </View> : <>
@@ -72,7 +73,7 @@ export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambia
       <Ficha testID="por-lugar" texto={t.porLugar} activa={centros} onPress={() => alCambiar({ centros: true })} />
       <Ficha testID="eventos-gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />
     </View>
-    <View style={{ marginTop: 12 }}><TiraDias id="ev-dia" hoy={hoy} elegido={elegido} todos={() => alCambiar({ dia: null })} alElegir={(dia) => alCambiar({ dia })} i={i} t={t} /></View>
+    {tira}
     {vieja ? <View style={{ marginTop: 14 }}><Vieja f={vieja} hoy={hoy} i={i} t={t} /></View> : null}
     {centros ? <View style={{ marginTop: 8 }}>{otroDepto ? <T style={{ marginTop: 8 }}>{t.mallsCapital}</T> : null}{porCentro(vieja && elegido ? eventos.filter((e) => e.fijo) : eventos, prefs, hoy, ahora, elegido).sort((a, b) => +!a.planes.length - +!b.planes.length).map((x) => {
       const si = abierto === x.nombre, suyos = x.planes.filter((p) => paraEllos(p.evento)), otros = x.planes.filter((p) => !paraEllos(p.evento)), r = rutas(`${x.nombre}, ${x.zona}`), rep = repetidas(x.planes.map((p) => p.evento));
@@ -109,7 +110,7 @@ export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambia
   </View>;
 }
 /** Cuando la agenda dejó de llegar, se dice con la fecha a la vista. */
-export const Vieja = ({ f, hoy, i, t }: { f: string; hoy: string; i: Idioma; t: Textos }) => <View testID="agenda-vieja" style={s.vieja}><T style={{ fontFamily: F.fuerte, fontSize: 18, lineHeight: 24 }}>{t.agendaVieja(fechaCorta(f, i, hoy))}</T><T style={{ marginTop: 4 }}>{t.agendaViejaMas}</T></View>;
+export const Vieja = ({ f, hoy, i, t }: { f: string; hoy: string; i: Idioma; t: Textos }) => <View testID="agenda-vieja" style={s.vieja}><T style={{ fontFamily: F.fuerte, fontSize: 18, lineHeight: 24 }}>{t.agendaViejaMas}</T><T style={{ marginTop: 4 }}>{t.agendaVieja(fechaCorta(f, i, hoy))}</T></View>;
 const s = StyleSheet.create({
   vieja: { backgroundColor: C.hoja, borderRadius: 12, padding: 16, marginTop: 4, marginBottom: 14 },
   titulo: { fontFamily: F.fuerte, fontSize: 28, lineHeight: 34, letterSpacing: -0.7, color: C.verde, marginTop: 12, marginBottom: 12 },

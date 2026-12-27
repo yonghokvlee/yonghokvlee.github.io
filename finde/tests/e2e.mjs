@@ -223,6 +223,10 @@ const casos = {
     await p.getByTestId('buscar').fill('Trenes'); await p.getByTestId('evento-pradera-trencito').waitFor(); assert.match(await p.getByTestId('evento-ferrocarril').innerText(), /Dom 10/); assert.equal(await p.getByTestId('por-lugar').count(), 0); await p.screenshot({ path: 'pruebas/buscar.png' });
     await p.getByTestId('buscar').fill('zzzz'); assert.match(await p.getByTestId('hallados').innerText(), /No tenemos nada con «zzzz»/); await p.getByTestId('borrar-busca').click(); await p.getByTestId('por-lugar').waitFor(); assert.deepEqual(errores, []);
   },
+  async 'buscar con un día elegido guarda para ese día'() {
+    const { p } = await abrir({ fecha: '2027-01-24T10:00:00-06:00', escala: 2, prefs: { paso: 3, edades: [1, 5], zona: 'Zona 7' } }); await p.getByTestId('dia-2027-01-30').click(); await p.getByTestId('ver-eventos').click(); await p.getByTestId('buscar').fill('zoologico');
+    assert.match(await p.getByTestId('evento-zoo-aurora').innerText(), /Sáb 30/); await p.screenshot({ path: 'pruebas/buscar-dia.png' }); await p.getByTestId('guardar-zoo-aurora').click(); await p.getByTestId('guardados').click(); await p.getByText('Sábado, 30 de enero').waitFor(); await p.getByTestId('ver-hoy').click(); await p.screenshot({ path: 'pruebas/hoy-vieja.png' });
+  },
   async 'al pedir otra idea a media pantalla, la nueva se ve desde arriba'() {
     const { p } = await abrir({ fecha: '2027-01-09T09:30:00-06:00', prefs: { paso: 3, edades: [2, 5], zona: 'Zona 6' } }); const tope = async () => (await p.getByTestId('titulo-dia').boundingBox()).y, antes = await tope();
     await p.getByTestId('listo').hover(); await p.mouse.wheel(0, 150); await p.waitForTimeout(200); assert.ok((await tope()) < antes); await p.getByTestId('otra').click(); await p.waitForTimeout(200); assert.equal(await tope(), antes);

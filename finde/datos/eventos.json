@@ -265,9 +265,9 @@
       },
       "verificado": "2026-12-23",
       "nota": {
-        "es": "Entrada al museo: Q25 niños, Q35 adultos. La nota no aclara si el taller se paga aparte.",
-        "en": "Museum entry: Q25 children, Q35 adults. The article does not say if the workshop costs extra.",
-        "ko": "박물관 입장료는 아이 Q25, 어른 Q35. 워크숍 비용이 따로 있는지는 기사에 없어요."
+        "es": "Es la entrada al museo. La nota no aclara si el taller se paga aparte.",
+        "en": "This is museum admission. The article doesn’t say if the workshop costs extra.",
+        "ko": "박물관 입장료예요. 체험비를 따로 내는지는 기사에 없어요."
       },
       "puntual": true,
       "peques": false,
@@ -282,7 +282,8 @@
         "en": "What’s your kid’s nahual?",
         "ko": "우리 아이의 나우알은 무엇일까?"
       },
-      "foto": "lugar-jaguar"
+      "foto": "lugar-jaguar",
+      "adulto": 35
     },
     {
       "id": "historia-nacimiento-2026",
@@ -2081,9 +2082,9 @@
         "tipo": "oficial"
       },
       "nota": {
-        "es": "El paseo sale a las 10, 11 y 12, dura 30 minutos y es gratis hasta los 4 años. El parqueo cuesta Q25. La ficha del Ministerio todavía trae el horario de antes, con sábados abiertos.",
-        "en": "The train ride leaves at 10, 11 and 12, lasts 30 minutes and is free up to age 4. Parking is Q25. The Ministry’s page still shows the old hours, with Saturdays open.",
-        "ko": "기관차는 10시, 11시, 12시에 떠나고 30분 걸려요. 4세까지는 무료예요. 주차는 Q25예요. 문화부 안내에는 토요일에도 연다는 예전 시간이 그대로 있어요."
+        "es": "El paseo sale a las 10, 11 y 12 y dura 30 minutos. El parqueo cuesta Q25. La ficha del Ministerio todavía trae el horario de antes, con sábados abiertos.",
+        "en": "The train ride leaves at 10, 11 and 12 and lasts 30 minutes. Parking is Q25. The Ministry’s page still shows the old hours, with Saturdays open.",
+        "ko": "기관차는 10시, 11시, 12시에 떠나고 30분 걸려요. 주차는 Q25예요. 문화부 안내에는 토요일에도 연다는 예전 시간이 그대로 있어요."
       },
       "fijo": true,
       "ideal": [
@@ -2098,9 +2099,9 @@
       "foto": "lugar-tren",
       "adulto": 15,
       "aparte": {
-        "es": "paseo en locomotora (Q75)",
-        "en": "train ride (Q75)",
-        "ko": "기관차 타기 (Q75)"
+        "es": "paseo en locomotora (Q75, gratis hasta 4 años)",
+        "en": "train ride (Q75, free up to age 4)",
+        "ko": "기관차 타기 (Q75, 4세까지 무료)"
       },
       "telefono": "+50239941310",
       "publicado": "2026-03-22",
@@ -2582,7 +2583,7 @@
         "url": "https://www.praderaconcepcion.com/entretenimiento/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-26",
+      "verificado": "2026-12-27",
       "peques": true,
       "techo": true,
       "instagram": "https://www.instagram.com/pradera_concepcion/",
@@ -6207,7 +6208,7 @@
       "icono": "carro"
     },
     {
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-27",
       "peques": true,
       "id": "losandar",
       "categoria": "aire",
@@ -6275,7 +6276,8 @@
         "es": "Incluye el recorrido guiado. El dato es de 2025: confirmá antes de salir.",
         "en": "Includes the guided tour. This is from 2025, so confirm before you go.",
         "ko": "안내 투어가 포함돼요. 2025년 정보라 가기 전에 확인하세요."
-      }
+      },
+      "adulto": 35
     },
     {
       "verificado": "2026-12-23",
@@ -6343,9 +6345,9 @@
       "foto": "caballo",
       "publicado": "2025-08-22",
       "nota": {
-        "es": "Teléfono 5691-1365. El dato es de 2025: llamá antes de salir.",
-        "en": "Phone 5691-1365. This is from 2025, so call before you go.",
-        "ko": "전화 5691-1365. 2025년 정보라 가기 전에 전화해 보세요."
+        "es": "El recorrido guiado cuesta Q15; no aclaran si el adulto paga lo mismo. El dato es de 2025: llamá antes de salir.",
+        "en": "The guided tour is Q15; they don’t say if adults pay the same. This is from 2025, so call first.",
+        "ko": "안내 투어가 Q15예요. 어른도 같은 값인지는 안내가 없어요. 2025년 정보라 가기 전에 전화해 보세요."
       },
       "icono": "animales"
     },
