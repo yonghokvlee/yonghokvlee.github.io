@@ -69,6 +69,8 @@ export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambia
     </View>;
   };
   const gratis = <Ficha testID="eventos-gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />;
+  // Si lo único cercano le queda grande al chiquito, se dice y va antes que lo que está a dos horas.
+  const paraMayores = hallo.filter((x) => !paraEllos(x.plan.evento)), grandesCerca = !!lejanos.length && !cercanos.length && paraMayores.some(aqui), grandes = paraGrandes(paraMayores.map((x) => ({ ...x.plan, fecha: x.fecha })), true);
   const tira = <View style={{ marginTop: 12 }}><TiraDias id="ev-dia" hoy={hoy} elegido={elegido} todos={() => cambiaDia(null)} alElegir={cambiaDia} i={i} t={t} /></View>;
   return <View testID="eventos">
     <T role="heading" style={s.titulo}>{t.eventos}</T>
@@ -77,13 +79,14 @@ export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambia
       {texto ? <Pressable testID="borrar-busca" accessibilityRole="button" accessibilityLabel={t.borrar} onPress={() => setTexto('')} style={s.borrar}><T maxFontSizeMultiplier={1} style={{ fontSize: 24, lineHeight: 28 }}>×</T></Pressable> : null}
     </View>
     {busca ? <View testID="hallados">{tira}<View style={[s.fila, { marginTop: 8 }]}>{gratis}</View>
-      <T accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>{hallazgo?.enVez ? `${t.enVez(hallazgo.enVez)} ` : ''}{hallazgo?.vacia && hallo.length ? t.zonaVacia(hallazgo.vacia) : hallados.length ? (cercanos.length ? t.nEncontrados(hallados.length) : t.soloLejos) : otrosDias.length ? t.nadaEseDia : hallo.length ? t.soloGrandes : dePago ? t.dePagoHallado(dePago) : t.nadaBuscado(busca)}{vieja && hallados.some((x) => !x.plan.evento.fijo) ? `. ${t.viejosHallados}` : ''}</T>
+      <T accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>{hallazgo?.enVez ? `${t.enVez(hallazgo.enVez)} ` : ''}{hallazgo?.vacia && hallo.length ? t.zonaVacia(hallazgo.vacia) : hallados.length ? (cercanos.length ? t.nEncontrados(hallados.length) : grandesCerca ? t.grandesCerca : t.soloLejos) : otrosDias.length ? t.nadaEseDia : hallo.length ? t.soloGrandes : dePago ? t.dePagoHallado(dePago) : t.nadaBuscado(busca)}{vieja && hallados.some((x) => !x.plan.evento.fijo) ? `. ${t.viejosHallados}` : ''}</T>
       {dePago ? <Boton testID="busca-sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /> : null}
       {cercanos.slice(0, hasta).map(fila)}
-      {lejanos.length && hasta > cercanos.length ? <View testID="hallados-lejos">{cercanos.length ? <T role="heading" style={s.dia}>{t.masLejosHallado}</T> : null}{lejanos.slice(0, hasta - cercanos.length).map(fila)}</View> : null}
+      {grandesCerca ? grandes : null}
+      {lejanos.length && hasta > cercanos.length ? <View testID="hallados-lejos">{cercanos.length || grandesCerca ? <T role="heading" style={s.dia}>{t.masLejosHallado}</T> : null}{lejanos.slice(0, hasta - cercanos.length).map(fila)}</View> : null}
       {hallados.length > hasta ? <Boton testID="mas-hallados" texto={t.verMas} onPress={() => alCambiar({ hasta: hasta + TANDA })} /> : null}
       {otrosDias.length ? <View testID="otros-dias"><T role="heading" style={s.dia}>{t.otrosDias}</T>{otrosDias.slice(0, hasta).map((x) => tarjeta(x.plan, x.fecha, { forma: 'fila', conDia: true, conHoy: true }))}</View> : null}
-      {paraGrandes(hallo.filter((x) => !paraEllos(x.plan.evento)).map((x) => ({ ...x.plan, fecha: x.fecha })), true)}
+      {grandesCerca ? null : grandes}
     </View> : <>
     <View style={s.fila}>
       <Ficha testID="por-fecha" texto={t.porFecha} activa={!centros} onPress={() => alCambiar({ centros: false })} />

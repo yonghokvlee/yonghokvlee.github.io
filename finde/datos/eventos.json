@@ -12272,9 +12272,9 @@
         "tipo": "prensa"
       },
       "duda": {
-        "es": "El directorio no dice de cuándo es: confirmá",
-        "en": "The listing is undated: check first",
-        "ko": "언제 적힌 정보인지 알 수 없어요. 먼저 확인하세요"
+        "es": "No sabemos de cuándo es este horario: confirmá antes de ir",
+        "en": "We don’t know how old these hours are: check before you go",
+        "ko": "언제 적힌 시간인지 알 수 없어요. 먼저 확인하세요"
       },
       "nota": {
         "es": "Está dentro del Palacio de Gobernación. No tiene juegos: es para un rato corto cuando llueve.",
