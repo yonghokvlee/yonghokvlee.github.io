@@ -555,7 +555,7 @@ function moverJugador(m, e, dt) {
       j.estado = 'aire'; j.tAire = 9; j.vy = -620; j.vx = e.x * 300; m.combo = 0; cosechar(m, c, false); ev(m, 'plaf', { c, x: c.x, y: c.y }); soltarColgante(m); return;
     }
     const max = m.nivel.id === 'r1a1' && m.frutas < 4 ? 1e3 : (m.nivel.madura ? 7 : m.nivel.ritmo ? 4 : f.prisa || F.colgarMax) * m.hab.colgar * (1 + m.afloja * 0.9);
-    if (m.vigia && (m.vigia.mira || m.vigia.aviso)) j.tColg = Math.min(j.tColg, max - 0.9); // la rama aguanta mientras el guardia mira
+    if (m.vigia && (m.vigia.mira || m.vigia.aviso)) j.tColg = Math.min(j.tColg, max - 1.8); // la rama aguanta mientras el guardia mira
     if (m.t < m.recien) j.tColg = Math.min(j.tColg, 0.6); // recién vuelto: la fruta espera
     if (m.charla) j.tColg = 0; // mientras alguien habla, la rama espera
     if (j.tColg > max) {
@@ -840,7 +840,7 @@ export function paso(m, e, dt = DT) {
   if (e.salto || Math.abs(e.x) > 0.2) m.tMano = m.t; m.saltoAntes = e.salto; m.ex = Math.abs(e.x) > 0.3 ? e.x : 0;
   if (j.invul > 0) j.invul -= dt;
   if (m.frenesi <= 0) ultimas(m);
-  if (m.frenesi > 0) { if (!j.viaje) m.frenesi -= dt; /* mientras Tuca lo lleva, el jugo espera */ if (m.frenesi <= 0 || m.terminado) { m.frenesi = 0; ev(m, 'frenesiFin', { n: m.serie }); } }
+  if (m.frenesi > 0) { if (!j.viaje) m.frenesi -= dt; /* mientras Tuca lo lleva, el jugo espera */ if (m.frenesi <= 0 || m.terminado) { m.frenesi = 0; j.invul = Math.max(j.invul, 0.7); ev(m, 'frenesiFin', { n: m.serie }); } }
   if (j.luz > 0) j.luz -= dt;
   if (j.estela > 0) j.estela -= dt;
   if (j.tEfecto > 0) { j.tEfecto -= dt; if (j.tEfecto <= 0) { ev(m, 'finEfecto', { efecto: j.efecto }); j.efecto = null; } }
@@ -1047,7 +1047,7 @@ function moverPinata(m, dt) {
     if (!(m.frenesi > 0)) { j.vy = -880; j.vx = d * 130 + (Math.abs(m.ex) > 0.3 ? m.ex * 60 : 0); j.rayo = 0; j.flota = 0; j.aleteo = false; j.saltando = false; j.meta = null; }
     m.tCombo = 0; m.puntos += 300 * p.golpes; if (!(m.frenesi > 0)) sumarJugo(m, 0.1); ev(m, 'pinataGolpe', { n: p.golpes, x: cx, y: cy });
     if (p.golpes >= 3) {
-      p.est = 'rota'; p.t = 0; p.x1 = cx; if (m.cor !== undefined && m.cor < m.corTope) cura(m, cx, cy);
+      p.est = 'rota'; p.t = 0; p.x1 = cx; j.invul = Math.max(j.invul, 3); /* a los dulces sin pincharse */ if (m.cor !== undefined && m.cor < m.corTope) cura(m, cx, cy);
       for (let i = 0; i < 12; i++) { const a = -Math.PI * (0.12 + 0.76 * (i / 11)); p.dulces.push({ i, x: cx, y: cy, vx: Math.cos(a) * (430 + (i % 3) * 130), vy: Math.sin(a) * 640 - 120, t: 0 }); }
       if (p.forma === 1 && !(m.frenesi > 0)) { // el burro patea: uno sale disparado por una fila de dulces
         j.vy = -1650; j.vx = 0; const g = F.g * (n.ambiente.g || 1); p.dulces.forEach((q, i) => { const t = 0.12 + i * 0.047; q.x = j.x + Math.sin(i * 0.9) * 34; q.y = j.y - 55 - 1650 * t + (g * t * t) / 2; q.vx = q.vy = 0; q.quieto = 1; });
@@ -1117,7 +1117,7 @@ function moverTiros(m, dt) {
 // Resultado del árbol: puntos y hojas (1 terminar, 2 doradas, 3 puntaje meta).
 // Un árbol a medias cabe en una foto: lo cortado, lo roto, los puntos y de dónde cuelga. Sirve para salir y seguir después.
 // Las carreras, los jefes y los árboles donde algo persigue no se guardan: ahí se empieza de nuevo.
-export const guardable = (m) => m.nivel.tipo === 'arbol' && !m.nivel.sinfin && !m.nivel.rival && !m.nivel.racha && !m.nivel.sombra && !m.nivel.hambre && !m.nivel.tormenta && !m.torre && !m.jefe && !m.vigia && !m.fuga.length;
+export const guardable = (m) => m.nivel.tipo === 'arbol' && !m.nivel.sinfin && !m.nivel.rival && !m.nivel.racha && !m.nivel.sombra && !m.nivel.hambre && !m.nivel.tormenta && !m.torre && !m.jefe && !m.fuga.length;
 const FUERA = ['ultima', 'frenesi', 'falla', 'tFin', 'impulso'];
 export function foto(m) {
   if (!guardable(m) || m.terminado || m.fallo || m.ultima || m.salva || !(m.frutas || m.puntos)) return null;
