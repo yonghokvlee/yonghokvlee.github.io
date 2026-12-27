@@ -5681,12 +5681,11 @@
         "tipo": "oficial"
       },
       "foto": "columpio",
-      "nota": {
-        "es": "En diciembre de 2026 el Ministerio de Cultura publicó sus horarios de fin de año. No encontramos el horario de cada día: confirmá si van temprano o tarde.",
-        "en": "The Ministry of Culture posted holiday hours in December 2026. We couldn’t find the everyday hours, so check first if you’re going early or late.",
-        "ko": "2026년 12월에 문화체육부가 발표한 연말 시간을 참고했어요. 평소 시간표는 찾지 못했으니, 이른 아침이나 저녁에 간다면 먼저 확인하세요."
-      },
-      "notaDuda": true
+      "duda": {
+        "es": "No publican el horario de cada día; este es aproximado",
+        "en": "They don’t post everyday hours; these are approximate",
+        "ko": "평소 시간표가 공개돼 있지 않아 대략적인 시간이에요"
+      }
     },
     {
       "verificado": "2026-12-26",
