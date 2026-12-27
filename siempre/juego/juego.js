@@ -61,6 +61,7 @@ const L = {
     hoy: 'La bolsa de hoy',
     hoyCorto: 'La de hoy',
     aMedias: 'A medias',
+    verFoto: 'Ver la foto',
     cuantas: '¿Cuántas cosas le caben?',
     jugar: '¡A llenarla!',
     manana: 'Mañana',
@@ -72,13 +73,13 @@ const L = {
     pica: 'Pique la bolsa: que salga el agua',
     masabajo: 'Píquela más abajo',
     pincho: '¡Lo pinchó!',
-    mitad: n => `¡Tronó! Cuentan ${n}`,
+    mitad: n => `¡Tronó! Cuenta la mitad: ${n}`,
     total3: n => `Hoy: ${n} cosas`,
     meta: n => `Meta de las 3 bolsas: ${n}`,
     logro: '¡Llegó a la meta!',
     mejor: n => `Su récord: ${n}`,
     gira: 'Tuérzala: deje el dedo puesto',
-    suelta: 'Levante la bolsa y suéltela',
+    suelta: '¡Sacuda la bolsa!',
     tira: 'Tírelo a la bolsa',
     alto: '¡Más alto!',
     toque: 'Toque para soltarlo',
@@ -166,6 +167,7 @@ const L = {
     hoy: "Today's bags",
     hoyCorto: 'Today',
     aMedias: 'Half full',
+    verFoto: 'See photo',
     cuantas: 'How many things can you fit?',
     jugar: 'Fill it up!',
     manana: 'Tomorrow',
@@ -177,13 +179,13 @@ const L = {
     pica: 'Poke the bag to let the water out',
     masabajo: 'Poke lower',
     pincho: 'You poked it!',
-    mitad: n => `It burst! ${n} still count`,
+    mitad: n => `It burst! Half still count: ${n}`,
     total3: n => `Today: ${n} things`,
     meta: n => `Goal for all 3 bags: ${n}`,
     logro: 'Goal reached!',
     mejor: n => `Your best: ${n}`,
     gira: 'Twist it: press and hold',
-    suelta: 'Lift the bag, then let it drop',
+    suelta: 'Shake the bag!',
     tira: 'Flick it into the bag',
     alto: 'Higher!',
     toque: 'Tap to let go',
@@ -271,6 +273,7 @@ const L = {
     hoy: '오늘의 봉지',
     hoyCorto: '오늘',
     aMedias: '담던 봉지',
+    verFoto: '사진 보기',
     cuantas: '몇 개까지 들어갈까요?',
     jugar: '담아 보기',
     manana: '내일은',
@@ -282,13 +285,13 @@ const L = {
     pica: '봉지를 콕 찔러 물을 빼요',
     masabajo: '더 아래를 찔러요',
     pincho: '찔렀어요!',
-    mitad: n => `터졌어요! ${n}개만 세요`,
+    mitad: n => `터졌어요! 절반인 ${n}개만 세요`,
     total3: n => `오늘 ${n}개`,
     meta: n => `봉지 3개로 모두 ${n}개 담기`,
     logro: '목표 달성!',
     mejor: n => `최고 기록 ${n}개`,
     gira: '꾹 누르고 있으면 비틀려요',
-    suelta: '봉지를 들었다가 툭 놓으세요',
+    suelta: '봉지를 흔들어 주세요!',
     tira: '봉지로 휙 던져요',
     alto: '더 높이요!',
     toque: '톡 치면 떨어져요',
@@ -310,7 +313,7 @@ const L = {
     desperto: '이웃이 깼어요!',
     bache: '덜컹!',
     jala: ['', '위로 빼 주세요'],
-    danos: ['이게 깨져서 손님이 1명 덜 와요', '조금 찢어져서 손님이 1명 덜 와요', '이건 무사하지 못했어요', '봉지가 조금 찢어졌어요'],
+    danos: ['깨진 게 있어서 손님이 1명 덜 와요', '조금 찢어져서 손님이 1명 덜 와요', '이건 무사하지 못했어요', '봉지가 조금 찢어졌어요'],
     mitades: '봉지가 터지면 절반을 잃어요',
     cierre: n => `${n}개로 끝내기`,
     sigue: '다음 잔치로',
@@ -2066,6 +2069,12 @@ function simular(dt) {
     ponMano(dedoEn.px, dedoEn.py, 1);
   }
   if (mano?.sola && (mano.sola -= dt) <= 0) soltarMano();
+  if (mano?.baja > 0 && g.tenso < 0.7 && !(g.cuidado > 0)) {
+    const d = Math.min(mano.baja, 70 * dt);
+    mano.baja -= d;
+    mano.fy += d;
+    dAlto -= d;
+  }
   // el dedo ya estaba puesto cuando tocó cerrar: también vale, sin quitarlo
   if (dedoEn && !mano && !m && g.fase === 'mete' && !faltan() && !g.cinta.length && !g.cartel && !g.viaje) {
     if (M.manda(g)) M.sigueDedo(g, dedoEn.px, dedoEn.py);
@@ -2114,7 +2123,7 @@ function simular(dt) {
         if (!c.aviso1) c.avisa = c.aviso1 = 0.7;
         g.cuidado = 0.9;
       }
-      if (c.ap > rx[0] * 0.2) g.cuidado = Math.max(g.cuidado || 0, 0.3);
+      if (c.ap > rx[0] * 0.3) g.cuidado = Math.max(g.cuidado || 0, 0.3);
       if (c.ap > rx[0]) romper(c);
     }
   // lo pesado encima de lo pedido lo va venciendo: hay que quitárselo
@@ -2742,6 +2751,10 @@ function cuadro(dt) {
         if (c.veo > 0) reloj(c, lim(((c.ap || 0) + viene) / RINDE, 0, 1), null, c.veo, c.encima?.k);
       }
     }
+    // lo demás también se quiebra: se señala lo que está por romperse
+    const falta = c => (c.ya || (c.k === g.jefe && !c.extra) || !PASA[c.k] ? 0 : (c.ap || 0) / PASA[c.k][0]),
+      peor = mano && !mano.sola && g.fase === 'mete' && nivel && g.w.cs.reduce((p, c) => (falta(c) > falta(p) ? c : p), g.w.cs[0]);
+    if (peor && falta(peor) > 0.3 && !(peor.mor > 0.05)) reloj(peor, lim(falta(peor), 0, 1), null, lim((falta(peor) - 0.3) * 8, 0, 1));
     x.restore();
   }
   if (modo === 'juego' && !(portada && nivel)) {
@@ -2925,6 +2938,7 @@ function cuadro(dt) {
     if (q.t > q.d) letra = null;
   }
   if (modo === 'trueno' && g.tf > 1) {
+    if (g.res) txt(L.mitad(g.res.n), BX, 600, 28, '#ffd23f', { e: rebote(lim((g.tf - 1) / 0.3, 0, 1)) }); // por qué bajó el número
     const k = rebote(lim((g.tf - 1) / 0.2, 0, 1));
     x.save();
     x.translate(BX, 664);
@@ -3270,6 +3284,7 @@ function ponMano(px, py, otraVez) {
   g.toco = 1;
   g.regresa = 0;
   mano = {
+    baja: otraVez ? 90 : 0, // volvió sola: sigue bajando despacito mientras no quite el dedo
     lejos: dAlto > 0 && !otraVez, // tocó fuera de la bolsa
     den: py < 570 && nivel && !reto && !otraVez ? enBolsa(px, py + dAlto) : null,
     t0: T,
@@ -3477,10 +3492,10 @@ function guia() {
     mano &&
     !mano.sola &&
     g.fase === 'mete' &&
-    (g.tenso > (nivel ? 0.62 : 0.95) ||
+    (g.tenso > (nivel ? 0.8 : 0.95) ||
       g.gracia > 0 ||
       g.cuidado > 0 ||
-      (!g.roto && (g.w.cs.find(c => c.k === g.jefe && !c.extra)?.ap || 0) > RINDE * 0.35));
+      (!g.roto && (g.w.cs.find(c => c.k === g.jefe && !c.extra)?.ap || 0) > RINDE * 0.45));
   if (sufre && !letra) txt(L.suave, BX, g.cinta.length ? PISO - 6 : 640, 36, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });
   else if (mano && nivel < 4 && g.fase === 'mete' && g.ata > 0.12 && !g.asoma && !g.roto && !letra)
     txt(L.aguante, BX, 640, 36, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 20) });
@@ -3545,7 +3560,7 @@ function guia() {
       x.translate(conHoy() ? 178 : BX, 724);
       x.scale(e, e);
       boton(-72, -32, 144, 64, '#ffd23f', '#c98a10');
-      txt(L.juega, 0, 0, 30, '#2a1c3a', { g: 0 });
+      txt(avance.f != null ? L.verFoto : L.juega, 0, 0, avance.f != null ? 22 : 30, '#2a1c3a', { g: 0 });
     }
     x.restore();
   }

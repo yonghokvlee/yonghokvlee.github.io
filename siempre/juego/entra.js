@@ -33,8 +33,8 @@ export function baja(g, px, py) {
       g.cu.sube = 0.6;
       g.cu.sola = 1; // se suelta sola al pasar por encima
       S.toc();
+      return true; // en la fila no se suelta lo que cuelga
     }
-    return true; // en la fila no se suelta lo que cuelga
   }
   if (g.cu) soltar(g);
   else if (g.cn) g.cn.dedo = { px, x: g.cn.meta, t: 0 };
