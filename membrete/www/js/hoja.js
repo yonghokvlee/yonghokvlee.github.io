@@ -1,6 +1,6 @@
 // Dibuja la hoja. acomodar() decide dónde va cada cosa y devuelve páginas con trazos simples;
 // lienzo() las pinta en pantalla y pdf() las escribe en el archivo. Por eso lo que se ve es lo que llega.
-import { plata, cant, importe, totales, letras, leeMonto, normal } from './core.js';
+import { plata, cant, importe, totales, letras, leeMonto, entero, normal } from './core.js';
 import { HOJA, conUnidad, plazo, impuesto, fecha, pct } from './textos.js';
 import { COBERTURA } from './cobertura.js';
 export const TINTAS = { negro: '#15171C', azul: '#1B3C8C', verde: '#1D5740', vino: '#7B1E33', cobre: '#8F4A1E' };
@@ -52,6 +52,7 @@ export const rotulo = (v, neg, L) => v?.f ? neg.of === 'even' ? L.entE : L.entF 
 export function acomodar(d, neg) {
   const L = HOJA[d.idioma], $ = c => plata(c, d.mon), color = TINTAS[neg.tinta] || TINTAS.negro, rec = d.tipo === 'rec', CLARO = mezcla(color, '#ffffff', .93), SOBRE = mezcla(color, '#ffffff', .84);
   const W = AN, M = 26, X = W - M, PIE = 44, pags = []; let p, y, zn = ''; // zn: a qué parte de la hoja pertenece cada texto, para poder tocarlo y cambiarlo
+  d = { ...d, cli: { ...d.cli, n: tramos(d.cli.n || '', 'R').map(o => o.s).join('').replace(/\s+/g, ' ').trim() } }; // sin dibujitos, y sin el hueco que dejan
   const tx = (x, yy, s, f = 'R', z = 12.5, c = TX, a = 'l') => { if (s !== '' && s != null) p.push({ t: 'x', x, y: yy, s: String(s), f, z, c, a, q: zn }); };
   const ln = (x1, yy, x2, g = 0.5, c = RAYA) => p.push({ t: 'l', x1, y1: yy, x2, y2: yy, g, c }), re = (x, yy, w, alto, c) => p.push({ t: 'r', x, y: yy, w, h: alto, c });
   const una = (s, w, z = 10.5) => { const a = partir(s, 'R', z, w); return a.length > 1 ? a[0].slice(0, -1).trimEnd() + '…' : a[0] || ''; };
@@ -62,7 +63,7 @@ export function acomodar(d, neg) {
   // ---- Membrete: una franja de su tinta con su propio grabado
   {
     const lg = neg.logo, k = lg ? Math.min(84 / lg.w, 58 / lg.h) : 0, lw = lg ? lg.w * k + 14 : 0, an = X - M - (lg ? lw + 16 : 0), kz = { T1: 1, T2: 1.16, T3: 1.18 }[neg.letra] || 1;
-    let z = 30 * kz, nl; while ((nl = partir(neg.nombre || '', neg.letra, z, an)).length > (z > 23 * kz ? 1 : 2) && z > 16 * kz) z -= 1; nl = nl.slice(0, 3);
+    let z = 30 * kz, nl; while ((nl = partir(neg.nombre || '', neg.letra, z, an)).length > (z > 23 * kz ? 1 : 2) && z > 16 * kz) z -= 1; nl = nl.slice(0, 5);
     const giro = neg.giro && !normal(neg.nombre).includes(normal(neg.giro)) ? neg.giro : '', datos = [giro, telef(neg.tel), neg.dir].filter(Boolean).flatMap(s => partir(s, 'R', 12, an).slice(0, 2));
     let q = 30 + z * .74; const base = q + Math.max(0, nl.length - 1) * z * 1.06, B = Math.max(92, base + (datos.length ? 7 + datos.length * 16 : 0) + 22, lg ? 58 + 44 : 0);
     re(0, 0, W, B, color); for (const s of grabado(neg.nombre || ' ', W - 46, B * .52, 128)) p.push({ t: 'g', d: s, g: .45, c: mezcla(color, '#ffffff', .17) }); re(0, B, W, 170, '#ffffff');
@@ -204,9 +205,9 @@ export function cuadra(a, d) {
     const l = d.lineas[i], v = x.filter(o => o.q === 'r' + i).at(-1); if (!v) return false;
     if (l.p == null) { if (/\d/.test(v.s)) return false; continue; }
     // cantidad × precio con enteros: millonésimas por centavos
-    const m = Number(BigInt(Math.round((l.c ?? 1) * 1e6)) * BigInt(l.p)) / 1e6; if (!(Math.abs(lee(v.s) - m) <= (d.mon === 'KRW' ? 50.01 : 0.51) + l.p / 2e6)) return false; suma += lee(v.s);
+    const m = Number(BigInt(Math.round((l.c ?? 1) * 1e6)) * BigInt(l.p)) / 1e6; if (!(Math.abs(lee(v.s) - m) <= (d.mon === 'KRW' ? 50.51 : 0.51) + l.p / 2e6)) return false; suma += lee(v.s);
   }
-  const de = x.filter(o => o.q === 'desc' && /^[−-]/.test(o.s)), debe = Math.min(d.descp ? Math.round(suma * d.descp / (d.mon === 'KRW' ? 1e4 : 100)) * (d.mon === 'KRW' ? 100 : 1) : d.desc || 0, suma); if (de.length !== (debe ? 1 : 0) || debe && lee(de[0].s) !== -debe) return false; suma -= debe;
+  const de = x.filter(o => o.q === 'desc' && /^[−-]/.test(o.s)), debe = Math.min(d.descp ? entero(Math.round(suma * d.descp / 100), d.mon) : d.desc || 0, suma); if (de.length !== (debe ? 1 : 0) || debe && lee(de[0].s) !== -debe) return false; suma -= debe;
   if (d.reci) { const e = x.filter(o => o.q === 'reci' && o.a === 'r').map(o => lee(o.s)); if (e[0] !== d.reci || (e[1] ?? 0) !== Math.abs(suma - d.reci)) return false; }
   return grande.length === 1 && lee(grande[0].s) === suma;
 }

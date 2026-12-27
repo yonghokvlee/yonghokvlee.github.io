@@ -127,3 +127,4 @@ button.tot{width:100%}
 #aviso button{flex:none;white-space:nowrap}#capa #dj:empty,#capa #pmal:empty{display:none}#capa #dj.aj,#capa #pmal{margin-top:10px;padding:0}
 .mes .lisa{float:right;min-height:0;margin:-11px 0;padding:11px 0}.lista h2 span{float:right}.queson{margin:0 20px 24px;color:var(--gris);font-size:15px;line-height:1.45}
 .fila div>span:last-child small:last-child{white-space:normal;flex:0 1 auto}
+.hechos p.falta{color:var(--tx)}#aviso button{align-self:stretch}[data-t]{font-size:18px}

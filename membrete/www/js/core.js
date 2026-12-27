@@ -11,7 +11,7 @@ export const MONEDAS = {
   COP: { s: '$ ', d: 0, p: 1, es: ['peso', 'pesos'], en: ['peso', 'pesos'], ko: '페소' },
   KRW: { s: '₩', d: 0, es: ['won', 'wones'], en: ['won', 'won'], ko: '원' },
 };
-const miles = (n, sep) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+export const miles = (n, sep) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
 export function plata(c, mon = 'GTQ') {
   const m = MONEDAS[mon], neg = c < 0, a = Math.abs(Math.round(c)), sep = m.p ? '.' : ',';
   const ent = Math.floor(a / 100), cen = a % 100;
@@ -26,7 +26,8 @@ export function leeMonto(x, tope = 1e12) {
   if (/[-−–]\s*(?:Q|L|C?\$|S\/|[₡₩])?\s*\d/i.test(String(x ?? ''))) return null; // un menos no se ignora: no es lo que la persona quiso
   let s = String(x ?? '').replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
   const u = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
-  if (u >= 0 && (s.length - u - 1 !== 3 || /^0[.,]\d{3}$/.test(s))) s = s.slice(0, u).replace(/[.,]/g, '') + '.' + s.slice(u + 1);
+  const dos = u > 0 && s.includes(s[u] === '.' ? ',' : '.') && s.indexOf(s[u]) === u; // con los dos signos, el último es el decimal: 1,250.505
+  if (u >= 0 && (dos || s.length - u - 1 !== 3 || /^0[.,]\d{3}$/.test(s))) s = s.slice(0, u).replace(/[.,]/g, '') + '.' + s.slice(u + 1);
   else s = s.replace(/[.,]/g, '');
   const n = Math.round(parseFloat(s) * 100);
   return Number.isFinite(n) && n <= tope ? n : null;
