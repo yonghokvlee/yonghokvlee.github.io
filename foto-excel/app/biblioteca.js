@@ -19,12 +19,21 @@
     const enCarpeta = (d) => S.docs.filter((x) => x.destino === d.id);
     function archivo() {
       const D = S.destinos.concat(S.enlaces).map((d) => ({ d, L: enCarpeta(d) })).filter((x) => x.L.length).sort((a, b) => b.L[0].at - a.L[0].at);
-      return el("div", { class: "archivo" }, D.slice(0, 7).map(({ d, L }) => { return X.carpeta({ nombre: X.corto(d.nombre), color: X.colorDe((d.tipos || [""])[0] || d.nombre), hojas: L.slice(0, 2).reverse().map(carita), onclick: () => abrir(d), frente: el("span", { class: "que" }, el("b", { textContent: t("filas", { n: L.reduce((a, x) => a + x.filas.length, 0) }) }), el("small", { textContent: t("nDocs", { n: L.length }) })) }); }));
+      return el("div", { class: "archivo" }, D.slice(0, 7).map(({ d, L }) => { return X.carpeta({ nombre: X.corto(d.nombre) + (S.destinos.some((o) => o !== d && o.nombre === d.nombre) ? ", " + d.hoja : ""), color: X.colorDe((d.tipos || [""])[0] || d.nombre), hojas: L.slice(0, 2).reverse().map(carita), onclick: () => abrir(d), frente: el("span", { class: "que" }, el("b", { textContent: t("filas", { n: L.reduce((a, x) => a + x.filas.length, 0) }) }), el("small", { textContent: t("nDocs", { n: L.length }) })) }); }));
     }
     function abrir(d) {
       const yo = () => abrir(d), L = enCarpeta(d); if (!L.length) return inicio(); S.donde = yo; atras(inicio); pieCon();
-      poner(el("div", { class: "tapa " + X.colorDe((d.tipos || [""])[0] || d.nombre) }, el("div", { class: "ancho" }, el("h1", { textContent: X.corto(d.nombre) }), el("p", { textContent: d.nombre + ", " + t("filas", { n: L.reduce((a, x) => a + x.filas.length, 0) }) }))), el("div", { class: "ancho biblio" }, d.bytes ? el("div", { class: "botones" }, !d.handle && el("button", { id: "b-bajar", class: "gran", onclick: () => descargar(d) }, icono("bajar"), t("bajar")), el("button", { id: "b-enviar", class: "seg", onclick: () => enviar(d) }, icono("enviar"), t("enviar"))) : null, el("ul", { class: "docs" }, L.map(item)),
-        S.destino !== d && el("button", { id: "b-aqui", class: "plano", textContent: t("aqui"), onclick: () => { X.elegirDestino(d); inicio(); } })));
+      poner(el("div", { class: "tapa " + X.colorDe((d.tipos || [""])[0] || d.nombre) }, el("div", { class: "ancho" }, el("h1", { textContent: X.corto(d.nombre) }), el("p", { textContent: [d.nombre, S.destinos.some((o) => o !== d && o.nombre === d.nombre) && d.hoja, t("filas", { n: enExcel(d) ?? L.reduce((a, x) => a + x.filas.length, 0) })].filter(Boolean).join(", ") }))), el("div", { class: "ancho biblio" }, d.bytes ? el("div", { class: "botones" }, !d.handle && el("button", { id: "b-bajar", class: "gran", onclick: () => descargar(d) }, icono("bajar"), t("bajar")), el("button", { id: "b-enviar", class: "seg", onclick: () => enviar(d) }, icono("enviar"), t("enviar"))) : null, el("ul", { class: "docs" }, L.map(item)),
+        d.bytes && !d.handle && el("button", { id: "b-nombre", class: "plano", textContent: t("renombrar"), onclick: (e) => renombrar(d, e.currentTarget) }), S.destino !== d && el("button", { id: "b-aqui", class: "plano", textContent: t("aqui"), onclick: () => { X.elegirDestino(d); inicio(); } })));
+    }
+    // Las filas que de verdad tiene el Excel: borrar un documento de aquí no las quita de allá
+    const enExcel = (d) => { if (!d.bytes || d.handle) return null; try { return root.XL.describe(root.XL.open(d.bytes), d.hoja, d.fila || undefined).count; } catch { return null; } };
+    function renombrar(d, b) {
+      const inp = el("input", { id: "n-excel", value: X.corto(d.nombre), maxLength: 60, "aria-label": t("nombreExcel"), autocomplete: "off", onkeydown: (e) => { if (e.key === "Enter") ok.click(); } }), ok = el("button", { class: "seg", textContent: t("hecho"), onclick: async () => {
+        const n = inp.value.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").replace(/\.xlsx$/i, "").trim(); if (!n) return inp.focus(); const f = n + ".xlsx", era = d.nombre; if (f === era) return abrir(d);
+        d.nombre = f; for (const x of S.docs) if (x.destino === d.id) x.nombre = f; await X.guardarDestinos(); await guardar(); abrir(d); aviso(t("renombrado", { f }));
+      } });
+      b.replaceWith(el("div", { class: "renombra" }, inp, ok)); inp.focus(); inp.select();
     }
     const recientes = () => [...cambiaron(), el("button", { id: "b-todos", class: "plano", textContent: t("verTodos", { n: S.docs.length }), onclick: () => lista() })];
     // 값이 달라진 물건은 다시 열어 볼 이유가 된다
@@ -51,7 +60,7 @@
         r.docs.length ? [el("h2", { textContent: t("docs") }), el("ul", { class: "docs" }, r.docs.slice(0, 30).map(item))] : null].flat();
     }
     const marcado = (s, q) => { const w = q.trim().split(/\s+/)[0], sin = (x) => x.normalize("NFC").replace(/[áéíóúüñÁÉÍÓÚÜÑ]/g, (c) => c.normalize("NFD")[0]).toLowerCase(), i = sin(s).indexOf(sin(w)); return i < 0 ? s : [s.slice(0, i), el("mark", { textContent: s.slice(i, i + w.length) }), s.slice(i + w.length)]; };
-    const sumaDe = (r) => r.sumas.length ? el("div", { class: "total" }, r.sumas.map((x) => el("strong", { textContent: plata(x.v, x.m) })), el("span", { class: "ayuda", textContent: t("sumaDocs", { n: r.cuantos }) })) : null;
+    const sumaDe = (r) => r.sumas.length ? el("div", { class: "total" }, r.sumas.map((x) => el("strong", { textContent: plata(x.v, x.m) })), el("span", { class: "ayuda", textContent: t("sumaDocs", { n: r.cuantos }) + (r.fuera ? ". " + t("fueraSuma", { n: r.fuera }) : "") })) : null;
     const todo = (L) => A.mes(L.map((x) => ({ ...x, fecha: "2000-01-01" })), "2000-01");
     function delMes(m) {
       const r = A.mes(S.docs, m), s = r.sumas[0], P = r.prov.filter((x) => s && x.moneda === s.m), top = P.slice(0, 5), otros = P.slice(5);
@@ -93,23 +102,37 @@
       if (s) { x.globalCompositeOperation = "multiply"; x.fillStyle = "#ffe45c"; x.beginPath(); q4(s).forEach(([a, b], z) => { const m = [(z === 0 || z === 3 ? -6 : 6), (z < 2 ? -2 : 2)]; x[z ? "lineTo" : "moveTo"](a * k + m[0], b * k + m[1]); }); x.fill(); }
       const bt = el("button", { id: "b-foto2", "aria-label": t("verFoto"), onclick: () => verFoto(s ? [q4(s)] : null, foto) }, c); marco.replaceChildren(bt); if (s) bt.scrollTop = Math.max(0, (q4(s)[0][1] * k) * (bt.clientWidth / c.width) - bt.clientHeight / 2);
     }
+    // 엑셀의 그 칸(들)만 바꾸고, 다시 열어 바뀐 값을 확인한 뒤에 기록도 바꾼다
+    async function cambia(d, I, k, nuevo) {
+      const dest = S.destinos.find((x) => x.id === d.destino), c = d.cols[k], XL = root.XL; if (!dest || !(dest.bytes || dest.handle)) throw Object.assign(new Error("dest"), { code: "cambiado" });
+      const hacer = (antes) => { const book = XL.open(antes), h = XL.describe(book, dest.hoja, dest.fila || undefined).columns.find((x) => x.c === c.c) || { c: c.c, type: c.t }, W = I.map((i) => XL.fix(book, dest.hoja, d.a + i, h, d.filas[i][k], nuevo)), bytes = XL.save(book), otra = XL.open(bytes), sh = XL._.parseSheet(otra, dest.hoja); for (const w of W) { const q = XL._.valueOf(otra, sh.byR.get(w.r)?.cells.get(w.c)); if ((q ?? null) !== (w.v ?? null) && !(w.v === null && !q)) throw Object.assign(new Error("verify"), { code: "verify_failed" }); } return bytes; };
+      if (dest.handle) await root.DIRECTO.escribir(dest, hacer); else dest.bytes = hacer(dest.bytes); await X.guardarDestinos(); for (const i of I) d.filas[i][k] = nuevo; if (k >= 0 && c.k && d.otros && d.otros[c.k]) d.otros[c.k] = nuevo; A.resumen(d); await guardar();
+    }
     // 저장한 칸 하나 고치기: 사진의 그 줄을 보며 값을 바꾼다. 엑셀에서도 그 칸만 바뀐다
     async function editar(d, i, k, volver) {
       const atr = () => ver(d, undefined, volver, true), yo = () => editar(d, i, k, volver); S.donde = yo; atras(atr); pieCon(); const c = d.cols[k], v = d.filas[i][k], hueco = el("div", { class: "leer renglon" });
-      const inp = el("input", { id: "e-valor", type: c.t === "date" ? "date" : "text", inputMode: c.t === "number" ? "decimal" : "text", value: v, autocomplete: "off", oninput: () => { b.disabled = inp.value.trim() === v; }, onkeydown: (e) => { if (e.key === "Enter" && !b.disabled) b.click(); } }), b = el("button", { id: "b-cambiar", class: "gran", disabled: true, textContent: t("guardarCambio"), onclick: async () => {
-        const nuevo = inp.value.trim(); if (c.t === "number" && nuevo && A.numero(nuevo) === null && inp.dataset.si !== nuevo) { inp.dataset.si = nuevo; return aviso(t("noNumero", { v: nuevo }), 6000); } const dest = S.destinos.find((x) => x.id === d.destino), col = { c: c.c, type: c.t }; b.disabled = true;
-        try { const hacer = (antes) => { const book = root.XL.open(antes), h = root.XL.describe(book, dest.hoja, dest.fila || undefined).columns.find((x) => x.c === c.c) || col, w = root.XL.fix(book, dest.hoja, d.a + i, h, v, nuevo), bytes = root.XL.save(book), otra = root.XL.open(bytes), q = root.XL._.valueOf(otra, root.XL._.parseSheet(otra, dest.hoja).byR.get(w.r)?.cells.get(w.c)); if ((q ?? null) !== (w.v ?? null) && !(w.v === null && !q)) throw Object.assign(new Error("verify"), { code: "verify_failed" }); return bytes; }; if (dest.handle) await root.DIRECTO.escribir(dest, hacer); else dest.bytes = hacer(dest.bytes); await X.guardarDestinos(); } catch (e) { console.error(e); b.disabled = false; return aviso(X.motivo(e)); }
-        d.filas[i][k] = nuevo; A.resumen(d); await guardar(); aviso(t(dest.handle ? "cambiadoD" : "cambiado")); ver(d, i, volver);
+      // la fecha, el proveedor o el número son de todo el documento: se corrigen en todas sus filas
+      const todas = d.filas.length > 1 && (/^(date|party|docno|nit)$/.test(c.k || "") || /^(moneda|serie|currency)$/i.test(c.n)) && d.filas.every((f) => f[k] === v), I = todas ? d.filas.map((_, z) => z) : [i];
+      const inp = el("input", { id: "e-valor", type: c.t === "date" ? "date" : "text", min: "1990-01-01", max: "2100-12-31", inputMode: c.t === "number" ? "decimal" : "text", value: v, autocomplete: "off", oninput: () => { b.disabled = inp.value.trim() === v; }, onkeydown: (e) => { if (e.key === "Enter" && !b.disabled) b.click(); } }), b = el("button", { id: "b-cambiar", class: "gran", disabled: true, textContent: t("guardarCambio"), onclick: async () => {
+        let nuevo = inp.value.trim(); if (c.t === "date" && nuevo && !(+nuevo.split("-")[0] >= 1990 && +nuevo.split("-")[0] <= 2100)) return aviso(t("fechaRara"), 6000); if (c.t === "number" && nuevo) nuevo = X.comoOtros(nuevo, d.filas.filter((_, z) => z !== i).map((f) => f[k]).concat(v), d.coma);
+        if (c.t === "number" && nuevo && A.numero(nuevo) === null && inp.dataset.si !== nuevo) { inp.dataset.si = nuevo; return aviso(t("noNumero", { v: nuevo }), 6000); } b.disabled = true;
+        try { await cambia(d, I, k, nuevo); } catch (e) { console.error(e); b.disabled = false; return aviso(X.motivo(e)); }
+        const dest = S.destinos.find((x) => x.id === d.destino); await ver(d, i, volver); aviso(t(dest.handle ? "cambiadoD" : "cambiado"), 9000, [t("deshacer"), async () => { try { await cambia(d, I, k, v); } catch (e) { console.error(e); return aviso(X.motivo(e)); } if (S.docs.includes(d)) ver(d, i, volver); }]);
       } });
-      poner(hueco, el("div", { class: "ancho biblio" }, el("label", { class: "campo grande" }, c.n, inp), b, el("p", { class: "ayuda", textContent: t("soloEse") }))); inp.focus(); inp.select?.();
+      poner(hueco, el("div", { class: "ancho biblio" }, el("label", { class: "campo grande" }, c.n, inp), b, el("p", { class: "ayuda", textContent: t(todas ? "soloEsos" : "soloEse", { n: I.length }) }))); inp.focus(); inp.select?.();
       const f = d.foto && d.sitios[i] && await G.leer("foto." + d.id); if (!f || S.donde !== yo) return hueco.remove(); const foto = await lienzo(f), cel = d.celdas?.[i]?.[k]; if (cel) { hueco.append(X.recorte([[0, 2, 4, 6].map((z) => [cel[z], cel[z + 1]])], 40, foto)); hueco.classList.add("una"); return; } const l = X.recorte([q4(d.sitios[i])], 40, foto); hueco.append(l); { const V = d.cols.map((_, z) => z).filter((z) => z === k || new Set(d.filas.map((f) => f[z])).size > 1), a = d.filas[i].map((v) => String(v).length + 3), n = (L) => L.reduce((s, z) => s + a[z], 0); hueco.scrollLeft = l.clientWidth * (n(V.filter((z) => z < k)) + a[k] / 2) / n(V) - hueco.clientWidth / 2; }
     }
     const vista = () => X.$("vista");
     async function copiar(d) { const s = A.tsv(d); try { await navigator.clipboard.writeText(s); } catch { const a = el("textarea", { value: s, class: "oculto" }); document.body.append(a); a.select(); const ok = document.execCommand("copy"); a.remove(); if (!ok) return aviso(t("noCopio")); } aviso(t("copiado")); }
-    function quitar(d) { S.docs = S.docs.filter((x) => x !== d); G.quitar("foto." + d.id); guardar(); inicio(); }
+    const quitar = (d) => borrar([d]);
+    // 지운 서류는 잠깐 동안 사진까지 되돌릴 수 있다
+    async function borrar(L) {
+      const era = S.docs.slice(), F = await Promise.all(L.map((d) => (d.foto ? G.leer("foto." + d.id) : null))); S.docs = S.docs.filter((x) => !L.includes(x)); for (const d of L) G.quitar("foto." + d.id); guardar(); inicio();
+      aviso(t("borrado", { n: L.length }), 9000, [t("deshacer"), async () => { S.docs = S.docs.filter((x) => !era.includes(x)).concat(era); await Promise.all(L.map((d, k) => F[k] && G.poner("foto." + d.id, F[k]))); await guardar(); inicio(); }]);
+    }
     function ajustes() {
       const con = !S.sinFotos; return el("div", { class: "ajustes" }, el("p", { class: "ayuda", textContent: t("dondeDocs") }), el("label", { class: "marca" }, el("input", { id: "c-fotos", type: "checkbox", checked: con, onchange: (e) => { S.sinFotos = !e.target.checked; G.poner("sinFotos", S.sinFotos); } }), t("guardaFotos")),
-        el("button", { id: "b-vaciar", class: "plano", textContent: t("vaciar"), onclick: (e) => { const b = e.currentTarget; if (!b.dataset.si) { b.dataset.si = 1; b.textContent = t("vaciarSi", { n: S.docs.length }); return; } for (const d of S.docs) G.quitar("foto." + d.id); S.docs = []; guardar(); inicio(); } }));
+        el("button", { id: "b-vaciar", class: "plano", textContent: t("vaciar"), onclick: (e) => { const b = e.currentTarget; if (!b.dataset.si) { b.dataset.si = 1; b.textContent = t("vaciarSi", { n: S.docs.length }); return; } borrar(S.docs.slice()); } }));
     }
 
     // 서류철 위로 보이는 작은 그림: 책상은 빼고 글자가 있는 종이만
@@ -120,10 +143,10 @@
     // 저장을 마친 서류를 남긴다. 자리가 모자라면 사진 없이 값만 남긴다
     async function archivar(r, d, res, tipo) {
       const f = S.foto, k = f ? Math.min(1, 1600 / Math.max(f.width, f.height)) : 1, x = A.ficha(r, d, res, k, X.otros(r)), chico = (n, ca) => { const z = n / Math.max(f.width, f.height), c = document.createElement("canvas"); c.width = Math.round(f.width * Math.min(1, z)); c.height = Math.round(f.height * Math.min(1, z)); const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(f, 0, 0, c.width, c.height); return ca ? c.toDataURL("image/jpeg", .6) : new Promise((ok) => c.toBlob(ok, "image/jpeg", .74)); };
-      x.tipo = tipo; if (f && !S.sinFotos) { x.foto = await G.poner("foto." + x.id, await chico(1600)); if (x.foto) x.mini = cara(r, f); }
+      x.tipo = tipo; if (X.deComa(r)) x.coma = true; if (f && !S.sinFotos) { x.foto = await G.poner("foto." + x.id, await chico(1600)); if (x.foto) x.mini = cara(r, f); }
       S.docs.unshift(x); await guardar(); return x;
     }
-    return { resumen, archivo, recientes, buscador, lista, ver, cosa, archivar, plata };
+    return { abrir, resumen, archivo, recientes, buscador, lista, ver, cosa, archivar, plata };
   }
   root.BIBLIOTECA = { crear };
 })(self);

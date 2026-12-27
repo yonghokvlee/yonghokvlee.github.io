@@ -336,7 +336,7 @@
   // ---------- 값 해석 ----------
   function parseNumber(raw) {
     if (typeof raw === "number") return { v: raw };
-    let s = String(raw).trim().replace(/[\u00a0\u202f\s]/g, "").replace(/^(?:GTQ|USD|KRW|US|Q|S)?[.]?[$₩€Q]?(?=[-(\d.,])/i, "").replace(/(?:원|개|장|pcs|pzs?|uds?|yds?|kg|lbs?|GTQ|USD)\.?$/i, "");
+    let s = String(raw).trim().replace(/[\u00a0\u202f\s]/g, "").replace(/^(?:(?:GTQ|USD|KRW|US|Q|S)[.]?)?[$₩€Q]?(?=[-(\d.,])/i, "").replace(/(?:원|개|장|pcs|pzs?|uds?|yds?|kg|lbs?|GTQ|USD)\.?$/i, "");
     let neg = false, pct = false;
     if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
     if (/%$/.test(s)) { pct = true; s = s.slice(0, -1); }
