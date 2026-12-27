@@ -93,3 +93,4 @@ dialog label+.chips,dialog label+.chips.col{margin-top:12px}
 .varios{margin:-10px 0}.cambia .link{padding-inline:0}
 .lk{display:block;min-height:56px;padding:6px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
 dialog .alt+.alt{margin-top:8px}
+.seg+.seg{margin-top:8px}.debe{display:grid;grid-template-columns:1fr 9em;align-items:center;gap:12px;margin-top:8px}.debe>span:first-child{overflow-wrap:anywhere}dialog .aparte{margin-top:18px}

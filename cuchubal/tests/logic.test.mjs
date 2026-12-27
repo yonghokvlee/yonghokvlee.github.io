@@ -1,5 +1,5 @@
 import test, { mock } from "node:test"; import assert from "node:assert/strict";
-import * as L from "../www/logic.js"; import { readList, turnToday } from "../www/read.js"; import { sheetText, remindText, accountText, receiptText, caption, hechoText } from "../www/msg.js"; import { LANGS } from "../www/i18n.js";
+import * as L from "../www/logic.js"; import { readList, turnToday } from "../www/read.js"; import { pendiente, sheetText, remindText, accountText, receiptText, caption, hechoText } from "../www/msg.js"; import { LANGS } from "../www/i18n.js";
 const eq = assert.deepEqual, now = new Date(2026, 11, 25, 12), es = LANGS.es;
 mock.timers.enable({ apis: ["Date"], now });
 const mk = (names = ["Ana", "Luis", "Marta", "Beto"], x = {}) => { const people = [...new Set(names)].map((name, i) => ({ id: "p" + i, name, phone: "" })); return { id: "g", name: "Oficina", amount: 100, freq: "q", start: "2026-11-30", selfPays: true, people, turns: names.map(n => people.find(p => p.name === n).id), round: 0, from: 0, old: {}, pays: [], out: {}, how: "", changes: [], rem: {}, ...x }; };
@@ -46,7 +46,7 @@ test("anuncios apagados y con límites", () => { assert.equal(L.AD.ON, false); c
 const names = r => r.rows.map(x => x.name), read = s => readList(s, now);
 test("lee la lista del grupo con título, cuota, fecha, marcas, teléfonos y deudas", () => {
   const r = read("CUCHUBAL OFICINA Q300\nQuincenal, empezamos 30 septiembre\n1. Edgar ✅\n2. Walter\n3. Doña Tere ✅ 5555 1234\n4. Julio debe Q300");
-  eq([r.name, r.amount, r.freq, r.start, r.marks], ["Cuchubal oficina", 300, "q", "2026-09-30", 2]); eq(names(r), ["Edgar", "Walter", "Doña Tere", "Julio"]); eq([r.rows[2].phone, r.rows[3].late], ["55551234", 300]);
+  eq([r.name, r.amount, r.freq, r.start, r.marks], ["Cuchubal Oficina", 300, "q", "2026-09-30", 2]); eq(names(r), ["Edgar", "Walter", "Doña Tere", "Julio"]); eq([r.rows[2].phone, r.rows[3].late], ["55551234", 300]);
 });
 test("lee nombres sueltos, con comas, con fechas y copiados del chat", () => {
   eq(names(read("Ana, Luis, Marta y Sofía")), ["Ana", "Luis", "Marta", "Sofía"]); eq(names(read("Mayo\nJulio\nAbril")), ["Mayo", "Julio", "Abril"]);
@@ -65,7 +65,7 @@ test("el mensaje que manda la app se puede volver a pegar, en los tres idiomas",
 });
 test("los mensajes dicen lo que falta y de quién es", () => {
   const g = mk(undefined, { how: "en efectivo" }); L.toggle(g, "p1"); L.close(g, 100); const m = remindText(g, "p3", es); assert.match(m, /Q200/); assert.match(m, /30 nov: Q100, para Ana/); assert.match(m, /en efectivo/);
-  assert.match(sheetText(g, es), /4\. Beto: pendiente Q100 del 30 nov, falta Q100 \(recibe 15 ene\)/); assert.doesNotMatch(sheetText(g, es, false), /Beto.*Q100/); assert.match(sheetText(g, es, false), /Q200 pendientes/); assert.match(accountText(g, "p3", es), /30 nov: Falta Q100/); assert.match(sheetText(g, es), /Falta entregarle Q200 a Ana/); assert.match(accountText(g, "p0", es), /Recibió Q100 .*se le descontó su cuota de Q100.*Falta entregarle Q200/);
+  assert.match(sheetText(g, es), /4\. Beto: pendiente Q100 del 30 nov, falta Q100 \(recibe 15 ene\)/); assert.doesNotMatch(sheetText(g, es, false), /Beto.*Q100/); assert.ok(sheetText(g, es, false).includes(`Q${pendiente(g)} pendientes`)); assert.match(accountText(g, "p3", es), /30 nov: Falta Q100/); assert.match(sheetText(g, es), /Falta entregarle Q200 a Ana/); assert.match(accountText(g, "p0", es), /Recibió Q100 .*se le descontó su cuota de Q100.*Falta entregarle Q200/);
 });
 test("lee cuotas contadas, números dobles, día de la semana y pendientes", () => {
   const r = read("Tanda semanal Q200 los sábados\n1. Ana x2 ✅\n2. Beto debe 2 cuotas\n3. Karla pendiente\n4. Nery entregado"); eq([r.name, r.start, r.freq, r.rows.map(x => [x.name, x.late, x.short, x.got])], ["Tanda", "2026-12-26", "s", [["Ana", 0, 0, false], ["Ana", 0, 0, false], ["Beto", -2, 0, false], ["Karla", 0, -1, false], ["Nery", 0, 0, true]]]);
@@ -136,13 +136,13 @@ test("quien se sale sin relevo: cuánto puso, quién lo tiene, y los demás sigu
 });
 test("listas como las que de verdad circulan", () => {
   const a = read("🔥 CUCHUBAL BODEGA 🔥\n200 semanal\n1- Kevin ✅\n2- Tavo 🛵 paga el lunes\n3- Wilson la pasada\n5- Brayan puso 100 debe 100\n4- Don Beto cambio con Yesi\n6- la Flaca ( esta semana)\n8- Yuli (debe 2 semanas)\nBanrural 3344556677 a nombre de kevin");
-  eq([a.name, a.amount, a.freq, a.turn, names(a)], ["Cuchubal bodega", 200, "s", 5, ["Kevin", "Tavo 🛵", "Wilson", "Don Beto", "Brayan", "la Flaca", "Yuli"]]); eq([a.rows[4].part, a.rows[4].late, a.rows[6].late, a.huecos, a.dudas.length], [100, 0, -2, [7], 3]); assert.match(a.how, /Banrural/);
+  eq([a.name, a.amount, a.freq, a.turn, names(a)], ["Cuchubal Bodega", 200, "s", 5, ["Kevin", "Tavo 🛵", "Wilson", "Don Beto", "Brayan", "la Flaca", "Yuli"]]); eq([a.rows[4].part, a.rows[4].late, a.rows[6].late, a.huecos, a.dudas.length], [100, 0, -2, [7], 3]); assert.match(a.how, /Banrural/);
   const b = read("Cuchubal familia 1000 mensual\n1️⃣ enero - Tía Chela\n2️⃣ febrero - Mynor\n3️⃣ marzo - Sofi\n\nTía Chela 500 ✅\nMynor 1000 ✅\nSofi 250"); eq([names(b), b.rows.map(x => [x.paid, x.part]), b.start], [["Tía Chela", "Mynor", "Sofi"], [[false, 500], [true, 0], [false, 250]], "2027-01-31"]);
   const c = read("Cuchu 100 c/semana\nle toca a Rolo\nPagaron:\nRolo\nMichelle, Paty\nFaltan:\nLucky\nEl Chino\nYa recibieron: Juanka"); eq([c.amount, c.freq, c.turn, names(c), c.marks], [100, "s", 0, ["Rolo", "Michelle", "Paty", "Lucky", "El Chino", "Juanka"], 3]);
   eq(names(read("1. María la Güera\n2. Julio Paga\n3. Mar Solís\n4. Abril Toj\n5. Marta de los Ángeles")), ["María la Güera", "Julio Paga", "Mar Solís", "Abril Toj", "Marta de los Ángeles"]);
 });
 test("cada cuánto, dicho de muchas formas", () => {
-  for (const [x, f] of [["Q300 biweekly", "q"], ["Q300 weekly", "s"], ["300 bi-weekly", "q"], ["Q300 every two weeks", "q"], ["Q300 monthly", "m"], ["300 cada quince días", "q"], ["300 por semana", "s"], ["300 al mes", "m"], ["300 mensuales", "m"], ["300 quincenales", "q"], ["Q300 격주", "q"], ["Q300 매주", "s"]]) { const r = read(`Office ${x}\n1. Ana\n2. Eva\n3. Leo`); eq([x, r.freq, r.amount, r.rows.length], [x, f, 300, 3]); }
+  for (const [x, f] of [["Q300 biweekly", "d"], ["Q300 weekly", "s"], ["300 bi-weekly", "d"], ["Q300 every two weeks", "d"], ["Q300 cada 14 días", "d"], ["Q300 twice a month", "q"], ["Q300 cada 15 días", "q"], ["Q300 보름마다", "q"], ["Q300 2주마다", "d"], ["Q300 monthly", "m"], ["300 cada quince días", "q"], ["300 por semana", "s"], ["300 al mes", "m"], ["300 mensuales", "m"], ["300 quincenales", "q"], ["Q300 격주", "d"], ["Q300 매주", "s"]]) { const r = read(`Office ${x}\n1. Ana\n2. Eva\n3. Leo`); eq([x, r.freq, r.amount, r.rows.length], [x, f, 300, 3]); }
 });
 test("saludos, formas de pago y números repetidos no son personas", () => {
   const a = read("CUCHUBAL LAS CHULAS 💅\nBENDICIONES\n500 c/u quincenal\n🌷 15/dic Lety ✅✅\n🌷 31/dic Yoli\n🌷 15/ene Paty dio 200\n🌷 31/ene Mirna\nPuntualidad por favor chicas\nDepositar a doña Lety BI monetaria 123-004567-8"); eq([a.amount, a.start, names(a), a.rows[2].part], [500, "2026-12-15", ["Lety", "Yoli", "Paty", "Mirna"], 200]); assert.match(a.how, /Lety/);
@@ -260,4 +260,20 @@ test("listas en un solo renglón, fechas pegadas con guion, el mes en que empiez
   const c = read("Cuchubal Q400\n1. Ana (15-ene)\n2. Beto (30-ene)\n3. Lupita (15-feb)"); eq([names(c), c.freq, c.start], [["Ana", "Beto", "Lupita"], "q", "2027-01-15"]);
   assert.equal(read("Cuchubal Q250 cada mes, empieza en enero\nAna\nBeto").start, "2027-01-31"); eq(names(read("Q75 semanal\nAna\nBeto\nWendy tal vez se sale")), ["Ana", "Beto", "Wendy"]);
   const d = read("[14:32, 20/12/2026] Rosa Pérez: Cuchubal vecinas Q400 mensual\n1. Ana\n2. Beto"); eq([d.name, d.start], ["Cuchubal vecinas", undefined]); eq(names(read("Beto 👨‍👩‍👧\nAna")), ["Beto 👨‍👩‍👧", "Ana"]);
+});
+test("a quien recibe sin haber puesto y se le da de más, le queda la deuda y no se pierde lo que puso quien organiza", () => {
+  const g = mk(); ["p1", "p2"].forEach(i => L.toggle(g, i)); L.close(g, 350); eq([L.gave(g.out[0]), g.out[0].own, L.covered(g, 0)], [350, 50, 150]); eq(L.debts(g).map(d => [d.p.name, d.a]), [["Ana", 50], ["Beto", 100]]);
+});
+test("quien entró después y se sale: solo se le devuelve lo que puso, y lo devuelve quien lo tiene", () => {
+  const nueva = () => { const g = mk(["Ana", "Luis", "Marta", "Beto"], { from: 2, round: 2 }); L.toggle(g, "p1"); return [g, L.join(g, "Nora", true).id]; };
+  const [g, n] = nueva(); eq(L.salir(g, n).a, 0); L.retirar(g, n); eq([L.debts(g), L.porDevolver(g)], [[], []]);
+  const [h, m] = nueva(); L.pay(h, m, 300); const s = L.salir(h, m); eq([s.a, s.mano, s.de], [300, 300, []]); const antes = L.inHand(h).a; L.retirar(h, m); eq([L.inHand(h).a, L.inHand(h).l.some(x => x.k === "antes")], [antes, false]); L.devolver(h, h.hechos.at(-1), [], true); eq([L.inHand(h).a, L.limpia(h)], [100, true]);
+  const [f, q] = nueva(); L.pay(f, q, 200); f.dioAntes = 200; const z = L.salir(f, q); eq([z.mano, z.de.map(x => [x.p.name, x.a])], [0, [["Ana", 100], ["Luis", 100]]]); L.retirar(f, q); L.unpay(f, q, 2); eq([L.debts(f), L.porDevolver(f)], [[], []]);
+});
+test("quitar un pago de antes quita también su entrega", () => {
+  const g = mk(["Ana", "Luis", "Marta", "Beto"], { from: 1, round: 1 }); L.setOld(g, "p1", 100); L.toggle(g, "p2"); L.pay(g, "p1", 100); g.dioAntes = 100; g.hechos = [{ c: "antes", a: 100, at: 1 }]; L.unpay(g, "p1", 2); eq([L.inHand(g).a, g.dioAntes, g.hechos], [100, 0, []]);
+});
+test("cada 14 días, y fechas de la lista", () => {
+  eq(iso({ freq: "d", start: "2027-01-08" }, 3), ["2027-01-08", "2027-01-22", "2027-02-05"]); assert.equal(L.startFor("d", "2027-02-05", 2), "2027-01-08");
+  const r = read("Cuchubal Q300 quincenal\n1 Edgar 8 ene\n2 Walter 22 ene\n3 Tere 5 feb"); eq([r.freq, r.start, r.rows[2].fecha], ["d", "2027-01-08", "2027-02-05"]); eq([read("Cuchubal Q200 mensual empezó en marzo\nAna\nBeto").start, read("CUCHUBAL FAMILIA LÓPEZ Q100, desde el sábado 6 de marzo\nAna\nBeto").name], ["2026-03-31", "Cuchubal Familia López"]);
 });

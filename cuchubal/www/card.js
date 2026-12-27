@@ -1,13 +1,13 @@
 // La hoja del cuchubal: una sola imagen con todo lo que el grupo pregunta. A quién le toca, cuándo recibe cada quien, quién puso y quién falta.
 import { receiver, pot, money, finished, received, daysLeft, shorts, seats, tally, fee, overdue, avisado, poniendose, gave, deHoy, limpia } from "./logic.js";
-import { viejos, pending, news, drawText, debtText, shortLines, day, nombre as rotulo, corta, idos, pone, neto, ultima } from "./msg.js";
+import { viejos, pending, news, drawText, debtText, shortLines, day, nombre as rotulo, corta, idos, pone, neto, ultima, pendiente } from "./msg.js";
 const C = { ink: "#221A1D", soft: "#6B5E62", line: "#E3DADD", grana: "#7A1730", pale: "#F7EEF0", off: "#E3DADD", ok: "#1E6B45", due: "#9A4A00" };
 const F = "'Alegreya Sans','Noto Sans KR','Noto Sans',system-ui,sans-serif", W = 1080, P = 64;
 
 export function drawCard(cv, g, t, { names = true } = {}) {
   const n = g.turns.length, end = finished(g), soon = pending(g), some = !end && received(g) > 0, old = viejos(g), late = !end && daysLeft(g) < 0, conf = names ? g.people.filter(p => avisado(g, p.id)) : [], col = end || some || soon || (!end && conf.some(p => deHoy(g, p.id)));
   const cols = n <= 12 ? 1 : n <= 34 ? 2 : 3, rows = Math.ceil(n / cols), rh0 = cols > 1 ? 100 : (old.length && names) || shorts(g).length || (end && Object.values(g.out).some(o => o.own || o.net || o.more)) ? 132 : n > 10 ? 92 : 104;
-  const foot = [...(g.draw && !end && !g.round ? [drawText(g, t)] : []), ...news(g, names, t), ...shortLines(g, t, true), ...(names ? idos(g, t) : []), ...(g.how ? [`${t.payTo}: ${g.how}`] : []), ...(!names && old.length ? [t.oldTotal(money(old.reduce((s, d) => s + d.a, 0)))] : [])];
+  const foot = [...(g.draw && !end && !g.round ? [drawText(g, t)] : []), ...news(g, names, t), ...shortLines(g, t, true), ...(names ? idos(g, t) : []), ...(g.how ? [`${t.payTo}: ${g.how}`] : []), ...(!names && pendiente(g) ? [t.oldTotal(money(pendiente(g)))] : [])];
   const c = cv.getContext("2d"); cv.width = W;
   const font = (z, w) => { c.font = `${w} ${z}px ${F}`; };
   const fit = (s, max) => { if (c.measureText(s).width <= max) return s; while (s.length > 1 && c.measureText(s + "…").width > max) s = s.slice(0, -1); return s.trimEnd() + "…"; };
@@ -18,7 +18,7 @@ export function drawCard(cv, g, t, { names = true } = {}) {
   // Si un nombre no cabe en un renglón, todas las filas crecen para darle dos: cortarlo o hacerlo pequeño lo vuelve ilegible.
   const gap = 40, cw = (W - 2 * P - gap * (cols - 1)) / cols, one = cols === 1, z = one ? 54 : cols === 2 ? 40 : 30, SW = 230, DX = SW + 20, dosR = (s, max, k, w = 500) => { font(k, w); return c.measureText(s).width > max; };
   const anota = s => { const d = names && s.first && old.find(x => x.p === s.q), corto = shorts(g).find(h => h.r === s.i), o = end && g.out[s.i]; return { d, corto, o, menos: o && !d && !corto ? [neto(o, t).slice(2), o.more && gave(o) > o.more.reduce((s, x) => s + x.a, 0) && t.enPartes(o.more.length + 1)].filter(Boolean).join(", ") : "" }; };
-  const alta = seats(g).some(s => { const a = anota(s), w = s.i === g.round ? 800 : 500; return one ? (a.d || a.corto || a.menos) && dosR(rotulo(s, t), cw - (col ? DX : 0) - 185 - z * 1.4, z, w) : !!a.d || dosR(rotulo(s, t), cw - z * 1.4 - 44, z * .85, w); }), rh = alta ? (one ? 168 : 136) : rh0;
+  const alta = seats(g).some(s => { const a = anota(s), w = s.i === g.round ? 800 : 500; return one ? (a.d || a.corto || a.menos) && dosR(rotulo(s, t), cw - (col ? DX : 0) - 185 - z * 1.4, z, w) : !!a.d || dosR(rotulo(s, t), cw - z * 1.4 - 44, z * .85, w); }), tres = !one && seats(g).some(s => anota(s).d && dosR(rotulo(s, t), cw - z * 1.4, z * .85, 500)), rh = tres ? 176 : alta ? (one ? 168 : 136) : rh0;
   const lines = foot.flatMap(s => wrap(s, 46, W - 2 * P)), HEAD = some ? 400 : 312, QUE = end ? 0 : 76, TOP = HEAD + QUE + 84, H = Math.max(860, TOP + rows * rh + 40 + lines.length * 58 + 110); cv.height = H;
   c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.textBaseline = "alphabetic";
 
@@ -46,11 +46,11 @@ export function drawCard(cv, g, t, { names = true } = {}) {
       const dx = col ? DX : 0, nameMax = cw - dx - 185 - z * 1.4; nombre(quien, x, b, z, nameMax, i === g.round ? 800 : 500, doble);
       if (d) txt(debtText(g, d, t) + (dv ? ", " + t.porConf : ""), x, b + 28, 40, mora && !dv ? C.due : C.soft, mora && !dv ? 800 : 500, nameMax + 170, "left", 32); else if (corto) txt(t.porRecibir(money(corto.a)), x, b + 28, 40, C.ink, 500, nameMax, "left", 32); else if (menos) txt(menos, x, b + 28, 36, C.soft, 500, nameMax + 170, "left", 28);
       txt(o ? ultima(o, t) : day(g, i, t), X + cw - dx, B, 46, i < g.round ? C.soft : C.ink, 500, 175, "right", 34);
-      if (end) txt(o ? money(gave(o)) : "", X + cw, B, 46, C.ink, 800, SW, "right", 34); else if (puso) tick(c, X + cw - 50, B - 17, 46, C.ok); else if (ve) txt(t.cap(t.porConf), X + cw, B, 46, C.soft, 500, SW, "right", 34); else if (dice) txt(parte || d ? t.missing(money(falta)) : t.solo, X + cw, B, 46, late ? C.due : C.soft, late ? 800 : 500, SW, "right", 34); else if (names && parte) txt(t.putP(money(parte)), X + cw, B, 44, C.soft, 500, SW, "right", 34);
+      if (end) txt(o ? money(gave(o)) : "", X + cw, B, 46, C.ink, 800, SW, "right", 34); else if (puso) tick(c, X + cw - 50, B - 17, 46, C.ok); else if (ve) txt(t.cap(t.porConf), X + cw, B, 46, C.soft, 500, SW, "right", 34); else if (dice) txt(t.missing(money(falta)), X + cw, B, 46, late ? C.due : C.soft, late ? 800 : 500, SW, "right", 34); else if (names && parte) txt(t.putP(money(parte)), X + cw, B, 44, C.soft, 500, SW, "right", 34);
     } else {
       // Lo de antes y lo de este turno van en renglones aparte: juntos en una sola cantidad, cada quien entiende otra cosa.
-      const st = ve || (dv && !dice) ? t.cap(t.porConf) : dice ? (parte || d ? t.missing(money(falta)) : t.solo) : names && parte ? t.putP(money(parte)) : o ? money(gave(o)) : "", dt = day(g, i, t), z2 = z * .86, viejo = d ? t.deAntes(money(d.a)) : ""; 
-      const w = i === g.round ? 800 : 500, mx = cw - z * 1.4 - (d ? 0 : 44), dosL = alta && !d && dosR(quien, mx, z * .85, w); if (dosL) { const [a, ...q2] = wrap(quien, z * .85, mx, w); txt(a, x, b - 50, z * .85, C.ink, w, mx); txt(q2.join(" "), x, b - 14, z * .85, C.ink, w, mx, "left", z * .7); }
+      const st = ve || (dv && !dice) ? t.cap(t.porConf) : dice ? t.missing(money(falta)) : names && parte ? t.putP(money(parte)) : o ? money(gave(o)) : "", dt = day(g, i, t), z2 = z * .86, viejo = d ? t.deAntes(money(d.a)) : ""; 
+      const w = i === g.round ? 800 : 500, mx = cw - z * 1.4 - (d ? 0 : 44), dosL = alta && dosR(quien, mx, z * .85, w), D = d ? 36 : 0; if (dosL) { const [a, ...q2] = wrap(quien, z * .85, mx, w); txt(a, x, b - 50 - D, z * .85, C.ink, w, mx); txt(q2.join(" "), x, b - 14 - D, z * .85, C.ink, w, mx, "left", z * .7); }
       else txt(quien, x, d ? b - 50 : b - 14, z, C.ink, w, d || puso ? mx : cw - z * 1.4, "left", z * .7); // lo que debe de antes va en su propio renglón: al lado del nombre lo cortaba
       if (d) txt(viejo, x, b - 14, z2, mora ? C.due : C.soft, mora ? 800 : 500, mx - 44, "left", z * .6); if (puso) tick(c, X + cw - 34, b + (d ? 14 : -20), 30, C.ok);
       const dw = txt(dt, x, b + 21, z2, C.soft, 500, cw * .4, "left", z * .6); if (st) txt(st, X + cw, b + 21, z2, late && !ve ? C.due : C.soft, late && !ve ? 800 : 500, cw - z * 1.4 - dw - 14, "right", z * .65);
