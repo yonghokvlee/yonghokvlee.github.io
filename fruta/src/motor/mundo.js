@@ -271,7 +271,7 @@ export function apuntar(m, entrada, n = 30, dt = 0.028) {
     p = []; let x = hx, y = hy, vy = s.vy;
     for (let i = 0; i < n; i++) { const t = i * dt; vy = Math.min(vy + F.g * (t < s.rayo ? 0.12 : 1) * dt, F.caidaMax); x += s.vx * dt; y += vy * dt; p.push(x, y); }
   } else p = trayecto(m, hx, hy, s.vx, s.vy, s.flota, n, dt);
-  const caja = (x, y) => m.nivel.objetivo !== 'cajas' && !(m.nivel.region === 1 && m.nivel.pedido) && m.bloques.some((b) => !b.roto && x > b.x - 14 && x < b.x + b.w + 14 && y > b.y && y < b.y + b.h + 30); // los puntos no atraviesan una caja
+  const caja = (x, y) => !cruza(m) && m.bloques.some((b) => !b.roto && x > b.x - 14 && x < b.x + b.w + 14 && y > b.y && y < b.y + b.h + 30); // los puntos no atraviesan una caja
   for (let i = 0; i < p.length; i += 2) if (caja(p[i], p[i + 1])) return { p: p.slice(0, i), c: null, justo: s.justo }; else for (const c of m.colg) {
     if (c === m.j.colg || c.fuera || c.suelta || c.sinBrote || (c.clase === 'fruta' && !libre(m, c)) || (c.tomado && (i < 2 || p[i + 1] < p[i - 1]))) continue;
     if (Math.hypot(p[i] - c.x, p[i + 1] - c.y) < (c.clase === 'verdura' ? 34 : c.tomado ? r * 0.8 : r)) return { p: p.slice(0, i + 2), c, justo: s.justo };
@@ -292,7 +292,7 @@ function cosechar(m, c, justo) {
   m.comboMax = Math.max(m.comboMax, m.combo); m.tCombo = 0; if (m.marea?.v && m.combo > 2) m.marea.y += Math.min(m.combo, 12) * 3;
   m.ultimaFruta = m.t; if (m.panza !== undefined) { const si = m.antojo && c.fruta === m.antojo; m.panza = Math.min(1, m.panza + (c.dorada || si ? 1 : m.antojo ? 0.3 : 0.55)); if (si) { m.puntos += 400; ev(m, 'antojo', { x: c.x, y: c.y }); } if (si || !m.antojo) m.antojo = null; }
   if (m.frenesi > 0) { m.serie++; alarga(m, m.serie < 6 ? 0.25 : 0.05); } else { m.cadenaZas = justo ? m.cadenaZas + 1 : 0; sumarJugo(m, c.dorada ? 0.2 : justo ? 0.17 : 0.04); }
-  const pts = otra ? 0 : c.dorada ? 1000 : punto === 'pasada' ? 20 : f.puntos * Math.min(m.combo, 10) * (justo ? 2 : 1) * (punto === 'lista' ? 2 : 1);
+  const pts = otra ? 0 : c.rebrote ? 20 : c.dorada ? 1000 : punto === 'pasada' ? 20 : f.puntos * Math.min(m.combo, 10) * (justo ? 2 : 1) * (punto === 'lista' ? 2 : 1);
   m.puntos += pts;
   if (c.dorada) m.doradas++;
   if (m.salva && ++m.salva.n <= 3) ev(m, 'salva', { n: m.salva.n, x: c.x, y: c.y });
@@ -307,7 +307,7 @@ function cosechar(m, c, justo) {
     for (const q of l) { cosechar(m, q, false); ev(m, 'cadena', { x: c.x, y: c.y, x1: q.x, y1: q.y }); } m.enCadena = false;
   }
   if (m.frenesi > 0 && !m.ultima && !c.dorada && m.sabor > 1) exprimir(m, c);
-  if (c.renace) c.vuelve = c.renace;
+  if (c.renace) c.vuelve = c.renace; else if (c.extra && !c.dorada && m.nivel.region === 1 && m.nivel.tipo === 'arbol' && !m.nivel.pedido) { c.vuelve = 7; c.rebrote = true; } // la fruta que no cuenta vuelve a salir: quien se cae no se queda entre ramitas peladas
   if (m.nivel.ambiente.oscuro) m.luces.push({ x: c.x, y: c.y, t: 4 });
   if (m.nivel.pedido) {
     c.vuelve = 5;
@@ -450,12 +450,14 @@ function pisar(m, s, vy) {
   if (s.quiebra && !s.roto) { s.roto = 0.001; ev(m, 'cruje', { s }); }
 }
 
+// En la primera isla, y donde hay que romperlas, las cajas se cruzan desde abajo.
+const cruza = (m) => m.nivel.objetivo === 'cajas' || (m.nivel.region === 1 && m.nivel.tipo === 'arbol');
 function chocarBloques(m, px, py) {
   const j = m.j, w = F.ancho, h = F.alto;
   for (const b of m.bloques) {
     if (b.roto) continue;
     if (j.x + w <= b.x || j.x - w >= b.x + b.w || j.y <= b.y || j.y - h >= b.y + b.h) continue;
-    if (((b.fragil && m.nivel.objetivo === 'cajas') || (m.nivel.region === 1 && m.nivel.pedido)) && !(py <= b.y + 6 && j.vy >= 0)) continue; // las cajas se cruzan desde abajo, como las ramas: nunca cierran el camino
+    if (cruza(m) && (b.fragil || m.nivel.region === 1) && !(py <= b.y + 6 && j.vy >= 0)) continue; // las cajas se cruzan desde abajo, como las ramas: nunca cierran el camino
     if (py <= b.y + 6 && j.vy >= 0) {
       j.y = b.y; pisar(m, b, j.vy);
     } else if (py - h >= b.y + b.h - 8 && j.vy < 0) {
