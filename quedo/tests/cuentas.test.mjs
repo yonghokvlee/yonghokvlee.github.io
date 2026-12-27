@@ -41,3 +41,14 @@ test('la gasolina repartida en quetzales enteros suma lo que pagó', () => { con
 test('cambiar una pieza no mueve lo juntado en las demás, y quitar el cambio lo devuelve', () => { const S = S0(); for (let i = 1; i < 29; i++) dia(S, `2026-11-${String(i).padStart(2, '0')}`, { km: 60 + i * 3 }); const a = C.juntado(S), v = JSON.stringify(S); C.cambiar(S, 'aceite', 95, '2026-11-28', 1e15); const b = C.juntado(S); assert.equal(b.total, a.total - a.de.aceite); for (const k in a.de) assert.equal(b.de[k], k === 'aceite' ? 0 : a.de[k]); C.quitarCambio(S, 'aceite'); assert.equal(JSON.stringify(S), v); });
 test('los km de un día anterior al cambio, apuntado después, no gastan la pieza nueva', () => { const S = S0(); dia(S, '2026-12-05'); const h = C.aFecha('2026-12-05').getTime(); C.cambiar(S, 'aceite', 90, '2026-12-05', h + 1); dia(S, '2026-12-03', {}, { ahora: h + 2 }); dia(S, '2026-12-06', { km: 70 }); assert.equal(C.pieza(S, S.piezas[0]).km, 70); });
 test('cambiar el precio de una pieza no mueve lo juntado antes', () => { const S = S0(); for (let i = 1; i < 9; i++) dia(S, `2026-12-0${i}`); const suma = () => S.dias.reduce((a, d) => a + d.moto, 0), a = C.juntado(S); C.precioPieza(S, 'aceite', 'costo', 400, '2026-12-09'); assert.equal(C.juntado(S).total, a.total); dia(S, '2026-12-09'); C.precioPieza(S, 'frenos', 'cada', 3000, '2026-12-09'); assert.equal(C.juntado(S).total, suma()); });
+test('junto al total, la hora es el total entre las horas; para comparar horarios va sin la cuota', () => {
+  const S = S0(); S.fijo = 780; dia(S, '2026-12-01'); const d = C.todos(S)[0], w = C.juntar(C.todos(S)); assert.ok(Math.abs(d.real - d.neto / (d.min / 60)) < .01); assert.ok(Math.abs(w.real - d.real) < .01); assert.ok(d.hora > d.real);
+});
+test('una cuota corregida dos veces se puede pasar a los días viejos, con los días que de verdad trabaja', () => {
+  const S = S0(); S.fijo = 5200; for (const f of ['2026-12-01', '2026-12-02', '2026-12-03']) dia(S, f); S.fijo = 900; S.fijo = 520; assert.equal(C.conCuota(S).length, 3); C.pasarCuota(S); assert.deepEqual(S.dias.map(d => d.fijo), [20, 20, 20]); assert.equal(C.conCuota(S).length, 0);
+  S.diasMes = 10; C.pasarCuota(S); assert.deepEqual(S.dias.map(d => d.fijo), [52, 52, 52]);
+});
+test('borrar un día ya contado no deja kilómetros negativos, y quitar un cambio respeta el precio corregido', () => {
+  const S = S0(); dia(S, '2026-12-01'); C.ponerKm(S, 'aceite', 0); S.dias = []; assert.equal(C.pieza(S, S.piezas.find(p => p.id === 'aceite')).km, 0);
+  dia(S, '2026-12-02'); C.cambiar(S, 'aceite', 95, '2026-12-02'); C.precioPieza(S, 'aceite', 'costo', 100, '2026-12-02'); C.quitarCambio(S, 'aceite'); assert.equal(S.piezas.find(p => p.id === 'aceite').costo, 100);
+});
