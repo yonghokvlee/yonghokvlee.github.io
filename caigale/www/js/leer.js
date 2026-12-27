@@ -77,7 +77,7 @@
     if (/\bsi no (?:llueve|hay|pasa|me|nos|tengo|se)\b|\bif (?:i|we|it|my)\b|(?:끝나|되|괜찮으|안 오|있으)면/.test(c)) return 'tal';
     if (/no se (?:va a poder|puede|podra)|\bfuera del? (?:pais|la ciudad)\b|wouldn'?t be able|won'?t be able/.test(c)) return 'no';
     if (/당연히 가|꼭 가/.test(c)) return 'si';
-    if (/there (?:will|'ll) be \\w+ of us/.test(c)) return 'si';
+    if (/there (?:will|'ll) be \w+ of us/.test(c) || /\b(?:it'?s|it'?ll be|we'?re|now)\s+(?:just |only |now )?(?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten) of us\b|^\W*(?:we'?re|we are) \d{1,2} (?:adults?|people)\b/.test(c) && !/n'?t\b|\bnot?\b|maybe|\bif\b|\?/.test(c)) return 'si';
     var s = ' ' + llano(txt).replace(/https?:\S+/g, ' ').replace(/\s+/g, ' ') + ' ';
     /* Frases con "no" que quieren decir que sí o que no dicen nada. */
     s = giros(s);
@@ -90,7 +90,7 @@
     if (re('\\b(somos|seremos|nosotros)\\s+(?:como |los )?' + N).test(s) || re('^ (?:perdon|sorry|corrijo|mejor)?\\W*' + N + ' ?(?:personas?|adultos?|people|명)').test(s)) return 'si';
     return '';
   }
-  var UNO = '(?:espos[oa]|novi[oa]|mama|papa|madre|padre|herman[oa]|pareja|marido|mujer|senora?|suegr[oa]|cunad[oa]|abuel[oa]|ti[oa]|prim[oa]|hij[oa]|amig[oa]|sobrin[oa]|niet[oa]|wife|husband|partner|girlfriend|boyfriend|mom|dad|mother|father|son|daughter|brother|sister|friend)';
+  var UNO = '(?:(?:herman|prim|sobrin|niet|hij|amig|novi|abuel|ti|espos)(?:c?it)[oa]|espos[oa]|novi[oa]|mama|papa|madre|padre|herman[oa]|pareja|marido|mujer|senora?|suegr[oa]|cunad[oa]|abuel[oa]|ti[oa]|prim[oa]|hij[oa]|amig[oa]|sobrin[oa]|niet[oa]|wife|husband|partner|girlfriend|boyfriend|mom|dad|mother|father|son|daughter|brother|sister|friend)';
   var CRIO = '(?:ninos?|ninas?|patoj[oa]s?|hij[oa]s?|nen[eao]s?|chiquitos?|bebes?|kids?|children|child|아이|애들)';
   var GENTES = '(?:cuat[ea]s?|compas?|compañer[oa]s?|companer[oa]s?|amig[oa]s?|prim[oa]s?|herman[oa]s?|sobrin[oa]s?|niet[oa]s?|personas?|invitad[oa]s?|acompanantes?|gente|patoj[oa]s?|ninos?|ninas?|hij[oa]s?)';
   function limpia(txt) {
@@ -123,6 +123,7 @@
     /* "llevo 2 cuates": son gente. */
     if (!tot && !k && (m = re('\\bllev(?:o|are)\\s+' + N + ' ' + GENTES).exec(s))) return { a: n(m[1]) + 1, k: 0, claro: false, u: 1 };
     if (!tot && !k && /\b(?:voy|llego|ire|llegare|vengo)\b[^,.\d]{0,12}\bsol(?:o|a|ito|ita)\b(?! (?:por|un|una|con|a)\b)/.test(s) && !/\bno (?:voy|llego|ire|llegare|vengo)\b/.test(s)) return { a: 1, k: 0, claro: true, exp: true };
+    if (!tot && !k && /\b(?:just|only) (?:me|myself)\b(?! (?:and|plus|with|\+|&))/.test(s) && !/\b(?:and|plus|with) (?:my|a|the|\d)|n'?t\b|\bnot\b/.test(s)) return { a: 1, k: 0, claro: true, exp: true };
     /* "llego con 3": quien escribe más tres. */
     if (!tot && !k && (m = re('\\b(?:llego|voy|ire|llegare|asistire|caigo|cuent\\w+ conmigo|coming|yo)\\b[^.,\\d]{0,14}\\b(?:con|with|y|mas) (?:mis |los |las |otr[oa]s )?' + N).exec(s))) return { a: n(m[1]) + 1, k: 0, claro: false, u: 1 };
     if (tot > 0) {
@@ -146,7 +147,7 @@
   var RIESGO = /\bpero\b(?! (?:(?:llego|llegamos|voy|vamos) )?(?:un (?:poco|poquito) )?tarde)|\bya no\b|\bmenos\b|except|\bsin (?!falta|problema|pena|clavo)|\bqued(?:a|an|aria|arian)\b|\bno (?:va|van|viene|vienen|puede|pueden|llega|llegan|ira|iran|podra|podran|quiere|quieren|se)\b|\+|\beramos\b|\baunque\b|\btal ?vez\b|\bquizas?\b|si acaso|\btambien (?:va|van|llega|llegan|viene|vienen)\b|\bdocena|\bo (?:\d|dos|tres|cuatro|cinco|seis)|\d ?[-\/] ?\d|\baparte\b|\bademas\b|\bcada\b|\bbut\b|without|except|\bplus\b|못 ?[가와]|빼고|제외|\bmas o menos\b/;
   /* Palabras que no cambian la cuenta. Lo que no está aquí hace preguntar. */
   var SABIDAS = ('si llegar mi alegre nada todos claro sii siii sip sipi claro que por supuesto obvio cabal va pues vos simon dale ok okay perfecto excelente genial buenisimo seguro segurisimo listo lista voy vamos ir yo nosotros nosotras conmigo llego llegamos llegare llegaremos llegando ire iremos estare estaremos estar estoy estamos somos seremos caigo caemos caeremos asistire asistiremos asistimos asistencia presente presentes confirmo confirmamos confirmado confirmada confirmados confirmar cuente cuenten cuenta conta apunteme apuntenos apuntame apuntanos apunte anoteme anotenos anotame anotanos pongame pongase ponganos ahi alli alla aqui ya con y e a al de del en el la los las lo le les nos vemos me te se su sus tu un una para mucho muchos muchas todo gusto gracias invitacion invitarnos invitarme invitar tomarnos cuenta saludos saludo abrazo abrazos beso besos bendiciones bendicion buen buena buenas buenos dias tardes noches hola porfa porfavor favor primero dios quiere mediante felicidades felicitaciones honor placer jaja jajaja jeje solo solito solita sola solamente juntos juntas encantado encantada encantados personas persona gente adultos adulto grandes total servidor servidora un dia fiesta puntual puntuales temprano tarde poco poquito alegria nena nene seno mija mijo mama mano hermano hermana tia tio amiga amigo dona don comadre compadre anda bien hermosa bonita linda que perdon corrijo mejor hoy ese esa fecha ' +
-    'yes yep yeah sure i im ill we were well be there will is are am the a to at of us coming in and me my both all thanks thank you so much for inviting invite count can cant wait see absolutely definitely excited party people adults adult kids kid total be love would it miss hi hey confirming confirmed too great').split(' ').reduce(function (o, w) { o[w] = 1; return o; }, {});
+    'yes yep yeah sure i im ill we were well be there will is are am the a to at of us coming in and me my both all thanks thank you so much for inviting invite count can cant wait see just only absolutely definitely excited party people adults adult kids kid total be love would it miss hi hey confirming confirmed too great').split(' ').reduce(function (o, w) { o[w] = 1; return o; }, {});
   function desconocidas(q) { return (q.replace(/'/g, '').match(/[a-zñ]{2,}|\d+/g) || []).filter(function (w) { return !SABIDAS[w] && !/^ja[ja]+$|^si+$/.test(w); }); }
   function coreanoRaro(q) {
     q = q.replace(/(?:\d{1,2}|한|두|세|네|다섯|여섯|일곱|여덟)\s?명(?:이요|이에요|입니다|이|요)?/, ' ').replace(/(?:저희|우리|저는|저도|저|제가|네|넵|예|응|모두|다|같이|함께|총|꼭|당연히|그날|초대|감사합니다|감사해요|고마워요|고맙습니다|감사|축하해요|축하합니다|축하드려요|갈게요|갈게|갑니다|가요|갈 ?거예요|참석합니다|참석할게요|참석해요|참석|하겠습니다|할게요|봬요|만나요|봐요|때|안녕하세요|물론이죠|좋아요|기대돼요|남편이랑|남편과|아내랑|아내와|와이프랑|여자친구랑|남자친구랑)/g, ' ');

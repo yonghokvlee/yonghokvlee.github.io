@@ -71,6 +71,8 @@
     return t.length ? Math.max.apply(null, t) : 0;
   }
   function vieja(f, r) { if (!f.cambio || f.suave) return false; if (r.v) return r.v !== Enlace.version(f); var c = f.cambioTs, x = cuando(r.h); return !!(c && x && x + 432e5 < c || c && x && x + 6e4 < c && new Date(x).toDateString() !== new Date(c).toDateString()); }
+  /* Un mensaje copiado que es de antes de lo último que se anotó de esa persona. */
+  function atrasada(p, r) { var h = cuando(r.h); return !!(p && h && p.hm && h < p.hm); }
   function firma(r) { return r.h ? Leer.llano(r.n0 == null ? r.n : r.n0) + '|' + r.h + '|' + r.dice : ''; }
   /* Lo que quedaría anotado. Un mensaje escrito a mano solo cambia lo que dice: si no
      habla de cuántos son o de qué trae, eso se queda como estaba. */
@@ -87,8 +89,8 @@
   function anota(f, r, p) {
     if (p !== 0) p = p || quien(f, r); if (p && r.enlace !== undefined && r.g && p.g === r.g && r.ts && p.ts && r.ts < p.ts) return null;
     if (!p) { p = { id: Enlace.id(6) }; f.inv.push(p); }
-    if (r.g) p.g = r.g; if (!p.n || (r.n.length > p.n.length && llanoN(r.n) !== llanoN(p.n))) p.n = r.n; var o = junta(p.r && p.r !== '?' ? p : null, r); p.r = o.r; p.a = o.a; p.k = o.k; p.u = o.u; p.t = o.t; p.nota = o.nota; if (r.ts) p.ts = r.ts; if (vieja(f, r) && r.r !== 'no') p.viejo = true; else delete p.viejo; delete p.man; if (p.r === 'no') noVino(p);
+    if (r.g) p.g = r.g; if (!p.n || (r.n.length > p.n.length && llanoN(r.n) !== llanoN(p.n))) p.n = r.n; var o = junta(p.r && p.r !== '?' ? p : null, r); p.r = o.r; p.a = o.a; p.k = o.k; p.u = o.u; p.t = o.t; p.nota = o.nota; if (r.ts) p.ts = r.ts; var hm = cuando(r.h); if (hm) p.hm = Math.max(p.hm || 0, hm); if (vieja(f, r) && r.r !== 'no') p.viejo = true; else delete p.viejo; delete p.man; if (p.r !== 'si') noVino(p);
     return p;
   }
-  raiz.Datos = { todo: todo, guarda: guarda, foto: foto, mia: mia, una: una, cuenta: cuenta, cosas: cosas, pone_al_dia: pone_al_dia, borrador: borrador, parecido: parecido, quien: quien, anota: anota, noVino: noVino, junta: junta, posibles: posibles, firma: firma, igual: igual };
+  raiz.Datos = { todo: todo, guarda: guarda, foto: foto, mia: mia, una: una, cuenta: cuenta, cosas: cosas, pone_al_dia: pone_al_dia, borrador: borrador, parecido: parecido, quien: quien, anota: anota, noVino: noVino, junta: junta, posibles: posibles, firma: firma, atrasada: atrasada, nombreN: nombreN, igual: igual };
 })(window);
