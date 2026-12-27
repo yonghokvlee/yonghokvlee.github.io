@@ -722,10 +722,11 @@ export function tela(r, ancho = 1500) {
     return z;
   };
   // Dos piernas que no caben por milímetros se encajan una en otra, y una pretina larga que se marca con regla puede ir atravesada: solo si ahorra de verdad
-  let z = prueba(); const gem = z.cabe ? gemelas(q, ancho / 2 - 10) || gemelas(q, ancho / 2) : null, atr = z.cabe && q.rects.some(x => x.id === 'pretina' && x.w > 720 && x.w <= ancho - 20);
-  for (const op of [gem && { gem }, atr && { atr }, gem && atr && { gem, atr }]) if (op) { const a = prueba(op); if (a.cabe && a.largo <= z.largo - (op.gem?.giro ? 200 : 150)) z = { ...a, giro: !!op.gem?.giro, pretinaTraves: !!op.atr }; }
+  let z = prueba(); const gem = z.cabe ? (g => g.length ? g : gemelas(q, ancho / 2))(gemelas(q, ancho / 2 - 10)) : [], atr = z.cabe && q.rects.some(x => x.id === 'pretina' && x.w > 720 && x.w <= ancho - 20);
+  const peso = op => op.gem?.giro ? 100 : 60; // lo que tiene que ahorrar para que valga la pena la molestia
+  for (const op of [atr && { atr }, ...gem.flatMap(g => [{ gem: g }, atr && { gem: g, atr }])]) if (op) { const a = prueba(op); if (a.cabe && a.largo + peso(op) < z.largo + (z.peso || 0)) z = { ...a, peso: peso(op), giro: !!op.gem?.giro, pretinaTraves: !!op.atr }; }
   const l = tr.reduce((x, p) => x + 2 * p.caja.w * p.copias, 0);
-  return { ...z, ancho, orden: [...new Set([...enPapel(r).map(p => p.id), ...r.rects.map(p => p.id)])], largo: z.largo + Math.ceil(l * 1.02 / 50) * 50, traves: tr.map(p => ({ p, l: 2 * p.caja.w })) };
+  return { ...z, ancho, orden: [...new Set([...(r.piezas.length ? enPapel(r).map(p => p.id) : []), ...r.rects.map(p => p.id), ...enPapel(r).map(p => p.id)])], largo: z.largo + Math.ceil(l * 1.02 / 50) * 50, traves: tr.map(p => ({ p, l: 2 * p.caja.w })) };
 }
 // Encaja las dos piezas más grandes que no van al doblez siguiendo su contorno: tal cual, en espejo (la tela va doble, da igual) o con una de cabeza
 const PASO = 5;
@@ -735,15 +736,16 @@ function perfil(c, w, h, fx, fy) { // por franjas de 5 mm: hasta dónde llega la
   return P;
 }
 function gemelas(r, medio) {
-  const [a, b] = r.piezas.filter(p => !p.doblez && !deForro(p) && p.copias === 2).sort((x, y) => y.caja.w * y.caja.h - x.caja.w * x.caja.h); if (!b || a.caja.w + b.caja.w + 17 <= medio || a.caja.w > medio || b.caja.h < a.caja.h * 0.6) return null;
-  const de = (p, fx, fy) => perfil(p.corte.map(([x, y]) => [x - p.caja.x0, y - p.caja.y0]), p.caja.w, p.caja.h, fx, fy); let m = null;
+  const [a, b] = r.piezas.filter(p => !p.doblez && !deForro(p) && p.copias === 2).sort((x, y) => y.caja.w * y.caja.h - x.caja.w * x.caja.h); if (!b || a.caja.w + b.caja.w + 17 <= medio || a.caja.w > medio || b.caja.h < a.caja.h * 0.6) return [];
+  const de = (p, fx, fy) => perfil(p.corte.map(([x, y]) => [x - p.caja.x0, y - p.caja.y0]), p.caja.w, p.caja.h, fx, fy), M = {}; // la más corta de cada forma, y la más angosta: según lo que falte acomodar al lado, gana una u otra
   for (const ax of [false, true]) { const A = de(a, ax, false); for (const bx of [false, true]) for (const by of [false, true]) {
     const B = de(b, bx, by); for (let d = -120; d <= 120; d += 4) { // cuántas franjas baja la segunda
       let s = 0; for (let k = 0; k < B.length; k++) { const z = A[k + d]; if (z) s = Math.max(s, z[1] - B[k][0]); } s += PASO;
-      const w = Math.max(a.caja.w, s + b.caja.w), y = d * PASO, h = Math.max(a.caja.h, y + b.caja.h) - Math.min(0, y), v = h + (by ? 200 : 0); if (w > medio || (m && v >= m.v)) continue;
-      m = { v, w, h, giro: by, par: [{ p: a, x: 0, y: Math.max(0, -y), fx: ax, fy: false }, { p: b, x: s, y: Math.max(0, y), fx: bx, fy: by }] };
+      const w = Math.max(a.caja.w, s + b.caja.w), y = d * PASO, h = Math.max(a.caja.h, y + b.caja.h) - Math.min(0, y), g = { w, h, giro: by, par: [{ p: a, x: 0, y: Math.max(0, -y), fx: ax, fy: false }, { p: b, x: s, y: Math.max(0, y), fx: bx, fy: by }] };
+      if (w > medio) continue;
+      for (const [k, v] of [['alto' + by, h], ['ancho' + by, w * 1e4 + h], ['area' + by, w * h]]) if (!M[k] || v < M[k].v) M[k] = { ...g, v };
     } } }
-  return m;
+  const vistas = new Set(); return Object.values(M).filter(g => { const k = [g.w, g.h, g.giro].map(x => +(+x).toFixed(1)).join(); return !vistas.has(k) && vistas.add(k); });
 }
 // Todo lo que lleva el dibujo de las piezas sobre la tela, en mm: lo usan la pantalla y el PDF
 export function dibujoTela(z) {

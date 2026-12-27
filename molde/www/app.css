@@ -158,3 +158,9 @@ button.fila{width:100%;color:inherit;text-align:left}button.fila #hn{text-decora
 details.pide{margin:10px 0 0}
 @media(max-height:700px) and (orientation:portrait){#traza .cuan{margin:4px 0}#traza .tztab{margin:0 0 4px}}
 .tzl{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-bottom:6px;font-weight:600}
+body.conhoja{overflow:hidden}#hoja .panel{overscroll-behavior:contain}
+.tzfila{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px}.tzfila .cuan{margin:4px 0}.tzfila details{margin:0}.tzfila details[open]{flex:1 0 100%}
+.quien button{max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.noest{margin:-4px 0 6px;font-size:16px}#edinfo .lk{margin-right:20px}.opcion small{font-size:15px;color:#454F69}
+.mapah text{paint-order:stroke;stroke:#fff;stroke-width:14px;stroke-linejoin:round}header .tx:disabled{opacity:.35}#fin .nm{margin:0}.suyos small{white-space:nowrap}
+.panel>.pri+.sec,.panel>.sec+.pri,.panel>.pri+.pri{margin-top:12px}
+.palp{padding-left:24px}.palp li{margin-bottom:14px}.palp li::marker{font-weight:700}.palp b{display:block}

@@ -125,3 +125,14 @@ test('DXF: mismos puntos en todas las tallas, nombres cortos sin repetir y lo qu
   }
   assert.ok(casan / total > 0.93, `${casan} de ${total}`);
 });
+
+test('un pantalón más chico no pide más tela que uno más grande', () => {
+  for (const tipo of ['mujer', 'hombre']) {
+    let antes = 0;
+    for (let c = 88; c <= 124; c += 4) {
+      const m = { ...medidasIniciales('pantalonVestir', tipo, 'M', {}), cadera: c, cintura: c * 0.79 };
+      const z = tela(crear('pantalonVestir', m, {}, { tipo, v: 'M' }));
+      assert.ok(z.largo >= antes - 50, `${tipo} ${c}: ${z.largo} después de ${antes}`); antes = Math.max(antes, z.largo);
+    }
+  }
+});
