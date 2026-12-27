@@ -34,7 +34,9 @@ export const ITEMS: Item[] = [
 export const APARTE: Item[] = NUEVAS.map((p) => ({ id: p.id, t: p.t, a: p.a, f: 'texto', txt: { es: p.es, en: p.en, ko: p.ko } }));
 const POR_ID = new Map([...ITEMS, ...APARTE].map((i) => [i.id, i]));
 export const item = (id: string) => POR_ID.get(id)!;
-const POR_LIC = Object.fromEntries((['C', 'M', 'B', 'A'] as const).map((l) => [l, ITEMS.filter((i) => REPARTO[l][i.t] && (!i.lic || i.lic.includes(l)))])) as Record<Licencia, Item[]>;
+/** Lo que solo hace quien lleva carga o remolque: con licencia M no se puede manejar eso, y a quien va por la moto le estorbaba. */
+const NO_MOTO = new Set('k8 v3 v4 v6 g13 c12 d8'.split(' '));
+const POR_LIC = Object.fromEntries((['C', 'M', 'B', 'A'] as const).map((l) => [l, ITEMS.filter((i) => REPARTO[l][i.t] && (!i.lic || i.lic.includes(l)) && !(l === 'M' && NO_MOTO.has(i.id)))])) as Record<Licencia, Item[]>;
 export const itemsDe = (lic: Licencia, t?: Bloque) => (t ? POR_LIC[lic].filter((i) => i.t === t) : POR_LIC[lic]);
 
 /** Memoria de una pregunta: estabilidad y dificultad (FSRS), último día, día en que toca repasar, veces vista, si se acertó la primera vez, si se acertó el último repaso y cuántas seguidas van bien. */
@@ -77,7 +79,13 @@ export type HojaLista = Hoja & { n: number; preguntas: Item[]; /** puntos del ex
 const TARDA: Record<Item['f'], number> = { texto: 13, senal: 7, cruce: 11, velo: 8, calle: 11 };
 /** Primero va la hoja que más puntos da por minuto: a quien le queda poco tiempo le rinde más. */
 const porMinuto = (h: { preguntas: Item[]; vale: number }) => h.vale / (SEGUNDOS.hoja + h.preguntas.reduce((s, i) => s + TARDA[i.f], 0));
-const HOJAS_DE = Object.fromEntries((['C', 'M', 'B', 'A'] as const).map((l) => { const entra = new Set(POR_LIC[l].map((i) => i.id)); return [l, HOJAS.map((h) => ({ ...h, preguntas: h.items.split(' ').filter((x) => entra.has(x)).map(item) })).filter((h) => h.preguntas.length > 2).map((h) => ({ ...h, vale: h.preguntas.reduce((s, i) => s + VALOR[l][i.t], 0) })).sort((a, b) => porMinuto(b) - porMinuto(a)).map((h, k): HojaLista => ({ ...h, n: k + 1 }))]; })) as Record<Licencia, HojaLista[]>;
+const HOJAS_DE = Object.fromEntries((['C', 'M', 'B', 'A'] as const).map((l) => { const entra = new Set(POR_LIC[l].map((i) => i.id)); return [l, HOJAS.map((h) => ({ ...h, preguntas: h.items.split(' ').filter((x) => entra.has(x)).map(item) })).filter((h) => h.preguntas.length > 2).map((h) => ({ ...h, vale: h.preguntas.reduce((s, i) => s + VALOR[l][i.t], 0) }))  .sort((a, b) => porMinuto(b) - porMinuto(a)).reduce<(Hoja & { preguntas: Item[]; vale: number })[]>((x, h, k, todas) => {
+  // Se empieza por la de líneas: es la más corta y se entiende viendo, así la primera sentada termina un tema entero.
+  // La segunda de líneas no va pegada a la primera: entran otros temas en medio.
+  if (h.id === 'pintura') x.unshift(h); else if (h.id !== 'pintura2') x.push(h);
+  if (k === todas.length - 1) { const dos = todas.find((y) => y.id === 'pintura2')!; x.splice(Math.max(4, todas.indexOf(dos)), 0, dos); }
+  return x;
+}, []).map((h, k): HojaLista => ({ ...h, n: k + 1 }))]; })) as Record<Licencia, HojaLista[]>;
 /** Minutos que toma leer una hoja y contestarla. */
 export const minutosHoja = (h: HojaLista) => Math.ceil((SEGUNDOS.hoja + h.preguntas.reduce((s, i) => s + TARDA[i.f], 0)) / 60);
 /** Las hojas que caben en media hora, contando que quien empieza falla y repite: unos 20 minutos si todo sale bien. Van por puntos por minuto, así que son las que más rinden. */

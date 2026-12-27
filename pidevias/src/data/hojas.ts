@@ -27,16 +27,13 @@ export const HOJAS: Hoja[] = [
     { k: 'truco', x: ['Círculo rojo con raya: prohibido lo que está dibujado. Las flechas de UNA VÍA y DOBLE VÍA son negras y no prohíben: te dicen hacia dónde se circula.', 'Red circle with a slash: whatever’s drawn is forbidden. The UNA VÍA (one way) and DOBLE VÍA (two way) signs are black and don’t forbid: they show which way traffic goes.', '빨간 동그라미에 사선이면 그려진 것이 금지예요. 검은 UNA VÍA(일방통행)와 DOBLE VÍA(양방향)는 금지가 아니라 차가 가는 방향을 알려 줘요.'] },
     { k: 'senales', ids: GIROS.split(' ') },
   ] },
-  { id: 'pintura', t: ['Lo pintado en la calle', 'What’s painted on the road', '노면 표시'], icono: 'raya', /* las de líneas van salteadas con las demás: seguidas cansaban a casi todos */ items: 'h1 h3 h9 h4 o23 h12 h7 h2 e5 h13 h8 h14 h16 h5 h11 h6 o30 h15 h10', p: [
+  /* Eran 19 preguntas seguidas de líneas y casi todos se cansaban: son dos temas cortos, con las de líneas salteadas, y el segundo va más adelante. */
+  { id: 'pintura', t: ['Lo pintado en la calle', 'What’s painted on the road', '노면 표시'], icono: 'raya', items: 'h1 h3 h9 h4 o23 h12 h7 h2 e5 h8', p: [
     { k: 'rayas', f: [
       ['amarilla', ['Amarilla: del otro lado vienen de frente. Continua, no rebasés', 'Yellow: oncoming traffic on the other side. Solid, don’t pass', '노란 선 건너편은 맞은편 차로예요. 실선이면 추월 금지']],
       ['amarillaD', ['Cortada: rebasás si está libre', 'Broken: pass if it’s clear', '점선: 비었으면 추월 가능']],
       ['doble', ['Doble continua: no rebasa nadie', 'Double solid: nobody passes', '실선 두 줄: 양쪽 다 추월 금지']],
-      ['mixtaD', ['Mixta: manda la de tu lado', 'Mixed: go by the one on your side', '섞인 두 줄: 내 쪽 선을 따라요']],
-      ['dobleD', ['Doble cortada: carril reversible', 'Double broken: reversible lane', '점선 두 줄: 가변 차로']],
-      ['chevron', ['Puntas de flecha: guardá distancia', 'Arrowheads: keep your distance', '화살촉 무늬: 앞차와 거리를 둬요']],
-      ['blanca', ['Blanca: todos van con vos. Continua, no cambiés de carril', 'White: everyone goes your way. Solid, stay in your lane', '흰 선은 모두 같은 방향이에요. 실선이면 차로 변경 금지']],
-      ['blancaD', ['Cortada: podés cambiar', 'Broken: you may change lanes', '점선: 차로를 바꿔도 돼요']],
+      ['blancaD', ['Blanca: todos van con vos. Cortada, podés cambiar de carril', 'White: everyone goes your way. Broken, you may change lanes', '흰 선은 모두 같은 방향이에요. 점선이면 차로 변경 가능']],
       ['alto', ['Blanca ancha: aquí parás', 'Wide white line: stop here', '굵은 흰 선: 여기서 멈춰요']],
       ['cebra', ['Cebra: nadie se estaciona encima', 'Crosswalk: nobody parks on it', '횡단보도: 그 위에는 누구도 주차 못 해요']],
     ] },
@@ -44,6 +41,14 @@ export const HOJAS: Hoja[] = [
       ['rojo', ['Orilla roja: no se estaciona a ninguna hora', 'Red curb: no parking at any time', '빨간 연석: 24시간 주차 금지']],
       ['azul', ['Parqueo azul: discapacidad, embarazadas y tercera edad', 'Blue parking: people with disabilities, pregnant women, the elderly', '파란 주차 칸: 장애인, 임산부, 노인 자리']],
       ['cruce', ['Cruce amarillo: no lo bloqueés', 'Yellow junction: don’t block it', '노란 교차로: 막으면 안 돼요']],
+    ] },
+  ] },
+  { id: 'pintura2', t: ['Más líneas y flechas', 'More lines and arrows', '노면 표시 더 알기'], icono: 'flecha', items: 'h13 h16 h5 o30 h14 h11 h15 h6 h10', p: [
+    { k: 'rayas', f: [
+      ['mixtaD', ['Mixta: manda la de tu lado', 'Mixed: go by the one on your side', '섞인 두 줄: 내 쪽 선을 따라요']],
+      ['dobleD', ['Doble cortada: carril reversible', 'Double broken: reversible lane', '점선 두 줄: 가변 차로']],
+      ['blanca', ['Blanca continua: no cambiés de carril', 'Solid white: stay in your lane', '흰 실선: 차로 변경 금지']],
+      ['chevron', ['Puntas de flecha: guardá distancia', 'Arrowheads: keep your distance', '화살촉 무늬: 앞차와 거리를 둬요']],
       ['flecha', ['Flecha: seguila, aunque sea por error', 'Arrow: follow it, even if by mistake', '화살표: 잘못 들어왔어도 따라가요']],
     ] },
     { k: 'truco', x: ['Continua no se cruza, cortada sí. Todo lo pintado en el pavimento son señales horizontales.', 'Solid: don’t cross. Broken: you can. Anything painted on the road is a “horizontal sign”.', '이어진 선은 넘지 않고, 끊긴 선은 넘어도 돼요. 길바닥에 칠한 것은 모두 “수평 표시”라고 해요.'] },
