@@ -92,7 +92,7 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
       </ScrollView></View>
   );
 }
-const Paso = ({ n, a, b, abre }: { n?: number; a: string; b?: string; /** se abre al tocarlo */ abre?: boolean }) => <View style={{ flexDirection: 'row', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.linea }}>{n && <Tx t={24} p="g" c={C.verde} style={{ width: 22, lineHeight: 26 }}>{n}</Tx>}<View style={{ flex: 1 }}><Tx t={17.5} p="m">{a}</Tx>{b && <Tx t={15.5} c={C.gris}>{b}</Tx>}</View>{abre && <View style={{ alignSelf: 'center', transform: [{ rotate: '90deg' }] }}><Icono n="chevron-right" s={20} c="#94A09A" /></View>}</View>;
+const Paso = ({ n, a, b, abre }: { n?: number; a: string; b?: string; /** se abre al tocarlo */ abre?: boolean }) => <View style={{ flexDirection: 'row', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.linea }}>{n && <Tx t={24} p="g" c={C.verde} style={{ width: 22, lineHeight: 26 }}>{n}</Tx>}<View style={{ flex: 1 }}><Tx t={17.5} p="m">{a}</Tx>{b && <Tx t={16.5} c={C.tinta}>{b}</Tx>}</View>{abre && <View style={{ alignSelf: 'center', transform: [{ rotate: '90deg' }] }}><Icono n="chevron-right" s={20} c="#94A09A" /></View>}</View>;
 const e = StyleSheet.create({
   todo: { flex: 1, backgroundColor: '#fff' },
   campo: { height: 54, borderWidth: 1.5, borderColor: '#B9C4BD', borderRadius: 10, paddingHorizontal: 14, fontFamily: F.n, fontSize: 17, color: C.tinta, backgroundColor: '#fff' },
