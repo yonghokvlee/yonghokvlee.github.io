@@ -307,7 +307,7 @@ function cosechar(m, c, justo) {
     for (const q of l) { cosechar(m, q, false); ev(m, 'cadena', { x: c.x, y: c.y, x1: q.x, y1: q.y }); } m.enCadena = false;
   }
   if (m.frenesi > 0 && !m.ultima && !c.dorada && m.sabor > 1) exprimir(m, c);
-  if (c.renace) c.vuelve = c.renace; else if (c.extra && !c.dorada && m.nivel.region === 1 && m.nivel.tipo === 'arbol' && !m.nivel.pedido) { c.vuelve = 7; c.rebrote = true; } // la fruta que no cuenta vuelve a salir: quien se cae no se queda entre ramitas peladas
+  if (c.renace) c.vuelve = c.renace; else if (c.extra && !c.dorada && m.nivel.region === 1 && m.nivel.tipo === 'arbol' && !m.nivel.pedido) { c.vuelve = m.frenesi > 0 ? 5 : 7; c.rebrote = true; } // la fruta que no cuenta vuelve a salir: quien se cae no se queda entre ramitas peladas
   if (m.nivel.ambiente.oscuro) m.luces.push({ x: c.x, y: c.y, t: 4 });
   if (m.nivel.pedido) {
     c.vuelve = 5;
@@ -1103,10 +1103,10 @@ export function foto(m) {
   const n = {}; for (const k in m) if (typeof m[k] === 'number' && Number.isFinite(m[k]) && !FUERA.includes(k)) n[k] = m[k];
   const cortada = (c) => c.tomado && !c.suelta && !c.robada, j = m.j;
   n.frutas = m.colg.filter((c) => c.clase === 'fruta' && !c.extra && cortada(c)).length;
-  return { n, a: m.animal, salvo: !!m.yaSalvo, c: m.colg.filter(cortada).map((c) => c.i), b: m.bloques.filter((b) => b.roto).map((b) => b.i), x: Math.round(j.x), y: Math.round(j.y), de: j.colg ? j.colg.i : -1, mar: m.marea ? [Math.round(m.marea.y), m.marea.t] : 0 };
+  return { n, a: m.animal, salvo: !!m.yaSalvo, c: m.colg.filter(cortada).map((c) => c.i), r: m.colg.filter((c) => c.rebrote).map((c) => c.i), b: m.bloques.filter((b) => b.roto).map((b) => b.i), x: Math.round(j.x), y: Math.round(j.y), de: j.colg ? j.colg.i : -1, mar: m.marea ? [Math.round(m.marea.y), m.marea.t] : 0 };
 }
 export function revelar(m, f) {
-  Object.assign(m, f.n); m.yaSalvo = f.salvo; for (const i of f.c) if (m.colg[i]) m.colg[i].tomado = true; for (const i of f.b) if (m.bloques[i]) m.bloques[i].roto = true;
+  Object.assign(m, f.n); m.yaSalvo = f.salvo; for (const i of f.c) if (m.colg[i]) m.colg[i].tomado = true; for (const i of f.r || []) if (m.colg[i]) { m.colg[i].rebrote = true; if (m.colg[i].tomado) m.colg[i].vuelve = 4; } for (const i of f.b) if (m.bloques[i]) m.bloques[i].roto = true;
   m.j.x = f.x; m.j.y = f.y; m.j.invul = 1.5; m.recien = m.t + 6; if (m.marea && f.mar) { m.marea.y = Math.max(f.mar[0], f.y + 600); m.marea.t = f.mar[1]; } // el agua espera un poco a quien vuelve
   if (m.colg[f.de]) enganchar(m, m.colg[f.de]);
 }
