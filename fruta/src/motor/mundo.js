@@ -569,7 +569,7 @@ function moverJugador(m, e, dt) {
     j.vx = hacia(j.vx, (j.efecto === 'fuego' && !e.x ? j.mira : e.x) * vmax, F.acel * freno * dt);
   } else {
     const meta = e.x * vmax;
-    if ((m.frenesi > 0 || (j.guiado && j.vy < 200 && !(j.pulgar !== undefined && Math.abs(e.x) > 0.3 && Math.sign(e.x) !== j.pulgar))) && j.meta) { /* el tiro ya va apuntado */ } else
+    if (((m.frenesi > 0 && !(j.vy > 260 && Math.abs(e.x) > 0.3 && Math.sign(e.x) !== Math.sign(j.vx))) /* si ya cae de largo, el pulgar lo devuelve al árbol */ || (j.guiado && j.vy < 200 && !(j.pulgar !== undefined && Math.abs(e.x) > 0.3 && Math.sign(e.x) !== j.pulgar))) && j.meta) { /* el tiro ya va apuntado */ } else
     // En el aire no se frena la velocidad ganada si se empuja hacia el mismo lado.
     if (Math.abs(j.vx) > vmax && Math.sign(j.vx) === Math.sign(e.x || j.vx)) j.vx = hacia(j.vx, meta, 420 * dt);
     else if (Math.abs(e.x) > 0.1) j.vx = hacia(j.vx, meta, F.acelAire * m.hab.aire * dt);
@@ -833,7 +833,7 @@ export function paso(m, e, dt = DT) {
   m.saltoAntes = e.salto; m.ex = Math.abs(e.x) > 0.3 ? e.x : 0;
   if (j.invul > 0) j.invul -= dt;
   if (m.frenesi <= 0) ultimas(m);
-  if (m.frenesi > 0) { m.frenesi -= dt; if (m.frenesi <= 0 || m.terminado) { m.frenesi = 0; ev(m, 'frenesiFin', { n: m.serie }); } }
+  if (m.frenesi > 0) { if (!j.viaje) m.frenesi -= dt; /* mientras Tuca lo lleva, el jugo espera */ if (m.frenesi <= 0 || m.terminado) { m.frenesi = 0; ev(m, 'frenesiFin', { n: m.serie }); } }
   if (j.luz > 0) j.luz -= dt;
   if (j.estela > 0) j.estela -= dt;
   if (j.tEfecto > 0) { j.tEfecto -= dt; if (j.tEfecto <= 0) { ev(m, 'finEfecto', { efecto: j.efecto }); j.efecto = null; } }

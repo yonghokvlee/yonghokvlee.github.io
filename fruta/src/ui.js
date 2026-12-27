@@ -138,7 +138,7 @@ export class UI {
     if (jg.fin || this.hablo || m.salva || jg.cara?.cont.visible || this.tCartel > 0) return this.decir('');
     if (j.estado === 'colgado' && m.mismo >= 1 && m.ramita === j.colg && !(m.frenesi > 0)) return this.decir(g.inclina, 'i'); // toca y toca sin apuntar
     this.tFlota = j.estado === 'aire' && Math.abs(ent.x) < 0.2 && !m.nivel.viaje && !(m.frenesi > 0) ? (this.tFlota || 0) + dt : 0; if (this.tFlota > 2.5) return this.decir(g.inclina, 'i'); // flota en el viento sin saber que puede moverse
-    if (m.nivel.tipo === 'mapa' && id === 'r1m' && !hecho('r1a2') && !this.globo && !jg.anda && ((this.tPu = (this.tPu || 0) + dt) < 7 || j.quieto > 5)) return this.decir(L.x.alaPuerta);
+    if (m.nivel.tipo === 'mapa' && id === 'r1m' && !hecho('r1a2') && !this.globo && !jg.anda && ((this.tPu = (this.tPu || 0) + dt) < 7 || j.quieto > 5)) return this.decir(this.fEl && this.fEl.style.display !== 'none' ? L.x.alaPuerta : L.x.esaPuerta);
     if (!V.aleteo && !(this.tAle > 0) && (V.avisoAla || 0) < 3 && j.estado === 'aire' && j.vy > 700 && !m.solo && !m.nivel.viaje && m.nivel.tipo !== 'mapa' && !m.adios && hecho('r1a1')) { this.tAle = 2.4; V.avisoAla = (V.avisoAla || 0) + 1; }
     if (m.adios || j.aleteo) { if (j.aleteo) V.aleteo = 1; this.tAle = 0; } if (j.estado !== 'aire') this.tAle = 0; if (this.tAle > 0) { this.tAle -= dt; return this.decir(L.x.otraEnAire); }
     if (id === 'r1a2' && !hecho(id) && j.estado === 'colgado' && j.colg.fruta === 'coco' && !j.colg.tomado && !m.bloques.some((b) => b.fragil && b.roto)) return this.decir(L.x.botalo, 'd');

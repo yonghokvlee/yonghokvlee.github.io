@@ -195,7 +195,7 @@ export class Juego {
       case 'aleteo': son('viaje_salto', { v: 0.6, tono: 7 }); e.estallido('hojita', v.x, v.y - 10, 6, 220, { color: 0xffffff, d: 0.4, dir: 1.57, abre: 1.6 }); e.jug.pose.ey = 1.2; e.jug.pose.ex = 0.86; break;
       case 'doble': son('salto', { v: 0.7, tono: 5 }); e.estallido('estrella', v.x, v.y - 10, 7, 200, { color: 0xffe14d, d: 0.4 }); break;
       case 'aterriza': { const k = Math.min(1, v.vy / 1100); if (k > 0.2) { son('pasto', { v: 0.25 + k * 0.5 }); e.estallido('humo', v.x, v.y, 4 + k * 8, 160 * k + 40, { color: 0xf6e7c8, d: 0.4, e0: 0.5, e1: 1.1, a: 0.7, dir: -1.57, abre: 3.6 }); e.jug.pose.ey = 1 - k * 0.42; e.jug.pose.ex = 1 + k * 0.36; if (v.s.tipo === 'rama') { son('rama', { v: 0.35 }); e.estallido('hojita', v.x, v.y + 10, 5, 160, { color: 0x7ccb4a, g: 500, d: 0.9 }); } } break; }
-      case 'agarre': if (v.brote && m.nivel.tipo === 'arbol' && !G.vistos.brote) { G.vistos.brote = 1; this.ui.nota(L.x.tallito, true); } son('agarre', { v: 0.7 }); son('rama', { v: 0.3, varia: 0.12 }); e.estallido('hojita', v.c.x, v.c.y - 30, 6, 190, { color: 0x7ccb4a, g: 420, d: 0.9, roce: 1 }); e.reaccion = null; break;
+      case 'agarre': if (v.brote && m.combo < 6 && m.nivel.tipo === 'arbol' && !G.vistos.brote) { G.vistos.brote = 1; this.ui.nota(L.x.tallito, true); } son('agarre', { v: 0.7 }); son('rama', { v: 0.3, varia: 0.12 }); e.estallido('hojita', v.c.x, v.c.y - 30, 6, 190, { color: 0x7ccb4a, g: 420, d: 0.9, roce: 1 }); e.reaccion = null; break;
       case 'vuelo': {
         const a = Math.atan2(j.vy, j.vx); son('pluc' + (1 + Math.floor(Math.random() * 3)), { v: v.brote ? 0.45 : 0.95 });
         e.estallido('raya', j.x, j.y - 80, 6, 420, { dir: a + Math.PI, abre: 0.9, color: 0xffffff, d: 0.25, e0: 1.1, e1: 0.3 }); e.vGiro = v.rayo ? 0 : j.mira * 11; e.giro = 0; e.jug.pose.ey = 1.3; e.jug.pose.ex = 0.78; if (!v.brote) this.congela = 0.035;
@@ -323,12 +323,14 @@ export class Juego {
   }
   completar() {
     this.ui.hudEl.classList.add('fin');
+    // Ganado desde ya: si la aplicación se cierra durante el festejo, el árbol cuenta igual al volver.
+    { const m = this.m, n = m.nivel; if (!this.corrida && !n.diario && n.tipo !== 'secreto') { const r = resultado(m); if (n.rival) r.hojas[2] = m.tFin <= n.rival.t; if (n.tipo === 'viaje') r.hojas[2] = r.puntos >= n.meta; G.pend = { id: n.id, a: m.animal, r: { puntos: r.puntos, segundos: r.segundos, hojas: r.hojas } }; G.medio = null; delete G.medios?.[n.id]; guardar(); } }
     this.fin = this.espera ? -1.6 : this.corrida ? 1 : 0.001; this.espera = 0; this.mostro = false; const e = this.escena, m = this.m; e.textos.forEach((o) => { o.vida = o.d; }); son('flor', { v: 1 }); son(`voz_${m.animal}_yupi`, { v: 0.9, espera: 0.3 }); tocar(null); son('hoja', { espera: 0.5 });
     this.camaraLenta(0.35, 0.8); e.cam.tz = 1.35; e.cam.vel = 3; e.florece = 0.01; e.sinGuia = true; e.letrero({ fuga: L.x.vencido, jefe: L.x.vencido, viaje: L.x.llegaste }[m.nivel.tipo] || { cima: this.corrida ? nombrePiso(this.corrida.piso) : L.x.llegaste, cajas: L.x.rotas, pedido: L.x.servido, racha: L.x.collares }[m.nivel.objetivo] || L.hecho, m.j.x, m.j.y - 170, { tam: 56, color: 0xffe14d, d: 1.8 }); e.callado = true;
     const llover = () => { if (this.escena !== e || this.mostro) return; for (let i = 0; i < 4; i++) e.chispa('hojita', e.cam.x + (Math.random() - 0.5) * 700, e.cam.y - 480, { color: [0xffa0c0, 0xffe14d, 0xffffff, 0x9be36a][i], vx: (Math.random() - 0.5) * 120, vy: 180 + Math.random() * 120, d: 2.6, e0: 1.3, e1: 1, giro: 5 }); if (m.j.estado === 'suelo') { e.reaccionar('fiesta', 9); } setTimeout(llover, 90); }; llover();
   }
   terminar() {
-    const m = this.m, id = m.nivel.id;
+    const m = this.m, id = m.nivel.id; delete G.pend;
     if (this.corrida) { this.pausa = true; return descanso(this.ui, this.corrida, m); }
     if (m.nivel.tipo === 'secreto') { const r = resultado(m), viejo = this.pila.pop(); this.ui.telon(async () => { if (viejo) { viejo.puntos += 2000; await this.abrir(viejo.nivel.id, { mundo: viejo }); } else await this.abrir(`r${m.nivel.region}m`); }); return r; }
     this.pausa = true; if (innerHeight >= 700 && innerHeight > innerWidth) { const e = this.escena; e.festeja = { hoja: 0.6 }; e.cam.tz = 1.55; e.cam.vel = 4; e.reaccionar('fiesta', 1e9); e.textos.forEach((o) => { o.vida = o.d; }); } const r = resultado(m); r.comidas = m.colg.filter((c) => c.clase === 'fruta' && (c.tomado || c.rebrote) && !c.perdida).length; if (this.camino) { const f = dejar(id, m.animal, m.tFin, this.camino); if (f && this.yo) r.contraMi = Math.round((f.t - m.tFin) * 10) / 10; } if (m.nivel.rival) { r.gano = m.tFin <= m.nivel.rival.t; r.hojas[2] = r.gano; } if (m.nivel.tipo === 'viaje') r.hojas[2] = r.puntos >= m.nivel.meta; this.ui.resultado(id, r, m.animal);
