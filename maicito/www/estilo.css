@@ -171,3 +171,4 @@ details.nota summary { cursor: pointer; text-decoration: underline; text-underli
 .marco .cas small { font-size: min(13px, 5cqh); }
 @media (max-height: 690px) { .casa .fila .btn small { display: none; } }
 @media (max-height: 600px) { .casa .letrero p { display: none; } }
+@media (max-height: 600px) { .medio .fila.ligas { gap: 0 4px; margin-inline: -14px; } .medio .fila.ligas .liga { font-size: 14px; padding-inline: 6px; } }
