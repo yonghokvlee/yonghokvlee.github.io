@@ -132,7 +132,7 @@ export const DETALLES: Record<Materia, Record<string, string[]>> = {
     '3.1': ['Lo que gira se mueve en círculo: una rueda, un ventilador, las agujas del reloj.'],
     '3.2': ['La curva es una parábola. En lo más alto, la velocidad vertical es 0 y queda solo la horizontal.', 'En terreno plano y sin aire, 45° da el mayor alcance.', 'Distancia horizontal = velocidad horizontal × tiempo en el aire.'],
     '3.3': ['Si dos velocidades van en ángulo recto, se juntan con Pitágoras.', 'Respecto a algo que se mueve con vos, tu velocidad es cero.'],
-    '4.0': ['Al caer va cada vez más rápido. Vuelve a tu mano con la misma rapidez con que salió.', 'Con el triple de tiempo cae 9 veces más, porque el tiempo va al cuadrado.', 'Lanzada hacia arriba a velocidad v: sube durante v ÷ g segundos y llega a v² ÷ (2g) metros.'],
+    '4.0': ['Al caer va cada vez más rápido. Vuelve a tu mano con la misma rapidez con que salió.', 'Con el triple de tiempo cae 9 veces la distancia, porque el tiempo va al cuadrado.', 'Lanzada hacia arriba a velocidad v: sube durante v ÷ g segundos y llega a v² ÷ (2g) metros.'],
     '4.1': ['La gravedad jala siempre hacia abajo con unos 9.8 m/s², también en lo más alto.'],
     '5.0': ['Con la misma masa, el triple de fuerza da el triple de aceleración. Las dos fuerzas de la tercera ley no se anulan, porque cada una actúa sobre un cuerpo distinto.'],
     '5.1': ['Un newton es 1 kg·m/s²: la fuerza que acelera 1 kg a 1 m/s².', 'Dos cajas empujadas juntas, sin fricción: aceleración = fuerza ÷ masa total. La fuerza que recibe la segunda es su masa por esa aceleración.'],

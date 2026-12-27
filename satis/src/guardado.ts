@@ -7,15 +7,21 @@ import type { Foco, Hechos, Paso } from './logic/camino.ts';
 import { RITMO_INICIAL } from './logic/ritmo.ts';
 
 const CLAVE = 'satis:v1';
-export type EnCurso = { dia: number; ids: string[]; /** Repasos cambiados por otra pregunta del mismo tema: a cuál reemplazan. */ por?: Record<string, string>; /** Las primeras son del tema escogido; las demás, repasos. */ propias: number; tema?: Paso; i: number; fallas: string[]; bien: number; /** Aciertos del tema, sin los repasos. */ suyas?: number; semilla: number; seg: number; /** Aciertos seguidos. */ van?: number; /** La prueba que se está ubicando: son sus primeras preguntas, para escoger por dónde empezar. */ diag?: Materia } | null;
+export type EnCurso = { dia: number; ids: string[]; /** Repasos cambiados por otra pregunta del mismo tema: a cuál reemplazan. */ por?: Record<string, string>; /** Las primeras son del tema escogido; las demás, repasos. */ propias: number; tema?: Paso; i: number; fallas: string[]; bien: number; /** Aciertos del tema, sin los repasos. */ suyas?: number; semilla: number; seg: number; /** Aciertos seguidos. */ van?: number; /** Lo que tocó en la pregunta actual, si ya contestó y todavía no sigue: al volver no se le pregunta otra vez. */ puso?: number; /** Todas las que no salieron, para el resumen. */ malas?: string[]; /** Cuántas del tema salieron en la segunda vuelta. */ luego?: number; /** La prueba que se está ubicando: son sus primeras preguntas, para escoger por dónde empezar. */ diag?: Materia } | null;
 export type Sim = { ids: string[]; semilla: number; r: (number | null)[] };
 /** Un simulacro sin terminar: si entra una llamada o el teléfono cierra la app, se sigue con el tiempo que quedaba. */
 export type SimAbierto = { m: Materia; ids: string[]; semilla: number; r: (number | null)[]; i: number; tope: number; seg: number } | null;
 export type Datos = {
   /** Cuándo se practicó cada tema. */ hechos: Hechos; mats: Materia[]; /** Pruebas que ya pasaron por sus primeras preguntas. */ ubicadas: Materia[]; carrera: string; mem: Memoria; racha: Racha; notas: { m: Materia; n: number; dia: number }[]; /** El último simulacro de cada prueba, para volver a ver lo que no salió. */ sims: Partial<Record<Materia, Sim>>; simu: SimAbierto; /** La prueba en la que se está trabajando y cuántos temas faltan para volver a mezclar. */ foco: Foco;
-  /** Ya vio la presentación. */ presentada: boolean; idioma: '' | 'es' | 'en' | 'ko'; sonido: boolean; avisos: boolean; preguntoAvisos: boolean; prueba: string; curso: EnCurso; ritmo: number; cortes: { dia: number; n: number; hora: number };
+  /** Ya vio la presentación. */ presentada: boolean; idioma: '' | 'es' | 'en' | 'ko'; sonido: boolean; avisos: boolean; preguntoAvisos: boolean; prueba: string; curso: EnCurso; /** Lo que quedó a medias al empezar otra cosa: vuelve cuando esa termina. */ espera: NonNullable<EnCurso>[]; /** Las pruebas marcadas en la bienvenida, antes de empezar. */ marcadas: Materia[]; ritmo: number; cortes: { dia: number; n: number; hora: number };
 };
-export const INICIAL: Datos = { hechos: {}, mats: [], ubicadas: [], carrera: '', mem: {}, racha: SIN_RACHA, notas: [], sims: {}, simu: null, foco: { m: '', n: 0 }, presentada: false, idioma: '', sonido: true, avisos: false, preguntoAvisos: false, prueba: '', curso: null, ritmo: RITMO_INICIAL, cortes: { dia: 0, n: 0, hora: 0 } };
+export const INICIAL: Datos = { hechos: {}, mats: [], ubicadas: [], carrera: '', mem: {}, racha: SIN_RACHA, notas: [], sims: {}, simu: null, foco: { m: '', n: 0 }, presentada: false, idioma: '', sonido: true, avisos: false, preguntoAvisos: false, prueba: '', curso: null, espera: [], marcadas: [], ritmo: RITMO_INICIAL, cortes: { dia: 0, n: 0, hora: 0 } };
+/** Algo empezado de verdad: al menos una contestada, o las primeras preguntas de una prueba. */
+export const aMedias = (c: EnCurso | undefined): c is NonNullable<EnCurso> => !!c && (!!c.diag || c.i > 0 || c.puso !== undefined);
+/** Las primeras preguntas de cada prueba y la práctica se guardan aparte: empezar una no borra la otra. */
+export const clase = (c: NonNullable<EnCurso>) => c.diag ?? 'tema';
+/** Lo que queda en espera al empezar `nuevo`. */
+export const apartar = (d: Datos, nuevo: NonNullable<EnCurso>) => [...d.espera, ...(aMedias(d.curso) ? [d.curso] : [])].filter((c, i, l) => clase(c) !== clase(nuevo) && l.findLastIndex((x) => clase(x) === clase(c)) === i);
 const MATS = ['len', 'mat', 'fis', 'qui', 'bio'];
 /** Lo guardado con forma rara se descarta campo por campo: la app nunca se traba por eso. */
 export function sanear(x: unknown): Datos {
@@ -29,7 +35,9 @@ export function sanear(x: unknown): Datos {
   r.mats = r.mats.filter((m) => MATS.includes(m)); r.ubicadas = r.ubicadas.filter((m) => MATS.includes(m));
   // Antes la ubicación mezclaba todas las pruebas y no se guardaba cuáles.
   if (o.ubicadas === undefined && Object.keys(r.mem).length) r.ubicadas = r.mats;
-  if (r.curso?.diag && !MATS.includes(r.curso.diag)) r.curso = null;
+  const sirve = (c: EnCurso | undefined) => !!c && typeof c === 'object' && Array.isArray(c.ids) && Array.isArray(c.fallas) && [c.i, c.semilla].every(Number.isFinite) && (!c.diag || MATS.includes(c.diag));
+  if (!sirve(r.curso)) r.curso = null;
+  r.espera = r.espera.filter(sirve); r.marcadas = r.marcadas.filter((m) => MATS.includes(m));
   if (!r.mats.includes(r.foco.m as Materia) || !(r.foco.n >= 0)) r.foco = INICIAL.foco;
   r.racha = { ...SIN_RACHA, ...r.racha };
   r.mem = Object.fromEntries(Object.entries(r.mem).filter(([, f]) => f && [f.c, f.v, f.n].every((n) => Number.isFinite(n)) && f.c >= 0 && f.c <= 5));

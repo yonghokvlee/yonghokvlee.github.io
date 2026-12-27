@@ -14,6 +14,7 @@ import { HAY_AVISOS } from '../avisos';
 import { SUBTEMAS } from '../data/alcance.ts';
 import { RESUELTOS, type Resuelto } from '../data/resueltos.ts';
 import { Entra } from '../movimiento.tsx';
+import { vigente } from '../logic/dias.ts';
 import { partirCuenta } from '../logic/cuenta.ts';
 import { sonar } from '../sonido.ts';
 import { C, F } from '../tema.ts';
@@ -54,8 +55,8 @@ export function Ajustes({ datos, cambiar, idioma, salir, avisos }: { datos: Dato
   const [sel, setSel] = useState({ carrera: datos.carrera, mats: datos.mats }), [otra, setOtra] = useState(!datos.carrera && datos.mats.length > 0); useAtras(salir); const S = ({ children }: { children: string }) => <H style={{ fontSize: 21, lineHeight: 27, marginTop: 26, marginBottom: 10 }}>{children}</H>;
   return <Pantalla titulo={tr('Ajustes')} salir={salir}>
     <H style={{ fontSize: 21, lineHeight: 27, marginBottom: 10 }}>{tr('Idioma')}</H><View style={e.filas}>{(Object.keys(IDIOMAS) as Idioma[]).map((i) => <Ficha key={i} testID={`idioma-${i}`} texto={IDIOMAS[i]} activa={idioma === i} onPress={() => cambiar({ idioma: i })} />)}</View><T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 8 }}>{tr('Las lecciones y las preguntas siempre salen en español, como la prueba.')}</T>
-    <S>{tr('Tu carrera')}</S><Escoger otra={otra} setOtra={setOtra} carrera={sel.carrera} mats={sel.mats} onCambio={(carrera, mats) => { setSel({ carrera, mats }); if (mats.length) cambiar({ carrera, mats, curso: null }); }} />
-    <S>{tr('¿Cuándo es tu prueba?')}</S><Meses valor={datos.prueba} poner={(prueba) => cambiar({ prueba })} />
+    <S>{tr('Tu carrera')}</S><Escoger otra={otra} setOtra={setOtra} carrera={sel.carrera} mats={sel.mats} onCambio={(carrera, mats) => { setSel({ carrera, mats }); if (mats.length) cambiar((d) => { const sirve = (c: Datos['curso']) => !c || !(c.diag ?? c.tema?.m) || mats.includes((c.diag ?? c.tema?.m)!); return { carrera, mats, curso: sirve(d.curso) ? d.curso : null, espera: d.espera.filter(sirve) }; }); }} />{sel.mats.length || (!sel.carrera && !otra) ? null : <T testID="sin-prueba" style={{ marginTop: 10, fontFamily: F.m }}>{tr('Escogé al menos una. Mientras tanto quedan las que tenías.')}</T>}
+    <S>{tr('¿Cuándo es tu prueba?')}</S><Meses valor={vigente(datos.prueba, new Date())} poner={(prueba) => cambiar({ prueba })} />
     {HAY_AVISOS ? <><S>{tr('Recordatorio diario, 7 p. m.')}</S><View style={e.filas}><Ficha testID="aviso-si" texto={tr('Sí')} activa={datos.avisos} onPress={() => avisos(true)} /><Ficha testID="aviso-no" texto={tr('No')} activa={!datos.avisos} onPress={() => avisos(false)} /></View></> : null}
     <S>{tr('Sonido')}</S><View style={e.filas}><Ficha testID="sonido-si" texto={tr('Sí')} activa={datos.sonido} onPress={() => cambiar({ sonido: true })} /><Ficha testID="sonido-no" texto={tr('No')} activa={!datos.sonido} onPress={() => cambiar({ sonido: false })} /></View>
     <S>{tr('Sobre Satis')}</S>

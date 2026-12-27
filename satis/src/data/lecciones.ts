@@ -11,7 +11,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Preguntate para qué se dice: informar (referencial), expresar lo que se siente (emotiva), mover a alguien (apelativa), embellecer (poética), revisar el canal (fática) o explicar el idioma (metalingüística).', '«¿Me estás escuchando?» es fática. «Pasame la sal» es apelativa. «Casa lleva s» es metalingüística.'],
       ['Un silogismo tiene dos premisas y una conclusión que sale de ellas a la fuerza. Si la conclusión dice más que las premisas, no vale.', 'Todos los metales conducen electricidad. El cobre es un metal. Entonces, el cobre conduce electricidad.'],
       ['Una falacia parece buen argumento y no lo es. Ad hominem ataca a la persona, ad populum se apoya en que muchos lo creen, ad baculum amenaza y ad verecundiam se apoya en alguien famoso que no es experto.', '«¿Qué va a saber de fútbol, si nunca se casó?» es ad hominem: ataca a la persona y no toca la idea.'],
-      ['Un vicio de dicción es una forma de hablar que estorba. Pleonasmo: repite lo que ya está dicho. Cacofonía: suena mal. Barbarismo: palabra mal usada o mal escrita. Anfibología: se entiende de dos formas.', '«Lo vi con mis propios ojos» es pleonasmo. «Haiga» es barbarismo; se dice «haya».'],
+      ['Un vicio de dicción es un error que estorba al entender. Pleonasmo: repite lo que ya está dicho. Cacofonía: repite sonidos y suena mal. Barbarismo: palabra mal usada o mal escrita. Anfibología: se entiende de dos formas.', '«Lo vi con mis propios ojos» es pleonasmo. «Haiga» es barbarismo; se dice «haya».'],
       ['Un discurso abre con la introducción, que presenta el tema y gana la atención; sigue el desarrollo, con las ideas y pruebas; y cierra con la conclusión.', '«En resumen, sin agua no hay cosecha» va en la conclusión.'],
     ],
     [
@@ -142,7 +142,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Con cuatro términos, agrupá de dos en dos y sacá factor común dos veces. Con dos cubos: a³ + b³ = (a + b)(a² − ab + b²) y a³ − b³ = (a − b)(a² + ab + b²).', 'mx + my + 3x + 3y = m(x + y) + 3(x + y) = (m + 3)(x + y).'],
     ],
     [
-      ['En una función, a cada x le toca una sola y. En la gráfica, cualquier línea vertical la corta una vez como máximo.', 'f(x) = 2x + 1: f(3) = 2 × 3 + 1 = 7.'],
+      ['Una función es como una máquina: metés un número y sale otro, siempre el mismo. Lo que metés se llama x y lo que sale, y o f(x). A cada x le toca una sola y. En la gráfica, una línea vertical la corta una vez como máximo.', 'La máquina f(x) = 2x + 1 duplica y suma 1. Metés 3: f(3) = 2 × 3 + 1 = 7.'],
       ['Dominio: las x que se pueden usar. Rango: las y que salen. No se divide entre 0 ni se saca raíz cuadrada de un negativo.', 'En 1/(x − 4), x no puede ser 4. En √(x − 1), x ≥ 1.'],
       ['y = mx + b: m es la pendiente y b es donde corta el eje y. La pendiente es lo que sube entre lo que avanza.', 'Por (2, 1) y (4, 11): m = (11 − 1) ÷ (4 − 2) = 5.'],
       ['y = ax² + bx + c es una parábola. Abre hacia arriba si a es positivo y hacia abajo si es negativo. Su vértice, el punto más bajo o más alto, sale con la fórmula.', 'y = x² − 6x + 5: el vértice está en x = 6 ÷ 2 = 3.'],

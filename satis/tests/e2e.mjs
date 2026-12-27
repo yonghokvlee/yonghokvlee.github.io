@@ -79,7 +79,9 @@ async function auditar(nombre) {
   }
 }
 const paso = async (n, f) => { try { await f(); } catch (x) { fallos.D5.push(`${n}: ${String(x.message ?? x).split('\n')[0]}`); await p.screenshot({ path: `${dir}/ERROR-${n}.png` }); } };
-const toque = async (x) => { await id(x).click(); }, datos = () => p.evaluate(() => JSON.parse(localStorage.getItem('satis:v1')));
+// Los botones que comparten lugar ignoran el segundo toque de un toque doble: aquí se toca como una persona.
+const COMPARTEN = new Set(['seguir', 'no-se', 'antes', 'entregar-asi', 'contestar-faltan', 'empezar-sim']);
+const toque = async (x) => { if (COMPARTEN.has(x)) { await p.waitForTimeout(460); if (x !== 'antes') for (let k = 0; k < 6 && await id('bajar').count(); k++) { await toque('bajar'); await p.waitForTimeout(460); } } else if (x.startsWith('op-')) await p.waitForTimeout(460); await id(x).click(); }, datos = () => p.evaluate(() => JSON.parse(localStorage.getItem('satis:v1')));
 const buenaDe = new Map(FIJAS.map((x) => [x.q + '|' + x.ok, x.ok]));
 // Contesta mirando las opciones: sabe la correcta de las fijas; en las de cálculo prueba la primera.
 const contestar = async (quiere = true) => {
@@ -118,7 +120,7 @@ await paso('bienvenida', async () => {
 await paso('ubicacion', async () => {
   await toque('no-se'); await id('explica').waitFor(); await correctaALaVista('no-se'); await revisar('03b-no-se'); await toque('seguir'); await contestar(); await toque('seguir'); await p.reload(); await id('subida').waitFor(); await revisar('04-a-medias'); exige('D5', (await datos()).curso.i === 2, 'no se guardó dónde iba');
   // Al otro día sigue donde iba.
-  await p.clock.setSystemTime(new Date('2027-02-11T08:00:00-06:00')); await p.reload(); await toque('subida'); const n = await hacer('05-ubicacion', true, (k) => k % 2 === 1); exige('D5', n === 10, `la ubicación siguió con ${n} preguntas, no 10`);
+  await p.clock.setSystemTime(new Date('2027-02-11T08:00:00-06:00')); await p.reload(); await toque('subida'); const n = await hacer('05-ubicacion', true, (k) => k % 2 === 1); exige('D5', n === 6, `la ubicación siguió con ${n} preguntas, no 6`);
   await revisar('06-ubicacion-fin'); exige('H3', (await id('siguiente-tema').innerText()).includes(await id('primer-tema').innerText()), 'el botón no dice el tema');
   exige('D5', (await datos()).racha.racha === 1 && (await datos()).curso === null, 'la ubicación no cerró bien'); exige('ADS', (await cortes()) === 0, 'hubo anuncio en la primera');
 });

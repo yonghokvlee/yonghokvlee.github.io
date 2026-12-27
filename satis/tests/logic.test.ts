@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { sanear } from '../src/guardado.ts';
+import { apartar, clase, sanear } from '../src/guardado.ts';
 import { partirCuenta } from '../src/logic/cuenta.ts';
 import { conSemilla } from '../src/logic/azar.ts';
 import { proximos } from '../src/logic/avisos.ts';
 import { anotarCorte, MAX_DIA, tocaCorte } from '../src/logic/cortes.ts';
-import { diasPara, marcarDia, numDia, SIN_RACHA, verRacha } from '../src/logic/dias.ts';
+import { diasPara, vigente, marcarDia, numDia, SIN_RACHA, verRacha } from '../src/logic/dias.ts';
 import { readFileSync } from 'node:fs';
 import { abrir, FIJAS, ITEMS, POR_ID } from '../src/data/banco.ts';
 import { NOTAS } from '../src/data/notas.ts';
@@ -78,7 +78,7 @@ test('Acertar el mismo día lo que se acaba de fallar no deja el tema bien; otro
 });
 /** Una persona de mentira contesta la ubicación de una prueba. */
 const ubicar = (m: Materia, r: () => number, sabe: (id: string) => boolean, antes: Memoria = {}): [string[], Memoria] => { let mem = antes; const l: string[] = []; for (let id; (id = otraDeUbicar(mem, m, l, r)); ) { l.push(id); mem = responder(mem, id, sabe(id), 0); } return [l, mem]; };
-test('La ubicación trae 12 de una sola prueba, sin repetir tema ni unidad seguida', () => {
+test('La ubicación trae todas de una sola prueba, sin repetir tema ni unidad seguida', () => {
   for (const m of TODAS) for (let k = 0; k < 40; k++) { const r = conSemilla(k), [l] = ubicar(m, r, () => r() < 0.6); assert.equal(l.length, CUANTAS); assert.ok(l.every((id) => id.startsWith(m))); assert.equal(new Set(l.map((id) => SUBTEMA.get(id))).size, CUANTAS); assert.ok(l.every((id, i) => !i || POR_ID.get(id)!.t !== POR_ID.get(l[i - 1])!.t)); }
 });
 test('La ubicación encuentra la unidad floja mucho más seguido que al azar', () => {
@@ -102,6 +102,16 @@ test('En una práctica no salen dos preguntas casi iguales si hay otras', () => 
     const doble = sale.some((a, i) => sale.slice(i + 1).some((b) => parecidas(a, b)));
     assert.ok(!doble || quedan.every((q) => sale.some((x) => parecidas(x, q))), `${m}-${t}-${s}`);
   }));
+});
+test('Empezar otra cosa no borra lo que quedó a medias', () => {
+  const c = (x: object) => ({ dia: 1, ids: ['len-1', 'len-2'], propias: 0, i: 0, fallas: [], bien: 0, semilla: 1, seg: 0, ...x }), d = (curso: unknown, espera: unknown[] = []) => sanear({ curso, espera });
+  const diag = c({ diag: 'fis', i: 1 }), tema = c({ i: 1 }), nueva = c({}) as never;
+  assert.deepEqual(apartar(d(diag), nueva).map(clase), ['fis']); assert.deepEqual(apartar(d(c({})), nueva), [], 'lo que ni se empezó no espera'); assert.deepEqual(apartar(d(c({ puso: 2 })), diag as never).map(clase), ['tema'], 'con una contestada ya cuenta');
+  assert.deepEqual(apartar(d(tema, [diag]), nueva).map(clase), ['fis'], 'otra práctica toma el lugar de la práctica'); assert.deepEqual(apartar(d(tema, [diag]), c({ diag: 'qui' }) as never).map(clase), ['fis', 'tema']);
+  assert.deepEqual(d({ ids: 3 }, [{ ids: 3 }, null]).espera, [], 'lo guardado con forma rara se descarta');
+});
+test('Una fecha que ya pasó no queda marcada', () => {
+  assert.equal(vigente('2026-12-26', new Date(2026, 11, 27)), ''); assert.equal(vigente('2026-12-27', new Date(2026, 11, 27)), '2026-12-27'); assert.equal(vigente('2026-12', new Date(2027, 0, 1)), ''); assert.equal(vigente('', new Date()), '');
 });
 test('El mes de la prueba no se olvida cuando llega', () => {
   assert.equal(diasPara('2028-01', new Date(2028, 0, 5)), 0); assert.equal(diasPara('2028-01', new Date(2028, 1, 1)), null); assert.equal(diasPara('2028-01', new Date(2027, 11, 31)), 1); assert.equal(diasPara('2028-01-20', new Date(2028, 0, 5)), 15); assert.equal(diasPara('2028-01-20', new Date(2028, 0, 21)), null); assert.equal(sanear({ prueba: '2028-01-20' }).prueba, '2028-01-20');

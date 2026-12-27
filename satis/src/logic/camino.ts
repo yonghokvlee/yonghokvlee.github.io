@@ -180,8 +180,8 @@ export function repasos(mem: Memoria, mats: Materia[], hoy: number, r: Azar, hec
   const l = toca(mem, mats, hoy, r, hechos); return cambiados(mem, [...l, ...Object.keys(mem).filter((id) => POR_ID.has(id) && mats.includes(id.slice(0, 3) as Materia) && !l.includes(id)).sort((a, b) => +leido(b, hechos) - +leido(a, hechos) || mem[a].v - mem[b].v)], cuantos, hoy);
 }
 
-/** Cuántas preguntas trae la ubicación de una prueba. */
-export const CUANTAS = 12;
+/** Cuántas preguntas trae la ubicación de una prueba. Con 12 encontraba la unidad floja casi igual de seguido que con 8 (tests), y se hacía larga antes del primer tema. */
+export const CUANTAS = 8;
 /** La siguiente pregunta de la ubicación. Va de una prueba a la vez y se acomoda a lo contestado: pasa por las unidades que más pesan y vuelve a las que fallaron con otro tema, más fácil, para distinguir un tropiezo de algo que no se sabe. Nunca dos del mismo tema ni dos seguidas de la misma unidad: la explicación de una daba la respuesta de la otra. Repartir 16 preguntas entre cuatro pruebas encontraba la unidad floja 5 de cada 100 veces. */
 export function otraDeUbicar(mem: Memoria, m: Materia, hechas: string[], r: Azar): string | undefined {
   if (hechas.length >= CUANTAS) return undefined;
@@ -190,7 +190,7 @@ export function otraDeUbicar(mem: Memoria, m: Materia, hechas: string[], r: Azar
   for (const seguida of [false, true]) for (const { t, n } of unidades) {
     if (!seguida && ya.at(-1)?.t === t) continue;
     const c = ITEMS.filter((i) => i.m === m && i.t === t && !i.facil && !mem[i.id] && SUBTEMA.has(i.id) && !temas.has(SUBTEMA.get(i.id)) && !(i.fija && (i.fija.l || i.fija.q.length > 110)) && !ya.some((x) => parecidas(x, i)));
-    if (c.length) return c.map((i) => ({ i, k: Math.abs(i.d - (n ? 1.6 : 2)) + 0.5 * r() })).sort((a, b) => a.k - b.k)[0].i.id;
+    if (c.length) return c.map((i) => ({ i, k: Math.abs(i.d - (!ya.length ? 1.5 : n ? 1.6 : 2)) + 0.5 * r() })).sort((a, b) => a.k - b.k)[0].i.id;
   }
   return undefined;
 }

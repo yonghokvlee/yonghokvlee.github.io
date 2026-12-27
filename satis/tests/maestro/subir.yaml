@@ -22,7 +22,7 @@ appId: com.yonghokvlee.satis
     times: 90
     while: { visible: { id: "pregunta" } }
     commands:
-      - tapOn: { id: "op-0", retryTapIfNoChange: false }
+      - tapOn: { id: "op-0", retryTapIfNoChange: true }
       - tapOn: { id: "seguir", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "subio" }, timeout: 20000 }
 - takeScreenshot: 3-resumen

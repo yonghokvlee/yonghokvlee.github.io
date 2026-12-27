@@ -15,7 +15,7 @@ function malas(ok: number, tipicas: number[], u = '', paso = 1): string[] {
 const mcd = (a: number, b: number): number => (b ? mcd(b, a % b) : Math.abs(a));
 const G: Calculo[] = [];
 const c = (m: Materia, t: number, d: 1 | 2 | 3, k: string, hacer: (r: Azar) => Hecha) => G.push({ id: `${m}-${t}-${k}`, m, t, d, hacer });
-const cal = (q: string, ok: number, tip: number[], x: string, v: Record<string, number>, u = '', paso = 1): Hecha => ({ q, ok: num(ok) + u, no: malas(ok, tip, u, paso), x, v });
+const cal = (q: string, ok: number, tip: number[], x: string, v: Record<string, number>, u = '', paso = 1): Hecha => ({ q, ok: num(ok) + u, no: malas(ok, tip, u, paso), /* La cuenta termina con su unidad, igual que la respuesta. */ x: u && x.endsWith(`= ${num(ok)}.`) ? `${x.slice(0, -1)}${u}.` : x, v });
 
 // --- Matemática
 c('mat', 0, 1, 'c1', (r) => { const b = entero(r, 1, 3), p = entero(r, 1, 4), n = b * 5 + p; return { ...cal('¿Cuánto vale este número maya?', n, [b + p, b * 10 + p, p * 5 + b], `Cada barra vale 5 y cada punto 1: ${b}×5 + ${p} = ${n}.`, { b, p }), f: `maya ${n}` }; });

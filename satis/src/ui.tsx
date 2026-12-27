@@ -45,7 +45,7 @@ export function Pantalla({ children, titulo, salir, pie, fondo = C.hoja, cabeza,
     setFin((f) => med.llego || abajo || (!!f && x.todo === undefined)); setSigue(!abajo); };
   // `vista`: 'fin' baja hasta las opciones cuando sale la explicación, que las tapaba en pantallas chicas o con letra grande; otro valor vuelve arriba.
   const acomodar = () => { if (vista === 'fin') rollo.current?.scrollToEnd({ animated: true }); };
-  useEffect(() => { if (vista === 'fin') acomodar(); else if (vista) rollo.current?.scrollTo({ y: 0, animated: false }); }, [vista]);
+  useEffect(() => { if (vista && vista !== 'fin') { med.llego = false; med.y = 0; /* Se supone que todo cabe hasta medir lo nuevo: así el botón no parpadea en cada pregunta corta. */ setFin(true); setTimeout(() => mide({ todo: med.todo }), 80); } if (vista === 'fin') acomodar(); else if (vista) rollo.current?.scrollTo({ y: 0, animated: false }); }, [vista]);
   return <View style={{ flex: 1, backgroundColor: fondo }}>
     <View style={{ paddingTop: m.top + 8, paddingHorizontal: 12, paddingBottom: 6, minHeight: banda ? m.top + 14 : 0, marginBottom: banda ? -1 : 0, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: banda ? C.noche : undefined }}>
       {salir ? <Redondo d={cabeza ? I.x : I.atras} onPress={salir} nombre={tr(cabeza ? 'Salir' : 'Regresar')} testID="atras" color={banda ? C.nube : C.tinta} /> : null}
@@ -64,19 +64,20 @@ export function Barra({ v, casi = 0, color = C.maiz, alto = 8 }: { v: number; /*
   return <View style={{ height: alto, borderRadius: alto, backgroundColor: C.linea, overflow: 'hidden' }}>{casi > v ? <View style={{ position: 'absolute', height: alto, borderRadius: alto, opacity: 0.4, width: `${Math.max(3, Math.min(100, casi * 100))}%`, backgroundColor: color }} /> : null}<View style={{ height: alto, borderRadius: alto, width: `${Math.max(v > 0 ? 3 : 0, Math.min(100, v * 100))}%`, backgroundColor: color }} /></View>;
 }
 /** En el navegador, el botón de regresar sacaba de la app a media práctica. Una entrada de más en el historial lo recibe, y aquí hace lo mismo que la flecha. */
-const pila: { current: () => void }[] = [];
+const pila: { current: (() => void) | undefined }[] = [];
 let oye = false;
 const guardia = () => { try { if (!(history.state as { satis?: 1 } | null)?.satis) history.pushState({ satis: 1 }, ''); } catch { /* sin historial, la flecha de la pantalla sigue sirviendo */ } };
-function atrasWeb(ref: { current: () => void }) {
+function atrasWeb(ref: { current: (() => void) | undefined }) {
   if (Platform.OS !== 'web') return;
-  if (!oye) { oye = true; addEventListener('popstate', () => { const x = pila.at(-1); if (!x) return; guardia(); x.current(); }); }
+  if (!oye) { oye = true; addEventListener('popstate', () => { const x = pila.at(-1); if (!x) return; if (!x.current) { history.back(); return; } guardia(); x.current(); }); }
   pila.push(ref); guardia();
   return () => { pila.splice(pila.indexOf(ref), 1); };
 }
-export function useAtras(fn: () => void) {
+/** Sin `fn`, el botón de regresar sale de la app, como en cualquier primera pantalla. */
+export function useAtras(fn?: () => void) {
   const ref = useRef(fn); ref.current = fn;
   useEffect(() => atrasWeb(ref), []);
-  useEffect(() => { const s = BackHandler.addEventListener('hardwareBackPress', () => { ref.current(); return true; }); return () => s.remove(); }, []);
+  useEffect(() => { const s = BackHandler.addEventListener('hardwareBackPress', () => { ref.current?.(); return !!ref.current; }); return () => s.remove(); }, []);
 }
 export const e = StyleSheet.create({
   t: { fontFamily: F.t, fontSize: 18, lineHeight: 25, color: C.tinta },
