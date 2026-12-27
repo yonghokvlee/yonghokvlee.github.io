@@ -10,7 +10,7 @@ import Overpass_800ExtraBold from './assets/letras/Overpass_800ExtraBold.ttf';
 import { cerrarEncima } from './src/atras.ts';
 import { alTocarAviso, programar } from './src/avisos';
 import type { Item } from './src/data/tipos.ts';
-import { guardar, leer, rondaDe, ultimaNota, type Estado, type Mazo, type Ronda } from './src/guardado.ts';
+import { debe, guardar, leer, rondaDe, ultimaNota, type Estado, type Mazo, type Ronda } from './src/guardado.ts';
 import { MiLicencia } from './src/ui/Autos.tsx';
 import { alSeguir, APARTE, armarExamen, azar, esFicha, FICHAS, hecha, hojasDe, item, numDia, paraMemorizar, revolver, siguientePaso, tanda, vistas, type HojaLista, type Paso } from './src/motor.ts';
 import { diasPara, metaHoy } from './src/plan.ts';
@@ -71,7 +71,7 @@ function Adentro() {
   useEffect(() => { if (Platform.OS === 'web' && adentro) try { window.history.pushState(null, ''); } catch { /* marco sin historial */ } }, [adentro, d]);
   const toca = useMemo(() => (e ? siguientePaso(e.mem, e.lic, hoy, azar(Date.now()), diasPara(e.examen, hoy), ultimaNota(e)?.d === hoy) : null), [e?.mem, e?.lic, e?.examen, e?.notas, hoy]);
   // Si hoy se dejó un tema a medias, ese es el que sigue, aunque no sea el primero de la lista.
-  const paso = useMemo<Paso | null>(() => { if (!e || toca?.k !== 'hoja') return toca; const de = (id: string) => hojasDe(e.lic).find((x) => x.id === id), h = [...[...(e.leidos ?? [])].reverse(), ...Object.keys(e.rondas ?? {}).filter((x) => rondaDe(e, x, hoy)).reverse()].map(de).find((x) => x && !hecha(e.mem, x) && vistas(e.mem, x)); return h ? { k: 'hoja', h } : toca; }, [toca, e?.rondas, e?.leidos, e?.mem, e?.lic, hoy]);
+  const paso = useMemo<Paso | null>(() => { if (!e || toca?.k !== 'hoja') return toca; const de = (id: string) => hojasDe(e.lic).find((x) => x.id === id), h = [...[...(e.leidos ?? [])].reverse(), ...Object.values(e.rondas ?? {}).map((x) => x.h).filter((x) => rondaDe(e, x, hoy)).reverse()].map(de).find((x) => x && (!hecha(e.mem, x) || debe(e, x.id, hoy)) && vistas(e.mem, x)); return h ? { k: 'hoja', h } : toca; }, [toca, e?.rondas, e?.leidos, e?.mem, e?.lic, hoy]);
   if (!e || !letras || !paso) return <View style={{ flex: 1, backgroundColor: C.verde }} />;
   const ir = (a: Ir) => { const de = d.p === 'mas' ? 'mas' : 'inicio'; setD(a === 'guantera' || a === 'fecha' || a === 'pasos' ? { p: 'guantera', hoja: a, de } : a === 'fuentes' ? { p: a, de: 'mas' } : a === 'ultimo' ? { p: 'examen', ver: true } : a === 'examen' ? { p: a, de: d.p === 'temas' ? 'temas' : undefined } : { p: a }); };
   /** Sigue la parte que quedó a medias, en la misma pregunta. */

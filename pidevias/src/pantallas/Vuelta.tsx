@@ -54,7 +54,7 @@ export function Vuelta(p: Props & { /** la que se dejó a medias */ ronda?: Rond
     const sigue = !ok && veces < 3 ? [...cola.slice(0, n + 1 + lejos), it, ...cola.slice(n + 1 + lejos)] : cola; if (sigue !== cola) setCola(sigue);
     // Con la respuesta se guarda en qué pregunta iba, para seguir ahí mismo si se sale.
     const ronda: Ronda | undefined = guarda && n + 1 < sigue.length ? { h: guarda, lic: e.lic, d: hoy, ids: items.map((x) => x.id), cola: sigue.map((x) => x.id), n: n + 1, malas: [...malas, !ok], fallos: [...fallos.current], antes: antes.current, ...(p.tras && { tras: true }) } : undefined;
-    cambiar((x) => ({ ...x, mem: anotar(x.mem, it.id, ok, hoy), /* el tema que se acaba de tocar es el que sigue en el inicio */ ...(p.hoja && x.leidos?.includes(p.hoja.id) && { leidos: [...x.leidos.filter((y) => y !== p.hoja!.id), p.hoja.id] }), ...(guarda && { rondas: conRonda(x.rondas, guarda, ronda, hoy) }) }));
+    cambiar((x) => ({ ...x, mem: anotar(x.mem, it.id, ok, hoy), /* el tema que se acaba de tocar es el que sigue en el inicio */ ...(p.hoja && x.leidos?.includes(p.hoja.id) && { leidos: [...x.leidos.filter((y) => y !== p.hoja!.id), p.hoja.id] }), ...(guarda && { rondas: conRonda(x.rondas, x.lic, guarda, ronda, hoy) }) }));
     if (!ok || lenta) { sube.setValue(0); Animated.timing(sube, { toValue: 1, duration: 280, delay: lenta ? 350 : 60, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start(); }
   };
   useEffect(() => { if (dicho === null || !bien || lenta || fin) return; const id = setTimeout(seguir, 750); return () => clearTimeout(id); }, [dicho, bien, n]);
