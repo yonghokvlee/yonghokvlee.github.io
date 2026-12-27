@@ -43,7 +43,7 @@ export const MATEMATICA: Fila[][] = [
     [1, '¿Qué forma tiene la gráfica de y = x²?', 'Una parábola', 'Una recta', 'Una circunferencia', 'Una hipérbola', 'Toda función cuadrática da una parábola.'],
     [2, 'En y = −3x + 4, ¿dónde corta la recta al eje y?', 'En 4', 'En −3', 'En 3', 'En 0', 'En y = mx + b, b es el corte con el eje y.'],
     [2, '¿Cuál es el dominio de f(x) = 1/x?', 'Todos los reales menos 0', 'Todos los reales', 'Solo los positivos', 'Solo el 0', 'No se puede dividir entre cero.'],
-    [2, '¿Hacia dónde abre la parábola y = −2x² + 1?', 'Hacia abajo', 'Hacia arriba', 'A la derecha', 'A la izquierda', 'El coeficiente de x² es negativo.'],
+    [2, '¿Hacia dónde abre la parábola y = −2x² + 1?', 'Hacia abajo', 'Hacia arriba', 'A la derecha', 'A la izquierda', 'Mirá el signo del número que va con x²: si es negativo, como −2, abre hacia abajo; si es positivo, hacia arriba.'],
   ],
   [ // Geometría básica
     [1, 'Un ángulo de 120° es…', 'obtuso', 'agudo', 'recto', 'llano', 'Mide más de 90° y menos de 180°.'],

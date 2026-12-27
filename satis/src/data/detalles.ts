@@ -125,7 +125,7 @@ export const DETALLES: Record<Materia, Record<string, string[]>> = {
     '1.1': ['Método del polígono: cada vector empieza en la punta del anterior. La resultante va del primer inicio a la última punta.'],
     '1.2': ['sen 30° = cos 60° = 0.5. Si el ángulo sale de la horizontal: la componente horizontal va con coseno y la vertical, con seno.', 'Para volver de las componentes a la magnitud: A = √(Ax² + Ay²). Con 3 y 4 sale 5.'],
     '1.3': ['El tamaño del resultado nunca es mayor que la suma de los dos ni menor que su resta: con 7 y 2 sale entre 5 y 9.', 'Es máxima a 0° (mismo lado) y mínima a 180° (en contra).'],
-    '2.0': ['En una gráfica de velocidad contra tiempo, el área bajo la línea es el desplazamiento.', 'Si caminás en dos direcciones que forman 90°, el desplazamiento es la hipotenusa: √(a² + b²). Con 3 m y 4 m sale √(9 + 16) = 5 m.'],
+    '2.0': ['Una gráfica de velocidad contra tiempo también lo dice. A 4 m/s durante 3 s, la línea forma un rectángulo de 4 por 3. Su área, 4 × 3 = 12 m, es el desplazamiento.', 'Si caminás en dos direcciones que forman 90°, el desplazamiento es la hipotenusa: √(a² + b²). Con 3 m y 4 m sale √(9 + 16) = 5 m.'],
     '2.1': ['Ida y vuelta con distinta rapidez: no saqués el promedio de las dos. 60 km de ida a 30 km/h (2 h) y de vuelta a 60 (1 h) son 120 km en 3 h: 40 km/h.', 'Dos que se acercan se encuentran en: distancia ÷ suma de las rapideces.', 'En posición contra tiempo, una línea horizontal es estar quieto.'],
     '2.2': ['Si parte del reposo con aceleración constante, su velocidad al instante t es v = at.'],
     '2.3': ['Velocidad constante: aceleración cero. Al frenar, la aceleración va en contra del movimiento.', 'Velocidad final: v = v₀ + at.'],
