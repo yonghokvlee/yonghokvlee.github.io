@@ -1,0 +1,16 @@
+// ¿Da risa? Tres preguntas por test, de 0 a 10: si dan ganas de terminarlo, si el resultado hace reír o duele, y si uno piensa en alguien a quien mandárselo.
+// Las notas son de quien escribió la app, no de personas reales. Sirven para sacar lo flojo y para comparar versiones con la misma vara.
+// Vara para "risa": 9 = te acusa de algo que hiciste y remata; 7 = te acusa; 5 = te describe bonito; 3 = consejo que le queda a cualquiera.
+// Vara para "manda": 9 = el nombre del resultado ya es el apodo de alguien que conocés; 5 = "mirá qué me salió"; 3 = nada que decir.
+// tema: a amor, f familia, d dinero, g amigos y fiestas, o otros
+export const nueva = { tarde: [9, 9, 9, 'g'], familia: [8, 9, 10, 'f'], toxico: [9, 9, 9, 'a'], senora: [9, 9, 9, 'f'], boda: [8, 9, 8, 'f'], dicen: [8, 8, 9, 'g'], amor: [8, 8, 8, 'a'], pisto: [8, 8, 8, 'd'], espantos: [9, 8, 7, 'g'], buenagente: [8, 8, 8, 'g'], ex: [8, 8, 8, 'a'], vida: [7, 7, 7, 'o'],
+  mama: [8, 8, 8, 'f'], telefono: [8, 7, 7, 'o'], codo: [8, 7, 8, 'd'], chisme: [8, 8, 8, 'g'], chapin: [8, 7, 7, 'o'], pila: [7, 7, 7, 'g'], duelo: [8, 7, 9, 'a'], cabeza: [7, 7, 7, 'o'], novela: [7, 7, 7, 'o'], excusa: [7, 8, 7, 'g'] };
+// La versión anterior (commit 20bcedb): 12 tests con cartas como "volcán" o "semáforo", elogio y consejo; 16 tablas y 12 sorteos.
+export const vieja = { grupo: [6, 4, 5, 'g'], enojo: [6, 4, 5, 'o'], enamora: [6, 4, 5, 'a'], quincena: [6, 4, 5, 'd'], viaje: [5, 4, 5, 'g'], equipo: [4, 3, 4, 'o'], amistad: [5, 3, 5, 'g'], decide: [4, 3, 3, 'o'], fiesta: [6, 4, 5, 'g'], secreto: [6, 5, 6, 'g'], familia: [6, 4, 5, 'f'], domingo: [5, 4, 4, 'o'],
+  chapin: [8, 7, 7, 'o'], tia: [7, 6, 7, 'f'], telefono: [8, 7, 7, 'o'], cama: [6, 5, 5, 'o'], olvido: [6, 5, 6, 'o'], codo: [8, 7, 8, 'd'], mama: [8, 8, 8, 'f'], intenso: [7, 6, 6, 'a'], adulto: [6, 5, 5, 'o'], chisme: [8, 8, 8, 'g'], lloro: [5, 5, 5, 'o'], comer: [5, 5, 5, 'o'], trabajo: [6, 5, 5, 'o'], mayor: [5, 5, 5, 'f'], trafico: [6, 5, 5, 'o'], pila: [7, 7, 7, 'g'],
+  vida: [6, 5, 6, 'o'], cabeza: [7, 7, 7, 'o'], poder: [6, 5, 6, 'o'], manual: [5, 5, 5, 'o'], novela: [7, 7, 7, 'o'], isla: [6, 6, 6, 'a'], duelo: [8, 7, 9, 'a'], apodo: [7, 6, 7, 'g'], excusa: [7, 8, 7, 'g'], negocio: [6, 6, 6, 'd'], villano: [6, 6, 6, 'o'], banda: [6, 6, 6, 'g'] };
+// Lo que más vio la gente la primera semana en cada versión, en orden.
+export const orden = { nueva: 'tarde familia toxico duelo senora telefono boda dicen mama amor pisto cabeza'.split(' '), vieja: 'telefono amistad duelo enojo chapin cabeza grupo mama enamora tia quincena novela'.split(' ') };
+const gusto = (p, x) => (x === 'a' ? (p.edad < 32 ? .5 : p.edad > 50 ? -1.5 : 0) : x === 'f' ? (p.edad > 30 ? .5 : 0) : x === 'd' ? (p.edad < 21 ? -.5 : .3) : x === 'g' ? (p.manda > 3 ? .5 : -.3) : 0) - (/desconfía|exigente/.test(p.nota) ? .7 : 0);
+export function gracia(p, v = 'nueva') { const N = { nueva, vieja }[v], l = orden[v].map(k => N[k]), m = i => l.reduce((a, t) => a + Math.max(0, Math.min(10, t[i] + gusto(p, t[3]))), 0) / l.length; return { termina: m(0), risa: m(1), manda: m(2), total: (m(0) + m(1) * 2 + m(2)) / 4 }; }
+export const flojos = (v = 'nueva', piso = 7) => Object.entries({ nueva, vieja }[v]).filter(([, t]) => (t[0] + 2 * t[1] + t[2]) / 4 < piso).map(([k]) => k);
