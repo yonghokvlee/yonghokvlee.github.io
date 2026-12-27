@@ -28,7 +28,7 @@ if (typeof D.pend === 'string') D.pend = null;
 if (D.curso && D.curso.v !== 5) D.curso = null; // los nudos cambiaron
 if (D.curso && D.curso.dia != null) { D.cursoDia = D.curso; D.curso = null; }
 let lang = D.lang || idiomaTel();
-const t = (k, o = {}) => Object.entries(o).reduce((s, [a, b]) => s.replace(`{${a}}`, b), T[lang][k]);
+const t = (k, o = {}) => Object.entries(o).reduce((s, [a, b]) => s.split(`{${a}}`).join(b), T[lang][k]);
 const vibra = (p) => { if (D.vibra && navigator.vibrate) navigator.vibrate(p); };
 S.sonar(D.sonido); S.musica(D.musica);
 
@@ -114,7 +114,7 @@ const guiaEst = () => !!J && J.idx !== null && J.idx > 0 && J.idx < (J.malas ? 1
 /** ¿Todavía se puede juntar la meta dejando ese hilo de último? Son seis hilos a lo más: se prueban todos los órdenes. */
 const alcanza = (u) => { const vio = new Set(), f = (j) => { const k = [...j].sort((a, b) => a - b).join(); if (vio.has(k)) return false; vio.add(k); if (j.includes(u)) return false; if (valores(J.n, J.est, j)[u] >= J.meta) return true; return J.n.hilos.some((h) => h.id !== u && !j.includes(h.id) && puedeJalar(J.n, j, h.id) && f([...j, h.id])); }; return f(J.jal); };
 /** Cuántos jalones faltan antes del que suelta todo. */
-const quedan = () => { const k = J.jal.join(); if (J.quedK !== k && !J.perdida) { const c = camino(J.n, J.est, J.jal, J.meta); J.quedK = k; J.qued = c ? c.length - 1 : 0; } return J.qued || 0; };
+const quedan = () => { const k = J.jal.join(); if (J.quedK !== k && !J.perdida) { const c = camino(J.n, J.est, J.jal, J.meta); const q = c ? c.length - 1 : 0; J.quedK = k; J.qued = J.quedN < J.jal.length && J.quedN > 0 ? Math.min(q, J.qued) : q; J.quedN = J.jal.length; } /* por un camino más largo la cuenta se queda, no sube */ return J.qued || 0; };
 const estrellaDe = () => { if (!guiaEst()) return null; const k = J.jal.join(); if (J.estK !== k && !J.perdida) { J.estK = k; if (J.est1 === undefined || J.est1 === null || !alcanza(J.est1)) { const c = camino(J.n, J.est, J.jal, J.meta); J.est1 = c?.length ? c[c.length - 1] : null; } } return J.est1 ?? null; };
 /** ¿Ese jalón deja el nivel sin salida? */
 const pierde = (i) => { const j = [...J.jal, i], n = J.n; if (J.hecho) return pista(n, J.est, j) === null && !reposo(n, j).every((v, k) => v >= n.hilos[k].largo); return J.meta > 0 && (J.vale[i] || 0) < J.meta && !camino(n, J.est, j, J.meta); };
@@ -128,7 +128,7 @@ function jalar(i, solo = false) {
     S.nones(); vibra([20, 40, 20]); J.tiembla = 1; avisar(t(ocupados(n, J.jal, J.pos).length < carretesDe(n, J.pos) ? 'lleno2' : 'lleno'), 6500); { const oc = ocupados(n, J.jal, J.pos); for (const h of n.hilos) if (oc.includes(h.color) && !J.van.includes(h.id)) J.brillo[h.id] = 1.2; const van = n.hilos.filter((h) => oc.includes(h.color) && !J.van.includes(h.id) && puedeJalar(n, J.jal, h.id)).map((h) => h.id), bien = van.filter((k) => !pierde(k)); J.falla = { mal: null, van: bien.length ? bien : van, t: 0, bajo: [], de: 0 }; } sucio = true; return;
   }
   // En los dos primeros niveles, y con la meta ya lograda, un mal jalón solo se siente: el hilo no cede.
-  const mal = !solo && pierde(i); if (mal && (J.hecho || (J.idx !== null && J.idx < 2))) { S.nones(); vibra([20, 30, 20]); if (!quieto) J.tiron[i] = 0; J.brillo[i] = 1.2; if (!J.hecho) avisar(t('guarda'), 3600); sucio = true; return; }
+  const mal = !solo && pierde(i); if (mal && (J.hecho || (J.idx !== null && J.idx < 2))) { S.nones(); vibra([20, 30, 20]); if (!quieto) J.tiron[i] = 0; J.brillo[i] = 1.2; if (!J.hecho) avisar(t(J.idx ? 'guarda' : 'guarda1'), 3600); sucio = true; return; }
   if (!solo) { J.remateT = 0; J.falla = null; } J.antes = null;
   const seguia = J.sugerido === i ? J.plan?.length || 0 : 0; J.sugerido = null; J.toques++; J.quieta = 0; J.cadena = 0; const gana = J.vale[i] >= J.meta, antesP = J.pos; J.jal.push(i); J.van = enMarcha(n, J.jal); J.pos = reposo(n, J.jal); if (!solo && J.meta && gana) { J.maxGolpe = J.vale[i]; J.hecho = true; S.estallar(); if (!quieto) J.golpeT = 0; } if (!solo) { const g = { k: 0 }; for (const h of n.hilos) if (J.pos[h.id] >= h.largo && antesP[h.id] < h.largo) J.deGolpe[h.id] = g; } valorar(); S.toque(); vibra(8);
   if (mal) J.perdida = 0.001; // corre, se ve que no juntó, y se regresa solo
@@ -159,7 +159,7 @@ function quebrar(k) { if (quieto) return; const l = [...capa.querySelectorAll('.
 function devolver() {
   const n = J.n, i = J.jal.at(-1), solos = golpes(n, J.jal).at(-1), sin = !J.est.ver(J.est.mascara(J.jal)).gana, c = T[lang].col[C(n.hilos[i].color)];
   // El mismo hilo no quiebra dos agujas, y la primera vez que faltan carretes solo se explica.
-  const primera = conAgujas() && !D.vistos.agu1; if (primera) D.vistos.agu1 = 1; // el primer error con agujas solo avisa
+  const primera = conAgujas() && (J.idx !== null && J.idx < 10 ? !J.malas : !D.vistos.agu1); if (primera) D.vistos.agu1 = 1; // hasta el nivel 10, el primer error de cada nivel solo avisa
   const clave = i, gratis = primera || J.errores?.has(clave) || (sin && !D.vistos.car); (J.errores = J.errores || new Set()).add(clave); if (sin) D.vistos.car = 1;
   const cuenta = conAgujas() && !gratis; if (cuenta) J.fallos++;
   if (cuenta && J.fallos >= AGUJAS) { J.fallos = 0; J.errores = null; regresar([]); S.nones(); vibra([60, 60, 60]); J.tiembla = 1; avisar(t('sinAgujas'), 4200); quebrar(AGUJAS); return; }
@@ -412,14 +412,16 @@ function pintarFalla() {
     const s = van.length > 1 ? t('hilos', { n: van.length }) : t(van.length ? 'hilo1' : 'seTraba'), y = Math.max((mesaY() - oy) / esc + 22, p[1] - 74); g.font = '700 26px Bola'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(s).width + 30, x = Math.max(w / 2 + 4, Math.min(ANCHO - w / 2 - 4, p[0])); g.fillStyle = '#4b2f5c'; g.beginPath(); g.roundRect(x - w / 2, y - 21, w, 42, 21); g.fill(); g.fillStyle = van.length >= J.meta && !J.hecho ? '#ffd84f' : '#fff'; g.fillText(s, x, y + 1); g.textBaseline = 'alphabetic'; return;
   }
   // Ya está todo junto: si pasan unos segundos sin tocar, un aro dorado señala cuál suelta el montón.
-  if (yaEsta()) { const e = quieto ? 0 : (Math.sin(reloj * 5) + 1) / 2; for (const k in J.vale) if (J.vale[k] >= J.meta) { const p = punto(J.n.hilos[k], J.vis[k]); for (const [c, w] of [['#fff', 7], ['#F2A900', 3.8]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(p[0], p[1], 19 + e * 5, 0, 7); g.stroke(); } } return; }
+  if (yaEsta()) { const e = quieto ? 0 : (Math.sin(reloj * 5) + 1) / 2; for (const k in J.vale) if (J.vale[k] >= J.meta) { const p = punto(J.n.hilos[k], J.vis[k]); for (const [c, w] of [['#fff', 7], ['#F2A900', 3.8]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(p[0], p[1], 19 + e * 5, 0, 7); g.stroke(); } if (!guiaEst()) insignia(p[0], p[1], 14 + e * 2); } return; }
   const f = J.falla; if (!f || J.fin || J.entrada !== null || Object.values(J.corre).some(Boolean)) return; const e = quieto ? 0 : (Math.sin(f.t * 6) + 1) / 2;
   // Por qué: el tramo que quedaba debajo se marca desde su punta hasta donde lo tapa el otro.
   for (const [, , b, sb] of f.bajo || []) if (!J.van.includes(b) && J.vis[b] < sb) { const h = J.n.hilos[b]; g.lineCap = g.lineJoin = 'round'; for (const [c, w] of [['#C2366B', 6], ['#fff', 3.4]]) { g.strokeStyle = c; g.lineWidth = w; g.setLineDash([1, 9]); g.lineDashOffset = quieto ? 0 : -f.t * 22; g.beginPath(); for (let s = J.vis[b] + 16; s <= sb; s += PASO) { const p = punto(h, s); g.lineTo(p[0], p[1]); } g.stroke(); } g.setLineDash([]); g.lineDashOffset = 0; }
   for (const i of f.van) if (!J.van.includes(i)) { const p = punto(J.n.hilos[i], J.vis[i]); for (const [c, w] of [['#fff', 7], ['#C2366B', 3.4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(p[0], p[1], 19 + e * 5, 0, 7); g.stroke(); } }
-  if (f.ultimo !== undefined && !J.van.includes(f.ultimo)) { const h = J.n.hilos[f.ultimo], p = punto(h, J.vis[f.ultimo] + 14), R = 14 + e * 2; g.fillStyle = 'rgba(75,40,95,0.25)'; g.beginPath(); g.arc(p[0] + 1, p[1] + 3, R + 1, 0, 7); g.fill(); g.fillStyle = '#ffc93c'; g.beginPath(); g.arc(p[0], p[1], R, 0, 7); g.fill(); g.fillStyle = '#4b2f5c'; estrella(p[0], p[1] - 0.5, 9); }
+  if (f.ultimo !== undefined && !J.van.includes(f.ultimo)) { const h = J.n.hilos[f.ultimo], p = punto(h, J.vis[f.ultimo] + 14); insignia(p[0], p[1], 14 + e * 2); }
   if (f.mal === null || f.van.includes(f.mal) || J.van.includes(f.mal)) return; const p = punto(J.n.hilos[f.mal], J.vis[f.mal]); g.fillStyle = '#4b2f5c'; g.beginPath(); g.arc(p[0], p[1], 12, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3.4; g.lineCap = 'round'; g.beginPath(); for (const k of [-1, 1]) { g.moveTo(p[0] - 4.5, p[1] - 4.5 * k); g.lineTo(p[0] + 4.5, p[1] + 4.5 * k); } g.stroke();
 }
+/** La estrella dorada: con este salen todos. */
+function insignia(x, y, R) { g.fillStyle = 'rgba(75,40,95,0.25)'; g.beginPath(); g.arc(x + 1, y + 3, R + 1, 0, 7); g.fill(); g.fillStyle = '#ffc93c'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.fillStyle = '#4b2f5c'; estrella(x, y - 0.5, 9); }
 function estrella(x, y, r) { g.beginPath(); for (let q = 0; q < 10; q++) { const a = (q * Math.PI) / 5, R = q % 2 ? r * 0.45 : r; g[q ? 'lineTo' : 'moveTo'](x + Math.sin(a) * R, y - Math.cos(a) * R); } g.closePath(); g.fill(); }
 function pintarNudo() {
   const { n } = J;
