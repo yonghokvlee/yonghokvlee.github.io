@@ -52,3 +52,6 @@ test('borrar un día ya contado no deja kilómetros negativos, y quitar un cambi
   const S = S0(); dia(S, '2026-12-01'); C.ponerKm(S, 'aceite', 0); S.dias = []; assert.equal(C.pieza(S, S.piezas.find(p => p.id === 'aceite')).km, 0);
   dia(S, '2026-12-02'); C.cambiar(S, 'aceite', 95, '2026-12-02'); C.precioPieza(S, 'aceite', 'costo', 100, '2026-12-02'); C.quitarCambio(S, 'aceite'); assert.equal(S.piezas.find(p => p.id === 'aceite').costo, 100);
 });
+test('todo lo que la persona pone sigue ahí al volver a abrir', () => {
+  const S = S0(); dia(S, '2026-12-01'); Object.assign(S, { fijo: 600, diasMes: 15, otra: 40, otraMes: 8320, meta: 900 }); const r = C.leerCopia(JSON.stringify(S)); for (const k of ['fijo', 'diasMes', 'otra', 'otraMes', 'meta']) assert.equal(r[k], S[k], k); assert.equal(C.diasCuota(r, '2026-12-01'), 15);
+});
