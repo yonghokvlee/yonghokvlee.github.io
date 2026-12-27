@@ -383,7 +383,10 @@ function mover(a, b) { // lo que estaba en el día b pasa al a, y lo del a al b
 function decidir(d, id, fuera = []) {
   if (d < hoyD()) { S.diario[d] = id; return; }
   const otro = [...Object.keys(S.diario), ...Object.keys(S.plan)].find((x) => x !== d && x >= hoyD() && (S.diario[x] || S.plan[x]) === id);
-  if (otro) mover(d, otro);
+  if (otro) {
+    const enLista = planeado(otro); mover(d, otro);
+    if (!enLista && S.diario[otro]) { S.plan[otro] = S.diario[otro]; delete S.diario[otro]; S.pedidos = S.pedidos.filter((x) => x.plato || x.d !== otro); } // la que quitaron queda propuesta, sin comprarla todavía
+  }
   const p = S.pedidos.find((x) => !x.plato && x.d === d && S.diario[d] === id);
   S.pedidos = S.pedidos.filter((x) => x === p || (x.plato ? x.plato !== id : x.d !== d));
   S.diario[d] = id; delete S.plan[d]; delete S.pasadas[id];
@@ -458,7 +461,7 @@ const A = {
   paso(v) { alternar(V.pasos, Number(v)); pintar(); },
   cambiar(d) { V.elegir = d; V.ge = null; history.pushState({}, ''); pintar({ arriba: true }); },
   poner(id) { const antes = copia(); for (const x of tienen(id, V.ge)) if (V.elegir >= hoyD()) S.dijo[x] = Date.now(); decidir(V.elegir, id, tienen(id, V.ge)); avisa(V.elegir, antes); guardar(); history.back(); },
-  trocar(d) { const antes = copia(), a = V.elegir, id = laSemana()[d]; if (a === clave(dia()) || sobra(a)) decidir(a, id); else mover(a, d); avisa(a, antes); guardar(); history.back(); },
+  trocar(d) { const antes = copia(), a = V.elegir, id = laSemana()[d]; const s = sobra(a); mover(a, d); if (a === clave(dia()) || s) decidir(a, id); avisa(a, antes); guardar(); history.back(); },
   listaSemana() {
     const antes = copia(), habia = cuantasFaltan();
     // Para otra semana no se cuenta con lo fresco de hace días.
