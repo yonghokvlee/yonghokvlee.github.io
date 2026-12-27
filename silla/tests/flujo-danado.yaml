@@ -1,0 +1,7 @@
+appId: com.yonghokvlee.sillallena
+---
+- extendedWaitUntil: {visible: "장부가 열리지 않아요", timeout: 60000}
+- takeScreenshot: 7-danada
+- tapOn: "자동 백업.*"
+- extendedWaitUntil: {visible: ".*Karla Mendez.*", timeout: 15000}
+- takeScreenshot: 8-rescatada

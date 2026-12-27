@@ -1,0 +1,6 @@
+// Maven Central a veces rechaza a los servidores de GitHub (429). Primero se busca en el espejo que mantiene Google.
+def espejo = { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+allprojects {
+  buildscript { repositories { maven espejo } }
+  repositories { maven espejo }
+}
