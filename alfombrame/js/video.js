@@ -64,7 +64,7 @@ const Video = (() => {
   }
 
   async function hacer({ calle, dura, aac, son, avance, corte }) {
-    const c = calle.canvas, enc = await codec(c.width, c.height, 8e6);
+    const c = calle.canvas, enc = await codec(c.width, c.height, 5e6);
     if (enc) {
       try { return await porCuadros(calle, dura, aac, enc, avance, corte); } catch (e) { if (e.name === 'AbortError' || typeof MediaRecorder === 'undefined') throw e; }
     }

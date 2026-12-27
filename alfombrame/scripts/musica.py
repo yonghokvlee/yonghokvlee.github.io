@@ -81,7 +81,7 @@ def ruido(d, a, b):
 
 
 # mismos tiempos que PASOS en js/calle.js
-pasos = [(0.1, 1.0), (1.0, 1.0), (2.0, 1.0), (3.0, 1.0), (4.0, 0.8), (4.75, 0.8), (5.5, 0.8), (6.25, 0.8), (7.0, 0.8), (7.75, 1.0), (8.75, 0.6)]
+pasos = [(0.0, 1.0), (1.0, 1.0), (2.0, 1.0), (3.0, 1.0), (4.0, 0.8), (4.75, 0.8), (5.5, 0.8), (6.25, 0.8), (7.0, 0.8), (7.75, 1.0), (8.75, 0.6)]
 for i, (a, d) in enumerate(pasos):
     q = d * (0.95 if i == 0 else 0.66)
     t = np.arange(int(q * SR)) / SR
@@ -89,7 +89,7 @@ for i, (a, d) in enumerate(pasos):
     env = np.sin(np.pi * t / q) ** 0.6
     env = env * (0.25 + np.abs(np.sin(2 * np.pi * 3.02 * (a + t)))) if i else env * 0.8
     pon(fx, a + (0 if i == 0 else 0.16 * d), s * env, 0.055, 0.3 * np.sin(i * 2))
-    if i in (2, 4, 9):
+    if i in (2, 9):
         for tt, g in ((a + 0.12 * d, 0.5), (a + 0.86 * d, 0.22)):
             n = int(0.16 * SR); t2 = np.arange(n) / SR
             pon(fx, tt, (np.sin(2 * np.pi * 92 * t2) * np.exp(-t2 / 0.03) + 0.05 * ruido(0.16, 500, 2500)[:n] * np.exp(-t2 / 0.02)), g)
@@ -98,10 +98,10 @@ pon(fx, 9.05, ruido(1.1, 3500, 12000)[:len(t)] * np.sin(np.pi * t / 1.1) * (0.3 
 n = int(0.12 * SR); t2 = np.arange(n) / SR
 pon(fx, 10.68, 0.2 * ruido(0.12, 700, 4000)[:n] * np.exp(-t2 / 0.012), 0.8, -0.4)
 for i in range(3):
-    d = 0.85; t = np.arange(int(d * SR)) / SR
+    d = 1.0; t = np.arange(int(d * SR)) / SR
     s = 0.6 * ruido(d, 900, 4200)[:len(t)] + 0.5 * ruido(d, 3000, 11000)[:len(t)]
     env = np.minimum(1, t / 0.07) * (1 - t / d) ** 0.55 * (0.75 + 0.25 * np.sin(2 * np.pi * 27 * t))
-    pon(fx, 12.75 + 0.85 * i, s * env, 0.15, -0.45 + 0.45 * i)
+    pon(fx, 12.7 + 1.0 * i, s * env, 0.15, -0.45 + 0.45 * i)
 
 # patio: eco corto, también circular
 ir = rng.normal(size=(int(0.9 * SR), 2)) * np.exp(-np.arange(int(0.9 * SR)) / SR / 0.2)[:, None]

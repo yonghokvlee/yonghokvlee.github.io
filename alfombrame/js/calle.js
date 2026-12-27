@@ -5,10 +5,10 @@ const Calle = (() => {
   /* El archivo empieza en EMPIEZA: primero se ve la alfombra terminada y la barren, luego se hace. Así la miniatura
      es la alfombra, y el final empalma con el principio. */
   /* capa → [inicio, duración] */
-  const PASOS = [[0.1, 1.0], [1.0, 1.0], [2.0, 1.0], [3.0, 1.0], [4.0, 0.8], [4.75, 0.8], [5.5, 0.8], [6.25, 0.8], [7.0, 0.8], [7.75, 1.0], [8.75, 0.6]];
+  const PASOS = [[0, 1.0], [1.0, 1.0], [2.0, 1.0], [3.0, 1.0], [4.0, 0.8], [4.75, 0.8], [5.5, 0.8], [6.25, 0.8], [7.0, 0.8], [7.75, 1.0], [8.75, 0.6]];
   /* con molde de cartón sólo algunas: así se ve crecer el dibujo, y el último lo destapa */
-  const CON_MOLDE = { 2: 1, 4: 1, 9: 1 };
-  const PINO = 9.0, FOTO = 10.4, ESCOBA = 12.75, BARRIDA = 0.85;
+  const CON_MOLDE = { 2: 1, 9: 1 };
+  const PINO = 9.0, FOTO = 10.4, ESCOBA = 12.7, BARRIDA = 1.0;
 
   const VS = `#version 300 es
 in vec2 p; out vec2 q; void main(){ q=p; gl_Position=vec4(p,0.,1.); }`;
@@ -36,7 +36,7 @@ in vec2 q; out vec4 o;
 uniform vec2 res; uniform float t; uniform vec3 ojo,mira; uniform float zoom;
 uniform sampler2D tIdx,tPiedra,tGrano,tPino,tHerr,tFoto,tRuido;
 uniform vec3 col[11]; uniform vec4 caja[11]; uniform vec2 paso[11];
-uniform vec4 colador; uniform float moldeZ; uniform int molde; uniform float moldeA;
+uniform vec4 colador; uniform float moldeZ; uniform int molde; uniform float moldeA; uniform vec4 moldeB; /* centro y mitad del cartón */
 uniform vec4 escoba; uniform vec4 foto; uniform float barrida[3];
 const vec3 SOL=normalize(vec3(-.55,.5,.86));
 const vec2 L=vec2(${LX.toFixed(1)},${LY.toFixed(1)});
@@ -120,7 +120,7 @@ void main(){
   } else {
     /* lo que deja la escoba: rayas finas que se van perdiendo */
     float ra=texture(tGrano,vec2(P.x*3.7,P.y*.21)).r; 
-    float queda=(.10+.50*exp(-cerca*1.3))*smoothstep(${DURA.toFixed(1)},${(DURA - 1.1).toFixed(1)},t);
+    float queda=(.10+.50*exp(-cerca*1.3))*(1.-smoothstep(${(DURA - 0.9).toFixed(1)},${DURA.toFixed(1)},t));
     vec2 zz=clamp(P+vec2(0.,(g.g-.2)*.5),-L*.98,L*.98); int k=int(capaEn(zz)+.5);
     if(g.g<queda*(.3+1.5*ra)*smoothstep(1.2,.95,abs(P.x))) color=lin(mix(col[k],vec3(.62,.46,.3),.35))*(.45+.8*g.r);
   }
@@ -129,8 +129,8 @@ void main(){
   float luz=1.;
   vec3 pie=vec3(P,0.);
   if(molde>=0&&moldeA>0.){
-    vec2 m=P+SOL.xy/SOL.z*moldeZ; vec2 bo=L+.13;
-    if(abs(m.x)<bo.x&&abs(m.y)<bo.y){ bool hueco=abs(m.x)<L.x&&abs(m.y)<L.y&&int(capaEn(m)+.5)==molde; if(!hueco) luz*=mix(1.,.42,moldeA); }
+    vec2 m=P+SOL.xy/SOL.z*moldeZ; vec2 mb=abs(m-moldeB.xy);
+    if(mb.x<moldeB.z&&mb.y<moldeB.w){ bool hueco=abs(m.x)<L.x&&abs(m.y)<L.y&&int(capaEn(m)+.5)==molde; if(!hueco) luz*=mix(1.,.42,moldeA); }
   }
   if(colador.w>0.){ vec2 m=P+SOL.xy/SOL.z*colador.z; vec2 x=(m-colador.xy)/.92+.5; if(all(greaterThan(x,vec2(0.)))&&all(lessThan(x,vec2(1.)))) luz*=1.-colador.w*max(.6*textureLod(tHerr,vec2(x.x*.5,x.y),4.).a,.55*smoothstep(.46,.26,length(x-.5))); }
   if(escoba.w>0.){ vec2 m=P+SOL.xy/SOL.z*.16; vec2 x=(m-escoba.xy)/vec2(1.2,2.4)+vec2(.5,.13); if(all(greaterThan(x,vec2(0.)))&&all(lessThan(x,vec2(1.)))) luz*=1.-.62*textureLod(tHerr,vec2(.5+x.x*.5,x.y),3.).a; }
@@ -154,8 +154,8 @@ void main(){
 
   /* --- molde de cartón --- */
   if(molde>=0&&moldeA>0.){
-    vec2 m=ojo.xy-d.xy*(ojo.z-moldeZ)/d.z; vec2 bo=L+.13;
-    if(abs(m.x)<bo.x&&abs(m.y)<bo.y){
+    vec2 m=ojo.xy-d.xy*(ojo.z-moldeZ)/d.z; vec2 mb=abs(m-moldeB.xy);
+    if(mb.x<moldeB.z&&mb.y<moldeB.w){
       bool aq=abs(m.x)<L.x&&abs(m.y)<L.y; bool hueco=aq&&int(capaEn(m)+.5)==molde;
       if(!hueco){
         float fib=texture(tGrano,m*vec2(.35,2.2)).r, ma=suave(m*1.7);
@@ -364,10 +364,11 @@ precision mediump float; in vec3 vc; in float va; out vec4 o; void main(){ vec2 
         const x = k % 2 === 0 ? mezcla(c[0], c[2], v) : (c[0] + c[2]) / 2 + (c[2] - c[0]) * w, y = k % 2 === 0 ? (c[1] + c[3]) / 2 + (c[3] - c[1]) * w : mezcla(c[3], c[1], v);
         cz = [x + 0.03 * Math.sin(t * 70), y, 0.55, Math.min(tope((s - 0.06) / 0.1), tope((0.92 - s) / 0.1))];
       }
-      gl.uniform1i(E.u('molde'), k); gl.uniform1f(E.u('moldeZ'), mz); gl.uniform1f(E.u('moldeA'), CON_MOLDE[k] ? ma : 0); gl.uniform4fv(E.u('colador'), cz);
+      gl.uniform1i(E.u('molde'), k); gl.uniform1f(E.u('moldeZ'), mz); /* el último cartón tapa sólo la foto, no la orilla ni el nombre */
+      gl.uniform4f(E.u('moldeB'), ...(k > 3 ? [0, 0.395, 0.93, 1.13] : [0, 0, LX + 0.13, LY + 0.13])); gl.uniform1f(E.u('moldeA'), CON_MOLDE[k] ? ma : 0); gl.uniform4fv(E.u('colador'), cz);
 
       /* tres pasadas de escoba */
-      const fr = [9, 9, 9]; let es = [0, 0, 0, 0], pasada = -1;
+      const fr = [99, 99, 99]; let es = [0, 0, 0, 0], pasada = -1;
       for (let i = 0; i < 3; i++) {
         const s = (t - ESCOBA - i * BARRIDA) / BARRIDA; if (s < 0) continue;
         fr[i] = mezcla(2.05, -2.35, tope(s) ** 1.15);

@@ -154,7 +154,11 @@ const Dibujo = (() => {
     const cerca = caja(caja(L, an, al, 16), an, al, 16);
     const dif = new Float32Array(n); for (let i = 0; i < n; i++) dif[i] = Math.abs(L[i] - cerca[i]);
     const fuerza = caja(dif, an, al, 20);
-    for (let i = 0; i < n; i++) L[i] += Math.min(1.5, Math.max(0.45, 0.035 / (fuerza[i] + 0.004))) * (L[i] - cerca[i]);
+    for (let i = 0; i < n; i++) {
+      /* las caras oscuras traen los rasgos muy juntos: ahí se separan más y se aclara un poco */
+      const osc = Math.min(1, Math.max(0, (0.5 - cerca[i]) / 0.2));
+      L[i] += Math.min(1.5 + 4 * osc, Math.max(0.45, (0.035 + 0.045 * osc) / (fuerza[i] + 0.004))) * (L[i] - cerca[i]) + 0.07 * osc;
+    }
     const dentro = [], fuera = [];
     for (let i = 0; i < n; i++) (!persona || Ms[i] > 0.5 ? dentro : fuera).push(i);
     /* estira la luz de la persona de negro a blanco */
@@ -178,6 +182,9 @@ const Dibujo = (() => {
 
   /* color de la foto → color de aserrín teñido */
   function tenir([L, a, b]) {
+    /* la piel rosada o gris se ve enferma en aserrín: se lleva hacia el tono madera */
+    const c0 = Math.hypot(a, b), g0 = Math.atan2(b, a) * 180 / Math.PI;
+    if (c0 < 0.1 && g0 > -50 && g0 < 52 && L > 0.3) { const m = Math.min(1, Math.max(0, (c0 - 0.016) / 0.016)), q = 58 * Math.PI / 180, v = Math.max(c0, 0.05); a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b); }
     const c = Math.hypot(a, b), f = c < 0.012 ? 1 : Math.min(1.7, Math.max(1, 0.15 / c));
     return rgbDeLab(Math.min(0.97, 0.14 + L * 0.85), a * f, b * f);
   }
@@ -242,8 +249,11 @@ const Dibujo = (() => {
     const cabe = (r, s) => { g.font = letra(s); return Math.max(...r.map(x => g.measureText(x).width)) <= FAJA.an - 34 && r.length * s <= FAJA.al - 22; };
     const p = t.split(' '), ops = [[t]];
     for (let i = 1; i < p.length; i++) ops.push([p.slice(0, i).join(' '), p.slice(i).join(' ')]);
+    for (let i = 1; i < p.length - 1; i++) for (let j = i + 1; j < p.length; j++) ops.push([p.slice(0, i).join(' '), p.slice(i, j).join(' '), p.slice(j).join(' ')]);
+    /* una sola palabra larguísima: se parte */
+    if (p.length === 1 && t.length > 11) for (const n of [2, 3]) { const l = [...t], q = Math.ceil(l.length / n); ops.push(Array.from({ length: n }, (_, i) => l.slice(i * q, i * q + q).join('')).filter(Boolean)); }
     let mejor = { s: 0, r: [t] };
-    for (const r of ops) { let s = 190; while (s > 30 && !cabe(r, s)) s -= 4; if (s > mejor.s) mejor = { s, r }; }
+    for (const r of ops) { let s = 190; while (s > 14 && !cabe(r, s)) s -= 4; if (s > mejor.s) mejor = { s, r }; }
     return mejor;
   }
 
@@ -275,7 +285,7 @@ const Dibujo = (() => {
     }
     let cen;
     const fig = bits(g => { cen = bits(h => moldeOrilla(g, h, texto)); });
-    for (let i = 0; i < idx.length; i++) { if (cen[i * 4 + 3] > 127) idx[i] = 10; else if (fig[i * 4 + 3] > 127) idx[i] = 2; }
+    for (let i = 0; i < idx.length; i++) { if (cen[i * 4 + 3] > 127) idx[i] = 10; else if (fig[i * 4 + 3] > 127 && fig[i * 4] * 0.3 + fig[i * 4 + 1] * 0.59 + fig[i * 4 + 2] * 0.11 > 88) idx[i] = 2; }
     const colores = [[222, 184, 128], hexRgb(cols[1]), hexRgb(cols[2]), hexRgb(cols[0])];
     const tonos = C.map(tenir);
     if (!persona) colores[3] = tonos.shift();
@@ -288,5 +298,5 @@ const Dibujo = (() => {
     return { idx, colores, cajas, combo };
   }
 
-  return { AN, AL, COMBOS, encuadre, leer, plano, lienzo, azar };
+  return { AN, AL, FOTO, COMBOS, encuadre, leer, plano, lienzo, azar };
 })();

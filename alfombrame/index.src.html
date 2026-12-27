@@ -44,8 +44,8 @@ h1, .estampa { font-family: "Saira Stencil One", "Black Han Sans", sans-serif; f
 #colores [aria-pressed=true] { border-color: var(--cal); }
 #nombre { flex: 1; width: 100%; height: 48px; padding: 0 14px; background: var(--loseta); border: 0; border-radius: 6px; font-size: 17px; }
 #nombre::placeholder { color: var(--gris); opacity: 1; }
-#ideas { overflow-x: auto; scrollbar-width: none; margin: -4px -16px; padding: 0 16px; }
-#ideas button { flex: none; padding: 0 12px; font-size: 15px; color: var(--cal); text-decoration: underline; text-decoration-color: #6b6d73; text-underline-offset: 5px; }
+#ideas { justify-content: space-between; margin: -4px 0; gap: 0; }
+#ideas button { flex: none; padding: 0 4px; font-size: 15px; color: var(--cal); text-decoration: underline; text-decoration-color: #6b6d73; text-underline-offset: 5px; }
 .dos > button { flex: 1; background: var(--loseta); border-radius: 6px; font-weight: 650; min-height: 48px; padding: 0 8px; }
 #guardar.solo { background: var(--tinte); color: var(--sobre); min-height: 58px; }
 #sonido { position: absolute; right: 10px; top: max(10px, env(safe-area-inset-top)); width: 44px; height: 44px; display: grid; place-items: center; background: #1B1C1Fb3; border-radius: 50%; z-index: 2; }
@@ -53,6 +53,8 @@ h1, .estampa { font-family: "Saira Stencil One", "Black Han Sans", sans-serif; f
 #espera { position: absolute; inset: 0; display: grid; place-items: center; background: #1B1C1Fcc; font-size: 20px; z-index: 1; }
 #barra { position: absolute; inset: 0; width: 0; background: #0003; }
 #botonHacer span { position: relative; }
+
+:disabled { opacity: .35; cursor: default; } #botonHacer:disabled { opacity: 1; }
 
 /* encuadre */
 #encuadre { position: absolute; inset: 0; background: var(--piedra); display: flex; flex-direction: column; z-index: 5; padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)); gap: 12px; }
@@ -71,6 +73,11 @@ input[type=range] { flex: 1; height: 44px; accent-color: var(--tinte); }
 #final .pie { padding: 12px 16px max(14px, env(safe-area-inset-bottom)); display: grid; gap: 10px; }
 #aviso { position: absolute; left: 16px; right: 16px; top: max(16px, env(safe-area-inset-top)); background: var(--cal); color: #1B1C1F; padding: 13px 16px; border-radius: 6px; font-weight: 650; z-index: 9; }
 @media (max-height: 620px) { #panel { gap: 7px; padding-top: 8px; } #ideas { display: none; } .principal { min-height: 52px; } #nombre, .dos > button { min-height: 44px; height: 44px; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  #app { max-width: none; } #app:not(.inicio) { flex-direction: row; } #app:not(.inicio) #panel { width: 340px; align-content: center; }
+  #portada { padding: 10px max(24px, env(safe-area-inset-left)); background: linear-gradient(90deg, #1B1C1Ff2 40%, #1B1C1F33 70%); } #portada .principal { max-width: 340px; } #portada .nota { text-align: left; } #portada h1 { font-size: 44px; }
+  .inicio #calle { left: auto; right: 0; min-width: 0; transform: none; } #encuadre { padding-block: 8px; gap: 4px; } #encuadre p { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -93,9 +100,10 @@ input[type=range] { flex: 1; height: 44px; accent-color: var(--tinte); }
   </section>
   <section id="panel" hidden>
     <div class="fila" id="colores" role="group"></div>
-    <input id="nombre" maxlength="30" autocomplete="off" enterkeyhint="done">
+    <input id="nombre" maxlength="40" autocomplete="off" enterkeyhint="done">
     <div class="fila" id="ideas"></div>
     <div class="fila dos"><button id="encuadrar" data-t="encuadrar"></button><button id="otra" data-t="otra"></button></div>
+    <div class="fila dos" id="filaCancelar" hidden><button id="cancelar" data-t="cancelar"></button></div>
     <button class="principal" id="botonHacer"><i id="barra"></i><span id="textoHacer"></span></button>
   </section>
   <section id="encuadre" hidden>

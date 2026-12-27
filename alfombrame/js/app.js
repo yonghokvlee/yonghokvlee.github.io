@@ -73,9 +73,9 @@
       try { const u = URL.createObjectURL(archivo); img = await new Promise((s, n) => { const i = new Image(); i.onload = () => s(i); i.onerror = n; i.src = u; }); } catch (e2) { return avisar(T('noFoto')); }
     }
     const f = Math.min(1, 1600 / Math.max(img.width, img.height)), c = Dibujo.lienzo(Math.max(1, img.width * f | 0), Math.max(1, img.height * f | 0)), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); if (img.close) img.close();
-    app.classList.remove('inicio'); $('portada').hidden = true; $('panel').hidden = false; $('sonido').hidden = false; medida();
+    app.classList.remove('inicio'); $('portada').hidden = true; $('panel').hidden = false; $('sonido').hidden = false; $('final').hidden = true; $('encuadre').hidden = true; medida(); entrar();
     $('espera').textContent = T('leyendo'); $('espera').hidden = false; corriendo = false; callar(); await respira();
-    est.foto = c; est.liso = undefined; est.ejemplo = false; est.combo = null; est.corte = Dibujo.encuadre(c); est.lect = Dibujo.leer(c, est.corte);
+    est.foto = c; est.liso = undefined; est.ejemplo = false; est.combo = est.elegido || null; est.corte = Dibujo.encuadre(c); est.lect = Dibujo.leer(c, est.corte);
     await tender(); $('espera').hidden = true; corriendo = true; irA(0);
   }
   const pedir = () => { ponSonido(true); $('archivo').value = ''; $('archivo').click(); };
@@ -84,21 +84,31 @@
 
   /* al cambiar algo, se muestra la alfombra ya terminada */
   const ver = () => { if (reloj < 10.2 || reloj > 12) irA(10.9); };
-  $('colores').replaceChildren(...Object.entries(Dibujo.COMBOS).map(([n, c]) => { const b = document.createElement('button'), i = document.createElement('i'); b.dataset.c = n; b.setAttribute('aria-label', n); i.style.background = `radial-gradient(circle,${c[2]} 0 20%,${c[0]} 21% 58%,${c[1]} 59%)`; b.append(i); b.onclick = async () => { est.combo = n; await tender(); ver(); }; return b; }));
+  $('colores').replaceChildren(...Object.entries(Dibujo.COMBOS).map(([n, c]) => { const b = document.createElement('button'), i = document.createElement('i'); b.dataset.c = n; b.setAttribute('aria-label', n); i.style.background = `radial-gradient(circle,${c[2]} 0 20%,${c[0]} 21% 58%,${c[1]} 59%)`; b.append(i); b.onclick = async () => { est.combo = est.elegido = n; await tender(); ver(); }; return b; }));
   let espera; function cambiaTexto() { clearTimeout(espera); espera = setTimeout(async () => { const t = $('nombre').value.trim(); if (t === est.texto) return; est.texto = t; est.combo = est.auto; await tender(); ver(); }, 220); }
   $('nombre').oninput = cambiaTexto; $('nombre').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 
   /* ---------- encuadre ---------- */
-  const R = $('recorte'), rg = R.getContext('2d'); let k = null;
+  const R = $('recorte'), rg = R.getContext('2d'); let k = null, pausa = 0;
+  /* al soltar la foto se ve cómo quedará en aserrín */
+  function previa() {
+    if ($('encuadre').hidden || dedos.size) return;
+    const l = Dibujo.leer(est.foto, k, lisoPedido()), p = Dibujo.plano(l, { combo: est.combo || est.auto, texto: '' }), F = Dibujo.FOTO, d = rg.createImageData(F.an, F.al), c = Dibujo.lienzo(F.an, F.al);
+    for (let y = 0; y < F.al; y++) for (let x = 0; x < F.an; x++) { const v = p.colores[p.idx[(y + F.y) * Dibujo.AN + x + F.x]], i = (y * F.an + x) * 4; d.data[i] = v[0]; d.data[i + 1] = v[1]; d.data[i + 2] = v[2]; d.data[i + 3] = 255; }
+    c.getContext('2d').putImageData(d, 0, 0); rg.drawImage(c, 0, 0, 640, 800);
+    if (lisoPedido() === undefined) $('liso').checked = l.persona;
+  }
+  let tocoLiso = false; const lisoPedido = () => (tocoLiso ? $('liso').checked : est.liso);
+  $('liso').onchange = () => { tocoLiso = true; previa(); };
   const maxAl = () => Math.min(est.foto.height, est.foto.width * 1.25), minAl = () => maxAl() * 0.16;
   function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = Math.min(est.foto.width - k.an, Math.max(0, k.x)); k.y = Math.min(est.foto.height - k.al, Math.max(0, k.y)); }
-  function pintaMarco() { fija(); rg.fillStyle = '#fff'; rg.fillRect(0, 0, 640, 800); rg.drawImage(est.foto, k.x, k.y, k.an, k.al, 0, 0, 640, 800); $('zoom').value = 1 - Math.log(k.al / minAl()) / Math.log(maxAl() / minAl()); }
+  function pintaMarco() { fija(); rg.fillStyle = '#fff'; rg.fillRect(0, 0, 640, 800); rg.drawImage(est.foto, k.x, k.y, k.an, k.al, 0, 0, 640, 800); $('zoom').value = 1 - Math.log(k.al / minAl()) / Math.log(maxAl() / minAl()); clearTimeout(pausa); pausa = setTimeout(previa, 450); }
   function acerca(al, cx = 0.5, cy = 0.5) { const px = k.x + k.an * cx, py = k.y + k.al * cy; k.al = al; k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = px - k.an * cx; k.y = py - k.al * cy; pintaMarco(); }
-  $('encuadrar').onclick = () => { k = { ...est.corte }; $('liso').checked = est.lect.persona; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
+  $('encuadrar').onclick = () => { k = { ...est.corte }; tocoLiso = false; $('liso').checked = est.lect.persona; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
   $('zoom').oninput = e => acerca(minAl() * (maxAl() / minAl()) ** (1 - e.target.value));
   const dedos = new Map();
   $('marco').onpointerdown = e => { dedos.set(e.pointerId, e); $('marco').setPointerCapture(e.pointerId); };
-  $('marco').onpointerup = $('marco').onpointercancel = e => dedos.delete(e.pointerId);
+  $('marco').onpointerup = $('marco').onpointercancel = e => { dedos.delete(e.pointerId); clearTimeout(pausa); pausa = setTimeout(previa, 250); };
   $('marco').onpointermove = e => {
     const a = dedos.get(e.pointerId); if (!a) return; const esc = k.an / R.clientWidth;
     if (dedos.size === 1) { k.x -= (e.clientX - a.clientX) * esc; k.y -= (e.clientY - a.clientY) * esc; pintaMarco(); } else {
@@ -109,7 +119,7 @@
   $('marco').onwheel = e => { e.preventDefault(); acerca(k.al * (e.deltaY > 0 ? 1.08 : 0.93)); };
   $('bien').onclick = async () => {
     $('encuadre').hidden = true; $('espera').textContent = T('leyendo'); $('espera').hidden = false; await respira();
-    est.corte = k; if ($('liso').checked !== est.lect.persona) est.liso = $('liso').checked;
+    clearTimeout(pausa); est.corte = k; est.liso = lisoPedido();
     est.lect = Dibujo.leer(est.foto, k, est.liso); est.combo = est.auto; await tender(); $('espera').hidden = true; corriendo = true; irA(10.9);
   };
 
@@ -117,9 +127,9 @@
   let descargas = null; if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { descargas = d; });
   const nombreArchivo = () => 'alfombrame.' + (est.video.type.includes('webm') ? 'webm' : 'mp4');
   $('botonHacer').onclick = async () => {
-    if (est.haciendo) { est.haciendo.ya = true; return; }
+    if (est.haciendo) return;
     clearTimeout(espera); const t = $('nombre').value.trim(); if (t !== est.texto) { est.texto = t; est.combo = est.auto; await tender(); }
-    est.haciendo = { ya: false }; callar(); $('panel').querySelectorAll('button:not(#botonHacer),input').forEach(e => { e.disabled = true; });
+    est.haciendo = { ya: false }; callar(); $('panel').querySelectorAll('button:not(#cancelar),input').forEach(e => { e.disabled = true; }); $('encuadrar').parentNode.hidden = true; $('filaCancelar').hidden = false;
     const c = calle.canvas, avance = v => { $('barra').style.width = v * 100 + '%'; $('textoHacer').textContent = `${T('haciendo')} ${Math.floor(v * 100)}%`; }; avance(0);
     let candado; try { candado = await navigator.wakeLock.request('screen'); } catch (e) { /* no es indispensable */ }
     c.width = est.ancho || 720; c.height = Math.round(c.width * 8 / 9) * 2;
@@ -128,12 +138,13 @@
       const v = $('peli'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(est.video);
       const puede = navigator.canShare && navigator.canShare({ files: [new File([est.video], nombreArchivo(), { type: est.video.type })] });
       $('mandar').hidden = !puede; $('guardar').classList.toggle('solo', !puede);
-      $('final').hidden = false; corriendo = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+      $('final').hidden = false; entrar(); corriendo = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
     } catch (e) { if (e.name !== 'AbortError') { console.error(e); avisar(T('noVideo')); } }
     if (candado) candado.release().catch(() => {});
-    est.haciendo = null; $('barra').style.width = 0; $('textoHacer').textContent = T('hacer'); $('panel').querySelectorAll('button,input').forEach(e => { e.disabled = false; });
+    est.haciendo = null; $('barra').style.width = 0; $('textoHacer').textContent = T('hacer'); $('panel').querySelectorAll('button,input').forEach(e => { e.disabled = false; }); $('encuadrar').parentNode.hidden = false; $('filaCancelar').hidden = true;
     medida(); if (corriendo) irA(10.9);
   };
+  $('cancelar').onclick = () => { if (est.haciendo) est.haciendo.ya = true; };
   $('mandar').onclick = async () => { try { await navigator.share({ files: [new File([est.video], nombreArchivo(), { type: est.video.type })], text: T('frase') + ' #Alfombrame' }); } catch (e) { if (e.name !== 'AbortError') guardar(); } };
   async function guardar() {
     try {
@@ -143,7 +154,16 @@
     } catch (e) { /* la persona dijo que no */ }
   }
   $('guardar').onclick = guardar;
-  $('editar').onclick = () => { $('peli').pause(); $('final').hidden = true; corriendo = true; irA(10.9); };
+  $('editar').onclick = () => { cerrarFinal(); };
+
+  function cerrarFinal() { $('peli').pause(); $('final').hidden = true; corriendo = true; irA(10.9); }
+  /* el botón Atrás del teléfono cierra lo que está abierto, no la aplicación */
+  let dentro = false;
+  function entrar() { if (dentro) return; dentro = true; try { history.pushState(null, ''); } catch (e) { dentro = false; } }
+  addEventListener('popstate', () => {
+    dentro = false;
+    if (est.haciendo) { est.haciendo.ya = true; entrar(); } else if (!$('final').hidden) { cerrarFinal(); entrar(); } else if (!$('encuadre').hidden) { $('encuadre').hidden = true; corriendo = true; irA(10.9); entrar(); } else if (!$('panel').hidden) { $('panel').hidden = true; $('portada').hidden = false; $('sonido').hidden = true; app.classList.add('inicio'); ponSonido(false); medida(); }
+  });
 
   /* ---------- arranque ---------- */
   async function empezar() {
@@ -154,7 +174,7 @@
     medida(); addEventListener('resize', medida); new ResizeObserver(medida).observe($('vista'));
     const i = new Image(); i.src = D.ejemplo; await i.decode();
     const c = Dibujo.lienzo(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0);
-    est.foto = c; est.corte = Dibujo.encuadre(c); est.lect = Dibujo.leer(c, est.corte); est.texto = 'Canelo'; await tender(); est.texto = '';
+    est.foto = c; est.corte = Dibujo.encuadre(c); est.lect = Dibujo.leer(c, est.corte); est.texto = 'Luna'; await tender(); est.texto = '';
     reloj = 9.2; requestAnimationFrame(t => { antes = t; cuadro(t); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) callar(); else sonar(); });
     window.__alfombrame = { est, calle, abrir, irA, pausa: v => { corriendo = !v; } };
