@@ -11686,16 +11686,21 @@
         "tipo": "oficial"
       },
       "nota": {
-        "es": "Q20 es la visita a la granja. Aparte: lémures Q35, resbaladero gigante Q25 y capibaras Q100. Se entra comiendo en el restaurante. El horario es de una nota de 2025: llamá antes.",
-        "en": "Q20 covers the farm visit. Extra: lemurs Q35, giant slide Q25, capybaras Q100. You enter by eating at the restaurant. The hours come from a 2025 article, so call first.",
-        "ko": "Q20는 농장 체험 값이에요. 여우원숭이 Q35, 대형 미끄럼틀 Q25, 카피바라 Q100는 따로예요. 식당을 이용하면 들어갈 수 있어요. 시간은 2025년 기사 기준이니 먼저 전화해 보세요."
+        "es": "Los Q20 son de la granja. También hay un resbaladero gigante (Q25). A la zona de esculturas gigantes se entra gratis si comen en el restaurante. Llamá para saber los horarios de cada actividad.",
+        "en": "Q20 is for the farm. There’s also a giant slide (Q25). The giant sculpture area is free if you eat at the restaurant. Call for activity times.",
+        "ko": "Q20는 농장 값이에요. 대형 미끄럼틀(Q25)도 있어요. 거대한 조각상 구역은 식당을 이용하면 무료예요. 체험 시간은 전화로 확인하세요."
       },
       "adulto": 20,
       "telefono": "+50224581518",
       "instagram": "https://www.instagram.com/lafinkaguatemala/",
       "icono": "animales",
       "dudoso": true,
-      "publicado": "2026-08-28"
+      "publicado": "2025-11-06",
+      "aparte": {
+        "es": "lémures Q35, capibaras Q100",
+        "en": "lemurs Q35, capybaras Q100",
+        "ko": "여우원숭이 Q35, 카피바라 Q100"
+      }
     },
     {
       "verificado": "2026-12-27",
@@ -11880,9 +11885,9 @@
         "tipo": "prensa"
       },
       "nota": {
-        "es": "Los juegos van incluidos y terminan a las 17:00. No dicen hasta qué edad se paga como niño, y otra guía da precios un poco más altos: confirmá antes de ir.",
-        "en": "Games are included and stop at 17:00. They don’t say up to what age kids pay the child price, and another guide lists slightly higher prices, so check first.",
-        "ko": "놀이는 입장료에 들어 있고 17시에 끝나요. 아이 요금이 몇 살까지인지는 안내가 없고, 값이 조금 더 비싸다는 안내서도 있으니 먼저 확인하세요."
+        "es": "Los juegos van incluidos y terminan a las 17:00. Otra guía da US$6 de 4 a 10 años y US$8 los adultos (≈Q45 y Q60): llevá un poco más.",
+        "en": "Games are included and stop at 17:00. Another guide says US$6 for ages 4 to 10 and US$8 for adults (≈Q45 and Q60), so bring a little extra.",
+        "ko": "놀이는 입장료에 들어 있고 17시에 끝나요. 4~10세 US$6, 어른 US$8(약 Q45, Q60)이라는 안내서도 있으니 조금 넉넉히 준비하세요."
       },
       "adulto": 50,
       "dudoso": true,

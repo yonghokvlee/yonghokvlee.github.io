@@ -215,6 +215,7 @@ test('buscar encuentra por tema, lugar o zona, sin tildes y en los tres idiomas'
   assert.ok(ids('cayala').length > 0 && ids('petén').length > 0 && ids('xetulul').includes('xetulul'));
   assert.ok(ids('nadar').length > 0 && !ids('nadar').includes('vistares-construccion')); assert.ok(ids('bajo techo').includes('ferrocarril') && ids('lluvia').length === ids('bajo techo').length);
   const sab = buscar(agenda.eventos, 'animales', p, 'es', '2027-01-24', 600, '2027-01-30'); assert.equal(sab[0].fecha, '2027-01-30'); assert.equal(sab.find((x) => x.plan.evento.id === 'zoo-aurora')!.fecha, '2027-01-30');
+  const ani = buscar(agenda.eventos, 'animales', p, 'es', '2027-01-24', 600).map((x) => km('Zona 6', x.plan.evento.zona)!), corte = ani.findIndex((x) => x > 60); assert.ok(corte > 0 && ani.slice(corte).every((x) => x > 60), 'lo lejano va al final'); assert.ok(ids('비', 'ko').includes('ferrocarril') || ids('실내', 'ko').includes('ferrocarril'));
   assert.deepEqual(ids('   '), []); assert.deepEqual(ids('zzzz'), []);
   assert.equal(parecido(agenda.eventos[0], 'de la', 'es'), 0);
 });

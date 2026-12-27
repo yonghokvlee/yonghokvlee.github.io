@@ -10,7 +10,7 @@ import { Boton, Ficha, rutas, T } from './src/base';
 import { copia, useAgenda, usePrefs, type Copia, type Prefs } from './src/datos';
 import { Portada } from './src/Portada';
 import { textoEdad, textoEdades } from './src/Edades';
-import { Detalle } from './src/Detalle';
+import { Detalle, precioLargo } from './src/Detalle';
 import { Rejilla } from './src/Rejilla';
 import { Eventos, LISTA, Vieja, type Lista } from './src/Eventos';
 import { paraEllos, porVenir } from './src/agenda';
@@ -22,7 +22,7 @@ import { TiraDias } from './src/TiraDias';
 import { Espacio } from './src/Patrocinio';
 import { inicial, Tarjeta, type Opciones } from './src/Tarjeta';
 import { C, F, repetidas, tieneFoto } from './src/tema';
-import { cuesta, diaFila, fechaCorta, fechaLarga, horario, nombreDia, TEXTOS } from './src/textos';
+import { diaFila, fechaCorta, fechaLarga, horario, nombreDia, TEXTOS } from './src/textos';
 
 const minutoGuate = () => { const d = new Date(Date.now() - 6 * 3_600_000); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
 /** Fecha y hora de Guatemala, al día aunque la app quede abierta de noche. */
@@ -93,7 +93,7 @@ function Inicio() {
     } };
   };
   /** Todo lo guardado para un día en un solo mensaje: cada lugar con su horario, su precio y cómo llegar. */
-  const planDelDia = (l: Evento[], d: string) => [fechaLarga(d, i), ...l.map((e) => { const p = periodoEn(e, d)!, aviso = [alerta(e, hoy)?.[i], porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : ''].filter(Boolean).join('. '); return [`*${e.titulo[i]}*`, horario(p, e, t, hoy), cuesta(e, prefs.edades, t), `${e.lugar}, ${e.zona}`, aviso, rutas(`${e.lugar}, ${e.zona}`).maps].filter(Boolean).join('\n'); }), t.visto].join('\n\n');
+  const planDelDia = (l: Evento[], d: string) => [fechaLarga(d, i), ...l.map((e) => { const p = periodoEn(e, d)!, aviso = [alerta(e, hoy)?.[i], porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : ''].filter(Boolean).join('. '); return [`*${e.titulo[i]}*`, horario(p, e, t, hoy), precioLargo(e, prefs.edades, i, t), `${e.lugar}, ${e.zona}`, aviso, rutas(`${e.lugar}, ${e.zona}`).maps].filter(Boolean).join('\n'); }), t.visto].join('\n\n');
   const lejosDe = (e: Evento) => { const d = prefs.zona ? km(prefs.zona, e.zona) : null; return d === null ? undefined : Math.round(d); };
   const guard = agenda.eventos.filter((e) => prefs.guardados.includes(e.id)).flatMap((e) => diasGuardados(e, prefs.fechas, hoy, ahora).map((f) => ({ e, f }))).sort((a, b) => a.f.localeCompare(b.f));
   // Un plan guardado nunca desaparece sin decir por qué, y si cambió de fecha se avisa hasta que lo abran.
