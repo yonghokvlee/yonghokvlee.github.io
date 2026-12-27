@@ -577,7 +577,7 @@ function porTallas(vs) {
 }
 function nido(ts) {
   const L = juntarP(ts), A = 30; let x = A, h = 0, s = '';
-  for (const p of L) { s += p.capas.map((c, i) => `<polygon class="nido n${i}" points="${c.corte.map(q => `${(q[0] - p.caja.x0 + x).toFixed(1)},${(q[1] - p.caja.y0 + A).toFixed(1)}`).join(' ')}"/>`).reverse().join(''); x += p.caja.w + A; h = Math.max(h, p.caja.h); }
+  for (const p of L) { s += (p.capas || [p]).map((c, i) => `<polygon class="nido n${i}" points="${c.corte.map(q => `${(q[0] - p.caja.x0 + x).toFixed(1)},${(q[1] - p.caja.y0 + A).toFixed(1)}`).join(' ')}"/>`).reverse().join(''); x += p.caja.w + A; h = Math.max(h, p.caja.h); }
   return L.length ? `<svg class="mesa" viewBox="0 0 ${x.toFixed(0)} ${(h + 2 * A).toFixed(0)}" role="img" aria-label="${t('piezas')}">${s}</svg>` : '';
 }
 const avisosTallas = ts => ts.flatMap(x => avisosMano(x.r, x.talla));
