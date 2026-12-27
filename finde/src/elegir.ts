@@ -35,10 +35,10 @@ export function aMano(eventos: Evento[], zona: string | null): Evento[] {
   return eventos.filter((e) => lejos(e) <= max);
 }
 /** Para quien vive en otro departamento: cuántos lugares hay por ahí y cuál es el más cercano. */
-export function region(eventos: Evento[], zona: string | null, hoy: string): { cerca: number; proximo: Evento; lejos: number } | null {
+export function region(eventos: Evento[], zona: string | null, hoy: string): { cerca: number; proximo: Evento; lejos: number; /** Queda más cerca, pero hay un aviso oficial y no se propone. */ evitado: Evento | null } | null {
   if (!zona || !(zona in DEPTOS)) return null;
-  const v = eventos.filter((e) => e.fijo && prudente(e, zona, hoy)).map((e) => ({ e, k: km(zona, e.zona) ?? Infinity })).sort((a, b) => a.k - b.k);
-  return v.length ? { cerca: v.filter((x) => x.k <= AQUI).length, proximo: v[0].e, lejos: Math.round(v[0].k) } : null;
+  const todos = eventos.filter((e) => e.fijo).map((e) => ({ e, k: km(zona, e.zona) ?? Infinity })).sort((a, b) => a.k - b.k), v = todos.filter((x) => prudente(x.e, zona, hoy));
+  return v.length ? { cerca: v.filter((x) => x.k <= AQUI).length, proximo: v[0].e, lejos: Math.round(v[0].k), evitado: todos[0].k < v[0].k ? todos[0].e : null } : null;
 }
 export type Perfil = { /** La del menor, si son varios: manda para saber desde cuándo le sirve. */ edad: number | null; /** Las de todos, de menor a mayor. */ edades?: number[]; zona: string | null; siesta: string | null; gratis: boolean };
 export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde medianoche. */ ahora: number; lluvia: boolean; /** Para las listas: entra todo lo que todavía les puede servir, aunque hoy le quede grande a alguno. */ lista?: boolean; /** El primero que ya se les propuso para un día que viene: se respeta cuando llega. */ prometidos?: Record<string, string>; /** Qué salió entre los tres cada día. */ vistos?: Record<string, string[]>; /** Regresaron a esta idea: va de primera. */ primero?: string | null; /** Lo que la familia apartó, y hasta qué día. */ fuera?: Record<string, string> };

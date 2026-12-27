@@ -45,7 +45,7 @@ export function usePrefs() {
       ...conEdades(Array.isArray(x?.edades) && x.edades.length ? x.edades.filter((n: unknown): n is number => typeof n === 'number' && n >= 0 && n <= 6) : typeof x?.edad === 'number' ? [Math.min(x.edad, 6)] : []),
       zona: typeof x?.zona === 'string' && (x.zona in ZONAS || x.zona in DEPTOS || x.zona === FUERA) ? x.zona : null,
       siesta: /^\d\d-\d\d$/.test(x?.siesta ?? '') ? x.siesta : null,
-      gratis: x?.gratis === true,
+      gratis: false, // como la lluvia: vale para esta búsqueda; al abrir de nuevo se ve todo
       vistos: x?.vistos && typeof x.vistos === 'object' ? Object.fromEntries(Object.entries(x.vistos).filter((v): v is [string, string[]] => Array.isArray(v[1]))) : {},
       fuera: x?.fuera && typeof x.fuera === 'object' ? Object.fromEntries(Object.entries(x.fuera).filter((v): v is [string, string] => typeof v[1] === 'string')) : {},
       prometidos: x?.prometidos && typeof x.prometidos === 'object' ? Object.fromEntries(Object.entries(x.prometidos).filter((v): v is [string, string] => typeof v[1] === 'string')) : {},

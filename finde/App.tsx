@@ -126,13 +126,14 @@ function Inicio() {
           <Ficha testID="lluvia" texto={t.llueve} activa={lluvia} onPress={() => setLluvia(!lluvia)} />
           {agotado ? <Ficha testID="de-nuevo" texto={t.deNuevo} activa={false} onPress={() => setSaltados([])} /> : null}
         </View>
-        {donde || prefs.zona === FUERA ? <T testID="solo-capital" style={{ marginBottom: 8 }}>{!donde ? t.elegiCiudad : donde.cerca ? t.porAqui(prefs.zona!, donde.cerca) : t.aunNo(prefs.zona!)}{donde && alerta(donde.proximo, hoy) ? ` ${alerta(donde.proximo, hoy)![i]}.` : ''}</T> : null}
-        {pagados && !agotado ? <T testID="pagados" style={{ marginBottom: 8 }}>{lluvia ? t.sinGratisLluvia : t.sinGratisHay}</T> : null}
+        {(donde || prefs.zona === FUERA) && !saltados.length && fecha === base ? <T testID="solo-capital" style={{ marginBottom: 8 }}>{!donde ? t.elegiCiudad : donde.cerca ? t.porAqui(prefs.zona!, donde.cerca) : t.aunNo(prefs.zona!)}{donde && alerta(donde.proximo, hoy) ? ` ${alerta(donde.proximo, hoy)![i]}.` : ''}</T> : null}
+        {pagados && !agotado ? <T testID="pagados" style={{ marginBottom: 8 }}>{lluvia ? t.sinGratisLluvia : donde ? t.sinGratisCerca : t.sinGratisHay}</T> : null}
         {primero ? tarjeta(primero, fecha, { forma: 'grande', numero: 1, alOtra: () => otra(primero.evento.id), alVolver: saltados.length ? volver : undefined }) : <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12 }} testID="vacio">{agotado ? t.agotado : lluvia ? t.nadaLluvia : sinDatosDelDia(agenda.eventos, fecha) ? t.feriado : cuando ? t.nada : t.nadaHoy}</T>}
         {pagados && agotado ? <T testID="pagados" style={{ marginBottom: 12 }}>{t.agotadoGratis}</T> : null /* debajo: arriba empujaría «Otra idea» mientras la tocan */}
         {!primero && saltados.length ? <View style={s.filtros}><Ficha testID="previo" texto={t.volver} activa={false} onPress={volver} /></View> : null}
         <Rejilla fija lista={resto} conFoto={(x) => tieneFoto(x.evento)} dibujar={(x, o) => tarjeta(x, fecha, { ...o, alto: 0.7, numero: 2, sinFoto: sinFoto.has(x.evento.id) })} />
         {cercano ? <View testID="cercano" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{t.masCercano}</T>{tarjeta(cercano, cercano.fecha, { forma: 'fila', conDia: true })}</View> : null}
+        {donde?.evitado ? <T testID="evitado" style={{ marginTop: 12 }}>{t.evitado(`${donde.evitado.titulo[i]}, ${donde.evitado.zona}`)}</T> : null}
         {otro ? <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="otro-dia" fuerte texto={t.mejor(nombreDia(otro, i), fechaCorta(otro, i))} onPress={() => setElegida(otro)} /></View> : null}
         {tres.length < 3 && prefs.gratis && !pagados ? <Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /> : null}
         {tres.length ? <Espacio p={ad} i={i} t={t} lugar="tres" /> : null}

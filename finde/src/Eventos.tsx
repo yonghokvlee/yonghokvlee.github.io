@@ -41,7 +41,7 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
     return <View testID="un-dia"><T role="heading" style={s.dia}>{fechaLarga(elegido!, i)}</T>
       {!d.conFecha.length && !d.varios.length && !d.siempre.length ? <T>{t.enEsteDia}</T> : null}
       {!d.conFecha.length && !d.varios.length && d.siempre.length ? <T>{t.sinEventosDia}</T> : null}
-      {otroDepto ? deEseDia : null}
+      {otroDepto ? <>{deEseDia}{d.conFecha.length + d.varios.length ? <T role="heading" style={s.dia}>{t.eventosDia}</T> : null}</> : null}
       <Rejilla lista={[...d.conFecha, ...d.varios]} conFoto={foto} dibujar={(x, o) => tarjeta(x, elegido!, { ...o, sinFoto: rep.has(x.evento.id) })} />
       {otroDepto ? null : deEseDia}
       {paraGrandes(otros)}
@@ -56,7 +56,7 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
     </View>
     <View style={{ marginTop: 12 }}><TiraDias id="ev-dia" hoy={hoy} elegido={elegido} todos={() => alCambiar({ dia: null })} alElegir={(dia) => alCambiar({ dia })} i={i} t={t} /></View>
     {vieja ? <View style={{ marginTop: 14 }}><Vieja f={vieja} hoy={hoy} i={i} t={t} /></View> : null}
-    {centros ? <View style={{ marginTop: 8 }}>{porCentro(vieja && elegido ? eventos.filter((e) => e.fijo) : eventos, prefs, hoy, ahora, elegido).sort((a, b) => +!a.planes.length - +!b.planes.length).map((x) => {
+    {centros ? <View style={{ marginTop: 8 }}>{otroDepto ? <T style={{ marginTop: 8 }}>{t.mallsCapital}</T> : null}{porCentro(vieja && elegido ? eventos.filter((e) => e.fijo) : eventos, prefs, hoy, ahora, elegido).sort((a, b) => +!a.planes.length - +!b.planes.length).map((x) => {
       const si = abierto === x.nombre, suyos = x.planes.filter((p) => paraEllos(p.evento)), otros = x.planes.filter((p) => !paraEllos(p.evento)), r = rutas(`${x.nombre}, ${x.zona}`), rep = repetidas(x.planes.map((p) => p.evento));
       return <View key={x.nombre} testID={`centro-${x.nombre}`} style={s.centro}>
         <Pressable testID={`abrir-centro-${x.nombre}`} accessibilityRole="button" aria-expanded={si} accessibilityState={{ expanded: si }} onPress={() => setAbierto(si ? '' : x.nombre)} style={s.cabeza}>
