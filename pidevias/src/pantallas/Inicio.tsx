@@ -3,7 +3,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { ultimaNota, type Estado } from '../guardado.ts';
 import type { NombreIcono } from '../data/iconos.ts';
 import { SENALES } from '../data/senales.ts';
-import { da, hecha, hojasDe, itemsDe, META, tanda, minutosHoja, minutosPara, nivel, flojas, pendientes, primeras, puntos, REPASO, type HojaLista, type Paso } from '../motor.ts';
+import { da, hecha, hojasDe, itemsDe, META, acertadas, alSeguir, minutosHoja, minutosPara, nivel, flojas, pendientes, primeras, puntos, REPASO, type HojaLista, type Paso } from '../motor.ts';
 import { diasPara, hechasHoy } from '../plan.ts';
 import { C } from '../tema.ts';
 import { deTres, rato, tx } from '../textos.ts';
@@ -41,13 +41,13 @@ type Base = { e: Estado; hoy: number; paso: Paso };
 export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memorizar }: Base & { memorizar: () => void; w: number; h: number; arriba: number; prende: boolean; seguir: () => void; ir: (a: Ir) => void }) {
   const i = e.idioma, t: T = (k, v) => tx(i, k, v), d = diasPara(e.examen, hoy), p = Math.floor(puntos(e.mem, e.lic, hoy)), hojas = hojasDe(e.lic), listas = hojas.filter((x) => hecha(e.mem, x)).length, fichas = pendientes(e.mem, e.lic, hoy, e.fichas);
   const van = hechasHoy(e, hoy), nota = ultimaNota(e), flojo = nota?.d === hoy && nota.n < META, cumplio = !!e.dia && van >= e.dia.meta && !flojo, manana = cumplio ? Math.min(REPASO, flojas(e.mem, e.lic, hoy + 1).length) : 0, primera = !Object.keys(e.mem).length, toca = paso.k === 'hoja' ? paso.h : null, [boton] = rotuloDe(paso, e, t), lado = h > 760 ? 84 : 60;
-  const titulo = toca ? toca.t[deTres(i)] : paso.k === 'repaso' ? t('repasoFila') : t('examen'), resto = toca ? toca.preguntas.filter((x) => !e.mem[x.id]) : [], quedan = resto.length, ahora = tanda(resto).length, todas = itemsDe(e.lic), vio = todas.filter((x) => e.mem[x.id]).length;
-  const meta = toca ? (quedan < toca.preguntas.length ? quedan === 1 ? t('temaQueda') : ahora < quedan ? t('temaVan', { n: quedan, k: ahora }) : t('temaQuedan', { n: quedan }) : t('temaMeta', { n: toca.n, de: hojas.length, m: minutosHoja(toca) })) : paso.k === 'repaso' ? t('repasoSub') : t('examenSub');
+  const titulo = toca ? toca.t[deTres(i)] : paso.k === 'repaso' ? t('repasoFila') : t('examen'), sin = toca ? toca.preguntas.filter((x) => !e.mem[x.id]).length : 0, tocan = toca ? alSeguir(e.mem, toca, hoy) : [], ahora = tocan.length, quedan = sin + tocan.filter((x) => e.mem[x.id]).length, de = itemsDe(e.lic).length;
+  const meta = toca ? (sin < toca.preguntas.length ? quedan === 1 ? t('temaQueda') : ahora < quedan ? t('temaVan', { n: quedan - ahora, k: ahora }) : t('temaQuedan', { n: quedan }) : t('temaMeta', { n: toca.n, de: hojas.length, m: minutosHoja(toca) })) : paso.k === 'repaso' ? t('repasoSub') : t('examenSub');
   return (
     <ScrollView style={{ backgroundColor: C.verde }} contentContainerStyle={{ flexGrow: 1, backgroundColor: '#fff' }} showsVerticalScrollIndicator={false} bounces={false}>
-      <View style={{ flexGrow: 1, backgroundColor: C.verde, paddingTop: arriba + 6, paddingBottom: 18, paddingHorizontal: 20 }}>
+      <View style={{ flexGrow: 1, backgroundColor: C.verde, paddingTop: arriba + 6, paddingBottom: h > 660 ? 18 : 10, paddingHorizontal: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}><Pressable testID="ir-dia" accessibilityRole="button" onPress={() => ir('fecha')} style={{ flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icono n="calendar" s={22} c="#fff" /><Tx t={16} p="m" c="#fff" style={{ flexShrink: 1, paddingTop: 2 }} numberOfLines={1}>{d === null || d < 0 ? t('fecha') : d === 0 ? t('examenHoy') : d === 1 ? t('examenManana') : t('examenEn', { n: d })}</Tx></Pressable><Pressable testID="ir-mas" accessibilityRole="button" accessibilityLabel={t('mas')} onPress={() => ir('mas')} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Icono n="dots" s={26} c="#fff" g={3} /></Pressable><Pressable testID="ajustes" accessibilityRole="button" accessibilityLabel={t('ajustes')} onPress={() => ir('ajustes')} style={{ width: 48, height: 48, marginRight: -11, alignItems: 'center', justifyContent: 'center' }}><Icono n="settings" s={25} c="#fff" /></Pressable></View>
-        <View style={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 8 }}>
+        <View style={{ flexGrow: 1, justifyContent: 'center', paddingVertical: h > 660 ? 8 : 0 }}>
           {(h > 660 || primera) && <Placa claro t={t(primera ? 'empezaAqui' : cumplio ? 'hoyListo' : 'seguiAqui')} />}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: h > 660 ? 12 : 4, marginBottom: h > 660 ? 16 : 10 }}>
             <View style={{ width: lado + 10, height: lado + 10, borderRadius: 12, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>{toca ? <Emblema h={toca} s={lado} /> : <Icono n={paso.k === 'repaso' ? 'refresh' : 'clipboard-check'} s={lado * 0.62} c={C.verde} g={2.2} />}</View>
@@ -56,9 +56,9 @@ export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memoriz
           <Boton grande tono="claro" id="arrancar" t={boton} icono="arrow-right" alTocar={seguir} />
           {!primera && e.dia && <View testID="meta-hoy" style={{ marginTop: h > 660 ? 14 : 9 }}><View style={{ display: flojo && van >= e.dia.meta ? 'none' : 'flex', height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,.25)', overflow: 'hidden' }}><View style={{ height: 7, borderRadius: 4, width: `${Math.min(100, (100 * van) / e.dia.meta)}%`, backgroundColor: C.ambar }} /></View><Tx t={15} p="m" c="#fff" style={{ marginTop: 6 }}>{flojo && van >= e.dia.meta ? t('hoyFlojo', { n: e.notas.at(-1)!.n }) : !cumplio ? t('hoyMeta', { n: van, de: e.dia.meta }) : manana ? t('mananaN', { n: manana }) : t('mananaNada')}</Tx></View>}
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7, marginTop: 6, marginBottom: -20 }}><Tx testID="puntos" t={primera ? 24 : w < 350 ? 30 : 36} p="g" c="#fff" style={{ letterSpacing: -1 }}>{p}</Tx><Tx t={w < 350 ? 14.5 : 16} p="m" c="#fff">{t('dePuntos')}</Tx></View>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7, marginTop: 6, marginBottom: -20 }}><Tx testID="puntos" t={primera ? 24 : w < 350 ? 30 : 36} p="g" c="#fff" style={{ letterSpacing: -1 }}>{acertadas(e.mem, e.lic)}</Tx><Tx t={w < 350 ? 14.5 : 16} p="m" c="#fff">{t('acertadas', { de })}</Tx></View>
         <Marcador p={p} lic={e.lic} idioma={i} w={w - 40} prende={prende} />
-        {!primera && p < META && h > 620 && <Tx testID="vistas" t={14} c="#CFE6DA" style={{ marginTop: 9, lineHeight: 18 }}>{t('vistasN', { n: vio, de: todas.length })}</Tx>}
+        {!primera && <Tx testID="vistas" t={15} p="m" c="#fff" style={{ marginTop: h > 660 ? 8 : 4, lineHeight: 19 }}>{h > 690 ? t('valen', { n: p, de }) : t('dePuntosVas', { n: p })}</Tx>}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16 }}>
         <Losa chica={w < 350} id="ir-memorizar" icono="cards" t={t('memorizar')} sub={fichas >= 10 ? t('porRepasarN', { n: fichas }) : undefined} alTocar={memorizar} />

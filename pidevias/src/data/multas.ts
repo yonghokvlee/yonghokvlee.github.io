@@ -3,7 +3,7 @@ import type { Idioma } from './tipos.ts';
 export type Multa = { q: number; a: string; hasta?: number; b: string } & Record<Idioma, string>;
 const m = (q: number, a: string, es: string, en: string, ko: string, b = '', hasta?: number): Multa => ({ q, a, es, en, ko, b, hasta });
 export const MULTAS: Multa[] = [
-  m(200, 'R181', 'Pasarse el semáforo en rojo o el ALTO', 'Running a red light or STOP sign', '신호 위반, 정지 표지판 위반', 'luz roja'),
+  m(200, 'R181', 'Pasarse el semáforo en rojo o el ALTO', 'Running a red light or STOP sign', '신호 위반, 정지 표지판 위반', 'luz roja 빨간불 빨간 불 신호등'),
   m(100, 'R180', 'Usar el teléfono o audífonos al manejar', 'Using a phone or headphones while driving', '운전 중 휴대폰이나 이어폰 사용', 'celular'),
   m(300, 'R182', 'Exceso de velocidad', 'Speeding', '과속', 'rapido'),
   m(200, 'R181', 'No usar cinturón', 'Not wearing a seat belt', '안전벨트 미착용'),
@@ -26,7 +26,7 @@ export const MULTAS: Multa[] = [
   m(400, 'R183', 'No ceder el paso a escolares', 'Not yielding to schoolchildren', '학교 구역에서 학생에게 양보하지 않음', 'escuela'),
   m(300, 'R182', 'Bloquear una intersección', 'Blocking an intersection', '교차로 막기', 'cruce'),
   m(300, 'R182', 'Vuelta en U en lugar prohibido', 'U-turn where it’s forbidden', '금지 구역 유턴'),
-  m(300, 'R182', 'Virar a la derecha en rojo sin señal', 'Turning right on red without a sign', '표지판 없이 빨간불 우회전', 'semaforo'),
+  m(300, 'R182', 'Virar a la derecha en rojo sin señal', 'Turning right on red without a sign', '표지판 없이 빨간불 우회전', 'semaforo 빨간 불 신호 위반'),
   m(200, 'R181', 'Circular contra la vía', 'Driving the wrong way', '역주행'),
   m(100, 'R180', 'No usar pidevías', 'Not using turn signals', '방향지시등 미사용', 'direccionales luces'),
   m(400, 'R183', 'Retroceder en autopista o vía rápida', 'Backing up on a freeway or expressway', '고속도로·고속화도로 후진'),

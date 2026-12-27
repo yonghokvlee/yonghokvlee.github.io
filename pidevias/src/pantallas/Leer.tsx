@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useAtras } from '../atras.ts';
 import type { Estado } from '../guardado.ts';
@@ -27,7 +27,7 @@ function repartir(uno: Trozo[], altos: number[], suma: (p: number) => number, al
 export function Leer({ fin, e, h, w, alto, alSalir, contestar, memorizar }: { fin?: boolean; e: Estado; h: HojaLista; w: number; /** alto de la pantalla */ alto: number; alSalir: () => void; contestar: (items: Item[]) => void; memorizar: (fichas: Item[], van: Item[]) => void }) {
   const i = e.idioma, faltan = h.preguntas.filter((x) => !e.mem[x.id]), van = tanda(faltan.length ? faltan : h.preguntas), fichas = van.filter(esFicha), ya = hecha(e.mem, h), nuevo = !Object.keys(e.mem).length;
   const uno = useMemo(() => h.p.flatMap((p, k) => Array.from({ length: pedazos(p) }, (_, j): Trozo => ({ p: k, a: j, b: j + 1 }))), [h]);
-  const [altos, setAltos] = useState<Record<number, number>>({}), [titulos, setTitulos] = useState<Record<number, number>>({}), [caja, setCaja] = useState(0), [n, setN] = useState(fin ? 99 : 0);
+  const [altos, setAltos] = useState<Record<number, number>>({}), [titulos, setTitulos] = useState<Record<number, number>>({}), [caja, setCaja] = useState(0), [n, setN] = useState(fin ? 99 : 0), paso = useRef(0);
   const listo = caja > 0 && uno.every((_, k) => altos[k] !== undefined) && h.p.every((p, k) => p.k !== 'tabla' || !p.t || titulos[k] !== undefined);
   const tarjetas = useMemo(() => (listo ? repartir(uno, uno.map((_, k) => altos[k]), (p) => ENTRE[h.p[p].k] - (titulos[p] ?? 0), caja - 36) : []), [listo, uno, altos, titulos, caja, h]);
   const va = Math.min(n, Math.max(0, tarjetas.length - 1)), ultima = listo && va === tarjetas.length - 1, atras = () => (va ? setN(va - 1) : alSalir());
@@ -46,7 +46,7 @@ export function Leer({ fin, e, h, w, alto, alSalir, contestar, memorizar }: { fi
       </View>
       {/* El lugar del enlace se guarda siempre: así todas las tarjetas miden lo mismo. */}
       <View style={{ height: 44 }}>{ultima && fichas.length > 0 && <Pressable testID="memorizar" accessibilityRole="button" onPress={() => memorizar(fichas, van)} style={{ minHeight: 44, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' }}><Icono n="cards" s={21} c={C.verde} /><Tx t={16} p="m" c={C.verde}>{tx(i, 'memorizarHoja')}</Tx></Pressable>}</View>
-      <View style={{ paddingHorizontal: 20, paddingVertical: 10 }}>{ultima ? <Boton grande id="contestar" t={tx(i, ya ? 'otraVezHoja' : 'contestar', { n: van.length })} sub={h.preguntas.length > 12 && !ya ? tx(i, 'parteDe', { n: van.length < faltan.length ? 1 : 2 }) : undefined} icono="arrow-right" alTocar={() => contestar(van)} /> : <Boton grande id="pasar" t={tx(i, 'pasar')} icono="arrow-right" alTocar={() => setN(va + 1)} />}</View>
+      <View style={{ paddingHorizontal: 20, paddingVertical: 10 }}>{ultima ? <Boton grande id="contestar" t={tx(i, ya ? 'otraVezHoja' : 'contestar', { n: van.length })} sub={h.preguntas.length > 12 && !ya ? tx(i, 'parteDe', { n: van.length < faltan.length ? 1 : 2 }) : undefined} icono="arrow-right" alTocar={() => contestar(van)} /> : <Boton grande id="pasar" t={tx(i, 'pasar')} icono="arrow-right" alTocar={() => { if (Date.now() - paso.current < 350) return; paso.current = Date.now(); setN(va + 1); }} />}</View>
     </View>
   );
 }

@@ -11,7 +11,8 @@ import { cerrarEncima } from './src/atras.ts';
 import { alTocarAviso, programar } from './src/avisos';
 import type { Item } from './src/data/tipos.ts';
 import { guardar, leer, ultimaNota, type Estado } from './src/guardado.ts';
-import { APARTE, armarExamen, azar, esFicha, FICHAS, hojasDe, item, numDia, paraMemorizar, revolver, siguientePaso, tanda, vistas, type HojaLista } from './src/motor.ts';
+import { MiLicencia } from './src/ui/Autos.tsx';
+import { alSeguir, APARTE, armarExamen, azar, esFicha, FICHAS, hojasDe, item, numDia, paraMemorizar, revolver, siguientePaso, tanda, vistas, type HojaLista } from './src/motor.ts';
 import { diasPara, hechasHoy, metaHoy } from './src/plan.ts';
 import { activarSonido } from './src/sonido.ts';
 import { ANCHO, C } from './src/tema.ts';
@@ -29,7 +30,7 @@ import { Privacidad } from './src/pantallas/Privacidad.tsx';
 import { Senales } from './src/pantallas/Senales.tsx';
 import { Vuelta } from './src/pantallas/Vuelta.tsx';
 SplashScreen.preventAutoHideAsync().catch(() => {});
-type Donde = { p: 'temas'; vengo?: string } | { p: 'inicio' | 'mas' | 'senales' | 'examen' | 'licencia' | 'ajustes' | 'privacidad' | 'licencias' | 'portada' } | { p: 'fuentes'; de: 'mas' | 'ajustes' } | { p: 'vuelta'; /** viene de las tarjetas */ tras?: true; items: Item[]; hoja?: HojaLista; k: number } | { p: 'memorizar'; items: Item[]; van: Item[]; hoja?: HojaLista; k: number } | { p: 'leer'; h: HojaLista; de: 'inicio' | 'temas'; /** abre en la última tarjeta */ fin?: true } | { p: 'guantera'; hoja: Parte; de: 'inicio' | 'mas' };
+type Donde = { p: 'temas'; vengo?: string } | { p: 'inicio' | 'mas' | 'senales' | 'licencia' | 'ajustes' | 'privacidad' | 'licencias' | 'portada' } | { p: 'examen'; de?: 'temas' } | { p: 'fuentes'; de: 'mas' | 'ajustes' } | { p: 'vuelta'; /** viene de las tarjetas */ tras?: true; items: Item[]; hoja?: HojaLista; k: number } | { p: 'memorizar'; items: Item[]; van: Item[]; hoja?: HojaLista; k: number } | { p: 'leer'; h: HojaLista; de: 'inicio' | 'temas'; /** abre en la última tarjeta */ fin?: true } | { p: 'guantera'; hoja: Parte; de: 'inicio' | 'mas' };
 
 /** Las tarjetas que tocan: lo flojo de lo ya visto. Si no hay, las del tema a medias; y si el tema no se ha leído, primero se lee. */
 function fichas(e: Estado, hoy: number, primera?: Item): Donde {
@@ -56,7 +57,7 @@ function Adentro() {
   // Tocar un aviso abre las tarjetas con esa pregunta de primera.
   const dato = useRef(e); dato.current = e; const lista = !!e;
   useEffect(() => (lista ? alTocarAviso((id) => { const x = dato.current!, q = item(id); if (q) setD(fichas(x, numDia(new Date()), q)); }) : undefined), [lista]);
-  const atras = useCallback(() => { if (d.p === 'guantera') { if (d.hoja === 'guantera' || d.hoja === 'fecha' || d.hoja === 'pasos') setD({ p: d.de }); else setD({ p: 'guantera', hoja: 'guantera', de: 'mas' }); } else if (d.p === 'leer') setD(d.de === 'temas' ? { p: 'temas', vengo: d.h.id } : { p: 'inicio' }); else if (d.p === 'memorizar' && d.hoja) setD({ p: 'leer', h: d.hoja, de: 'inicio', fin: true }); else if (d.p === 'fuentes') setD({ p: d.de }); else if (d.p === 'privacidad' || d.p === 'licencias' || d.p === 'portada') setD({ p: 'ajustes' }); else inicio(); }, [d, inicio]);
+  const atras = useCallback(() => { if (d.p === 'guantera') { if (d.hoja === 'guantera' || d.hoja === 'fecha' || d.hoja === 'pasos') setD({ p: d.de }); else setD({ p: 'guantera', hoja: 'guantera', de: 'mas' }); } else if (d.p === 'leer') setD(d.de === 'temas' ? { p: 'temas', vengo: d.h.id } : { p: 'inicio' }); else if (d.p === 'memorizar' && d.hoja) setD({ p: 'leer', h: d.hoja, de: 'inicio', fin: true }); else if (d.p === 'fuentes') setD({ p: d.de }); else if (d.p === 'privacidad' || d.p === 'licencias' || d.p === 'portada') setD({ p: 'ajustes' }); else if (d.p === 'examen' && d.de) setD({ p: 'temas' }); else inicio(); }, [d, inicio]);
   // En el navegador, el botón de atrás hace lo mismo que en el teléfono.
   const vuelve = useRef(atras); vuelve.current = atras; const adentro = d.p !== 'inicio';
   // Se registra una sola vez: si se registrara de nuevo en cada cambio, quedaría encima de las pantallas que atienden el botón ellas mismas (las tarjetas de un tema).
@@ -66,11 +67,11 @@ function Adentro() {
   useEffect(() => { if (Platform.OS === 'web' && adentro) try { window.history.pushState(null, ''); } catch { /* marco sin historial */ } }, [adentro, d]);
   const paso = useMemo(() => (e ? siguientePaso(e.mem, e.lic, hoy, azar(Date.now()), diasPara(e.examen, hoy), ultimaNota(e)?.d === hoy) : null), [e?.mem, e?.lic, e?.examen, e?.notas, hoy]);
   if (!e || !letras || !paso) return <View style={{ flex: 1, backgroundColor: C.verde }} />;
-  const ir = (a: Ir) => { const de = d.p === 'mas' ? 'mas' : 'inicio'; setD(a === 'guantera' || a === 'fecha' || a === 'pasos' ? { p: 'guantera', hoja: a, de } : a === 'fuentes' ? { p: a, de: 'mas' } : { p: a }); };
-  const seguir = () => setD(paso.k === 'hoja' ? (vistas(e.mem, paso.h) ? { p: 'vuelta', items: tanda(paso.h.preguntas.filter((x) => !e.mem[x.id])), hoja: paso.h, k: Date.now() } : { p: 'leer', h: paso.h, de: 'inicio' }) : paso.k === 'repaso' ? { p: 'vuelta', items: paso.items, k: Date.now() } : { p: 'examen' });
+  const ir = (a: Ir) => { const de = d.p === 'mas' ? 'mas' : 'inicio'; setD(a === 'guantera' || a === 'fecha' || a === 'pasos' ? { p: 'guantera', hoja: a, de } : a === 'fuentes' ? { p: a, de: 'mas' } : a === 'examen' ? { p: a, de: d.p === 'temas' ? 'temas' : undefined } : { p: a }); };
+  const seguir = () => setD(paso.k === 'hoja' ? (vistas(e.mem, paso.h) ? { p: 'vuelta', items: alSeguir(e.mem, paso.h, hoy), hoja: paso.h, k: Date.now() } : { p: 'leer', h: paso.h, de: 'inicio' }) : paso.k === 'repaso' ? { p: 'vuelta', items: paso.items, k: Date.now() } : { p: 'examen' });
   const nuevo = !e.eligioLic && !Object.keys(e.mem).length, alto = h - m.top, lleno = d.p === 'inicio' || d.p === 'portada' || d.p === 'licencia';
   return (
-    <AlInicio.Provider value={{ ir: inicio, nombre: tx(e.idioma, 'aInicio') }}><View style={{ flex: 1, backgroundColor: lleno ? C.verde : '#fff', alignItems: 'center' }}>
+    <AlInicio.Provider value={{ ir: inicio, nombre: tx(e.idioma, 'aInicio') }}><MiLicencia.Provider value={e.lic}><View style={{ flex: 1, backgroundColor: lleno ? C.verde : '#fff', alignItems: 'center' }}>
       <StatusBar style={lleno ? 'light' : 'dark'} />
       <View style={{ width: w, flex: 1, paddingTop: lleno ? 0 : m.top, paddingBottom: m.bottom }}>
         {d.p === 'inicio' && (nuevo ? <Portada e={e} w={w} h={h} arriba={m.top} alEmpezar={() => setD({ p: 'licencia' })} alIdioma={(idioma) => cambiar((x) => ({ ...x, idioma }))} />
@@ -82,7 +83,7 @@ function Adentro() {
         {d.p === 'leer' && <Leer key={d.h.id} fin={d.fin} e={e} h={d.h} w={w} alto={alto} alSalir={atras} contestar={(items) => setD({ p: 'vuelta', items, hoja: d.h, k: Date.now() })} memorizar={(items, van) => setD({ p: 'memorizar', items, van, hoja: d.h, k: Date.now() })} />}
         {d.p === 'memorizar' && <Memorizar key={d.k} e={e} items={d.items} cuantas={d.van.length} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} contestar={() => setD({ p: 'vuelta', tras: true, items: revolver(d.van, azar(Date.now())), hoja: d.hoja, k: Date.now() })} />}
         {d.p === 'vuelta' && <Vuelta key={d.k} tras={d.tras} e={e} items={d.items} hoja={d.hoja} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} paso={paso} seguir={seguir} />}
-        {d.p === 'examen' && <Examen e={e} armar={(aparte) => (aparte ? revolver(APARTE, azar(Date.now())) : armarExamen(e.lic, azar(Date.now())))} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} repasar={(items) => setD({ p: 'vuelta', items, k: Date.now() })} verTemas={() => setD({ p: 'temas' })} leer={(x) => setD({ p: 'leer', h: x, de: 'temas' })} />}
+        {d.p === 'examen' && <Examen e={e} armar={(aparte) => (aparte ? revolver(APARTE, azar(Date.now())) : armarExamen(e.lic, azar(Date.now())))} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={atras} repasar={(items) => setD({ p: 'vuelta', items, k: Date.now() })} verTemas={() => setD({ p: 'temas' })} leer={(x) => setD({ p: 'leer', h: x, de: 'temas' })} />}
         {d.p === 'guantera' && <Guantera e={e} hoja={d.hoja} ir={(hoja) => setD({ p: 'guantera', hoja, de: 'mas' })} hoy={hoy} cambiar={cambiar} alSalir={atras} />}
         {d.p === 'ajustes' && <Ajustes e={e} hoy={hoy} cambiar={cambiar} alSalir={inicio} verPrivacidad={() => setD({ p: 'privacidad' })} verPortada={() => setD({ p: 'portada' })} verLicencias={() => setD({ p: 'licencias' })} verFuentes={() => setD({ p: 'fuentes', de: 'ajustes' })} />}
         {d.p === 'portada' && <Portada e={e} w={w} h={h} arriba={m.top} alSalir={atras} alEmpezar={inicio} />}
@@ -90,7 +91,7 @@ function Adentro() {
         {d.p === 'licencias' && <Licencias idioma={e.idioma} alSalir={atras} />}
         {d.p === 'privacidad' && <Privacidad idioma={e.idioma} alSalir={atras} />}
       </View>
-    </View></AlInicio.Provider>
+    </View></MiLicencia.Provider></AlInicio.Provider>
   );
 }
 export default function App() { return <SafeAreaProvider><Adentro /></SafeAreaProvider>; }

@@ -86,6 +86,10 @@ export const hojasDe = (lic: Licencia) => HOJAS_DE[lic];
 export const vistas = (m: Memoria, h: HojaLista) => h.preguntas.filter((i) => m[i.id]).length;
 /** Un tema largo se contesta en dos partes, para poder parar a la mitad. */
 export const tanda = (x: Item[]) => (x.length > 12 ? x.slice(0, Math.ceil(x.length / 2)) : x);
+/** Lo que toca de una hoja al seguirla: preguntas nuevas y, al final, las que hoy se fallaron y nunca llegaron a salir bien. */
+export const alSeguir = (m: Memoria, h: HojaLista, hoy: number) => [...tanda(h.preguntas.filter((x) => !m[x.id])), ...h.preguntas.filter((x) => m[x.id] && m[x.id].u === hoy && !seguidas(m[x.id])).slice(0, 5)];
+/** Cuántas salieron bien la última vez. */
+export const acertadas = (m: Memoria, lic: Licencia) => itemsDe(lic).filter((x) => m[x.id] && seguidas(m[x.id]) > 0).length;
 export const hecha = (m: Memoria, h: HojaLista) => vistas(m, h) === h.preguntas.length;
 /** Cuántas preguntas trae un repaso y cuántas tienen que juntarse para que toque uno antes de seguir con otra hoja (npm run simular). */
 export const REPASO = 20, JUNTAS = 50;

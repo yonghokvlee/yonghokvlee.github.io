@@ -7,7 +7,7 @@ import type { Estado } from '../guardado.ts';
 import { da, primeras, puntos } from '../motor.ts';
 import { diasPara, minutosPorDia } from '../plan.ts';
 import { C, F } from '../tema.ts';
-import { DIA, fuente, PASOS, PRECIOS, rato, TELEFONOS, tx } from '../textos.ts';
+import { DIA, fuente, PASOS, PRACTICA, PRECIOS, rato, TELEFONOS, tx } from '../textos.ts';
 import { Barra, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
 import { Calendario } from '../ui/Calendario.tsx';
 export type Parte = 'guantera' | 'multas' | 'choque' | 'fecha' | 'pasos' | 'milic';
@@ -16,10 +16,10 @@ const Q = (n: number) => `Q${n.toLocaleString('en-US')}`;
 /** Fecha escrita con teclado de números; las barras se ponen solas. */
 function Fecha({ v, alGuardar, i, id }: { v: string | null; alGuardar: (iso: string | null) => void; i: Estado['idioma']; id: string }) {
   const [s, setS] = useState(v ? mostrarFecha(v) : ''), [mala, setMala] = useState<'' | 'fechaMala' | 'fechaNoHay' | 'fechaLejos'>(''), nueva = leerFecha(s);
-  const guarda = () => { if (!s && v) return alGuardar(null); if (!nueva) return setMala(s.length === 10 ? 'fechaNoHay' : 'fechaMala'); if (Number(nueva.slice(0, 4)) > new Date().getFullYear() + 6) return setMala('fechaLejos'); alGuardar(nueva); };
+  const guarda = () => { if (!s && v) return alGuardar(null); if (!nueva) return setMala(s.length === 10 ? 'fechaNoHay' : 'fechaMala'); if (Math.abs(Number(nueva.slice(0, 4)) - new Date().getFullYear()) > 6) return setMala('fechaLejos'); alGuardar(nueva); };
   return (
     <View style={{ gap: 10 }}>
-      <TextInput testID={id} value={s} onChangeText={(x) => { setS(conBarras(x)); setMala(''); }} keyboardType="number-pad" placeholder={tx(i, 'fechaEj')} placeholderTextColor="#94A09A" style={[e.campo, { fontSize: 24, fontFamily: F.m }, mala && { borderColor: C.rojo }]} />
+      <TextInput testID={id} value={s} onChangeText={(x) => { setS(conBarras(x)); setMala(''); }} keyboardType="number-pad" returnKeyType="done" onSubmitEditing={guarda} placeholder={tx(i, 'fechaEj')} placeholderTextColor="#94A09A" style={[e.campo, { fontSize: 24, fontFamily: F.m }, mala && { borderColor: C.rojo }]} />
       {mala && <Tx t={15} c={C.rojo}>{tx(i, mala)}</Tx>}
       {(nueva !== v || !v) && <Boton id={`${id}-guardar`} t={tx(i, 'guardar')} alTocar={guarda} />}
       {v && nueva === v && <Pressable testID={`${id}-borrar`} onPress={() => { setS(''); alGuardar(null); }} style={{ minHeight: 44, justifyContent: 'center' }}><Tx t={16} p="m" c={C.rojo}>{tx(i, 'borrar')}</Tx></Pressable>}
@@ -45,7 +45,7 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
     <View style={e.todo}><Barra t={t('choque')} alSalir={alSalir} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }}>
         <Tx t={18} p="g" style={{ marginTop: 4, marginBottom: 8 }}>{t('llamar')}</Tx>
-        <View style={{ gap: 8 }}>{TELEFONOS.map(([nom, num], k) => <Pressable key={num} testID={`tel-${num}`} accessibilityRole="button" onPress={() => { Linking.openURL(`tel:${num}`).catch(() => {}); }} style={({ pressed }) => [e.tel, k < 3 && { backgroundColor: C.rojo }, pressed && { opacity: 0.8 }]}><Icono n="phone" s={22} c={k < 3 ? '#fff' : C.tinta} /><Tx t={17} p="m" c={k < 3 ? '#fff' : C.tinta} style={{ flex: 1 }}>{nom}</Tx><Tx t={23} p="g" c={k < 3 ? '#fff' : C.tinta} style={{ paddingTop: 3 }}>{num}</Tx></Pressable>)}</View>
+        <View style={{ gap: 8 }}>{TELEFONOS.map(([nom, num, en, ko], k) => <Pressable key={num} testID={`tel-${num}`} accessibilityRole="button" onPress={() => { Linking.openURL(`tel:${num}`).catch(() => {}); }} style={({ pressed }) => [e.tel, k < 3 && { backgroundColor: C.rojo }, pressed && { opacity: 0.8 }]}><Icono n="phone" s={22} c={k < 3 ? '#fff' : C.tinta} /><Tx t={17} p="m" c={k < 3 ? '#fff' : C.tinta} style={{ flex: 1 }}>{i === 'es' ? nom : `${nom}\n${i === 'en' ? en : ko}`}</Tx><Tx t={23} p="g" c={k < 3 ? '#fff' : C.tinta} style={{ paddingTop: 3 }}>{num}</Tx></Pressable>)}</View>
         <View style={{ marginTop: 18 }}>{PASOS.map((p, k) => <Paso key={k} n={k + 1} a={p[i][0]} b={p[i][1]} />)}</View>
         <Tx t={13.5} c={C.gris} style={{ marginTop: 14 }}>{`${t('art', { n: '95, 96' })}. ${t('consejo')}`}</Tx>
       </ScrollView></View>
@@ -62,7 +62,7 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
   if (hoja === 'pasos') return (
     <View style={e.todo}><Barra t={t('pasosT')} alSalir={alSalir} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}>
-        {DIA.map((p, k) => <Fragment key={k}>{k === 6 && <Tx t={18} p="g" style={{ marginTop: 20 }}>{t('casos')}</Tx>}<Pressable testID={`paso-${k}`} accessibilityRole="button" accessibilityState={{ expanded: abierto === k }} onPress={() => setAbierto(abierto === k ? -1 : k)}><Paso n={k < 6 ? k + 1 : undefined} a={p[i][0]} b={abierto === k ? p[i][1] : undefined} abre={abierto !== k} /></Pressable></Fragment>)}
+        {DIA.map((p, k) => <Fragment key={k}>{k === 6 && <Tx t={18} p="g" style={{ marginTop: 20 }}>{t('casos')}</Tx>}<Pressable testID={`paso-${k}`} accessibilityRole="button" accessibilityState={{ expanded: abierto === k }} onPress={() => setAbierto(abierto === k ? -1 : k)}><Paso n={k < 6 ? k + 1 : undefined} a={p[i][0]} b={abierto === k ? (k === 2 && est.lic !== 'C' ? PRACTICA[i] : p[i][1]) : undefined} abre={abierto !== k} /></Pressable></Fragment>)}
         <Tx t={14} c={C.gris} style={{ marginTop: 14 }}>{t('pasosFuente')}</Tx>
       </ScrollView></View>
   );
