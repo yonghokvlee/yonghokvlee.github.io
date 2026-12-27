@@ -349,7 +349,7 @@ function salirVolando(m, entrada, tiro = null) {
   const s = tiro ? { vx: tiro.vx, vy: tiro.vy, rayo: 0, flota: 0, justo: true } : afinar(m, salida(m, entrada), entrada.x); if (s.coco) tiro = { c: s.coco };
   const f = FRUTAS[c.fruta], era = c.tomado || verde(m, c), ase = agarradera(m, c);
   j.guiado = !!tiro; if (tiro) j.meta = tiro.c; else { const a = apuntar(m, entrada); j.meta = a.c && a.c.clase === 'fruta' ? a.c : null; j.pulgar = undefined; if (m.nivel.region === 1 && j.meta) { j.guiado = true; j.pulgar = Math.abs(entrada.x) > 0.1 ? Math.sign(entrada.x) : 0; } } // en la primera isla, lo que muestran los puntos es lo que pasa aunque el pulgar siga puesto; empujar para otro lado lo cambia
-  if (!(m.frenesi > 0)) m.vuelos++; for (const q of m.colg) if (q.clase === 'verdura') q.cerca = 0;
+  m.tVuelo = m.t; if (!(m.frenesi > 0)) m.vuelos++; for (const q of m.colg) if (q.clase === 'verdura') q.cerca = 0;
   j.vx = s.vx; j.vy = s.vy; j.rayo = s.rayo; j.flota = s.flota;
   j.doble = (!era && !!f.doble) || !!m.hab.doble; if (!era && f.luz) j.luz = f.luz; if (!era && f.estela) j.estela = f.estela;
   if (Math.abs(s.vx) > 40) j.mira = Math.sign(s.vx);
@@ -697,6 +697,7 @@ function moverColgantes(m, dt) {
     if (c.tomado && c !== j.meta && directo(m)) continue; if (m.nivel.id === 'r1a2' && j.guiado && j.estado === 'aire' && c !== j.meta && !c.dorada && j.meta && util(m, j.meta) && j.vy < 520) continue; // va para el coco: nada lo ataja
     if (c.tomado && ((j.vy < 0 && j.meta !== c) || j.estado === 'suelo' || c.suelta || c.sinBrote)) continue;
     if (j.estado === 'suelo' && !c.bajo && d > r * 0.8) continue;
+    if (m.nivel.region === 1 && j.guiado && j.meta && c !== j.meta && !c.dorada && j.vy < 0 && m.t - (m.tVuelo || 0) < 0.3) continue; // recién soltado va al que marcó la línea, no al vecino que roza
     const e = d + (c.tomado ? 34 : 0); if (d < r * (c === j.meta && j.guiado && m.nivel.region === 1 ? 1.45 : 1) && e < dm) { dm = e; mejor = c; } // entre un brote vacío y una fruta, la fruta
   }
   if (j.viaje && !j.viaje.tuca) return; // el agua que lo avienta no le regala fruta

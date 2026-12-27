@@ -255,7 +255,7 @@ export class Juego {
         son(`voz_${animal}_uy`, { v: 0.9 }); if (m.cor !== 0) this.ui.cartel(L.x.seAcabo[m.nivel.ladoB] || L.x.otraVez, '', 1.2); this.luego(1.1, () => perdida(this.ui, m, () => this.abrir(m.nivel.id, { nuevo: true }))); break;
       case 'marea': son(m.marea.tipo === 'lava' ? 'jefe_golpe' : 'agua', { v: 0.8 }); son(`voz_${animal}_uy`, { v: 0.9 }); e.reaccionar('golpe', 0.9); e.cam.golpe = 1; e.estallido(m.marea.tipo === 'agua' ? 'gota' : 'humo', v.x, v.y, 18, 420, { color: { agua: 0xbfeaff, lava: 0xffb04a, niebla: 0xf4ffff }[m.marea.tipo], g: 700, d: 0.8, dir: -1.57, abre: 2.2 }); break;
       case 'nada': son('burbuja', { v: 0.6 }); e.estallido('zonas/burbuja.webp', v.x, v.y - 40, 4, 120, { d: 0.7, e0: 0.4, e1: 0.8, a: 0.8 }); break;
-      case 'jefeListo': son('hoja', { v: 0.8 }); e.letrero(L.x.ahora, v.x, v.y - 60, { tam: 46, color: 0xb8ffb0, d: 1.1 }); break;
+      case 'jefeListo': son('hoja', { v: 0.8 }); { const [x, y] = e.aPantalla(v.x, v.y); if (m.jefe.oculto || x < 20 || x > innerWidth - 20 || y < 60 || y > innerHeight) break; } e.letrero(L.x.ahora, v.x, v.y - 60, { tam: 46, color: 0xb8ffb0, d: 1.1 }); break;
       case 'vigiaMira': son('sudor', { v: 0.9, tono: -5 }); this.ui.cartel(L.x.vigiaYa, '', 0.9); break;
       case 'ruge': son('sudor', { v: 1, tono: -10 }); e.reaccionar('puaj', 0.5); if ((G.vistos.ruge = (G.vistos.ruge || 0) + 1) < 6) e.letrero(L.x.ruge, v.x, v.y - 40, { tam: 30, color: 0xffb04a, d: 0.9 }); break;
       case 'hambre': son(`voz_${animal}_uy`, { v: 0.9 }); e.reaccionar('golpe', 0.9); e.cam.golpe = 0.7; e.letrero(L.x.hambre, v.x, v.y - 90, { tam: 46, color: 0xff8a6a, d: 1.1 }); break;
