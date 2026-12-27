@@ -14,21 +14,21 @@ const Rotulo = ({ valor, texto, id }: { valor: number; texto: string; id: string
   <T testID={`${id}-precio`} accessibilityLabel={q(valor)} maxFontSizeMultiplier={1} style={s.moneda}>Q<T maxFontSizeMultiplier={1} style={s.numero}>{valor.toFixed(2)}</T></T>
   <T testID={`${id}-fecha`} style={s.rotulo}>{texto}</T>
 </View>;
-/** El promedio de cada semana. Con servicio completo un título dice que es del autoservicio y no hay número grande: al lado del propio, se tomaban por el mismo precio. El dedo, o las flechas del lector de pantalla, pasan de una semana a otra. */
+/** El promedio de cada semana. Con servicio completo solo se ve cuánto ha cambiado el autoservicio desde cada semana, sin sus precios: al lado del propio, se tomaban por el mismo precio. El dedo, o las flechas del lector de pantalla, pasan de una semana a otra. */
 function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
   const AL = Math.max(180, Math.min(330, useWindowDimensions().height - (p.servicio === 'c' ? 570 : 490))), [largo, setLargo] = useState(0), [sel, setSel] = useState<number | null>(null), an = Math.min(520, useWindowDimensions().width) - M * 2, der = an - 34;
   const todo = serie(d, p.dep, p.comb), fin = Date.parse(todo.at(-1)!.f), l = todo.filter((x) => fin - Date.parse(x.f) <= (largo ? 366 : 92) * 864e5);
   useEffect(() => setSel(null), [largo, p.comb, p.dep]);
-  const vs = l.map((x) => x.v), min = Math.min(...vs), max = Math.max(...vs), piso = Math.floor(min), techo = Math.max(piso + 2, Math.ceil(max)), t0 = Date.parse(l[0].f);
+  const vs = l.map((x) => x.v), min = Math.min(...vs), max = Math.max(...vs), solo = p.servicio === 'c', base = solo ? l.at(-1)!.v : 0, piso = base + Math.floor(min - base), techo = Math.max(piso + 2, base + Math.ceil(max - base)), t0 = Date.parse(l[0].f);
   const x = (f: string) => ((Date.parse(f) - t0) / Math.max(1, fin - t0)) * der, y = (v: number) => ARRIBA + (1 - (v - piso) / (techo - piso)) * (AL - ARRIBA - ABAJO);
   const i = Math.min(sel ?? l.length - 1, l.length - 1), a = l[i], hoy = l.at(-1)!, dif = Math.round((hoy.v - (i === l.length - 1 ? l[0] : a).v) * 100) / 100;
   const tocar = (px: number) => setSel(l.reduce((m, o, k) => (Math.abs(x(o.f) - px) < Math.abs(x(l[m].f) - px) ? k : m), 0));
   const tramo = (est: boolean) => l.slice(1).map((o, k) => (o.est === est ? `M${x(l[k].f).toFixed(1)} ${y(l[k].v).toFixed(1)} L${x(o.f).toFixed(1)} ${y(o.v).toFixed(1)}` : '')).join(' ');
-  const lineas = [piso, (piso + techo) / 2, techo], corta = (f: string) => fecha(f, p.idioma, f.slice(0, 4) !== hoy.f.slice(0, 4));
+  const lineas = [piso, (piso + techo) / 2, techo], eje = (v: number) => { const n = Math.round((v - base) * 10) / 10; return `${solo ? (n > 0 ? '+' : n < 0 ? '−' : '') : ''}Q${Number.isInteger(n) ? Math.abs(n) : Math.abs(n).toFixed(1)}`; }, corta = (f: string) => fecha(f, p.idioma, f.slice(0, 4) !== hoy.f.slice(0, 4));
   return <View testID="grafica">
-    {p.servicio === 'c' ? <T style={s.linea}>{sel === null ? <T testID="grafica-fecha" style={s.linea}>{t.promedio(p.dep)}</T> : <T testID="grafica-fecha" style={s.linea}>{`${t.promedio(p.dep)}, ${a.est ? t.estimadoAl(corta(a.f)) : corta(a.f)}: ${q(a.v)}`}</T>}</T>
+    {p.servicio === 'c' ? <T style={s.linea}>{sel === null ? <T testID="grafica-fecha" style={s.linea}>{t.promedio(p.dep)}</T> : <T testID="grafica-fecha" style={s.linea}>{`${t.promedio(p.dep)}, ${a.est ? t.estimadoAl(corta(a.f)) : corta(a.f)}`}</T>}</T>
       : <Rotulo id="grafica" valor={a.v} texto={`${t.promedio(p.dep)}, ${a.est ? t.estimadoAl(corta(a.f)) : corta(a.f)}`} />}
-    <View testID="grafica-toque" accessible accessibilityRole="adjustable" accessibilityLabel={t.tocaGrafica} accessibilityValue={{ text: `${corta(a.f)}, ${q(a.v)}` }} accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+    <View testID="grafica-toque" accessible accessibilityRole="adjustable" accessibilityLabel={t.tocaGrafica} accessibilityValue={{ text: solo ? t.hoyVs(q(dif), dif, corta((i === l.length - 1 ? l[0] : a).f), corta(hoy.f)) : `${corta(a.f)}, ${q(a.v)}` }} accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => setSel(Math.max(0, Math.min(l.length - 1, i + (e.nativeEvent.actionName === 'increment' ? 1 : -1))))}
       onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderTerminationRequest={() => false} onResponderGrant={(e) => tocar(e.nativeEvent.locationX)} onResponderMove={(e) => tocar(e.nativeEvent.locationX)} style={{ width: an, height: AL }}>
       <View pointerEvents="none"><Svg width={an} height={AL}>
@@ -37,7 +37,7 @@ function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
         <Path d={tramo(true)} stroke={C.ambar} strokeWidth={2.5} strokeDasharray="2 4" fill="none" /><Path d={tramo(false)} stroke={C.ambar} strokeWidth={2.5} strokeLinecap="round" fill="none" />
         <Line x1={x(a.f)} x2={x(a.f)} y1={ARRIBA} y2={AL - ABAJO} stroke={C.blanco} strokeWidth={1} /><Circle cx={x(a.f)} cy={y(a.v)} r={6} fill={C.ambar} stroke={C.noche} strokeWidth={2} />
       </Svg>
-      {lineas.map((v) => <T key={v} maxFontSizeMultiplier={1} style={[s.eje, { position: 'absolute', right: 0, top: y(v) - 9 }]}>{Number.isInteger(v) ? `Q${v}` : `Q${v.toFixed(1)}`}</T>)}
+      {lineas.map((v) => <T key={v} maxFontSizeMultiplier={1} style={[s.eje, { position: 'absolute', right: 0, top: y(v) - 9 }]}>{eje(v)}</T>)}
       <View style={[s.meses, { width: der }]}>{[l[0], l[l.length >> 1], hoy].map((o, k) => <T key={k} maxFontSizeMultiplier={1} style={s.eje}>{corta(o.f)}</T>)}</View></View>
     </View>
     <Opciones oscuro activa={largo} elegir={setLargo} lista={t.periodo.map((texto, k) => ({ k, id: `periodo-${k}`, texto }))} />
