@@ -184,3 +184,4 @@ body.conhoja{overflow:hidden}#hoja .panel{overscroll-behavior:contain}
 .traza .tg{stroke:var(--rojo);stroke-width:.9;opacity:.75}.traza .tg.ya{stroke:var(--tinta)}
 .frase{display:block}.frase+.frase{margin-top:6px}.fijaCab header{position:sticky;top:0;z-index:2;background:var(--fondo);margin:0 -16px;padding-left:16px;padding-right:16px}
 .tarea{align-items:flex-start}
+/* primer-aviso */#avs>.cambio:first-child,#avs>.ojea:first-child{margin-top:12px}

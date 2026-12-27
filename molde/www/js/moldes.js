@@ -510,7 +510,7 @@ export const PRENDAS = {
     crear: (m, o, ctx) => sudadero(m, o, ctx, true),
   },
   chaleco: {
-    nivel: 3, tipos: ['nino', 'mujer', 'hombre'], medidas: ['pecho', 'panza', 'espalda', 'cuello', 'largo'], largoDe: 'torso', largoK: 0.86, opciones: {},
+    adulto: 'hombre', nivel: 3, tipos: ['nino', 'mujer', 'hombre'], medidas: ['pecho', 'panza', 'espalda', 'cuello', 'largo'], largoDe: 'torso', largoK: 0.86, opciones: {},
     crear(m, o, ctx) {
       // Va sobre la camisa y todo forrado: las orillas se cierran entre tela y forro, por eso no lleva ruedo aparte
       const c = cuerpoSuperior({ ...m, espalda: m.espalda - 30 }, { holgura: holgar(135, 0.135, m.pecho), sisa: 26 + sisaDe(ctx), escoteMas: 45 }), l = Math.max(m.largo, c.ad + 110), V = escoteV(c, 0, c.ad * 0.92), X = 15, cos = costadoDe(c, l, m.panza + 80), xb = cos.at(-1)[0], mas = deMas(m), pico = suave(m.pecho, 30, 50) + mas, y0 = V.fd + X * V.fd / c.nw, y1 = l + 12 + mas;
@@ -800,7 +800,7 @@ function acomodar(r, ancho, tiraSuelta, tiras = 1, orilla = 0, gem = null, atr =
   for (let i = 0; i < (todo.length > 6 ? 110 : 40); i++) { const f = franjasDe(todo.map(x => ({ ...x, k: x.h * (0.5 + azar()) })).sort((a, b) => b.k - a.k), i % 4 > 0, medio, cen, G, i % 2 > 0, i % 3 ? 1.06 : 1.3); if (f.y < mejor.y - 20) mejor = f; }
   unDoblez(mejor.fil, medio);
   for (const f of mejor.fil) f.L = f.L.flatMap(i => i.par ? i.par.map(z => ({ p: z.p, id: z.p.id, w: z.p.caja.w, h: z.p.caja.h, dob: false, lado: 'i', x: i.x + (i.lado === 'd' ? i.w - z.x - z.p.caja.w : z.x), y: i.y + z.y, fx: z.fx !== (i.lado === 'd'), fy: z.fy, par: true })) : [i]);
-  return { largo: Math.ceil(mejor.y * 1.05 / 50) * 50, cabe, franjas: mejor.fil, medio };
+  return { largo: Math.ceil((mejor.y * 1.05 - 5) / 50) * 50 /* unos milímetros de más no piden otros 5 cm: el 5 % ya los cubre */, cabe, franjas: mejor.fil, medio };
 }
 // Si todas las franjas pueden doblarse a la misma distancia, se doblan igual: así la tela se dobla una sola vez
 function unDoblez(fil, medio) {
