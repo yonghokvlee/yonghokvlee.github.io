@@ -9,7 +9,7 @@ import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
 /** Lo gastado en el mes y cada carga. Tocar una la abre para corregir lo pagado o borrarla. */
-export function MisCargas({ d, p, t, cargas, ir, asomar, foco, alRodar }: { foco: number; alRodar: { current: (() => void) | null }; d: Datos; p: Prefs; t: Textos; cargas: Cargas; ir: (x: Seccion) => void; asomar: (x: ViewInstance) => void }) {
+export function MisCargas({ d, p, t, cargas, ir, asomar, foco, alRodar }: { foco: number; alRodar: { current: (() => void) | null }; d: Datos; p: Prefs; t: Textos; cargas: Cargas; ir: (x: Seccion, nota?: number) => void; asomar: (x: ViewInstance) => void }) {
   const [abierta, setAbierta] = useState(0), [alMonto, setAlMonto] = useState(false), [v, setV] = useState({ est: '', precio: '', monto: '' }), [antes, setAntes] = useState<Carga | null>(null), [era, setEra] = useState({ f: '', mes: false, barras: false }), { borradas } = cargas, lista = abierta ? [...cargas.lista].sort((a, b) => porFecha(a.id === abierta ? { ...a, f: era.f } : a, b.id === abierta ? { ...b, f: era.f } : b)) : cargas.lista, m = resumen(lista, hoyEs(Date.now())), meses = porMes(lista, hoyEs(Date.now())), tope = Math.max(1, ...meses.map((x) => x.total)), alto = m.dif > Math.max(0.25, m.gal * 0.2 + 0.01 * m.n), bajo = m.dif <= -Math.max(0.25, m.gal * 0.05), panel = useRef<ViewInstance>(null);
   useEffect(() => { if (!abierta) return; const x = setTimeout(() => { if (panel.current) asomar(panel.current); }, 50); return () => clearTimeout(x); }, [abierta]);
   useAtras(!!abierta, () => setAbierta(0));
@@ -32,11 +32,11 @@ export function MisCargas({ d, p, t, cargas, ir, asomar, foco, alRodar }: { foco
   // Se guarda con cada letra; si lo que queda escrito no sirve, la nota vuelve a como estaba al abrirla. Al cambiar el precio, lo pagado se queda y los galones se ajustan. Sin monto, queda como precio visto
   const corregir = (x: Carga, k: 'est' | 'precio' | 'monto', y: string) => {
     const n = { ...v, [k]: k === 'est' ? y : limpio(y) }, de = antes ?? x, precio = vale(x, n.precio) || de.precio, monto = !nada(n.monto) ? montoDe(n.monto) || (de.gal ? pagado(de) : 0) : 0;
-    setV(n); cargas.completar(x.id, k === 'est' ? { est: y.trim() || de.est } : { precio, gal: monto ? galDe(monto, precio) : 0 });
+    setV(n); cargas.completar(x.id, k === 'est' ? { est: y.trim() || de.est } : { precio, gal: monto ? galDe(monto, precio) : 0, ...(x.supuesto && k === 'precio' ? { supuesto: precio === de.precio } : {}) });
   };
   const cambia = (x: Carga, y: { comb?: Comb; serv?: Servicio }) => cargas.completar(x.id, { ...y, justo: usualDe(d, { dep: x.dep ?? p.dep, mun: x.mun }, { ...x, ...y }) });
   if (!lista.length) return <View testID="cargas" style={[s.cuerpo, { flexGrow: 1, paddingTop: 24, gap: 12 }]}>
-    <T accessibilityRole="header" style={s.titulo}>{t.sinCargas}</T><T>{t.sinCargasSub}</T><View style={{ flexDirection: 'row' }}><Boton testID="ir-a-revisar" fuerte texto={t.marcarUno} onPress={() => ir('revisar')} /></View>{deshacer(-1)}
+    <T accessibilityRole="header" style={s.titulo}>{t.sinCargas}</T><T>{t.sinCargasSub}</T><View style={{ flexDirection: 'row' }}><Boton testID="ir-a-revisar" fuerte texto={t.marcarUno} onPress={() => ir('revisar', -1)} /></View>{deshacer(-1)}
   </View>;
   return <View testID="cargas" style={{ flexGrow: 1 }}>
     {hayMes && <View style={s.pantalla}>
@@ -50,7 +50,7 @@ export function MisCargas({ d, p, t, cargas, ir, asomar, foco, alRodar }: { foco
     </View>)}</View></View>}
     <View style={s.cuerpo}><T accessibilityRole="header" style={[s.titulo, { paddingTop: 16 }]}>{t.tusPrecios}</T><T style={s.gris}>{t.tocaCarga}</T>{lista.map((x, i) => <View key={x.id} style={s.carga}>{deshacer(i)}
       <Pressable testID={`carga-${i}`} accessibilityRole="button" accessibilityState={{ expanded: abierta === x.id }} aria-expanded={abierta === x.id} onPress={() => { setAlMonto(false); abrir(x); }} style={s.fila}>
-        <View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{nombreGas(x, t)}</T><T style={s.gris}>{x.gal ? '' : `${t.visto}. `}{x.est !== undefined ? `${x.dep ? nombreDe(d, { dep: x.dep, mun: x.mun }) : x.mun}, ` : ''}{fecha(x.f, p.idioma, x.f.slice(0, 4) !== hoy.slice(0, 4))}, {t.comb[x.comb]} {q(x.precio)}{x.serv ? `, ${(x.serv === 'c' ? t.completo : t.auto).toLowerCase()}` : ''}{x.gal ? `, ${Math.round(x.gal * 100) / 100}${p.idioma === 'ko' ? '' : ' '}${t.gal}` : ''}</T>{!x.gal && abierta !== x.id && <T testID={`poner-${i}`} onPress={() => { setAlMonto(true); abrir(x); }} style={[s.gris, { color: C.tinta, textDecorationLine: 'underline', paddingVertical: 4 }]}>{t.ponerMonto}</T>}</View>{x.gal ? <T style={s.pagado}>{plata(pagado(x))}</T> : <View style={{ alignItems: 'flex-end' }}>{x.justo > 0 && <T style={{ fontFamily: F.fuerte, color: contra(x.precio - x.justo) > 0 ? C.alto : contra(x.precio - x.justo) ? C.bajo : C.tinta }}>{contra(x.precio - x.justo) > 0 ? t.miaMas(q((x.precio - x.justo) * p.tanque)) : contra(x.precio - x.justo) ? t.miaMenos(q((x.precio - x.justo) * p.tanque)) : t.miaIgual}</T>}{x.justo > 0 && !!contra(x.precio - x.justo) && <T style={s.gris}>{t.porTanque}</T>}</View>}<Icono de="abajo" tam={18} color={C.gris} />
+        <View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{nombreGas(x, t)}</T><T style={s.gris}>{x.gal || x.supuesto ? '' : `${t.visto}. `}{x.est !== undefined ? `${x.dep ? nombreDe(d, { dep: x.dep, mun: x.mun }) : x.mun}, ` : ''}{fecha(x.f, p.idioma, x.f.slice(0, 4) !== hoy.slice(0, 4))}, {t.comb[x.comb]} {q(x.precio)}{x.supuesto ? ` (${t.supuesto})` : ''}{x.serv ? `, ${(x.serv === 'c' ? t.completo : t.auto).toLowerCase()}` : ''}{x.gal ? `, ${Math.round(x.gal * 100) / 100}${p.idioma === 'ko' ? '' : ' '}${t.gal}` : ''}</T>{!x.gal && abierta !== x.id && <T testID={`poner-${i}`} onPress={() => { setAlMonto(true); abrir(x); }} style={[s.gris, { color: C.tinta, textDecorationLine: 'underline', paddingVertical: 4 }]}>{t.ponerMonto}</T>}</View>{x.gal ? <T style={s.pagado}>{plata(pagado(x))}</T> : <View style={{ alignItems: 'flex-end' }}>{x.justo > 0 && <T style={{ fontFamily: F.fuerte, color: contra(x.precio - x.justo) > 0 ? C.alto : contra(x.precio - x.justo) ? C.bajo : C.tinta }}>{contra(x.precio - x.justo) > 0 ? t.miaMas(q((x.precio - x.justo) * p.tanque)) : contra(x.precio - x.justo) ? t.miaMenos(q((x.precio - x.justo) * p.tanque)) : t.miaIgual}</T>}{x.justo > 0 && !!contra(x.precio - x.justo) && <T style={s.gris}>{t.porTanque}</T>}</View>}<Icono de="abajo" tam={18} color={C.gris} />
       </Pressable>
       {abierta === x.id && <View ref={panel} style={s.abierta}>
         <Opciones<Comb> activa={x.comb} elegir={(comb) => cambia(x, { comb })} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `nota-comb-${c}`, texto: t.comb[c] }))} />
@@ -63,9 +63,10 @@ export function MisCargas({ d, p, t, cargas, ir, asomar, foco, alRodar }: { foco
           <Pressable testID="dia-menos" accessibilityRole="button" accessibilityLabel={`${t.dia} -1`} onPress={() => mover(x, -1)} style={s.paso}><Icono de="menos" /></Pressable>
           <T testID="dia" style={{ flex: 1, textAlign: 'center', fontFamily: F.fuerte }}>{fecha(x.f, p.idioma, x.f.slice(0, 4) !== hoy.slice(0, 4))}</T>
           <Pressable testID="dia-mas" accessibilityRole="button" accessibilityLabel={`${t.dia} +1`} disabled={x.f >= hoy} onPress={() => mover(x, 1)} style={[s.paso, x.f >= hoy && { opacity: 0.35 }]}><Icono de="mas" /></Pressable></View>
+        <Pressable testID="mes-menos" accessibilityRole="button" onPress={() => mover(x, -new Date(Date.UTC(Number(x.f.slice(0, 4)), Number(x.f.slice(5, 7)) - 1, 0)).getUTCDate())} style={s.enlace}><T style={s.enlaceT}>{t.mesAntes}</T></Pressable>
         <Pressable testID="quitar" accessibilityRole="button" onPress={() => { cargas.borrar(x); setAbierta(0); }} style={s.enlace}><T style={s.enlaceT}>{t.quitar}</T></Pressable>
       </View>}
-    </View>)}{deshacer(-1)}<View style={[s.fila, { marginVertical: 18 }]}><Boton testID="otra-nota" fuerte texto={t.marcarUno} onPress={() => ir('revisar')} /></View></View>
+    </View>)}{deshacer(-1)}<View style={[s.fila, { marginVertical: 18 }]}><Boton testID="otra-nota" fuerte texto={t.marcarUno} onPress={() => ir('revisar', -1)} /></View></View>
   </View>;
 }
 const s = StyleSheet.create({

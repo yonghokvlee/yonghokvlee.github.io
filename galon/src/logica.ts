@@ -76,7 +76,8 @@ export function semana(d: Datos, dep: string, c: Comb): Semana {
 }
 
 /** Un precio anotado por la persona. `justo` es lo usual de ese día, para saber si era caro (0 si no había dato vigente); `gal` es 0 cuando solo vio el precio, sin echar; `est` va vacío si la guardó sin decir cuál. */
-export type Carga = { id: number; f: string; comb: Comb; mun: string; dep?: string; precio: number; gal: number; justo: number; est?: string; serv?: Servicio };
+export type Carga = { id: number; f: string; comb: Comb; mun: string; dep?: string; precio: number; gal: number; justo: number; est?: string; serv?: Servicio;
+  /** La persona no vio el precio y usó lo usual: sirve para el gasto, no para comparar gasolineras. */ supuesto?: boolean };
 export const pagado = (x: Carga) => r2(x.precio * x.gal);
 /** Los galones se suman ya redondeados, para que cuadren con los que se ven en cada nota. Lo gastado en el mes de `hoy` (AAAA-MM-DD) y cuánto fue contra la referencia. */
 export function resumen(l: Carga[], hoy: string) {
@@ -112,11 +113,12 @@ export function usualAl(d: Datos, x: Carga, f: string): number {
   const fs = Object.keys(d.capital).sort(), de = (y: string) => d.capital[fs.filter((z) => z <= y).at(-1) ?? fs[0]][x.comb];
   return x.justo ? r2(x.justo + de(f) - de(x.f)) : 0;
 }
-/** Las gasolineras que anotó la persona en este departamento, de la más barata a la más cara contra lo usual del día en que vio cada precio. Así un precio de hace tres semanas se puede comparar con uno de ayer. */
-export function mias(d: Datos, dep: string, l: Carga[], c: Comb, s: Servicio): { id: number; est: string; precio: number; f: string; dif: number }[] {
+/** Las gasolineras que anotó la persona en este departamento, de la más barata a la más cara contra lo usual del día en que vio cada precio. Las de más de dos semanas antes que la última van al final y no compiten: verlas arriba con un precio más alto confundía. */
+export function mias(d: Datos, dep: string, l: Carga[], c: Comb, s: Servicio): { id: number; est: string; precio: number; f: string; dif: number; vieja: boolean }[] {
   const r = new Map<string, { id: number; est: string; precio: number; f: string; dif: number }>();
-  for (const x of [...l].sort(porFecha)) if (x.est !== undefined && esDe(d, dep, x) && x.justo && x.comb === c && (x.serv ?? s) === s && !r.has(sinTilde(x.est))) r.set(sinTilde(x.est), { id: x.id, est: x.est, precio: x.precio, f: x.f, dif: r2(x.precio - x.justo) });
-  return [...r.values()].sort((a, b) => a.dif - b.dif);
+  for (const x of [...l].sort(porFecha)) if (x.est !== undefined && !x.supuesto && esDe(d, dep, x) && x.justo && x.comb === c && (x.serv ?? s) === s && !r.has(sinTilde(x.est))) r.set(sinTilde(x.est), { id: x.id, est: x.est, precio: x.precio, f: x.f, dif: r2(x.precio - x.justo) });
+  const l2 = [...r.values()], u = Math.max(...l2.map((x) => Date.parse(x.f)));
+  return l2.map((x) => ({ ...x, vieja: u - Date.parse(x.f) > 14 * 864e5 })).sort((a, b) => Number(a.vieja) - Number(b.vieja) || a.dif - b.dif);
 }
 /** Fecha de hoy en Guatemala. */
 export const hoyEs = (ahora: number) => new Date(ahora - 6 * 36e5).toISOString().slice(0, 10);
@@ -140,7 +142,7 @@ export function veredicto(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: numb
   const promedio = r2((s === 'c' ? x.c?.[c] ?? x.a[c] + EXTRA_COMPLETO : x.a[c]) + movido(d, f, c));
   const techo = Math.max(justo, promedio), tope = (s === 'c' ? x.rc : x.ra)?.[c]?.[1], limite = tope ? Math.min(r2(techo + 0.2), Math.max(r2(techo + 0.1), r2(tope + movido(d, f, c)))) : r2(techo + 0.2), caro = r2(techo + 1);
   // En la capital el promedio de autoservicio sale tal cual del informe semanal: no es un estimado
-  const nivel: Nivel = precio <= justo + 0.1 ? 'bueno' : precio <= limite ? 'normal' : precio <= caro ? 'algo' : 'caro';
+  const nivel: Nivel = precio <= justo + 0.1 && contra(precio - techo) < 0 ? 'bueno' : precio <= limite ? 'normal' : precio <= caro ? 'algo' : 'caro';
   return { nivel, justo, promedio, techo, limite, caro, dif: r2(precio - techo), estimado: ultima(d.capital) > (techo !== promedio ? d.referencia.fecha : s === 'a' && l.dep === 'Guatemala' && promedio === d.capital[ultima(d.capital)][c] ? ultima(d.capital) : f), fecha: ultima(d.capital) };
 }
 /** ¿Se escribió mal? Más de 35 % lejos del precio esperado. */

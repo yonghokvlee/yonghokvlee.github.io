@@ -16,6 +16,8 @@ const fuera = (x: number, y: number, centros: number[][]) => { for (const [cx, c
 export function Mapa({ lista, c, area, ahorra, yo, elegir, an, t }: { lista: Estacion[]; c: Comb; area: string; ahorra: boolean; yo: Aqui | null; elegir: (r: Rumbo) => void; an: number; t: Textos }) {
   const k = an / calles.ancho, alto = calles.alto - Y0, rs = porRumbo(lista, c), min = Math.min(...rs.map((x) => x.v));
   const punto = yo && fuera((yo.lon - calles.x0) * calles.k * k, ((calles.y1 - yo.lat) * calles.ky - Y0) * k, rs.map(({ r }) => [SITIO[r][0] * k, (SITIO[r][1] - Y0) * k]));
+  // Cerca de la orilla el punto se mete un poco para verse entero
+  if (punto) for (const [i, fin] of [[0, an], [1, alto * k]] as const) if (punto[i] > -12 && punto[i] < fin + 12) punto[i] = Math.min(fin - 12, Math.max(12, punto[i]));
   return <View testID="mapa" style={{ width: an, height: alto * k, overflow: 'hidden' }}>
     <View pointerEvents="none" aria-hidden><Svg width={an} height={alto * k} viewBox={`0 ${Y0} ${calles.ancho} ${alto}`}>
       <Path d={calles.chicas} stroke="#2C3F39" strokeWidth={1} fill="none" /><Path d={calles.grandes} stroke="#4A625A" strokeWidth={2.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
