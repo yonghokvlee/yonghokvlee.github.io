@@ -35,7 +35,7 @@ const nietos = new THREE.Group(), abuela = new THREE.Group(), cabA = new THREE.G
   const p = pavo.clone(); p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); p.scale.setScalar(1); p.visible = true; nietos.add(p); const q = new THREE.Mesh(junta([patita(-0.2), patita(0.2)]), mat); nietos.add(q); }
 const ABUE = 4, hablaA = () => (z.nv?.dia ? (adornados().every(Boolean) && G.ador[z.nv.n] < 4 ? tr('abuT') : z.trajo != null && G.album.length > 11 ? tr('abuV') : z.trajo != null ? tr('abuD', famaM(z.trajo)) : tr('abuD0')) : z.nv ? DICE[z.nv.n][LG] : tr('abu' + Math.max(0, G.vuelta - 1) % ABUE));
 // La llegada: primero se ve la aldea entera y después sube el tablero.
-const ESPERA = 2.7, llega = () => z.est === 'fin' && z.vence, enAldea = () => verAlbum || saludo && z.est === 'portada' || llega() || cuento && cuento.i < 2;
+const ESPERA = 3.8, llega = () => z.est === 'fin' && z.vence, enAldea = () => verAlbum || saludo && z.est === 'portada' || llega() || cuento && cuento.i < 2;
 const pro4 = (x, y, q) => { V.set(x, y, q).project(cam4); return [(V.x + 1) / 2 * 393, (1 - V.y) / 2 * H / S]; };
 function pintaAldea() {
   const t = z.t, fin = llega(), f = fin ? z.fin : 9, sube = fin ? Math.min(1, Math.max(0, f - ESPERA + 0.4) * 2) : 0, e = sube * sube * (3 - 2 * sube), chico = H / S < 760;
