@@ -22,7 +22,10 @@ export function hace(id, d, diario) {
 // `pasadas` es { plato: veces que lo vieron y no lo quisieron desde la última vez que lo comieron }.
 // Lo que dice que tiene: también vale un plato que lo lleva en el nombre (huevos con chorizo). `sin` = sin carne.
 const SIN = ['huevo', 'frijol', 'verdura', 'legumbre'], NOMBRE = { huevo: /huevo|omelet/i, frijol: /frijol/i };
-export const vale = (id, g) => { const p = PLATOS[id]; return g === 'sin' ? SIN.includes(p.g) && !p.i.some(([x]) => x === 'chorizo') : p.g === g || PARECE[p.g] === g || !!NOMBRE[g]?.test(p.n[0]); };
+// `g` puede ser una cosa o varias: con varias valen las que lleven alguna, y primero las que lleven más.
+export const vale = (id, g) => (Array.isArray(g) ? (!g.includes('sin') || vale1(id, 'sin')) && (g.length === 1 && g[0] === 'sin' || cuantas(id, g) > 0) : vale1(id, g));
+const cuantas = (id, g) => (Array.isArray(g) ? g.filter((x) => x !== 'sin' && vale1(id, x)).length : 0);
+const vale1 = (id, g) => { const p = PLATOS[id]; return g === 'sin' ? SIN.includes(p.g) && !p.i.some(([x]) => x === 'chorizo') : p.g === g || PARECE[p.g] === g || !!NOMBRE[g]?.test(p.n[0]); };
 
 export function rotar({ fecha, comidas, diario, g = null, pasadas = {}, tarde = false }) {
   const d = clave(fecha), sem = fecha.getDay(), finde = sem === 0 || sem === 6, cerca = Object.entries(diario).filter(([x]) => x !== d);
@@ -36,6 +39,7 @@ export function rotar({ fecha, comidas, diario, g = null, pasadas = {}, tarde = 
       if (k > 2 || !q || q === 'otro') continue;
       if (q === p.g) n -= k === 1 ? 3 : 1; else if ((PARECE[q] || q) === (PARECE[p.g] || p.g)) n -= k === 1 ? 1.5 : .4;
     }
+    n += cuantas(id, g) * 12;
     if (p.t > 60) n -= tarde ? 4 : finde ? 0 : 1;
     n -= Math.min(4, (pasadas[id] || 0) * 1.3);
     if (p.g === 'fuera') n -= finde ? .5 : 2.5;
@@ -49,11 +53,14 @@ export function tres({ fecha, comidas, nuevas, diario, g, ya = [], plan = null, 
   const d = clave(fecha), recien = (x) => Object.keys(diario).some((y) => y !== d && diario[y] === x && distancia(y, d) < 3);
   const orden = (l) => { const r = rotar({ fecha, comidas: l, diario, g, ...mas }).filter((x) => !ya.includes(x)); return [...r.filter((x) => !recien(x)), ...(g ? r.filter(recien) : [])]; };
   const suyas = orden(comidas), otras = orden(nuevas);
+  const viejas = g ? [...suyas, ...otras].filter(recien) : []; // con "tengo pollo", lo de ayer solo si no hay más
+  if (g) for (const l of [suyas, otras]) l.splice(0, l.length, ...l.filter((x) => !recien(x)));
   const uno = plan && !g && !ya.length ? plan : suyas[0];
   const dos = suyas.find((x) => x !== uno && (g || PLATOS[x].g !== PLATOS[uno]?.g)) || suyas.find((x) => x !== uno);
   const l = [uno, dos].filter(Boolean);
   l.push(...otras.filter((x) => !l.includes(x) && (g || !l.some((y) => PLATOS[y].g === PLATOS[x].g))).slice(0, 3 - l.length));
   if (l.length < 3) l.push(...[...suyas, ...otras].filter((x) => !l.includes(x)).slice(0, 3 - l.length));
+  if (l.length < 3) l.push(...viejas.slice(0, 3 - l.length));
   return l;
 }
 

@@ -32,7 +32,7 @@ const assert = require('node:assert/strict');
   await escribe('nombre', 'Pizza'); assert.equal((await S()).propias[0].n, 'Ceviche'); await toca('[data-a=atras]'); await toca('nav [data-v=lista]');
   assert.match(await p.locator('.lista').innerText(), /pollo\s+1½ libras/); await toca('[data-a=gente][data-v="1"]'); assert.match(await p.locator('.lista').innerText(), /4 libras de pata/);
   await escribe('otro', 'crema, jabón'); assert.deepEqual((await S()).otros.map((x) => x.txt), ['jabón']);
-  await toca('.cosa:has-text("harina")'); await toca('[data-a=limpiar]'); assert.ok(!/\bharina\s+para/.test(await p.locator('.cosa').allInnerTexts().then((l) => l.join(';'))));
+  await toca('.cosa:has-text("harina")'); await toca('[data-a=limpiar]'); assert.ok(!/\bharina\b/.test(await p.locator('.cosa').allInnerTexts().then((l) => l.join(';'))));
   await pasa(24); await toca('nav [data-v=semana]'); await toca('nav [data-v=hoy]'); await toca('.ayer:not(.sigue) [data-a=cambiar]').catch(() => {}); await p.goBack(); await p.waitForTimeout(100);
   assert.equal((await S()).diario['2026-12-29'], id);
   assert.deepEqual(fallas, []); console.log('bien'); await b.close();

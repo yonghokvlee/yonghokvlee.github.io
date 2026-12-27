@@ -85,7 +85,7 @@ const N = '(\\d+ \\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?|medi[ao]|half an?|half
 const valor = (x) => (/^(medi|half)/.test(x) ? .5 : /^una?$/.test(x) ? 1 : x.split(' ').reduce((s, y) => { const [a, b] = y.split('/'); return s + a / (b || 1); }, 0));
 const ING_DE = (x) => Object.keys(ING).find((y) => ING[y].slice(0, 5).some((z) => llano(z) === x));
 // Separa lo escrito en renglones. La coma de "1,5 libras" no separa.
-export const partir = (x) => x.replace(/(\d),(\d{3})(?!\d)/g, (m, a, b) => (a === '0' ? `0.${b}` : a + b)).replace(/(\d),(\d)/g, '$1.$2').split(/[,;\n]/).map((y) => y.trim()).filter(Boolean);
+export const partir = (x) => x.replace(/(\d),(\d{3})(?!\d)/g, (m, a, b) => (a === '0' ? `0.${b}` : a + b)).replace(/(\d),(\d)/g, '$1.$2').replace(/,\s*(\d+ (?:garraf[oó]n|bolsa|libra|paquete|caja|botella|lata|unidad|docena|litro|manojo|bag|pack|box|bottle|can)(?:e?s)?)\s*(?=$|[,;\n])/gi, ' $1').split(/[,;\n]/).map((y) => y.trim()).filter(Boolean);
 // { id, q, u, resto }: qué es, cuánto y lo demás del renglón sin el número. Vale "1 1/2 libras de papas", "3 tomates" y "tomates 3".
 export function leerCosa(txt) {
   const orig = txt.normalize('NFC').replace(/\s*([½¼¾])/g, (_, c) => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4' }[c]}`).trim().replace(/^(libra|taza) y media/i, '1.5 $1');

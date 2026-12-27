@@ -22,6 +22,7 @@ const t = () => T[S.idioma];
 const LIC = { 'CC BY 2.0': 'by/2.0', 'CC BY-SA 4.0': 'by-sa/4.0' };
 const credito = (c) => `${esc(c.autor)}, <a href="${c.url}" target="_blank" rel="noopener">${c.url.includes('flickr') ? 'Flickr' : 'Wikimedia Commons'}</a>, <a href="https://creativecommons.org/licenses/${LIC[c.lic]}/" target="_blank" rel="noopener">${c.lic}</a>`;
 const nombre = (id) => PLATOS[id].n[N()];
+const corta = (id) => nombre(id).replace(/ \(.*\)/, '');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ahora = () => new Date();
 
@@ -114,16 +115,17 @@ function laLista() {
   for (const [k, y] of Object.entries(S.suyosHay)) if (Date.now() - y.cuando > 14 * 864e5) delete S.suyosHay[k]; else if (y.visto && clave(new Date(y.cuando)) < hoy) y.visto = false;
   S.pedidos = S.pedidos.filter((p) => !vence(p));
   const n = necesita(S.pedidos.map((p) => ({ id: suPlato(p), fuera: p.fuera })), S.gente), l = [];
+  const porDia = [...S.pedidos].sort((a, b) => (a.d < b.d ? -1 : 1)), para = (x) => [...new Set(porDia.filter((p) => !p.fuera.includes(x) && PLATOS[suPlato(p)].i.some((y) => y[0] === x)).map((p) => corta(suPlato(p))))].join(', ');
   for (const x of Object.values(n)) {
     const hay = S.despensa[x.id]?.q || 0;
-    if (x.q - hay > .01) l.push({ clave: x.id, id: x.id, u: x.u, q: x.q - hay, mas: x.casa > 0 });
+    if (x.q - hay > .01) l.push({ clave: x.id, id: x.id, u: x.u, q: x.q - hay, mas: x.casa > 0, para: para(x.id) });
     if (hay > .01 && !S.despensa[x.id].visto) l.push({ clave: `${x.id}/hay`, id: x.id, u: x.u, q: Math.min(hay, x.q), fuera: true, hay: true });
-    if (x.casa) l.push({ clave: `${x.id}/casa`, id: x.id, u: x.u, q: x.casa, fuera: true });
+    if (x.casa) l.push({ clave: `${x.id}/casa`, id: x.id, u: x.u, q: x.casa, casa: x.id, fuera: true });
   }
   for (const [id, y] of Object.entries(S.despensa)) if (y.visto) l.push({ clave: `${id}/ok`, id, u: y.u, q: y.ultimo, ok: true });
   const vistos = new Set();
   for (const p of S.pedidos) for (const c of PLATOS[suPlato(p)].compra || []) {
-    const id = suPlato(p), k = `${id}|${c.k}`, h = S.suyosHay[k], x = { suyo: k, txt: escrito(c), ing: c.ing, de: nombre(id) };
+    const id = suPlato(p), k = `${id}|${c.k}`, h = S.suyosHay[k], x = { suyo: k, txt: escrito(c), ing: c.ing, de: corta(id) };
     if (vistos.has(k)) continue;
     vistos.add(k);
     if (p.fuera.includes(`*${c.k}`)) l.push({ ...x, clave: `${k}/casa`, casa: `*${c.k}`, fuera: true });
@@ -190,7 +192,7 @@ function quedo(d) {
   const id = S.diario[antesDe(d)];
   return d === hoyD() && id && S.diario[d] !== id && PLATOS[id].g !== 'fuera' ? `<div class="ayer"><span>${t().quedoAyer}</span><button data-a="sobras" data-v="${d}">${t().comerlo}</button></div>` : '';
 }
-const tira = (a, v, rotulo = t().tengo) => `<div class="tira">${rotulo ? `<b>${rotulo}</b>` : ''}${Object.keys(t().de).map((x) => `<button class="ficha" data-a="${a}" data-v="${x}" aria-pressed="${v === x}">${t().de[x]}</button>`).join('')}</div>`;
+const tira = (a, v, rotulo = t().tengo) => `<div class="tira">${rotulo ? `<b>${rotulo}</b>` : ''}${Object.keys(t().de).map((x) => `<button class="ficha" data-a="${a}" data-v="${x}" aria-pressed="${!!v && v.includes(x)}">${t().de[x]}</button>`).join('')}</div>`;
 // De noche ya se piensa en mañana, pero la cena de hoy sigue a mano.
 const deEstaNoche = () => (PLATOS[S.diario[hoyD()]] ? otroDia(hoyD()) : '');
 // El renglón de abajo: lo que sigue mañana.
@@ -263,10 +265,10 @@ function verSemana() {
 function verTodos() {
   const d = V.elegir, paso = d < hoyD(), sem = paso ? {} : laSemana(), otrosDias = Object.keys(sem).filter((x) => x !== d);
   const fecha = new Date(d + 'T12:00'), puesta = Object.values(sem), sirve = (x) => x !== S.diario[d] && (V.ge || !puesta.includes(x)) && (!V.ge || vale(x, V.ge));
-  const l = rotar({ fecha, comidas: S.comidas, diario: S.diario }).filter(sirve), otras = nuevas().filter(sirve), mas = [...CONOCIDAS, ...S.propias.filter((x) => !x.fue).map((x) => x.id)].filter((x) => !S.comidas.includes(x) && sirve(x));
+  const l = rotar({ fecha, comidas: S.comidas, diario: S.diario, g: V.ge }).filter((x) => sirve(x) && (paso || x !== S.diario[antesDe(d)])), otras = nuevas().filter(sirve), mas = [...CONOCIDAS, ...S.propias.filter((x) => !x.fue).map((x) => x.id)].filter((x) => !S.comidas.includes(x) && sirve(x));
   const grupo = (titulo, ids) => (ids.length ? `<h3>${titulo}</h3><div class="platos">${ids.map((id) => `<button data-a="poner" data-v="${id}">${foto(id).replace('<img', '<img loading="lazy"')}<strong>${CREDITOS[id] || PLATOS[id].foto ? esc(nombre(id)) : ''}</strong><small>${puesta.includes(id) ? queDia(Object.keys(sem).find((x) => sem[x] === id)) : minutos(id)}</small></button>`).join('')}</div>` : '');
   return `<div class="vista"><div class="pagina"><div class="arribaq"><h1>${d === ayerD() ? t().tAyer : paso ? t().comieronEl(fecha.toLocaleDateString(S.idioma, { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')) : t().elegirPara.replace('{d}', S.idioma === 'es' && d !== hoyD() && queDia(d) !== t().diaManana ? `el ${queDia(d)}` : queDia(d) === t().dias[fecha.getDay()] ? queDia(d) : queDia(d).toLowerCase())}</h1><button class="redondo" data-a="atras" aria-label="${t().cerrar}">${ico('x')}</button></div>
-    ${paso && S.diario[d] ? `<button class="enlace verde" data-a="nada" data-v="${d}">${t().nada}</button>` : ''}${tira('deEse', V.ge, paso ? '' : undefined)}${!V.ge ? quedo(d) : ''}
+    ${paso && S.diario[d] ? `<button class="enlace verde" data-a="nada" data-v="${d}">${t().nada}</button>` : ''}${tira('deEse', V.ge, t().con)}${!V.ge ? quedo(d) : ''}
     ${grupo(t().suyas, l)}${V.ge && !l.length && !otras.length && !mas.length ? `<p class="nota">${t().nadaCon}</p>` : ''}
     ${otrosDias.length && !V.ge ? `<h3>${t().trueque}</h3>${otrosDias.map((x) => `<div class="dia"><button data-a="trocar" data-v="${x}">${foto(sem[x])}<span><small>${queDia(x)}</small><strong>${esc(nombre(sem[x]))}</strong></span></button></div>`).join('')}` : ''}
     ${grupo(t().todos, otras)}${mas.length ? `<h3>${t().tambien}</h3><div class="fichas">${mas.map((x) => `<button class="ficha" data-a="poner" data-v="${x}">${esc(nombre(x))}</button>`).join('')}</div>` : ''}
@@ -276,6 +278,7 @@ function verTodos() {
 // Un renglón de la lista: [nombre, cuánto comprar]
 function renglon(x) {
   if (!x.id) return [x.txt, x.de ? t().para(x.de) : ''];
+  if (x.casa) return [ing(x.id, x.q > 1 || !!x.u), medir(x.id, cantidad(x.id, x.q, x.u, 4), x.u)]; // lo que lleva la receta, no lo que se compra
   const { q, u } = paraComprar(x);
   return [ing(x.id, q > 1 || !!u), q ? medir(x.id, q, u) + (x.mas ? ` ${t().masDe}` : '') : ''];
 }
@@ -289,7 +292,8 @@ function delPuesto(l, g) {
 
 function verLista() {
   const l = laLista();
-  const fila = (x) => `<button class="cosa" data-a="compra" data-v="${esc(x.clave)}" aria-pressed="${!!x.ok}"><span>${esc(renglon(x)[0])}</span><em>${esc(renglon(x)[1])}</em></button>`;
+  const varios = new Set(S.pedidos.map(suPlato)).size > 1; // con más de una comida se dice para cuál es cada cosa
+  const fila = (x) => `<div class="fila">${fila1(x)}</div>`, fila1 = (x) => `<button class="cosa" data-a="compra" data-v="${esc(x.clave)}" aria-pressed="${!!x.ok}"><span>${esc(renglon(x)[0])}${x.de || x.para && varios ? `<small>${esc(x.de || x.para)}</small>` : x.otro >= 0 && x.ing ? `<small>${t().anotaste}</small>` : ''}</span>${x.id ? `<em>${esc(renglon(x)[1])}</em>` : ''}</button>${x.otro >= 0 ? `<button class="quita" data-a="quitaOtro" data-v="${x.otro}" aria-label="${t().quitar}">${ico('x')}</button>` : ''}`;
   const agregar = `<form class="agrega" data-f="otro"><input name="x" maxlength="120" placeholder="${t().agregar}" aria-label="${t().agregar}" autocomplete="off" enterkeyhint="done" value="${esc(V.escrito || '')}"><button aria-label="${t().agregar}">${ico('plus')}</button></form>`;
   const sinCompra = [...new Set(S.pedidos.map(suPlato))].filter(sinAnotar);
   const avisos = sinCompra.map((x) => `<button class="aviso" data-a="abrir" data-v="${x}">${t().faltaDe(esc(nombre(x)))}</button>`).join('') + S.idos.filter((x) => PLATOS[x.id] && x.d === ayerD()).map((x) => `<div class="aviso"><p>${t().seFue(esc(nombre(x.id)))}</p><div class="fichas"><button class="ficha" data-a="regresa" data-v="">${t().siHicimos}</button><button class="ficha" data-a="regresa" data-v="${x.id}">${t().regresa}</button></div></div>`).join('');
@@ -357,12 +361,12 @@ function agregarSuya() {
   const c = app.querySelector('[data-f=suya] input'), x = c?.value.trim();
   if (!x) return;
   c.value = ''; const id = comidaSuya(x);
-  if (S.comidas.includes(id)) V.barra = { txt: t().yaEsta(nombre(id)) }; else A.nuestra(id);
+  if (S.comidas.includes(id)) V.barra = { pasos: 0, txt: t().yaEsta(nombre(id)) }; else A.nuestra(id);
 }
 function ponerNombre(x) {
   const o = suya(), otra = conNombre(x);
   if (!o || x === o.n) return;
-  if (otra && otra !== o.id) { V.barra = { txt: t().yaEsta(nombre(otra)) }; return; }
+  if (otra && otra !== o.id) { V.barra = { pasos: 0, txt: t().yaEsta(nombre(otra)) }; return; }
   o.n = x; propio(o); guardar();
 }
 const suya = () => S.propias.find((x) => x.id === V.plato);
@@ -379,6 +383,8 @@ function mover(a, b) { // lo que estaba en el día b pasa al a, y lo del a al b
   S.pedidos = S.pedidos.filter((x) => x !== A.p && x !== B.p);
   pon(a, B); pon(b, A);
 }
+// Lo fresco que dijeron tener cuenta dos días; el arroz, la harina y lo que dura, dos semanas.
+const hayEnCasa = (x, d) => !!S.dijo[x] && new Date(d + 'T12:00') - S.dijo[x] < (SECO.includes(x) ? 14 : 2.7) * 864e5;
 // Decidir un día: si ese plato estaba puesto en otro, los dos días se cambian; y lo que falta va a la lista.
 function decidir(d, id, fuera = []) {
   if (d < hoyD()) { S.diario[d] = id; return; }
@@ -390,15 +396,16 @@ function decidir(d, id, fuera = []) {
   const p = S.pedidos.find((x) => !x.plato && x.d === d && S.diario[d] === id);
   S.pedidos = S.pedidos.filter((x) => x === p || (x.plato ? x.plato !== id : x.d !== d));
   S.diario[d] = id; delete S.plan[d]; delete S.pasadas[id];
-  const hay = PLATOS[id].i.map((x) => x[0]).filter((x) => S.dijo[x] && new Date(d + 'T12:00') - S.dijo[x] < 2.7 * 864e5);
+  const hay = PLATOS[id].i.map((x) => x[0]).filter((x) => hayEnCasa(x, d));
   if (!p) S.pedidos.push({ d, fuera: [...new Set([...fuera, ...hay])] }); else p.fuera = [...new Set([...p.fuera, ...fuera])];
 }
 const copia = () => JSON.stringify(S);
-const avisa = (d, antes) => { V.barra = { txt: d < hoyD() ? t().anotado : t().cambiados(queDia(d), nombre(S.diario[d] || S.plan[d])), antes }; };
+const avisa = (d, antes) => { V.barra = { pasos: 0, txt: d < hoyD() ? t().anotado : t().cambiados(queDia(d), nombre(S.diario[d] || S.plan[d])), antes }; };
 function callar() { V.lee = false; window.speechSynthesis?.cancel(); }
 // Lo que hay en casa si dijeron "tengo pollo".
 const DE_ESO = { pollo: ['pollo', 'pechuga'], res: ['res', 'hueso', 'falda', 'bistec', 'molida'], huevo: ['huevo'], frijol: ['frijol'], pescado: ['mojarra', 'filete', 'atun'], cerdo: ['cerdo', 'chorizo'] };
-const tienen = (id, g) => PLATOS[id].i.map((x) => x[0]).filter((x) => DE_ESO[g]?.includes(x));
+const tienen = (id, g) => PLATOS[id].i.map((x) => x[0]).filter((x) => (g || []).some((y) => DE_ESO[y]?.includes(x)));
+const conOtra = (l, v) => { const n = [...(l || [])]; alternar(n, v); return n.length ? n : null; };
 
 const A = {
   tab(v) { if (V.tab === 'hoy' && !V.plato && !V.elegir && v !== 'hoy') history.pushState({}, ''); Object.assign(V, { tab: v, plato: null, elegir: null, nuestras: false }); pintar({ arriba: true }); },
@@ -409,30 +416,30 @@ const A = {
     S.quitados = S.quitados.filter((x) => x !== v); if (!va && S.listo && CON_FOTO.includes(v)) S.quitados.push(v);
     guardar(); pintar();
   },
-  nada(d) { V.barra = { txt: t().sinAnotarDia, antes: copia() }; delete S.diario[d]; guardar(); history.back(); },
+  nada(d) { V.barra = { pasos: 0, txt: t().sinAnotarDia, antes: copia() }; delete S.diario[d]; guardar(); history.back(); },
   nuestras() { V.nuestras = true; history.pushState({}, ''); pintar({ arriba: true }); },
   sigue() { agregarSuya(); if (S.listo) history.back(); else { V.ayer = true; history.pushState({}, ''); pintar({ arriba: true }); } },
   fueAyer(v) { if (v) S.diario[ayerD()] = v; S.listo = true; V.ayer = false; guardar(); pintar({ arriba: true }); },
   deshacer() { Object.assign(S, JSON.parse(V.barra.antes)); S.propias.forEach(propio); V.barra = null; guardar(); pintar(); },
   sobras(d) { const antes = copia(); S.diario[d] = S.diario[antesDe(d)]; delete S.plan[d]; S.pedidos = S.pedidos.filter((x) => x.d !== d); guardar(); avisa(d, antes); if (V.elegir) history.back(); else pintar({ arriba: true }); },
-  deEse(v) { V.ge = V.ge === v ? null : v; pintar(); },
+  deEse(v) { V.ge = conOtra(V.ge, v); pintar(); },
   oir() {
     if (V.lee) { callar(); pintar(); return; }
     V.lee = true; speechSynthesis.cancel();
     PLATOS[V.plato].p.forEach((x, k, l) => { const u = new SpeechSynthesisUtterance(paso(x).replace(/½/g, { es: ' y media', en: ' and a half', ko: ' 반' }[S.idioma]).replace(/(^| ) y media/g, '$1media')); u.lang = { es: 'es-MX', en: 'en-US', ko: 'ko-KR' }[S.idioma]; u.rate = .9; if (k === l.length - 1) u.onend = () => { if (V.lee) { V.lee = false; pintar(); } }; speechSynthesis.speak(u); });
     pintar();
   },
-  de(v) { V.g = V.g === v ? null : v; V.ya = []; pintar(); },
+  de(v) { V.g = conOtra(V.g, v); V.ya = []; pintar(); },
   otras() { pasar(V.tres); V.ya = [...V.ya, ...V.tres]; guardar(); pintar(); },
   decidir(v) { for (const x of tienen(v, V.g)) S.dijo[x] = Date.now(); pasar(V.tres.filter((x) => x !== v)); decidir(clave(dia()), v, tienen(v, V.g)); Object.assign(V, { g: null, ya: [] }); guardar(); pintar({ arriba: true }); },
   cambiarla() { A.cambiar(clave(dia())); },
-  queda(v) { const d = ayerD(), id = S.diario[d]; if (v === '1') S.comidas.push(id); else { V.barra = { txt: t().yaNo(nombre(id)), antes: copia() }; S.quitados.push(id); } S.probadas = [d]; guardar(); pintar(); },
+  queda(v) { const d = ayerD(), id = S.diario[d]; if (v === '1') S.comidas.push(id); else { V.barra = { pasos: 0, txt: t().yaNo(nombre(id)), antes: copia() }; S.quitados.push(id); } S.probadas = [d]; guardar(); pintar(); },
   avisar() { const m = manana(); whatsapp(t().aviso(nombre(S.diario[clave(dia())]), m)); },
   regresa(v) { if (v) { delete S.diario[S.idos[0].d]; if (!S.diario[hoyD()]) decidir(hoyD(), v); else if (!pedido(v)) S.pedidos.push({ d: hoyD(), plato: v, fuera: [] }); } S.idos = []; guardar(); pintar(); },
   hacerla() { decidir(clave(dia()), V.plato); V.tab = 'hoy'; guardar(); V.plato = V.elegir = null; pintar({ arriba: true }); },
   deQue(v) { const o = suya(); o.g = v; propio(o); guardar(); pintar(); },
   borrarSuya() {
-    const id = V.plato, o = suya(); V.barra = { txt: t().borrada(o.n), antes: copia() };
+    const id = V.plato, o = suya(); V.barra = { pasos: 0, txt: t().borrada(o.n), antes: copia() };
     o.fue = true; propio(o); S.comidas = S.comidas.filter((x) => x !== id);
     for (const p of [S.diario, S.plan]) for (const d of Object.keys(p)) if (d >= hoyD() && p[d] === id) { delete p[d]; S.pedidos = S.pedidos.filter((x) => x.plato || x.d !== d); }
     S.pedidos = S.pedidos.filter((x) => x.plato !== id); guardar(); history.back();
@@ -460,7 +467,7 @@ const A = {
   },
   paso(v) { alternar(V.pasos, Number(v)); pintar(); },
   cambiar(d) { V.elegir = d; V.ge = null; history.pushState({}, ''); pintar({ arriba: true }); },
-  poner(id) { const antes = copia(); for (const x of tienen(id, V.ge)) if (V.elegir >= hoyD()) S.dijo[x] = Date.now(); decidir(V.elegir, id, tienen(id, V.ge)); avisa(V.elegir, antes); guardar(); history.back(); },
+  poner(id) { const antes = copia(); decidir(V.elegir, id); avisa(V.elegir, antes); guardar(); history.back(); },
   trocar(d) { const antes = copia(), a = V.elegir, id = laSemana()[d]; const s = sobra(a); mover(a, d); if (a === clave(dia()) || s) decidir(a, id); avisa(a, antes); guardar(); history.back(); },
   listaSemana() {
     const antes = copia(), habia = cuantasFaltan();
@@ -469,9 +476,9 @@ const A = {
     for (const [d, id] of Object.entries(laSemana())) if (!planeado(d) && !sobra(d)) {
       S.diario[d] = id;
       S.pedidos = S.pedidos.filter((p) => p.plato !== id);
-      S.pedidos.push({ d, fuera: [] });
+      S.pedidos.push({ d, fuera: PLATOS[id].i.map((x) => x[0]).filter((x) => SECO.includes(x) && hayEnCasa(x, d)) });
     }
-    guardar(); V.barra = { txt: t().agregadas(Math.max(0, cuantasFaltan() - habia)), antes }; A.tab('lista');
+    guardar(); V.barra = { pasos: 0, txt: t().agregadas(Math.max(0, cuantasFaltan() - habia)), antes }; A.tab('lista');
   },
   compra(v) {
     const x = laLista().find((y) => y.clave === v);
@@ -485,7 +492,8 @@ const A = {
   },
   seAcabo(v) { delete S.despensa[v]; delete S.suyosHay[v]; V.hay = true; guardar(); pintar(); },
   faltaba(v) { delete S.dijo[v]; for (const p of S.pedidos) p.fuera = p.fuera.filter((x) => x !== v); guardar(); pintar(); },
-  limpiar() { V.barra = { txt: t().quitado, antes: copia() }; S.otros = S.otros.filter((x) => !x.ok); for (const y of [...Object.values(S.despensa), ...Object.values(S.suyosHay)]) y.visto = false; guardar(); pintar(); },
+  quitaOtro(k) { const antes = copia(), [o] = S.otros.splice(Number(k), 1); V.barra = { pasos: 0, txt: t().quitaste(o.txt), antes }; guardar(); pintar(); },
+  limpiar() { V.barra = { pasos: 0, txt: t().quitado, antes: copia() }; S.otros = S.otros.filter((x) => !x.ok); for (const y of [...Object.values(S.despensa), ...Object.values(S.suyosHay)]) y.visto = false; guardar(); pintar(); },
   mandar() {
     const l = laLista().filter((x) => !x.ok && !x.fuera), linea = (x) => `- ${renglon(x).filter(Boolean).join(': ')}`;
     whatsapp([`*${t().paraMandar}*`, ...['m', 'c', 't'].flatMap((g) => { const k = delPuesto(l, g); return k.length ? ['', `*${t().donde[g]}*`, ...k.map(linea)] : []; }), ...(l.some((x) => !x.id && !x.ing) ? ['', ...l.filter((x) => !x.id && !x.ing).map(linea)] : [])].join('\n'));
@@ -499,7 +507,7 @@ app.addEventListener('click', (e) => {
   if (Date.now() - nuevo < 350) return;
   const b = e.target.closest('[data-a]');
   if (b && b.tagName !== 'FORM' && !e.target.closest('a')) {
-    if (!QUEDA.includes(b.dataset.a)) V.barra = null;
+    if (V.barra && (!QUEDA.includes(b.dataset.a) || b.dataset.a !== 'deshacer' && ++V.barra.pasos > 1)) V.barra = null; // dura un cambio de pantalla
     A[b.dataset.a](b.dataset.v);
   }
 });
@@ -515,7 +523,7 @@ app.addEventListener('submit', (e) => {
   }
   for (const y of partir(x)) {
     const c = leerCosa(y), esta = !c.q && laLista().find((z) => !z.ok && !z.fuera && !(z.otro >= 0) && (c.id ? (z.id || z.ing) === c.id : z.txt && igual(z.txt) === igual(y)));
-    if (esta) { V.barra = { txt: t().yaVa(y) }; continue; }
+    if (esta) { V.barra = { pasos: 0, txt: t().yaVa(y) }; continue; }
     const ya = S.otros.find((z) => igual(z.txt) === igual(y)); if (ya) ya.ok = false; else S.otros.push({ txt: y }); }
   guardar();
   c.value = ''; c.focus(); pintar();
