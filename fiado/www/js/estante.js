@@ -2,7 +2,7 @@
 import { raiz } from './vale.js';
 import { sinNum, may } from './papel.js';
 import { PRODUCTO, norm } from './parse.js';
-const MEDIOS = /^(media|medio|half)\b/i;
+export const MEDIOS = /^(media|medio|half)\b/i;
 export const solo = n => n.replace(/^(?:un|una|a|an|1)\s+/i, '');
 // "chiles" es chile, "jabones" es jabón; lo que se conoce manda sobre la regla
 const singular = w => { const k = norm(w), a = w.slice(0, -1), b = w.slice(0, -2); if (!/^\p{L}{4,}$/u.test(w) || !/[aeiouáéíóú]s$/i.test(w) || /^(tres|arroz|seis|lunes|glass)$/i.test(w)) return w; if (!/es$/i.test(w)) return a; if (PRODUCTO.has(k.slice(0, -1))) return a; if (PRODUCTO.has(k.slice(0, -2))) return b; return /ces$/i.test(w) && !/(?:dul|on|en)ces$/i.test(w) ? w.slice(0, -3) + 'z' : /[aeiou][rlndj]es$/i.test(k) ? b : a; };
@@ -33,23 +33,28 @@ export function alEs(x) {
   for (const l of ['en', 'ko']) { const i = INICIO[l].findIndex(s => llaveDe(s) === (x.p || llaveDe(x.n)) || raiz(s) === raiz(uno(x.n.replace(/^\d+ |\s*\d+개$/g, '')))); if (i >= 0) return { ...x, n: x.q > 1 ? `${x.q} ${varios(INICIO.es[i], 'es')}` : INICIO.es[i] }; }
   return x;
 }
+// "pastillas D1210": el número es de la pieza, no una cantidad
+const sinCod = s => s.replace(/(?<![\p{L}\d])(?=[\p{L}\d-]*\d)(?=[\p{L}\d-]*\p{L})(?!q\d)[\p{L}\d-]{3,}/giu, 'x');
 export function surtido(db, cid, n = 8) {
   const F = new Map(), V = new Map(), pon = (nom, u, q, m, p) => {
-    const medio = MEDIOS.test(nom), k = medio ? 'm ' + raiz(nom) : llaveDe(p || nom); if (!k || !u || nom.length > 40) return;
+    const medio = MEDIOS.test(nom), k = medio ? 'm ' + raiz(nom) : llaveDe(p || nom); if (!k || !u || nom.length > 60) return;
     const x = F.get(k) || { k, v: 0, mio: 0 }; x.v += m.cid === cid ? 12 : 1; if (m.cid === cid) x.mio++;
     if (!x.n || q === 1 || !x.firme) { x.n = q === 1 || medio ? solo(nom) : uno(sinNum(nom)); x.n = x.n[0].toLowerCase() + x.n.slice(1); x.firme ||= q === 1; }
     Object.assign(x, { u, p: medio ? k : p || k, t: m.t }); F.delete(k); F.set(k, x);
   };
   for (const m of db.movs.slice(-2000)) {
     if (m.anulado || m.inicial || m.tipo !== 'fio') continue;
-    if (m.items) for (const x of m.items) if (x.valor || x.solo) { const k = llaveDe(x.n), y = F.get(k); if (y) { y.v += m.cid === cid ? 12 : 1; if (m.cid === cid) y.mio++; } else V.set(k, { k, p: k, n: uno(x.n), u: 0, v: .4, mio: 0, t: m.t }); } else x.q > 0 && Number.isInteger(x.q) ? pon(x.n, x.u || Math.round(x.c / x.q), x.q, m, x.p) : pon(x.n, x.c, 1, m);
+    if (m.items) for (const x of m.items) if (x.valor || x.solo) { const k = llaveDe(x.n), y = F.get(k); if (y) { y.v += m.cid === cid ? 12 : 1; if (m.cid === cid) y.mio++; } else V.set(k, { k, p: k, n: x.q > 1 ? uno(sinNum(x.n)) : solo(x.n), u: 0, v: .4, mio: 0, t: m.t }); } else x.q > 0 && Number.isInteger(x.q) ? pon(x.n, x.u || Math.round(x.c / x.q), x.q, m, x.p) : pon(x.n, x.c, 1, m);
     // Un monto con una sola cosa anotada; si se puso con "Solo el monto" no se sabe cuántas eran
-    else if (m.nota && !m.suelto && !/[\d,]|\s(y|and)\s/.test(m.nota) && sinNum(m.nota).toLowerCase() === solo(m.nota).toLowerCase()) pon(m.nota, m.c, 1, m);
+    else if (m.nota && !m.suelto && !/[\d,]|\s(y|and)\s/.test(sinCod(m.nota)) && sinNum(m.nota).toLowerCase() === solo(m.nota).toLowerCase()) pon(m.nota, m.c, 1, m);
   }
-  for (const [k, x] of Object.entries(db.precios || {})) { const y = F.get(k); if (y) { if (x.t > y.t) y.u = x.u; } else F.set(k, { k, p: k, n: x.n, u: x.u, v: .5, mio: 0, t: x.t }); }
+  for (const [k0, x] of Object.entries(db.precios || {})) { const k = MEDIOS.test(x.n) ? 'm ' + raiz(solo(x.n)) : k0; const y = F.get(k); if (y) { if (x.t > y.t) y.u = x.u; } else F.set(k, { k, p: k, n: x.n, u: x.u, v: .5, mio: 0, t: x.t }); }
   for (const [k, x] of V) if (!F.has(k)) F.set(k, x); // "15 de frijol": se sabe que lo vende, no a cómo
+  const O = db.ocultas || {}, fuera = k => k in O; for (const [k, x] of F) if (fuera(k) && !(x.t > O[k])) F.delete(k);
   const L = [...F.values()].sort((a, b) => b.v - a.v || b.t - a.t).slice(0, n);
-  const min = n > 20 ? n : n > 8 ? 8 : 6; if (L.length < min) for (const [i, s] of (INICIO[db.idioma] || INICIO.es).entries()) { const k = llaveDe(s); if (L.length < min && !['es', 'en', 'ko'].some(l => F.has(llaveDe(INICIO[l][i])))) L.push({ k, p: k, n: s, u: 0, v: 0, mio: 0 }); }
+  // Quien ya apuntó varias cosas suyas y ninguna de estas no vende abarrotes
+  const deCasa = INICIO.es.some((_, i) => ['es', 'en', 'ko'].some(l => F.get(llaveDe(INICIO[l][i]))?.v >= 1)), otraT = [...F.values()].filter(x => x.v >= 1).length > 3 && !deCasa;
+  const min = n > 20 ? n : otraT ? 0 : n > 8 ? 8 : 6; if (L.length < min) for (const [i, s] of (INICIO[db.idioma] || INICIO.es).entries()) { const k = llaveDe(s); if (L.length < min && !fuera(k) && !['es', 'en', 'ko'].some(l => F.has(llaveDe(INICIO[l][i])))) L.push({ k, p: k, n: s, u: 0, v: 0, mio: 0 }); }
   return L;
 }
 export const nombreE = x => may(x.n);

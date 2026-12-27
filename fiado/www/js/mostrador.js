@@ -251,7 +251,20 @@ function coreano(s, texto, clientes, memoria, X, hoy) {
 }
 
 // El reconocedor da varias versiones: gana la que mejor se entiende; si las demás dicen otra cosa, se pide revisar.
+// "pastillas D1210", "bujías BKR5E": el código de la pieza viaja tapado para que nadie lo parta ni lo cuente
+const COD = /(?<![\p{L}\d.,-])(?!q\d)(?=[\p{L}\d/-]*\d)(?=[\p{L}\d/-]*\p{L})(?:(?=[A-Z\d/-]*[A-Z])[A-Z\d][A-Z\d/-]{2,}|[a-z]{1,2}-?\d{3,}[a-z]?)(?![\p{L}\d]|[.,]\d)/gu;
+const letra = i => 'zq' + String.fromCharCode(97 + i) + 'x';
 export function oirTodo(V, clientes, idioma, memoria, hoy) {
+  const C = [], M = V.map(v => v.replace(COD, c => /^Q\d|^\d+(?:X|KG|LB|ML|L|G|OZ|C\/U)$/.test(c) || clientes.some(y => y.nombre.includes(c)) ? c : letra(C.push(c) - 1)));
+  if (!C.length) return oirTodo0(V, clientes, idioma, memoria, hoy);
+  const pon = s => s.replace(/zq([a-z])x/gi, (_, l) => C[l.toLowerCase().charCodeAt(0) - 97] ?? _), x = oirTodo0(M, clientes, idioma, memoria, hoy);
+  const abre = o => { for (const k in o) if (typeof o[k] === 'string') o[k] = pon(o[k]); return o; }; abre(x); for (const r of x.R || []) { abre(r); r.items = r.items?.map(y => abre({ ...y })); } return x;
+}
+// "filtro 125 aceite 90": son dos cosas con su precio, no una sola de 90
+const UNI2 = /^(?:de|del|en|a|al|por|x|con|para|y|e|o|cada|libras?|onzas?|litros?|gramos?|metros?|pulgadas?|varas?|yardas?|galon(?:es)?|cajas?|bolsas?|unidades|docenas?|quetzales|varas|pesos|centavos|horas?|dias?|días?|hojas|capsulas|cápsulas|tabletas|pastillas|mililitros|kilos?|menos|mas|más|debe|queda|pagó|pago|dio|son|es|era|abon[oó])$/i;
+const dosCosas = s => s.replace(/(\p{L}{4,})\s+(\d+(?:[.,]\d{1,2})?)\s+(\p{L}{4,})(?=(?:\s+\p{L}+){0,3}\s+q?\d+(?:[.,]\d+)?\s*$)/giu, (t0, a, q, b, i) => !i || +q.replace(',', '.') < 5 || UNI2.test(a) || UNI2.test(b) || /^(?:talla|numero|número|modelo|calibre|tamaño|canal|ruta|serie)$/i.test(a) || NOMBRES.has(norm(a)) || NOMBRES.has(norm(b)) || /(?:es|os|as)$/i.test(b) ? t0 : `${a} ${q}, ${b}`);
+function oirTodo0(V, clientes, idioma, memoria, hoy) {
+  if (idioma === 'es') V = V.map(dosCosas);
   const L = V.map((v, i) => { const x = atender(v, clientes, idioma, memoria, hoy); return { x, p: x.que === 'apunte' ? x.R.reduce((a, r) => a + (r.cliente ? 3 : r.opciones.length ? 2 : r.nombre ? 1 : 0) + (r.centavos || r.todo || r.mismo ? 3 : 0) - (r.duda ? 2 : 0), 0) / x.R.length - i * .1 : (i ? 1 : 7) }; });
   const b = L.reduce((a, y) => y.p > a.p ? y : a).x; if (b.que !== 'apunte') return b;
   const k = R => R.map(r => [r.cliente?.id || norm(r.nombre), r.tipo, r.centavos].join()).join(';'), claras = L.filter(y => y.x.que === 'apunte' && y.x.R.every(r => (r.cliente || r.nombre) && (r.centavos || r.todo)));

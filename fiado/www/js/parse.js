@@ -224,7 +224,10 @@ function largoNombre(z, clientes) {
   else { if (corta(K[i])) return Math.max(mejorN, i ? 0 : 0); i++; }
   if (K[i] === 'del' && K[i + 1] && !corta(K[i + 1]) && i) i += 2;
   const par = pariente(K, i, corta); if (par > i) return Math.max(mejorN, par);
-  for (let v = 0; v < 2; v++) {
+  let dosN = false;
+  // "Rosa Elena Pérez", "Juan Carlos Fernández López"
+  if (i && otroN(K[i]) && otroN(K[i - 1]) && (APELLIDO.has(K[i + 1]) || casiApellido(K[i + 1]) || K[i + 1] === undefined || /^\p{Lu}/u.test(z[i].o))) { i++; dosN = true; }
+  for (let v = 0; v < 3; v++) {
     if (APELLIDO.has(K[i]) || casiApellido(K[i])) i++;
     // "María de los Ángeles Hernández", "Carmen de la Cruz", "Marta de la esquina"
     else if (K[i] === 'de' && ['la', 'las', 'los', 'el'].includes(K[i + 1]) && DELOS.test(K[i + 2] || '')) i += 3;
@@ -232,7 +235,7 @@ function largoNombre(z, clientes) {
     else if (K[i] === 'de' && APELLIDO.has(K[i + 1])) i += 2;
     else if (apodo(K, i)) { i = apodo(K, i); break; }
     // Apellido raro: viene con mayúscula y lo que sigue no
-    else if (z[i] && !corta(K[i]) && !RELLENO.has(K[i]) && /^\p{Lu}/u.test(z[i].o) && (z[i + 1] ? !/^\p{Lu}/u.test(z[i + 1].o) : v === 0) && i === (TITULO.has(K[0]) ? 2 : 1)) i++;
+    else if (z[i] && !corta(K[i]) && !RELLENO.has(K[i]) && /^\p{Lu}/u.test(z[i].o) && (z[i + 1] ? !/^\p{Lu}/u.test(z[i + 1].o) : v === 0) && i === (TITULO.has(K[0]) ? 2 : 1) + dosN) i++;
     else break;
   }
   return Math.max(mejorN, Math.min(i, K.length));
