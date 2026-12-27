@@ -31,7 +31,7 @@ export function son(n, { v = 1, tono = 0, varia = 0.05, espera = 0 } = {}) {
 }
 
 const ESCALA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
-export const nota = (i, v = 0.7) => son('nota', { tono: ESCALA[Math.min(i, ESCALA.length - 1)] - 5, varia: 0, v });
+export const nota = (i, v = 0.7) => son('nota', { tono: ESCALA[Math.max(0, Math.min(i, ESCALA.length - 1))] - 5, varia: 0, v });
 
 export async function tocar(n, forzar) {
   if (quiere === n && !forzar) return; quiere = n; for (const k of Object.keys(cargados)) if (k !== n && !['mapa1', 'victoria', 'arbol1', 'arbol2'].includes(k)) delete cargados[k];

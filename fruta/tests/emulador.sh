@@ -58,6 +58,9 @@ naranja portada; sleep 14; for q in $(seq 10); do foto intro; [ "$(stat -c %s pr
 adb shell dumpsys gfxinfo $A reset >/dev/null || true
 for v in 1 2 3 4 5 6; do toca 80 70; sleep 1; toca 80 70; sleep 1; done; foto juega
 adb shell dumpsys gfxinfo $A | grep -E "Total frames|Janky|percentile" | tee pruebas-android/cuadros.txt || true
+# Qué cuadros tardaron y, si hubo congelón, en qué estaba cada hilo.
+adb logcat -d | grep -o "CUADRO.*" | cut -c1-150 | tail -40 || true
+if adb logcat -d -b events | grep am_anr | grep -q $A; then adb root >/dev/null 2>&1 || true; sleep 3; adb shell 'cat $(ls -t /data/anr/* | head -1)' | grep -A 22 -E '^"(main|RenderThread|GPU|Chrome_InProcGp|CrGpuMain|Chrome_InProcRe)' | cut -c1-170 | head -130 || true; fi
 # (también en Android 11, con un WebView de 2020) Un juego quieto también deja la aplicación "abierta": lo dibujado tiene que cambiar.
 adb shell dumpsys webviewupdate | grep -i "current webview" || true
 [ "$(md5sum pruebas-android/portada.png pruebas-android/intro.png pruebas-android/arbol.png pruebas-android/juega.png | cut -d' ' -f1 | sort -u | wc -l)" = 4 ] || { echo "PANTALLA QUIETA"; adb logcat -d | grep -iE "chromium|capacitor" | tail -40; exit 1; }

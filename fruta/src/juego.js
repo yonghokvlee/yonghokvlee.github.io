@@ -39,6 +39,7 @@ export class Juego {
     this.cerrar();
     const m = (this.m = mundo || hecha || crearMundo(nivel, G.animal || 'coati')); this.corrida = corrida;
     if (m.cor && !corrida && !mundo) { const f = G.fallos?.[0] === id ? G.fallos[1] : 0; m.cor = m.corTope = Math.min(6, m.cor + Math.max(0, f - 1)); } // quien pierde dos veces el mismo árbol recibe un corazón más, y otro, sin decirlo
+    if (nivel.tipo === 'arbol' && !corrida) { const p = nivelDe(`r${nivel.region}m`)?.puertas.find((q) => q.destino === id); if (p) G.mapaX[nivel.region] = p.x - 60; } // al salir a medias se vuelve a la puerta de este árbol
     if (nivel.tipo === 'mapa') { G.mapa = nivel.region; const x = G.mapaX[nivel.region]; if (!mundo && x) { m.j.x = x; m.j.y = (alturaEn(m.sup[0], x) ?? -440) - 60; } m.total = 0; for (const c of m.colg) if (c.dorada && G.doradas[id + c.i]) { c.tomado = true; c.sinBrote = true; } }
     if (medio) revelar(m, medio);
     if (nivel.tipo === 'fuga') m.total = 0;
@@ -291,7 +292,7 @@ export class Juego {
     const e = this.escena, m = this.m, j = m.j, f = v.fruta, col = JUGO[f];
     son('mordida', { v: 0.55, espera: 0.09 }); nota(v.combo - 1, 0.75);
     e.estallido('gota', v.x, v.y, 12, 380, { color: col, g: 1100, d: 0.6, e0: 1.1 });
-    if (v.pts && (!(m.frenesi > 0) || v.dorada)) e.letrero(v.justo && !v.c.dorada ? `${L.zas} ×2 +${v.pts}` : `+${v.pts}`, v.x + 40, v.y - 10, { tam: 24 + Math.min(v.combo, 10) * 2, color: v.justo ? 0xffe14d : 0xffffff });
+    if (v.pts && !(m.terminado && m.nivel.pedido) && (!(m.frenesi > 0) || v.dorada)) e.letrero(v.justo && !v.c.dorada ? `${L.zas} ×2 +${v.pts}` : `+${v.pts}`, v.x + 40, v.y - 10, { tam: 24 + Math.min(v.combo, 10) * 2, color: v.justo ? 0xffe14d : 0xffffff });
     if (v.c.dorada) { son('hoja', { v: 0.8 }); e.estallido('estrella', v.x, v.y, 24, 480, { color: 0xffe14d, d: 0.9, roce: 1.4 }); if (m.nivel.tipo === 'mapa') { G.doradas[m.nivel.id + v.c.i] = 1; guardar(); } this.ui.dorada(m.doradas, v); if (m.nivel.tipo === 'mapa' && m.colg.every((c) => !c.dorada || c.tomado)) setTimeout(() => this.escena === e && this.vig.dar(5), 900); }
     const dur = { limon: 1.25, coco: 0.9, mango: 1.3 }[f] || 0.8; e.reaccionar(f, dur);
     if (m.frenesi > 0) { e.reaccionar('fiesta', 9); this.ui.salta(); return; }

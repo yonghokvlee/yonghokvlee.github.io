@@ -260,6 +260,7 @@ export class Escena {
       const k = u < 0.18 ? 0.4 + (u / 0.18) * 0.85 : u < 0.3 ? 1.25 - ((u - 0.18) / 0.12) * 0.25 : 1; o.t.scale.set(k * o.s0); o.t.rotation = o.rot * (1 - u); o.t.y = o.y - u * 46; { // ni detrás del marcador ni encima del vaso de jugo
         const e = this.esc * this.cam.z, H = this.app.screen.height, W = this.app.screen.width, m2 = o.t.height / 2; o.t.y = Math.max(o.t.y, this.cam.y + (128 - H / 2) / e + m2);
         if (m.jugo >= 1 && !(m.frenesi > 0) && !m.ultima) { const X = W / 2 + (o.t.x + o.t.width / 2 - this.cam.x) * e, a = this.cam.y + (H * 0.29 - 110) / e; if (X > W - 112 && o.t.y + m2 > a && o.t.y < a + 110 / e) o.t.y = a - m2; }
+        if (m.ultima > 0 || m.terminado) { const X = W / 2 + (o.t.x + o.t.width / 2 - this.cam.x) * e, a = this.cam.y + (178 - H / 2) / e; if (X > W - 104) o.t.y = Math.max(o.t.y, a + m2); } // debajo del reloj del tiempo extra
       } { const lado = this.vw / this.cam.z / 2 - o.t.width / 2 - 14; if (lado > 0) o.t.x = Math.max(this.cam.x - lado, Math.min(this.cam.x + lado, o.t.x)); } // la cámara se mueve: que no se corte
       { const j = m.j; if (Math.abs(o.t.x - j.x) < o.t.width / 2 + 34 && Math.abs(o.t.y - j.y + 55) < o.t.height / 2 + 62) o.t.y = j.y - 128 - o.t.height / 2; } // ni encima de la cara
       o.t.alpha = Math.min(1, (1 - u) * 4);
@@ -323,9 +324,9 @@ export class Escena {
     this.mira = null;
     const g = this.guia, m = this.m, j = m.j; g.clear();
     if (j.estado !== 'colgado' || this.sinGuia || m.frenesi > 0) return;
-    const largo = this.op.guiaLarga, { p, c, justo } = apuntar(m, entrada || { x: 0 }, largo ? 30 : 16), color = justo ? 0xffe14d : 0xffffff;
+    const largo = this.op.guiaLarga, { p, c, justo } = apuntar(m, entrada || { x: 0 }, largo ? 30 : 16), color = justo && (c || m.nivel.region > 1) ? 0xffe14d : 0xffffff;
     for (let i = 0; i < p.length; i += 4) g.circle(p[i], p[i + 1], (justo ? 8.5 : 6.5) - (i / p.length) * 3).fill({ color, alpha: 0.95 - (i / p.length) * 0.35 }).stroke({ width: 3, color: 0x4a2618, alpha: 0.7 });
-    this.miraC = c; this.mira = [p[p.length - 2], p[p.length - 1]];
+    this.miraC = c; this.mira = p.length > 1 ? [p[p.length - 2], p[p.length - 1]] : null; // pegado a una caja no hay camino que mirar
     // Aro sobre la fruta a la que se llega
     if (c && c.clase === 'fruta' && justo) { const r = 40 + Math.sin(this.t * 9) * 4; g.circle(c.x, c.y, r).stroke({ width: 9, color: 0x4a2618, alpha: 0.5 }).circle(c.x, c.y, r).stroke({ width: 5, color }); }
   }

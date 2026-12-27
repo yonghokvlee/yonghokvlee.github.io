@@ -9,7 +9,8 @@ import { Control } from './control.js';
 import { Juego } from './juego.js';
 import { UI, prepararCabezas } from './ui.js';
 import { abrir, G, guardar } from './guardar.js';
-import { hecho } from './progreso.js';
+import { hecho, siguiente } from './progreso.js';
+import { nivelDe } from './niveles/indice.js';
 import { L, ponerIdioma, idiomaInicial, NOMBRE } from './textos.js';
 import { despertar, tocar, volumen, callar } from './sonido.js';
 
@@ -25,7 +26,7 @@ document.querySelector('#lienzo').append(app.canvas);
 // En un teléfono lento se dibuja con menos puntos antes que perder fluidez: si dos segundos seguidos van a menos de 40 cuadros, baja un escalón.
 // Si ni así alcanza (menos de 20 cuadros), baja también de un punto por punto.
 let lentos = 0, muy = 0, vistos = 0, salto = false; const nitidez = (r) => { app.renderer.resolution = r; app.resize(); };
-app.ticker.add((t) => { if (document.hidden || t.elapsedMS > 900) { lentos = muy = vistos = 0; return; } vistos += t.elapsedMS; if (t.elapsedMS > 25 || salto) lentos += t.elapsedMS; if (t.elapsedMS > 50 || salto) muy += t.elapsedMS;
+app.ticker.add((t) => { if (t.elapsedMS > 700) console.info(`CUADRO ${Math.round(t.elapsedMS)} ms r=${app.renderer.resolution} ${juego.m?.nivel.id} t=${juego.m?.t.toFixed(1)} fr=${juego.m?.frenesi > 0} fin=${juego.fin} tx=${juego.escena?.textos?.length} dib=${salto}`); if (document.hidden || t.elapsedMS > 900) { lentos = muy = vistos = 0; return; } vistos += t.elapsedMS; if (t.elapsedMS > 25 || salto) lentos += t.elapsedMS; if (t.elapsedMS > 50 || salto) muy += t.elapsedMS;
   if (vistos > 2000) { const r = app.renderer.resolution, piso = muy > vistos * 0.6 ? 0.7 : 1; if (piso < 1) document.body.classList.add('lento'); if (lentos > vistos * 0.75 && r > piso) nitidez(Math.max(piso, r - 0.35)); lentos = muy = vistos = 0; } });
 // La tarjeta gráfica puede ir más despacio que el juego: sin freno, los cuadros se amontonan y el teléfono deja de responder.
 // Con dos cuadros sin terminar se salta el dibujo (el juego sigue corriendo) hasta que se desocupe.
@@ -54,7 +55,8 @@ ui.alJugar = () => {
   // Si la aplicación se cerró a medio árbol, «Seguir» vuelve a ese árbol y lo dice.
   const medio = G.medio;
   if (G.animal && medio?.id && !medio.mapa) return ui.telon(async () => { cambiar(null); await juego.abrir(medio.id); if (!medio.f) ui.nota(L.x.medio, true); });
-  if (G.animal) return ui.telon(async () => { cambiar(null); await juego.abrir(G.niveles.r1a1?.hecho ? `r${G.mapa || 1}m` : 'r1a1'); if (G.recado && G.mapa == G.recado[1]) ui.alLlegar(juego, G.recado, true); });
+  // Quien vuelve otro día amanece a unos pasos del árbol que le toca, no donde se quedó parado.
+  if (G.animal) return ui.telon(async () => { cambiar(null); { const z = G.mapa || 1, s = siguiente(`r${z}a0`), p = s && nivelDe(`r${z}m`)?.puertas.find((q) => q.destino === s); if (p) G.mapaX[z] = p.x - 170; } await juego.abrir(G.niveles.r1a1?.hecho ? `r${G.mapa || 1}m` : 'r1a1'); if (G.recado && G.mapa == G.recado[1]) ui.alLlegar(juego, G.recado, true); });
   ui.telon(async () => { let ido = false; const sigue = () => { if (ido) return; if (ui.enTelon) return setTimeout(sigue, 200); ido = true; ui.telon(elegir); }; const e = await Intro.abrir(app, sigue); cambiar(e); ui.poner('<button style="position:absolute;inset:0;width:100%" aria-label="Seguir"></button>').addEventListener('click', () => { if (e.t < 0.3) return; if (e.t < 2.6) e.t = 2.6; else if (e.t > 3) sigue(); /* un toque pasa a la escena que sigue, no se salta el cuento entero */ }); });
 };
 // Botón de atrás del teléfono: cierra lo que esté abierto o pone pausa; desde la portada, sale.

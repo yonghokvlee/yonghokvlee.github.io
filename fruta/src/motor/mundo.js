@@ -270,7 +270,7 @@ export function apuntar(m, entrada, n = 30, dt = 0.028) {
     p = []; let x = hx, y = hy, vy = s.vy;
     for (let i = 0; i < n; i++) { const t = i * dt; vy = Math.min(vy + F.g * (t < s.rayo ? 0.12 : 1) * dt, F.caidaMax); x += s.vx * dt; y += vy * dt; p.push(x, y); }
   } else p = trayecto(m, hx, hy, s.vx, s.vy, s.flota, n, dt);
-  const caja = (x, y) => m.nivel.objetivo !== 'cajas' && m.bloques.some((b) => !b.roto && x > b.x - 14 && x < b.x + b.w + 14 && y > b.y && y < b.y + b.h + 30); // los puntos no atraviesan una caja
+  const caja = (x, y) => m.nivel.objetivo !== 'cajas' && !(m.nivel.region === 1 && m.nivel.pedido) && m.bloques.some((b) => !b.roto && x > b.x - 14 && x < b.x + b.w + 14 && y > b.y && y < b.y + b.h + 30); // los puntos no atraviesan una caja
   for (let i = 0; i < p.length; i += 2) if (caja(p[i], p[i + 1])) return { p: p.slice(0, i), c: null, justo: s.justo }; else for (const c of m.colg) {
     if (c === m.j.colg || c.fuera || c.suelta || c.sinBrote || (c.clase === 'fruta' && !libre(m, c)) || (c.tomado && (i < 2 || p[i + 1] < p[i - 1]))) continue;
     if (Math.hypot(p[i] - c.x, p[i + 1] - c.y) < (c.clase === 'verdura' ? 34 : c.tomado ? r * 0.8 : r)) return { p: p.slice(0, i + 2), c, justo: s.justo };

@@ -165,6 +165,7 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .pieMesa .b { pointer-events: auto; } .pieMesa .fila { display: flex; gap: 12px; justify-content: center; }
 .pieMesa p { margin: 0; padding: 5px 16px 7px; background: rgba(58, 28, 18, .72); color: var(--crema); border-radius: 16px 18px 15px 19px; font-size: 17px; }
 
+@media (orientation: portrait) { .pieMesa p { position: fixed; top: calc(var(--st) + 12px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 96vw; font-size: min(17px, 4.1vw); padding: 4px 12px 6px; text-align: center; } } /* arriba: abajo tapaba la cara del animal */
 .pieMesa p b { color: var(--sol); margin-left: 4px; }
 @media (orientation: landscape) { .pieMesa { left: 60%; bottom: 26vh; } }
 
@@ -224,7 +225,7 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 #mudo { padding: 0; width: 48px; display: grid; place-items: center; background: rgba(58, 28, 18, .72); color: #fff4dc; } #mudo svg { width: 24px; height: 24px; }
 .rumores { overscroll-behavior: contain; -webkit-mask: linear-gradient(#000 calc(100% - 26px), transparent); mask: linear-gradient(#000 calc(100% - 26px), transparent); padding-bottom: 20px; } .mes span:not(.hoy):not(.si) { opacity: .55; }
 .idiomas button { white-space: nowrap; } @media (max-width: 350px) { .idiomas { gap: 6px; } .idiomas button { padding-left: 10px; padding-right: 10px; } }
-.flecha.toca { pointer-events: auto; } .gorros button.no img { filter: brightness(0) opacity(.22); width: 76%; } .islas button.no { opacity: .6; } .islas button.no em { filter: brightness(.25) saturate(.4); }
+.flecha.toca { pointer-events: auto; } .flecha i { position: absolute; left: 50%; bottom: 100%; margin-bottom: 7px; transform: translateX(-62%); translate: var(--lado, 0) 0; white-space: nowrap; font-style: normal; font-size: 16px; line-height: 1; padding: 5px 9px 6px; border-radius: 12px; border: 3px solid var(--tinta); background: #fff4dc; color: var(--tinta); } .gorros button.no img { filter: brightness(0) opacity(.22); width: 76%; } .islas button.no { opacity: .6; } .islas button.no em { filter: brightness(.25) saturate(.4); }
 .islas { max-height: calc(100vh - 262px); }
 .guia.baja { top: auto; bottom: calc(var(--sb) + 4vh); } .hoyr.no { animation: no .35s; }
 #telon::after { content: ''; position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; border: 7px solid rgba(255, 244, 220, .25); border-top-color: var(--mango, #ff9a2e); opacity: 0; } #telon.lento::after { opacity: 1; animation: gira .8s linear infinite; } @keyframes gira { to { transform: rotate(1turn); } }
