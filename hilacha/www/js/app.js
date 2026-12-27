@@ -789,7 +789,8 @@ function pintarHud() {
 function salir() { S.roce(0, 0); if (J && !J.loca && !J.fin && J.hecho) { J.logro = 1; J.mejorCadena = Math.max(J.mejorCadena, J.meta); ganar(); } const y = J?.mapaY; pintarInicio(); if (y !== undefined) { abrirMapa(); hoja.scrollTop = y; } }
 /** Los avisos van sobre la prenda, nunca sobre los hilos ni la meta. Se quitan con un toque. */
 function avisar(s, ms = 0) {
-  quitarAviso(); avisoDe = performance.now(); capa.insertAdjacentHTML('beforeend', `<div class="aviso" style="bottom:${J && !J.fin ? H - mesaY() + 34 : hMuelle}px"><span>${s}</span></div>`); avisoY = $('.aviso').getBoundingClientRect().top - ($('.aviso em') ? 20 : 0); sucio = true; if (ms) avisoT = setTimeout(quitarAviso, ms);
+  const repite = $('.aviso > span')?.innerHTML; quitarAviso(); avisoDe = performance.now(); capa.insertAdjacentHTML('beforeend', `<div class="aviso" style="bottom:${J && !J.fin ? H - mesaY() + 34 : hMuelle}px"><span>${s}</span></div>`); avisoY = $('.aviso').getBoundingClientRect().top - ($('.aviso em') ? 20 : 0); sucio = true; if (ms) avisoT = setTimeout(quitarAviso, ms);
+  if (repite === $('.aviso > span').innerHTML) $('.aviso > span').animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }, { transform: 'scale(1)' }], 320); // el mismo aviso otra vez: que se note que respondió
 }
 capa.addEventListener('pointerdown', (e) => { if (e.target.closest('.aviso') && !hoja) { e.preventDefault(); quitarAviso(); } });
 function quitarAviso() { clearTimeout(avisoT); $('.aviso')?.remove(); avisoY = null; sucio = true; }
