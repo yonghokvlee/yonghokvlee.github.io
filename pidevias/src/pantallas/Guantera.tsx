@@ -11,7 +11,8 @@ import { DIA, fuente, PASOS, PRACTICA, PRECIOS, rato, TELEFONOS, tx } from '../t
 import { Barra, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
 import { Calendario } from '../ui/Calendario.tsx';
 export type Parte = 'guantera' | 'multas' | 'choque' | 'fecha' | 'pasos' | 'milic';
-const plano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/** Sin tildes y como suena, para que "estasionar", "belocidad" o "sinturon" también encuentren. */
+const plano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().normalize('NFC').replace(/c(?=[ei])|z/g, 's').replace(/v/g, 'b').replace(/ll/g, 'y').replace(/qu(?=[ei])/g, 'k').replace(/c/g, 'k').replace(/g(?=[ei])/g, 'j').replace(/(^|[^ks])h/g, '$1');
 const Q = (n: number) => `Q${n.toLocaleString('en-US')}`;
 /** Fecha escrita con teclado de números; las barras se ponen solas. */
 function Fecha({ v, alGuardar, i, id }: { v: string | null; alGuardar: (iso: string | null) => void; i: Estado['idioma']; id: string }) {

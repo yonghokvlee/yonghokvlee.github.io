@@ -16,7 +16,7 @@ const Regla = ({ t, no, children }: { t: string[]; no?: boolean; children: React
     {children}
     <Circle cx="50" cy="35" r="22" fill="none" stroke={R} strokeWidth="5.5" />
     {no && <Line x1="34.5" y1="19.5" x2="65.5" y2="50.5" stroke={R} strokeWidth="5.5" />}
-    {t.map((x, i) => <Letra key={x} y={(t.length > 1 ? 72 : 78) + i * 11} t={x} s={x.length > 9 ? 7.6 : 9.6} />)}
+    {t.map((x, i) => <Letra key={x} y={(t.length > 1 ? 72 : 78) + i * 11} t={x} s={Math.min(9.6, 50 / (x.length * 0.645))} />)}
   </>
 );
 const Peligro = ({ children }: { children: React.ReactNode }) => (

@@ -88,6 +88,8 @@ export const vistas = (m: Memoria, h: HojaLista) => h.preguntas.filter((i) => m[
 export const tanda = (x: Item[]) => (x.length > 12 ? x.slice(0, Math.ceil(x.length / 2)) : x);
 /** Lo que toca de una hoja al seguirla: preguntas nuevas y, al final, las que hoy se fallaron y nunca llegaron a salir bien. */
 export const alSeguir = (m: Memoria, h: HojaLista, hoy: number) => [...tanda(h.preguntas.filter((x) => !m[x.id])), ...h.preguntas.filter((x) => m[x.id] && m[x.id].u === hoy && !seguidas(m[x.id])).slice(0, 5)];
+/** Cuántas quedan de una hoja, contando las falladas de hoy que vuelven. */
+export const faltanDe = (m: Memoria, h: HojaLista, hoy: number) => { const van = alSeguir(m, h, hoy), nuevas = h.preguntas.filter((x) => !m[x.id]).length; return nuevas + van.filter((x) => m[x.id]).length; };
 /** Cuántas salieron bien la última vez. */
 export const acertadas = (m: Memoria, lic: Licencia) => itemsDe(lic).filter((x) => m[x.id] && seguidas(m[x.id]) > 0).length;
 export const hecha = (m: Memoria, h: HojaLista) => vistas(m, h) === h.preguntas.length;

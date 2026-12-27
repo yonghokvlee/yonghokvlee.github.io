@@ -23,7 +23,7 @@ const Dos = ({ es, otro, t = 21, p = 'g', c }: { es: string; otro?: string; t?: 
 /** Una pregunta. En la vuelta se corrige al contestar; en el examen se marca y se sigue. */
 export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, corregida, otra, alDecir }: { /** preguntar con otras palabras */ otra?: boolean; /** ya se falló y la corrección ocupa lo de abajo: solo queda la pregunta */ corregida?: boolean; it: Item; vez: number; idioma: Idioma; w: number; h: number; prende: boolean; dicho: Dicho; examen?: boolean; alDecir: (d: Dicho, bien: boolean) => void }) {
   const r = useMemo(() => azar(semillaDe(it.id) + vez * 977), [it.id, vez]), listo = dicho !== null && !examen, ex = idioma === 'es' ? undefined : idioma;
-  const [aguja, setAguja] = useState(0);
+  const [aguja, setAguja] = useState(examen && it.f === 'velo' && typeof dicho === 'number' ? dicho : 0);
   const ops = useMemo(() => (it.f === 'texto' || (it.f === 'senal' && MANDA[it.senal]) ? revolver([0, 1, 2], r) : it.f === 'senal' ? tresSenales(it.senal, it.otras, r) : []), [it, r]);
   const escena = useMemo(() => (it.f === 'cruce' ? rotar(it.c.escena, vez === 0 ? 0 : vez % 4) : null), [it, vez]);
   const lado = Math.min(w, h - (ex ? 262 : 236));

@@ -137,7 +137,7 @@ export const OTRAS: Record<string, string> = {
   h6: 'La raya blanca con cortes entre dos carriles permite…',
   h7: 'Las plazas de parqueo pintadas de azul se reservan para…',
   h8: 'La función de la línea de detención es marcar…',
-  h9: '¿Constituye una falta dejar el carro sobre un paso peatonal?',
+  h9: '¿Constituye una falta dejar el vehículo sobre un paso peatonal?',
   h10: 'Se llama señalización horizontal a…',
   h11: 'El color usado para pasos peatonales y orillas de la calzada es…',
   t1: 'El tránsito se estudia a partir de cuatro factores, que son…',
