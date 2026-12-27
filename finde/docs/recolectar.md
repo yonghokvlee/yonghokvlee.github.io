@@ -27,6 +27,15 @@
 | Publinews, turismo | https://www.publinews.gt/turismo/ |
 | Tikal Futura | https://tikalfutura.com/ |
 | Pradera Vistares | https://centroscomercialespradera.com/vistares |
+| Pradera Xela, 행사 | https://centroscomercialespradera.com/xela/actividades-y-eventos/ |
+| Pradera Huehuetenango, 행사 | https://centroscomercialespradera.com/huehuetenango/actividades-y-eventos/ |
+| Pradera Chimaltenango, 행사 | https://centroscomercialespradera.com/chimaltenango/actividades-y-eventos/ |
+| Pradera Escuintla, 행사 | https://centroscomercialespradera.com/escuintla/actividades-y-eventos/ |
+| Pradera Chiquimula, 행사 | https://centroscomercialespradera.com/chiquimula/actividades-y-eventos/ |
+| Pradera Zacapa, 행사 | https://centroscomercialespradera.com/zacapa/actividades-y-eventos/ |
+| Pradera Puerto Barrios, 행사 | https://centroscomercialespradera.com/puerto-barrios/actividades-y-eventos/ |
+| 문화부 장소 목록(지방 공원, 수영장) | https://www.sicultura.gob.gt/ |
+| Living in Guatemala(지방 명소) | https://livinginguatemala.com/ |
 | Emisoras Unidas, tendencias | https://emisorasunidas.com/tendencias/ |
 | News in America, centros comerciales | https://newsinamerica.com/pdcc/ |
 | Sophos, 책 읽어 주기 | https://www.sophosenlinea.com/agenda-cultural/lista/ |
@@ -38,6 +47,14 @@
 웹 검색으로 새 장소도 찾습니다("actividades para niños" + 몰 이름 + 이번 달). 좋은 곳을 찾으면 이 표에 더합니다.
 
 보류 중인 실마리(2026-12-26): Pradera Concepción의 [Cookie Land](https://www.praderaconcepcion.com/tienda/cookie-land/)와 [Expreso Mágico](https://www.praderaconcepcion.com/tienda/expreso-magico/)(각각 Q35, 매일 10~20시). 무엇을 하는 곳인지 페이지에 설명이 없어 넣지 않았습니다. 설명이 생기면 넣습니다.
+
+## 수도권 밖
+
+- 도시를 더하려면 `src/elegir.ts`의 `DEPTOS`(고를 수 있는 도시)에, 장소만 있는 마을은 `SITIOS`에 좌표를 넣습니다. 지방 쇼핑몰은 `src/agenda.ts`의 `CENTROS`에 `depto: true`로 넣습니다.
+- 프라데라 행사표에는 연도가 없습니다. 요일이 올해와 맞는지 보고 넣습니다. 저장해 둔 옛 화면이 열릴 때가 있으니 달도 확인합니다.
+- 쇼핑몰 안이지만 지붕이 있는지 출처가 말하지 않으면 `techo: null`과 `enMall: true`를 씁니다.
+- `alerta`는 정부가 낸 안전 안내입니다(끝나는 날, 글, 그 지역 도시, 기사). 지금은 에스쿠인틀라, 이사발, 사카파의 계엄이고 2027-01-21까지입니다. 연장되거나 풀리면 바로 고칩니다. 다른 지역 사람에게는 추천하지 않습니다.
+- `foto`는 그 장소이거나 바로 그 활동일 때만 씁니다. `piscina`는 볼풀, `tobogan`은 실내 미끄럼틀 사진이라 수영장에 쓰지 않습니다. 대신 `icono`의 `piscina`와 `animales` 그림이 있습니다.
 
 ## 규칙
 
