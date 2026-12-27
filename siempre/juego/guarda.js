@@ -31,7 +31,7 @@ export function retrato(g, llevada, reto) {
   if (g.pi) s.pi = [g.pi.seca ? 1 : 0, red(g.w.agua), g.pi.hoyos.map(h => [red(h.x), red(h.y)])];
   s.pared = g.w.pared.map(l => [...l].map(red));
   s.rasga = g.rasga.map(r => [r.s, r.y]);
-  for (const k of ['total', 'tirado', 'extra', 'dados', 'roto', 'porque', 'perdio', 'fuera', 'fase', 'pagado', 'solo', 'pide', 'toco', 'sucio', 'viajo', 'colado', 'volvio', 'entero', 'perdidas'])
+  for (const k of ['total', 'tirado', 'extra', 'dados', 'roto', 'porque', 'perdio', 'fuera', 'fase', 'pagado', 'solo', 'pide', 'toco', 'sucio', 'viajo', 'colado', 'volvio', 'entero', 'perdidas', 'ata', 'emp', 'informo'])
     if (g[k]) s[k] = g[k]; // prettier-ignore
   return s;
 }

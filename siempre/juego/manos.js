@@ -75,6 +75,10 @@ export function mueve(g, px, py) {
   }
   return false;
 }
+// Dejó el dedo puesto desde antes: al torcer, cuenta desde ahora.
+export function sigueDedo(g, px, py) {
+  if (g.gi && !g.gi.dedo && !(g.gi.susto > 0)) baja(g, px, py);
+}
 export function sube(g) {
   if (g.gi) {
     if (g.gi.dedo?.t < 0.3 && !(g.gi.susto > 0)) g.gi.toque = 0.45; // con un toque tuerce un poquito sola
@@ -171,7 +175,7 @@ function torcer(g, dt) {
   // con solo dejar el dedo puesto también tuerce, despacio
   if (q.dedo) q.dedo.t += dt;
   if (q.toque > 0) q.toque -= dt;
-  if ((q.dedo?.rueda && q.dedo.vuelta < 0.6 && !(q.susto > 0)) || q.toque > 0) {
+  if ((q.dedo && !(q.susto > 0)) || q.toque > 0) {
     q.pide = Math.max(q.pide || 0, dt * 5.5);
     q.lado ||= 1;
   }
@@ -252,7 +256,7 @@ function vaciar(g, dt) {
   for (const h of q.hoyos) {
     h.t += dt;
     h.sale = lim(((h.y > PISO - 120 ? PISO - 16 : h.y) - g.w.agua) / 150, 0, 1); // un hoyo de abajo la vacía toda
-    if (h.sale > 0) v += 14 + 62 * h.sale;
+    if (h.sale > 0) v += 20 + 90 * h.sale;
   }
   q.corre = v;
   const fin = PISO - 56;
@@ -377,24 +381,6 @@ export function simular(g, dt) {
   vuelo(g, dt);
 }
 // ---- dibujo ----
-const flecha = (r, a0, a1, an, co) => {
-  x.strokeStyle = x.fillStyle = co;
-  x.lineWidth = an;
-  x.beginPath();
-  x.arc(0, 0, r, a0, a1);
-  x.stroke();
-  x.save();
-  x.translate(Math.cos(a1) * r, Math.sin(a1) * r);
-  x.rotate(a1 + Math.PI / 2);
-  x.beginPath();
-  x.moveTo(-3, -an * 1.5);
-  x.lineTo(an * 1.9, 0);
-  x.lineTo(-3, an * 1.5);
-  x.closePath();
-  x.lineJoin = 'round';
-  x.fill();
-  x.restore();
-};
 const punto = (px, py, r) => {
   x.fillStyle = '#fff';
   x.strokeStyle = '#2a1c3a';
@@ -538,11 +524,13 @@ export function guia(g, T, { L, letra, baj }) {
       x.stroke();
     }
     if (!q.dedo) {
-      const a = T * 5;
-      x.rotate(a);
-      flecha(46, -1.1, -0.2, 8, '#2a1c3a');
-      x.rotate(-a);
-      indice(0, -4 + 4 * Math.sin(T * 6));
+      // así se va llenando mientras el dedo está puesto
+      x.lineWidth = 12;
+      x.strokeStyle = '#4fd08a';
+      x.beginPath();
+      x.arc(0, 0, 46, -1.571 + 6.283 * q.a, -1.571 + 6.283 * Math.min(1, q.a + ((T * 0.5) % 1.2)));
+      x.stroke();
+      indice(0, -4 + 3 * Math.sin(T * 5));
     }
     x.restore();
     if (q.fuerza > 0.85) txt(L.lento, BX, 566, 32, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });

@@ -99,6 +99,7 @@ const L = {
     bache: '¡BACHE!',
     jala: ['Jale', 'para arriba'],
     mal: 'Esto no llegó bien:',
+    menos: '−1 invitado',
     rasgado: 'Se rasgó un poco',
     mitades: 'Si la bolsa truena, pierde la mitad',
     cierre: n => `Cerrar con ${n}`,
@@ -161,7 +162,7 @@ const L = {
     ultima: 'One more and it bursts!',
     relajo: 'WHAT A MESS!',
     aguante: 'Hold it there!',
-    hoy: "Today's bag",
+    hoy: "Today's bags",
     hoyCorto: 'Today',
     cuantas: 'How many things can you fit?',
     jugar: 'Fill it up!',
@@ -200,6 +201,7 @@ const L = {
     bache: 'BUMP!',
     jala: ['Pull', 'up'],
     mal: 'These didn’t make it:',
+    menos: '−1 guest',
     rasgado: 'It ripped a little',
     mitades: 'If the bag bursts, you lose half',
     cierre: n => `Close with ${n}`,
@@ -307,6 +309,7 @@ const L = {
     bache: '덜컹!',
     jala: ['', '위로 빼 주세요'],
     mal: '이건 무사하지 못했어요',
+    menos: '손님 −1명',
     rasgado: '조금 찢어졌어요',
     mitades: '봉지가 터지면 절반을 잃어요',
     cierre: n => `${n}개로 끝내기`,
@@ -972,7 +975,7 @@ function informe() {
     ya = k2.join() + g.rasga.length;
   if (g.informo === ya) return; // eso ya lo dijo
   letra.k2 = k2;
-  letra.s2 = (k2.length ? L.mal : L.rasgado) + (g.informo ? '' : ' −1'); // por no llegar todo entero viene uno menos
+  letra.s2 = (k2.length ? L.mal : L.rasgado) + (g.informo ? '' : ` ${L.menos}`); // por no llegar todo entero viene uno menos
   g.informo = ya;
 }
 function cupo() {
@@ -1071,7 +1074,7 @@ function ofrecer() {
     op.length &&
     nivel > 0 &&
     !g.roto &&
-    g.dados.length < (nivel < 3 ? 1 : nivel < POR_FIESTA ? 2 : 3) &&
+    g.dados.length < (nivel < POR_FIESTA ? 1 : 2) &&
     (g.perdio || 0) + g.w.cs.filter(c => !sano(c)).length < 3
   ) {
     // a quien maltrata el mandado no le ofrecen más
@@ -2061,6 +2064,11 @@ function simular(dt) {
     ponMano(dedoEn.px, dedoEn.py, 1);
   }
   if (mano?.sola && (mano.sola -= dt) <= 0) soltarMano();
+  // el dedo ya estaba puesto cuando tocó cerrar: también vale, sin quitarlo
+  if (dedoEn && !mano && !m && g.fase === 'mete' && !faltan() && !g.cinta.length && !g.cartel && !g.viaje) {
+    if (M.manda(g)) M.sigueDedo(g, dedoEn.px, dedoEn.py);
+    else if (!(g.regresa > 0)) g.regresa = 0.5;
+  }
   if (g.cuidado > 0) g.cuidado -= dt;
   if (g.culpa > 0 || g.golpeo > 0)
     for (const c of [...w.cs]) {
@@ -2104,6 +2112,7 @@ function simular(dt) {
         if (!c.aviso1) c.avisa = c.aviso1 = 0.7;
         g.cuidado = 0.9;
       }
+      if (c.ap > rx[0] * 0.2) g.cuidado = Math.max(g.cuidado || 0, 0.3);
       if (c.ap > rx[0]) romper(c);
     }
   // lo pesado encima de lo pedido lo va venciendo: hay que quitárselo
@@ -2780,8 +2789,8 @@ function cuadro(dt) {
       x.restore();
       if (!letra && g.cinta[0]) {
         const mas = reto ? 0 : llegan(valor([...g.w.cs, g.cinta[0]])) - llegan(vale());
-        if (reto && g.w.cs.length > 1) txt(L.mitades, BX, 578, 21, '#ffb4a0');
-        const y = (reto ? 546 : 568) + 4 * Math.sin(T * 6),
+        if (reto && g.w.cs.length > 1) txt(L.mitades, BX, 556, 21, '#ffb4a0');
+        const y = (reto ? 526 : 568) + 4 * Math.sin(T * 6),
           s = reto && g.cinta.length > 1 ? L.unos(g.cinta.length) : mas > 0 ? L.con(mas) : L.uno;
         txt(s, mas > 0 ? BX - 18 : BX, y, mas > 0 ? 27 : 32, '#fff');
         if (mas > 0) {
@@ -3259,6 +3268,7 @@ function ponMano(px, py, otraVez) {
   g.toco = 1;
   g.regresa = 0;
   mano = {
+    lejos: dAlto > 0 && !otraVez, // tocó fuera de la bolsa
     den: py < 570 && nivel && !reto && !otraVez ? enBolsa(px, py + dAlto) : null,
     t0: T,
     y0: py,
@@ -3335,7 +3345,7 @@ function hud() {
 // Donde ya no aguanta, el plástico se pone blanco y se abre una rajita.
 function debil() {
   if (g.mm && g.debil == null) g.debil = 1;
-  if (g.debil == null || g.fase === 'nudo') return;
+  if (g.debil == null || g.fase !== 'mete') return;
   const k = Math.max(lim(((g.tenso || 0) - 0.7) / 0.3, 0, 1), lim(g.gi?.mal || 0, 0, 1), g.sa ? lim((g.sa.gasta - 0.3) / 0.6, 0, 1) : 0);
   g.kd = (g.kd || 0) + (k - (g.kd || 0)) * 0.2;
   if (g.kd < 0.04) return;
@@ -3430,11 +3440,10 @@ function guia() {
     E.guia(g, T, { L, letra, baj });
   }
   const callada = g.rara === 'calla' && !portada && !(g.cohetero?.bum > 0.2);
-  const al = !callada && !(portada && nivel) && (g.asoma || portada) && !faltan() && g.fase === 'mete' && !M.manda(g),
-    apenas = g.sa && !reto && g.sa.n > 0 && g.asoma && g.tSac > 2 && !faltan(); // algo quedó apenas en la orilla: se señala
-  if ((al || apenas) && (!mano || mano.dur > 1.4)) {
+  const al = !callada && !(portada && nivel) && (g.asoma || portada) && !faltan() && g.fase === 'mete' && !M.manda(g);
+  if (al && (!mano || mano.dur > 1.4)) {
     const b = senalada(); // si lleva rato empujando y algo sigue afuera, le dice qué
-    if (b && !g.w.cs.some(c => c.encima && !c.ya) && (portada || apenas || (nivel < 3 && g.tAso > 0.7) || g.tAso > 1.6)) {
+    if (b && !g.w.cs.some(c => c.encima && !c.ya) && (portada || (nivel < POR_FIESTA && g.tAso > 0.7) || g.tAso > 1.6)) {
       const y = b.y - 34 + 9 * Math.sin(T * 9);
       flechita(!portada && g.jefe && y < 250 - baj ? Math.max(b.x, g.come ? 164 : 146) : b.x, y);
     }
@@ -3465,10 +3474,10 @@ function guia() {
   const sufre =
     mano &&
     g.fase === 'mete' &&
-    (g.tenso > (nivel ? 0.7 : 0.95) ||
+    (g.tenso > (nivel ? 0.62 : 0.95) ||
       g.gracia > 0 ||
       g.cuidado > 0 ||
-      (!g.roto && (g.w.cs.find(c => c.k === g.jefe && !c.extra)?.ap || 0) > RINDE * 0.5));
+      (!g.roto && (g.w.cs.find(c => c.k === g.jefe && !c.extra)?.ap || 0) > RINDE * 0.35));
   if (sufre && !letra) txt(L.suave, BX, g.cinta.length ? PISO - 6 : 640, 36, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });
   else if (mano && nivel < 4 && g.fase === 'mete' && g.ata > 0.12 && !g.asoma && !g.roto && !letra)
     txt(L.aguante, BX, 640, 36, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 20) });
@@ -3762,7 +3771,7 @@ dedo({
       if (c && g.w.cs.some(q => q.encima === c && !q.ya)) {
         agarrar(c, qx, 150); // con un toque también quita lo que está encima
         c.y = 150;
-      } else if (!reto && nivel < POR_FIESTA && g.rara !== 'hule') {
+      } else if (!reto && nivel < POR_FIESTA && g.rara !== 'hule' && !mano.lejos) {
         // en la primera fiesta, un toque empuja solo un ratito
         mano.sola = 0.55;
         mano.den = null;

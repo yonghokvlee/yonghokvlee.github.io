@@ -31,7 +31,7 @@ export function abrir(i, a, { C, sil, L, IDI, hoy }) {
     mas,
     t: 0,
     n: enteras(a, i),
-    gente: [invitados(a, i), new Set([F.q, ...lleva]).size], // los que trajo cada bolsa y los dueños de los encargos
+    gente: [invitados(a, i), new Set(lleva.filter((q, k) => r[k] && r[k][0] !== PERDIDO)).size], // los que trajo cada bolsa y los que trajeron su encargo
     hay: hayFiesta(a, i),
     vieja: (i + 1) * 8 <= a.max,
     C,
@@ -276,10 +276,10 @@ export function cuadro(dt) {
     x.rotate(-0.035 * k);
     x.scale(1 - 0.18 * k, 1 - 0.18 * k);
     x.translate(-BX, -390);
-    txt(f.n === 8 ? f.L.perfecta : f.L.llegaron(f.n), BX, 677, 27, '#2a1c3a', { g: 0 });
+    txt(f.n === 8 ? f.L.perfecta : f.L.llegaron(f.n), BX, 673, 26, '#2a1c3a', { g: 0 });
     const falta = f.gente[0] > f.mas.length;
-    txt(f.L.gente(...f.gente), BX, falta ? 703 : 709, 18, '#8a5fb0', { g: 0 });
-    if (falta) txt(f.L.apretados, BX, 722, 17, '#8a5fb0', { g: 0 });
+    txt(f.L.gente(...f.gente), BX, falta ? 699 : 706, 20, '#8a5fb0', { g: 0 });
+    if (falta) txt(f.L.apretados, BX, 721, 18, '#8a5fb0', { g: 0 });
     x.restore();
     if (tf < 0.5) {
       x.fillStyle = `rgba(255,255,255,${1 - tf / 0.5})`;
