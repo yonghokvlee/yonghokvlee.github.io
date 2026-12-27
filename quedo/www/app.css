@@ -226,3 +226,5 @@ nav{border-top:1px solid var(--raya)}.co.vieja i{opacity:1;filter:none;backgroun
 @media (max-height:700px){.condet .suelo{display:none}}
 .cols .masd{color:var(--gris);font-size:22px}.reng .mtl{display:flex;justify-content:space-between;align-items:baseline;width:100%}.bandas .det.mas{justify-content:flex-start;gap:0 18px;padding-bottom:4px}.bandas .det.mas .lk{min-height:44px;font-size:16px}.inicio .cielo .lk{align-self:flex-start;min-height:44px;margin-bottom:-8px}
 #aviso.alto{top:calc(52px + var(--sat))}
+.qh .lk[aria-pressed=true]{background:none!important;color:inherit!important;font-weight:750;text-decoration-thickness:3px}.qh .lk[aria-pressed=true]:before{content:"✓ "}.ley .sinh:before{background:#B4C0C7}
+@media(max-height:780px){.resu .pais .sol,.cuentad .pais .sol{display:none}}

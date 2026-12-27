@@ -43,14 +43,15 @@ export function diasPorMes(S, hoy) {
 }
 
 // Lo que carga un día de la cuota. Cuando los días del mes ya la cubrieron, los que siguen no cargan más
-export const fijoDe = (S, f) => Math.min(S.fijo / diasPorMes(S, f), Math.max(0, S.fijo - S.dias.reduce((a, d) => a + (d.f !== f && d.f.startsWith(f.slice(0, 7)) ? d.fijo : 0), 0)));
-// El desgaste se guarda ya redondeado, para que los días sumen lo mismo que La moto
-const desgaste = (S, x, km) => { const e = MONEDAS[S.moneda].f < .3 ? 100 : 1; return Math.round(x * km * e) / e; };
+export const fijoDe = (S, f) => redondo(S, Math.min(S.fijo / diasPorMes(S, f), Math.max(0, S.fijo - S.dias.reduce((a, d) => a + (d.f !== f && d.f.startsWith(f.slice(0, 7)) ? d.fijo : 0), 0))));
+// El desgaste y la cuota se guardan ya redondeados, para que los días sumen lo mismo que el mes y La moto
+function redondo(S, x) { const e = MONEDAS[S.moneda].f < .3 ? 100 : 1; return Math.round(x * e) / e; }
+const desgaste = (S, x, km) => redondo(S, x * km);
 
 // La gasolina de cada día. Al echar, lo que quedaba del tanque se junta con lo nuevo y todo se reparte en los días que va a alcanzar
 export function tanque(S) {
-  let q = 0, n = 0, pri = 0, ant = 0; // lo que queda, para cuántos días, y de qué día viene
-  return S.dias.map((d, i) => { if (d.ech) { ant = n ? q : 0; q = ant + d.ech; n = d.dura || 1; pri = i; } const g = n ? q / n : 0; if (n) { q -= g; n--; } return { g, pri, ant, queda: n ? q / n : 0, resto: n ? q : 0 }; });
+  let q = 0, n = 0, m = 0, pri = 0, ant = 0; // lo que queda, para cuántos días, y de qué día viene
+  return S.dias.map((d, i) => { if (d.ech) { ant = n ? q : 0; q = ant + d.ech; n = m = Math.max(d.dura || 1, ant ? n : 0); pri = i; } const g = n ? q / n : 0; if (n) { q -= g; n--; } return { g, pri, ant, n: m, queda: n ? q / n : 0, resto: n ? q : 0 }; });
 }
 // Lo que echó en un tiempo y lo que de eso sigue en el tanque: por eso lo gastado no es igual a lo que pagó en la bomba
 export function bomba(S, desde, hasta) { const T = tanque(S), i = S.dias.findLastIndex(d => d.f <= hasta); return { echo: S.dias.filter(d => d.f >= desde && d.f <= hasta).reduce((a, d) => a + d.ech, 0), queda: i < 0 ? 0 : S.dias.slice(i + 1).length ? 0 : T[i].resto }; }
@@ -95,14 +96,18 @@ export function recalcularHoy(S, f) { const d = S.dias.find(q => q.f === f); if 
 export function pieza(S, p) {
   const L = S.dias.filter(d => d.t > p.desde), kmApp = L.reduce((a, d) => a + d.km, 0), km = p.km0 + kmApp;
   const ult = S.dias.slice(-12), porDia = ult.length ? ult.reduce((a, d) => a + d.km, 0) / ult.length : S.km;
-  return { km, aprox: L.some(d => !d.mano), parte: Math.min(1, km / p.cada), apartado: kmApp * p.costo / p.cada, dias: Math.max(0, Math.ceil((p.cada - km) / Math.max(1, porDia))) };
+  return { km, aprox: L.some(d => !d.mano), parte: Math.min(1, km / p.cada), apartado: (p.ya || 0) + Math.max(0, kmApp - (p.yaKm || 0)) * p.costo / p.cada, dias: Math.max(0, Math.ceil((p.cada - km) / Math.max(1, porDia))) };
 }
 export const proxima = S => S.piezas.map(p => ({ p, ...pieza(S, p) })).sort((a, b) => a.dias - b.dias)[0];
 export function cambiar(S, id, costo, f, ahora = Date.now()) {
-  const p = S.piezas.find(q => q.id === id), antes = pieza(S, p);
-  S.cambios.unshift({ id, f, costo, apartado: antes.apartado, km: antes.km, de: { costo: p.costo, propio: p.propio, km0: p.km0, desde: p.desde } }); p.costo = costo; p.propio = true; p.km0 = 0; p.desde = ahora; return antes;
+  const p = S.piezas.find(q => q.id === id), antes = { ...pieza(S, p), apartado: juntado(S).de[id] };
+  S.cambios.unshift({ id, f, costo, apartado: antes.apartado, km: antes.km, de: { costo: p.costo, propio: p.propio, km0: p.km0, desde: p.desde, ya: p.ya, yaKm: p.yaKm } }); p.costo = costo; p.propio = true; p.km0 = 0; p.ya = p.yaKm = 0; p.desde = ahora; return antes;
 }
 
+// Precio o duración nuevos: lo juntado hasta ayer se queda como estaba
+export function precioPieza(S, id, k, n, hoy) {
+  const p = S.piezas.find(q => q.id === id), Z = { ...S, dias: S.dias.filter(d => d.f !== hoy) }, x = pieza(Z, p); p.ya = x.apartado; p.yaKm = x.km - p.km0; p[k] = n; p.propio = true; recalcularHoy(S, hoy);
+}
 // Quita el último cambio de una pieza y la deja como estaba
 export function quitarCambio(S, id) { const i = S.cambios.findIndex(c => c.id === id); if (i < 0 || !S.cambios[i].de) return; Object.assign(S.piezas.find(p => p.id === id), S.cambios[i].de); S.cambios.splice(i, 1); }
 // Los km desde el último cambio que dice la persona, sin contar dos veces los que ya sumó la app
