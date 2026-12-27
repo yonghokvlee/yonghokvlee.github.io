@@ -8,8 +8,8 @@ export const COSAS = Object.fromEntries([...UNIDADES.flatMap(u => u.palabras.map
 COSAS.caja.img = "v-caja"; // en las lecciones comparte dibujo con "paquete"; aquí es una caja de cartón
 // Una cosa puede servir de varias maneras: la cama es trampolín en el muro y abriga en el frío.
 export const PROPS = Object.entries({
-  flota: "barco cubo canasta pelota balón palo cuna", vuela: "globo barrilete nube avión mariposa paloma águila dragón hada pájaro búho nave capa cometa ala", nada: "foca pato delfín ballena tortuga pez pingüino rana sirena",
-  salta: "cama sofá", rompe: "toro moto tren camión dinosaurio elefante gorila martillo auto", monta: "mula burro caballo vaca camello jirafa elefante canguro dinosaurio cebra",
+  flota: "barco cubo canasta pelota balón palo cuna bota", vuela: "globo barrilete nube avión mariposa paloma águila dragón hada pájaro búho nave capa cometa ala", nada: "foca pato delfín ballena tortuga pez pingüino rana sirena",
+  salta: "cama sofá", rompe: "toro moto tren camión dinosaurio elefante gorila martillo auto", palanca: "palo", monta: "mula burro caballo vaca camello jirafa elefante canguro dinosaurio cebra",
   luz: "luna sol vela foco farol estrella fuego rayo cometa nave", abre: "llave", ruido: "gallo nota piano guitarra flauta trompeta violín saxofón teléfono reloj loro perro león robot mano",
   come: "sopa pera tomate pepino elote pan melón pastel tarta taco queso ensalada pescado pez banano sandía miel naranja uva piña mango helado huevo manzana cereza arroz cebolla tortilla chocolate fresa coco limón zanahoria hongo ajo kiwi chile ayote poporopo castaña",
   fresco: "vaso helado agua sandía limón melón coco soda uva piña mango nube sombrero gorra ducha árbol kiwi jarra", tapa: "sombrero gorra casco casa hoja canasta abrigo hotel tienda mochila capa manta caja", calor: "fuego abrigo camisa café sopa chocolate cama sol té ropa pantalón vela casa manta blusa",
@@ -28,7 +28,7 @@ export const TIPOS = {
   siesta: { sirve: "ruido", fondos: "playa milpa", quien: "vaca", s: ["lo ma me no ro ta", "gui lo ma no rra ta|le lo ma no ta ón", "flau ma no pia ta tren|flau no pe rro ta trom"] },
   lluvia: { sirve: "tapa", fondos: "bosque milpa", s: ["", "ca ho ja mi sa tel|go ho ja mar rra tel", "da ho ja pas tel tien"] },
   calor: { sirve: "fresco", fondos: "desierto", s: ["be da nu so u va", "li món pi u va ña|go li man món rra sol", "go ki man pie rra wi"] },
-  roca: { sirve: "rompe vuela", fondos: "desierto escenario", s: ["be fo mo nu pa to", "llo lo ma mar pa ti", "au dra gón pa ro to"] },
+  roca: { sirve: "rompe vuela palanca", fondos: "desierto escenario", s: ["be lo nu pa ro to", "llo lo ma mar pa ti", "au dra gón pa ro to"] },
   abejas: { sirve: "flor", fondos: "milpa escenario", s: ["", "gi ra ro sa sol yo", "cla ma no plan ta vel"] },
   frio: { sirve: "calor", fondos: "nieve", s: ["la mu pa ro so ve", "ca fé ja ma mi sa", "ca flor fé ma mi sa"] },
   triste: { sirve: "alegra", fondos: "playa lago", quien: "pato", s: ["", "lo mo no pe rro ta|pa pá que so te ya", "bot pa pá que ro te"] },
@@ -40,6 +40,6 @@ export const resuelve = (tipo, w) => (PROPS[w] || []).find(p => L(TIPOS[tipo].si
 export function arma(e) { const r = []; const va = a => { const w = a.join(""); if (COSAS[w]?.s.length === a.length) r.push(w); if (a.length < 3) for (const s of e.s) if (!a.includes(s)) va([...a, s]); }; va([]); return r; }
 export const maneras = e => arma(e).filter(w => resuelve(e.tipo, w));
 // Palabras de verdad que no tienen dibujo: salen escritas en un letrero.
-export const LETRERO = new Set(L("aula beso cabo callo caso casta cava coma cono cura fuera gira giro laca lana lava lema llavero loba loto maja mala mantel mero metano mola morro mucama musa nabo nata pala palomar paro paso pata pecas pelo pepita peña picas pita piñata rabo raro roma romano rota roto saca sola solapa solo sono sotano soya tapa tara tarro tomo uso velo vena veto yate"));
+export const LETRERO = new Set(L("aula beso cabo callo caso casta cava coma cono cura fuera gira giro laca lana lava lema llavero loba loto maja mala mantel mero metano mola morro mucama musa nabo nata pala palomar paro paso pata pecas pelo pepita peña picas pita piñata rabo raro roma romano rota roto saca sola solapa solo sono sotano soya tapa tara tarro tomo uso velo vena veto yate lave toca toco tape tapan tapia talón tilo caro paca mami canas mica mota tosa quepa robe trompe"));
 // A dónde se puede ir después: la palabra que se lee y el fondo donde termina el viaje.
 export const DESTINOS = [["mar", "playa"], ["río", "lago"], ["isla", "playa"], ["sol", "desierto"], ["árbol", "bosque"], ["elote", "milpa"], ["fiesta", "feria"], ["tienda", "mercado"], ["montaña", "nieve"], ["farol", "calle"]].map(([t, f]) => ({ t, f }));

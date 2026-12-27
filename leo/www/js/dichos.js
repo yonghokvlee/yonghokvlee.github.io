@@ -15,8 +15,8 @@ const D = {
   lejos: ["¡Falta muchísimo! ¿En qué me voy?", "It's still so far! What can I ride?", "아직 멀었어요! 무엇을 타고 갈까요?"],
   arme: ["Junte dos sílabas y arme una palabra.", "Join two syllables to build a word.", "두 음절을 이어 낱말을 만들어 보세요."],
   noayuda: ["Esa palabra existe, pero aquí no ayuda.", "That's a real word, but it doesn't help here.", "진짜 있는 낱말이지만 여기서는 도움이 안 돼요."],
-  noexiste: ["Esa palabra no existe. Pruebe otra.", "That isn't a word. Try another one.", "없는 낱말이에요. 다른 낱말을 만들어 보세요."],
-  caminos: ["¿Por dónde voy? Lea los letreros.", "Which way? Read the signs.", "어디로 갈까요? 팻말을 읽어 보세요."],
+  noexiste: ["Esa palabra no la conozco. Pruebe otra.", "I don't know that word. Try another one.", "제가 모르는 낱말이에요. 다른 낱말을 만들어 보세요."],
+  caminos: ["¿Por dónde voy? Busque la palabra del dibujo.", "Which way? Find the word for the picture.", "어디로 갈까요? 그림에 맞는 낱말을 찾아보세요."],
   hechizo: ["¡Me embrujaron! Cambie una sílaba.", "I'm under a spell! Change one syllable.", "마법에 걸렸어요! 음절 하나를 바꿔 보세요."],
   trueque: ["Lea qué quiero y démelo.", "Read what I want and give it to me.", "무엇을 달라는지 읽고 주세요."],
   escondite: ["¿Dónde se escondió? Lea el papelito.", "Where did they hide? Read the note.", "어디에 숨었을까요? 쪽지를 읽어 보세요."],
@@ -26,6 +26,8 @@ const D = {
   regalo: ["¡Un regalo para usted! Lea y elija.", "A gift for you! Read and choose.", "선물이에요! 읽고 골라 보세요."],
   amigo: ["¡Un amigo nuevo! Si le toca, le da una idea.", "A new friend! Tap for an idea.", "새 친구예요! 누르면 도움을 줘요."],
   bien: ["¡Eso es!", "That's it!", "맞았어요!"], falta: ["Todavía le falta encontrar esta.", "You haven't found this one yet.", "아직 못 찾은 낱말이에요."],
+  si1: ["¡Funcionó!", "It worked!", "됐어요!"], si2: ["¡Qué buena idea!", "What a good idea!", "좋은 생각이에요!"], si3: ["¡Eso no me lo esperaba!", "I didn't expect that!", "이건 생각도 못 했어요!"],
+  no1: ["¡Uy, así no!", "Oops, not like that!", "앗, 이건 아니네요!"], no2: ["¿Y si prueba otra cosa?", "How about something else?", "다른 것을 해 볼까요?"],
   dice: ["Ahí dice «#». Pruebe otra vez.", "That says “#”. Try again.", "‘#’라고 쓰여 있어요. 다시 해 보세요."],
   llevo: ["Eso es «#». Lea otra vez.", "That is “#”. Read it again.", "그건 ‘#’예요. 다시 읽어 보세요."]
 };
