@@ -14,6 +14,7 @@ main{max-width:640px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 20
 a{color:inherit;text-underline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:20px}nav a{padding:12px 0}
 h1{font-size:30px;line-height:1.15;margin:26px 0 4px}h2{font-size:20px;margin:26px 0 4px}p{margin:0 0 10px}
 section+section{border-top:2px dashed #9fb0c8;margin-top:44px;padding-top:8px}
+nav{position:sticky;top:0;background:#FFF3E2;z-index:1}section{scroll-margin-top:200px}.una section{display:none}.una section.si{display:block}.una section+section{border:0;margin-top:0}
 </style>
 </head>
 <body><main>
@@ -69,4 +70,8 @@ section+section{border-top:2px dashed #9fb0c8;margin-top:44px;padding-top:8px}
 <p>게임의 설정에서 ‘처음부터 다시 하기’ 옆의 ‘초기화’를 누르세요. 앱을 삭제해도 지워져요. Google에 백업된 사본은 본인 Google 계정에서 지울 수 있어요.</p>
 <h2>문의</h2><p>이메일: <!-- 공개 이메일 자리 -->(추가 예정)</p>
 </section>
-</main></body></html>
+</main><script>
+// Se lee en un solo idioma a la vez.
+function idioma() { var id = location.hash.slice(1), l = document.querySelectorAll('section'), i; if (!document.getElementById(id)) id = 'es'; document.body.className = 'una'; for (i = 0; i < l.length; i++) l[i].className = l[i].id === id ? 'si' : ''; scrollTo(0, 0); }
+addEventListener('hashchange', idioma); idioma();
+</script></body></html>
