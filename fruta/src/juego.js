@@ -236,7 +236,7 @@ export class Juego {
       case 'comboFin': if (!G.vistos.racha) { G.vistos.racha = 1; this.ui.nota(L.x.rachaBaja); } if (v.combo > 4) son(`voz_${animal}_yupi`, { v: 0.6 }); break;
       case 'comboRoto': if (m.nivel.torre && m.sueltas.length > 1) e.letrero(L.x.torreCae, m.j.x, m.j.y - 150, { tam: 44, color: 0xff8a6a, d: 1.1 }); else if (m.sueltas.length) e.letrero('−1', m.j.x, m.j.y - 130, { tam: 46, color: 0xff8a6a, d: 1.1 }); son('frutas_ruedan', { v: 0.7 }); break;
       case 'casi': son('viaje_salto', { v: 0.5, tono: 4 }); e.letrero(`${L.x.casi} +150`, v.x, v.y - 40, { tam: 26, color: 0xb8ffb0, d: 0.8 }); if (!G.vistos.casi) { G.vistos.casi = 1; this.ui.nota(L.x.verduraNo); } break;
-      case 'propina': son('hoja', { v: 0.7 }); this.ui.cartel(L.x.ganado, L.x.propinaQue, 20); this.ui.eCartel.classList.add('espera'); this.ui.cuenta(); break;
+      case 'propina': this.apuntaGanado(); son('hoja', { v: 0.7 }); this.ui.cartel(L.x.ganado, L.x.propinaQue, 20); this.ui.eCartel.classList.add('espera'); this.ui.cuenta(); break;
       case 'pedidoSi': son('pedido_si', { v: 0.8 }); this.ui.pedido(m, 1); break;
       case 'cansada': if (!v.era && !v.c.dorada && !m.ultima && !m.terminado && m.nivel.tipo === 'arbol' && !G.vistos.cansada) { G.vistos.cansada = 1; this.ui.nota(L.x.seLaComio, true); } break;
       case 'cocoNada': if ((G.vistos.nada || 0) < 3) { G.vistos.nada = (G.vistos.nada || 0) + 1; this.ui.nota(L.x.cocoNada); } break;
@@ -321,10 +321,13 @@ export class Juego {
     this.camaraLenta(0.25, 1.4); m.j.invul = 9;
     setTimeout(() => { if (this.m !== m) return; m.j.invul = 1; this.pila.push(m); this.ui.telon(() => this.abrir(cuarto)); }, 1300);
   }
+  // Ganado desde ya: si la aplicación se cierra durante el tiempo extra o el festejo, el árbol cuenta igual al volver.
+  apuntaGanado() {
+    const m = this.m, n = m.nivel; if (!this.corrida && !n.diario && n.tipo !== 'secreto') { const r = resultado(m); if (n.rival) r.hojas[2] = m.tFin <= n.rival.t; if (n.tipo === 'viaje') r.hojas[2] = r.puntos >= n.meta; G.pend = { id: n.id, a: m.animal, r: { puntos: r.puntos, segundos: r.segundos, hojas: r.hojas } }; G.medio = null; delete G.medios?.[n.id]; guardar(); }
+  }
   completar() {
     this.ui.hudEl.classList.add('fin');
-    // Ganado desde ya: si la aplicación se cierra durante el festejo, el árbol cuenta igual al volver.
-    { const m = this.m, n = m.nivel; if (!this.corrida && !n.diario && n.tipo !== 'secreto') { const r = resultado(m); if (n.rival) r.hojas[2] = m.tFin <= n.rival.t; if (n.tipo === 'viaje') r.hojas[2] = r.puntos >= n.meta; G.pend = { id: n.id, a: m.animal, r: { puntos: r.puntos, segundos: r.segundos, hojas: r.hojas } }; G.medio = null; delete G.medios?.[n.id]; guardar(); } }
+    this.apuntaGanado();
     this.fin = this.espera ? -1.6 : this.corrida ? 1 : 0.001; this.espera = 0; this.mostro = false; const e = this.escena, m = this.m; e.textos.forEach((o) => { o.vida = o.d; }); son('flor', { v: 1 }); son(`voz_${m.animal}_yupi`, { v: 0.9, espera: 0.3 }); tocar(null); son('hoja', { espera: 0.5 });
     this.camaraLenta(0.35, 0.8); e.cam.tz = 1.35; e.cam.vel = 3; e.florece = 0.01; e.sinGuia = true; e.letrero({ fuga: L.x.vencido, jefe: L.x.vencido, viaje: L.x.llegaste }[m.nivel.tipo] || { cima: this.corrida ? nombrePiso(this.corrida.piso) : L.x.llegaste, cajas: L.x.rotas, pedido: L.x.servido, racha: L.x.collares }[m.nivel.objetivo] || L.hecho, m.j.x, m.j.y - 170, { tam: 56, color: 0xffe14d, d: 1.8 }); e.callado = true;
     const llover = () => { if (this.escena !== e || this.mostro) return; for (let i = 0; i < 4; i++) e.chispa('hojita', e.cam.x + (Math.random() - 0.5) * 700, e.cam.y - 480, { color: [0xffa0c0, 0xffe14d, 0xffffff, 0x9be36a][i], vx: (Math.random() - 0.5) * 120, vy: 180 + Math.random() * 120, d: 2.6, e0: 1.3, e1: 1, giro: 5 }); if (m.j.estado === 'suelo') { e.reaccionar('fiesta', 9); } setTimeout(llover, 90); }; llover();

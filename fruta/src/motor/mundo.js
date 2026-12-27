@@ -748,7 +748,7 @@ function moverSueltas(m, dt) {
     o.vida -= dt; o.vy += 2300 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.giro += o.vx * dt * 0.03;
     for (const b of m.bloques) {
       if (b.roto || o.x < b.x - 24 || o.x > b.x + b.w + 24 || o.y < b.y - 6 || o.y > b.y + b.h + 24) continue;
-      if (b.fragil) { b.roto = o.dio = true; m.puntos += 200; ev(m, 'rompe', { b }); if (m.nivel.objetivo === 'cajas' && m.bloques.every((q) => !q.fragil || q.roto)) terminar(m); }
+      if (b.fragil) { b.roto = o.dio = true; m.puntos += 200; ev(m, 'rompe', { b }); if (m.nivel.objetivo === 'cajas' && m.bloques.every((q) => !q.fragil || q.roto)) m.listas = true; }
       if (b.golpeable && !o.uso) { o.uso = true; b.golpes = (b.golpes || 0) + 1; ev(m, 'toc', { b, n: b.golpes }); if (b.golpes === 3) ev(m, 'secreto', { cual: b.golpeable }); }
     }
     for (const a of m.andantes) if (!a.aturdido && Math.hypot(a.x - o.x, a.y - 35 - o.y) < 55) { a.aturdido = 4; m.puntos += 300; ev(m, 'cocazo', { a }); }
@@ -900,7 +900,7 @@ export function paso(m, e, dt = DT) {
   if (m.jefe && !m.terminado) moverJefe(m, dt);
   if (m.tiros.length) moverTiros(m, dt);
   const ob = m.nivel.objetivo || 'todas';
-  if (!m.terminado && ob === 'todas' && m.total && m.frutas >= m.total && !m.sueltas.some((o) => o.c)) {
+  if (!m.terminado && (m.listas || (ob === 'todas' && m.total && m.frutas >= m.total && !m.sueltas.some((o) => o.c)))) { // m.listas: ya no quedan cajas
     // Si quedan doradas a mano, unos segundos de propina para ir por ellas.
     if (!m.ultima && m.doradas < m.totalDoradas && !m.nivel.vuelos) { m.tFin = m.t; if (m.colg.some((c) => c.dorada && !c.tomado && Math.hypot(c.x - j.x, c.y - j.y) < ORO)) { m.ultima = 8; ev(m, 'propina', {}); } }
     if (m.ultima) m.ultima -= dt;
