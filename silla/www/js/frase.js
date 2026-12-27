@@ -22,7 +22,7 @@ const raiz = w => w.replace(/[aeo]?s?$/, '');
 function acomoda(s, d, h, m, med) {
   if (h > 12 || h === 0) return h * 60 + m;
   if (med) return (h % 12 + (/^(p|오후|낮|저녁|밤)|tarde|noche|afternoon|evening/.test(med) ? 12 : 0)) * 60 + m;
-  const a = (h % 12) * 60 + m, j = jornada(s, d), lejos = q => q < j[0] ? j[0] - q : Math.max(0, q - j[1]); if (j) { for (const q of [a, a + 720]) if (q >= j[0] && q < j[1]) return q; return lejos(a) <= lejos(a + 720) ? a : a + 720; }
+  const a = (h % 12) * 60 + m, j = jornada(s, d), lejos = q => q < j[0] ? j[0] - q : Math.max(0, q - j[1]); if (j) { for (const q of [a, a + 720]) if (q >= j[0] && q < j[1]) return q; return lejos(a) < lejos(a + 720) ? a : a + 720; }
   return h < 7 || h === 12 ? a + 720 : a;
 }
 
@@ -97,7 +97,8 @@ function analiza(s, texto, d, t) {
   const orig = texto.trim().split(/\s+/), larg = nn.split(' ').length; let n = nn; for (let z = 0; z + larg <= orig.length; z++) { const w = orig.slice(z, z + larg).join(' '); if (normal(w).replace(/[.,]/g, '') === nn.replace(/[.,]/g, '')) { n = w; break; } }
   n = n.replace(/[.,]+$/, '').replace(/^\p{Ll}/u, c => c.toUpperCase());
   let D = dia || d, H = h === null ? null : m < 0 ? acomoda(s, D, h, 0, med) + m : acomoda(s, D, h, m, med);
-  if (H !== null && D === t.d && H < t.h - 5) { if (exacto) return duda; D = dia ? mas(D, 7) : mas(t.d, 1); }
+  if (exacto && H !== null && D === t.d && H < t.h - 5 && !med && h <= 12 && H < 720 && H + 720 >= t.h - 5) return duda; // «hoy a las 8» a media mañana: ¿ya pasó, o es en la noche?
+  if (H !== null && D === t.d && H < t.h - 5 && !exacto) { D = dia ? mas(D, 7) : mas(t.d, 1); }
   return D < t.d ? duda : { n, d: D, h: H, srv, tel, q: precio, dur, eq, con: !!dia, ...(extra && { nota: extra.replace(/^\p{Ll}/u, c => c.toUpperCase()) }) };
 }
 
@@ -194,7 +195,7 @@ function titulo(s, txt, d, t, lejos = 62) {
   if (w >= 0 && !resto.length) return { w };
   if (w >= 0 && resto.length === 1 && /^\d{1,2}(일)?$/.test(resto[0])) { for (const z of [...Array(lejos + 6).keys()].map(i => i - 6).concat(lejos > 20 ? [...Array(40).keys()].map(i => -7 - i) : [])) { const q = mas(t.d, z); if (+q.slice(8) === parseInt(resto[0], 10) && diaSem(q) === w) return { d: q }; } return { mal: 1 }; }
   const conDia = w >= 0 || new RegExp(`\\b(${MES})\\b|월|일$|/|^(hoy|manana|pasado manana|today|tomorrow|오늘|내일|모레|dia \\d)`).test(f) || /^\d{1,4}[-.]\d{1,2}[-.]\d{1,4}$/.test(f); if (!conDia || /\d[:.]\d\d|\d ?[ap]m\b|\d시/.test(f)) return null;
-  const g = w >= 0 ? [NOMBRES[w], ...resto].join(' ') : f, conMes = new RegExp(`\\b(${MES})\\b|월|[/.-]\\d`).test(f), r = [0, ...(conMes ? [-45] : [])].map(z => lee(s, `${g} 10:00`, d, { d: mas(t.d, z), h: 0 })).find((q, i, a) => q && !q.duda || i === a.length - 1); if (r && !r.duda && !r.n && !r.srv.length && !r.tel) return { d: r.d };
+  const g = w >= 0 ? [NOMBRES[w], ...resto].join(' ') : f, conMes = new RegExp(`\\b(${MES})\\b|월|[/.-]\\d`).test(f), r = (conMes ? [-180, 0] : [0]).map(z => lee(s, `${g} 10:00`, d, { d: mas(t.d, z), h: 0 })).find((q, i, a) => q && !q.duda || i === a.length - 1); if (r && !r.duda && !r.n && !r.srv.length && !r.tel) return { d: r.d };
   return !r || r.n && queDia(normal(r.n)) >= 0 || r.duda && resto.every(q => /^\d|^de$|^del$/.test(q) || numMes(q) || queDia(q) >= 0) ? { mal: 1 } : null;
 }
 /**
@@ -258,7 +259,7 @@ export function leeVarias(s, texto, d, hoy) {
     if (!r || r.h == null && !r.duda) { if (LIBRE.test(normal(q))) falta('tacha'); else if (encabeza(txt, r) && !grupo.d) { dia = { mal: 1 }; l.push({ txt, falta: 'dia' }); } else falta('hora'); continue; } if (r.duda) { if (encabeza(txt, r) && !grupo.d) { dia = { mal: 1 }; l.push({ txt, falta: 'dia' }); continue; } falta('nada'); if (r.sobra) l.at(-1).sobra = r.sobra; continue; }
     if (r.con) { grupo.d ||= r.d; suelto = true; } else if ((dia?.mal || !dia && suelto && !f.nuevo) && !grupo.d) { falta('dia'); continue; } else if (base) r.d = base;
     const quienA = r.nota && equipo(s).find(e => normal(e.n) === normal(r.n)), aQ = quienA && normal(txt).includes(' a ' + normal(r.nota)) && [0, r.nota] || quienA && !r.eq && !deQ && /^\p{Lu}\p{L}+(?: \p{Lu}\p{L}+){0,2}$/u.test(r.nota) && [0, r.nota]; if (aQ) { deQ = quienA.id; r.n = aQ[1]; delete r.nota; } // «Wendy cejas a Rocío»
-    if (LIBRE.test(normal(r.n))) { falta('tacha'); if (COMIDA.test(normal(r.n))) Object.assign(l.at(-1), { com: 1, d: r.d, h: r.h, dur: r.dur || 60, eq: deQ || r.eq }); continue; } if (r.n.split(' ').length > 4 || queDia(normal(r.n).split(' ')[0]) >= 0 && !/^domingo/i.test(r.n)) { falta('nada'); continue; } if (SALUDO.test(normal(r.n)) || !r.n) { if (!f.de || /^(yo|you|me)$/i.test(f.de)) { falta('nombre'); continue; } r.n = f.de; }
+    if (LIBRE.test(normal(r.n))) { falta('tacha'); if (COMIDA.test(normal(r.n))) Object.assign(l.at(-1), { com: 1, d: r.d, h: r.h, dur: r.dur || 60, eq: deQ || r.eq }); continue; } if (r.n.split(' ').filter(w => !/^(de|del|la|las|los|y|e)$/i.test(w)).length > 4 || queDia(normal(r.n).split(' ')[0]) >= 0 && !/^domingo/i.test(r.n)) { falta('nada'); continue; } if (SALUDO.test(normal(r.n)) || !r.n) { if (!f.de || /^(yo|you|me)$/i.test(f.de)) { falta('nombre'); continue; } r.n = f.de; }
     r.n = r.n.replace(/^Qz/i, '').replace(/^\p{Ll}/u, c => c.toUpperCase()); if (deQ) r.eq = deQ; delete r.con;
     l.push({ txt, ...r, dur: r.dur || dur, ...extra, ...((r.nota || extra.nota) && { nota: [extra.nota, r.nota].filter(Boolean).join('. ') }), ...(extra.q && r.q && { q: r.q }) });
   }

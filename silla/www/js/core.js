@@ -141,10 +141,12 @@ export function carriles(l) {
 /** Parte del horario ocupada, de 0 a 1. null si no se trabaja. */
 export function lleno(s, d) {
   const j = jornada(s, d); if (!j) return delDia(s, d).some(c => c.cli) ? 1 : null;
-  const a = s.cfg.comida, com = a ? Math.max(0, Math.min(a[1], j[1]) - Math.max(a[0], j[0])) : 0, g = equipo(s), uno = eq => Math.max(0, 1 - com / (j[1] - j[0]) - libres(s, d, { min: 1, eq }).reduce((t, [a, b]) => t + b - a, 0) / (j[1] - j[0])) / Math.max(.01, 1 - com / (j[1] - j[0]));
+  const a = s.cfg.comida, com = a ? Math.max(0, Math.min(a[1], j[1]) - Math.max(a[0], j[0])) : 0, g = equipo(s).length ? columnas(s, d) : [], uno = eq => Math.max(0, 1 - com / (j[1] - j[0]) - libres(s, d, { min: 1, eq }).reduce((t, [a, b]) => t + b - a, 0) / (j[1] - j[0])) / Math.max(.01, 1 - com / (j[1] - j[0]));
   return g.length ? g.reduce((t, q) => t + uno(q.id), 0) / g.length : uno();
 }
 
+/** Sin precio puesto. Cero también es un precio: lo que se hizo gratis. */
+export const sinP = c => !c.q && !c.cero;
 const vale = c => c.cli && c.e !== 'falto';
 export const pasada = (c, t) => c.d < t.d || (c.d === t.d && c.h + c.dur <= t.h);
 export const historial = (s, i) => s.cit.filter(c => c.cli === i).sort((a, b) => a.d.localeCompare(b.d) || a.h - b.h);
@@ -261,7 +263,7 @@ export function mes(s, m, hoy) {
   const l = s.cit.filter(c => c.d.startsWith(m) && c.cli), v = l.filter(c => c.e === 'vino'), sinM = l.filter(c => pasada(c, hoy) && !cerrada(c)), van = l.filter(c => !pasada(c, hoy) && !cerrada(c)), resta = g => r2(g.reduce((t, c) => t + falta(c), 0)), ant = r2(movs(s).reduce((t, a) => t + (a.d.startsWith(m) ? a.q : 0), 0)), hecho = suma(v), total = r2(resta(v) + ant), viejo = r2(v.reduce((t, c) => t + abonos(c).reduce((a, q) => a + (q.d ? 0 : q.q), 0), 0)), queda = r2(movs(s).reduce((t, a) => t + (a.d.startsWith(m) && a.c.e === 'falto' ? a.q : 0), 0)), por = new Map(), eq = new Map();
   for (const c of v) for (const [k, g] of [[c.srv.join('+'), por], [c.eq || '', eq]]) { const a = g.get(k) || [0, 0]; g.set(k, [a[0] + 1, a[1] + (c.q || 0)]); }
   const ord = g => [...g].map(([k, [n, q]]) => [k, n, q]).sort((a, b) => b[2] - a[2] || b[1] - a[1]);
-  return { sinM, qSinM: resta(sinM), van: van.length, citas: v.length, faltas: l.filter(c => c.e === 'falto').length, total, viejo, queda, ant: r2(total - hecho + viejo - queda), sin: l.filter(c => c.e !== 'falto' && !c.q).length, falta: resta(van), por: ord(por), eq: ord(eq) };
+  return { sinM, qSinM: resta(sinM), van: van.length, citas: v.length, faltas: l.filter(c => c.e === 'falto').length, total, viejo, queda, ant: r2(total - hecho + viejo - queda), sin: l.filter(c => c.e !== 'falto' && sinP(c)).length, falta: resta(van), por: ord(por), eq: ord(eq) };
 }
 
 /* Cambios */

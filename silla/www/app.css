@@ -445,7 +445,7 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
   /* Portada: a la izquierda qué es, a la derecha la conversación */
   #app:has(> .portada) { max-width: none; background: var(--coral); }
   .portada.p0 { display: grid; grid-template: 72px 1fr auto auto auto auto 1fr / minmax(0, 1fr) minmax(0, 1.05fr); column-gap: 72px; width: 100%; max-width: 1180px; margin: auto; padding: 16px 48px 24px; }
-  .portada.p0 nav { grid-area: 1 / 1 / 2 / 3; } .portada.p0 h1 { grid-area: 3 / 1; font-size: 52px !important; } .portada.p0 .sub { grid-area: 4 / 1; font-size: 20px; margin-top: 18px; } .portada.p0 > .b { grid-area: 5 / 1; width: 320px; margin-top: 30px; } .portada.p0 > .liga { grid-area: 6 / 1; justify-self: start; margin-top: 6px; }
+  .portada.p0 nav { grid-area: 1 / 1 / 2 / 3; } .portada.p0 h1 { grid-area: 3 / 1; font-size: 52px !important; } .portada.p0 .sub { grid-area: 4 / 1; font-size: 20px; margin-top: 18px; } .portada.p0 > .b.claro { grid-area: 6 / 1 !important; margin-top: 12px !important; } .portada.p0 > .b { grid-area: 5 / 1; width: 320px; margin-top: 30px; } .portada.p0 > .liga { grid-area: 6 / 1; justify-self: start; margin-top: 6px; }
   .portada.p0 .escena { grid-area: 2 / 2 / 8 / 3; align-self: center; margin: 0; } .portada.p0 .escena blockquote { font-size: 19px; padding: 14px 18px; } .portada.p0 .cuadro { flex: none; width: 100%; height: auto; margin: 18px 0; overflow: visible; }
   .portada.p1 { width: 100%; max-width: 480px; margin: auto; }
 }
@@ -464,3 +464,10 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 .hist b, .cierre strong, .datos b { white-space: nowrap; } .portada .pide1 { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; opacity: 1; color: inherit; }
 .rej .cita.fina { padding-inline: 5px 3px; } .rej .cita.fina b { overflow-wrap: normal; word-break: normal; font-size: 13px; }
 .h-espacios .chips > .liga { min-height: 44px; }
+/* Ronda 18: lo que encontraron las personas de prueba */
+.portada > .b.claro { background: transparent; color: var(--tinta); border-color: rgb(27 24 26 / .55); margin-top: 10px; } .portada > .pide1 { margin: 12px 0 0; text-align: center; }
+.tira[data-a=irCita] { align-items: center; } .tira[data-a=irCita] span { min-width: 0; overflow-wrap: anywhere; } .tira[data-a=irCita] b { text-decoration: none; } .tira svg { flex: none; }
+.h-numeros { min-height: min(80%, 640px); } .mihora { font-size: 14px; color: var(--gris); }
+.pie > button:first-child > span { white-space: normal; }
+.h-ajustes .menu b { flex: none; } .h-ajustes .menu span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .h-persona .menu b { flex: none; }
+.grande { overflow-wrap: anywhere; } h1.titulo { font-size: min(26px, 6.4vw); white-space: nowrap; }
