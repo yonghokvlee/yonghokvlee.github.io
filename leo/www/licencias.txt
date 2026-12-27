@@ -1,4 +1,4 @@
-Dibujos: Fluent Emoji (Microsoft)
+Dibujos / Pictures: Fluent Emoji (Microsoft)
 https://github.com/microsoft/fluentui-emoji
 
     MIT License
