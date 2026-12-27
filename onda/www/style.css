@@ -172,7 +172,7 @@ button.vac{border-radius:0}.cal .si.on{box-shadow:none;background:radial-gradien
 .fi.si::before{box-shadow:0 0 0 3px var(--papel),0 0 0 5px var(--caqui)}
 .tit.fijo{position:-webkit-sticky;position:sticky;top:0;z-index:3;background:var(--papel);padding-top:calc(20px + env(safe-area-inset-top))}.grid .on .est{outline:2px solid var(--caqui);outline-offset:2px}
 .premio .g b{padding-bottom:4px}.doce small{text-align:center}
-.rojo{animation:frena .8s}@keyframes frena{0%,90%{opacity:.4}}
+.rojo{animation:frena .45s}@keyframes frena{0%,90%{opacity:.4}}
 .abre{display:flex;align-items:center;gap:inherit;text-align:left;width:100%}.per .g b{white-space:normal;overflow-wrap:anywhere}
 .abre>span{flex:1;min-width:0}.abre>span b{display:block}.abre>span span{display:block;font-size:15px;line-height:1.4;color:var(--g)}
 .pie .go.pide,.pie .go.pide:disabled{background:none;color:var(--k,#16181A);opacity:1;font-weight:600}
@@ -180,3 +180,4 @@ button.vac{border-radius:0}.cal .si.on{box-shadow:none;background:radial-gradien
 .fijo p{min-height:4.2em}.cer .go+.mid{margin-top:14px}
 .esqu{width:58px;height:58px;fill:none;stroke:var(--tinta);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.esqu circle{fill:var(--papel)}.tresr>div{padding:8px 0}
 .cielo>.mini,.cielo>.err{min-height:63px}.cielo>.err{color:#F59A62;text-align:center;font-size:17px}.bol .esq>button,.gran>button{display:block;margin:0 auto}
+.dicho{padding:8px 16px}.cer .per{padding:12px 0}.pil small{overflow-wrap:normal}

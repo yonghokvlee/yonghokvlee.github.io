@@ -42,6 +42,7 @@ function leerFecha(id, solo) {
   faltan = (solo ? ["y"] : [...{ es: "dmy", en: "mdy", ko: "ymd" }[D.lang]]).filter(k => !document.getElementById(id + k)?.value.trim()).map(k => id + k);
   const g = k => parseInt(document.getElementById(id + k)?.value, 10), m = g("m"), d = g("d"); let y = g("y");
   if (isNaN(y) || !solo && (!m || isNaN(d))) return { e: solo ? "malanio" : "falta" };
+  if (!solo && !/^\d{1,2}$/.test(document.getElementById(id + "d").value.trim())) return { e: "malfecha" };
   const esteA = S.fecha(hoy())[0]; if (!/^\d\d(\d\d)?$/.test(document.getElementById(id + "y").value.trim())) return { e: "malanio" }; if (y < 100) y += y <= esteA % 100 ? 2000 : 1900; // "95" es 1995 y "11" es 2011
   const x = new Date(Date.UTC(y, m - 1, d)); if (y < 1900 || y > esteA) return { e: "malanio" }; if (solo) return { y }; if (x.getUTCMonth() !== m - 1 || x.getUTCDate() !== d) return { e: "malfecha" }; if (S.jdn(y, m, d) > hoy()) return { e: "futuro" };
   return { y, m, d };
@@ -51,7 +52,7 @@ const error = () => aviso ? `<p class="err" role="alert">${aviso === "falta" && 
 // El aviso empuja el botón: se corre la pantalla para que se sigan viendo los dos.
 const enfoca = () => { if (aviso === "falta" && faltan.length) document.getElementById(faltan[0])?.focus({ preventScroll: true }); const e = $.querySelector(".form .go"); if (e && !$.querySelector(".cielo")) e.scrollIntoView({ block: "center" }); };
 // Un mensaje corto que se va solo.
-const dice = s => { document.querySelector(".dicho")?.remove(); const e = document.createElement("p"); e.className = "dicho"; e.setAttribute("role", "status"); e.textContent = s; document.body.append(e); setTimeout(() => e.remove(), 3200); };
+const dice = s => { document.querySelector(".dicho")?.remove(); const e = document.createElement("p"); e.className = "dicho"; e.setAttribute("role", "status"); e.textContent = s; document.body.append(e); setTimeout(() => e.remove(), 2200); };
 // Lo escrito en los campos, para no perderlo al cambiar de idioma o leer la privacidad.
 const escrito = () => [...$.querySelectorAll("input[id],select[id],textarea[id]")].map(e => [e.id, e.value]), reponer = l => (l || []).forEach(([i, v]) => { const e = document.getElementById(i); if (e) e.value = v; });
 const nombre = q => q.n || t(q.t);
@@ -175,7 +176,7 @@ const V = {
     const roce = c.r === 3 || c.r === 4, tit = vi[0], msg = t("msg_c", { a: D.nom || T1.animales[p.d % 12], b: su, n: c.punt, t: tit, q: dos.map(x => `${x[0]}: ${x[1] === yo ? D.nom || T1.animales[p.d % 12] : x[1]}`).join("\n"), u: WEB + "?c=" + encodeURIComponent(L.codigo(D.nom || "", p)) });
     return `<main class="e${c.banda === 2 ? 1 : c.banda ? 0 : 4}"><header class="top co"><div class="duo"><div>${animal(p.d % 12)}<span>${esc(yo)}</span></div><div><b class="num">${c.punt}</b><small>${t("de100")}</small></div><div>${animal(z.d % 12)}<span>${esc(su)}</span></div></div><h1>${tit}</h1><p>${T1.tipo[q.t][c.banda]}${q.y ? " " + t("por_anio") : ""}</p></header>${franja()}
     <section class="hoyn"><small>${t("hoy_c")}</small><b>${T1.hoyc[h.banda][h.frase]}</b></section>
-    <section class="fin"><a class="go wa" target="_blank" rel="noopener" href="${wa(msg)}">${ic("wa")}${t("mandar")}</a></section><section class="quienes" data-risa><h2>${t("dos_h")}</h2>${dos.map(([x, n]) => `<div class="fila"><p>${x}</p><b>${esc(n)}</b></div>`).join("")}${b("otras", t("dos_o"), "lk")}</section><section class="cres"><div><h2>${t("fluye")}</h2><p>${vi[1]}</p>${roce ? "" : `<p>${ra[0]}</p>`}</div><div><h2>${t("choca")}</h2><p>${vi[2]}</p>${roce ? `<p>${ra[0]}</p>` : ""}</div><div><h2>${t("tip")}</h2><p>${ra[1]}</p></div><p class="mini">${t("de_punt")}</p></section>
+    <section class="fin"><a class="go wa" target="_blank" rel="noopener" href="${wa(msg)}">${ic("wa")}${t("mandar")}</a></section><section class="quienes" data-risa><h2>${t("dos_h")}</h2>${dos.map(([x, n]) => `<div class="fila"><p>${x}</p><b>${esc(n)}</b></div>`).join("")}${b("otras", t("dos_o"), "lk")}</section><section class="cres"><div><h2>${t("fluye")}</h2><p>${vi[1]}</p>${roce ? "" : `<p>${ra[0]}</p>`}</div><div><h2>${t("choca")}</h2><p>${vi[2]}</p>${roce ? `<p>${ra[0]}</p>` : ""}</div><div><h2>${t("tip")}</h2><p>${ra[1]}</p></div>${q.y ? "" : `<p class="mini">${t("de_punt")}</p>`}</section>
     <section class="fin">${b("salir", t("volver"), "sec")}${q.id && (q.b || q.y) ? b("editar", t("corregir"), "lk") : ""}${q.id ? b("quitar", ui.q ? t("borrar_ok") : t("borrar"), "lk") : ""}</section>${yut.seguir()}${barra()}</main>`;
   },
   yo() {
@@ -183,7 +184,7 @@ const V = {
     return `<main class="yo e${S.elemT(p.d % 10)}"><header class="top co"><div class="cab"><div><span class="ov">${t("soy")}</span><h1>${ti}</h1><p>${tx}</p><p class="ov">${t("tu_an", { x: nomEst(p.d) })}${D.b.h === 23 ? " " + t("tu_23") : ""}</p></div>${animal(p.d % 12)}</div></header>
     <section class="idi" aria-label="${t("idioma")}">${idiomas()}</section>
     <details><summary>${t("elem")}${ic("abajo")}</summary><p class="mid">${t("elem_p")}</p><div class="bal">${bal.map((n, i) => `<div><span class="e${i}" style="height:${6 + n * 14}px"></span><b>${n}</b><small>${T1.elementos[i]}</small></div>`).join("")}</div><p class="mid">${t("elem_q", { a: juntos(Math.max(...bal)) })} ${bal.filter(n => n === menor).length > 2 ? t("elem_par") : t("elem_m", { b: juntos(menor) })}</p>
-    <div class="pil">${[["p_h", p.h], ["p_d", p.d], ["p_m", p.m], ["p_a", p.a]].filter(x => x[1] !== null).map(([k, n]) => `<div><small>${t(k)}</small><b>${S.TRONCOS[n % 10]}<br>${S.RAMAS[n % 12]}</b><small>${S.TR_KO[n % 10]}${S.RA_KO[n % 12]} · ${T1.animales[n % 12]}</small></div>`).join("")}</div></details>
+    <div class="pil">${[["p_h", p.h], ["p_d", p.d], ["p_m", p.m], ["p_a", p.a]].filter(x => x[1] !== null).map(([k, n]) => `<div><small>${t(k)}</small><b>${S.TRONCOS[n % 10]}<br>${S.RAMAS[n % 12]}</b><small>${S.TR_KO[n % 10]}${S.RA_KO[n % 12]}<br>${T1.animales[n % 12]}</small></div>`).join("")}</div></details>
     <details><summary>${t("nawal")}${ic("abajo")}</summary><p>${t("nawal_p", { n: nw.n, s: S.NAWALES[nw.s], t: T1.nawal[nw.s] })}</p><p class="mini">${t("nawal_f")}</p></details>
     <section class="aj">${b("album", t("ver_al") + ic("sigue"), "sec")}${b("sonido", `${T().mas.sonido}: ${t(D.mudo ? "no" : "si")}`, "sec")}${b("pasar", T().mas.pasar + ic("sigue"), "sec")}${plug("Onda") ? b("fijar", t("widget"), "sec") : ""}${plug("LocalNotifications") ? b("avisar", (D.avisa ? "✓ " : "") + t(D.avisa ? "aviso_on" : "aviso"), "sec") : ""}${error()}${b("cambiar", t("cambiar") + ic("sigue"), "sec")}<p class="mini">${t("priv")} ${t("juego")} ${t("sobre")} ${Ads.ENCENDIDO ? t("sobre_ad") : ""} ${t("credito")}</p>${b("priv", t("priv_v"), "lk")}${(ui.q ? `<p class="err" role="alert">${t("todo_ok")}</p>` + b("todo", t("todo_si"), "sec rojo") + b("nada", t("todo_no"), "sec") : b("todo", t("borrar_todo"), "lk"))}</section>${barra()}</main>`;
   },
@@ -203,11 +204,12 @@ function lista(q) {
 }
 // "Listo" del teclado: pasa al campo que falta o toca el botón principal.
 $.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target.matches(".form input:not(#sq)")) return; e.preventDefault(); const f = [...e.target.closest(".form").querySelectorAll("input,select")].find(x => !x.value && /^[bq][dmy]$/.test(x.id)); if (f) f.focus(); else e.target.closest(".form").querySelector(".go").click(); });
-$.addEventListener("input", e => { if (e.target.maxLength === 40 && e.target.value.length === 40) dice(t("tope")); if (aviso && e.target.closest(".form")) { aviso = ""; const v = $.querySelector(".err"); if (v) v.style.visibility = "hidden"; } if (e.target.id !== "sq") return; ui.q0 = e.target.value; document.getElementById("sl").innerHTML = lista(ui.q0); });
+$.addEventListener("input", e => { if (e.target.maxLength === 40 && e.target.value.length === 40) dice(t("tope")); if (aviso && aviso !== "sin_t" && e.target.closest(".form")) { aviso = ""; const v = $.querySelector(".err"); if (v) v.style.visibility = "hidden"; } if (e.target.id !== "sq") return; ui.q0 = e.target.value; document.getElementById("sl").innerHTML = lista(ui.q0); });
 
 /* ---------- acciones ---------- */
+let cambio = 0;
 function draw(keep) {
-  const ab = keep ? [...$.querySelectorAll("details")].map(e => e.open) : []; document.documentElement.lang = D.lang; $.innerHTML = V[ui.v](); $.querySelectorAll("details").forEach((e, i) => { e.open = !!ab[i]; }); if (!keep) { scrollTo(0, ui.v === "suenos" && ui.sy || 0); $.firstChild.classList.add("entra"); }
+  const ab = keep ? [...$.querySelectorAll("details")].map(e => e.open) : []; document.documentElement.lang = D.lang; $.innerHTML = V[ui.v](); $.querySelectorAll("details").forEach((e, i) => { e.open = !!ab[i]; }); if (!keep) { cambio = Date.now(); scrollTo(0, ui.v === "suenos" && ui.sy || 0); $.firstChild.classList.add("entra"); }
   // La barra del teléfono toma el color del encabezado.
   const top = $.querySelector(".top,.sue,.cielo") || $.firstChild, c = getComputedStyle(top).backgroundColor, fondo = /, 0\)$/.test(c) ? "rgb(245, 246, 243)" : c, luz = fondo.match(/\d+/g).slice(0, 3).reduce((a, n) => a + +n, 0) > 450;
   document.querySelector('[name="theme-color"]').content = fondo; plug("SystemBars")?.setStyle({ style: luz ? "LIGHT" : "DARK", bar: "StatusBar" });
@@ -220,7 +222,7 @@ addEventListener("resize", ajustar); document.fonts?.addEventListener("loadingdo
 const SUB = /priv|comp|nuevo|paso|palabras|reglas|album|repaso|sueno$|anio|dias|mes|carta|mano|cara|grupo|pasar|cargar|yut|juego|^fin$|bicho/;
 let base = "hoy"; const casa = v => v === "album" ? (base === "yo" ? "yo" : "hoy") : /^(hoy|quien|suenos)$/.test(base) ? base : "mas";
 const raiz = () => ui.v === "hoy" && !ui.man || ui.v === "invita" || ui.v === "inicio" && !ui.f, marcaPaso = () => { if (!raiz() && history.state !== 1) history.pushState(1, ""); };
-const go = (v, x = {}) => { apunta(); aviso = ""; const antes = ui.v, leia = /^(sueno|comp)$/.test(antes) && /^(carta|bicho|mano|cara|mes|dias)$/.test(v) && { ...ui, sy: ui.sy }; if (!SUB.test(antes)) base = antes; ui = { v, ...(leia ? { leia } : {}), ...x }; if (D.b) yut.marca(v); marcaPaso(); draw(); };
+const go = (v, x = {}) => { apunta(); aviso = ""; const antes = ui.v, leia = /^(sueno|comp|bicho|carta|mano|cara|mes|dias)$/.test(antes) && /^(carta|bicho|mano|cara|mes|dias)$/.test(v) && { ...ui, sy: ui.sy }; if (!SUB.test(antes)) base = antes; ui = { v, ...(leia ? { leia } : {}), ...x }; if (D.b) yut.marca(v); marcaPaso(); draw(); };
 // Cada pantalla regresa a la de antes: de la partida a la lista, de un animal a los doce, de una pregunta a la anterior. Las pestañas regresan a Hoy.
 function anterior() {
   const { v } = ui, x = { mas: ui.mas, q0: ui.q0, sy: ui.sy };
@@ -298,13 +300,15 @@ const A = {
   async manana() { const r = await Ads.premio(ads()); if (r === "no") return; go("hoy", { man: 1 }); if (r === "sin") { aviso = "sin_m"; draw(1); } },
   hoyv() { go("hoy"); }, avisar, cambiar() { go("inicio", { f: 1 }); },
   nada() { ui.q = 0; draw(1); },
-  todo() { if (!ui.q) { ui.q = Date.now(); draw(1); return $.querySelector('[data-a="todo"]').scrollIntoView({ block: "center" }); } if (Date.now() - ui.q < 800) return; plug("LocalNotifications")?.cancel({ notifications: Array.from({ length: 14 }, (_, i) => ({ id: i + 1 })) }); const lang = D.lang; fueras = []; borrador = editado = null; D = { lang, soy: 0, gente: [], hecho: {}, album: {}, sabe: [], racha: { n: 0, ult: 0, com: 1 } }; save(); widget(); go("inicio"); },
+  todo() { if (!ui.q) { ui.q = Date.now(); draw(1); return $.querySelector('[data-a="todo"]').scrollIntoView({ block: "center" }); } if (Date.now() - ui.q < 450) return; plug("LocalNotifications")?.cancel({ notifications: Array.from({ length: 14 }, (_, i) => ({ id: i + 1 })) }); const lang = D.lang; fueras = []; borrador = editado = null; D = { lang, soy: 0, gente: [], hecho: {}, album: {}, sabe: [], racha: { n: 0, ult: 0, com: 1 } }; save(); widget(); go("inicio"); },
 };
 // Ganar una partida devuelve el animal más reciente que se fue sin entrar a la app.
 const regalo = () => { for (let j = hoy() - 1; j >= Math.max(D.primero || hoy(), hoy() - 59); j--) { const k = S.pilarDia(j); if (!D.album[k]) { D.album[k] = 1; return k; } } return null; };
 const pieza = { regalo, estampa, nomEst, S, L, T, t, b, ic, esc, wa, WEB, animal, barra, error, mio, deEl, hoy, idiomas, go, draw, save, get D() { return D; }, set D(x) { D = x; }, get ui() { return ui; }, casa, dice, escrito, avisa: x => { aviso = x; }, tras: () => { fueras = []; borrador = editado = null; programar(); widget(); }, seguir: () => yut.seguir(), marca: k => yut.marca(k), menu: () => yut.menu(), dibujo: k => mas.dibujo(k) };
 const mas = crear(pieza), yut = crearYut(pieza); Object.assign(V, mas.V, yut.V); Object.assign(A, mas.A, yut.A);
 // Un doble toque no contesta la pregunta siguiente.
+// El segundo toque de un doble toque no cuenta en la pantalla que acaba de salir (podía abrir WhatsApp sin querer).
+document.addEventListener("click", e => { if (e.detail > 1 && Date.now() - cambio < 500) { e.preventDefault(); e.stopPropagation(); } }, true);
 let ulti = 0, ultk = ""; $.addEventListener("click", e => { const x = e.target.closest("[data-a]"); if (!x) return; const [k, ...r] = x.dataset.a.split(":"); if (/^(parece|palve|palsig|bsig|listo)$/.test(k) || k === "cerrar" && ultk === "listo") { if (e.timeStamp - ulti < 350) return; ulti = e.timeStamp; } ultk = k; A[k](r.join(":")); });
 // Al volver otro día con la app abierta, la lectura cambia sola.
 let visto = hoy(); document.addEventListener("visibilitychange", () => { if (!document.hidden && visto !== hoy()) { visto = hoy(); if (D.b) go("hoy"); } });

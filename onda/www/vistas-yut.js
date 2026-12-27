@@ -42,14 +42,14 @@ export default x => {
   async function tirada() {
     const v = vez, g = jr().g, sigo = () => v === vez && x.ui.v === "juego"; boton(false); pend = null;
     const r = Y.tirar(), z = $("palos"); z.className = "palos"; void z.offsetWidth; z.classList.add("va"); suena(palos);
-    await espera(quieto() ? 150 : 620); if (!sigo()) return; [...z.children].forEach((e, i) => e.classList.toggle("pl", !!r.p[i])); z.classList.remove("va"); estado(g.t ? `${May(nom(jr().riv))}. ${M().sale[r.n]}` : M().sale[r.n]);
+    await espera(quieto() ? 150 : 620); if (!sigo()) return; [...z.children].forEach((e, i) => e.classList.toggle("pl", !!r.p[i])); z.classList.remove("va"); estado(g.t ? `${May(nom(jr().riv))}. ${M().sale[r.n]}` : (M().saleM || M().sale)[r.n]);
     await espera(g.t ? 750 : 380); if (!sigo()) return;
     const l = Y.jugadas(g, r.n); if (g.t) return mueve(Y.piensa(g, r.n, (11 - jr().riv) / 11), r);
     if (l.length === 1) return mueve(l[0].k, r);
     g.tiro = r; save(); escoge(r, l);
   }
   function escoge(r, l) {
-    const g = jr().g; pend = { r, l }; { const e = document.querySelector('[data-a="tira"]'); e.textContent = m("elegi"); e.disabled = false; } estado(`${M().sale[r.n]}. ${m("toca_f")}`);
+    const g = jr().g; pend = { r, l }; { const e = document.querySelector('[data-a="tira"]'); e.textContent = m("elegi"); e.disabled = false; } estado(`${(M().saleM || M().sale)[r.n]}. ${m("toca_f")}`);
     g.f[0].forEach((p, k) => { if (Y.lugar(p) !== "FUERA") { $("f0" + k).disabled = false; $("f0" + k).classList.add("si"); } });
     $("metas").innerHTML = l.map(({ k, a }) => { const [q, c] = sitio(a, 0, 0), f = Y.lugar(a) === "FUERA"; const come = !f && g.f[1].some(p => Y.lugar(p) === Y.lugar(a)); return `<button data-a="ficha:${k}" class="${come ? "come" : ""}" aria-label="${m("destino")}" style="left:${f ? 90 : q}%;top:${(f ? 122 : c) / 1.28}%"></button>`; }).join("");
   }
