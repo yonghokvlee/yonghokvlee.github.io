@@ -78,8 +78,9 @@ export function sube(g) {
 }
 // ---- tirar ----
 export function tirar(g, c, mx, my, dt) {
+  g.ensena = 0;
   const rap = -my / Math.max(dt, 0.016);
-  if (my > -26 || rap < 160) return false;
+  if (my > -26 || rap < 160) return ((g.ensena = 3.5), false); // no salió: se le vuelve a enseñar cómo
   g.cinta.splice(g.cinta.indexOf(c), 1);
   g.ti.vuela.push({ c, x0: c.x, y0: c.y, X: lim(c.x + (mx / -my) * (c.y - g.boca + 40), -30, W + 30), t: 0, giro: az(4, 8) * (mx < 0 ? -1 : 1) });
   S.silbo?.();
@@ -94,7 +95,7 @@ function vuelo(g, dt) {
   q.va = (q.va || 0) + ((mueve ? 1 : 0) - (q.va || 0)) * Math.min(1, dt * 4);
   if (mueve) q.t += dt;
   const va = g.dx || 0;
-  g.dx = Math.sin(q.t * 1.5) * Math.max(40, W / 2 - g.w.ancho * 0.8) * q.va;
+  g.dx = Math.sin(q.t * 1.5) * Math.max(36, W / 2 - g.w.ancho - 8) * q.va;
   if (Math.abs(g.dx) < 0.5) g.dx = 0;
   g.w.lado += lim((va - g.dx) * 40, -500, 500);
   for (const o of [...q.vuela]) {
@@ -174,8 +175,9 @@ function torcer(g, dt) {
       for (const c of w.cs) if (c.chico > 0.6) A.encoger(c, 0.985);
       if (t && t.chico > 0.45) A.encoger(t, 0.965);
     }
-  } else if (!q.dedo && q.a > 0 && q.a < 1) {
-    q.a = Math.max(0, q.a - dt * 0.1);
+    q.pausa = 0;
+  } else if (!q.dedo && q.a > 0 && q.a < 1 && (q.pausa = (q.pausa || 0) + dt) > 3) {
+    q.a = Math.max(0, q.a - dt * 0.06);
     q.gira -= dt * 1.4 * (q.lado || 1);
   }
   w.cuello = q.a > 0 ? mez(alto, g.boca - 34, q.a) : null;
@@ -413,7 +415,7 @@ export function encima(g, T, { C, sil, brillo, L }) {
 }
 export function guia(g, T, { L, letra, baj }) {
   if (g.cartel || letra) return;
-  if (g.ti && g.cinta.length && g.fase === 'mete' && !g.toco && g.w.cs.length + g.ti.vuela.length < (g.n < 8 ? 9 : 4) && !g.tiro) {
+  if (g.ti && g.cinta.some(c => !c.extra) && g.fase === 'mete' && ((g.ensena -= 0.016) > 0 || (!g.toco && !g.tiro))) {
     const c = g.cinta.find(q => !q.extra && Math.abs(q.x - q.nx) < 8);
     if (c && !A.m()) {
       const t = (T * 0.9) % 1,
@@ -474,15 +476,16 @@ export function guia(g, T, { L, letra, baj }) {
   if (!q.dedo && !q.cae && (q.n < (g.n < 8 ? 3 : 1) || (q.ocio = (q.ocio || 0) + 0.016) > 1.4)) {
     const t = (T * 0.7) % 1,
       k = t < 0.6 ? lim(t / 0.45, 0, 1) : Math.max(0, 1 - (t - 0.6) / 0.1);
-    punto(BX + 70, mez(500, 390, k), 17);
+    q.muestra = 0.42 * k;
+    punto(BX + 70, mez(500, 500 - 0.42 * 130, k), 17);
     txt(L.suelta, BX, 640, 30, '#ffd23f');
   }
   if (q.dedo || q.cae) q.ocio = 0;
-  if (q.dedo && q.h > 6) {
+  if (!q.cae) {
     // la altura: verde acomoda, rojo quiebra
     const px = W - 26,
       y0 = PISO,
-      p = q.h / ALTO;
+      p = q.dedo ? q.h / ALTO : q.muestra || 0;
     for (const [an, co, de, a] of [
       [20, '#2a1c3a', 0, 1],
       [12, '#ffffff', 0, 0.12],

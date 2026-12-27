@@ -236,7 +236,8 @@ export const cima = m => {
   return y;
 };
 // Bolitas en panal dentro de la silueta (alfa) de un dibujo de w x h puntos.
-export function silueta(img, w) {
+// palo: a lo delgado (el palo de la escoba) también se le ponen bolitas.
+export function silueta(img, w, palo) {
   const h = (w * img.height) / img.width,
     l = document.createElement('canvas'),
     W = Math.round(w),
@@ -272,6 +273,13 @@ export function silueta(img, w) {
     me = [];
     for (let y = R; y < H; y += R) for (let z = R * 0.6; z < W; z += R) if (hay(z, y)) me.push([z, y]);
   }
+  if (palo)
+    for (let y = R; y < H; y += R * 1.5) {
+      const f = [];
+      for (let z = 0; z < W; z++) if (hay(z, y)) f.push(z);
+      const z = f[f.length >> 1];
+      if (f.length && !me.some(([a, b]) => Math.hypot(a - z, b - y) < R * 1.3)) me.push([z, y]);
+    }
   let cx = 0,
     cy = 0;
   for (const [a, b] of me) {

@@ -18,6 +18,7 @@ export const nueva = (g, e, l) => {
 const van = g => g.fase === 'mete' && !g.cartel && !g.roto;
 export const faltan = g => (g.cu ? g.cu.l.length + (g.cu.cae ? 1 : 0) : 0) + (g.cn ? g.cn.l.length + g.cn.cae.length : 0) + colados(g).length;
 const colados = g => (g.co && !g.roto ? g.w.cs.filter(c => c.k === g.co.k && !c.extra) : []);
+export const enLazo = g => (g.cu?.l.length && !g.cu.cae ? punta(g, g.cu).x : null);
 export const activa = g => g.fase === 'mete' && faltan(g) > 0;
 // ---- dedo ----
 export function baja(g, px, py) {
@@ -58,9 +59,9 @@ export function sube(g) {
 const ritmo = q => 1.95 + 0.15 * Math.min(6, q.n);
 const punta = (g, q) => {
   const v = g.rara === 'viento' ? 1.25 : 1,
-    a = 0.72 * v * Math.sin(q.t),
-    l = LAZO - 210 * q.sube;
-  return { a, x: BX + Math.sin(a) * l, y: POSTE + Math.cos(a) * l, vx: Math.cos(a) * l * 0.72 * v * Math.cos(q.t) * ritmo(q) };
+    a = 0.62 * v * Math.sin(q.t),
+    l = LAZO - 20 - 190 * q.sube;
+  return { a, x: BX + Math.sin(a) * l, y: POSTE + Math.cos(a) * l, vx: Math.cos(a) * l * 0.62 * v * Math.cos(q.t) * ritmo(q) };
 };
 function soltar(g) {
   const q = g.cu;
@@ -151,10 +152,14 @@ function jalar(g, dt) {
   const q = g.co;
   if (!q) return;
   if (!van(g)) q.c = null;
-  if (q.sacados === 3 && !q.volvio && !q.c && van(g) && (q.tv = (q.tv || 0) + dt) > 0.5) q.volvio = A.vuelve();
-  const c = q.c;
+  // también sale si se le da un jalón rápido y se suelta
+  if (q.c) q.va = { c: q.c, t: 0.7 };
+  const c = q.c || q.va?.c;
   if (!c) return;
-  if (!g.w.cs.includes(c)) return void (q.c = null);
+  if (!q.c && (q.va.t -= dt) < 0) return void (q.va = null);
+  if (!g.w.cs.includes(c)) return void (q.c = q.va = null);
+  const salio = Math.max(...c.ps.map(p => p.y)) < g.boca + 46 || c.y < g.boca - 24;
+  if (!q.c && !salio) return;
   const dx = lim(q.px - c.x, -90, 90),
     dy = lim(q.py - q.dy - c.y, -150, 20);
   q.fuerza = Math.hypot(dx, dy);
@@ -174,8 +179,8 @@ function jalar(g, dt) {
     // apretado entre las demás: se va escurriendo
     if (c.chico > 0.6) A.encoger(c, 1 - dt * 0.35);
   }
-  if (Math.max(...c.ps.map(p => p.y)) < g.boca + 46) {
-    q.c = null;
+  if (salio) {
+    q.c = q.va = null;
     A.fuera(c);
     chispas(c.x, g.boca - 20, 18, { v: 300 });
     q.sacados = (q.sacados || 0) + 1;

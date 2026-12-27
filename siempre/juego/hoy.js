@@ -5,9 +5,9 @@ export * from './diario.js';
 const BX = W / 2;
 let h = null;
 export const actual = () => h;
-export function abrir(a, { C, L, sil, IDI, res = null }) {
+export function abrir(a, { C, L, sil, IDI, res = null, sigue = null }) {
   const d = dia();
-  h = { a, d, C, L, sil, IDI, res, t: 0, b: bolsaDe(d, Math.min(BOLSAS - 1, BOLSAS - quedan(a, d))), man: bolsaDe(d + 1) };
+  h = { a, d, C, L, sil, IDI, res, sigue, t: 0, b: bolsaDe(d, Math.min(BOLSAS - 1, BOLSAS - quedan(a, d))), man: bolsaDe(d + 1) };
 }
 const nombre = d =>
   new Intl.DateTimeFormat({ es: 'es-GT', en: 'en', ko: 'ko' }[h.IDI], { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(d * 864e5));
@@ -85,10 +85,10 @@ export function cuadro(dt, T) {
     if (v) txt(`${v[0]}`, px + 34, 330, 40 * (ult ? e(0.45) : 1), v[1] ? '#fff' : '#ff8a6b');
   }
   const tot = hoy?.[0] || 0,
-    re = mejor(a, d);
+    re = Math.max(mejor(a, d), tot);
   const lema = [usadas && L.total3(tot), cumplio(a, d) ? L.logro : L.meta(b.tema.meta)].filter(Boolean).join('  ·  ');
   if (lema) txt(lema, BX, 374, 23, '#ffd23f', { e: res ? e(0.6) : 1 });
-  if (re && !(res?.trono && !q)) txt(res?.rec ? L.rec : L.mejor(re), BX, 399, 17, '#fff');
+  if (re && !(res?.trono && !q)) txt(res?.rec ? L.rec : L.mejor(re), BX, 398, 17, '#fff');
   if (res && !h.f && h.t > 0.5) {
     h.f = 1;
     S.moneda();
@@ -99,7 +99,7 @@ export function cuadro(dt, T) {
     }
   }
   if (q) {
-    dib(`g-${b.q}-${res?.trono ? 'boca' : usadas ? 'feliz' : 'normal'}`, BX, 530, 116 * e(0.1), { ay: 1, sy: 1 + 0.012 * Math.sin(T * 4) });
+    dib(`g-${b.q}-${res?.trono ? 'boca' : usadas ? 'feliz' : 'normal'}`, BX, 530, 88 * e(0.1), { ay: 1, sy: 1 + 0.012 * Math.sin(T * 4) });
     caja(30, 502, W - 60, 112, 24, '#fff6e4');
     b.l.slice(0, 4).forEach((k, i) => {
       const s = sil(k);
@@ -110,7 +110,7 @@ export function cuadro(dt, T) {
     x.translate(BX, 676);
     x.scale(e(0.4), e(0.4));
     boton(-140, -38, 280, 76, '#ffd23f', '#c98a10');
-    txt(L.jugar, 0, 0, 33, '#2a1c3a', { g: 0 });
+    txt(h.sigue ? `${L.vuelve} · ${h.sigue.cs.length}` : L.jugar, 0, 0, h.sigue ? 28 : 33, '#2a1c3a', { g: 0 });
     x.restore();
   } else {
     // mañana: quién viene y con qué

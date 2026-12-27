@@ -99,3 +99,28 @@ test('ninguna fiesta repite la misma manera tres bolsas seguidas', () => {
     assert.ok(new Set(l).size >= 3, fiesta(i).id);
   }
 });
+
+test('la bolsa a medias se guarda y solo vuelve si es la misma', async () => {
+  const caja = {};
+  globalThis.localStorage = { getItem: k => caja[k] ?? null, setItem: (k, v) => (caja[k] = v), removeItem: k => delete caja[k] };
+  const G = await import('../juego/guarda.js');
+  const c = k => ({ k, x: 1.23456, y: 2, M: [1, 0, 0, 1], chico: 0.7, extra: 1, ap: 0.2 }),
+    g = { n: 6, fase: 'cupo', pagado: 1, l: ['pan'], cinta: [{ k: 'lata', lugar: 2 }], w: { cs: [c('gato')] }, rasga: [], dados: ['gato'] };
+  G.guardar(G.retrato(g, null, null), false);
+  const s = G.leer(false, s => s.n === 6);
+  assert.deepEqual(s.cs, [['gato', 1.235, 2, 0, 0.7, 1, 0.2]]);
+  assert.deepEqual([s.fase, s.cinta, s.dados], ['cupo', [['lata', 2, 0]], ['gato']]);
+  assert.equal(
+    G.leer(false, s => s.n === 7),
+    null,
+  );
+  assert.equal(
+    G.leer(true, () => true),
+    null,
+  );
+  G.guardar(G.retrato({ ...g, fase: 'nudo' }), false); // ya amarrada: no queda nada que seguir
+  assert.equal(
+    G.leer(false, () => true),
+    null,
+  );
+});

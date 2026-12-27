@@ -31,7 +31,7 @@ export function abrir(i, a, { C, sil, L, IDI, hoy }) {
     mas,
     t: 0,
     n: enteras(a, i),
-    gente: invitados(a, i) + new Set([F.q, ...lleva]).size,
+    gente: [invitados(a, i), new Set([F.q, ...lleva]).size], // los que trajo cada bolsa y los dueños de los encargos
     hay: hayFiesta(a, i),
     vieja: (i + 1) * 8 <= a.max,
     C,
@@ -229,11 +229,11 @@ const botones = () => {
   if (f.t < f.tFoto + 0.9) return l;
   const mala = f.r.findIndex(v => !v || v[0] !== ENTERO);
   if (f.hay) {
-    l.push({ y: f.hoy ? 694 : 710, que: 'sigue', s: f.vieja ? f.L.vuelve : f.L.sigue, c: '#ffd23f', o: '#c98a10' });
-    if (f.hoy) l.push({ y: 752, que: 'hoy', s: f.L.hoy, chico: 1 });
+    l.push({ y: f.hoy ? 690 : 710, que: 'sigue', s: f.vieja ? f.L.vuelve : f.L.sigue, c: '#ffd23f', o: '#c98a10' });
+    if (f.hoy) l.push({ y: 757, que: 'hoy', s: f.L.hoy, chico: 1 });
   } else {
-    l.push({ y: 694, que: mala, s: f.L.traer, j: f.F.b[mala].j, c: '#ffd23f', o: '#c98a10' });
-    l.push({ y: 752, que: 'sigue', s: f.vieja ? f.L.vuelve : f.L.sigue, chico: 1 }); // nadie se queda trabado
+    l.push({ y: 690, que: mala, s: f.L.traer, j: f.F.b[mala].j, c: '#ffd23f', o: '#c98a10' });
+    l.push({ y: 757, que: 'sigue', s: f.vieja ? f.L.vuelve : f.L.sigue, chico: 1 }); // nadie se queda trabado
   }
   return l;
 };
@@ -268,7 +268,7 @@ export function cuadro(dt) {
     x.scale(1 - 0.18 * k, 1 - 0.18 * k);
     x.translate(-BX, -390);
     txt(f.n === 8 ? f.L.perfecta : f.L.llegaron(f.n), BX, 679, 27, '#2a1c3a', { g: 0 });
-    txt(f.L.gente(f.gente), BX, 711, 22, '#8a5fb0', { g: 0 });
+    txt(f.L.gente(...f.gente), BX, 711, 22, '#8a5fb0', { g: 0 });
     x.restore();
     if (tf < 0.5) {
       x.fillStyle = `rgba(255,255,255,${1 - tf / 0.5})`;
