@@ -327,6 +327,7 @@ export class Escena {
     if (j.estado !== 'colgado' || this.sinGuia || m.frenesi > 0) return;
     const largo = this.op.guiaLarga || m.nivel.region === 1, { p, c, justo } = apuntar(m, entrada || { x: 0 }, largo ? 30 : 16), color = justo && (c || m.nivel.region > 1) ? 0xffe14d : 0xffffff;
     for (let i = 0; i < p.length; i += 4) g.circle(p[i], p[i + 1], (justo ? 8.5 : 6.5) - (i / p.length) * 3).fill({ color, alpha: 0.95 - (i / p.length) * 0.35 }).stroke({ width: 3, color: 0x4a2618, alpha: 0.7 });
+    if (m.nivel.ritmo) { const P = m.nivel.ritmo, u = ((m.t + (m.fase || 0) + 0.09) % P) / P, h = j.colg, r = 42 + 70 * (1 - u); g.circle(h.x + h.dx, h.y + h.dy, 42).stroke({ width: 4, color: 0xfff4dc, alpha: 0.6 }).circle(h.x + h.dx, h.y + h.dy, justo ? 50 : r).stroke({ width: justo ? 12 : 6, color: justo ? 0xffe14d : 0xfff4dc, alpha: 0.95 }); } // el aro se cierra y toca justo con el tambor: también se juega sin sonido
     this.miraC = c; this.mira = p.length > 1 ? [p[p.length - 2], p[p.length - 1]] : null; // pegado a una caja no hay camino que mirar
     // Aro sobre la fruta a la que se llega
     if (c && c.clase === 'fruta' && justo) { const r = 40 + Math.sin(this.t * 9) * 4; g.circle(c.x, c.y, r).stroke({ width: 9, color: 0x4a2618, alpha: 0.5 }).circle(c.x, c.y, r).stroke({ width: 5, color }); }

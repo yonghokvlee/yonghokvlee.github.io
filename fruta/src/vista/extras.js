@@ -193,7 +193,7 @@ export class Extras {
   dibujarTiros() {
     const { m, e } = this; m.tiros.forEach((o, i) => {
       let s = this.tir[i]; if (!s) { s = this.tir[i] = new Container(); e.cFrutas.addChild(s); }
-      if (s.tipo !== o.tipo) { s.removeChildren().forEach((c) => c.destroy()); s.tipo = o.tipo; const x = { mancha: 'jefe4_remolacha/mancha.webp', hoja: 'jefe5_berenjena/estrella_hoja.webp', nota: 'jefe6_chiles/nota.webp' }[o.tipo]; const q = x ? new Sprite(T[x]) : e.frutaSprite(o.tipo); if (x) q.anchor.set(0.5); else q.pivot.y += 24; q.scale.set(1.1); s.addChild(q); }
+      if (s.tipo !== o.tipo) { s.removeChildren().forEach((c) => c.destroy()); s.tipo = o.tipo; const x = { mancha: 'jefe4_remolacha/mancha.webp', hoja: 'jefe5_berenjena/estrella_hoja.webp', nota: 'jefe6_chiles/nota.webp' }[o.tipo]; if (o.tipo === 'mancha') s.addChild(new Graphics().circle(0, 0, 44).fill({ color: 0xfff1f6, alpha: 0.35 }).circle(0, 0, 32).fill({ color: 0xfff1f6, alpha: 0.75 })); const q = x ? new Sprite(T[x]) : e.frutaSprite(o.tipo); if (x) q.anchor.set(0.5); else q.pivot.y += 24; q.scale.set(1.1); s.addChild(q); }
       s.visible = true; s.position.set(o.x, o.y); s.rotation = o.rueda ? o.x / 34 : o.g < 800 ? S(this.t * 3 + i) * 0.4 : this.t * 7;
     }); for (let i = m.tiros.length; i < this.tir.length; i++) this.tir[i].visible = false;
   }

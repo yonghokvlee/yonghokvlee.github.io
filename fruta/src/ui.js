@@ -140,7 +140,7 @@ export class UI {
     this.tFlota = j.estado === 'aire' && Math.abs(ent.x) < 0.2 && !m.nivel.viaje && !(m.frenesi > 0) ? (this.tFlota || 0) + dt : 0; if (this.tFlota > 2.5) return this.decir(g.inclina, 'i'); // flota en el viento sin saber que puede moverse
     if (m.nivel.tipo === 'mapa' && id === 'r1m' && !hecho('r1a2') && !this.globo && !jg.anda && ((this.tPu = (this.tPu || 0) + dt) < 7 || j.quieto > 5)) return this.decir(L.x.alaPuerta);
     if (!V.aleteo && !(this.tAle > 0) && (V.avisoAla || 0) < 3 && j.estado === 'aire' && j.vy > 700 && !m.solo && !m.nivel.viaje && m.nivel.tipo !== 'mapa' && !m.adios && hecho('r1a1')) { this.tAle = 2.4; V.avisoAla = (V.avisoAla || 0) + 1; }
-    if (m.adios || j.aleteo) { if (j.aleteo) V.aleteo = 1; this.tAle = 0; } if (j.estado !== 'aire') this.tAle = Math.min(this.tAle || 0, this.tAle > 1.4 ? 0.7 : 0.3); if (this.tAle > 0) { this.tAle -= dt; return this.decir(L.x.otraEnAire); } // se queda aunque ya se haya agarrado: hay que poder leerlo
+    if (m.adios || j.aleteo) { if (j.aleteo) V.aleteo = 1; this.tAle = 0; } if (j.estado !== 'aire') this.tAle = 0; if (this.tAle > 0) { this.tAle -= dt; return this.decir(L.x.otraEnAire); }
     if (id === 'r1a2' && !hecho(id) && j.estado === 'colgado' && j.colg.fruta === 'coco' && !j.colg.tomado && !m.bloques.some((b) => b.fragil && b.roto)) return this.decir(L.x.botalo, 'd');
     if (this.zEl && !V.zumo && (this.tVaso = (this.tVaso || 0) + dt) < 3.5) return this.decir(L.x.tocaVaso);
     if (m.jefe) { // si pasa un rato sin acertarle al jefe, se dice cómo
@@ -161,7 +161,7 @@ export class UI {
   dedo(jg) {
     const m = jg.m, j = m.j, util = (c) => m.bloques.some((b) => b.fragil && !b.roto && c.x > b.x - 20 && c.x < b.x + b.w + 20 && c.y < b.y), coco = m.nivel.id === 'r1a2' && !hecho('r1a2') && !jg.fin && !(j.colg?.fruta === 'coco' && util(j.colg)), pide = m.nivel.id === 'r1a4' && !hecho('r1a4') && !jg.fin && m.nivel.pedido[m.pedido], ver = coco || (pide && !(j.colg?.fruta === pide && !j.colg.tomado)) || m.nivel.id === 'r1a1' && !G.vistos.guia && (m.frutas === 0 || (m.frutas < 8 && j.estado === 'suelo' && m.t - m.ultimaFruta > 1.6)) && j.estado !== 'colgado' && m.t > 0.8 && !jg.fin;
     if (!ver) { this.dEl?.remove(); this.dEl = null; return; }
-    const c = m.colg.filter((c) => c.clase === 'fruta' && (coco ? c.fruta === 'coco' && util(c) : pide ? c.fruta === pide && !c.dorada : !c.extra) && !c.tomado).sort((a, b) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(b.x - j.x, b.y - j.y))[0]; if (!c) return;
+    const c = coco && j.estado === 'aire' && this.dC && !this.dC.tomado && util(this.dC) ? this.dC : this.dC = m.colg.filter((c) => c.clase === 'fruta' && (coco ? c.fruta === 'coco' && util(c) : pide ? c.fruta === pide && !c.dorada : !c.extra) && !c.tomado).sort((a, b) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(b.x - j.x, b.y - j.y))[0]; if (!c) return;
     if (!this.dEl?.isConnected) { this.hudEl.insertAdjacentHTML('beforeend', '<div class="dedo"><svg viewBox="0 0 40 46"><path d="M13 4h14v18h10L20 42 3 22h10z"/></svg></div>'); this.dEl = this.hudEl.lastElementChild; }
     const [x, y] = jg.escena.aPantalla(c.x, c.y - 46); this.dEl.style.transform = `translate(${x}px,${y}px)`; const h = this.hudEl.firstElementChild.getBoundingClientRect(); this.dEl.style.opacity = y < h.bottom + 6 && x < h.right + 60 ? 0 : 1; // no tapa el marcador
   }

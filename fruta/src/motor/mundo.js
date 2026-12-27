@@ -237,9 +237,22 @@ export function madurez(m, c) {
   const u = (m.t / m.nivel.madura + c.i * 0.381) % 1; return u < 0.4 ? 'verde' : u < 0.82 ? 'lista' : 'pasada';
 }
 
+// Mientras aprende a botar cocos (segundo árbol), el salto va derecho al coco que rompe una caja, si está de ese lado.
+export const util = (m, c) => c.fruta === 'coco' && !c.tomado && !c.fuera && !c.suelta && m.bloques.some((b) => b.fragil && !b.roto && c.x > b.x - 20 && c.x < b.x + b.w + 20 && c.y < b.y);
+function alCoco(m, x) {
+  const j = m.j; if (m.nivel.id !== 'r1a2' || (j.colg && util(m, j.colg)) || m.frenesi > 0) return null;
+  const [hx, hy] = manos(j); let mejor = null;
+  for (const c of m.colg) {
+    const dx = c.x - hx, dy = c.y - hy, d = Math.hypot(dx, dy); if (d > 430 || dy > 190 || !util(m, c) || (Math.abs(x) > 0.2 && dx * x < 0 && Math.abs(dx) > 50)) continue;
+    if (!mejor || d < mejor.d) mejor = { c, d, dx, dy };
+  }
+  if (!mejor) return null; const { c, dx, dy } = mejor, t = dy > 0 ? (420 + Math.sqrt(420 * 420 + 2 * F.g * dy)) / F.g : lim(Math.sqrt((130 - dy) / 1000) * 0.9, 0.36, 0.72);
+  return { coco: c, vx: dx / t, vy: dy / t - (F.g * t) / 2 };
+}
+
 // Corrige un poco el ángulo si hay una fruta cerca del camino: en pantalla táctil hace falta.
-function afinar(m, s) {
-  if (s.rayo) return s;
+function afinar(m, s, x = 0) {
+  if (s.rayo) return s; const co = alCoco(m, x); if (co) return { ...s, flota: 0, ...co };
   const j = m.j, [hx, hy] = manos(j), v = Math.hypot(s.vx, s.vy), a0 = Math.atan2(s.vx, -s.vy);
   const cerca = m.colg.filter((c) => c !== j.colg && libre(m, c) && !c.suelta && !c.sinBrote &&
     Math.abs(c.x - hx) < 700 && Math.abs(c.y - hy) < 750);
@@ -265,7 +278,7 @@ function afinar(m, s) {
 
 // Lo que de verdad pasará al soltarse ahora: camino y fruta a la que llega (la pantalla lo dibuja).
 export function apuntar(m, entrada, n = 30, dt = 0.028) {
-  const s = afinar(m, salida(m, entrada)), [hx, hy] = manos(m.j), r = F.radio * m.hab.radio * 0.9;
+  const s = afinar(m, salida(m, entrada), entrada.x), [hx, hy] = manos(m.j), r = F.radio * m.hab.radio * 0.9;
   let p;
   if (s.rayo) {
     p = []; let x = hx, y = hy, vy = s.vy;
@@ -273,7 +286,7 @@ export function apuntar(m, entrada, n = 30, dt = 0.028) {
   } else p = trayecto(m, hx, hy, s.vx, s.vy, s.flota, n, dt);
   const caja = (x, y) => !cruza(m) && m.bloques.some((b) => !b.roto && x > b.x - 14 && x < b.x + b.w + 14 && y > b.y && y < b.y + b.h + 30); // los puntos no atraviesan una caja
   for (let i = 0; i < p.length; i += 2) if (caja(p[i], p[i + 1])) return { p: p.slice(0, i), c: null, justo: s.justo }; else for (const c of m.colg) {
-    if (c === m.j.colg || c.fuera || c.suelta || c.sinBrote || (c.clase === 'fruta' && !libre(m, c)) || (c.tomado && (i < 2 || p[i + 1] < p[i - 1]))) continue;
+    if (c === m.j.colg || (s.coco && c !== s.coco && c.clase === 'fruta' && !c.dorada) || c.fuera || c.suelta || c.sinBrote || (c.clase === 'fruta' && !libre(m, c)) || (c.tomado && (i < 2 || p[i + 1] < p[i - 1]))) continue;
     if (Math.hypot(p[i] - c.x, p[i + 1] - c.y) < (c.clase === 'verdura' ? 34 : c.tomado ? r * 0.8 : r)) return { p: p.slice(0, i + 2), c, justo: s.justo };
   }
   return { p, c: null, justo: s.justo };
@@ -329,7 +342,7 @@ function repite(m, entrada) {
 function salirVolando(m, entrada, tiro = null) {
   if (!tiro) tiro = repite(m, entrada);
   const j = m.j, c = j.colg; 
-  const s = tiro ? { vx: tiro.vx, vy: tiro.vy, rayo: 0, flota: 0, justo: true } : afinar(m, salida(m, entrada));
+  const s = tiro ? { vx: tiro.vx, vy: tiro.vy, rayo: 0, flota: 0, justo: true } : afinar(m, salida(m, entrada), entrada.x); if (s.coco) tiro = { c: s.coco };
   const f = FRUTAS[c.fruta], era = c.tomado || verde(m, c), ase = agarradera(m, c);
   j.guiado = !!tiro; if (tiro) j.meta = tiro.c; else { const a = apuntar(m, entrada); j.meta = a.c && a.c.clase === 'fruta' ? a.c : null; }
   if (!(m.frenesi > 0)) m.vuelos++; for (const q of m.colg) if (q.clase === 'verdura') q.cerca = 0;
@@ -672,7 +685,7 @@ function moverColgantes(m, dt) {
     }
     // El brote que deja una fruta empuja igual que ella (así nunca se corta el camino), pero solo se agarra al caer.
     if (!libre(m, c)) continue;
-    if (c.tomado && c !== j.meta && directo(m)) continue;
+    if (c.tomado && c !== j.meta && directo(m)) continue; if (m.nivel.id === 'r1a2' && j.guiado && j.estado === 'aire' && c !== j.meta && !c.dorada && j.meta && util(m, j.meta) && j.vy < 520) continue; // va para el coco: nada lo ataja
     if (c.tomado && ((j.vy < 0 && j.meta !== c) || j.estado === 'suelo' || c.suelta || c.sinBrote)) continue;
     if (j.estado === 'suelo' && !c.bajo && d > r * 0.8) continue;
     const e = d + (c.tomado ? 34 : 0); if (d < r && e < dm) { dm = e; mejor = c; } // entre un brote vacío y una fruta, la fruta
