@@ -29,19 +29,19 @@ appId: com.yonghokvlee.alhilo
 - back
 - extendedWaitUntil: {visible: "Enviar lista", timeout: 10000}
 - back
-- extendedWaitUntil: {visible: "Piso y más", timeout: 10000}
-- tapOn: "Piso y más"
+- extendedWaitUntil: {visible: "Piso, techo y más", timeout: 10000}
+- tapOn: "Piso, techo y más"
 - tapOn: "Hacer la mezcla"
 - extendedWaitUntil: {visible: "Sacos de cemento.*", timeout: 10000}
 - takeScreenshot: 5-mezcla
 - back
-- extendedWaitUntil: {visible: "Piso y más", timeout: 10000}
+- extendedWaitUntil: {visible: "Piso, techo y más", timeout: 10000}
 - back
-- extendedWaitUntil: {notVisible: "Piso y más", timeout: 10000}
+- extendedWaitUntil: {notVisible: "Piso, techo y más", timeout: 10000}
 - takeScreenshot: 5-afuera
 - stopApp
 - launchApp
-- extendedWaitUntil: {visible: "Piso y más", timeout: 60000}
+- extendedWaitUntil: {visible: "Piso, techo y más", timeout: 60000}
 - tapOn: "Mi lista.*"
 - extendedWaitUntil: {visible: "Enviar lista", timeout: 10000}
 - takeScreenshot: 6-guardado

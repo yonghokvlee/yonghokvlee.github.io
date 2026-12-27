@@ -64,7 +64,7 @@ async function sesion(p) {
       if (p.metodo === 'jalar' && j.largo <= 8) await jalar(j);
       else { await poner('largo', j.largo, 0.1); if (j.alto) await poner('alto', j.alto, j.tipo === 'pared' ? 0.2 : 0.1); if (j.ancho) await poner('ancho', j.ancho, 0.1); }
       if (j.grueso) { if (!await g.locator('#c-grueso').isVisible()) await tocar('.otras summary'); await poner('grueso', j.grueso, 1); } for (const k of ['a', 'b', 'piezas']) if (j[k]) await poner(k, j[k], 1);
-      if (j.caras && j.caras !== 2) await tocar(`[data-k=caras][data-v="${j.caras}"]`); if (j.pieza && j.pieza !== 45) await tocar(`[data-k=pieza][data-v="${j.pieza}"]`);
+      if (j.caras) await tocar(`[data-k=caras][data-v="${j.caras}"]`); if (j.pieza && j.pieza !== 45) await tocar(`[data-k=pieza][data-v="${j.pieza}"]`);
       if (j.tipo === 'pared') await tocar(`[data-k=block][data-v=${j.block || 'b14'}]`);
       if (r.aha === null) { seg += 1.2 * lento; r.aha = seg; }
       for (let i = 0; i < (j.puertas || 0); i++) await tocar('[data-a=vano][data-v=puerta]'); for (let i = 0; i < (j.ventanas || 0); i++) await tocar('[data-a=vano][data-v=ventana]');

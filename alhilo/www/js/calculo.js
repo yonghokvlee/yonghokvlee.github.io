@@ -160,7 +160,8 @@ function barras(m, id, n, largo, corrido, traslape = 0) {
 function hierro(m, id, metros) { sumar(m, id, metros / VARILLA_M); sumar(m, 'alambre', metros * HIERRO[id] / QUINTAL_KG * 5); }
 
 // Lo que se pide en la ferretería: siempre hacia arriba, arena y piedrín por medio metro.
-export const comprar = (id, n) => techo(n, id === 'arena' || id === 'piedrin' ? 0.5 : id === 'ceramica' ? 0.1 : 1);
+// Medio metro alcanza si faltan unos 20 litros: la cuenta ya lleva desperdicio
+export const comprar = (id, n) => techo((id === 'arena' || id === 'piedrin') && n > 0.1 ? n - 0.02 : n, id === 'arena' || id === 'piedrin' ? 0.5 : id === 'ceramica' ? 0.1 : 1);
 export const quintales = m => Object.keys(HIERRO).reduce((s, v) => s + comprar(v, m[v] || 0) * VARILLA_M * HIERRO[v], 0) / QUINTAL_KG;
 
 export const ORDEN = ['b14', 'b14m', 'b19', 'b19m', 'b9', 'b9m', 'cemento', 'arena', 'piedrin', 'v2', 'v3', 'v4', 'v5', 'v6', 'alambre', ...PIES.map(p => 'l' + p), 'costanera', 'tornillo', 'ceramica', 'pegamento'];

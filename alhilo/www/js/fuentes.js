@@ -26,5 +26,6 @@ export const USA = { cuarto: ['cuarto', 'cimiento', 'columnas', 'soleras', 'ejem
 // Leídos el 27-12-2026 en livinginguatemala.com/es/construccion y /es/precios/precio-cemento-guatemala (citan a EPA y Cemaco, 7 oct. a 21 dic. 2026)
 // y en albanilesguate.com (cita a Procreto, oct. 2026). Las páginas de las tiendas no se pudieron abrir directamente. INE solo publica índices, no quetzales.
 // Piso: Distribuidora Mariscal (19-12-2026) y EPA (7-12-2026), citados en livinginguatemala.com/es/precios-servicios/instalacion-piso-ceramico-guatemala.
+// Caja de 44 × 44: Distribuidora Mariscal, Q134.30 la caja y Q69.95 el m² (19-12-2026, misma página): unos 1.92 m².
 // w: arena, piedrín y alambre de oneestimate.ai/es/blog/lista-precios-materiales-construccion-guatemala-2026 (1-10-2026). No cita tiendas: se dice en la app.
 export const REF = { w: { arena: [165, 190], piedrin: [195, 220], alambre: [5.5, 5.8] }, p: { ceramica: [54.5, 114.95], b14: [4.18, 4.55], b19: [5.91, 5.91], cemento: [77, 95.24], v2: [11.5, 11.5], v3: [21.95, 29.95], v4: [54.5, 54.5] }, pie: [8.4, 8.4] };
