@@ -49,7 +49,7 @@ export default function App() {
         : sec === 'revisar' ? <Consulta key={vez} d={d} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
         : sec === 'precios' ? <Precios d={d} p={p} t={t} cambiar={cambiar} />
         : sec === 'calcular' ? <Calcular d={d} p={p} t={t} cambiar={cambiar} />
-        : <MisCargas p={p} t={t} cargas={cargas} ir={ir} />}
+        : <MisCargas d={d} p={p} t={t} cargas={cargas} ir={ir} />}
       {sec === 'hoy' && <Enlace testID="fuente" url={FUENTE} style={s.pie}><T style={s.pieT}>{t.manejo} {t.fuente} <T style={[s.pieT, { textDecorationLine: 'underline' }]}>{t.verFuente}</T></T></Enlace>}
     </ScrollView>
     <Barra t={t} activa={sec} ir={ir} />

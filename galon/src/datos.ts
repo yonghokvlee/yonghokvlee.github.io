@@ -82,7 +82,7 @@ export function useCargas() {
     lista, borradas,
     /** Con `monto`, los galones salen de lo que pagó. */
     anotar: ({ monto, ...x }: Omit<Carga, 'id' | 'f' | 'gal'> & ({ gal: number; monto?: never } | { monto: number; gal?: never })) => { const hoy = Date.now(), gal = x.gal ?? galDe(monto!, x.precio), id = Math.max(hoy, (lista[0]?.id ?? 0) + 1); poner((l) => [{ ...x, gal, id, f: hoyEs(hoy) }, ...l]); return id; },
-    completar: (id: number, x: Partial<Pick<Carga, 'est' | 'gal' | 'precio' | 'f'>>) => poner((l) => l.map((y) => (y.id === id ? { ...y, ...x } : y))),
+    completar: (id: number, x: Partial<Pick<Carga, 'est' | 'gal' | 'precio' | 'f' | 'justo'>>) => poner((l) => l.map((y) => (y.id === id ? { ...y, ...x } : y))),
     quitar: (id: number) => poner((l) => l.filter((x) => x.id !== id)),
     /** Quita una nota que se puede recuperar mientras la app siga abierta, aunque se cambie de pestaña. */
     borrar: (x: Carga) => { poner((l) => l.filter((y) => y.id !== x.id)); setBorradas((l) => [...l, x]); },

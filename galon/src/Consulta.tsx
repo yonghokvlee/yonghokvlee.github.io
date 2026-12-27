@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'rea
 import type { Seccion } from './Barra';
 import { Bomba, Boton, Icono, Opciones, T } from './base';
 import { galDe, limpio, montoDe, type Cargas, type Prefs } from './datos';
-import { fecha, frescura, hoyEs, movida, plata, q, raro, veredicto, type Comb, type Datos, type Servicio } from './logica';
+import { esDe, fecha, frescura, hoyEs, movida, nombreDe, plata, q, raro, veredicto, type Comb, type Datos, type Servicio } from './logica';
 import { Medidor } from './Medidor';
 import { C, F, M, NIVEL } from './tema';
 import type { Textos } from './textos';
@@ -13,19 +13,20 @@ const MARCAS = ['Shell', 'Puma', 'Uno', 'Texaco'], OTRA = '+';
 const TECLAS = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['<', '0', 'ok']];
 /** Cuatro toques y sale la respuesta: el punto decimal se pone solo. Con dos o tres cifras, el botón de listo completa con ceros. */
 export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cargas: Cargas; ir: (x: Seccion) => void }) {
-  const [n, setN] = useState(''), [nota, setNota] = useState<{ id: number; marca: string } | null>(null), [echo, setEcho] = useState(''), [monto, setMonto] = useState(''), [sitio, setSitio] = useState(''), [puesto, setPuesto] = useState(''), alto = useWindowDimensions().height, chico = alto < 660, holgado = alto >= 700 && !nota;
+  const [n, setN] = useState(''), [nota, setNota] = useState<{ id: number; marca: string } | null>(null), [echo, setEcho] = useState(''), [monto, setMonto] = useState(''), [sitio, setSitio] = useState(''), [puesto, setPuesto] = useState(''), [echado, setEchado] = useState(0), alto = useWindowDimensions().height, chico = alto < 660, holgado = alto >= 700 && !nota;
   const listo = n.length === 4, precio = Number(n) / 100, v = veredicto(d, p, p.comb, p.servicio, precio), mal = raro(v, precio), fr = frescura(d, Date.now()), tono = NIVEL[v.nivel].texto;
   // La respuesta sale sola al cuarto dígito y «Ver otro precio» queda donde estaba el ✓: un toque de costumbre borraba lo marcado
   const asentada = useRef(false);
   useEffect(() => { asentada.current = false; if (!listo) return; const x = setTimeout(() => { asentada.current = true; }, 700); return () => clearTimeout(x); }, [listo]);
   const tecla = (k: string) => setN((x) => (k === '<' ? x.slice(0, -1) : k === 'ok' ? (x.length > 1 ? x.padEnd(4, '0') : x) : x.length < 4 && (x || k !== '0') ? x + k : x));
-  const conocidas = [...new Set(cargas.lista.flatMap((x) => (x.est && d.referencia.municipios[p.dep]?.some((m) => m[0] === x.mun) ? [x.est] : [])))].slice(0, 3), visto = `${n.slice(0, 2).padEnd(2, '-')}.${n.slice(2).padEnd(2, '-')}`;
+  const conocidas = [...new Set(cargas.lista.flatMap((x) => (x.est && esDe(d, p.dep, x) ? [x.est] : [])))].slice(0, 3), visto = `${n.slice(0, 2).padEnd(2, '-')}.${n.slice(2).padEnd(2, '-')}`;
   // En la capital «Tus gasolineras» queda debajo de la lista oficial; lo recién guardado se ve antes en las notas
   const aHoy = p.dep !== 'Guatemala', limpiar = () => { setN(''); setPuesto(''); setNota(null); setSitio(''); setMonto(''); setEcho(''); };
   // Cambiar de combustible y regresar no debe dejar el mismo precio anotado dos veces
-  const guardar = (m: string) => { const est = m === OTRA ? t.otraGas : m, ya = cargas.lista.find((x) => !x.gal && x.f === hoyEs(Date.now()) && x.est === est && x.precio === precio && x.comb === p.comb && x.serv === p.servicio && x.mun === p.mun); setNota({ id: ya?.id ?? cargas.anotar({ comb: p.comb, mun: p.mun, precio, justo: fr.estado === 'viejo' ? 0 : v.techo, serv: p.servicio, est, gal: 0 }), marca: m }); };
+  const guardar = (m: string) => { const est = m === OTRA ? t.otraGas : m, ya = cargas.lista.find((x) => !x.gal && x.f === hoyEs(Date.now()) && x.est === est && x.precio === precio && x.comb === p.comb && x.serv === p.servicio && x.mun === p.mun); setNota({ id: ya?.id ?? cargas.anotar({ comb: p.comb, dep: p.dep, mun: p.mun, precio, justo: fr.estado === 'viejo' ? 0 : v.techo, serv: p.servicio, est, gal: 0 }), marca: m }); };
   const ubicar = (x: string) => { const lugar = x.trim(); setSitio(x); cargas.completar(nota!.id, { est: nota!.marca === OTRA ? lugar || t.otraGas : [nota!.marca, lugar].filter(Boolean).join(', ') }); };
-  const llenar = (gal: number, texto: string) => { cargas.completar(nota!.id, { gal }); setEcho(texto); };
+  // Ya anotado cuánto echó, la diferencia se dice por eso y no por un tanque lleno: así coincide con Mis notas
+  const llenar = (gal: number, texto: string) => { setEchado(gal); cargas.completar(nota!.id, { gal }); setEcho(texto); };
   // Lo escrito se guarda de una vez: si cambia de pestaña sin tocar Guardar, no se pierde
   const escribir = (x: string) => { const y = limpio(x), m = montoDe(y); setMonto(y); cargas.completar(nota!.id, { gal: m ? galDe(m, precio) : 0 }); }, confirmar = () => { const m = montoDe(monto); if (m) llenar(galDe(m, precio), plata(m)); };
   const otroPrecio = <Boton testID="otro" fuerte texto={t.otro} onPress={() => { if (asentada.current) limpiar(); }} />;
@@ -62,10 +63,10 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
       : <View testID={`nivel-${v.nivel}`} accessibilityLiveRegion="polite">
         <View style={[s.veredicto, { backgroundColor: NIVEL[v.nivel].fondo }]}>
           <View style={holgado ? { alignItems: 'center', gap: 8, paddingTop: 8 } : s.renglon}>{holgado && <Medidor k={1.35} dif={v.dif} nivel={v.nivel} color={tono} />}<T testID="respuesta" maxFontSizeMultiplier={1.1} style={[s.nivel, { color: tono }, holgado ? s.nivelGrande : { flex: 1 }]}>{t.nivel[v.nivel]}</T>{!holgado && <Medidor dif={v.dif} nivel={v.nivel} color={tono} />}</View>
-          <T testID="tanque" style={{ color: tono, fontSize: 20, lineHeight: 26, fontFamily: F.fuerte }}>{Math.abs(v.dif) < 0.1 || (v.nivel === 'normal' && v.dif > 0) ? t.igual : v.dif > 0 ? t.mas(q(v.dif * p.tanque)) : t.menos(q(v.dif * p.tanque))}</T>
+          <T testID="tanque" style={{ color: tono, fontSize: 20, lineHeight: 26, fontFamily: F.fuerte }}>{Math.abs(v.dif) < 0.1 || (v.nivel === 'normal' && v.dif > 0) ? t.igual : v.dif > 0 ? (nota && echo ? t.masEso : t.mas)(q(v.dif * (nota && echo ? echado : p.tanque))) : (nota && echo ? t.menosEso : t.menos)(q(v.dif * (nota && echo ? echado : p.tanque)))}</T>
         </View>
         <View style={s.cuerpo}>
-          {!nota && <T testID="nota" style={s.nota}>{t.nota(p.mun, q(v.techo), fecha(v.fecha, p.idioma), v.estimado)}{fr.estado === 'espera' || movida(d, p.comb) ? <T testID="aviso" style={s.nota}> {fr.estado === 'espera' ? t.esperaNuevo : t.espera}</T> : null}</T>}
+          {!nota && <T testID="nota" style={s.nota}>{t.nota(nombreDe(d, p), q(v.techo), fecha(v.fecha, p.idioma), v.estimado)}{fr.estado === 'espera' || movida(d, p.comb) ? <T testID="aviso" style={s.nota}> {fr.estado === 'espera' ? t.esperaNuevo : t.espera}</T> : null}</T>}
           {anotar}
         </View>
       </View>}

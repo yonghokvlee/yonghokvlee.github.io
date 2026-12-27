@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { atiendenIgual, avisoDe, buscar, cabeceraCerca, convienen, dias, estaciones, frescura, km, leerDatos, mias, noticia, numero, porMes, porRumbo, precioDe, rango, raro, resumen, RUMBOS, semana, serie, suele, vecinos, veredicto, type Datos } from '../src/logica.ts';
+import { atiendenIgual, avisoDe, buscar, cabeceraCerca, convienen, dias, estaciones, frescura, km, leerDatos, mias, noticia, numero, porMes, porRumbo, precioDe, rango, raro, resumen, RUMBOS, semana, serie, suele, usualAl, vecinos, veredicto, type Datos } from '../src/logica.ts';
 
 const real: Datos = JSON.parse(readFileSync(new URL('../datos/precios.json', import.meta.url), 'utf8'));
 const copia = (): any => structuredClone(real);
@@ -147,4 +147,12 @@ test('vecinos: solo diferencias que se notan, con el informe reciente y en los d
 });
 test('un monto se entiende con coma, con punto y con miles', () => {
   for (const [x, y] of [['45.50', 45.5], ['45,50', 45.5], ['45,5', 45.5], ['1,000', 1000], ['1.000', 1000], ['1,234.50', 1234.5], ['1.234,50', 1234.5], ['1,234,567', 1234567], ['0,125', 0.125], ['0.125', 0.125], ['.5', 0.5], ['40,', 40], ['', 0], [',', 0], ['Q 28.50', 28.5]] as const) assert.equal(numero(x), y, x);
+});
+test('la búsqueda perdona una letra, los espacios y las letras dobles', () => {
+  for (const [x, y] of [['puerto barios', 'Puerto Barrios'], ['villanueva', 'Villa Nueva'], ['livinston', 'Livingston'], ['huehuetenago', 'Huehuetenango'], ['chimaltenago', 'Chimaltenango']]) assert.equal(buscar(real, x)[0]?.mun, y, x);
+  assert.equal(buscar(real, 'zzzz').length, 0);
+});
+test('al cambiar el día de una nota, lo usual es el de ese día', () => {
+  const x = { id: 1, f: '2026-12-23', comb: 0 as const, mun: 'Guatemala', precio: 29.88, gal: 0, justo: 28.49 }, r = usualAl(real, x, '2026-11-21');
+  assert.ok(r > 30.5 && r < 32.5, String(r)); assert.equal(usualAl(real, { ...x, f: '2026-11-21', justo: r }, '2026-12-23'), 28.49); assert.equal(usualAl(real, { ...x, justo: 0 }, '2026-11-21'), 0);
 });

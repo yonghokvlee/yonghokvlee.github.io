@@ -76,7 +76,7 @@ export function semana(d: Datos, dep: string, c: Comb): Semana {
 }
 
 /** Un precio anotado por la persona. `justo` es lo usual de ese día, para saber si era caro (0 si no había dato vigente); `gal` es 0 cuando solo vio el precio, sin echar. */
-export type Carga = { id: number; f: string; comb: Comb; mun: string; precio: number; gal: number; justo: number; est?: string; serv?: Servicio };
+export type Carga = { id: number; f: string; comb: Comb; mun: string; dep?: string; precio: number; gal: number; justo: number; est?: string; serv?: Servicio };
 export const pagado = (x: Carga) => r2(x.precio * x.gal);
 /** Lo gastado en el mes de `hoy` (AAAA-MM-DD) y cuánto fue contra la referencia. */
 export function resumen(l: Carga[], hoy: string) {
@@ -101,11 +101,17 @@ export const contra = (dif: number) => (dif < -0.05 ? -1 : dif > 0.2 ? 1 : 0);
 export const direccion = (e: Estacion) => { const z = /,?\s*Zona (\d+)/i.exec(e[2]); return [e[3] === 'Guatemala' ? '' : e[3], z ? `zona ${z[1]}` : '', (z ? e[2].replace(z[0], '') : e[2]).replace(/^[\s,]+|[\s,]+$/g, '').replace(/\s*,\s*,/g, ',')].filter(Boolean).join(', ').replace(/^z/, 'Z'); };
 /** De la más nueva a la más vieja. */
 export const porFecha = (a: Carga, b: Carga) => b.f.localeCompare(a.f) || b.id - a.id;
+/** Si una nota es de este departamento. Las viejas no guardaban cuál era. */
+export const esDe = (d: Datos, dep: string, x: Carga) => (x.dep ? x.dep === dep : !!d.referencia.municipios[dep]?.some((m) => m[0] === x.mun));
+/** Lo usual de una nota al cambiarle el día: se mueve lo mismo que se movió el promedio de la capital entre las dos fechas. */
+export function usualAl(d: Datos, x: Carga, f: string): number {
+  const fs = Object.keys(d.capital).sort(), de = (y: string) => d.capital[fs.filter((z) => z <= y).at(-1) ?? fs[0]][x.comb];
+  return x.justo ? r2(x.justo + de(f) - de(x.f)) : 0;
+}
 /** Las gasolineras que anotó la persona en este departamento, de la más barata a la más cara contra lo usual del día en que vio cada precio. Así un precio de hace tres semanas se puede comparar con uno de ayer. */
 export function mias(d: Datos, dep: string, l: Carga[], c: Comb, s: Servicio): { est: string; precio: number; f: string; dif: number }[] {
   const r = new Map<string, { est: string; precio: number; f: string; dif: number }>();
-  const aqui = new Set(d.referencia.municipios[dep]?.map((m) => m[0]));
-  for (const x of [...l].sort(porFecha)) if (x.est && aqui.has(x.mun) && x.justo && x.comb === c && (x.serv ?? s) === s && !r.has(sinTilde(x.est))) r.set(sinTilde(x.est), { est: x.est, precio: x.precio, f: x.f, dif: r2(x.precio - x.justo) });
+  for (const x of [...l].sort(porFecha)) if (x.est && esDe(d, dep, x) && x.justo && x.comb === c && (x.serv ?? s) === s && !r.has(sinTilde(x.est))) r.set(sinTilde(x.est), { est: x.est, precio: x.precio, f: x.f, dif: r2(x.precio - x.justo) });
   return [...r.values()].sort((a, b) => a.dif - b.dif);
 }
 /** Fecha de hoy en Guatemala. */
@@ -163,12 +169,19 @@ const APODOS: Record<string, string> = {
   'Quetzaltenango/Quetzaltenango': 'xela xelaju', 'Huehuetenango/Huehuetenango': 'huehue', 'Retalhuleu/Retalhuleu': 'reu', 'Escuintla/San José': 'puerto san jose',
   'Quiché/Santo Tomás Chichicastenango': 'chichi', 'Guatemala/Guatemala': 'ciudad capital zona', 'Petén/Flores': 'santa elena', 'Suchitepéquez/Mazatenango': 'mazate', 'Escuintla/Santa Lucía Cotzumalguapa': 'santa lucia cotz',
 };
-/** Municipios que coinciden con lo escrito, con o sin tildes; primero los que empiezan igual. */
+/** Sin tildes, espacios ni letras dobles: «puerto barios» y «villanueva» también encuentran. */
+const llana = (s: string) => sinTilde(s).replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');
+/** ¿`a` es `b` con una sola letra de más, de menos o cambiada? */
+const casi = (a: string, b: string) => { let i = 0, j = 0; while (i < a.length && a[i] === b[i]) i++; while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++; return Math.max(a.length, b.length) - i - j <= 1; };
+/** Municipios que coinciden con lo escrito, con o sin tildes; primero los que empiezan igual. Si ninguno coincide, los parecidos. */
 export function buscar(d: Datos, texto: string): Lugar[] {
   const k = sinTilde(texto.trim());
   const todos = Object.entries(d.referencia.municipios).flatMap(([dep, ms]) => ms.map((m) => ({ dep, mun: m[0] })));
   const puntos = (x: Lugar) => (sinTilde(x.mun).startsWith(k) ? 0 : (APODOS[`${x.dep}/${x.mun}`] ?? '').includes(k) ? 1 : sinTilde(`${x.mun} ${x.dep}`).includes(k) ? 2 : 3);
-  return todos.map((x) => ({ x, n: k ? puntos(x) : 0 })).filter((y) => y.n < 3).sort((a, b) => a.n - b.n).map((y) => y.x);
+  const bien = todos.map((x) => ({ x, n: k ? puntos(x) : 0 })).filter((y) => y.n < 3).sort((a, b) => a.n - b.n).map((y) => y.x), l = llana(k);
+  if (bien.length || l.length < 4) return bien;
+  const parecidos = todos.filter((x) => llana(x.mun).includes(l));
+  return parecidos.length ? parecidos : todos.filter((x) => casi(llana(x.mun), l) || casi(llana(x.mun).slice(0, l.length), l));
 }
 
 type TextoAviso = { comb: string[]; avisoT: (c: string, x: string, s: boolean) => string; avisoC: (n: number, x: string, s: boolean, l: string, p: string) => string };
