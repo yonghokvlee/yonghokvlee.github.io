@@ -19,6 +19,7 @@
   }
   /* si había un mensaje de la foto anterior, queda a un toque */
   function ideas() {
+    $('ideas').classList.toggle('mas', !!est.antes); $('ideas').scrollLeft = 0;
     $('ideas').replaceChildren(...[...(est.antes ? [est.antes] : []), ...T('ideas')].map(t => { const b = document.createElement('button'); b.textContent = t.length > 20 ? t.slice(0, 19).trim() + '…' : t; b.onclick = () => { $('nombre').value = t; cambiaTexto(); }; return b; }));
   }
   $('idiomas').onclick = e => { const i = e.target.dataset.i; if (i) { idioma = i; memoria.pon('idioma', i); traducir(); } };
