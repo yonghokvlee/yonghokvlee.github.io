@@ -182,3 +182,4 @@ a.op{color:inherit;text-decoration:none}
 @media(max-width:350px){.losas{gap:6px;padding:0 6px}.losa span{font-size:11.5px;letter-spacing:-.2px}.losa:first-child:nth-last-child(4) span,.losa:first-child:nth-last-child(4)~.losa span{font-size:11.5px}}
 .hoja .cuerpo>p:first-child{margin-top:10px}
 .conMapa .dice{margin-bottom:12px}
+.hoja:not(.conMapa) .dice{bottom:calc(var(--sb) + 18px)}
