@@ -217,7 +217,7 @@ export class Juego {
       case 'remate': if ((G.vistos.remate = (G.vistos.remate || 0) + 1) <= 4) this.ui.nota(L.x.remate(v.n)); break;
       case 'jugoLleno': son('hoja', { v: 0.9, tono: 5 }); break;
       case 'frenesi': son('secreto', { v: 0.8, tono: 4 }); son(`voz_${animal}_yupi`, { v: 1, espera: 0.1 }); if (!m.nivel.ritmo) acelerar(1.16); e.cam.tz = 0.84; e.cam.vel = 5; e.cam.golpe = 1; this.congela = 0.12; this.camaraLenta(0.3, 0.35); e.reaccionar('fiesta', 9); this.ui.grito(L.x.frenesis[(v.z || 1) - 1]); e.estallido('estrella', v.x, v.y, 34, 760, { color: 0xffe14d, d: 0.9, e0: 1.5, roce: 1.6 }); break;
-      case 'frenesiFin': acelerar(1); if (!this.fin) e.cam.tz = 1; e.reaccion = null; if (v.n > 2) { son('pedido_si', { v: 0.8 }); this.ui.cEl.style.opacity = 0; this.ui.hudEl.querySelector('.grito')?.remove(); e.letrero(L.x.deUnJalon(v.n), j.x, j.y - 170, { tam: 50, color: 0xffe14d, d: 1.5 }); } break;
+      case 'frenesiFin': acelerar(1); if (!this.fin) e.cam.tz = 1; e.reaccion = null; if (v.n > 2 && !m.terminado) { son('pedido_si', { v: 0.8 }); this.ui.cEl.style.opacity = 0; this.ui.hudEl.querySelector('.grito')?.remove(); e.letrero(L.x.deUnJalon(v.n), j.x, j.y - 170, { tam: 50, color: 0xffe14d, d: 1.5 }); } break;
       case 'boing': son('salto', { v: 0.9, tono: 2 }); son('puaj', { v: 0.45, tono: 8 }); nota(m.combo); e.estallido('gota', v.x, v.y, 10, 420, { color: JUGO[v.verdura] || 0x6fbf4a, g: 900, d: 0.6 }); e.cam.golpe = 0.6; this.huye(v); break;
       case 'sudor': son('sudor', { v: 0.35 }); break;
       case 'puaj': {

@@ -55,7 +55,7 @@ ui.alJugar = () => {
   const medio = G.medio;
   if (G.animal && medio?.id && !medio.mapa) return ui.telon(async () => { cambiar(null); await juego.abrir(medio.id); if (!medio.f) ui.nota(L.x.medio, true); });
   if (G.animal) return ui.telon(async () => { cambiar(null); await juego.abrir(G.niveles.r1a1?.hecho ? `r${G.mapa || 1}m` : 'r1a1'); if (G.recado && G.mapa == G.recado[1]) ui.alLlegar(juego, G.recado, true); });
-  ui.telon(async () => { let ido = false; const sigue = () => { if (ido) return; if (ui.enTelon) return setTimeout(sigue, 200); ido = true; ui.telon(elegir); }; const e = await Intro.abrir(app, sigue); cambiar(e); ui.poner('<button style="position:absolute;inset:0;width:100%" aria-label="Seguir"></button>').addEventListener('click', () => { if (e.t > 0.6) sigue(); }); });
+  ui.telon(async () => { let ido = false; const sigue = () => { if (ido) return; if (ui.enTelon) return setTimeout(sigue, 200); ido = true; ui.telon(elegir); }; const e = await Intro.abrir(app, sigue); cambiar(e); ui.poner('<button style="position:absolute;inset:0;width:100%" aria-label="Seguir"></button>').addEventListener('click', () => { if (e.t < 0.3) return; if (e.t < 2.6) e.t = 2.6; else if (e.t > 3) sigue(); /* un toque pasa a la escena que sigue, no se salta el cuento entero */ }); });
 };
 // Botón de atrás del teléfono: cierra lo que esté abierto o pone pausa; desde la portada, sale.
 const atras = () => {
