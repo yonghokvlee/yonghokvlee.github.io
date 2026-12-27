@@ -226,7 +226,7 @@ const casos = {
   },
   async 'buscar con un día elegido guarda para ese día'() {
     const { p } = await abrir({ fecha: '2027-01-24T10:00:00-06:00', escala: 2, prefs: { paso: 3, edades: [1, 5], zona: 'Zona 7' } }); await p.getByTestId('dia-2027-01-30').click(); await p.getByTestId('ver-eventos').click(); await p.getByTestId('buscar').fill('zoologico');
-    assert.match(await p.getByTestId('evento-zoo-aurora').innerText(), /Sáb 30/); await p.screenshot({ path: 'pruebas/buscar-dia.png' }); await p.getByTestId('guardar-zoo-aurora').click(); await p.getByTestId('guardados').click(); await p.getByText('Sábado, 30 de enero').waitFor(); assert.equal(await p.getByTestId('mandar-2027-01-30').count(), 0);
+    assert.match(await p.getByTestId('evento-zoo-aurora').innerText(), /Sáb 30/); await p.screenshot({ path: 'pruebas/buscar-dia.png' }); await p.getByTestId('guardar-zoo-aurora').click(); await p.getByTestId('guardados').click(); await p.getByText('Sábado, 30 de enero').waitFor(); assert.equal(await p.getByTestId('mandar-2027-01-30').count(), 1);
     await p.getByTestId('ver-eventos').click(); await p.getByTestId('buscar').fill('antigua'); await p.getByTestId('guardar-cerro-cruz').click(); assert.equal(await p.getByTestId('evento-ferrocarril').count(), 0); await p.getByTestId('guardados').click(); const m = decodeURIComponent(await p.getByTestId('mandar-2027-01-30').getAttribute('href')); for (const x of ['Sábado, 30 de enero', 'Animales del zoológico', 'Cerro de la Cruz', 'google.com/maps']) assert.ok(m.includes(x), x); await p.screenshot({ path: 'pruebas/mandar.png' }); await p.getByTestId('ver-hoy').click(); await p.screenshot({ path: 'pruebas/hoy-vieja.png' });
   },
   async 'el precio suma los adultos que van'() {

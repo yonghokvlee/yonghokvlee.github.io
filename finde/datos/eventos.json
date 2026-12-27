@@ -2083,9 +2083,9 @@
         "tipo": "oficial"
       },
       "nota": {
-        "es": "El paseo sale a las 10, 11 y 12 y dura 30 minutos. El parqueo cuesta Q25. La ficha del Ministerio todavía trae el horario de antes, con sábados abiertos.",
-        "en": "The train ride leaves at 10, 11 and 12 and lasts 30 minutes. Parking is Q25. The Ministry’s page still shows the old hours, with Saturdays open.",
-        "ko": "기관차는 10시, 11시, 12시에 떠나고 30분 걸려요. 주차는 Q25예요. 문화부 안내에는 토요일에도 연다는 예전 시간이 그대로 있어요."
+        "es": "El paseo sale a las 10, 11 y 12 y dura 30 minutos. La ficha del Ministerio todavía trae el horario de antes, con sábados abiertos.",
+        "en": "The train ride leaves at 10, 11 and 12 and lasts 30 minutes. The Ministry’s page still shows the old hours, with Saturdays open.",
+        "ko": "기관차는 10시, 11시, 12시에 떠나고 30분 걸려요. 문화부 안내에는 토요일에도 연다는 예전 시간이 그대로 있어요."
       },
       "fijo": true,
       "ideal": [

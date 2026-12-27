@@ -1,6 +1,6 @@
 import { deUnDia, grande, lugares, porVenir } from './agenda.ts';
 import { km, PUNTOS, REGION, type Perfil, type Plan } from './elegir.ts';
-import { alerta, desdeEdad, type Evento, type Idioma } from './logica.ts';
+import { desdeEdad, diaSemana, prudente, sumar, type Evento, type Idioma } from './logica.ts';
 
 const llano = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase();
 /** Palabras con las que se busca lo mismo. */
@@ -29,9 +29,22 @@ function casi(a: string, b: string): boolean {
   const x = a.slice(i), y = b.slice(i);
   return x.slice(1) === y || x === y.slice(1) || x.slice(1) === y.slice(1);
 }
+const DIAS = [/^(domingos?|sundays?|일요일)$/, /^(lunes|mondays?|월요일)$/, /^(martes|tuesdays?|화요일)$/, /^(miercoles|wednesdays?|수요일)$/, /^(jueves|thursdays?|목요일)$/, /^(viernes|fridays?|금요일)$/, /^(sabados?|saturdays?|토요일)$/];
+/** «Zoológico domingo» es el zoológico, para el domingo que viene. */
+function conDia(x: string, hoy: string): { texto: string; dia: string | null } {
+  let dia: string | null = null;
+  const texto = x.split(/\s+/).filter((w) => {
+    const v = llano(w).replace(/[^a-z가-힣]/g, ''), n = DIAS.findIndex((d) => d.test(v)), mas = /^(hoy|today|오늘)$/.test(v) ? 0 : /^(manana|tomorrow|내일)$/.test(v) ? 1 : n < 0 ? null : (n - diaSemana(hoy) + 7) % 7;
+    if (mas === null) return true;
+    dia ??= sumar(hoy, mas); return false;
+  }).join(' ');
+  return { texto, dia };
+}
 export type Hallazgo = { planes: { plan: Plan; fecha: string }[]; /** Lo que se entendió, si había una letra mal. */ enVez?: string; /** La zona que escribieron, si ahí no hay nada: se muestra lo más cercano. */ vacia?: string };
 /** Busca en todo lo que hay: primero lo que abre el día que ya habían elegido, después lo que queda a menos de una hora, lo que lo dice en el nombre y lo más cercano. */
-export function buscar(eventos: Evento[], texto: string, p: Perfil, i: Idioma, hoy: string, ahora: number, dia: string | null = null): Hallazgo {
+export function buscar(eventos: Evento[], pedido: string, p: Perfil, i: Idioma, hoy: string, ahora: number, elegido: string | null = null): Hallazgo {
+  const { texto, dia: dicho } = conDia(pedido, hoy), dia = dicho ?? elegido;
+  if (dicho && !claves(texto).length) return { planes: ordenar(eventos, new Map(), p, hoy, ahora, dia).filter((x) => x.fecha === dia) };
   const c = claves(texto).join(' '), punto = Object.keys(PUNTOS).find((z) => claves(z).join(' ') === c || claves(z.split(',')[0]).join(' ') === c), esa = !punto ? [] : eventos.filter((e) => e.zona === punto || (!/^Zona /.test(punto) && limpio(e.zona, e.lugar).includes(claves(punto.split(',')[0]).join(' '))));
   if (punto) return esa.length ? { planes: ordenar(esa, new Map(esa.map((e) => [e.id, 2])), p, hoy, ahora, dia) } : { vacia: punto, planes: ordenar(eventos.filter((e) => e.fijo && (km(punto, e.zona) ?? 999) <= 12), new Map(), { ...p, zona: punto }, hoy, ahora, dia).slice(0, 6) };
   const zonas = new Set(eventos.flatMap((e) => limpio(e.zona).split(' '))), esZona = claves(texto).every((x) => zonas.has(x)); // «Antigua» es el lugar, no las locomotoras antiguas
@@ -45,5 +58,5 @@ export function buscar(eventos: Evento[], texto: string, p: Perfil, i: Idioma, h
 function ordenar(l: Evento[], nota: Map<string, number>, p: Perfil, hoy: string, ahora: number, dia: string | null): Hallazgo['planes'] {
   const lejos = (e: Evento) => km(p.zona ?? 'Zona 1', e.zona) ?? 999, eseDia = dia ? deUnDia(l, p, dia, hoy, ahora) : null, si = eseDia ? [...eseDia.conFecha, ...eseDia.varios, ...eseDia.siempre] : [], abre = new Set(si.map((x) => x.evento.id)), otros = l.filter((e) => !abre.has(e.id)), n = (x: { plan: Plan }) => nota.get(x.plan.evento.id) ?? 0;
   return [...si.map((plan) => ({ plan, fecha: dia! })), ...porVenir(otros, p, hoy, ahora).map(({ plan, fecha }) => ({ plan, fecha })), ...lugares(otros, p, hoy, ahora).map((x) => ({ plan: x as Plan, fecha: x.fecha }))]
-    .sort((a, b) => +abre.has(b.plan.evento.id) - +abre.has(a.plan.evento.id) || +(lejos(a.plan.evento) > REGION) - +(lejos(b.plan.evento) > REGION) || +!!grande(a.plan.evento, p) - +!!grande(b.plan.evento, p) || +!!alerta(a.plan.evento, hoy) - +!!alerta(b.plan.evento, hoy) || n(b) - n(a) || lejos(a.plan.evento) - lejos(b.plan.evento));
+    .sort((a, b) => +abre.has(b.plan.evento.id) - +abre.has(a.plan.evento.id) || +(lejos(a.plan.evento) > REGION) - +(lejos(b.plan.evento) > REGION) || +!!grande(a.plan.evento, p) - +!!grande(b.plan.evento, p) || +prudente(b.plan.evento, p.zona, hoy) - +prudente(a.plan.evento, p.zona, hoy) || n(b) - n(a) || lejos(a.plan.evento) - lejos(b.plan.evento));
 }
