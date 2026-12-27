@@ -374,3 +374,9 @@ test("ronda doce: fechas junto al nombre, encabezados de Excel y dinero devuelto
   const g = mk(["Uno", "Dos", "Tres", "Cuatro"]); for (const p of g.people) L.toggle(g, p.id); L.close(g, 400); L.toggle(g, "p3"); L.retirar(g, "p3"); const h = L.porDevolver(g)[0]; L.devolver(g, h, [], true); const x = g.hechos.at(-1);
   L.reopen(g); eq([L.received(g, 0), L.pot(g, 0), L.resta(L.porDevolver(g)[0]).mano, L.resta(L.porDevolver(g)[0]).de.length], [300, 300, 100, 0]); eq(L.noDevuelto(g, x.at, "p3"), true); eq(L.resta(L.porDevolver(g)[0]).mano, 200);
 });
+test("ronda trece: 502 con fecha, recados y deuda de quien va después de los que ya recibieron", () => {
+  const r = readList("Cuchubal Q300 mensual\n1. Ana +502 4444-3333 15 de febrero\n2. Beto (502) 44443333 15 de marzo\n3. Carla 44443333 15 de abril", now); eq(r.rows.map(x => [x.name, x.fecha]), [["Ana", "2027-02-15"], ["Beto", "2027-03-15"], ["Carla", "2027-04-15"]]);
+  const s = readList("Cuchubal amigos\nQ250 cada uno, mensual\nEntrega: el 15 de febrero\nAna\nBeto\nCarla\nAviso: pagar puntual por favor", now); eq([names(s), s.start, s.amount], [["Ana", "Beto", "Carla"], "2027-02-15", 250]);
+  eq(readList("Q100 mensual\n1. Ana\n2. Beto\n3. 55123344", now).huecos, [3]); eq(readList("Q300\nAna\nElsa 300 ok\nFito transferencia 300", now).rows.map(x => [x.name, x.paid]), [["Ana", false], ["Elsa", true], ["Fito", true]]);
+  const g = mk(["Ana", "Leo", "Eva"], { freq: "q", start: "2026-12-31" }); L.setFreq(g, "m"); eq([0, 1, 2].map(i => L.isoDate(L.turnDate(g, i))), ["2026-12-31", "2027-01-31", "2027-02-28"]);
+});

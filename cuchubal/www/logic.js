@@ -44,6 +44,8 @@ export function startFor(freq, d, k = 0) {
   return isoDate(at(p.getFullYear(), p.getMonth(), second ? lastDay(p.getFullYear(), p.getMonth()) : 15));
 }
 
+/** Cada cuánto se junta, si se escogió mal. Solo en el primer turno: después cambiaría fechas que ya pasaron. */
+export function setFreq(g, f) { if (g.round || f === g.freq) return false; const v = isoDate(turnDate(g, 0)); g.freq = f; g.fechas = []; g.start = v; if (f === "m") g.day = parseDate(v).getDate(); else delete g.day; if (f === "q") g.start = isoDate(turnDate(g, 0)); return true; }
 /** Mueve la fecha del turno de ahora y de los que siguen. Los que ya se entregaron con la app conservan la suya. */
 export function moverFecha(g, v) {
   const r = g.round, antes = (g.fechas || []).find(x => r - 1 < x.hasta) || g; g.fechas = (g.fechas || []).filter(x => x.hasta < r);

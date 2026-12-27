@@ -86,7 +86,7 @@ export function hechoText(g, h, t, todo) {
 export const devuelven = (g, h, t, yo) => join([...resta(h).de.map(x => `${person(g, x.id)?.name || ""} ${money(x.a)}`), ...(resta(h).mano ? [t.salMano(money(h.mano), yo ? "" : g.people.find(p => p.yo)?.name)] : [])], t);
 /** La lista para el grupo. Tiene la forma que la gente ya usa, y si se pierde el teléfono se puede volver a pegar en la app. */
 export function sheetText(g, t, names = true) {
-  const n = g.turns.length, end = finished(g), old = viejos(g), L = [`*${g.name}*`], vistos = new Set(); let ticks = 0;
+  const n = g.turns.length, end = finished(g), old = viejos(g), L = [`*${g.name}*`]; let ticks = 0;
   L.push(end ? `${money(g.amount)} ${t.freq[g.freq]}. ${t.end}` : `${money(fee(g))} ${t.freq[g.freq]}, ${t.turn(g.round + 1, n)}`);
   if (!end) L.push(`${t.getsLine(receiver(g).name, money(pot(g)), day(g, g.round, t))}.`);
   if (!end) L.push(`${pone(g, t)}.`);
@@ -95,7 +95,7 @@ export function sheetText(g, t, names = true) {
   for (const s of seats(g)) {
     const { i, q, ok, falta, parte } = s, d = s.first && old.find(x => x.p === q); ticks += ok;
     const x = names ? [d && debtText(g, d, t), falta && parte && t.putP(money(parte)), falta && pending(g) && t.shortOf(money(falta))].filter(Boolean) : [];
-    if (names && !ok && !vistos.has(q) && avisado(g, q.id) && (d || deHoy(g, q.id))) { vistos.add(q); x.push(t.porConf); }
+    if (names && !ok && avisado(g, q.id) && (d || deHoy(g, q.id))) x.push(t.porConf);
     L.push(`${i + 1}. ${nombre(s, t)}${ok ? " ✅" : ""}${x.length ? ": " + x.join(", ") : ""} (${(i < g.round ? (shorts(g).some(h => h.r === i) ? t.gotPart : g.out[i] && ultima(g.out[i], t) !== day(g, i, t) ? d => t.gotDia(d, ultima(g.out[i], t)) : t.gotD) : t.getsD)(day(g, i, t))})`);
   }
   if (names) L.push(...idos(g, t));
@@ -121,6 +121,7 @@ export function remindText(g, id, t) {
     if (falta && n <= 0) L.push(`${day(g, g.round, t)}: ${money(falta)}`); else if (falta) L.push(t.ask.next(money(falta), day(g, g.round, t)));
   }
   if (falta && !d && shares(g, id) > 1) L.push(t.varios(shares(g, id), money(due(g, id))));
+  if (falta && !d && receiver(g) === yo && shares(g, id) === 1 && g.turns.filter(x => x === id).length > 1) L.push(t.otroNum);
   if (falta && put(g, id)) L.push(t.ask.part(money(put(g, id))));
   if (d && !finished(g) && receiver(g) === yo) L.push(t.ask.gets(money(pot(g)), day(g, g.round, t)));
   for (const x of shorts(g)) if (x.p === yo) L.push(t.ask.mine(money(x.a), day(g, x.r, t)));
