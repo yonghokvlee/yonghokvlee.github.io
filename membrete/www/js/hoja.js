@@ -9,8 +9,8 @@ const esta = (k, cp) => { const r = COBERTURA[k]; let a = 0, b = r.length - 1; w
 const COREANA = { R: 'KR', S: 'KS', T1: 'KS', TN: 'KS', T2: 'KR', T3: 'KS' };
 // Parte el texto en tramos según qué letra tiene cada carácter. Lo que ninguna tiene (emojis) no se imprime.
 export function tramos(s, f) {
-  const o = []; const k = COREANA[f];
-  for (const ch of String(s).normalize('NFC').replace(/[\t\u00a0\u202f]/g, ' ')) { const cp = ch.codePointAt(0), q = esta(f, cp) ? f : esta(k, cp) ? k : null; if (!q) continue; const u = o[o.length - 1]; if (u && (u.f === q || ch === ' ')) u.s += ch; else o.push({ f: q, s: ch }); }
+  const o = []; const k = COREANA[f]; let salto = 0;
+  for (const ch of String(s).normalize('NFC').replace(/[\t\u00a0\u202f]/g, ' ')) { const cp = ch.codePointAt(0), q = esta(f, cp) ? f : esta(k, cp) ? k : null; if (!q) { salto = 1; continue; } const u = o[o.length - 1]; if (salto && ch === ' ' && (!u || u.s.endsWith(' '))) continue; salto = 0; if (u && (u.f === q || ch === ' ')) u.s += ch; else o.push({ f: q, s: ch }); }
   return o;
 }
 export const familia = f => 'm' + f;
