@@ -3,6 +3,7 @@ import { PAISES, cliente, servicio, entre } from './core.js';
 
 export const T = {
   es: {
+    telRaro: n => `Revise el número: tiene ${n} cifras`, feriadoC: 'Feriado',
     yaTiene: (d) => `Ya tiene cita: ${d}`, mueveEsa: 'Mover esa cita aquí', siBorrar: 'Sí, borrar', listoEj: 'Eso es todo. Ahora, con sus citas.', enCitas: 'en sus citas',
     esFeriado: 'Feriado: en «Varios días» no se ofrece',
     feriadoNo: d => `${d} no sale por ser feriado.`, feriadoSi: 'Ese día sí atiendo', cualLuego: 'Si no sabe, puede dejarlo así.', marcarN: (n, q) => `Falta marcar ${n} (${q})`,
@@ -64,6 +65,7 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrílico', retoque: 'Retoque', mani: 'Manicure', pedi: 'Pedicure', corte: 'Corte', tinte: 'Tinte', secado: 'Secado', trata: 'Tratamiento', mechas: 'Mechas', alisado: 'Alisado', peinado: 'Peinado', trenza: 'Trenzas', corteh: 'Corte', barba: 'Barba', corteb: 'Corte y barba', ext: 'Extensiones de pestañas', retoquep: 'Retoque de pestañas', cejas: 'Cejas', lifting: 'Lifting' },
   },
   en: {
+    telRaro: n => `Check the number: it has ${n} digits`, feriadoC: 'Holiday',
     yaTiene: (d) => `Already booked: ${d}`, mueveEsa: 'Move that one here', siBorrar: 'Yes, delete', listoEj: 'That’s all there is to it. Now with your own.', enCitas: 'in your bookings',
     esFeriado: 'Holiday: left out of “Several days”',
     feriadoNo: d => `${d} is left out as a holiday.`, feriadoSi: 'I’m open that day', cualLuego: 'Not sure? Leave it as is.', marcarN: (n, q) => `${n} left to mark (${q})`,
@@ -125,6 +127,7 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrylics', retoque: 'Fill', mani: 'Manicure', pedi: 'Pedicure', corte: 'Haircut', tinte: 'Color', secado: 'Blowout', trata: 'Treatment', mechas: 'Highlights', alisado: 'Straightening', peinado: 'Updo', trenza: 'Braids', corteh: 'Haircut', barba: 'Beard trim', corteb: 'Cut and beard', ext: 'Lash extensions', retoquep: 'Lash fill', cejas: 'Brows', lifting: 'Lash lift' },
   },
   ko: {
+    telRaro: n => `번호를 확인해 주세요: ${n}자리예요`, feriadoC: '공휴일',
     yaTiene: (d) => `이미 예약이 있어요: ${d}`, mueveEsa: '그 예약을 여기로 옮기기', siBorrar: '네, 삭제할게요', listoEj: '이게 전부예요. 이제 내 예약으로 써 보세요.', enCitas: '예약에 쓴 값',
     esFeriado: '공휴일이라 ‘여러 날’ 답장에서 빠져요',
     feriadoNo: d => `${d}은 공휴일이라 빠졌어요.`, feriadoSi: '그날도 영업해요', cualLuego: '모르면 그대로 두셔도 돼요.', marcarN: (n, q) => `표시할 예약 ${n}건 (${q})`,

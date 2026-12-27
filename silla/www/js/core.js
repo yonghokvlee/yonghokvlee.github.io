@@ -180,10 +180,10 @@ export function leToca(s, hoy, d = hoy.d, escritos) {
 }
 
 /** Próxima cita sugerida: mismo intervalo y la hora libre más cercana a la de siempre. */
-export function proxima(s, cit) {
-  const cada = cadaCuanto(s, cit.cli) || 21, base = mas(cit.d, Math.max(7, Math.round(cada / 7) * 7));
+export function proxima(s, cit, hoy = '') {
+  const cada = cadaCuanto(s, cit.cli) || 21; let base = mas(cit.d, Math.max(7, Math.round(cada / 7) * 7)); while (hoy && base <= hoy) base = mas(base, 7); // si ya se pasó la fecha, el mismo día de la semana que viene
   for (const k of [0, 1, -1, 2, -2, 3, -3, ...Array.from({ length: 25 }, (_, i) => i + 4)]) {
-    const d = mas(base, k); if (d <= cit.d) continue;
+    const d = mas(base, k); if (d <= cit.d || d <= hoy) continue;
     const l = libres(s, d, { min: cit.dur, eq: equipo(s).length ? cit.eq : '' }); let m = null;
     for (const [a, b] of l) { const h = Math.min(Math.max(cit.h, sube(a, 15)), b - cit.dur); if (h >= a && (m === null || Math.abs(h - cit.h) < Math.abs(m - cit.h))) m = h; }
     if (m !== null) return { d, h: m };
@@ -283,6 +283,8 @@ export function guardaCita(s, c) {
 }
 
 /* WhatsApp */
+/** Cifras de un teléfono que no cuadra con el país: le falta una o le sobra una. Los de otro país no se tocan. */
+export const rara = (s, tel) => { const l = (PAISES[s.cfg.pais] || PAISES.GT)[2], n = (tel || '').replace(/\D/g, '').replace(/^0+/, '').length; return n && (n < l - (s.cfg.pais === 'KR' ? 2 : 0) || n === l + 1 && l < 9) ? n : 0; };
 export function telWa(s, tel) {
   const [, cod, largo] = PAISES[s.cfg.pais] || PAISES.GT; let n = (tel || '').replace(/\D/g, '').replace(/^00/, '');
   if (s.cfg.pais === 'KR' && n.startsWith('0')) return cod + n.slice(1);
