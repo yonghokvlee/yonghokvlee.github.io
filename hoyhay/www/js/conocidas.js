@@ -117,6 +117,7 @@ export function leerCosa(txt) {
 }
 export function entender(txt) {
   let { id, q, u } = leerCosa(txt);
+  if (id === 'frijol' && u && !/cocid|cooked|삶은/i.test(txt)) return null; // casi siempre es crudo: no se suma con el cocido de las recetas
   if (!id || !(q > 0)) return null;
   if (u === 'doc' || u === 'pan') { q *= u === 'doc' ? 12 : 30; u = ''; }
   if (u === 'kg') { q *= 1000; u = 'g'; }
@@ -130,6 +131,6 @@ const PUESTO = [['t', /salsa|sopa de sobre|consome|en polvo|\blatas?\b|enlatad|m
 export const puestoDe = (txt) => { const id = leerCosa(txt).id; return id ? ING[id][5] : PUESTO.find(([, r]) => r.test(llano(txt)))?.[0]; };
 // `compra`: lo que no se pudo sumar. { k: como lo escribieron, ing, q, forma, gente }
 export const propio = (o) => {
-  const NADA = /^(nada|ninguno|nothing|none|없음|없어요)$/i, g = o.gente || 4, c = (o.compra || []).filter((x) => !NADA.test(x.trim())).map((x) => [x, entender(x)]);
+  const NADA = /^(nada|ninguno|nothing|none|없음|없어요|(?:ya )?(?:se compran? |vienen? )?(?:hech|comprad)[oa]s?)$/i, g = o.gente || 4, c = (o.compra || []).filter((x) => !NADA.test(x.trim())).map((x) => [x, entender(x)]);
   PLATOS[o.id] = { t: 0, c: 'an', g: o.g, n: [o.n, o.n, o.n], i: c.filter((x) => x[1]).map(([, [id, q, ...u]]) => [id, q * 4 / g, ...u]), p: [], compra: c.filter((x) => !x[1]).map(([k]) => { const { id, q, u, forma } = leerCosa(k); return { k, ing: id, q, u, forma, gente: g }; }), nada: (o.compra || []).some((x) => NADA.test(x.trim())), foto: o.foto, propio: true, fue: o.fue };
 };

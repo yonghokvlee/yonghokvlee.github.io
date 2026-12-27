@@ -90,5 +90,10 @@ const assert = require('node:assert/strict');
   await toca('nav [data-v=semana]'); await toca('.dia [data-a=cambiar]'); await escribe('suya', 'Pizza a domicilio'); assert.doesNotMatch(await texto('.barra'), /Falta/); assert.doesNotMatch(await texto('.dia'), /falta anotar/);
   await toca('.dia [data-a=cambiar]'); await escribe('suya', 'Guiso raro'); await toca('[data-a=abrir]:has-text("Guiso raro")'); await escribe('compra', '4 papas, sal'); const alto = () => p.locator('[data-a=gente] >> nth=1').evaluate((x) => x.offsetTop), y0a = await alto(); await toca('[data-a=gente][data-v="1"]'); assert.equal(await alto(), y0a);
   await toca('[data-a=atras]'); await toca('nav [data-v=lista]'); assert.match(await texto('.revisa'), /aceite y pimienta/); await toca('nav [data-v=hoy]'); await toca('[data-a=cambiarla]'); await toca('[data-a=aTrueque]'); assert.equal(await p.locator('#trueque').count(), 1);
+  // Al escribir salen las que se parecen; el frijol sin decir "cocido" no se suma con el cocido; los huevos de un plato no son para otro.
+  ({ p, toca, S, pasa, texto, escribe } = await casa(['caldo_res', 'carne_asada', 'huevos_arroz', 'frijol_arroz']));
+  await toca('[data-a=nuestras]'); await escribe('suya', 'Caldo de gallina criolla'); await toca('[data-a=sigue]'); await toca('nav [data-v=semana]'); await toca('.dia [data-a=cambiar]'); await p.locator('[data-f=suya] input').pressSequentially('gallina'); await toca('.parecidas button'); assert.equal((await S()).propias.length, 1); assert.match(await texto('.dia strong'), /gallina/);
+  await toca('[data-a=abrir]:has-text("gallina")'); await escribe('compra', '3 libras de frijol, 2 huevos'); assert.match(await texto('.cosa:has-text("frijol")'), /frijol\s+3 libras/); await toca('.cosa[data-v=huevo]'); await toca('[data-a=atras]');
+  await toca('[data-a=listaSemana]'); const s9 = await S(); assert.equal(s9.pedidos.filter((x) => x.fuera.includes('huevo')).length, 1);
   assert.deepEqual(fallas, []); console.log('bien'); await b.close();
 })().catch((e) => { console.log(e.stack.slice(0, 900)); process.exit(1); });

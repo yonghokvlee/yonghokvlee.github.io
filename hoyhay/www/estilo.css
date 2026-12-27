@@ -237,3 +237,4 @@ html[lang=ko] .vista>.foto .sinfoto b{font-size:36px;line-height:1.15}
 .gente .cuantas{width:auto;min-width:92px;background:none;border:0;box-shadow:none;color:var(--tinta);font-weight:700;padding:0 6px;min-height:44px;border-radius:8px}.gente form input{width:84px;height:44px;font:inherit;font-weight:700;text-align:center;border:2px solid var(--hoja);border-radius:10px}
 .lista .cosa em small{text-align:right;-webkit-line-clamp:1}
 .sigue small{display:block}.sigue small::first-letter{text-transform:uppercase}
+.parecidas{margin-top:10px}
