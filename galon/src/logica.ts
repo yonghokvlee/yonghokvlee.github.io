@@ -83,8 +83,9 @@ export function resumen(l: Carga[], hoy: string) {
   const m = l.filter((x) => x.gal > 0 && x.f.slice(0, 7) === hoy.slice(0, 7));
   return { n: m.length, total: r2(m.reduce((a, x) => a + pagado(x), 0)), gal: r2(m.reduce((a, x) => a + x.gal, 0)), dif: r2(m.reduce((a, x) => a + (x.justo ? (x.precio - x.justo) * x.gal : 0), 0)), comparadas: m.filter((x) => x.justo).length };
 }
-/** Lee 45.50, 45,50, 1,000, 1,234.50 y 1.234,50. Con tres cifras después del signo son miles; con una o dos, centavos. Lo que no es número cuenta como cero. */
+/** Lee 45.50, 45,50, 1,000, 1,234.50 y 1.234,50. Con tres cifras después del signo son miles; con una o dos, centavos. Lo que no es número cuenta como cero, y lo negativo también. */
 export function numero(x: string): number {
+  if (x.includes('-')) return 0;
   const y = x.replace(/[^\d.,]/g, ''), i = Math.max(y.lastIndexOf('.'), y.lastIndexOf(',')), solo = (z: string) => z.replace(/[.,]/g, '');
   if (i < 0) return Number(y);
   const antes = y.slice(0, i), cola = y.slice(i + 1), mixto = /[.,]/.test(antes) && !antes.includes(y[i]);
@@ -209,9 +210,9 @@ const VECINOS: Record<string, string[]> = { 'Alta Verapaz': ['Baja Verapaz', 'Qu
 /** Desde cuánto por galón vale la diferencia entre dos departamentos, y hasta qué edad del informe. En los informes de 2026, una diferencia de Q0.30 o más seguía del mismo lado 3 de cada 4 veces en los 16 días siguientes; después baja. */
 const SE_NOTA_VECINO = 0.3, VECINO_VENCE = 16;
 /** Para quien va a salir del departamento: en cuáles vecinos el promedio es más bajo (`dif` negativa) o más alto que aquí, de la mayor ventaja a la menor. */
-export function vecinos(d: Datos, dep: string, c: Comb, s: Servicio, ahora: number): { fecha: string; lista: { dep: string; dif: number; precio: number; enLista?: boolean }[] } {
+export function vecinos(d: Datos, dep: string, c: Comb, s: Servicio, ahora: number): { fecha: string; aqui: number; lista: { dep: string; dif: number; precio: number; enLista?: boolean }[] } {
   const f = ultima(d.departamentos), mov = movido(d, f, c), de = (x: string) => (s === 'c' ? d.departamentos[f][x]?.c : d.departamentos[f][x]?.a)?.[c], aqui = de(dep);
-  return { fecha: ultima(d.capital), lista: aqui && dias(f, ahora) <= VECINO_VENCE ? VECINOS[dep].flatMap((x) => {
+  return { fecha: ultima(d.capital), aqui: aqui ? r2(aqui + mov) : 0, lista: aqui && dias(f, ahora) <= VECINO_VENCE ? VECINOS[dep].flatMap((x) => {
     const v = de(x), dif = v ? r2(v - aqui) : 0, mejor = x === 'Guatemala' ? estaciones(d, c, s, ahora)[0] : undefined, enLista = mejor ? r2(precioDe(mejor, c) - (aqui + mov)) : 0;
     // En la capital hay nombres: vale más el precio de la lista que el promedio
     if (mejor && enLista <= -SE_NOTA_VECINO) return [{ dep: x, dif: enLista, precio: precioDe(mejor, c), enLista: true }];

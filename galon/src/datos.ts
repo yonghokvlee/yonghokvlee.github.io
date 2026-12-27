@@ -65,8 +65,10 @@ export function usePrefs() {
   });
   return { prefs, cambiar };
 }
-/** Lo escrito en un campo de dinero, tal como la persona lo escribe, hasta Q9999.99; si no cabe, se queda lo anterior. */
-export const montoDe = (x: string, antes: string) => { const n = x.replace(/[^\d.,]/g, ''); return numero(n) < 1e4 && /^([\d.,]*[.,]\d{0,3}|\d*)$/.test(n) ? n : antes; };
+/** Lo escrito en un campo de número, tal como lo escribió la persona: no se corta nada, y si no sirve se le dice. */
+export const limpio = (x: string) => x.replace(/[^\d.,-]/g, '').slice(0, 12);
+/** Lo que se pagó, o cero si no puede ser una carga. */
+export const montoDe = (x: string) => { const n = numero(x); return n >= 1 && n < 1e4 ? Math.round(n * 100) / 100 : 0; };
 /** Galones que alcanzan con ese dinero. */
 export const galDe = (monto: number, precio: number) => Math.round((monto / precio) * 1e4) / 1e4;
 /** Las cargas anotadas, de la más nueva a la más vieja. Se quedan en el teléfono. */
@@ -78,9 +80,7 @@ export function useCargas() {
     lista,
     /** Con `monto`, los galones salen de lo que pagó. */
     anotar: ({ monto, ...x }: Omit<Carga, 'id' | 'f' | 'gal'> & ({ gal: number; monto?: never } | { monto: number; gal?: never })) => { const hoy = Date.now(), gal = x.gal ?? galDe(monto!, x.precio), id = Math.max(hoy, (lista[0]?.id ?? 0) + 1); poner((l) => [{ ...x, gal, id, f: hoyEs(hoy) }, ...l]); return id; },
-    completar: (id: number, x: Partial<Pick<Carga, 'est' | 'gal'>>) => poner((l) => l.map((y) => (y.id === id ? { ...y, ...x } : y))),
-    /** Corrige lo que se pagó; los galones salen de ahí. */
-    corregir: (id: number, monto: number) => poner((l) => l.map((x) => (x.id === id && monto > 0 ? { ...x, gal: galDe(monto, x.precio) } : x))),
+    completar: (id: number, x: Partial<Pick<Carga, 'est' | 'gal' | 'precio'>>) => poner((l) => l.map((y) => (y.id === id ? { ...y, ...x } : y))),
     quitar: (id: number) => poner((l) => l.filter((x) => x.id !== id)),
     devolver: (x: Carga) => poner((l) => [x, ...l]),
   };

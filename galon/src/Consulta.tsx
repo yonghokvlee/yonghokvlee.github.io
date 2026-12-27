@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import type { Seccion } from './Barra';
 import { Bomba, Boton, Icono, Opciones, T } from './base';
-import { galDe, montoDe, type Cargas, type Prefs } from './datos';
-import { fecha, frescura, movida, numero, plata, q, raro, veredicto, type Comb, type Datos, type Servicio } from './logica';
+import { galDe, limpio, montoDe, type Cargas, type Prefs } from './datos';
+import { fecha, frescura, movida, plata, q, raro, veredicto, type Comb, type Datos, type Servicio } from './logica';
 import { Medidor } from './Medidor';
 import { C, F, M, NIVEL } from './tema';
 import type { Textos } from './textos';
@@ -29,14 +29,15 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
   // Un toque en la marca guarda el precio; el lugar y lo que echó se agregan después, si quiere
   const anotar = !nota ? <View testID="anotar" style={{ gap: 10 }}>
     <T accessibilityRole="header" style={s.titulo}>{t.enCual}</T>
-    <View style={s.marcas}>{[...conocidas, ...MARCAS.filter((m) => !conocidas.includes(m)), OTRA].map((m) => <Pressable key={m} testID={`en-${m}`} accessibilityRole="button" accessibilityLabel={`${t.guardar}, ${m === OTRA ? t.otraMarca : m}`} onPress={() => { if (asentada.current) guardar(m); }} style={({ pressed }) => [s.marca, pressed && { backgroundColor: C.ambar }]}><T>{m === OTRA ? t.otraMarca : m}</T></Pressable>)}</View>
+    <View style={s.marcas}>{[...conocidas, ...MARCAS.filter((m) => !conocidas.includes(m)), OTRA].map((m) => <Pressable key={m} testID={`en-${m}`} accessibilityRole="button" accessibilityLabel={`${t.guardar}, ${m === OTRA ? t.otraMarca : m}`} onPress={() => { if (asentada.current) guardar(m); }} style={({ pressed }) => [s.marca, { maxWidth: '100%' }, pressed && { backgroundColor: C.ambar }]}><T numberOfLines={2}>{m === OTRA ? t.otraMarca : m}</T></Pressable>)}</View>
     <View style={[s.fila, { marginTop: 4 }]}>{otroPrecio}</View>
   </View> : <View testID="guardado" accessibilityLiveRegion="polite" style={{ gap: 12 }}>
-    <View style={[s.fila, { alignItems: 'center' }]}><Icono de="listo" tam={24} color={C.bajo} /><T style={[s.titulo, { flex: 1 }]}>{t.guardado}: {nota.marca === OTRA ? sitio.trim() || t.otraGas : [nota.marca, sitio.trim()].filter(Boolean).join(', ')}{echo ? `, ${echo}` : ''}</T>
-      <Pressable testID="dejarlo" accessibilityRole="button" onPress={() => { cargas.quitar(nota.id); setNota(null); setSitio(''); setEcho(''); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={s.enlace}>{t.deshacer}</T></Pressable></View>
+    <View style={[s.fila, { alignItems: 'center' }]}><Icono de="listo" tam={24} color={C.bajo} /><T style={[s.titulo, { flex: 1, minWidth: 0 }]}>{t.guardado}: {nota.marca === OTRA ? sitio.trim() || t.otraGas : [nota.marca, sitio.trim()].filter(Boolean).join(', ')}{echo ? `, ${echo}` : ''}</T>
+      <Pressable testID="dejarlo" accessibilityRole="button" onPress={() => { cargas.quitar(nota.id); setNota(null); setSitio(''); setEcho(''); setMonto(''); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={s.enlace}>{t.deshacer}</T></Pressable></View>
     {(nota.marca === OTRA || MARCAS.includes(nota.marca)) && <View style={s.fila}><View style={s.caja}><TextInput testID="en-sitio" maxLength={80} value={sitio} onChangeText={ubicar} placeholder={nota.marca === OTRA ? t.cualNombre : t.porDonde} placeholderTextColor={C.gris} accessibilityLabel={nota.marca === OTRA ? t.cualNombre : t.porDonde} maxFontSizeMultiplier={1.2} style={s.entrada} /></View></View>}
     {!echo && <><T style={{ fontFamily: F.fuerte }}>{t.cuanto}</T><View style={s.marcas}><Pressable testID="echo-lleno" accessibilityRole="button" onPress={() => llenar(p.tanque, t.tanqueDe(p.tanque))} style={s.marca}><T>{t.lleno}, {t.tanqueDe(p.tanque)}</T></Pressable>{[50, 100, 200].map((x) => <Pressable key={x} testID={`echo-${x}`} accessibilityRole="button" onPress={() => llenar(galDe(x, precio), `Q${x}`)} style={s.marca}><T>Q{x}</T></Pressable>)}</View>
-    <View style={s.fila}><View style={s.caja}><T style={s.titulo}>Q</T><TextInput testID="echo-otro" value={monto} onChangeText={(x) => setMonto(montoDe(x, monto))} keyboardType="decimal-pad" placeholder={t.otraCantidad} placeholderTextColor={C.gris} accessibilityLabel={t.otraCantidad} maxFontSizeMultiplier={1.2} style={s.entrada} /></View>{numero(monto) > 0 && <Boton testID="echo-guardar" fuerte texto={t.guardarlo} onPress={() => llenar(galDe(numero(monto), precio), plata(numero(monto)))} />}</View></>}
+    {!!monto && !montoDe(monto) && <T testID="falta-monto" accessibilityLiveRegion="polite" style={{ color: C.alto }}>{t.montoMal}</T>}
+    <View style={s.fila}><View style={s.caja}><T style={s.titulo}>Q</T><TextInput testID="echo-otro" value={monto} onChangeText={(x) => setMonto(limpio(x))} keyboardType="decimal-pad" selectTextOnFocus placeholder={t.otraCantidad} placeholderTextColor={C.gris} accessibilityLabel={t.otraCantidad} maxFontSizeMultiplier={1.2} style={s.entrada} /></View>{montoDe(monto) > 0 && <Boton testID="echo-guardar" fuerte texto={t.guardarlo} onPress={() => llenar(galDe(montoDe(monto), precio), plata(montoDe(monto)))} />}</View></>}
     <View style={s.fila}><Boton testID="ver-cargas" texto={aHoy ? t.verMias : t.verCargas} onPress={() => ir(aHoy ? 'hoy' : 'cargas')} />{otroPrecio}</View>
   </View>;
   return <View testID="consulta" style={{ flexGrow: 1 }}>
@@ -50,7 +51,7 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
       <Pressable key={k} testID={`t-${k === '<' ? 'borrar' : k}`} accessibilityRole="button" accessibilityLabel={k === '<' ? t.borrar : k === 'ok' ? t.ok : k} onPress={() => tecla(k)} style={({ pressed }) => [s.tecla, chico && { minHeight: 45 }, j > 0 && { borderLeftWidth: 1 }, ((k === 'ok' && n.length > 1) || pressed) && { backgroundColor: C.ambar }]}>
         {k === '<' ? <Icono de="borrar" tam={26} color={n ? C.tinta : C.gris} /> : k === 'ok' ? <Icono de="listo" tam={26} color={n.length > 1 ? C.tinta : C.gris} /> : <T maxFontSizeMultiplier={1} style={s.teclaT}>{k}</T>}
       </Pressable>)}</View>)}</View>
-      : mal ? <View testID="raro" style={s.cuerpo}><T style={s.titulo}>{t.raro}</T><View style={s.fila}><Boton testID="corregir" fuerte texto={t.corregir} onPress={limpiar} /></View></View>
+      : mal ? <View testID="raro" style={s.cuerpo}><T style={s.titulo}>{t.raro}</T><T>{t.raroSub}</T><View style={s.fila}><Boton testID="corregir" fuerte texto={t.corregir} onPress={limpiar} /></View></View>
       : fr.estado === 'viejo' ? <View testID="sin-datos" accessibilityLiveRegion="polite">
         <View style={[s.veredicto, { backgroundColor: NIVEL.normal.fondo }]}><T style={s.nivel}>{t.noSe}</T><T>{fr.ley ? t.ley : t.viejoAviso(fecha(v.fecha, p.idioma), fr.dias)}</T>{!fr.ley && <T testID="contra-ultimo" style={{ fontFamily: F.fuerte }}>{t.contraUltimo(q(v.dif), v.dif, q(v.techo))}</T>}</View>
         <View style={s.cuerpo}>{anotar}</View>

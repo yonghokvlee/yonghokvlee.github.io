@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Seccion } from './Barra';
 import { Bomba, Boton, Enlace, Flecha, Icono, Opciones, Renglon, T } from './base';
@@ -15,13 +15,15 @@ import type { Textos } from './textos';
 const SE_NOTA = 3;
 /** Cuántos kilómetros de más se aceptan para que a uno lo atiendan al mismo precio. */
 const CORTESIA = 1;
+/** Con un tanque chico, como el de una moto, un quetzal ya se nota. */
+const minimo = (tanque: number) => Math.min(SE_NOTA, tanque / 4);
 /** Hasta cuántos días después se nombran, sin precio, las que salían más baratas. */
 const RECUERDO = 21;
 /** Kilómetros desde los que la persona no anda por la capital. */
 const LEJOS = 40;
 const enMapa = (e: Estacion) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`gasolinera ${e[0] === 'Independiente' ? '' : e[0]} ${e[1]}, ${e[2]}, ${e[3]}, Guatemala`.replace(/ +/g, ' '))}`;
 /** Lo que se quiere saber antes de salir: hasta cuánto pagar, cuánto se ahorra y dónde. */
-export function Hoy({ d, sinRed, bajar, p, t, cambiar, cargas, ir }: { d: Datos; sinRed: boolean; bajar: () => Promise<void>; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cargas: Cargas; ir: (x: Seccion) => void }) {
+export function Hoy({ d, sinRed, bajar, p, t, cambiar, cargas, ir, rodar }: { rodar: (y: number) => void; d: Datos; sinRed: boolean; bajar: () => Promise<void>; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cargas: Cargas; ir: (x: Seccion) => void }) {
   const [aCapital, setACapital] = useState(false), [bajando, setBajando] = useState(false), ventana = useWindowDimensions(), an = Math.min(520, ventana.width), ahora = Date.now();
   const enCapital = p.dep === 'Guatemala' || aCapital, l = aCapital ? { dep: 'Guatemala', mun: 'Guatemala' } : p, v = veredicto(d, l, p.comb, p.servicio, 30), fr = frescura(d, ahora), viejo = fr.estado === 'viejo';
   const w = semana(d, l.dep, p.comb), m = noticia(w, p.tanque), lista = enCapital && !viejo ? estaciones(d, p.comb, p.servicio, ahora) : [], ahorro = lista.length ? (v.techo - precioDe(lista[0], p.comb)) * p.tanque : 0;
@@ -45,7 +47,7 @@ export function Hoy({ d, sinRed, bajar, p, t, cambiar, cargas, ir }: { d: Datos;
         {(fr.estado === 'espera' || movida(d, p.comb)) && <T testID="aviso" style={[s.claro, { marginTop: -4, paddingBottom: 12 }]}>{fr.estado === 'espera' ? t.esperaNuevo : t.espera}</T>}
       </>}
     </View>
-    {enCapital && !viejo && (lista.length ? <Capital d={d} p={p} t={t} l={l} lista={lista} ahorro={ahorro} an={an} cambiar={cambiar} /> : <View style={s.cuerpo}><T testID="sin-lista">{t.sinLista}</T></View>)}
+    {enCapital && !viejo && (lista.length ? <Capital d={d} p={p} t={t} l={l} lista={lista} ahorro={ahorro} an={an} cambiar={cambiar} rodar={rodar} /> : <View style={s.cuerpo}><T testID="sin-lista">{t.sinLista}</T></View>)}
     {!enCapital && !viejo && <View style={s.cuerpo}>
       {tengo && tuyas}
       <Vecinos d={d} p={p} t={t} verCapital={() => { setACapital(true); cambiar({ area: '' }); ir('hoy'); }} />
@@ -65,23 +67,26 @@ export function Hoy({ d, sinRed, bajar, p, t, cambiar, cargas, ir }: { d: Datos;
 }
 const llamada = (e: Estacion, t: Textos) => (e[0] === 'Independiente' ? e[1].replace(/^Gasolinera /, '') : `${e[0]}${e[7] ? `, ${t.rumbos[e[7] as Rumbo]}` : ''}`);
 /** El mapa con el precio de cada rumbo y, abajo, a cuáles ir. En autoservicio van primero las que atienden al mismo precio. Con la ubicación, primero la que más conviene ya descontado el viaje. */
-function Capital({ d, p, t, l, lista, ahorro, an, cambiar }: { d: Datos; p: Prefs; t: Textos; l: { dep: string; mun: string }; lista: Estacion[]; ahorro: number; an: number; cambiar: (x: Partial<Prefs>) => void }) {
+function Capital({ d, p, t, l, lista, ahorro, an, cambiar, rodar }: { rodar: (y: number) => void; d: Datos; p: Prefs; t: Textos; l: { dep: string; mun: string }; lista: Estacion[]; ahorro: number; an: number; cambiar: (x: Partial<Prefs>) => void }) {
   const bajo = useWindowDimensions().height < 660, [abierto, setAbierto] = useState<Record<string, boolean>>({}), [yo, setYo] = useState<Aqui | null>(null), [busca, setBusca] = useState<'' | 'si' | 'no'>(''), [lejos, setLejos] = useState<{ dep: string; mun: string } | null>(null);
   const usual = veredicto(d, l, p.comb, p.servicio, 30).techo, ahorra = ahorro >= SE_NOTA;
   const tratan = p.servicio === 'a' ? atiendenIgual(d, l, p.comb, Date.now()) : [], solas = lista.filter((e) => !tratan.some((x) => x[1] === e[1] && x[2] === e[2])), union = [...tratan, ...solas], area = union.some((e) => e[7] === p.area) ? p.area : '';
-  const grupos = [tratan, solas].map((g, i) => ({ trato: !i, ...(yo ? convienen(g, p.comb, yo, usual, p.tanque, rindeDe(p), SE_NOTA) : { vale: false, orden: g.map((e) => ({ e, km: null, neto: null })) }) })).filter((g) => g.orden.length);
+  const grupos = [tratan, solas].map((g, i) => ({ trato: !i, ...(yo ? convienen(g, p.comb, yo, usual, p.tanque, rindeDe(p), minimo(p.tanque)) : { vale: false, orden: g.map((e) => ({ e, km: null, neto: null })) }) })).filter((g) => g.orden.length);
   // Al mismo precio, que lo atiendan a uno vale un par de kilómetros más
   const [uno, otro] = grupos, gana = !yo ? null : otro && !uno.vale && (otro.vale || (otro.orden[0].km ?? 1e9) + CORTESIA < (uno.orden[0].km ?? 1e9)) ? otro : uno, mejor = gana?.orden[0];
   const alla = gana?.trato ? otro?.orden[0] : uno?.trato ? uno.orden[0] : null, cerquita = gana?.trato && alla?.km != null && alla.km < (mejor!.km ?? 0) ? alla : null, atenta = !gana?.trato && !gana?.vale && alla?.km != null ? alla : null, nombre = (e: Estacion) => llamada(e, t);
+  // Si la más cercana no es la que más conviene, se dice cuál es, en vez de afirmar que no vale la pena
+  const mas = mejor && !gana!.vale && !gana!.trato ? gana!.orden.reduce((a, b) => ((b.neto ?? -1e9) > (a.neto ?? -1e9) ? b : a)) : null, otraMas = mas && mas !== mejor && mas.neto! - (mejor!.neto ?? 0) >= 0.5 ? mas : null;
   const ubicar = async () => { if (yo) { setYo(null); setBusca(''); return; } setBusca('si'); setLejos(null); const x = await dondeEstoy(); if (x && convienen(union, p.comb, x, usual, p.tanque, rindeDe(p), 0).orden.every((o) => o.km === null || o.km > LEJOS)) { setLejos(cabeceraCerca(x)); setBusca(''); return; } setYo(x); setBusca(x ? '' : 'no'); if (x) cambiar({ area: '' }); };
+  const lugarLista = useRef(0), alRumbo = (r: string) => { cambiar({ area: r }); if (!bajo) setTimeout(() => rodar(lugarLista.current - 150), 60); };
   const pasado = frescura(d, Date.now()).estado === 'espera'; let n = 0;
   const mapa = <>
-      <Mapa lista={union} c={p.comb} area={area} ahorra={ahorra} yo={yo} elegir={(r) => cambiar({ area: r === area ? '' : r })} an={an} t={t} />
+      <Mapa lista={union} c={p.comb} area={area} ahorra={ahorra} yo={yo} elegir={(r) => (r === area ? cambiar({ area: '' }) : alRumbo(r))} an={an} t={t} />
       <T style={s.credito}>{ahorra ? `${t.verdeMapa} ` : ''}{t.aprox}</T>
   </>;
   return <>
     <View style={s.fondo}>
-      {mejor && mejor.km !== null ? <View testID="mejor" style={s.aviso}><Enlace testID="ir-mejor" url={enMapa(mejor.e)}><T style={s.grande}>{(gana!.vale ? t.mejor : cerquita ? t.tratoCerca : t.cercana)(nombre(mejor.e))}</T><T style={s.claro}>{gana!.vale ? t.mejorSub(q(mejor.neto!), mejor.km.toFixed(1), p.servicio === 'c') : t.cercanaSub(q(precioDe(mejor.e, p.comb)), mejor.km.toFixed(1), gana!.trato)}</T><T style={[s.claro, { fontFamily: F.fuerte, textDecorationLine: 'underline', marginTop: 4 }]}>{t.abrirMapa}</T></Enlace>{cerquita && <T testID="mas-cerca" style={[s.claro, { marginTop: 6 }]}>{t.masCerca(nombre(cerquita.e), cerquita.km!.toFixed(1), q(precioDe(cerquita.e, p.comb)))}</T>}{atenta && <T testID="alla-atienden" style={[s.claro, { marginTop: 6 }]}>{t.siQueresAtencion(nombre(atenta.e), atenta.km!.toFixed(1), q(precioDe(atenta.e, p.comb)))}</T>}</View>
+      {mejor && mejor.km !== null ? <View testID="mejor" style={s.aviso}><Enlace testID="ir-mejor" url={enMapa(mejor.e)}><T style={s.grande}>{(gana!.vale ? t.mejor : cerquita ? t.tratoCerca : t.cercana)(nombre(mejor.e))}</T><T style={s.claro}>{gana!.vale ? t.mejorSub(q(mejor.neto!), mejor.km.toFixed(1), p.servicio === 'c') : t.cercanaSub(q(precioDe(mejor.e, p.comb)), mejor.km.toFixed(1), otraMas ? t.otraMas(nombre(otraMas.e), q(precioDe(otraMas.e, p.comb)), otraMas.km!.toFixed(1)) : gana!.trato ? t.cercanaTrato : t.cercanaBasta)}</T><T style={[s.claro, { fontFamily: F.fuerte, textDecorationLine: 'underline', marginTop: 4 }]}>{t.abrirMapa}</T></Enlace>{cerquita && <T testID="mas-cerca" style={[s.claro, { marginTop: 6 }]}>{t.masCerca(nombre(cerquita.e), cerquita.km!.toFixed(1), q(precioDe(cerquita.e, p.comb)))}</T>}{atenta && <T testID="alla-atienden" style={[s.claro, { marginTop: 6 }]}>{t.siQueresAtencion(nombre(atenta.e), atenta.km!.toFixed(1), q(precioDe(atenta.e, p.comb)))}</T>}</View>
         : tratan.length ? <View testID="atienden" style={s.aviso}><T style={s.grande}>{pasado ? t.atendian(tratan.length, fecha(d.baratas!.fecha, p.idioma)) : t.atienden(tratan.length)}</T><T style={s.claro}>{pasado ? t.atendianSub : t.atiendenSub}</T></View>
         : <View testID="ahorro" style={s.ahorro}><T style={[s.grande, ahorra && { color: C.bajoClaro }]}>{!ahorra ? t.pareja : pasado ? t.ahorroPasado(q(ahorro), fecha(d.baratas!.fecha, p.idioma)) : t.ahorro(q(ahorro))}</T><T style={s.claro}>{ahorra ? t.ahorroSub(p.tanque) : t.parejaSub}</T></View>}
       <Pressable testID="cerca" accessibilityRole="button" onPress={ubicar} style={({ pressed }) => [yo ? s.quitar : s.cerca, pressed && { opacity: 0.8 }]}><T style={yo ? s.quitarT : s.cercaT}>{busca === 'si' ? t.buscando : yo ? t.sinCerca : t.cercaTrato}</T></Pressable>
@@ -89,17 +94,17 @@ function Capital({ d, p, t, l, lista, ahorro, an, cambiar }: { d: Datos; p: Pref
       {lejos && <View testID="lejos" style={{ paddingHorizontal: M, marginBottom: 10 }}><T style={s.claro}>{t.lejos}</T>{lejos.dep !== p.dep && <Pressable testID="cambiar-a" accessibilityRole="button" onPress={() => cambiar({ ...lejos, area: '', elegido: true })} style={{ minHeight: 44, justifyContent: 'center' }}><T style={[s.claro, { fontFamily: F.fuerte, textDecorationLine: 'underline' }]}>{t.cambiarA(lejos.mun)}</T></Pressable>}</View>}
       {!bajo && mapa}
     </View>
-    <View testID="baratas" style={s.cuerpo}>
-      {(gana && !gana.trato ? [...grupos].reverse() : grupos).map((g) => { const de = area ? g.orden.filter((x) => x.e[7] === area) : g.orden, k = String(g.trato), tope = grupos.length > 1 ? 4 : 5, ver = de.slice(0, abierto[k] || area ? 99 : tope); return de.length ? <View key={k} testID={g.trato ? 'grupo-trato' : 'grupo-solas'} style={{ marginBottom: 18 }}>
+    <View testID="baratas" onLayout={(e) => { lugarLista.current = e.nativeEvent.layout.y; }} style={s.cuerpo}>
+      {(gana && !gana.trato ? [...grupos].reverse() : grupos).map((g) => { const de = area ? g.orden.filter((x) => x.e[7] === area).sort((a, b) => precioDe(a.e, p.comb) - precioDe(b.e, p.comb)) : g.orden, k = String(g.trato), tope = grupos.length > 1 ? 4 : 5, ver = de.slice(0, abierto[k] || area ? 99 : tope); return de.length ? <View key={k} testID={g.trato ? 'grupo-trato' : 'grupo-solas'} style={{ marginBottom: 18 }}>
         <T accessibilityRole="header" style={s.titulo}>{g.trato ? t.listaTrato : area ? t.listaDe(t.rumbos[area as Rumbo]) : yo ? (g.vale ? t.listaConviene : t.listaCerca) : t.listaTodas}</T>
         <T style={s.gris}>{p.servicio === 'c' ? `${t.preciosCompleto} ` : ''}{t.listaSub(fecha(d.baratas!.fecha, p.idioma))}</T>
         {ver.map(({ e, km, neto }) => { const menos = (usual - precioDe(e, p.comb)) * p.tanque; return <Enlace key={e[1] + e[2]} testID={`estacion-${n++}`} url={enMapa(e)} style={s.estacion}>
-          <View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{nombre(e)}</T><T testID="direccion" numberOfLines={1} style={s.gris}>{km !== null ? `${km.toFixed(1)} km. ` : ''}{direccion(e)}</T></View>
+          <View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{nombre(e)}</T><T testID="direccion" numberOfLines={2} style={s.gris}>{km !== null ? `${km.toFixed(1)} km. ` : ''}{direccion(e)}</T></View>
           <View style={{ alignItems: 'flex-end' }}><T style={s.precio}>{q(precioDe(e, p.comb))}</T>{neto !== null ? neto >= SE_NOTA && <T style={s.menos}>{t.gana(q(neto))}</T> : menos >= SE_NOTA && <T style={s.menos}>{t.menosQ(q(menos))}</T>}</View><Icono de="derecha" tam={20} color={C.gris} />
         </Enlace>; })}
         {!area && de.length > tope && <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID={g.trato ? 'ver-trato' : 'ver-solas'} texto={abierto[k] ? t.verMenos : t.verTodas(de.length)} onPress={() => setAbierto({ ...abierto, [k]: !abierto[k] })} /></View>}
       </View> : null; })}
-      {area ? <View style={{ flexDirection: 'row' }}><Boton testID="todos-rumbos" texto={t.todosRumbos} onPress={() => cambiar({ area: '' })} /></View> : null}
+      {area ? <View style={{ flexDirection: 'row' }}><Boton testID="todos-rumbos" texto={t.todosRumbos} onPress={() => alRumbo('')} /></View> : null}
     </View>
     {bajo && <View style={[s.fondo, { marginTop: 16 }]}>{mapa}</View>}
   </>;
@@ -116,10 +121,10 @@ function Eran({ d, p, t, lista }: { d: Datos; p: Prefs; t: Textos; lista: Estaci
 }
 /** Para quien sale del departamento: si conviene llenar aquí o esperar. Es lo único que el Ministerio permite decir fuera de la capital sobre dónde sale mejor. */
 function Vecinos({ d, p, t, verCapital }: { d: Datos; p: Prefs; t: Textos; verCapital: () => void }) {
-  const { fecha: f, lista } = vecinos(d, p.dep, p.comb, p.servicio, Date.now()), ver = lista.filter((x) => Math.abs(x.dif) * p.tanque >= SE_NOTA);
+  const { fecha: f, aqui, lista } = vecinos(d, p.dep, p.comb, p.servicio, Date.now()), ver = lista.filter((x) => Math.abs(x.dif) * p.tanque >= SE_NOTA);
   return ver.length ? <View testID="vecinos" style={{ marginBottom: 20 }}><T accessibilityRole="header" style={s.titulo}>{t.salis}</T>
     {ver.map((x, i) => <Pressable key={x.dep} testID={`vecino-${i}`} disabled={!x.enLista} accessibilityRole={x.enLista ? 'button' : undefined} onPress={verCapital} style={s.estacion}><View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{x.dep === 'Guatemala' ? t.laCapital : x.dep}</T><T style={s.gris}>{x.enLista ? t.llenaLista(q(x.precio)) : `${x.dif < 0 ? t.llenaAlla : t.llenaAqui}. ${t.promedioDe(q(x.precio))}`}</T></View><T style={[s.precio, { color: x.dif < 0 ? C.bajo : C.alto }]}>{x.dif < 0 ? t.miaMenos(q(x.dif * p.tanque)) : t.miaMas(q(x.dif * p.tanque))}</T>{x.enLista && <Icono de="derecha" tam={20} color={C.gris} />}</Pressable>)}
-    <T style={[s.gris, { marginTop: 8 }]}>{t.salisSub(fecha(f, p.idioma), p.tanque, p.servicio === 'c')}</T></View> : null;
+    <T style={[s.gris, { marginTop: 8 }]}>{t.salisSub(p.dep, q(aqui), fecha(f, p.idioma), p.tanque, p.servicio === 'c')}</T></View> : null;
 }
 /** De la más barata a la más cara, con el promedio en su lugar. */
 const Rango = ({ r, t }: { r: { min: number; medio: number; max: number }; t: Textos }) => { const x = ((r.medio - r.min) / Math.max(0.01, r.max - r.min)) * 100; return <View style={{ marginTop: 14 }}>
