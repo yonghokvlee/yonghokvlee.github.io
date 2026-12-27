@@ -2,9 +2,9 @@
 export class Control {
   constructor(zona) {
     this.x = 0; this.salto = false; this.teclas = new Set(); this.pal = null; this.sal = new Set(); this.activo = true; this.usoTactil = false;
-    const fin = (e) => { if (this.pal && e.pointerId === this.pal.id) { this.pal = null; this.x = 0; this.alMover?.(null); } this.sal.delete(e.pointerId); };
+    const fin = (e) => { const q = this.toco; if (e.type === 'pointerup' && q && e.timeStamp - q.t < 350 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 14) this.alTocar?.(q.x, q.y); if (this.pal && e.pointerId === this.pal.id) { this.pal = null; this.x = 0; this.alMover?.(null); } this.sal.delete(e.pointerId); };
     zona.addEventListener('pointerdown', (e) => {
-      if (!this.activo) return; e.preventDefault(); if (e.pointerType !== 'mouse') this.usoTactil = true;
+      if (!this.activo) return; e.preventDefault(); this.toco = { x: e.clientX, y: e.clientY, t: e.timeStamp }; if (e.pointerType !== 'mouse') this.usoTactil = true;
       if (e.clientX < innerWidth * 0.5 && !this.pal) { this.pal = { id: e.pointerId, x0: e.clientX, y0: e.clientY }; this.alMover?.(this.pal, 0); }
       else { this.sal.add(e.pointerId); this.pulso = true; }
     });

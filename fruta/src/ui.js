@@ -47,7 +47,7 @@ export class UI {
     this.hudEl.innerHTML = ''; const o = G.op, suena = () => o.musica || o.efectos;
     this.poner(`<div class="portada"><div style="display:flex;flex-direction:column;align-items:center"><h1 class="logo" aria-label="${NOMBRE}"><span>P</span><span>l</span><span>u</span><span>c</span><img src="${img('frutas/coco')}" alt=""><span>c</span><img src="${img('frutas/limon')}" alt=""></h1><p class="lema">${L.lema}</p></div>
       <div class="pie"><button class="b" id="j">${hecho('r1a1') ? L.seguir : L.jugar}</button><div class="idiomas">${Object.entries(IDIOMAS).map(([k, v]) => `<button data-i="${k}" aria-pressed="${k === cod}">${v.idioma}</button>`).join('')}<button id="mudo" aria-pressed="${!suena()}" aria-label="${L.x.sonido}">${suena() ? SONIDO : MUDO}</button></div></div></div>`);
-    this.al('#mudo', (b) => { const v = suena() ? 0 : 1; volumen.musica = o.musica = v; volumen.efectos = o.efectos = v; ajustar(); guardar(); b.innerHTML = v ? SONIDO : MUDO; b.setAttribute('aria-pressed', !v); });
+    this.al('#mudo', (b) => { const v = suena() ? 0 : 1; if (!v) o.antes = [o.musica, o.efectos]; [o.musica, o.efectos] = v ? o.antes || [1, 1] : [0, 0]; volumen.musica = o.musica; volumen.efectos = o.efectos; ajustar(); guardar(); b.innerHTML = v ? SONIDO : MUDO; b.setAttribute('aria-pressed', !v); });
     this.al('#j', () => this.alJugar()); this.al('[data-i]', (b) => { ponerIdioma(b.dataset.i); G.idioma = b.dataset.i; guardar(); this.portada(); });
   }
   elegir(actual, cambia, listo) {
@@ -136,6 +136,8 @@ export class UI {
       if (this.jV !== m.jefe.vidas || this.jM !== m) { this.jV = m.jefe.vidas; this.jM = m; this.jT = 0; } this.jT += dt; const como = SF.comoJefe(m.nivel.region);
       return this.decir(como && this.jT > 9 && this.jT % 14 > 9 && this.jT < 60 ? como : ''); }
     if (this.modo === 'cajas' && !V.cajas) { if (m.bloques.some((b) => b.fragil && b.roto)) { V.cajas = 1; guardar(); } else return this.decir(j.estado === 'colgado' && !j.colg.tomado ? '' : L.reglas.cajas); }
+    if (id === 'r1a1' && !V.casi && m.frutas >= 3 && j.estado === 'colgado' && m.colg.some((c) => c.clase === 'verdura' && Math.hypot(c.x - j.x, c.y - j.y) < 420)) { V.casi = 1; this.nota(L.x.verduraNo); }
+    if (j.estado === 'colgado' && Math.abs(ent.x) > 0.4 && (this.tI = (this.tI || 0) + dt) > 0.25) V.inclina = 1; // ya sabe apuntar
     if (id === 'r1a1' && !V.guia) {
       if (j.estado === 'colgado' && !j.colg.tomado) { if (m.frutas < 2) return this.decir(g.suelta, 'd'); if (m.frutas >= 5 && !V.inclina && j.tColg > 0.5) { return this.decir(g.inclina, 'i'); } return this.decir(''); }
       if (m.frutas >= 8) { V.guia = 1; guardar(); }
@@ -187,6 +189,7 @@ export class UI {
     guardar(); this.decirDe(jg, quien, quien === 'tuca' ? { es: 'Abuela Tuca', en: 'Grandma Tuca', ko: '투카 할머니' }[cod] : L.vecinos[quien], l);
   }
   decirDe(jg, quien, nombre, l, alFin) {
+    l = l.flatMap((t) => (t.match(/[^.!?…]+[.!?…]+[»”’]?\s*/g) || [t]).reduce((a, f) => { if (a.length && (a.at(-1) + f).length < (cod === 'ko' ? 50 : 85)) a[a.length - 1] += f; else a.push(f); return a; }, [])); // de a poquito: nadie lee cuatro renglones
     let i = 0; this.hablo = true; jg.hablando = quien; this.gEl?.remove(); this.gEl = null; this.globo = null; jg.escena.cam.tz = 1.25; jg.m.charla = quien; { const q = jg.vecinos?.find((v) => v.quien === quien), j = jg.m.j; if (q && Math.abs(j.x - q.x) < 110 && j.estado === 'suelo') { j.x = q.x + (j.x < q.x ? -120 : 120); j.mira = Math.sign(q.x - j.x); } } // que no le tape la cara
     const fin = () => { this.hablo = false; jg.hablando = null; jg.m.charla = null; jg.escena.cam.tz = 1; this.limpiar(); alFin?.(); };
     const pon = () => { const e = this.poner(`<button class="dicho"><b>${nombre}</b><span></span></button>`); const s = $('span', e), t = l[i]; let k = 0; const id = setInterval(() => { k += 1; s.textContent = t.slice(0, k); if (k % 3 === 0) son('boton', { v: 0.16, tono: 7 + Math.random() * 5 }); if (k >= t.length) { clearInterval(id); jg.hablando = null; } }, cod === 'ko' ? 40 : 26);

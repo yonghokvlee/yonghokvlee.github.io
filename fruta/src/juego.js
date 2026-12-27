@@ -20,7 +20,7 @@ const OSCURO = 0x4a2618;
 
 export class Juego {
   constructor(app, control, ui) {
-    this.app = app; this.control = control; this.ui = ui; this.escena = null; this.m = null; this.resto = 0; this.lento = 1; this.tLento = 0; this.congela = 0; this.pausa = true; this.pila = []; this.alternar = 0;
+    this.app = app; this.control = control; this.ui = ui; control.alTocar = (x, y) => this.toca(x, y); this.escena = null; this.m = null; this.resto = 0; this.lento = 1; this.tLento = 0; this.congela = 0; this.pausa = true; this.pila = []; this.alternar = 0;
     app.ticker.add((t) => this.cuadro(Math.min(0.05, t.deltaMS / 1000)));
     app.renderer.on('resize', () => { this.escena?.medir(); this.vineta?.(); });
   }
@@ -101,15 +101,21 @@ export class Juego {
     c.cont.position.set(c.lado > 0 ? w + (150 - 290 * entra) * k : (-150 + 290 * entra) * k, this.app.screen.height * 0.22);
     c.rayos.rotation = u * 0.5; c.mar.animar(dt, { estado: 'suelo', vx: 0, vy: 0, quieto: 0, reaccion: c.r, tr: u + 0.12, dr: 9, melena: this.m.j.efecto === 'melena' });
   }
+  // En el mapa, tocar una puerta o un vecino lleva hasta allá; si ya está enfrente, lo abre.
+  toca(x, y) {
+    const m = this.m; if (!this.escena || this.pausa || this.ui.hablo || m.nivel.tipo !== 'mapa') return; let q = null, d = 1e9;
+    for (const [l, alto, id] of [[m.nivel.puertas, 100, 'destino'], [m.nivel.gente.filter((g) => g.habla), 55, 'quien']]) for (const p of l) { const [a, b] = this.escena.aPantalla(p.x, p.y - alto), k = Math.hypot(a - x, (b - y) * 0.7); if (k < 62 && k < d) { d = k; q = [p.x, p[id]]; } }
+    if (!q) return; this.control.pulso = false; if (this.ui.globo === q[1] && Math.abs(q[0] - m.j.x) < 125) return this.ui.gEl?.click(); this.anda = q[0]; this.tAnda = 0.15;
+  }
   // ---- reloj ----
   cuadro(dtReal) {
     if (!this.escena) return;
     const m = this.m; let dt = this.pausa ? 0 : dtReal;
     if (this.tLento > 0) { this.tLento -= dtReal; dt *= this.lento; }
     if (this.congela > 0) { this.congela -= dtReal; dt = 0; }
-    const ent = this.control.leer(); if (this.fin) { ent.x = 0; ent.salto = false; } if (this.pideTuca) ent.rescate = 1; else if (this.pideJugo || this.control.teclas.has('e')) ent.rescate = 2;
+    const ent = this.control.leer(); if (this.fin || this.ui.hablo) { ent.x = 0; ent.salto = false; } if (this.pideTuca) ent.rescate = 1; else if (this.pideJugo || this.control.teclas.has('e')) ent.rescate = 2;
     if (this.anda !== null && this.anda !== undefined) { // la flecha del mapa: camina solo hasta la puerta
-      const d = this.anda - m.j.x; if (m.nivel.tipo !== 'mapa' || ent.x || ent.salto || this.pausa || this.hablando || Math.abs(d) < 45) this.anda = null; else { ent.x = Math.sign(d) * Math.min(1, Math.abs(d) / 160 + 0.3); this.atora = Math.abs(m.j.vx) < 30 ? (this.atora || 0) + dt : 0; if (this.atora > 0.25) { ent.salto = true; if (this.atora > 0.6) this.atora = 0; } }
+      const d = this.anda - m.j.x; if (this.tAnda > 0) { this.tAnda -= dtReal; ent.salto = false; } if (m.nivel.tipo !== 'mapa' || ent.x || ent.salto || this.pausa || this.hablando || Math.abs(d) < 45) this.anda = null; else { ent.x = Math.sign(d) * Math.min(1, Math.abs(d) / 160 + 0.3); this.atora = Math.abs(m.j.vx) < 30 ? (this.atora || 0) + dt : 0; if (this.atora > 0.25) { ent.salto = true; if (this.atora > 0.6) this.atora = 0; } }
     }
     if (dt) {
       const antes = m.t; this.resto += dt;
@@ -213,7 +219,7 @@ export class Juego {
       case 'comboFin': if (!G.vistos.racha) { G.vistos.racha = 1; this.ui.nota(L.x.rachaBaja); } if (v.combo > 4) son(`voz_${animal}_yupi`, { v: 0.6 }); break;
       case 'comboRoto': if (m.nivel.torre && m.sueltas.length > 1) e.letrero(L.x.torreCae, m.j.x, m.j.y - 150, { tam: 44, color: 0xff8a6a, d: 1.1 }); else if (m.sueltas.length) e.letrero('−1', m.j.x, m.j.y - 130, { tam: 46, color: 0xff8a6a, d: 1.1 }); son('frutas_ruedan', { v: 0.7 }); break;
       case 'casi': son('viaje_salto', { v: 0.5, tono: 4 }); e.letrero(`${L.x.casi} +150`, v.x, v.y - 40, { tam: 26, color: 0xb8ffb0, d: 0.8 }); if (!G.vistos.casi) { G.vistos.casi = 1; this.ui.nota(L.x.verduraNo); } break;
-      case 'propina': son('hoja', { v: 0.7 }); this.ui.cartel(L.x.propina, '', 1.6); this.ui.cuenta(); break;
+      case 'propina': son('hoja', { v: 0.7 }); this.ui.cartel(L.x.ganado, L.x.propinaQue, 2.6); this.ui.cuenta(); break;
       case 'pedidoSi': son('pedido_si', { v: 0.8 }); this.ui.pedido(m, 1); break;
       case 'pedidoNo': son('pedido_no', { v: 0.6 }); this.ui.pedido(m, -1); break;
       case 'corazon': if (v.n > 0) { son('pedido_si', { v: 0.8 }); e.letrero('♥', v.x, v.y - 60, { tam: 60, color: 0xff6a7a, d: 1.1 }); } else { e.letrero('−♥', v.x, v.y - 70, { tam: 54, color: 0xff6a7a, d: 1 }); this.camaraLenta(0.35, 0.3); if (!G.vistos.cor && !this.corrida && m.cor) { G.vistos.cor = 1; this.ui.nota(cuida()); } } break;
