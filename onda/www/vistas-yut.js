@@ -89,7 +89,7 @@ export default x => {
     reglas() {
       const yo = `<span class="fi">${animal(mio().d % 12)}</span>`, el = `<span class="fi riva">${animal(jr().riv)}</span>`, c = '<i class="cas"></i>';
       const esqu = `<svg class="esqu" viewBox="0 0 60 60" aria-hidden="true"><path d="M50 52V10H8M50 10L14 46M14 36v10h10"/><circle cx="50" cy="10" r="6"/></svg>`, dib = [`<span class="palos"><i class="pl"></i><i class="pl"></i><i></i><i></i></span>`, `<span class="cam">${yo}${c}${el}</span>`, `<span class="cam">${esqu}</span>`, `<span class="cam">${yo}${yo}${yo}</span>`];
-      return `<main class="flu"><div class="av">${equis("yut")}</div><section class="tresr"><h1>${m("como")}</h1>${dib.map((d, i) => x.ui.de || i === 0 || i === 3 ? `<div>${d}<p>${M().tres[i]}</p></div>` : "").join("")}</section>${x.ui.de ? `<section><ol class="reg">${M().reglas.map(r => `<li>${r}</li>`).join("")}</ol></section>` : ""}<section class="fin">${b("juega", m(x.ui.de ? "sigue_g" : "contra", { a: nom(jr().riv) }), "go")}</section></main>`;
+      return `<main class="flu"><div class="av">${x.ui.de ? equis("yut").replace("tab:yut", "juega") : equis("yut")}</div><section class="tresr"><h1>${m("como")}</h1>${dib.map((d, i) => x.ui.de || i === 0 || i === 3 ? `<div>${d}<p>${M().tres[i]}</p></div>` : "").join("")}</section>${x.ui.de ? `<section><ol class="reg">${M().reglas.map(r => `<li>${r}</li>`).join("")}</ol></section>` : ""}<section class="fin">${b("juega", m(x.ui.de ? "sigue_g" : "contra", { a: nom(jr().riv) }), "go")}</section></main>`;
     },
     fin() {
       const { k, g } = x.ui, r = sig(), [h] = M().cu[k];

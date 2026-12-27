@@ -69,7 +69,9 @@ const barra = () => `<nav>${["hoy", "quien", "suenos", "mas", "yo"].map(k => b("
 const racha = j => { const r = D.racha, g = j - r.ult; return !r.n || g - 1 > r.com ? 0 : r.n; };
 const nomEst = k => t("est", { a: T().animales[k % 12], e: T().colores[S.elemT(k % 10)].toLowerCase() }).replace(/^./, c => c.toUpperCase());
 // Dorada cuando el animal del día es el mío o su pareja de armonía: dos de cada doce días.
-const oro = k => { const r = S.ramas(mio().d % 12, k % 12); return r < 2 ? "dor" + r : ""; };
+const oro = k => { const g = D.album[k] && D.oro?.[k]; if (g !== undefined && g !== 0) return g < 0 ? "" : "dor" + (g - 1); const r = S.ramas(mio().d % 12, k % 12); return r < 2 ? "dor" + r : ""; };
+// Al cambiar de fecha, lo ya juntado conserva su color: 1 y 2 son dorados, -1 no.
+const fijaOro = () => { if (D.b) for (const k in D.album) { const o = oro(+k); (D.oro = D.oro || {})[k] = o ? +o.slice(3) + 1 : -1; } };
 const estampa = (k, c = "") => `<span class="est e${S.elemT(k % 10)} ${c} ${oro(k) && !/falta/.test(c) ? "oro" : ""}">${animal(k % 12)}</span>`;
 const nAlbum = () => Object.keys(D.album).length;
 
@@ -263,7 +265,7 @@ const A = {
   lang(l) { const e = escrito(); D.lang = l; save(); programar(); widget(); draw(1); reponer(e); },
   entrar() {
     const f = leerFecha("b"), nom = document.getElementById("nom")?.value.trim(); if (nom !== undefined) D.nom = nom; if (f.e) { aviso = f.e; const v = escrito(); draw(1); reponer(v); return enfoca(); }
-    const h = document.getElementById("bh")?.value; D.b = { ...f, h: h ? +h : null }; D.soy = 1; D.zona = zona(); D.primero = D.primero || hoy();
+    const h = document.getElementById("bh")?.value; fijaOro(); D.b = { ...f, h: h ? +h : null }; D.soy = 1; D.zona = zona(); D.primero = D.primero || hoy();
     if (ui.v === "invita") { const q = { id: Date.now(), n: invitado.n || "?", t: "amistad", p: invitado.p }; q.k = turnoDe(q); D.gente.push(q); save(); return go("comp", { id: q.id }); }
     save(); programar(); widget(); const f1 = ui.f; go(f1 ? "yo" : "hoy"); if (f1) dice(t("guardado"));
   },
