@@ -18,7 +18,7 @@ nav{position:sticky;top:0;background:#FFF3E2;z-index:1}section{scroll-margin-top
 </style>
 </head>
 <body><main>
-<nav><a href="index.html">←&nbsp;Hilacha</a><a href="#es">Español</a><a href="#en">English</a><a href="#ko">한국어</a></nav>
+<nav><a href="index.html" onclick="if(history.length>1&&document.referrer.indexOf(location.host)>0){history.go(-saltos);return false}">←&nbsp;Hilacha</a><a href="#es">Español</a><a href="#en">English</a><a href="#ko">한국어</a></nav>
 
 <section id="es" lang="es">
 <h1>Política de privacidad</h1><p>Vigente desde el 26 de diciembre de 2026</p>
@@ -71,7 +71,8 @@ nav{position:sticky;top:0;background:#FFF3E2;z-index:1}section{scroll-margin-top
 <h2>문의</h2><p>이메일: <!-- 공개 이메일 자리 -->(추가 예정)</p>
 </section>
 </main><script>
+var saltos = 1; // cuántas veces se cambió de idioma, para volver de un solo toque
 // Se lee en un solo idioma a la vez.
 function idioma() { var id = location.hash.slice(1), l = document.querySelectorAll('section'), i; if (!document.getElementById(id)) id = 'es'; document.body.className = 'una'; for (i = 0; i < l.length; i++) l[i].className = l[i].id === id ? 'si' : ''; scrollTo(0, 0); }
-addEventListener('hashchange', idioma); idioma();
+addEventListener('hashchange', function () { saltos++; idioma(); }); idioma();
 </script></body></html>

@@ -114,11 +114,11 @@ const pierde = (i) => { const j = [...J.jal, i], n = J.n; if (J.hecho) return pi
 function jalar(i, solo = false) {
   const { n } = J;
   if (J.fin || J.perdida || J.van.includes(i)) return;
+  // Con la pista a la vista, el de la estrella todavía no se deja jalar: seguirla nunca cuesta una aguja.
+  if (!solo && J.sugerido !== null && J.llega && J.plan.length > 1 && i === J.plan[J.plan.length - 1]) { avisar(t('guardaEst'), 4200); S.nones(); vibra([20, 30, 20]); if (!quieto) J.tiron[i] = 0; sucio = true; return; }
   if (!puedeJalar(n, J.jal, i)) {
     S.nones(); vibra([20, 40, 20]); J.tiembla = 1; avisar(t('lleno'), 6500); { const oc = ocupados(n, J.jal, J.pos); for (const h of n.hilos) if (oc.includes(h.color) && !J.van.includes(h.id)) J.brillo[h.id] = 1.2; const van = n.hilos.filter((h) => oc.includes(h.color) && !J.van.includes(h.id) && puedeJalar(n, J.jal, h.id)).map((h) => h.id), bien = van.filter((k) => !pierde(k)); J.falla = { mal: null, van: bien.length ? bien : van, t: 0, bajo: [], de: 0 }; } sucio = true; return;
   }
-  // Con la pista a la vista, el de la estrella todavía no se deja jalar: seguirla nunca cuesta una aguja.
-  if (!solo && J.sugerido !== null && J.llega && J.plan.length > 1 && i === J.plan[J.plan.length - 1]) { avisar(t('guardaEst'), 4200); S.nones(); vibra([20, 30, 20]); if (!quieto) J.tiron[i] = 0; sucio = true; return; }
   // En los dos primeros niveles, y con la meta ya lograda, un mal jalón solo se siente: el hilo no cede.
   const mal = !solo && pierde(i); if (mal && (J.hecho || (J.idx !== null && J.idx < 2))) { S.nones(); vibra([20, 30, 20]); if (!quieto) J.tiron[i] = 0; J.brillo[i] = 1.2; if (!J.hecho) avisar(t('guarda'), 3600); sucio = true; return; }
   if (!solo) { J.remateT = 0; J.falla = null; } J.antes = null;
@@ -222,7 +222,7 @@ function avanzar(dt) {
   for (const k of Object.keys(J.oculto)) if (J.van.includes(+k) || !tapado(n, +k, J.vis)) { destaparColor(+k); vivo = true; }
   // Lograda la meta, lo que queda se puede jalar por gusto; si nadie lo toca, se descose solo.
   if (J.remate && !J.fin) vivo = true;
-  if (J.remate && !J.fin && (J.remateT = (J.remateT || 0) + dt) > 1.5) { vivo = true; if (corriendo < 2) { const q = pista(n, J.est, J.jal); if (q !== null) { J.remateT = 1.36; jalar(q, true); } else J.remate = false; } }
+  if (J.remate && !J.fin && (J.remateT = (J.remateT || 0) + dt) > 1.1) { vivo = true; if (corriendo < 2) { const q = pista(n, J.est, J.jal); if (q !== null) { J.remateT = 0.96; jalar(q, true); } else J.remate = false; } }
   if (J.oro !== null && !J.oroOk && !J.oroRoto && !quieto) vivo = true;
   if (!quieto && !lento && !J.fin && J.maxVale > 1 && Object.keys(J.marcas).length) vivo = true; // los que esperan tiemblan
   S.roce(corriendo, av);
@@ -252,7 +252,7 @@ function avanzar(dt) {
   }
   if (J.fin && J.fin < 1) { J.fin = Math.min(1, J.fin + dt / 0.6); vivo = true; } else if (J.fin) vivo = !quieto;
   // Los botones llegan después de la prenda, para que un toque de más no brinque de nivel.
-  if (J.fin) { J.meneo = (J.meneo || 0) + dt; if (J.tapado && J.meneo > 1.2) destapar(); }
+  if (J.fin) { J.meneo = (J.meneo || 0) + dt; if (J.tapado && J.meneo > 0.9) destapar(); }
   return vivo || J.sugerido !== null || (J.idx !== null && J.idx < 3);
 }
 /** Los primeros niveles enseñan cuántos soltaría cada punta; después eso lo piensa quien juega. */
@@ -312,7 +312,7 @@ function alSalir(h) {
   const f = h.pts.at(-1); J.chispas.push({ x: f[0], y: f[1], c: C(h.color), t: 0 });
   if (h.id === J.n.extra) { J.ranuras.push(null); S.dorado(); vibra([10, 30, 20]); J.textos.push({ x: f[0], y: f[1], t: 0, s: '+1' }); }
   if (h.color < ARCO && listo(J.n, J.vis, h.color)) {
-    const i = J.ranuras.indexOf(h.color), q = aTela(f); if (i >= 0) J.ranuras[i] = null; J.vuelos.push({ c: h.color, x: i >= 0 ? xRanura(i) : q[0], y: i >= 0 ? yCarrete() : q[1], t: 0 }); S.color(Object.values(J.cosido).filter(Boolean).length); if (!guion()) quitarAviso();
+    const i = J.ranuras.indexOf(h.color), q = aTela(f); if (i >= 0) J.ranuras[i] = null; J.vuelos.push({ c: h.color, x: i >= 0 ? xRanura(i) : q[0], y: i >= 0 ? yCarrete() : q[1], t: 0 }); S.color(Object.values(J.cosido).filter(Boolean).length); if (!guion() && performance.now() - avisoDe > 2600) quitarAviso();
   }
   if (J.n.tijera && h.id === J.n.tijera[0]) cortar(J.n.tijera[1]);
 }
@@ -703,7 +703,7 @@ addEventListener('keydown', (e) => { if (escena === 'inicio' && (e.key === 'Ente
 const ico = (n) => ICONOS[n];
 const $ = (s, r = capa) => r.querySelector(s);
 const on = (s, f) => { const b = $(s); if (b) b.onclick = (e) => { S.despertar(); f(e); }; };
-let avisoT = 0, avisoY = null, hoja = null;
+let avisoT = 0, avisoDe = 0, avisoY = null, hoja = null;
 
 /** Nudo i: los primeros vienen hechos; después el teléfono los inventa, ya comprobados. */
 /** Después del último nivel siguen los de la segunda mitad vistos en espejo: de lado, de cabeza y las dos cosas. */
@@ -750,13 +750,13 @@ function pintarHud() {
   if (J.loca) { capa.querySelectorAll('.lado, .derecha').forEach((e) => { e.style.visibility = 'hidden'; }); on('#ini', () => { S.roce(0, 0); pintarInicio(); }); pintarReloj(); return; }
   $('.num').innerHTML = J.idx !== null ? `${t('nudo', { n: J.idx + 1 })}<small>${D.seguidos > 2 && J.idx >= VISITA && J.limpio ? t('seguidos', { n: D.seguidos }) : T[lang].caps[capDe(J.idx).id]}</small>` : t('hoy');
   $('.num').style.cssText += ';position:absolute;left:52px;width:auto;text-align:left';
-  on('#ini', salir); on('#des', deshacer); on('#pis', darPista); on('#otra', () => { if (!J.jal.length || J.fin || J.perdida) return; const antes = J.jal; regresar([]); J.antes = antes; guardarCurso(); pintarHud(); avisar(`${t('otraVezDe')}${conAgujas() && J.fallos ? ' ' + t('quedanAg', { n: AGUJAS - J.fallos }) : ''}`, 5200); });
+  on('#ini', salir); on('#des', deshacer); on('#pis', darPista); on('#otra', () => { if (!J.jal.length || J.fin || J.perdida) return; if (J.jal.length > 1 && !(performance.now() - J.pideOtra < 4500)) { J.pideOtra = performance.now(); S.toque(); avisar(t('seguroOtra'), 4500); $('#otra').animate([{ transform: 'none' }, { transform: 'scale(1.25) rotate(-40deg)' }, { transform: 'none' }], 420); return; } const antes = J.jal; regresar([]); J.antes = antes; guardarCurso(); pintarHud(); avisar(`${t('otraVezDe')}${conAgujas() && J.fallos ? ' ' + t('quedanAg', { n: AGUJAS - J.fallos }) : ''}`, 5200); });
 }
 /** Al salir con la meta ya lograda, el nivel cuenta como terminado aunque falte la fiesta. */
 function salir() { S.roce(0, 0); if (J && !J.loca && !J.fin && J.hecho) { J.logro = 1; J.mejorCadena = Math.max(J.mejorCadena, J.meta); ganar(); } const y = J?.mapaY; pintarInicio(); if (y !== undefined) { abrirMapa(); hoja.scrollTop = y; } }
 /** Los avisos van sobre la prenda, nunca sobre los hilos ni la meta. Se quitan con un toque. */
 function avisar(s, ms = 0) {
-  quitarAviso(); capa.insertAdjacentHTML('beforeend', `<div class="aviso" style="bottom:${J && !J.fin ? H - mesaY() + 34 : hMuelle}px"><span>${s}</span></div>`); avisoY = $('.aviso').getBoundingClientRect().top - ($('.aviso em') ? 20 : 0); sucio = true; if (ms) avisoT = setTimeout(quitarAviso, ms);
+  quitarAviso(); avisoDe = performance.now(); capa.insertAdjacentHTML('beforeend', `<div class="aviso" style="bottom:${J && !J.fin ? H - mesaY() + 34 : hMuelle}px"><span>${s}</span></div>`); avisoY = $('.aviso').getBoundingClientRect().top - ($('.aviso em') ? 20 : 0); sucio = true; if (ms) avisoT = setTimeout(quitarAviso, ms);
 }
 capa.addEventListener('pointerdown', (e) => { if (e.target.closest('.aviso') && !hoja) { e.preventDefault(); quitarAviso(); } });
 function quitarAviso() { clearTimeout(avisoT); $('.aviso')?.remove(); avisoY = null; sucio = true; }
@@ -770,9 +770,10 @@ function alEntrar() {
   }
 }
 /** Qué le pasó al pueblo con este nivel. */
-function avance(i) { const q = cosaDe(i), k = i + 1 - q.ini, n = q.fin - q.ini, o = T[lang].dib[q.id]; return k >= n ? t('tenida', { o }) : t(repetida(q) ? 'faltaOtro' : 'faltan', { o, n: n - k }); }
-/** En un mismo lugar puede haber dos pinos: el segundo se anuncia como otro. */
-const repetida = (q) => { for (let i = capDe(q.ini).ini; i < q.ini; i++) if (cosaDe(i).id === q.id) return true; return false; };
+function avance(i) { const q = cosaDe(i); return i + 1 >= q.fin ? t('tenida', { o: nombreCosa(q) }) : porPintar(q, q.fin - i - 1); }
+const porPintar = (q, n) => t(n === 1 ? 'falta1' : 'faltan', { o: nombreCosa(q), n });
+/** En un mismo lugar puede haber dos pinos: el segundo se llama «Pino 2». */
+const nombreCosa = (q) => { const v = new Set(); for (let i = capDe(q.ini).ini; i < q.ini; i++) if (cosaDe(i).id === q.id) v.add(cosaDe(i).ini); return T[lang].dib[q.id] + (v.size ? ` ${v.size + 1}` : ''); };
 /** Quién viene mañana: se ve, pero todavía sin color. */
 const manana = (id) => `<div class="manana"><i><img alt="" src="${imagen('c-' + id)}"><img alt="" class="sueno" src="${imagen('d-' + id)}"></i><span>${t('manana', { v: minus(vec(id)) })}<small>“${vec(id, 1)}”</small></span></div>`;
 /** El letrero del final va debajo de la gata, sin pisar los botones. También al girar el teléfono. */
@@ -845,9 +846,9 @@ function abrirMapa(llega = null) {
       ${L.map((q) => { const [x, y] = pieDe(q), aqui = D.niv >= q.ini && D.niv < q.fin, ok = D.niv >= q.fin; return `<i class="nodo ${ok ? 'ok' : aqui ? 'aqui' : ''}" style="left:${x * u}px;top:${y * v}px">${ok ? '' : aqui ? D.niv + 1 : ''}</i>`; }).join('')}
       <div class="letrero"><small>${t('capitulo', { n: k + 1 })}</small>${T[lang].caps[c.id]}${ya ? `<em>${hechas}/${L.length}</em>` : ''}</div>${k === kA && D.niv >= VISITA ? `<button class="focos" aria-label="${t('hoy')}">${focos()}${`<b class="${hechoHoy() ? 'ya' : ''}"><img alt="" src="${imagen('c-' + (hechoHoy() ? vecino(visitas()) : vecino()))}">${hechoHoy() ? t('manana1') : t('prende')}</b>`}</button>` : ''}</section>`;
   }
-  const paseo = [2, 1, 0].map((q) => visitas() - 1 - q).filter((q) => q >= 0).map((q, i) => `<button class="vive" data-v="${VECINOS[q % VECINOS.length]}" aria-label="${vec(VECINOS[q % VECINOS.length])}" style="left:${(62 + i * 14) * u - 9 * m}px;top:${138 * v - 18 * m}px;width:${18 * m}px;height:${18 * m}px"><img alt="" src="${img('d-' + VECINOS[q % VECINOS.length])}"></button>`).join('');
+  const abajo = pieDe(cosaDe(D.niv))[1] > 104, paseo = [2, 1, 0].map((q) => visitas() - 1 - q).map((q, i) => q < 0 || (abajo && !i) ? '' : `<button class="vive" data-v="${VECINOS[q % VECINOS.length]}" aria-label="${vec(VECINOS[q % VECINOS.length])}" style="left:${(62 + i * 14) * u - 9 * m}px;top:${138 * v - 18 * m}px;width:${18 * m}px;height:${18 * m}px"><img alt="" src="${img('d-' + VECINOS[q % VECINOS.length])}"></button>`).join('');
   h = h.replace(`data-c="${kA}" style="height:${Hs}px">`, (a) => a + '<!--v-->'); h = h.replace('<!--v-->', paseo);
-  abrirHoja(t('mapa'), `<div class="mapa" style="width:${A}px">${h}<canvas id="ged"></canvas></div><div class="pie">${llega !== null ? '' : `<p>${D.niv === 2 ? t('mapa1') : t(repetida(cosaDe(D.niv)) ? 'faltaOtro' : 'faltan', { o: T[lang].dib[cosaDe(D.niv).id], n: cosaDe(D.niv).fin - D.niv })}</p>`}<button class="eti" id="sig2">${llega !== null ? t('vamos', { l: T[lang].caps[capNum(llega + 1).id] }) : t('jugar', { n: D.niv + 1 })}</button>${llega !== null || D.niv < VISITA ? '' : `<button class="eti chica" id="par">${t('parchesT')}</button>`}</div>`);
+  abrirHoja(t('mapa'), `<div class="mapa" style="width:${A}px">${h}<canvas id="ged"></canvas></div><div class="pie">${llega !== null ? '' : `<p>${D.niv === 2 ? t('mapa1') : porPintar(cosaDe(D.niv), cosaDe(D.niv).fin - D.niv)}</p>`}<button class="eti" id="sig2">${llega !== null ? t('vamos', { l: T[lang].caps[capNum(llega + 1).id] }) : t('jugar', { n: D.niv + 1 })}</button>${llega !== null || D.niv < VISITA ? '' : `<button class="eti chica" id="par">${t('parchesT')}</button>`}</div>`);
   hoja.classList.add('conMapa', 'tela'); const hj = hoja, lugarEl = (k) => $(`[data-c="${k}"]`, hj);
   const pinta = (el) => { const q = capNum(+el.dataset.c), e = Math.min(2, dpr); el.querySelectorAll('canvas').forEach((c, j) => { c.width = A * e; c.height = Hs * e; const k = c.getContext('2d'); k.scale(e, e); pintarLugar(k, q, A, Hs, D.niv, j ? true : undefined); }); };
   // Solo existen los fondos que se ven; los demás sueltan su memoria.
@@ -858,7 +859,7 @@ function abrirMapa(llega = null) {
     if (D.niv < q.ini) { S.nones(); decir(t('cerrado', { n: q.ini })); return; }
     S.suelta(q.k); vibra(8); if (!quieto) el.animate([{ transform: 'none' }, { transform: 'scale(1.1,.9)' }, { transform: 'scale(.94,1.1) rotate(-3deg)' }, { transform: 'scale(1.03,.98) rotate(2deg)' }, { transform: 'none' }], 480);
     const l = []; for (let i = q.ini; i < Math.min(q.fin, D.niv + 1); i++) if (nudoDe(i)) l.push(i);
-    const d = document.createElement('div'); d.className = 'elige'; d.innerHTML = `<b>${T[lang].dib[q.id]}</b>${l.map((i) => `<button data-i="${i}" class="${i === D.niv ? 'va' : ''}">${i + 1}</button>`).join('')}`; hj.append(d); d.style.bottom = $('.pie', hj).offsetHeight + 12 + 'px'; d.dataset.y = hj.scrollTop; for (const b of d.querySelectorAll('button')) b.onclick = () => jugar(+b.dataset.i);
+    const d = document.createElement('div'); d.className = 'elige'; d.innerHTML = `<b>${nombreCosa(q)}</b>${l.map((i) => `<button data-i="${i}" class="${i === D.niv ? 'va' : ''}">${i + 1}</button>`).join('')}`; hj.append(d); d.style.bottom = $('.pie', hj).offsetHeight + 12 + 'px'; d.dataset.y = hj.scrollTop; for (const b of d.querySelectorAll('button')) b.onclick = () => jugar(+b.dataset.i);
   };
   for (const b of hj.querySelectorAll('.vive')) b.onclick = () => { S.despertar(); S.suelta(4); vibra(8); if (!quieto) b.animate([{ transform: 'none' }, { transform: 'translateY(-14px) rotate(-6deg)' }, { transform: 'none' }], 380); decir(vec(b.dataset.v, 2)); };
   hj.addEventListener('scroll', () => { const d = $('.elige', hj); if (d && Math.abs(hj.scrollTop - d.dataset.y) > 60) d.remove(); }, { passive: true });
@@ -889,7 +890,7 @@ function focos() {
 function abrirParches(deInicio) {
   abrirHoja(t('parchesT'), `<p>${t('parches', { n: PARCHES.filter((d) => D.parches[d]).length, m: PARCHES.length })}</p><section class="album">${CAPS.map((c) => { const d = c.dib.at(-1); return `<figure class="${D.parches[d] ? 'si' : ''}"><canvas data-d="${d}"></canvas><figcaption>${D.parches[d] ? T[lang].dib[d] : T[lang].caps[c.id]}</figcaption></figure>`; }).join('')}</section><h3>${t('vecinos')}</h3><p>${t('vecN', { n: Math.min(visitas(), VECINOS.length), m: VECINOS.length })}</p><section class="album gente">${VECINOS.map((id, i) => { const si = i < visitas(), sig = i === visitas(); return `<figure class="${si ? 'si' : 'lejos'}"><img loading="lazy" alt="" src="${imagen((si ? 'd-' : 'c-') + id)}"><figcaption>${si || sig ? vec(id) : '?'}</figcaption></figure>`; }).join('')}</section>`);
   deMezclilla(); const h = hoja; mapaListo.then(() => { for (const c of h.querySelectorAll('[data-d]')) { const a = 130; c.width = c.height = a * dpr; const k = c.getContext('2d'), d = c.dataset.d; k.scale(dpr, dpr); if (D.parches[d]) pintarParche(k, d, a / 2, a / 2, a * 0.92, D.parches[d]); else { const toca = capDe(D.niv).dib.at(-1) === d; k.strokeStyle = toca ? '#f2a900' : '#e8cdb4'; k.lineWidth = toca ? 4 : 2.5; k.setLineDash([7, 6]); k.beginPath(); k.arc(a / 2, a / 2, a * 0.44, 0, 7); k.stroke(); k.globalAlpha = toca ? 1 : 0.5; tejido(k, d, a / 2, a / 2, a * (toca ? 0.7 : 0.6), 0); } } });
-  h.querySelectorAll('figure').forEach((f, i) => { f.onclick = () => { const si = f.classList.contains('si'), c = CAPS[i], v = VECINOS[i - CAPS.length]; S.despertar(); vibra(8); if (si) { S.suelta(i % 8); if (!quieto) f.animate([{ transform: 'none' }, { transform: 'scale(1.07) rotate(-3deg)' }, { transform: 'scale(.98) rotate(2deg)' }, { transform: 'none' }], 420); decir(c ? t('recDe', { l: T[lang].caps[c.id] }) : vec(v, 2)); } else { S.nones(); decir(c ? t('cerrado', { n: capNum(i).ini + capNum(i).n }) : i - CAPS.length === visitas() ? t(hechoHoy() ? 'manana' : 'hoyV', { v: hechoHoy() ? minus(vec(v)) : vec(v) }) : t('unoDia')); } }; });
+  h.querySelectorAll('figure').forEach((f, i) => { f.onclick = () => { const si = f.classList.contains('si'), c = CAPS[i], v = VECINOS[i - CAPS.length]; S.despertar(); vibra(8); if (si) { S.suelta(i % 8); if (!quieto) f.animate([{ transform: 'none' }, { transform: 'scale(1.07) rotate(-3deg)' }, { transform: 'scale(.98) rotate(2deg)' }, { transform: 'none' }], 420); decir(c ? t('recDe', { l: T[lang].caps[c.id] }) : vec(v, 2)); } else { S.nones(); decir(c ? t('recFalta', { n: capNum(i).ini + capNum(i).n }) : i - CAPS.length === visitas() ? t(hechoHoy() ? 'manana' : 'hoyV', { v: hechoHoy() ? minus(vec(v)) : vec(v) }) : t('unoDia')); } }; });
   if (!deInicio) $('#cer', hoja).onclick = () => abrirMapa();
 }
 /** Postal de 1080x1350 con la prenda terminada. */
@@ -913,7 +914,8 @@ async function compartir() {
   } catch (e) { if (e?.name === 'AbortError' || /cancel/i.test(e?.message || '')) return; }
   // Aquí no se puede mandar directo: se enseña la imagen para guardarla.
   const ropero = !!(hoja && $('#nada', hoja));
-  abrirHoja(t('compartir'), `<p style="margin-bottom:12px">${t('guardala')}</p><img alt="Dedal" src="${url}" style="width:100%;display:block;-webkit-touch-callout:default;user-select:auto"><a class="eti baja" download="hilacha.jpg" href="${url}">${t('guardaImg')}</a>`);
+  abrirHoja(t('compartir'), `<p style="margin-bottom:12px">${t(window.IMAGENES ? 'guardaDedo' : 'guardala')}</p><img alt="Dedal" src="${url}" style="width:100%;display:block;-webkit-touch-callout:default;user-select:auto">${window.IMAGENES ? '' : `<a class="eti baja" download="hilacha.jpg" href="${url}">${t('guardaImg')}</a>`}`);
+  { const b = $('.baja', hoja); if (b) b.addEventListener('click', () => decir(t('guardada'))); }
   if (ropero) $('#cer', hoja).onclick = abrirVestidor;
 }
 async function seguirJugando() {
@@ -976,7 +978,7 @@ function abrirAjustes() {
 }
 
 /** Botón Atrás de Android: cierra la hoja, luego vuelve al inicio, luego sale. */
-function atras() { const v = $('.velo', hoja || document); if (v) { v.remove(); return true; } if (hoja) { $('#cer', hoja)?.click(); return true; } if (escena === 'juego') { salir(); return true; } return false; }
+function atras() { const v = $('.velo', hoja || document); if (v) { v.remove(); return true; } if ($('.lenguas')) { $('.lenguas').remove(); return true; } if (hoja) { $('#cer', hoja)?.click(); return true; } if (escena === 'juego') { salir(); return true; } return false; }
 // En el navegador, el botón Atrás del teléfono hace lo mismo que en la app en vez de salirse.
 if (!CAP) { const marca = () => { try { if (history.state !== 'hilacha') history.pushState('hilacha', ''); } catch { /* sin historial */ } }; addEventListener('pointerdown', marca); addEventListener('popstate', () => { if (atras()) marca(); else history.back(); }); }
 if (CAP) { const A = CAP.registerPlugin('App'); A.addListener('backButton', () => { if (!atras()) A.exitApp(); }); }
