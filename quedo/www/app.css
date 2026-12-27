@@ -249,3 +249,5 @@ nav{border-top:1px solid var(--raya)}.co.vieja i{opacity:1;filter:none;backgroun
 .mt1{gap:12px}.mt1 b{white-space:nowrap}.mt1 span{text-align:right;line-height:1.2}
 .sumas{display:flex;align-items:center;gap:16px;width:100%}.sumas:empty{display:none}.sumas .sum{width:auto}.otr{margin-top:14px}
 .condet .suelo .pais{transform:scaleY(.58);transform-origin:bottom}.condet .pais .sol,.condet .pais .humo{display:none}.larga .suelo .pais{transform:scaleY(.58);transform-origin:bottom}.larga .pais .sol,.larga .pais .humo{display:none}@media(max-height:780px){.resu.entera .suelo .pais{transform:scaleY(.58);transform-origin:bottom}.resu.entera .pais .sol,.resu.entera .pais .humo{display:none}}@media(max-height:860px){.tres .suelo,.condet.tres .suelo{display:none}}
+.acc.blanca{display:flex;flex-direction:row;gap:10px}.acc.blanca .sec{color:var(--tinta);flex:0 1 38%;width:auto;font-size:18px}.acc.blanca .pri{flex:1 1 0}.danado .acc.blanca{display:block}
+@media(max-height:660px){.resu .pedidos{display:none}}
