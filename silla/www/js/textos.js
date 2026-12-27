@@ -3,6 +3,7 @@ import { PAISES, cliente, servicio, entre } from './core.js';
 
 export const T = {
   es: {
+    seQuito: t => `Se quitó la cita de ${t}`, cobroSigue: q => `El cobro sigue en ${q}. Si cobró más, cámbielo arriba.`, atiendenDos: '¿Atienden dos? Agregar a quién atiende', mandarCitas: 'Mandar estas citas a alguien', recibidoDe: (a, b) => `Recibido ${a} de ${b}`, varios1: 'Puede marcar varios', atiendeDe: 'Atiende de',
     comoAntes: t => `Quedó como antes: ${t}`, sinCambios1: 'guardado',
     atiendeDia: n => `Sí atiendo los ${/s$/.test(n) ? n : n + 's'}`, yaAtiendeDia: (n, a, b) => `Los ${/s$/.test(n) ? n : n + 's'} atiende de ${a} a ${b}`, hoyCerrado: 'Hoy no atiende. Este es el próximo día con espacio.', mejorHoy: 'Es para hoy', anterior: 'Deshacer lo anterior', enTotal: q => `${q} en total`, comoLinea: q => `Todo aquí, en una línea. Por ejemplo: ${q}`, diasT: 'Días que atiende', esOtraPer: 'Es otra persona',
     deshecho: t => `Deshecho: ${t}`, quedoAvisada: n => `${n}: marcada como avisada`,
@@ -56,6 +57,7 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrílico', retoque: 'Retoque', mani: 'Manicure', pedi: 'Pedicure', corte: 'Corte', tinte: 'Tinte', secado: 'Secado', trata: 'Tratamiento', mechas: 'Mechas', alisado: 'Alisado', peinado: 'Peinado', corteh: 'Corte', barba: 'Barba', corteb: 'Corte y barba', ext: 'Extensiones', retoquep: 'Retoque de pestañas', cejas: 'Cejas', lifting: 'Lifting' },
   },
   en: {
+    seQuito: t => `Removed ${t}’s appointment`, cobroSigue: q => `The payment is still ${q}. If you charged more, change it above.`, atiendenDos: 'Two of you? Add who does the work', mandarCitas: 'Send these appointments to someone', recibidoDe: (a, b) => `Received ${a} of ${b}`, varios1: 'You can pick several', atiendeDe: 'Open from',
     comoAntes: t => `Back as it was: ${t}`, sinCambios1: 'saved',
     atiendeDia: n => `I do work ${n}s`, yaAtiendeDia: (n, a, b) => `${n[0].toUpperCase() + n.slice(1)}s: open ${a} to ${b}`, hoyCerrado: 'You’re off today. This is the next day with room.', mejorHoy: 'It’s for today', anterior: 'Undo the one before', enTotal: q => `${q} total`, comoLinea: q => `All here, on one line. For example: ${q}`, diasT: 'Days you work', esOtraPer: 'Someone else',
     deshecho: t => `Undone: ${t}`, quedoAvisada: n => `${n}: marked as reminded`,
@@ -109,6 +111,7 @@ export const T = {
     srv: { gel: 'Gel', acrilico: 'Acrylics', retoque: 'Fill', mani: 'Manicure', pedi: 'Pedicure', corte: 'Haircut', tinte: 'Color', secado: 'Blowout', trata: 'Treatment', mechas: 'Highlights', alisado: 'Straightening', peinado: 'Updo', corteh: 'Haircut', barba: 'Beard trim', corteb: 'Cut and beard', ext: 'Lash extensions', retoquep: 'Lash fill', cejas: 'Brows', lifting: 'Lash lift' },
   },
   ko: {
+    seQuito: t => `${t} 님 예약을 뺐어요`, cobroSigue: q => `받은 돈은 ${q} 그대로예요. 더 받으셨으면 위에서 고쳐 주세요.`, atiendenDos: '두 분이 일하세요? 직원 추가', mandarCitas: '이 예약들 보내기', recibidoDe: (a, b) => `${b} 중 ${a} 받음`, varios1: '여러 개를 골라도 돼요', atiendeDe: '영업시간',
     comoAntes: t => `전으로 되돌렸어요: ${t}`, sinCambios1: '저장했어요',
     atiendeDia: n => `${n}에도 영업해요`, yaAtiendeDia: (n, a, b) => `${n} 영업시간: ${a}~${b}`, hoyCerrado: '오늘은 휴무라서 자리가 있는 다음 날을 열었어요.', mejorHoy: '오늘 예약이에요', anterior: '그 전 일도 되돌리기', enTotal: q => `모두 ${q}`, comoLinea: q => `여기에 한 줄로 쓰세요. 예: ${q}`, diasT: '영업하는 요일', esOtraPer: '다른 분이에요',
     deshecho: t => `되돌렸어요: ${t}`, quedoAvisada: n => `${n} 님께 알린 것으로 표시했어요`,
@@ -202,7 +205,9 @@ export function fRatos(l, r) {
 }
 
 /* Mensajes */
-const primero = n => { const p = n.split(' '); return /^(do[ñn]a|don|se[ñn]o|sra?\.?|srta\.?|ni[ñn]a)$/i.test(p[0]) && p[1] ? p[0] + ' ' + p[1] : p[0]; };
+/** «María José» y «José Antonio» son un solo nombre: «Hola María» sería otra persona. */
+const sinT = w => w.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), DOBLE = /^(maria|jose|juan|ana|luis|carlos|marco|rosa|luz|miguel|jorge|julio)$/, SEGUNDO = /^(jose|maria|luis|luisa|carlos|antonio|fernanda|elena|isabel|angel|angeles|manuel|pablo|lucia|cristina|teresa|victoria|paula|sofia|andres|francisco|miguel|alberto|enrique|eduardo|roberto|fernando|david|daniel|gabriel|gabriela|alejandra|eugenia|mercedes|amalia|marina|clara|estela|marta|laura|ramon|rafael|alfredo|vicente|diego|del|belen|julia|karla|carla)$/;
+const primero = n => { const p = n.split(' '); return /^(do[ñn]a|don|se[ñn]o|sra?\.?|srta\.?|ni[ñn]a)$/i.test(p[0]) && p[1] ? p[0] + ' ' + p[1] : p[1] && DOBLE.test(sinT(p[0])) && SEGUNDO.test(sinT(p[1])) ? p[0] + ' ' + p[1] : p[0]; };
 /** Un servicio de fábrica que nadie renombró se dice en el idioma del mensaje. */
 const srvEn = (q, l) => l && q?.k && Object.values(T).some(z => z.srv[q.k] === q.n) && T[l].srv[q.k] || q?.n || '';
 export const nomSrv = (s, c, l) => c.srv.map(i => srvEn(servicio(s, i), l)).filter(Boolean).join(' + ');

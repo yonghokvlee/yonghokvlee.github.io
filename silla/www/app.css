@@ -482,3 +482,8 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 @media (max-height: 600px) { .diasT { margin-top: 8px; } .diasT h2 { margin-bottom: 2px; } .diasT button { min-height: 40px; } }
 .diasT button { display: grid; place-items: center; padding: 0; } .portada .oficios { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; } .oficios h2 { grid-column: 1 / -1; } @media (max-width: 400px) { .portada .oficios button { font-size: 17px; } }
 .accion:empty { display: none; }
+.diasT h2 { white-space: nowrap; } .diasT select { font: inherit; background: none; border: 0; border-bottom: 1px solid var(--tinta); border-radius: 0; color: inherit; min-height: 40px; padding: 0 2px; } .cuerpo h3 small { font-weight: 400; font-size: 14px; color: var(--gris, #6B6468); margin-left: 6px; }
+.porq { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 12px; } .rueda { margin-bottom: 0; }
+@media (max-width: 899px) { .rueda > .dia, .rueda.sem > article:last-of-type, .sem > article:last-of-type { margin-bottom: 104px; } .rueda.lista { padding-bottom: 104px; } }
+.diasT select { width: auto; } @media (max-width: 400px) { .portada .oficios button { font-size: 16px; } }
+.portada .oficios { grid-template-columns: 2fr 3fr; } .diasT { margin-top: 8px; } .diasT h2 { margin-bottom: 4px; } @media (max-width: 340px) { .oficios h2 small { display: none; } }

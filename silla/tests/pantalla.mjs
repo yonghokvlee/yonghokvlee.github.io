@@ -178,8 +178,8 @@ await Promise.all([
   caso('el aviso no tapa ningún botón, sigue un rato para deshacer y se va solo', async () => {
     for (const h of [568, 720]) {
       const p = await abre({ h, w: 320 }); await p.click('footer [data-a=nueva]'); await p.click('.hr:not(.oc):not(.poco)'); await p.fill('#nom', 'Zoila'); await p.click('[data-a=guardar]'); await p.waitForSelector('#aviso.si'); await p.clock.runFor(700);
-      const r = async q => p.locator(q).first().boundingBox(), a = await r('#aviso'), m = await r('.pie [data-a=espacios]'), v = await r('.nav'); assert.ok(m.y + m.height <= a.y + 1, `${m.y + m.height} ${a.y}`); assert.ok(a.y + a.height <= v.y + 1);
-      const c = await r(`.cita[data-c="${(await p.lee()).cit.at(-1).id}"]`), pie = await r('.pie'); assert.ok(c.y + 24 < pie.y, `la cita nueva se ve ${c.y} ${pie.y}`); await p.click('.nav [data-a=clientela]'); assert.equal(await p.locator('#aviso.si [data-a=aviso]').count(), 2); await p.clock.runFor(9500); assert.equal(await p.locator('#aviso.si').count(), 0);
+      const r = async q => p.locator(q).first().boundingBox(), a = await r('#aviso'), m = await r('.pie [data-a=espacios]'), v = await r('.nav'); assert.ok(a.y + a.height <= m.y + 1, `${a.y + a.height} ${m.y}`); assert.ok(m.y + m.height <= v.y + 1);
+      const c = await r(`.cita[data-c="${(await p.lee()).cit.at(-1).id}"]`), pie = await r('#aviso'); assert.ok(c.y + 24 < pie.y, `la cita nueva se ve ${c.y} ${pie.y}`); await p.click('.nav [data-a=clientela]'); assert.equal(await p.locator('#aviso.si [data-a=aviso]').count(), 2); await p.clock.runFor(9500); assert.equal(await p.locator('#aviso.si').count(), 0);
     }
   }),
   caso('si no se puede guardar, queda dicho en la pantalla hasta que se guarde', async () => {
@@ -354,6 +354,12 @@ await Promise.all([
     assert.match(await esc('Doña Chayo ayer 10 am gel 400'), /Doña Chayo · mar 22 dic, 10:00 am · Gel · Q400/); assert.match(await esc('Doña Chayo ayer 10 gel 400 pagó 250'), /mar 22 dic, 10:00 am · Gel · Q400/); assert.match(await esc('Clienta 2 martes 10 am gel'), /Clienta 2 · mar 29 dic, 10:00 am · Gel/); assert.match(await esc('Doña Chayo gel 400 debe 150'), /Doña Chayo · .*Gel · Q400 · Debe 150/);
     await p.evaluate(() => { const k = ['a', 'b'].map(q => ['silla-' + q, localStorage.getItem('silla-' + q)]).filter(q => q[1]).sort((a, b) => JSON.parse(JSON.parse(b[1]).datos).rev - JSON.parse(JSON.parse(a[1]).datos).rev)[0]; window.__k = k[0]; });
     const s = await p.lee(), q = s.esp[0]; await p.click('.nav [data-a=clientela]'); await p.click(`[data-a=darCita][data-c="${q.cli}"]`); assert.deepEqual(await p.locator('[data-a=srv][aria-pressed=true]').evaluateAll(l => l.map(b => b.dataset.v)), q.srv);
+  }),
+  caso('lo editado entra en la cadena de deshacer, el precio escrito a mano se queda y un mensaje pegado da el nombre', async () => {
+    const p = await abre(), s0 = await p.lee(), c = s0.cit.find(q => q.d === HOY && q.srv[0] === 'pedi'), q = `.cita[data-c="${c.id}"]`, ve = async () => (await p.lee()).cit.find(z => z.id === c.id); await p.locator(q).scrollIntoViewIfNeeded(); await p.click(q, { position: { x: 40, y: 12 } }); await p.click('[data-a=mover]'); await p.click('[data-a=cDia][data-v="2026-12-26"]'); await p.click('.hr >> text="1:00"'); await p.waitForTimeout(80);
+    await p.click(q, { position: { x: 40, y: 12 } }); await p.click('[data-a=editar]'); await p.fill('[data-m="c.q"]', '1,250'); await p.click('.accion .fuerte'); await p.waitForTimeout(80); await p.click(q, { position: { x: 40, y: 12 } }); await p.click('[data-a=editar]'); await p.click('[data-a=srv][data-v=mani]'); const v = await ve(); await p.click('.accion .fuerte'); await p.waitForTimeout(80);
+    const n = await ve(); assert.deepEqual([v.q, n.q], [1250, 1325]); await p.click('#aviso [data-v="0"]'); assert.deepEqual((await ve()).srv, ['pedi']); await p.click('#aviso [data-v="0"]'); assert.equal((await ve()).q, c.q); await p.click('#aviso [data-v="0"]'); const z = await ve(); assert.deepEqual([z.d, z.h, z.dur], [c.d, c.h, c.dur]);
+    await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'hola soy Wendy Caal quiero gel el sabado a las 10 y media'); assert.match(await p.innerText('.accion'), /Wendy Caal · sáb 26 dic, 10:30 am · Gel/);
   }),
 ]);
 await b.close(); sv.cierra(); console.log(`${bien} bien`); if (ERR.length) { console.error(ERR.join('\n')); process.exit(1); }
