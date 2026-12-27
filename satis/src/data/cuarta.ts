@@ -50,7 +50,7 @@ const LEN: [number, ...Fila][] = [
   [1, 2, 'En «deshacer», ¿cuál es el prefijo?', 'des-', 'hacer', '-er', 'desha-', 'Des- indica la acción contraria.'],
   [1, 2, 'La escritura es una representación de la lengua. ¿Cómo se llama cada letra como unidad escrita?', 'Grafema', 'Fonema', 'Morfema', 'Lexema', 'El fonema es sonido; el grafema, letra.'],
   [3, 2, '«El perro de mi vecino ladra.» ¿Cuál es el núcleo del sujeto?', 'perro', 'vecino', 'mi', 'ladra', 'Es el sustantivo principal; «de mi vecino» lo acompaña.'],
-  [3, 2, '«Ana es doctora.» ¿Qué tipo de predicado tiene?', 'Nominal', 'Verbal', 'Tácito', 'Compuesto', 'Lleva verbo copulativo, ser, y un atributo.'],
+  [3, 2, '«Ana es doctora.» ¿Qué tipo de predicado tiene?', 'Nominal', 'Verbal', 'Tácito', 'Compuesto', 'El verbo ser (copulativo) no dice una acción: solo une al sujeto con lo que se dice de él. Con un verbo de acción sería verbal.'],
   [3, 2, '«La cena fue preparada por Luis.» ¿En qué voz está?', 'Pasiva', 'Activa', 'Refleja', 'Imperativa', 'El sujeto, la cena, recibe la acción.'],
   [3, 3, '«Quiero que vengás.» ¿Qué función cumple «que vengás»?', 'Objeto directo', 'Sujeto', 'Objeto indirecto', 'Circunstancial de lugar', '¿Qué quiero? Que vengás.'],
   [3, 2, '«Estudia en la biblioteca.» ¿Qué es «en la biblioteca»?', 'Circunstancial de lugar', 'Objeto directo', 'Sujeto', 'Objeto indirecto', 'Responde a ¿dónde?'],

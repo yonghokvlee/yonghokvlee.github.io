@@ -149,9 +149,9 @@ export function sostiene(mem: Memoria, x: Paso): Paso | undefined {
   for (const [t, ss] of DE_SUBTEMA[x.m].entries()) for (const [s] of ss.entries()) { const y = { m: x.m, t, s }; if (fallo(mem, y) && sube(clave(y))) return y; }
   return undefined;
 }
-/** Lo que ya leyó y más le costó: al menos dos falladas sin resolver y dos días de descanso. Volvía solo en los repasos, y a quien sacó 2 de 5 nadie le ofrecía leerlo otra vez. */
+/** Lo que ya leyó y más le costó: al menos dos falladas sin resolver y que no sea el mismo día. Volvía solo en los repasos, y a quien sacó 2 de 5 nadie le ofrecía leerlo otra vez. */
 export function costo(mem: Memoria, mats: Materia[], hechos: Hechos, hoy: number): (Paso & { mal: number }) | undefined {
-  return mats.flatMap((m) => DE_SUBTEMA[m].flatMap((ss, t) => ss.map((ids, s) => ({ m, t, s, mal: ids.filter((id) => mem[id]?.e).length })))).filter((x) => x.mal > 1 && hoy - (hechos[clave(x)] ?? hoy) >= 2).sort((a, b) => b.mal - a.mal || hechos[clave(a)] - hechos[clave(b)])[0];
+  return mats.flatMap((m) => DE_SUBTEMA[m].flatMap((ss, t) => ss.map((ids, s) => ({ m, t, s, mal: ids.filter((id) => mem[id]?.e).length })))).filter((x) => x.mal > 1 && hoy - (hechos[clave(x)] ?? hoy) >= 1).sort((a, b) => b.mal - a.mal || hechos[clave(a)] - hechos[clave(b)])[0];
 }
 /** Hasta cuántos repasos acompañan a un tema. Con más, lo que se escogió quedaba enterrado. */
 export const REPASOS = 3;
@@ -200,12 +200,14 @@ export const CUANTAS = 8;
 /** La siguiente pregunta de la ubicación. Va de una prueba a la vez y se acomoda a lo contestado: pasa por las unidades que más pesan y vuelve a las que fallaron con otro tema, más fácil, para distinguir un tropiezo de algo que no se sabe. Nunca dos del mismo tema ni dos seguidas de la misma unidad: la explicación de una daba la respuesta de la otra. Repartir 16 preguntas entre cuatro pruebas encontraba la unidad floja 5 de cada 100 veces. */
 export function otraDeUbicar(mem: Memoria, m: Materia, hechas: string[], r: Azar): string | undefined {
   if (hechas.length >= CUANTAS) return undefined;
+  // Tres sin acertar (con dos encontraba menos la unidad floja): la que sigue es de las fáciles. Ocho «No sé» seguidos no dicen nada más y desaniman.
+  const seguidas = hechas.length > 2 && hechas.slice(-3).every((id) => mem[id] && !mem[id].p);
   const { pesos } = MATERIAS[m], floja = flojas(mem, m), ya = hechas.map((id) => POR_ID.get(id)!), temas = new Set(hechas.map((id) => SUBTEMA.get(id)));
   const unidades = pesos.map((p, t) => { const n = ya.filter((i) => i.t === t).length; return { t, n, v: n > (p * pesos.length >= pesos.reduce((a, b) => a + b, 0) ? 3 : 1) ? 0 : p * (n ? floja[t] * (floja[t] > 0.93 ? 0.3 : 1) : 0.4) * (0.95 + 0.1 * r()) }; }).sort((a, b) => b.v - a.v);
   for (const seguida of [false, true]) for (const { t, n } of unidades) {
     if (!seguida && ya.at(-1)?.t === t) continue;
     const c = ITEMS.filter((i) => i.m === m && i.t === t && !i.facil && !mem[i.id] && SUBTEMA.has(i.id) && !temas.has(SUBTEMA.get(i.id)) && !(i.fija && (i.fija.l || i.fija.q.length > 110)) && !ya.some((x) => parecidas(x, i)));
-    if (c.length) return c.map((i) => ({ i, k: Math.abs(i.d - (!ya.length ? 1.5 : n ? 1.6 : 2)) + 0.5 * r() })).sort((a, b) => a.k - b.k)[0].i.id;
+    if (c.length) return c.map((i) => ({ i, k: Math.abs(i.d - (seguidas ? 1 : !ya.length ? 1.5 : n ? 1.6 : 2)) + 0.5 * r() })).sort((a, b) => a.k - b.k)[0].i.id;
   }
   return undefined;
 }

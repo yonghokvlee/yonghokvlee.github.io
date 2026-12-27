@@ -221,7 +221,7 @@ test('Cada paso a paso fijo es de una pregunta que existe, sus cuentas salen y t
 });
 test('Lo que costó se vuelve a ofrecer a los dos días, no antes', () => {
   const ids = DE_SUBTEMA.mat[6][3]; let mem: Memoria = {}; for (const id of ids.slice(0, 3)) mem = responder(mem, id, false, 5);
-  assert.equal(costo(mem, ['mat'], { 'mat-6-3': 5 }, 6), undefined); assert.equal(costo(mem, ['mat'], { 'mat-6-3': 5 }, 7)?.s, 3); assert.equal(costo(mem, ['mat'], {}, 9), undefined);
+  assert.equal(costo(mem, ['mat'], { 'mat-6-3': 5 }, 5), undefined); assert.equal(costo(mem, ['mat'], { 'mat-6-3': 5 }, 6)?.s, 3); assert.equal(costo(mem, ['mat'], {}, 9), undefined);
 });
 test('Una cuenta corta no se parte entre dos renglones', () => {
   for (const x of ['−1 ≤ x < 5', 'a² + b² = c²', 'sen 30° = 0.5', '5 + 5 + 3 = 13']) assert.ok(!junta(x).includes(' '), x);
