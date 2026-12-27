@@ -1094,18 +1094,19 @@ function moverTiros(m, dt) {
 // Resultado del árbol: puntos y hojas (1 terminar, 2 doradas, 3 puntaje meta).
 // Un árbol a medias cabe en una foto: lo cortado, lo roto, los puntos y de dónde cuelga. Sirve para salir y seguir después.
 // Las carreras, los jefes y los árboles donde algo persigue no se guardan: ahí se empieza de nuevo.
-export const guardable = (m) => m.nivel.tipo === 'arbol' && !m.nivel.sinfin && !m.nivel.rival && !m.nivel.racha && !m.nivel.sombra && !m.nivel.hambre && !m.nivel.tormenta && !m.torre && !m.marea && !m.jefe && !m.vigia && !m.fuga.length;
+export const guardable = (m) => m.nivel.tipo === 'arbol' && !m.nivel.sinfin && !m.nivel.rival && !m.nivel.racha && !m.nivel.sombra && !m.nivel.hambre && !m.nivel.tormenta && !m.torre && !m.jefe && !m.vigia && !m.fuga.length;
 const FUERA = ['ultima', 'frenesi', 'falla', 'tFin', 'impulso'];
 export function foto(m) {
   if (!guardable(m) || m.terminado || m.fallo || m.ultima || m.salva || !(m.frutas || m.puntos)) return null;
   const n = {}; for (const k in m) if (typeof m[k] === 'number' && Number.isFinite(m[k]) && !FUERA.includes(k)) n[k] = m[k];
   const cortada = (c) => c.tomado && !c.suelta && !c.robada, j = m.j;
   n.frutas = m.colg.filter((c) => c.clase === 'fruta' && !c.extra && cortada(c)).length;
-  return { n, a: m.animal, salvo: !!m.yaSalvo, c: m.colg.filter(cortada).map((c) => c.i), b: m.bloques.filter((b) => b.roto).map((b) => b.i), x: Math.round(j.x), y: Math.round(j.y), de: j.colg ? j.colg.i : -1 };
+  return { n, a: m.animal, salvo: !!m.yaSalvo, c: m.colg.filter(cortada).map((c) => c.i), b: m.bloques.filter((b) => b.roto).map((b) => b.i), x: Math.round(j.x), y: Math.round(j.y), de: j.colg ? j.colg.i : -1, mar: m.marea ? [Math.round(m.marea.y), m.marea.t] : 0 };
 }
 export function revelar(m, f) {
   Object.assign(m, f.n); m.yaSalvo = f.salvo; for (const i of f.c) if (m.colg[i]) m.colg[i].tomado = true; for (const i of f.b) if (m.bloques[i]) m.bloques[i].roto = true;
-  m.j.x = f.x; m.j.y = f.y; m.j.invul = 1.5; m.recien = m.t + 6; if (m.colg[f.de]) enganchar(m, m.colg[f.de]);
+  m.j.x = f.x; m.j.y = f.y; m.j.invul = 1.5; m.recien = m.t + 6; if (m.marea && f.mar) { m.marea.y = Math.max(f.mar[0], f.y + 600); m.marea.t = f.mar[1]; } // el agua espera un poco a quien vuelve
+  if (m.colg[f.de]) enganchar(m, m.colg[f.de]);
 }
 
 export function resultado(m) {
