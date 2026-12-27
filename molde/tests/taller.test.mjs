@@ -1,6 +1,6 @@
 // Cambios a mano, varias tallas y DXF: nada se cruza, lo que se une vuelve a medir igual y el archivo conserva los milímetros.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { ORDEN, PRENDAS, TALLAS, crear, medidasIniciales, tela, deForro, RANGO, chocan, dibujoTela } from '../www/js/moldes.js';
+import { ORDEN, PRENDAS, TALLAS, crear, medidasIniciales, segunMedidas, tela, deForro, RANGO, chocan, dibujoTela } from '../www/js/moldes.js';
 import { terminadas } from '../www/js/terminado.js';
 import { aplicar, asas, cabe, descuadres, emparejar, medida, mitades, neta, partir } from '../www/js/ajuste.js'; import { juntar, pdfMolde, pdfPliego } from '../www/js/hojas.js'; import { dxf, abrir } from '../www/js/dxf.js';
 import { seCruza, area, caja, largo } from '../www/js/geom.js'; import { azar } from './util.mjs';
@@ -146,4 +146,17 @@ test('la prenda cosida crece con la talla', () => {
       for (const { k, v: x } of terminadas(g, deTalla(g, tipo, v), m)) { if (k !== 'tEntre') assert.ok(!(x < antes[k] - 9), `${g} ${tipo} ${v} ${k}: ${x} después de ${antes[k]}`); antes[k] = x; }
     }
   }
+});
+test('al partir una pieza, su pinza se queda en la mitad donde cae', () => {
+  let n = 0; for (const g of ['blusa', 'faldaRecta']) for (const v of TALLAS) {
+    const r = deTalla(g, 'mujer', v), p = r.piezas.find(x => x.id === 'delantero'), k = p.marcas.filter(z => z.t === 'pinza'); if (!k.length) continue;
+    // un corte de lado a lado, 6 cm arriba del ruedo, no toca ninguna pinza
+    const L = p.lados.map((l, i) => [l, i]).filter(([l]) => l.p.length > 1).map(([l, i]) => { const y = p.caja.y1 - 90, a = l.p[0][1], b = l.p.at(-1)[1]; return (a - y) * (b - y) < 0 ? [i, (y - a) / (b - a)] : null; }).filter(Boolean); if (L.length !== 2) continue;
+    const x = partir(r, [{ id: 'delantero', a: L[0], b: L[1] }]), d = x.piezas.filter(q => q.de === 'delantero'); if (!d.length) continue;
+    n++; assert.equal(d.flatMap(q => q.marcas).filter(z => z.t === 'pinza').length, k.length, `${g} ${v}`);
+  } assert.ok(n >= 5, `solo ${n}`);
+});
+test('la cadera que nadie midió no queda más angosta que la cintura ni depende solo de ella', () => {
+  for (const g of ['faldaElastico', 'pantalon']) for (let v = 80; v <= 160; v += 10) for (let c = 45; c <= 120; c += 5) { const z = segunMedidas(g, 'nino', v, {}, { ...medidasIniciales(g, 'nino', v), cintura: c }, ['cintura']); assert.ok(z.m.cadera >= Math.min(c, RANGO.cadera[1]), `${g} ${v} ${c} ${z.m.cadera}`); }
+  const de = (v, c) => segunMedidas('pantalon', 'nino', v, {}, { ...medidasIniciales('pantalon', 'nino', v), cintura: c }, ['cintura']).m.cadera; assert.ok(de(130, 52) > de(105, 52));
 });

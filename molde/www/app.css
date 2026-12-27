@@ -107,7 +107,8 @@ table thead td{border:0}
 .tablero #mesa.connum{height:auto;min-height:clamp(300px,48vh,470px);align-content:space-between}.tablero #mesa.connum .mesa{height:clamp(230px,36vh,360px)}
 .foto span{font-size:13px;line-height:1;display:grid;justify-items:center;gap:3px}.foto .icono{width:24px;height:24px}.telas .foto{flex:0 0 72px}.foto.si img{position:absolute;inset:0}.foto.si span{position:relative;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}.foto.si .icono{filter:drop-shadow(0 0 2px #000)}
 .mando{background:#000}.gp.raya{stroke-dasharray:3 3}.guia .tira{stroke:var(--cinta);stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.mapah{display:block;width:100%;max-height:300px;margin:4px 0 16px}.mapah rect{fill:#fff;stroke:var(--linea);stroke-width:1;vector-effect:non-scaling-stroke}.mapah path{fill:#FFC62940;stroke:var(--tinta);stroke-width:1.4;vector-effect:non-scaling-stroke}.mapah text{font-family:C,sans-serif;font-weight:600;fill:var(--suave)}
+.mapah{display:block;width:100%;max-height:300px;margin:4px 0 16px}.mapah rect{fill:#fff;stroke:var(--linea);stroke-width:1;vector-effect:non-scaling-stroke}.mapah path{fill:#FFC62940;stroke:var(--tinta);stroke-width:1.4;vector-effect:non-scaling-stroke}.mapah .otra{fill:none}
+.mapah text{font-family:C,sans-serif;font-weight:600;fill:var(--suave)}
 .comparte{position:absolute;right:4px;top:4px;color:#fff}.tomas{-webkit-mask:linear-gradient(90deg,#000 90%,#0003);mask:linear-gradient(90deg,#000 90%,#0003)}#app.proy.solo .mapa{display:none}
 .lista{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px;color:var(--tinta)}
 @media(max-height:700px){.tablero #mesa{height:clamp(190px,calc(100dvh - 418px),300px)}.tablero #mesa.connum{min-height:200px}.tablero #mesa.connum .mesa{height:200px}}
@@ -168,3 +169,4 @@ body.conhoja{overflow:hidden}#hoja .panel{overscroll-behavior:contain}
 @media(max-width:380px){.ancha th+th,.ancha td+td{min-width:42px;padding-left:5px}.ancha table{font-size:15px}.ancha tr>:first-child{max-width:104px}}
 #hoja .nm.aviso{margin:4px 0 10px}#hoja .nm.aviso:empty{display:none}
 .alfinal{text-align:center;margin-top:18px}footer .salio{grid-column:1/-1;flex-basis:100%;margin:0 0 2px;text-align:center}footer.dos .sec{margin:0}
+.titmis{display:flex;align-items:baseline;justify-content:space-between}

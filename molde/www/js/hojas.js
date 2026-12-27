@@ -56,7 +56,7 @@ const LETRA = i => String.fromCharCode(65 + i);
 // Dibujo de cómo quedan las hojas, para verlo antes de imprimir
 export function mapa(R) {
   const d = a => 'M' + a.map(q => q.map(n => n.toFixed(0)).join(' ')).join('L') + 'Z', f = R.tw * 0.24;
-  return `<svg class="mapah" viewBox="-6 -6 ${(R.C * R.tw + 12).toFixed(0)} ${(R.F * R.th + 12).toFixed(0)}" aria-hidden="true">${R.hojas.map(([y, x]) => `<rect x="${(x * R.tw).toFixed(0)}" y="${(y * R.th).toFixed(0)}" width="${R.tw.toFixed(0)}" height="${R.th.toFixed(0)}"/>`).join('')}${R.lugares.map(l => `<path d="${d(l.p.corte.map(mover(l)))}"/>`).join('')}${R.hojas.map(c => `<text x="${((c[1] + 0.06) * R.tw).toFixed(0)}" y="${(c[0] * R.th + f).toFixed(0)}" font-size="${f.toFixed(0)}">${nombreHoja(c)}</text>`).join('')}</svg>`;
+  return `<svg class="mapah" viewBox="-6 -6 ${(R.C * R.tw + 12).toFixed(0)} ${(R.F * R.th + 12).toFixed(0)}" aria-hidden="true">${R.hojas.map(([y, x]) => `<rect x="${(x * R.tw).toFixed(0)}" y="${(y * R.th).toFixed(0)}" width="${R.tw.toFixed(0)}" height="${R.th.toFixed(0)}"/>`).join('')}${R.lugares.map(l => (l.p.capas ? [...l.p.capas].sort((a, b) => b.caja.w * b.caja.h - a.caja.w * a.caja.h) : [l.p]).map((c, i) => `<path${i ? ' class="otra"' : ''} d="${d(c.corte.map(mover(l)))}"/>`).join('')).join('')}${R.hojas.map(c => `<text x="${((c[1] + 0.06) * R.tw).toFixed(0)}" y="${(c[0] * R.th + f).toFixed(0)}" font-size="${f.toFixed(0)}">${nombreHoja(c)}</text>`).join('')}</svg>`;
 }
 export const nombreHoja = ([f, c]) => LETRA(f) + (c + 1);
 
