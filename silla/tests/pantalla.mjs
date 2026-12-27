@@ -212,6 +212,13 @@ await Promise.all([
     await p.reload(); await p.waitForSelector('.tira[data-a=irCita]'); assert.match(await p.innerText('.tira[data-a=irCita]'), /Karla/); await p.click('.tira[data-a=irCita]'); assert.equal(await p.locator('.cita').count(), 1);
     await p.click('footer [data-a=ajustes]'); await p.click('[data-a=hoja][data-v=servicios]'); await p.goBack(); await p.waitForTimeout(60); assert.equal(await p.locator('.h-ajustes').count(), 1); await p.goBack(); await p.waitForTimeout(400); assert.equal(await p.locator('.papel').count(), 0); assert.equal(p.url(), url);
   }),
+  caso('el día dicho sin hora se respeta, si choca se ofrece la hora libre más cercana, y cambiar el servicio no suma al precio puesto a mano', async () => {
+    const p = await abre({ vacia: true }); await p.click('[data-a=paso]'); await p.click('[data-a=oficio][data-v=unas]'); await p.click('[data-a=empezar]');
+    const ap = async t => { await p.click('footer [data-a=nueva]'); await p.fill('#nom', t); };
+    await ap('Marta Lopez sabado en la mañana gel'); assert.match(await p.innerText('.accion'), /sáb 26/); await p.click('.accion [data-a=aHora]'); await p.click('.tabla [data-a=cHora][data-v="660"]'); await p.click('.accion .fuerte'); let c = (await p.lee()).cit.at(-1); assert.deepEqual([c.d, c.h], ['2026-12-26', 660]);
+    await ap('Sandra sábado 11 acrílico 45.50'); await p.click('.accion [data-a=cHora]'); await p.click('.accion .fuerte'); c = (await p.lee()).cit.at(-1); assert.notEqual(c.h, 660); assert.equal(c.q, 45.5);
+    await p.click(`[data-c="${c.id}"]`); await p.click('[data-a=editar]'); await p.click('[data-a=srv][aria-pressed=true]'); await p.click('[data-a=srv] >> nth=3'); assert.doesNotMatch(await p.innerText('.accion'), /91/);
+  }),
   caso('lo cobrado: gratis es cero, editar los servicios no lo cambia, y deshacer regresa todo', async () => {
     const p = await abre(), v = (await p.lee()).cit.find(c => c.cli && c.e === 'vino' && c.d < HOY && c.q), g = async () => (await p.lee()).cit.find(c => c.id === v.id), va = async () => { await p.evaluate(() => 0); await p.click('.nav [data-a=clientela]'); await p.fill('#busca', (await p.lee()).cli.find(c => c.id === v.cli).n); await p.click(`[data-a=persona][data-c="${v.cli}"]`); };
     for (let n = 0; n < 8 && !await p.locator(`.cita[data-c="${v.id}"]`).count(); n++) await p.evaluate(d => { const b = document.querySelector(`.semana [data-d="${d}"]`); if (b) b.click(); else document.querySelector('.semana button').click(); if (!b) window.dispatchEvent(new KeyboardEvent('keydown')); }, v.d).then(async () => { if (!await p.locator(`.cita[data-c="${v.id}"]`).count()) await p.keyboard.press('PageUp'); });

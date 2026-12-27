@@ -93,8 +93,9 @@ export function inicios(s, d, dur, op = {}) {
 }
 
 /** La agenda de un día en casillas de media hora: { h, min } si está libre (cuánto queda hasta lo siguiente) o { h, con } si alguien la ocupa. */
-export function tabla(s, c, t) {
-  const j = jornada(s, c.d); if (!j) return [];
+/** Con `cerrado`, un día que no se atiende enseña las horas de un día normal. */
+export function tabla(s, c, t, cerrado) {
+  const hs0 = s.cfg.horas.filter(Boolean), j = jornada(s, c.d) || cerrado && (hs0.length ? [Math.min(...hs0.map(q => q[0])), Math.max(...hs0.map(q => q[1]))] : [540, 1080]); if (!j) return [];
   const g = hacen(s, c.srv), quienes = g.length ? c.eq ? [c.eq] : g.map(q => q.id) : [''], l = ocupado(s, c.d).filter(x => x.id !== c.id), hs = new Set([j[0]]);
   for (let h = sube(j[0], 30); h < j[1]; h += 30) hs.add(h);
   if (c.d === t.d && t.h > j[0] && t.h < j[1]) hs.add(sube(t.h, 5)); // quien llega sin cita se sienta ahora
