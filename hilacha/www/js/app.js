@@ -130,15 +130,17 @@ function jalar(i, solo = false) {
   // En los dos primeros niveles, y con la meta ya lograda, un mal jalón solo se siente: el hilo no cede.
   const mal = !solo && pierde(i); if (mal && (J.hecho || (J.idx !== null && J.idx < 2))) { S.nones(); vibra([20, 30, 20]); if (!quieto) J.tiron[i] = 0; J.brillo[i] = 1.2; if (!J.hecho) avisar(t(J.idx ? 'guarda' : 'guarda1'), 3600); sucio = true; return; }
   if (!solo) { J.remateT = 0; J.falla = null; } J.antes = null;
-  const seguia = J.sugerido === i ? J.plan?.length || 0 : 0; J.sugerido = null; J.toques++; J.quieta = 0; J.cadena = 0; const gana = J.vale[i] >= J.meta, antesP = J.pos; J.jal.push(i); J.van = enMarcha(n, J.jal); J.pos = reposo(n, J.jal); if (!solo && J.meta && gana) { J.maxGolpe = J.vale[i]; J.hecho = true; S.estallar(); if (!quieto) J.golpeT = 0; } if (!solo) { const g = { k: 0 }; for (const h of n.hilos) if (J.pos[h.id] >= h.largo && antesP[h.id] < h.largo) J.deGolpe[h.id] = g; } valorar(); S.toque(); vibra(8);
+  const seguia = J.sugerido === i ? J.plan?.length || 0 : 0; J.sugerido = null; J.toques++; J.quieta = 0; J.cadena = 0; const gana = J.vale[i] >= J.meta, antesP = J.pos, antesQ = J.loca || !J.meta || J.hecho ? 0 : quedan(); J.jal.push(i); J.van = enMarcha(n, J.jal); J.pos = reposo(n, J.jal); if (!solo && J.meta && gana) { J.maxGolpe = J.vale[i]; J.hecho = true; S.estallar(); if (!quieto) J.golpeT = 0; } if (!solo) { const g = { k: 0 }; for (const h of n.hilos) if (J.pos[h.id] >= h.largo && antesP[h.id] < h.largo) J.deGolpe[h.id] = g; } valorar(); S.toque(); vibra(8);
   if (mal) J.perdida = 0.001; // corre, se ve que no juntó, y se regresa solo
   if (!lento && !quieto) for (const [a, , b] of n.nivel.x) if (a !== b && (a === i || b === i)) { const o = a === i ? b : a; if (J.vis[o] < n.hilos[o].largo && !J.corre[o]) J.tiron[o] = 0; } // los que se cruzan sienten el jalón
   J.rebobina = false; if (!guion()) quitarAviso();
   // Ya jaló dos y la cuenta no sube: se explica por qué, un par de veces.
   if (!mal && !solo && !J.loca && !J.hecho && J.idx > 5 && (D.vistos.suma || 0) < 2 && J.sugerido === null && !seguia && J.maxVale < 2 && J.jal.length > 1) { D.vistos.suma = (D.vistos.suma || 0) + 1; avisar(t('suma', { n: J.meta }), 6500); const v = camino(n, J.est, J.jal, J.meta); if (v && v.length > 1) J.falla = { mal: null, van: [], ultimo: v[v.length - 1], t: 0, bajo: [], de: 0 }; } guardarCurso(); pintarHud(); sucio = true;
+  // Uno que salió entero sin acercar el gran jalón: se dice que no cuenta, un par de veces.
+  if (!mal && !solo && !J.hecho && !J.loca && J.idx > 7 && J.sugerido === null && !seguia && !guiaEst() && J.pos[i] >= n.hilos[i].largo && quedan() === antesQ && (D.vistos.solito || 0) < 2) { D.vistos.solito = (D.vistos.solito || 0) + 1; avisar(t('solito'), 5000); }
   // La primera vez que sale el número de la punta, se dice qué es.
   if (!mal && !solo && !J.hecho && J.idx > 7 && conNumeros() && !guiaEst() && J.maxVale > 1 && !D.vistos.equis) { D.vistos.equis = 1; guardar(); avisar(t('equis', { k: J.maxVale, n: J.meta }), 6500); }
-  if (seguia > 1 && !J.pos.every((v, k) => v >= n.hilos[k].largo)) { const queda = J.plan.slice(1); mostrarPista(true); if (J.plan) { const m = J.llega ? J.plan.length : queda.length; J.plan = J.plan.slice(0, m); J.sit = J.sit.slice(0, m); } }
+  if (seguia > 1 && !J.pos.every((v, k) => v >= n.hilos[k].largo)) { const queda = J.plan.slice(1); J.paso = (J.paso || 0) + 1; mostrarPista(true); if (J.plan) { const m = J.llega ? J.plan.length : queda.length; J.plan = J.plan.slice(0, m); J.sit = J.sit.slice(0, m); } }
 }
 function guardarCurso() { if (J.loca) return; if (J.dia === null && J.idx !== D.niv) return; D[J.dia !== null ? 'cursoDia' : 'curso'] = J.fin ? null : { v: 5, idx: J.idx, dia: J.dia, jal: J.jal, limpio: J.limpio, fallos: J.fallos, antes: J.antes || undefined }; guardar(); }
 
@@ -151,7 +153,7 @@ function regresar(jal) {
   J.ranuras = J.ranuras.map((c) => (oc.includes(c) ? c : null)).sort((a, b) => (a === null) - (b === null)); J.ranuras.length = Math.min(J.ranuras.length, carretesDe(J.n, J.pos)); while (J.ranuras.length < carretesDe(J.n, J.pos)) J.ranuras.push(null); for (const c of oc) if (!J.ranuras.includes(c)) J.ranuras[J.ranuras.indexOf(null)] = c;
   S.toque(); guardarCurso(); quitarAviso(); pintarHud(); sucio = true;
 }
-const deshacer = () => { if (!J || J.fin || J.perdida) return; const con = J.sugerido !== null; if (J.antes) regresar(J.antes); else if (J.jal.length) regresar(J.jal.slice(0, -1)); if (con && J.meta && !J.hecho) mostrarPista(true); };
+const deshacer = () => { if (!J || J.fin || J.perdida) return; const con = J.sugerido !== null; if (J.antes) regresar(J.antes); else if (J.jal.length) regresar(J.jal.slice(0, -1)); if (con && J.meta && !J.hecho) { J.paso = Math.max(0, (J.paso || 0) - 1); mostrarPista(true); } };
 const hayMovimiento = () => Object.values(J.corre).some(Boolean) || J.vuelos.length > 0;
 /** La aguja que se acaba de quebrar salta. */
 function quebrar(k) { if (quieto) return; const l = [...capa.querySelectorAll('.agujas i')]; for (const e of k > 1 ? l : l.filter((x) => x.className).slice(-1)) e.animate([{ transform: 'none' }, { transform: 'translateY(-9px) rotate(24deg) scale(1.5)' }, { transform: 'none' }], 480); }
@@ -174,6 +176,7 @@ function devolver() {
 }
 /** La pista enseña los toques que siguen, numerados, y explica el primero. */
 function darPista() {
+  if (J) J.paso = 0;
   if (J.fin || J.entrada !== null || J.perdida) return;
   S.suelta(4); mostrarPista();
 }
@@ -412,19 +415,19 @@ function pintarFalla() {
     const s = van.length > 1 ? t('hilos', { n: van.length }) : t(van.length ? 'hilo1' : 'seTraba'), y = Math.max((mesaY() - oy) / esc + 22, p[1] - 74); g.font = '700 26px Bola'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(s).width + 30, x = Math.max(w / 2 + 4, Math.min(ANCHO - w / 2 - 4, p[0])); g.fillStyle = '#4b2f5c'; g.beginPath(); g.roundRect(x - w / 2, y - 21, w, 42, 21); g.fill(); g.fillStyle = van.length >= J.meta && !J.hecho ? '#ffd84f' : '#fff'; g.fillText(s, x, y + 1); g.textBaseline = 'alphabetic'; return;
   }
   // Ya está todo junto: si pasan unos segundos sin tocar, un aro dorado señala cuál suelta el montón.
-  if (yaEsta()) { const e = quieto ? 0 : (Math.sin(reloj * 5) + 1) / 2; for (const k in J.vale) if (J.vale[k] >= J.meta) { const p = punto(J.n.hilos[k], J.vis[k]); for (const [c, w] of [['#fff', 7], ['#F2A900', 3.8]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(p[0], p[1], 19 + e * 5, 0, 7); g.stroke(); } if (!guiaEst()) insignia(p[0], p[1], 14 + e * 2); } return; }
+  if (yaEsta()) { const e = quieto ? 0 : (Math.sin(reloj * 5) + 1) / 2; for (const k in J.vale) if (J.vale[k] >= J.meta) { const p = punto(J.n.hilos[k], J.vis[k]); for (const [c, w] of [['#fff', 7], ['#F2A900', 3.8]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(p[0], p[1], 19 + e * 5, 0, 7); g.stroke(); } if (!guiaEst()) { insignia(p[0], p[1], 14 + e * 2); J.etis[k] = [p[0], p[1], 16]; } } return; }
   const f = J.falla; if (!f || J.fin || J.entrada !== null || Object.values(J.corre).some(Boolean)) return; const e = quieto ? 0 : (Math.sin(f.t * 6) + 1) / 2;
   // Por qué: el tramo que quedaba debajo se marca desde su punta hasta donde lo tapa el otro.
   for (const [, , b, sb] of f.bajo || []) if (!J.van.includes(b) && J.vis[b] < sb) { const h = J.n.hilos[b]; g.lineCap = g.lineJoin = 'round'; for (const [c, w] of [['#C2366B', 6], ['#fff', 3.4]]) { g.strokeStyle = c; g.lineWidth = w; g.setLineDash([1, 9]); g.lineDashOffset = quieto ? 0 : -f.t * 22; g.beginPath(); for (let s = J.vis[b] + 16; s <= sb; s += PASO) { const p = punto(h, s); g.lineTo(p[0], p[1]); } g.stroke(); } g.setLineDash([]); g.lineDashOffset = 0; }
   for (const i of f.van) if (!J.van.includes(i)) { const p = punto(J.n.hilos[i], J.vis[i]); for (const [c, w] of [['#fff', 7], ['#C2366B', 3.4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(p[0], p[1], 19 + e * 5, 0, 7); g.stroke(); } }
-  if (f.ultimo !== undefined && !J.van.includes(f.ultimo)) { const h = J.n.hilos[f.ultimo], p = punto(h, J.vis[f.ultimo] + 14); insignia(p[0], p[1], 14 + e * 2); }
+  if (f.ultimo !== undefined && !J.van.includes(f.ultimo)) { const h = J.n.hilos[f.ultimo], p = punto(h, J.vis[f.ultimo] + 14); insignia(p[0], p[1], 14 + e * 2); J.etis[f.ultimo] = [p[0], p[1], 16]; }
   if (f.mal === null || f.van.includes(f.mal) || J.van.includes(f.mal)) return; const p = punto(J.n.hilos[f.mal], J.vis[f.mal]); g.fillStyle = '#4b2f5c'; g.beginPath(); g.arc(p[0], p[1], 12, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3.4; g.lineCap = 'round'; g.beginPath(); for (const k of [-1, 1]) { g.moveTo(p[0] - 4.5, p[1] - 4.5 * k); g.lineTo(p[0] + 4.5, p[1] + 4.5 * k); } g.stroke();
 }
 /** La estrella dorada: con este salen todos. */
 function insignia(x, y, R) { g.fillStyle = 'rgba(75,40,95,0.25)'; g.beginPath(); g.arc(x + 1, y + 3, R + 1, 0, 7); g.fill(); g.fillStyle = '#ffc93c'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.fillStyle = '#4b2f5c'; estrella(x, y - 0.5, 9); }
 function estrella(x, y, r) { g.beginPath(); for (let q = 0; q < 10; q++) { const a = (q * Math.PI) / 5, R = q % 2 ? r * 0.45 : r; g[q ? 'lineTo' : 'moveTo'](x + Math.sin(a) * R, y - Math.cos(a) * R); } g.closePath(); g.fill(); }
 function pintarNudo() {
-  const { n } = J;
+  const { n } = J; J.etis = {}; // dónde quedó cada estrella o número: ahí también se toca
   g.save(); g.translate(ox, oy); g.scale(esc, esc);
   for (const h of n.hilos) if (J.vis[h.id] < h.largo && !J.corre[h.id]) puntaSuelta(h, J.vis[h.id], brilloDe(h));
   if (J.gata && J.gata.ida < 3) {
@@ -433,11 +436,11 @@ function pintarNudo() {
     else { const d = p[0] > ANCHO / 2 ? 1 : -1; gata(g, p[0] + d * q * 330, p[1] - Math.abs(Math.sin(q * 9)) * 34, { e: 0.92, t: reloj, sueno: 0, mira: -d }); }
   }
   pintarReglas(); pintarSorpresas(); pintarFalla();
-  if (J.sugerido !== null && J.plan) [...J.sit].reverse().forEach((p, r) => { const k = J.plan.length - r, clave = J.llega && k === J.plan.length; if (k > 3 && !clave) return; g.fillStyle = 'rgba(75,40,95,0.25)'; g.beginPath(); g.arc(p[0] + 1, p[1] + 3, 15, 0, 7); g.fill(); g.fillStyle = clave ? '#ffc93c' : k === 1 ? '#fff' : '#c9d2e0'; g.beginPath(); g.arc(p[0], p[1], 14, 0, 7); g.fill(); g.fillStyle = '#4b2f5c'; g.font = '700 19px Bola'; g.textAlign = 'center'; g.textBaseline = 'middle'; if (clave) estrella(p[0], p[1] - 0.5, 9); else g.fillText(k, p[0], p[1] + 1); g.textBaseline = 'alphabetic'; });
+  if (J.sugerido !== null && J.plan) [...J.sit].reverse().forEach((p, r) => { const k = J.plan.length - r, clave = J.llega && k === J.plan.length; if (k > 3 && !clave) return; g.fillStyle = 'rgba(75,40,95,0.25)'; g.beginPath(); g.arc(p[0] + 1, p[1] + 3, 15, 0, 7); g.fill(); g.fillStyle = clave ? '#ffc93c' : k === 1 ? '#fff' : '#c9d2e0'; g.beginPath(); g.arc(p[0], p[1], 14, 0, 7); g.fill(); g.fillStyle = '#4b2f5c'; g.font = '700 19px Bola'; g.textAlign = 'center'; g.textBaseline = 'middle'; if (clave) estrella(p[0], p[1] - 0.5, 9); else g.fillText(k + (J.paso || 0), p[0], p[1] + 1); g.textBaseline = 'alphabetic'; });
   if (!J.fin && J.entrada === null && conNumeros()) for (const k in J.vale) if ((guiaEst() ? +k === estrellaDe() || (J.jal.length && J.vale[k] >= J.meta) : J.vale[k] > 1) && !(J.sugerido !== null && J.plan?.includes(+k)) && !(J.guia === +k && !guion() && !guiaEst())) {
     // Etiqueta de la punta: crece con cada hilo que queda esperando.
     const h = n.hilos[k], a = punto(h, J.vis[k]), b = punto(h, Math.min(h.largo, J.vis[k] + 10)), d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, v = J.vale[k], lista = v >= J.meta, u = J.sube[k] ?? 1, e = (1 + (u < 0.45 ? Math.sin((u / 0.45) * Math.PI) * 0.5 : 0)) * (lista && !quieto ? 1 + Math.sin(reloj * 7) * 0.06 : 1), R = 17 + Math.min(v, 7) * 1.7;
-    const tapaY = (yMuelle - oy) / esc - R - 5, techo = (mesaY() - 2 - oy) / esc + R; let y = a[1] + ((a[1] - b[1]) / d) * (R + 9), x = Math.max(R, Math.min(ANCHO - R, a[0] + ((a[0] - b[0]) / d) * (R + 9))); if (y > tapaY || y < techo) { y = y > tapaY ? tapaY : techo; if (Math.hypot(x - a[0], y - a[1]) < R + 8) x = a[0] + (R + 10) * (a[0] > ANCHO / 2 ? -1 : 1); } g.save(); g.translate(x, y); g.scale(e, e);
+    const tapaY = (yMuelle - oy) / esc - R - 5, techo = (mesaY() - 2 - oy) / esc + R; let y = a[1] + ((a[1] - b[1]) / d) * (R + 9), x = Math.max(R, Math.min(ANCHO - R, a[0] + ((a[0] - b[0]) / d) * (R + 9))); if (y > tapaY || y < techo) { y = y > tapaY ? tapaY : techo; if (Math.hypot(x - a[0], y - a[1]) < R + 8) x = a[0] + (R + 10) * (a[0] > ANCHO / 2 ? -1 : 1); } J.etis[k] = [x, y, R]; g.save(); g.translate(x, y); g.scale(e, e);
     g.fillStyle = 'rgba(75,40,95,0.25)'; g.beginPath(); g.arc(1.5, 4, R, 0, 7); g.fill(); g.fillStyle = lista ? '#FFC93C' : '#F3EEDF'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.strokeStyle = lista ? '#A8540A' : '#E08A2C'; g.lineWidth = 1.8; g.setLineDash([4, 3]); g.beginPath(); g.arc(0, 0, R - 3.5, 0, 7); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#4b2f5c'; g.font = `700 ${R * 1.05}px Bola`; g.textAlign = 'center'; g.textBaseline = 'middle'; if (guiaEst()) estrella(0, 0, R * 0.62); else g.fillText('×' + v, -0.5, 1.5); g.textBaseline = 'alphabetic'; g.restore();
   }
@@ -672,7 +675,7 @@ function numeroEn(x, y) {
   return null;
 }
 function hiloEn(px, py) {
-  const x = (px - ox) / esc, y = (py - oy) / esc, num = numeroEn(x, y); if (num !== null) return num; let mejor = null, md = (22 / esc) ** 2;
+  const x = (px - ox) / esc, y = (py - oy) / esc, num = numeroEn(x, y); if (num !== null) return num; for (const k in J.etis) if (Math.hypot(J.etis[k][0] - x, J.etis[k][1] - y) < J.etis[k][2] + 3 && !J.van.includes(+k)) return +k; let mejor = null, md = (22 / esc) ** 2;
   for (const h of J.n.hilos) { if (J.pos[h.id] >= h.largo || J.van.includes(h.id)) continue; for (let i = Math.floor(J.vis[h.id] / PASO); i < h.pts.length; i++) { const d = (h.pts[i][0] - x) ** 2 + (h.pts[i][1] - y) ** 2; if (d < md) { md = d; mejor = h.id; } } }
   // Si el dedo cayó más cerca de uno que ya está esperando, tocó ese y no el vecino.
   if (mejor !== null && md > 196) for (const i of J.van) { const h = J.n.hilos[i]; if (J.vis[i] < h.largo && h.pts.some((q, k) => k * PASO >= J.vis[i] && (q[0] - x) ** 2 + (q[1] - y) ** 2 < md * 0.3)) { mejor = null; break; } }
