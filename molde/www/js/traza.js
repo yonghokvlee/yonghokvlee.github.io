@@ -41,12 +41,25 @@ export function dibujo(p, S, i, { txt, mar = [], marcas = '', ancho = 340, alto 
     g += `<circle class="to" r="${n1(f * 0.3)}"/>`; let r = '';
     if (callado) { const mx = (Math.max(...xs) + Math.min(...xs)) / 2, my = (Math.max(...ys) + Math.min(...ys)) / 2; for (const a of nuevos) r += rot(a.x + (a.x < mx ? -1 : 1) * f * 0.75, a.y + (a.y < my ? -1 : 1) * f * 0.45, a.l, 'tn'); } // muchas marcas juntas: los números van escritos abajo
     else if (nuevos.length && filas) { const Y = separar(ys, f * 1.22, -f * 0.6, vy + f * 0.6);
-      nuevos.forEach((a, k) => { const y = Y[k], ya = s && i ? q.pts[s.de] : null, junto = ya && Math.abs(ya.y - y) < f * 1.1 && ya.x > a.x - f, abajo = junto && a.x < f * 5.2 && ya.x < a.x + f * 6 ? f * 1.15 : 0, corto = a.x < f * 5.2, xl = abajo ? a.x : corto ? a.x + f * 1.7 : a.x * 0.5; /* al lado del punto anterior no cabe el número: va debajo */ g += `<path class="tl" d="M0 ${n1(a.y)}H${n1(a.x)}M${n1(-f * 0.3)} ${n1(y)}L0 ${n1(a.y)}"/>`; r += `${a.y > 0.5 ? rot(-f * 0.45, y, `${a.l}  ↓ ${txt(a.y)}`, 'tm', 'end') : ''}${a.x > 0.5 ? rot(xl, y + abajo, `→ ${txt(a.x)}`, 'tm pl0', corto ? 'start' : 'middle') : ''}${rot(a.x + f * 0.5, y, a.l, 'tn', 'start')}`; });
+      nuevos.forEach((a, k) => { const y = Y[k], ya = s && i ? q.pts[s.de] : null, junto = ya && Math.abs(ya.y - y) < f * 1.1 && ya.x > a.x - f, abajo = junto && a.x < f * 5.2 && ya.x < a.x + f * 6 ? f * 1.15 : 0, corto = a.x < f * 5.2, xl = abajo ? a.x : corto ? a.x + f * 1.7 : a.x * 0.5; /* al lado del punto anterior no cabe el número: va debajo */ g += `<path class="tl" d="M0 ${n1(a.y)}H${n1(a.x)}M${n1(-f * 0.3)} ${n1(y)}L0 ${n1(a.y)}"/>`; r += `${a.y > 0.5 ? rot(-f * 0.45, y, `${a.l}  ↓ ${txt(a.y)}`, 'tm', 'end') : ''}${a.x > 0.5 ? rot(xl, y + abajo, `→ ${txt(a.x)}`, 'tm pl0', corto ? 'start' : 'middle') : ''}`; });
     } else if (nuevos.length) { const X = separar(xs, f * 3.1, f * 0.4, VX + f * 0.6);
-      nuevos.forEach((a, k) => { const x = X[k], corto = a.y < f * 2.6; g += `<path class="tl" d="M${n1(a.x)} 0V${n1(a.y)}M${n1(x)} ${n1(-f * 0.55)}L${n1(a.x)} 0"/>`; r += `${a.x > 0.5 ? rot(x, -f * 1.15, `→ ${txt(a.x)}`) : ''}${a.y <= 0.5 ? '' : corto ? rot(x, a.y + f * 2.1, `↓ ${txt(a.y)}`, 'tm pl0') : rot(x, a.y * 0.55, `↓ ${txt(a.y)}`, 'tm pl0')}${rot(x, a.y + f * 0.95, a.l, 'tn')}`; });
+      nuevos.forEach((a, k) => { const x = X[k], corto = a.y < f * 2.6; g += `<path class="tl" d="M${n1(a.x)} 0V${n1(a.y)}M${n1(x)} ${n1(-f * 0.55)}L${n1(a.x)} 0"/>`; r += `${a.x > 0.5 ? rot(x, -f * 1.15, `→ ${txt(a.x)}`) : ''}${a.y <= 0.5 ? '' : corto ? rot(x, a.y + f * 2.1, `↓ ${txt(a.y)}`, 'tm pl0') : rot(x, a.y * 0.55, `↓ ${txt(a.y)}`, 'tm pl0')}`; });
     }
-    if (s && i) { const a = q.pts[s.de]; r += rot(a.x + f * 0.5, a.y - (nuevos.some(b => Math.abs(b.y - a.y) < f && b.x > a.x - f) ? f * 0.9 : 0), s.de + 1, 'tn ya', 'start') + `<circle class="tv" cx="${n1(a.x)}" cy="${n1(a.y)}" r="${n1(f * 0.2)}"/>`; }
-    if (s && s.ids.at(-1) === S[0].de && i) { const a = q.pts[S[0].de]; r += rot(a.x + f * 0.5, a.y, S[0].de + 1, 'tn ya', 'start') + `<circle class="tv" cx="${n1(a.x)}" cy="${n1(a.y)}" r="${n1(f * 0.2)}"/>`; }
+    if (!callado) {
+      const punta = s && i ? [q.pts[s.de], ...(s.ids.at(-1) === S[0].de ? [q.pts[S[0].de]] : [])].map((a, k) => ({ x: a.x, y: a.y, l: (k ? S[0].de : s.de) + 1, ya: 1 })) : [];
+      const N = [...punta, ...nuevos.filter(a => !punta.some(b => b.l === a.l))], ocupa = [...r.matchAll(/<text class="[^"]*" x="([-\d.]+)" y="([-\d.]+)" font-size="[-\d.]+" text-anchor="(\w+)">([^<]*)/g)].map(([, x, y, an, z]) => { const w = z.length * f * 0.46; return [+x - (an === 'end' ? w : an === 'middle' ? w / 2 : 0), y - f * 0.8, w, f * 0.9]; });
+      for (const a of N) { // cada número, lo más cerca que quepa de su punto; si queda lejos, una raya los une
+        const w = `${a.l}`.length * f * 0.5, h = f * 0.8; let m = null;
+        for (const d of [0.8, 1.25, 1.8, 2.4]) for (const z of [0, -0.6, 0.6, -1.2, 1.2, -1.57, 1.57, 2.2, -2.2, 3.14]) {
+          const x = a.x + Math.cos(z) * (d * f + w / 2 - f * 0.25), y = a.y + Math.sin(z) * d * f, c = [x - w / 2, y - h / 2, w, h], pega = b => Math.max(0, Math.min(c[0] + w, b[0] + b[2]) - Math.max(c[0], b[0])) * Math.max(0, Math.min(c[1] + h, b[1] + b[3]) - Math.max(c[1], b[1])) / (f * f);
+          const u = d + Math.abs(z) * 0.08 + ocupa.reduce((t, b) => t + pega(b) * 20, 0) + N.reduce((t, b) => t + (b !== a ? pega([b.x - f * 0.3, b.y - f * 0.3, f * 0.6, f * 0.6]) * 12 : 0), 0) + (y < -T + h || y > vy + B - h || x > VX + R - w ? 9 : 0) + N.reduce((t, b) => t + (b !== a && Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? 1.5 : 0), 0);
+          if (!m || u < m.u) m = { u, x, y, d, c };
+        }
+        ocupa.push(m.c); if (m.d > 1) g += `<path class="tg${a.ya ? ' ya' : ''}" d="M${n1(a.x)} ${n1(a.y)}L${n1(m.x)} ${n1(m.y)}"/>`;
+        r += rot(m.x, m.y, a.l, a.ya ? 'tn ya' : 'tn');
+      }
+      r += punta.map(a => `<circle class="tv" cx="${n1(a.x)}" cy="${n1(a.y)}" r="${n1(f * 0.2)}"/>`).join('');
+    }
     g += nuevos.map(a => `<circle class="tp" cx="${n1(a.x)}" cy="${n1(a.y)}" r="${n1(f * 0.24)}"/>`).join(''); g += r + nuevos.map(a => `<circle class="tp" cx="${n1(a.x)}" cy="${n1(a.y)}" r="${n1(f * 0.24)}"/>`).join(''); // el punto queda encima: ningún número lo tapa
   }
   return `<svg class="traza" viewBox="${m}" role="img" aria-label="${pie}">${g}</svg>`;

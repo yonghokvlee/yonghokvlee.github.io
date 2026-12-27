@@ -179,3 +179,6 @@ body.conhoja{overflow:hidden}#hoja .panel{overscroll-behavior:contain}
 @media not all and (orientation:landscape) and (max-height:480px){#paso{display:flex;flex-direction:column;min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px)}#paso .tznav{margin-top:auto}}
 .aRegla{margin:0 0 14px;background:var(--mesa);border-radius:8px;overflow:hidden}.aRegla .mesa{display:block;width:100%;max-height:220px}.detalle>header h1{overflow-wrap:anywhere}
 .aRegla .nums{padding-bottom:12px;padding-top:4px}
+
+.datos span:first-child{flex:none;max-width:45%}.datos span:first-child b{white-space:nowrap}
+.traza .tg{stroke:var(--rojo);stroke-width:.9;opacity:.75}.traza .tg.ya{stroke:var(--tinta)}
