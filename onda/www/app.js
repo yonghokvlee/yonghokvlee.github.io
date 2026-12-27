@@ -39,7 +39,7 @@ function camposFecha(id, x = {}, solo) {
 }
 function leerFecha(id, solo) {
   const g = k => parseInt(document.getElementById(id + k)?.value, 10), m = g("m"), d = g("d"); let y = g("y");
-  if (isNaN(y) || !solo && (!m || !d)) return { e: solo ? "malanio" : "falta" };
+  if (isNaN(y) || !solo && (!m || isNaN(d))) return { e: solo ? "malanio" : "falta" };
   const esteA = S.fecha(hoy())[0]; if (y < 100) y += y <= esteA % 100 ? 2000 : 1900; // "95" es 1995 y "11" es 2011
   const x = new Date(Date.UTC(y, m - 1, d)); if (y < 1900 || y > esteA) return { e: "malanio" }; if (solo) return { y }; if (x.getUTCMonth() !== m - 1 || x.getUTCDate() !== d) return { e: "malfecha" }; if (S.jdn(y, m, d) > hoy()) return { e: "futuro" };
   return { y, m, d };
@@ -56,7 +56,8 @@ const nombre = q => q.n || t(q.t);
 // A cada persona le tocan frases que todavía no salieron con otra del mismo tipo. Se guarda, para que no cambien.
 const turnoDe = q => { const p = mio(), v = L.compat(p, deEl(q)).v, ya = D.gente.filter(g => g.id !== q.id && L.compat(p, deEl(g)).v === v).map(g => g.k || 0); return [0, 1, 2].find(k => !ya.includes(k)) ?? ya.length % 3; };
 let borrador = null; // Lo que se iba escribiendo al agregar a alguien.
-const apunta = () => { if (ui.v !== "nuevo" || ui.ed) return; const c = escrito().filter(([k, x]) => x && k !== "nom"); borrador = c.length || ui.t ? { t: ui.t, sa: ui.sa, campos: c } : null; };
+const apunta = () => { if (ui.v !== "nuevo") return; const c = escrito().filter(([k, x]) => x && k !== "nom"); if (ui.ed) editado = { ed: ui.ed, t: ui.t, sa: ui.sa, campos: c }; else borrador = c.length || ui.t ? { t: ui.t, sa: ui.sa, campos: c } : null; };
+let editado = null, fueras = []; // Lo que se estaba corrigiendo, y a quiénes se quitó mientras la app está abierta.
 const PEST = { palabras: "hoy", reglas: "mas", hoy: "hoy", quien: "quien", comp: "quien", nuevo: "quien", suenos: "suenos", sueno: "suenos", yo: "yo", album: "yo", pasar: "yo", mas: "mas", dias: "mas", mes: "mas", carta: "mas", mano: "mas", cara: "mas", anio: "mas", grupo: "quien", yut: "mas", fin: "mas", bichos: "mas", bicho: "mas" };
 const barra = () => `<nav>${["hoy", "quien", "suenos", "mas", "yo"].map(k => b("tab:" + k, `<span>${k === "mas" ? T().mas.t_mas : t("t_" + k)}</span>`, PEST[ui.v] === k ? "on" : "")).join("")}</nav>`;
 
@@ -139,11 +140,12 @@ const V = {
     return `<main class="flu"><div class="av">${`<button data-a="tab:hoy" class="eq" aria-label="${t("volver")}">${ic("x")}</button>`}<span class="bar"><i style="width:${100 * R.k / R.n}%"></i></span></div>${fin ? `<section class="gran"><h1>${t("rep_fin", { a: R.a, n: R.n })}</h1>${b("cerrar", t("listo"), "go")}</section>` : palabra(R, R.qs, t("rep"))}</main>`;
   },
   album() {
-    return `<main><header class="tit"><h1>${t("album")}: ${t("va", { n: nAlbum() })}</h1><p aria-live="polite">${ui.cual === undefined ? t("album_p") : `<b>${nomEst(ui.cual)}</b>. ${D.album[ui.cual] ? "" : t("sale_en", { n: S.mod(ui.cual - S.pilarDia(hoy()), 60) })}`}</p></header><section class="grid">${Array.from({ length: 60 }, (_, k) => D.album[k] ? `<button data-a="cual:${k}" aria-label="${nomEst(k)}">${estampa(k, "ya")}</button>` : `<button data-a="cual:${k}" aria-label="${nomEst(k)}">${estampa(k, "falta")}</button>`).join("")}</section><section class="aj"><p>${t("comod", { n: D.racha.com })}</p>${b("tab:" + casa("album"), t("volver"), "sec")}</section>${barra()}</main>`;
+    const en = S.mod((ui.cual ?? 0) - S.pilarDia(hoy()), 60);
+    return `<main><header class="tit fijo"><h1>${t("album")}: ${t("va", { n: nAlbum() })}</h1><p aria-live="polite">${ui.cual === undefined ? t("album_p") : `<b>${nomEst(ui.cual)}</b>. ${D.album[ui.cual] ? "" : t(en > 1 ? "sale_en" : en ? "sale_man" : "sale_hoy", { n: en })}`}</p></header><section class="grid">${Array.from({ length: 60 }, (_, k) => D.album[k] ? `<button data-a="cual:${k}" class="${ui.cual === k ? "on" : ""}" aria-label="${nomEst(k)}">${estampa(k, "ya")}</button>` : `<button data-a="cual:${k}" class="${ui.cual === k ? "on" : ""}" aria-label="${nomEst(k)}">${estampa(k, "falta")}</button>`).join("")}</section><section class="aj"><p>${t("comod", { n: D.racha.com })}</p>${b("tab:" + casa("album"), t("volver"), "sec")}</section>${barra()}</main>`;
   },
   quien() {
     const p = mio(), j = hoy(), l = D.gente.map(q => ({ q, r: { ...L.hoyCon(p, deEl(q), j), punt: L.compat(p, deEl(q)).punt } })).sort((a, z) => z.r.punt - a.r.punt);
-    const va = ui.fuera ? `<p class="fuera" role="status">${t("quitada", { n: esc(nombre(ui.fuera)) })} ${b("deshacer", t("deshacer"))}</p>` : "";
+    const va = fueras.length ? `<p class="fuera" role="status">${t("quitada", { n: esc(nombre(fueras.at(-1))) })} ${b("deshacer", t("deshacer"))}</p>` : "";
     return `<main><header class="tit"><h1>${t("quien_h")}</h1>${va}${l.length ? "" : `<p>${t("quien_p")}</p><div class="tres">${animal(p.d % 12)}<b class="q">+</b><button class="an vac" data-a="nuevo" aria-label="${t("agregar")}">?</button></div>`}</header><section class="cer">${l.length ? `<h2>${t("hoycon")}</h2>` : ""}${l.map(({ q, r }) => fila(q, r)).join("")}${l.length > 1 ? b("grupo", T().mas.grupo, "go") : ""}${b("nuevo", t("agregar"), l.length ? "sec" : "go")}</section>${barra()}</main>`;
   },
   nuevo() {
@@ -198,11 +200,11 @@ function lista(q) {
 }
 // "Listo" del teclado: pasa al campo que falta o toca el botón principal.
 $.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target.matches(".form input:not(#sq)")) return; e.preventDefault(); const f = [...e.target.closest(".form").querySelectorAll("input,select")].find(x => !x.value && /^[bq][dmy]$/.test(x.id)); if (f) f.focus(); else e.target.closest(".form").querySelector(".go").click(); });
-$.addEventListener("input", e => { if (e.target.maxLength === 40 && e.target.value.length === 40) dice(t("tope")); if (aviso && e.target.closest(".form")) { aviso = ""; $.querySelector(".err")?.remove(); } if (e.target.id !== "sq") return; ui.q0 = e.target.value; document.getElementById("sl").innerHTML = lista(ui.q0); });
+$.addEventListener("input", e => { if (e.target.maxLength === 40 && e.target.value.length === 40) dice(t("tope")); if (aviso && e.target.closest(".form")) { aviso = ""; const v = $.querySelector(".err"); if (v) v.style.visibility = "hidden"; } if (e.target.id !== "sq") return; ui.q0 = e.target.value; document.getElementById("sl").innerHTML = lista(ui.q0); });
 
 /* ---------- acciones ---------- */
 function draw(keep) {
-  const ab = keep ? [...$.querySelectorAll("details")].map(e => e.open) : []; document.documentElement.lang = D.lang; $.innerHTML = V[ui.v](); $.querySelectorAll("details").forEach((e, i) => { e.open = !!ab[i]; }); if (!keep) { scrollTo(0, 0); $.firstChild.classList.add("entra"); }
+  const ab = keep ? [...$.querySelectorAll("details")].map(e => e.open) : []; document.documentElement.lang = D.lang; $.innerHTML = V[ui.v](); $.querySelectorAll("details").forEach((e, i) => { e.open = !!ab[i]; }); if (!keep) { scrollTo(0, ui.v === "suenos" && ui.sy || 0); $.firstChild.classList.add("entra"); }
   // La barra del teléfono toma el color del encabezado.
   const top = $.querySelector(".top,.sue,.cielo") || $.firstChild, c = getComputedStyle(top).backgroundColor, fondo = /, 0\)$/.test(c) ? "rgb(245, 246, 243)" : c, luz = fondo.match(/\d+/g).slice(0, 3).reduce((a, n) => a + +n, 0) > 450;
   document.querySelector('[name="theme-color"]').content = fondo; plug("SystemBars")?.setStyle({ style: luz ? "LIGHT" : "DARK", bar: "StatusBar" });
@@ -218,7 +220,7 @@ const raiz = () => ui.v === "hoy" && !ui.man || ui.v === "invita" || ui.v === "i
 const go = (v, x = {}) => { apunta(); aviso = ""; const antes = ui.v; if (!SUB.test(antes)) base = antes; ui = { v, ...x }; if (D.b) yut.marca(v); marcaPaso(); draw(); };
 // Cada pantalla regresa a la de antes: de la partida a la lista, de un animal a los doce, de una pregunta a la anterior. Las pestañas regresan a Hoy.
 function anterior() {
-  const { v } = ui, x = { mas: ui.mas, q0: ui.q0 };
+  const { v } = ui, x = { mas: ui.mas, q0: ui.q0, sy: ui.sy };
   if (v === "priv") return ui.de;
   if (/^(mano|cara)$/.test(v) && ui.r?.length && ui.r.length < 3) return { ...ui, r: ui.r.slice(0, -1) };
   if (v === "reglas" && ui.de) return { v: "juego" };
@@ -269,14 +271,14 @@ const A = {
     if (e) { const c = escrito(); aviso = e; draw(1); reponer(c); return e === "sin_t" ? $.querySelector(".tip").scrollIntoView({ block: "center" }) : enfoca(); }
     // Si solo se sabe el año, se compara por el animal del año, como en el horóscopo de toda la vida.
     const p = ui.sa ? S.pilares({ y: f.y, m: 7, d: 1 }).a : 0, q = { id: ui.ed || Date.now(), n, t: ui.t, ...(ui.sa ? { y: f.y, p: { d: p, a: p } } : { b: { ...f, h: null } }) }; q.k = turnoDe(q);
-    D.nom = D.nom || document.getElementById("nom")?.value.trim(); if (ui.ed) D.gente = D.gente.map(g => g.id === ui.ed ? q : g); else D.gente.push(q); save(); ui = { v: "quien" }; borrador = null; go("comp", { id: q.id });
+    D.nom = D.nom || document.getElementById("nom")?.value.trim(); if (ui.ed) D.gente = D.gente.map(g => g.id === ui.ed ? q : g); else D.gente.push(q); save(); const ed = ui.ed; ui = { v: "quien" }; if (ed) editado = null; else borrador = null; go("comp", { id: q.id }); if (ed) dice(t("guardado"));
   },
-  sueno(id) { go("sueno", { id, mas: ui.mas, q0: ui.q0 }); }, smas() { ui.mas = 1; draw(1); }, async cerrars() { const { mas, q0 } = ui; await pausa(); go("suenos", { mas, q0 }); },
-  editar() { const q = D.gente.find(g => g.id === ui.id); go("nuevo", { ed: q.id, n: q.n, t: q.t, b: q.b || { y: q.y }, sa: !q.b }); }, deshacer() { D.gente.push(ui.fuera); save(); go("quien"); },
+  sueno(id) { go("sueno", { id, mas: ui.mas, q0: ui.q0, sy: scrollY }); }, smas() { ui.mas = 1; draw(1); }, async cerrars() { const { mas, q0, sy } = ui; await pausa(); go("suenos", { mas, q0, sy }); },
+  editar() { const q = D.gente.find(g => g.id === ui.id); const e = editado?.ed === q.id ? editado : {}; go("nuevo", { ed: q.id, n: q.n, t: q.t, b: q.b || { y: q.y }, sa: !q.b, ...e }); reponer(e.campos); }, deshacer() { D.gente.push(fueras.pop()); save(); go("quien"); },
   otras() { ui.w = (ui.w || 0) + 1; draw(1); },
-  ver(id) { go("comp", { id: +id }); },
+  ver(id) { const ed = ui.ed; go("comp", { id: +id }); if (ed) editado = null; },
   async salir() { await pausa(); go("quien"); },
-  quitar() { if (!ui.q) { ui.q = 1; return draw(1); } const fuera = D.gente.find(g => g.id === ui.id); D.gente = D.gente.filter(g => g !== fuera); save(); go("quien", { fuera }); },
+  quitar() { if (!ui.q) { ui.q = 1; return draw(1); } const fuera = D.gente.find(g => g.id === ui.id); D.gente = D.gente.filter(g => g !== fuera); fueras.push(fuera); save(); go("quien"); },
   async listo() {
     const j = hoy(), k = S.pilarDia(j), r = D.racha, g = j - r.ult; if (D.hecho[j]) return;
     if (r.n && g - 1 <= r.com) { r.com -= g - 1; r.n++; } else r.n = 1;
@@ -292,7 +294,7 @@ const A = {
   async manana() { const r = await Ads.premio(ads()); if (r === "no") return; go("hoy", { man: 1 }); if (r === "sin") { aviso = "sin_m"; draw(1); } },
   hoyv() { go("hoy"); }, avisar, cambiar() { go("inicio", { f: 1 }); },
   nada() { ui.q = 0; draw(1); },
-  todo() { if (!ui.q) { ui.q = Date.now(); draw(1); return $.querySelector('[data-a="todo"]').scrollIntoView({ block: "center" }); } if (Date.now() - ui.q < 800) return; plug("LocalNotifications")?.cancel({ notifications: Array.from({ length: 14 }, (_, i) => ({ id: i + 1 })) }); const lang = D.lang; D = { lang, soy: 0, gente: [], hecho: {}, album: {}, sabe: [], racha: { n: 0, ult: 0, com: 1 } }; save(); widget(); go("inicio"); },
+  todo() { if (!ui.q) { ui.q = Date.now(); draw(1); return $.querySelector('[data-a="todo"]').scrollIntoView({ block: "center" }); } if (Date.now() - ui.q < 800) return; plug("LocalNotifications")?.cancel({ notifications: Array.from({ length: 14 }, (_, i) => ({ id: i + 1 })) }); const lang = D.lang; fueras = []; borrador = editado = null; D = { lang, soy: 0, gente: [], hecho: {}, album: {}, sabe: [], racha: { n: 0, ult: 0, com: 1 } }; save(); widget(); go("inicio"); },
 };
 // Ganar una partida devuelve el animal más reciente que se fue sin entrar a la app.
 const regalo = () => { for (let j = hoy() - 1; j >= Math.max(D.primero || hoy(), hoy() - 59); j--) { const k = S.pilarDia(j); if (!D.album[k]) { D.album[k] = 1; return k; } } return null; };
