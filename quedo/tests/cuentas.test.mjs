@@ -62,3 +62,7 @@ test('los redondeos no cambian lo que la persona escribió', () => { const v = C
 test('cambiar cada cuántos km se cambia una pieza no hace suyo el precio de ejemplo', () => { const S = S0(); dia(S, '2026-12-01'); C.precioPieza(S, 'cadena', 'cada', 8000, '2026-12-01'); assert.equal(S.piezas.find(p => p.id === 'cadena').propio, false); C.precioPieza(S, 'cadena', 'costo', 250, '2026-12-01'); assert.equal(S.piezas.find(p => p.id === 'cadena').propio, true); });
 test('la gasolina de hace seis semanas no se cobra en días que no tienen que ver', () => { const S = S0(); dia(S, '2026-11-15', { ech: 210, dura: 7 }); dia(S, '2026-12-26'); dia(S, '2026-12-27'); assert.deepEqual(C.gasolina(S), [30, 0, 0]); });
 test('los gastos de un día salen con los centavos que se escribieron', () => { assert.deepEqual(C.exactas({ gas: 35, moto: 11, fijo: 0, otro: 22.5 }), { gas: 35, moto: 11, otro: 22.5 }); });
+test('pago por día: se resta igual cada día y no deja cuota de mes; un día sin salir se guarda y se quita al apuntarlo', () => {
+  const S = S0(); S.fijoD = 50; dia(S, '2026-12-01'); dia(S, '2026-12-02'); assert.deepEqual(S.dias.map(d => [d.fijo, d.cuota]), [[50, undefined], [50, undefined]]); assert.equal(C.totalMes(S, '2026-12').falta, 0);
+  S.libres['2026-12-03'] = 1; assert.deepEqual(C.leerCopia(JSON.stringify(S)).libres, { '2026-12-03': 1 }); assert.deepEqual(C.leerCopia(JSON.stringify({ ...S, libres: null })).libres, {}); dia(S, '2026-12-03'); assert.deepEqual(S.libres, {});
+});

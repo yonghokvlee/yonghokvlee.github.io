@@ -16,7 +16,7 @@ const dosCifras = n => { const e = 10 ** Math.max(0, Math.floor(Math.log10(n)) -
 const PIEZAS = [['aceite', 90, 2500], ['trasera', 350, 12000], ['delantera', 300, 20000], ['cadena', 280, 15000], ['frenos', 90, 10000], ['servicio', 200, 6000]];
 export const piezasNuevas = moneda => PIEZAS.map(([id, q, cada]) => ({ id, costo: dosCifras(q * MONEDAS[moneda].f), cada, km0: 0, desde: 0, propio: false }));
 
-export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], km: 100, kmH: 8, kmOk: false, kmSup: false, vacio: false, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, kmT: 0, oculto: false, visto: false, litro: 0, otra: 0, otraMes: 0, otraDia: 0, diasMes: 0, quitados: {}, plan: null, cambios: [] });
+export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], km: 100, kmH: 8, kmOk: false, kmSup: false, vacio: false, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, kmT: 0, oculto: false, visto: false, litro: 0, otra: 0, otraMes: 0, otraDia: 0, diasMes: 0, fijoD: 0, libres: {}, quitados: {}, plan: null, cambios: [] });
 
 const n2 = n => String(n).padStart(2, '0');
 export const fecha = d => `${d.getFullYear()}-${n2(d.getMonth() + 1)}-${n2(d.getDate())}`;
@@ -47,7 +47,7 @@ export function diasPorMes(S, hoy) {
 }
 
 // Lo que carga un día de la cuota. Cuando los días del mes ya la cubrieron, los que siguen no cargan más
-export const fijoDe = (S, f) => redondo(S, Math.min(parteDelMes(S, f) || S.fijo / Math.round(diasPorMes(S, f)), Math.max(0, S.fijo - S.dias.reduce((a, d) => a + (d.f !== f && d.f.startsWith(f.slice(0, 7)) && d.cuota === S.fijo ? d.fijo : 0), 0))));
+export const fijoDe = (S, f) => S.fijoD ? S.fijoD : redondo(S, Math.min(parteDelMes(S, f) || S.fijo / Math.round(diasPorMes(S, f)), Math.max(0, S.fijo - S.dias.reduce((a, d) => a + (d.f !== f && d.f.startsWith(f.slice(0, 7)) && d.cuota === S.fijo ? d.fijo : 0), 0))));
 // Dentro de un mes todos los días cargan lo mismo, aunque el ritmo de trabajo cambie
 const parteDelMes = (S, f) => Math.max(0, ...S.dias.filter(d => d.f !== f && d.f.startsWith(f.slice(0, 7)) && d.cuota === S.fijo).map(d => d.fijo));
 // El desgaste y la cuota se guardan ya redondeados, para que los días sumen lo mismo que el mes y La moto
@@ -100,6 +100,7 @@ export function apuntar(S, x, { sumar: junta = false, ahora = Date.now() } = {})
   if (F && junta && viejo) { const V = viejo.fr || { [franjaDe(viejo.fin)]: { e: viejo.ent, min: viejo.min } }; for (const k in V) F[k] = { e: V[k].e + (F[k]?.e || 0), min: V[k].min + (F[k]?.min || 0) }; }
   const L = F && FR.filter(k => F[k]), d = { f: x.f, t: viejo?.t || ahora, ent: F ? L.reduce((a, k) => a + F[k].e, 0) : x.ent, ech: x.ech || 0, dura: x.ech ? x.dura || 1 : 1, min: F ? L.reduce((a, k) => a + F[k].min, 0) : x.min, km: x.km, otro: x.otro || 0, fin: F ? FIN[L.at(-1)] : x.fin ?? viejo?.fin ?? 18 }; if (F) d.fr = F; if (x.mano) d.mano = 1; if (d.otro && x.que?.length) d.que = x.que; // mano: los km los puso la persona
   if (junta && viejo) { for (const k of F ? ['ech', 'km', 'otro'] : ['ent', 'ech', 'min', 'km', 'otro']) d[k] += viejo[k]; d.dura = Math.max(viejo.dura, d.dura); }
+  if (S.libres) delete S.libres[x.f];
   S.dias = S.dias.filter(q => q.f !== x.f); // corregir un día ya guardado no le cambia los precios ni la cuota con que se cerró
   d.moto = viejo?.km ? viejo.km === d.km ? viejo.moto : desgaste(S, viejo.moto / viejo.km, d.km) : desgaste(S, porKm(S), d.km);
   d.fijo = viejo ? viejo.fijo : fijoDe(S, x.f); const cu = viejo ? viejo.cuota : S.fijo; if (cu) d.cuota = cu;
@@ -111,7 +112,7 @@ export function apuntar(S, x, { sumar: junta = false, ahora = Date.now() } = {})
 export const conCuota = (S, hoy) => S.dias.filter(d => d.f !== hoy && d.cuota && d.cuota !== S.fijo);
 // Entre cuántos días se reparte de verdad la cuota este mes: lo mismo que dice el detalle de cada día
 export const diasCuota = (S, hoy) => { const p = S.diasMes ? 0 : parteDelMes(S, hoy) || S.dias.find(d => d.f === hoy)?.fijo; return p ? Math.round(S.fijo / p) : Math.round(diasPorMes(S, hoy)); };
-export function pasarCuota(S) { const L = S.dias.filter(d => d.cuota); for (const d of L) { d.fijo = 0; delete d.cuota; } if (S.fijo) for (const d of L) { d.fijo = fijoDe(S, d.f); d.cuota = S.fijo; } }
+export function pasarCuota(S) { const L = S.dias.filter(d => d.cuota); for (const d of L) { d.fijo = 0; delete d.cuota; } if (S.fijo || S.fijoD) for (const d of L) { d.fijo = fijoDe(S, d.f); if (S.fijo) d.cuota = S.fijo; } }
 // Al cambiar precios o cuota, solo se recalcula el día de hoy. Lo ya cerrado no se mueve.
 export function recalcularHoy(S, f) { const d = S.dias.find(q => q.f === f); if (d) { d.moto = desgaste(S, porKm(S), d.km); d.fijo = fijoDe(S, f); if (S.fijo) d.cuota = S.fijo; else delete d.cuota; } }
 
@@ -168,7 +169,7 @@ export function leerCopia(texto) {
   if (!S.dias.every(d => /^\d{4}-\d\d-\d\d$/.test(d.f) && ['t', 'ent', 'ech', 'dura', 'min', 'km', 'otro', 'moto', 'fijo'].every(k => num(d[k])))) throw new Error('copia');
   const ids = PIEZAS.map(p => p[0]); if (!S.piezas.every(p => ids.includes(p.id) && num(p.costo) && p.cada > 0 && num(p.km0) && num(p.desde))) throw new Error('copia');
   const base = nuevo('es', S.moneda), r = {}; for (const k in base) r[k] = typeof S[k] === typeof base[k] || base[k] === null ? S[k] : base[k];
-  if (!Array.isArray(r.plan) || !r.plan.every(c => /^[0-6]\|[0-3]$/.test(c))) r.plan = null;
+  r.libres = r.libres || {}; r.quitados = r.quitados || {}; if (!Array.isArray(r.plan) || !r.plan.every(c => /^[0-6]\|[0-3]$/.test(c))) r.plan = null;
   if (!S.dias.every(d => !d.fr || Object.entries(d.fr).every(([k, q]) => FR.includes(k) && num(q.e) && q.min > 0) && Object.keys(d.fr).length)) throw new Error('copia');
   r.cambios = (Array.isArray(S.cambios) ? S.cambios : []).filter(c => ids.includes(c.id) && num(c.costo) && num(c.apartado) && num(c.km) && /^\d{4}-\d\d-\d\d$/.test(c.f)); return r;
 }
@@ -182,7 +183,8 @@ export function rescatar(textos) {
   for (const x of T) try {
     const o = JSON.parse(x), num = n => Number.isFinite(n) && n >= 0, D = Array.isArray(o?.dias) ? o.dias : [], base = nuevo(['es', 'en', 'ko'].includes(o.idioma) ? o.idioma : 'es', MONEDAS[o.moneda] ? o.moneda : 'GTQ'), vistos = new Set();
     const dias = D.filter(d => d && /^\d{4}-\d\d-\d\d$/.test(d.f) && num(d.ent) && !vistos.has(d.f) && vistos.add(d.f)).map(d => { const n = { f: d.f }; for (const k of ['t', 'ent', 'ech', 'min', 'km', 'otro', 'moto', 'fijo']) n[k] = num(d[k]) ? d[k] : 0; n.dura = num(d.dura) && d.dura >= 1 ? d.dura : 1; n.fin = num(d.fin) ? d.fin : 18; const E = d.fr && Object.entries(d.fr); if (E?.length && E.every(([k, q]) => FR.includes(k) && num(q?.e) && q.min > 0)) n.fr = d.fr; return n; }).sort((a, b) => a.f < b.f ? -1 : 1);
-    for (const k of ['km', 'kmH', 'fijo', 'meta', 'horas', 'litro', 'otra', 'otraMes', 'otraDia', 'diasMes']) if (num(o[k]) && (o[k] || !/^k/.test(k))) base[k] = o[k]; for (const k of ['kmOk', 'kmSup', 'vacio', 'oculto', 'visto', 'junto']) if (o[k] === true) base[k] = true;
+    for (const k of ['km', 'kmH', 'fijo', 'meta', 'horas', 'litro', 'otra', 'otraMes', 'otraDia', 'diasMes', 'fijoD']) if (num(o[k]) && (o[k] || !/^k/.test(k))) base[k] = o[k]; for (const k of ['kmOk', 'kmSup', 'vacio', 'oculto', 'visto', 'junto']) if (o[k] === true) base[k] = true;
+    for (const f of Object.keys(o.libres || {})) if (/^\d{4}-\d\d-\d\d$/.test(f)) base.libres[f] = 1;
     if (Array.isArray(o.piezas)) base.piezas = base.piezas.map(b => { const q = o.piezas.find(z => z?.id === b.id); return q && num(q.costo) && q.cada > 0 && Number.isFinite(q.km0) && num(q.desde) ? q : b; });
     if (!mejor || dias.length > mejor.S.dias.length) mejor = { S: { ...base, dias }, falta: D.length - dias.length, sinDias: !Array.isArray(o?.dias) };
   } catch { }

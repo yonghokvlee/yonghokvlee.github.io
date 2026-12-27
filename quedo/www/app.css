@@ -252,3 +252,5 @@ nav{border-top:1px solid var(--raya)}.co.vieja i{opacity:1;filter:none;backgroun
 .acc.blanca{display:flex;flex-direction:row;gap:10px}.acc.blanca .sec{color:var(--tinta);flex:0 1 38%;width:auto;font-size:18px}.acc.blanca .pri{flex:1 1 0}.danado .acc.blanca{display:block}
 @media(max-height:660px){.resu .pedidos{display:none}}
 .cal b{text-align:center}@media(max-width:375px){.mt1 span{font-size:13.5px}}
+#aviso button{align-self:stretch;margin:-4px -16px -4px 0;padding:0 18px 0 14px}.rojo2{color:#A3201B;font-weight:750}p.habia{margin:0;font-weight:650}.gr2{font-weight:500}.fuerte .gr2{font-size:16px;color:#C9CED2}.teclas button:disabled{background:none}.nota.arr .hh,.gt small .hh{white-space:nowrap}
+@media(max-height:660px){.hoja:not(.junto):not(.solo) [data-a=nosali]{display:none}}
