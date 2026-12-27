@@ -615,7 +615,12 @@
         "ko": "나무 사이 놀이터"
       },
       "foto": "arbol",
-      "publicado": "2025-06-19"
+      "publicado": "2025-06-19",
+      "duda": {
+        "es": "Llevá tu DPI y confirmá antes de ir",
+        "en": "Bring your ID (DPI) and check before you go",
+        "ko": "신분증(DPI)을 챙기고, 가기 전에 확인하세요"
+      }
     },
     {
       "id": "zoo-aurora",
@@ -5754,6 +5759,11 @@
         "es": "Llevá tu DPI vigente para entrar.",
         "en": "Bring your ID (DPI) to get in.",
         "ko": "들어가려면 신분증(DPI)이 있어야 해요."
+      },
+      "duda": {
+        "es": "Llevá tu DPI y confirmá antes de ir",
+        "en": "Bring your ID (DPI) and check before you go",
+        "ko": "신분증(DPI)을 챙기고, 가기 전에 확인하세요"
       }
     },
     {
@@ -5892,6 +5902,11 @@
         "es": "El horario viene de una nota de 2017. La de 2026 solo dice que abre de día.",
         "en": "The hours come from a 2017 article. The 2026 one only says it opens in the daytime.",
         "ko": "시간은 2017년 기사에서 봤어요. 2026년 기사에는 낮에 연다고만 나와요."
+      },
+      "duda": {
+        "es": "El horario es de 2017: confirmá antes de ir",
+        "en": "The hours are from 2017: check before you go",
+        "ko": "시간은 2017년 정보예요. 가기 전에 확인하세요"
       }
     },
     {
@@ -6500,6 +6515,11 @@
         "es": "Llevá tu DPI vigente para entrar.",
         "en": "Bring your ID (DPI) to get in.",
         "ko": "들어가려면 신분증(DPI)이 있어야 해요."
+      },
+      "duda": {
+        "es": "Llevá tu DPI y confirmá antes de ir",
+        "en": "Bring your ID (DPI) and check before you go",
+        "ko": "신분증(DPI)을 챙기고, 가기 전에 확인하세요"
       }
     },
     {
