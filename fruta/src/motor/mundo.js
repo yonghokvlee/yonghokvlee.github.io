@@ -217,7 +217,7 @@ function tiroFrenesi(m, e, suave) {
   for (const c of m.colg) {
     const verd = c.clase === 'verdura'; if (suave && (verd || m.evita?.includes(c) || Math.hypot(c.x - hx, c.y - hy) > (m.alcance || 560))) continue; if (c === j.colg || c.tomado || c.fuera || c.suelta || c.descanso > 0 || (sig && !verd && c !== sig)) continue;
     const dx = c.x - hx, dy = c.y - hy, d = Math.hypot(dx, dy); if (oro ? !c.dorada || d > ORO : fin ? verd || c.dorada || c.extra : !(suave && m.alcance > 900) && (d > 980 || dy > 260)) continue;
-    const v = d + (lado && dx * lado < 30 ? 9000 : 0) + (dy > 60 ? dy : 0) + (verd ? 90 : 0) + (suave ? (c.visto || 0) * 260 - (m.nivel.objetivo === 'cajas' && c.fruta === 'coco' && m.bloques.some((b) => b.fragil && !b.roto && b.y > c.y && Math.abs(b.x + b.w / 2 - c.x) < 90) ? 420 : 0) : 0); if (!mejor || v < mejor.v) mejor = { v, c, dx, dy };
+    const v = d + (lado && dx * lado < 30 ? 9000 : 0) + (dy > 60 ? dy : 0) + (verd ? 90 : 0) + (suave ? (c.visto || 0) * 260 - (m.nivel.objetivo === 'cajas' && c.fruta === 'coco' && m.bloques.some((b) => b.fragil && !b.roto && b.y > c.y && Math.abs(b.x + b.w / 2 - c.x) < 90) ? 420 : 0) + (m.nivel.region === 1 && ajena(m, c) ? 700 : 0) : 0); if (!mejor || v < mejor.v) mejor = { v, c, dx, dy };
   }
   if (!mejor) return null; const { c } = mejor; let t = lim(Math.sqrt(Math.max(0, -mejor.dy + 130) / 1000) * 0.9, 0.36, fin ? 1.15 : 0.72); let { dx, dy } = mejor;
   if (dy > 0) t = (420 + Math.sqrt(420 * 420 + 2 * F.g * dy)) / F.g; // hacia abajo: un brinco y a caer
@@ -280,15 +280,18 @@ export function apuntar(m, entrada, n = 30, dt = 0.028) {
 
 function terminar(m) { if (m.terminado) return; m.terminado = true; m.tFin = m.t; ev(m, 'completo', {}); }
 
+// En un pedido, la fruta que no toca no da puntos ni cadena. En la primera isla ni siquiera se corta: sirve de agarradera.
+const ajena = (m, c) => !!m.nivel.pedido && !c.dorada && c.clase === 'fruta' && c.fruta !== m.nivel.pedido[m.pedido];
+const agarradera = (m, c) => m.nivel.region === 1 && !c.tomado && ajena(m, c);
 function cosechar(m, c, justo) {
-  const f = FRUTAS[c.fruta], punto = m.frenesi > 0 ? 'lista' : madurez(m, c);
+  const f = FRUTAS[c.fruta], otra = ajena(m, c), punto = m.frenesi > 0 ? 'lista' : madurez(m, c);
   c.tomado = true; m.alcance = 0; m.tropiezos = Math.max(0, (m.tropiezos || 0) - 0.5);
   const igual = m.nivel.racha && m.nivel.giro && c.fruta === m.previa && !(m.frenesi > 0); m.previa = c.fruta; // con giro, dos frutas iguales seguidas no suman
-  if (igual) { m.racha = 1; ev(m, 'repetida', { x: c.x, y: c.y, fruta: c.fruta }); } else m.combo++;
+  if (igual) { m.racha = 1; ev(m, 'repetida', { x: c.x, y: c.y, fruta: c.fruta }); } else if (!otra) m.combo++;
   m.comboMax = Math.max(m.comboMax, m.combo); m.tCombo = 0; if (m.marea?.v && m.combo > 2) m.marea.y += Math.min(m.combo, 12) * 3;
   m.ultimaFruta = m.t; if (m.panza !== undefined) { const si = m.antojo && c.fruta === m.antojo; m.panza = Math.min(1, m.panza + (c.dorada || si ? 1 : m.antojo ? 0.3 : 0.55)); if (si) { m.puntos += 400; ev(m, 'antojo', { x: c.x, y: c.y }); } if (si || !m.antojo) m.antojo = null; }
   if (m.frenesi > 0) { m.serie++; alarga(m, m.serie < 6 ? 0.25 : 0.05); } else { m.cadenaZas = justo ? m.cadenaZas + 1 : 0; sumarJugo(m, c.dorada ? 0.2 : justo ? 0.17 : 0.04); }
-  const pts = c.dorada ? 1000 : punto === 'pasada' ? 20 : f.puntos * Math.min(m.combo, 10) * (justo ? 2 : 1) * (punto === 'lista' ? 2 : 1);
+  const pts = otra ? 0 : c.dorada ? 1000 : punto === 'pasada' ? 20 : f.puntos * Math.min(m.combo, 10) * (justo ? 2 : 1) * (punto === 'lista' ? 2 : 1);
   m.puntos += pts;
   if (c.dorada) m.doradas++;
   if (m.salva && ++m.salva.n <= 3) ev(m, 'salva', { n: m.salva.n, x: c.x, y: c.y });
@@ -307,7 +310,7 @@ function cosechar(m, c, justo) {
   if (m.nivel.ambiente.oscuro) m.luces.push({ x: c.x, y: c.y, t: 4 });
   if (m.nivel.pedido) {
     c.vuelve = 5;
-    if (m.nivel.pedido[m.pedido] === c.fruta) { m.pedido++; m.puntos += 200; ev(m, 'pedidoSi', { n: m.pedido }); if (m.pedido >= m.nivel.pedido.length) terminar(m); } else ev(m, 'pedidoNo', { fruta: c.fruta });
+    if (m.nivel.pedido[m.pedido] === c.fruta) { m.pedido++; m.puntos += 200; ev(m, 'pedidoSi', { n: m.pedido }); if (m.pedido >= m.nivel.pedido.length) terminar(m); } else if (!c.dorada) ev(m, 'pedidoNo', { fruta: c.fruta });
   }
   m.seguidas.pepino = m.seguidas.brocoli = 0;
   m.seguidas.limon = c.fruta === 'limon' ? m.seguidas.limon + 1 : 0;
@@ -318,7 +321,7 @@ function cosechar(m, c, justo) {
 // si no hay ninguna a mano, la ramita lo suelta y baja al suelo.
 function repite(m, entrada) {
   const c = m.j.colg; if (c !== m.ramita) { m.ramita = c; m.mismo = 0; m.evita = []; } else m.mismo = (m.mismo || 0) + 1;
-  c.visto = (c.visto || 0) + 1; if (!c.tomado || (m.mismo < 1 && c.visto < 3) || (Math.abs(entrada.x) > 0.15 && (m.nivel.region !== 1 || m.mismo < 1)) || m.frenesi > 0 || m.ultima || m.salva || m.jefe) return null;
+  c.visto = (c.visto || 0) + 1; if ((!c.tomado && !agarradera(m, c)) || (m.mismo < 1 && c.visto < 3) || (Math.abs(entrada.x) > 0.15 && (m.nivel.region !== 1 || m.mismo < 1)) || m.frenesi > 0 || m.ultima || m.salva || m.jefe) return null;
   const t = tiroFrenesi(m, entrada, true); if (t) m.evita.push(t.c); else if (Math.abs(entrada.x) <= 0.15) { c.reposo = true; if (m.nivel.region === 1) m.alcance = Math.min(1800, (m.alcance || 560) + 180); } return t; // si ya se intentó y algo estorba, prueba con otra
 }
 
@@ -326,7 +329,7 @@ function salirVolando(m, entrada, tiro = null) {
   if (!tiro) tiro = repite(m, entrada);
   const j = m.j, c = j.colg; 
   const s = tiro ? { vx: tiro.vx, vy: tiro.vy, rayo: 0, flota: 0, justo: true } : afinar(m, salida(m, entrada));
-  const f = FRUTAS[c.fruta], era = c.tomado || verde(m, c);
+  const f = FRUTAS[c.fruta], era = c.tomado || verde(m, c), ase = agarradera(m, c);
   j.guiado = !!tiro; if (tiro) j.meta = tiro.c; else { const a = apuntar(m, entrada); j.meta = a.c && a.c.clase === 'fruta' ? a.c : null; }
   if (!(m.frenesi > 0)) m.vuelos++; for (const q of m.colg) if (q.clase === 'verdura') q.cerca = 0;
   j.vx = s.vx; j.vy = s.vy; j.rayo = s.rayo; j.flota = s.flota;
@@ -336,7 +339,7 @@ function salirVolando(m, entrada, tiro = null) {
   c.vy = -520; c.vx = -s.vx * 0.35;
   if (s.justo && !(m.frenesi > 0)) { m.zas++; if (m.hab.susto && m.marea?.v) m.marea.y += m.hab.susto; ev(m, 'zas', { x: j.x, y: j.y - F.manos, brote: era }); }
   ev(m, 'vuelo', { c, brote: era, fuerza: Math.hypot(s.vx, s.vy), rayo: !!s.rayo });
-  if (!era) {
+  if (!era && !ase) {
     cosechar(m, c, s.justo);
     if (f.cae) m.cocos.push({ x: c.x + c.dx, y: c.y + c.dy, vx: punteria(m, c.x + c.dx, c.y + c.dy, -s.vx * 0.25), vy: 120, giro: 0, vida: 6, fruta: c.fruta, golpes: 0 });
   }
@@ -451,7 +454,7 @@ function chocarBloques(m, px, py) {
   for (const b of m.bloques) {
     if (b.roto) continue;
     if (j.x + w <= b.x || j.x - w >= b.x + b.w || j.y <= b.y || j.y - h >= b.y + b.h) continue;
-    if (b.fragil && m.nivel.objetivo === 'cajas' && !(py <= b.y + 6 && j.vy >= 0)) continue; // las cajas se cruzan desde abajo, como las ramas: nunca cierran el camino
+    if (((b.fragil && m.nivel.objetivo === 'cajas') || (m.nivel.region === 1 && m.nivel.pedido)) && !(py <= b.y + 6 && j.vy >= 0)) continue; // las cajas se cruzan desde abajo, como las ramas: nunca cierran el camino
     if (py <= b.y + 6 && j.vy >= 0) {
       j.y = b.y; pisar(m, b, j.vy);
     } else if (py - h >= b.y + b.h - 8 && j.vy < 0) {

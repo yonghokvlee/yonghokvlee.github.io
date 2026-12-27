@@ -26,7 +26,7 @@ document.querySelector('#lienzo').append(app.canvas);
 // Si ni así alcanza (menos de 20 cuadros), baja también de un punto por punto.
 let lentos = 0, muy = 0, vistos = 0, salto = false; const nitidez = (r) => { app.renderer.resolution = r; app.resize(); };
 app.ticker.add((t) => { if (document.hidden || t.elapsedMS > 900) { lentos = muy = vistos = 0; return; } vistos += t.elapsedMS; if (t.elapsedMS > 25 || salto) lentos += t.elapsedMS; if (t.elapsedMS > 50 || salto) muy += t.elapsedMS;
-  if (vistos > 2000) { const r = app.renderer.resolution, piso = muy > vistos * 0.6 ? 0.7 : 1; if (lentos > vistos * 0.75 && r > piso) nitidez(Math.max(piso, r - 0.35)); lentos = muy = vistos = 0; } });
+  if (vistos > 2000) { const r = app.renderer.resolution, piso = muy > vistos * 0.6 ? 0.7 : 1; if (piso < 1) document.body.classList.add('lento'); if (lentos > vistos * 0.75 && r > piso) nitidez(Math.max(piso, r - 0.35)); lentos = muy = vistos = 0; } });
 // La tarjeta gráfica puede ir más despacio que el juego: sin freno, los cuadros se amontonan y el teléfono deja de responder.
 // Con dos cuadros sin terminar se salta el dibujo (el juego sigue corriendo) hasta que se desocupe.
 { const gl = app.renderer.gl, dibuja = app.renderer.render.bind(app.renderer), cola = [];

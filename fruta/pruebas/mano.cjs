@@ -8,6 +8,8 @@ const [, , URL_, PORT, DIR, MOV, IDIOMA] = process.argv; fs.mkdirSync(DIR, { rec
   let [W, H] = (MOV || '384x760').split('x').map(Number), n = 0; const av = [], dedos = new Map();
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const c = await b.newContext({ viewport: { width: W, height: H }, locale: IDIOMA || 'es-GT', timezoneId: 'America/Guatemala', hasTouch: true });
+  // ESTADO: archivo con una partida guardada, para quien empieza más adelante.
+  if (process.env.ESTADO) await c.addInitScript((d) => { if (!sessionStorage.puesta) { sessionStorage.puesta = 1; localStorage.fruta1 = d; } }, fs.readFileSync(process.env.ESTADO, 'utf8'));
   const p = await c.newPage(), junta = await c.newPage(), cdp = await c.newCDPSession(p); await p.bringToFront();
   p.on('pageerror', (e) => av.push('error: ' + String(e).slice(0, 200))); p.on('dialog', async (d) => { av.push('dialog: ' + d.message()); await d.accept(); });
   const listo = async () => { await p.waitForSelector('body[data-listo]', { timeout: 60000 }); await p.evaluate(() => { app.ticker.stop(); window.reloj = performance.now(); }); await avanza(0.6); };
