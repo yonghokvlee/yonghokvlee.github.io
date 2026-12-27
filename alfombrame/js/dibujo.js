@@ -122,10 +122,10 @@ const Dibujo = (() => {
   function azar(s) { return () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 | 0) >>> 0) / 4294967296; }
 
   /* k-medias sobre los puntos elegidos */
-  function agrupar(P, cuales, k) {
+  function agrupar(P, cuales, k, color = 2.2) {
     const r = azar(7), C = [], paso = Math.max(1, cuales.length / 9000 | 0), M = [];
     for (let i = 0; i < cuales.length; i += paso) M.push(cuales[i]);
-    const d2 = (i, c) => 1.5 * (P[0][i] - c[0]) ** 2 + 2.2 * ((P[1][i] - c[1]) ** 2 + (P[2][i] - c[2]) ** 2);
+    const d2 = (i, c) => 1.5 * (P[0][i] - c[0]) ** 2 + color * ((P[1][i] - c[1]) ** 2 + (P[2][i] - c[2]) ** 2);
     const D = new Float32Array(M.length).fill(1e9);
     let i = M[r() * M.length | 0];
     for (let q = 0; q < k; q++) {
@@ -163,23 +163,25 @@ const Dibujo = (() => {
 
   /* Lo caro: se hace una vez por encuadre. */
   function leer(foto, c, fondoLiso, gente) {
-    const an = 328, al = 410, n = an * al, t = lienzo(an, al), g = t.getContext('2d', { willReadFrequently: true });
+    const an = 492, al = 615, n = an * al, t = lienzo(an, al), g = t.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, an, al);
     g.drawImage(foto, c.x, c.y, c.an, c.al, 0, 0, an, al);
     const d = g.getImageData(0, 0, an, al).data, P = [0, 1, 2].map(() => new Float32Array(n));
     for (let i = 0; i < n; i++) { const v = lab(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); P[0][i] = v[0]; P[1][i] = v[1]; P[2][i] = v[2]; }
 
-    const m = mascara(foto, c), M = new Float32Array(n);
+    /* el recorte se busca sólo en la parte que sí tiene foto */
+    const qx = Math.max(0, c.x), qy = Math.max(0, c.y), q = { x: qx, y: qy, an: Math.min(foto.width, c.x + c.an) - qx, al: Math.min(foto.height, c.y + c.al) - qy };
+    const m = mascara(foto, q), M = new Float32Array(n);
     let hay = 0, duda = 0;
     for (let y = 0; y < al; y++) for (let x = 0; x < an; x++) {
-      const fx = x / (an - 1) * 255, fy = y / (al - 1) * 255, a = fx | 0, b = fy | 0, a1 = Math.min(255, a + 1), b1 = Math.min(255, b + 1), u = fx - a, v = fy - b;
+      const fx = (c.x + x / (an - 1) * c.an - q.x) / q.an * 255, fy = (c.y + y / (al - 1) * c.al - q.y) / q.al * 255; if (fx < 0 || fy < 0 || fx > 255 || fy > 255) continue; const a = fx | 0, b = fy | 0, a1 = Math.min(255, a + 1), b1 = Math.min(255, b + 1), u = fx - a, v = fy - b;
       const w = (m[b * 256 + a] * (1 - u) + m[b * 256 + a1] * u) * (1 - v) + (m[b1 * 256 + a] * (1 - u) + m[b1 * 256 + a1] * u) * v;
       M[y * an + x] = w; if (w > 0.5) hay++; if (w > 0.12 && w < 0.88) duda++;
     }
     /* si el recorte no está claro, mejor usar la foto entera */
     const claro = gente === undefined ? hay > 0.1 * n && duda < 0.42 * hay : gente;
     const persona = fondoLiso === undefined ? claro : fondoLiso && hay > 0.02 * n;
-    const Ms = persona ? alisar(M, P[0], an, al, 5, 0.002) : null;
+    const Ms = persona ? alisar(M, P[0], an, al, 8, 0.002) : null;
     if (persona) sinPedazos(Ms, an, al);
 
     /* si el marco es más grande que la foto, alrededor va el color de fondo */
@@ -188,12 +190,12 @@ const Dibujo = (() => {
     const es = i => { const x = i % an, y = i / an | 0; return x >= x0 && x < x1 && y >= y0 && y < y1 && (!persona || Ms[i] > 0.5); };
 
     const G = P[0].slice();
-    let L = alisar(P[0], G, an, al, 3, 0.0012);
-    P[1] = alisar(P[1], G, an, al, 5, 0.0012); P[2] = alisar(P[2], G, an, al, 5, 0.0012);
+    let L = alisar(P[0], G, an, al, 4, 0.0012);
+    P[1] = alisar(P[1], G, an, al, 7, 0.0012); P[2] = alisar(P[2], G, an, al, 7, 0.0012);
     /* resalta ojos, boca y nariz: luz menos la luz de alrededor */
-    const cerca = caja(caja(L, an, al, 16), an, al, 16);
+    const cerca = caja(caja(L, an, al, 24), an, al, 24);
     const dif = new Float32Array(n); for (let i = 0; i < n; i++) dif[i] = Math.abs(L[i] - cerca[i]);
-    const fuerza = caja(dif, an, al, 20);
+    const fuerza = caja(dif, an, al, 30);
     for (let i = 0; i < n; i++) {
       /* las caras oscuras traen los rasgos muy juntos: ahí se separan más y se aclara un poco */
       const osc = Math.min(1, Math.max(0, (0.5 - cerca[i]) / 0.2));
@@ -214,7 +216,7 @@ const Dibujo = (() => {
     }
     /* sin personas, los colores vivos pesan más: el pico de un tucán o las manchas de un gato son pocas y son lo que se reconoce */
     const vivos = claro ? [] : dentro.filter(i => Math.hypot(P[1][i], P[2][i]) > 0.075);
-    const { C, d2 } = agrupar(P, vivos.length < n * 0.3 ? dentro.concat(arriba, arriba, vivos, vivos, vivos) : dentro.concat(arriba, arriba), k);
+    const { C, d2 } = agrupar(P, vivos.length < n * 0.3 ? dentro.concat(arriba, arriba, vivos, vivos, vivos) : dentro.concat(arriba, arriba), k, claro ? 2.2 : 4);
     const clase = new Uint8Array(n);
     for (const i of dentro) { let b = 0, q2 = 1e9; for (let q = 0; q < k; q++) { const v = d2(i, C[q]); if (v < q2) { q2 = v; b = q; } } clase[i] = b; }
     if (fondo) for (const i of fuera) clase[i] = 255;

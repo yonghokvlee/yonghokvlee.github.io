@@ -2326,10 +2326,10 @@ const Dibujo = (() => {
   function azar(s) { return () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 | 0) >>> 0) / 4294967296; }
 
   /* k-medias sobre los puntos elegidos */
-  function agrupar(P, cuales, k) {
+  function agrupar(P, cuales, k, color = 2.2) {
     const r = azar(7), C = [], paso = Math.max(1, cuales.length / 9000 | 0), M = [];
     for (let i = 0; i < cuales.length; i += paso) M.push(cuales[i]);
-    const d2 = (i, c) => 1.5 * (P[0][i] - c[0]) ** 2 + 2.2 * ((P[1][i] - c[1]) ** 2 + (P[2][i] - c[2]) ** 2);
+    const d2 = (i, c) => 1.5 * (P[0][i] - c[0]) ** 2 + color * ((P[1][i] - c[1]) ** 2 + (P[2][i] - c[2]) ** 2);
     const D = new Float32Array(M.length).fill(1e9);
     let i = M[r() * M.length | 0];
     for (let q = 0; q < k; q++) {
@@ -2367,23 +2367,25 @@ const Dibujo = (() => {
 
   /* Lo caro: se hace una vez por encuadre. */
   function leer(foto, c, fondoLiso, gente) {
-    const an = 328, al = 410, n = an * al, t = lienzo(an, al), g = t.getContext('2d', { willReadFrequently: true });
+    const an = 492, al = 615, n = an * al, t = lienzo(an, al), g = t.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, an, al);
     g.drawImage(foto, c.x, c.y, c.an, c.al, 0, 0, an, al);
     const d = g.getImageData(0, 0, an, al).data, P = [0, 1, 2].map(() => new Float32Array(n));
     for (let i = 0; i < n; i++) { const v = lab(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); P[0][i] = v[0]; P[1][i] = v[1]; P[2][i] = v[2]; }
 
-    const m = mascara(foto, c), M = new Float32Array(n);
+    /* el recorte se busca sólo en la parte que sí tiene foto */
+    const qx = Math.max(0, c.x), qy = Math.max(0, c.y), q = { x: qx, y: qy, an: Math.min(foto.width, c.x + c.an) - qx, al: Math.min(foto.height, c.y + c.al) - qy };
+    const m = mascara(foto, q), M = new Float32Array(n);
     let hay = 0, duda = 0;
     for (let y = 0; y < al; y++) for (let x = 0; x < an; x++) {
-      const fx = x / (an - 1) * 255, fy = y / (al - 1) * 255, a = fx | 0, b = fy | 0, a1 = Math.min(255, a + 1), b1 = Math.min(255, b + 1), u = fx - a, v = fy - b;
+      const fx = (c.x + x / (an - 1) * c.an - q.x) / q.an * 255, fy = (c.y + y / (al - 1) * c.al - q.y) / q.al * 255; if (fx < 0 || fy < 0 || fx > 255 || fy > 255) continue; const a = fx | 0, b = fy | 0, a1 = Math.min(255, a + 1), b1 = Math.min(255, b + 1), u = fx - a, v = fy - b;
       const w = (m[b * 256 + a] * (1 - u) + m[b * 256 + a1] * u) * (1 - v) + (m[b1 * 256 + a] * (1 - u) + m[b1 * 256 + a1] * u) * v;
       M[y * an + x] = w; if (w > 0.5) hay++; if (w > 0.12 && w < 0.88) duda++;
     }
     /* si el recorte no está claro, mejor usar la foto entera */
     const claro = gente === undefined ? hay > 0.1 * n && duda < 0.42 * hay : gente;
     const persona = fondoLiso === undefined ? claro : fondoLiso && hay > 0.02 * n;
-    const Ms = persona ? alisar(M, P[0], an, al, 5, 0.002) : null;
+    const Ms = persona ? alisar(M, P[0], an, al, 8, 0.002) : null;
     if (persona) sinPedazos(Ms, an, al);
 
     /* si el marco es más grande que la foto, alrededor va el color de fondo */
@@ -2392,12 +2394,12 @@ const Dibujo = (() => {
     const es = i => { const x = i % an, y = i / an | 0; return x >= x0 && x < x1 && y >= y0 && y < y1 && (!persona || Ms[i] > 0.5); };
 
     const G = P[0].slice();
-    let L = alisar(P[0], G, an, al, 3, 0.0012);
-    P[1] = alisar(P[1], G, an, al, 5, 0.0012); P[2] = alisar(P[2], G, an, al, 5, 0.0012);
+    let L = alisar(P[0], G, an, al, 4, 0.0012);
+    P[1] = alisar(P[1], G, an, al, 7, 0.0012); P[2] = alisar(P[2], G, an, al, 7, 0.0012);
     /* resalta ojos, boca y nariz: luz menos la luz de alrededor */
-    const cerca = caja(caja(L, an, al, 16), an, al, 16);
+    const cerca = caja(caja(L, an, al, 24), an, al, 24);
     const dif = new Float32Array(n); for (let i = 0; i < n; i++) dif[i] = Math.abs(L[i] - cerca[i]);
-    const fuerza = caja(dif, an, al, 20);
+    const fuerza = caja(dif, an, al, 30);
     for (let i = 0; i < n; i++) {
       /* las caras oscuras traen los rasgos muy juntos: ahí se separan más y se aclara un poco */
       const osc = Math.min(1, Math.max(0, (0.5 - cerca[i]) / 0.2));
@@ -2418,7 +2420,7 @@ const Dibujo = (() => {
     }
     /* sin personas, los colores vivos pesan más: el pico de un tucán o las manchas de un gato son pocas y son lo que se reconoce */
     const vivos = claro ? [] : dentro.filter(i => Math.hypot(P[1][i], P[2][i]) > 0.075);
-    const { C, d2 } = agrupar(P, vivos.length < n * 0.3 ? dentro.concat(arriba, arriba, vivos, vivos, vivos) : dentro.concat(arriba, arriba), k);
+    const { C, d2 } = agrupar(P, vivos.length < n * 0.3 ? dentro.concat(arriba, arriba, vivos, vivos, vivos) : dentro.concat(arriba, arriba), k, claro ? 2.2 : 4);
     const clase = new Uint8Array(n);
     for (const i of dentro) { let b = 0, q2 = 1e9; for (let q = 0; q < k; q++) { const v = d2(i, C[q]); if (v < q2) { q2 = v; b = q; } } clase[i] = b; }
     if (fondo) for (const i of fuera) clase[i] = 255;
@@ -3096,14 +3098,15 @@ const Video = (() => {
     const d = Math.min(devicePixelRatio || 1, 2) * calidad, a = Math.min(720, Math.round(W * d)) & ~1;
     if (c.width !== a) { c.width = a; c.height = Math.round(a * 16 / 9) & ~1; }
   }
-  let calidad = 1, lentos = 0, dtProm = 16;
+  let quieta = 0, calidad = 1, lentos = 0, dtProm = 16;
   function cuadro(ahora) {
     requestAnimationFrame(cuadro);
     const dt = Math.min(100, ahora - antes); antes = ahora; if (!corriendo || est.haciendo || document.hidden) return;
     dtProm += (dt - dtProm) * 0.05;
     /* teléfono lento: menos puntos en la vista previa, el video sale igual */
     if (dtProm > 34 && calidad > 0.5 && ++lentos > 25) { calidad *= 0.8; lentos = 0; dtProm = 20; medida(); }
-    reloj = (reloj + dt / 1000) % Calle.DURA;
+    /* recién cambiado algo, la alfombra terminada se queda quieta un rato antes de que la barran */
+    if (!(ahora < quieta && reloj > 12)) reloj = (reloj + dt / 1000) % Calle.DURA;
     calle.pinta(reloj, est.ejemplo);
   }
   function irA(t) { reloj = t; sonar(); }
@@ -3135,10 +3138,10 @@ const Video = (() => {
     await document.fonts.load('40px "Saira Stencil One"', 'A'); if (/[^\x00-\xff]/.test(est.texto)) await document.fonts.load('40px "Black Han Sans"', est.texto);
     const p = Dibujo.plano(est.lect, { combo: est.combo, texto: est.texto }); est.auto = p.combo; calle.poner(p, polaroid());
     est.vale = false; if (!est.haciendo) $('textoHacer').textContent = T('hacer');
-    const conFondo = est.lect.fondo, [c0, orilla] = Dibujo.COMBOS[p.combo], fondo = conFondo ? c0 : orilla, claro = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11 > 150; };
-    const b = claro(fondo) ? (claro(orilla) ? fondo : orilla) : fondo;
+    const [fondo, orilla] = Dibujo.COMBOS[p.combo], claro = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11 > 150; };
+    const b = claro(orilla) ? (claro(fondo) ? orilla : fondo) : orilla;
     document.documentElement.style.setProperty('--tinte', b); document.documentElement.style.setProperty('--sobre', claro(b) ? '#1B1C1F' : '#fff');
-    document.querySelectorAll('#colores button').forEach(e => { e.setAttribute('aria-pressed', e.dataset.c === p.combo); const c = Dibujo.COMBOS[e.dataset.c]; /* el círculo muestra sólo lo que se va a ver: sin fondo liso, el color de fondo no aparece */ e.firstChild.style.background = conFondo ? `radial-gradient(circle,${c[2]} 0 20%,${c[0]} 21% 58%,${c[1]} 59%)` : `radial-gradient(circle,${c[2]} 0 26%,${c[1]} 27%)`; }); recordar();
+    document.querySelectorAll('#colores button').forEach(e => { e.setAttribute('aria-pressed', e.dataset.c === p.combo); }); recordar();
   }
   const leyendo = v => { $('espera').hidden = !v; app.classList.toggle('leyendo', v); };
   const respira = () => new Promise(s => requestAnimationFrame(() => setTimeout(s, 20)));
@@ -3160,8 +3163,8 @@ const Video = (() => {
   $('archivo').onchange = e => { const f = e.target.files[0]; if (f) abrir(f); };
 
   /* al cambiar algo, se muestra la alfombra ya terminada */
-  const ver = () => { if (reloj < 10.2 || reloj > 12) irA(10.9); };
-  $('colores').replaceChildren(...Object.entries(Dibujo.COMBOS).map(([n, c]) => { const b = document.createElement('button'), i = document.createElement('i'); b.dataset.c = n; b.setAttribute('aria-label', n); b.append(i); b.onclick = async () => { est.combo = est.elegido = n; await tender(); ver(); }; return b; }));
+  const ver = () => { quieta = performance.now() + 6000; if (reloj < 10.2 || reloj > 12) irA(10.9); };
+  $('colores').replaceChildren(...Object.entries(Dibujo.COMBOS).map(([n, c]) => { const b = document.createElement('button'), i = document.createElement('i'); b.dataset.c = n; b.setAttribute('aria-label', n);  /* el color grande es el de la orilla y el nombre, que siempre se ve; el de adentro, el del fondo */ i.style.background = `radial-gradient(circle,${c[2]} 0 16%,${c[0]} 17% 38%,${c[1]} 39%)`; b.append(i); b.onclick = async () => { est.combo = est.elegido = n; await tender(); ver(); }; return b; }));
   function contar() { const n = $('nombre').value.length; $('cuenta').hidden = n < 40; $('cuenta').textContent = n + '/60'; $('cuenta').classList.toggle('lleno', n >= 60); }
   let espera; function cambiaTexto() { contar(); clearTimeout(espera); espera = setTimeout(async () => { const t = $('nombre').value.trim(); if (t === est.texto) return; est.texto = t; est.combo = est.auto; await tender(); ver(); }, 220); }
   $('nombre').oninput = cambiaTexto; $('nombre').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
@@ -3182,15 +3185,17 @@ const Video = (() => {
   const dentroDe = (v, marco, total) => (marco > total ? (total - marco) / 2 : Math.min(total - marco, Math.max(0, v)));
   function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = dentroDe(k.x, k.an, est.foto.width); k.y = dentroDe(k.y, k.al, est.foto.height); }
   function pintaMarco() { fija(); rg.fillStyle = Dibujo.COMBOS[est.auto][0]; rg.fillRect(0, 0, 640, 800); rg.drawImage(est.foto, k.x, k.y, k.an, k.al, 0, 0, 640, 800); $('zoom').value = 1 - Math.log(k.al / minAl()) / Math.log(maxAl() / minAl()); clearTimeout(pausa); pausa = setTimeout(previa, 450); }
-  function acerca(al, cx = 0.5, cy = 0.5) { const px = k.x + k.an * cx, py = k.y + k.al * cy; k.al = al; k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = px - k.an * cx; k.y = py - k.al * cy; pintaMarco(); }
-  $('encuadrar').onclick = () => { k = { ...est.corte }; $('liso').checked = est.lect.persona; $('llaveFondo').style.visibility = est.gente ? '' : 'hidden'; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
+  /* el centro elegido se recuerda: alejar y volver a acercar regresa al mismo lugar */
+  let centro = null; const centrar = () => { centro = [k.x + k.an / 2, k.y + k.al / 2]; };
+  function acerca(al) { k.al = Math.min(maxAl(), Math.max(minAl(), al)); k.an = k.al * 0.8; k.x = centro[0] - k.an / 2; k.y = centro[1] - k.al / 2; pintaMarco(); }
+  $('encuadrar').onclick = () => { k = { ...est.corte }; centrar(); $('liso').checked = est.lect.persona; $('llaveFondo').style.visibility = est.gente ? '' : 'hidden'; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
   $('zoom').oninput = e => acerca(minAl() * (maxAl() / minAl()) ** (1 - e.target.value));
   const dedos = new Map();
   $('marco').onpointerdown = e => { dedos.set(e.pointerId, e); $('marco').setPointerCapture(e.pointerId); };
   $('marco').onpointerup = $('marco').onpointercancel = e => { dedos.delete(e.pointerId); clearTimeout(pausa); pausa = setTimeout(previa, 250); };
   $('marco').onpointermove = e => {
     const a = dedos.get(e.pointerId); if (!a) return; const esc = k.an / R.clientWidth;
-    if (dedos.size === 1) { k.x -= (e.clientX - a.clientX) * esc; k.y -= (e.clientY - a.clientY) * esc; pintaMarco(); } else {
+    if (dedos.size === 1) { k.x -= (e.clientX - a.clientX) * esc; k.y -= (e.clientY - a.clientY) * esc; pintaMarco(); centrar(); } else {
       const b = [...dedos.values()].find(d => d.pointerId !== e.pointerId), d0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), d1 = Math.hypot(e.clientX - b.clientX, e.clientY - b.clientY); if (d1 > 8) acerca(k.al * d0 / d1);
     }
     dedos.set(e.pointerId, e);

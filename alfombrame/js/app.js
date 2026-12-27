@@ -56,14 +56,15 @@
     const d = Math.min(devicePixelRatio || 1, 2) * calidad, a = Math.min(720, Math.round(W * d)) & ~1;
     if (c.width !== a) { c.width = a; c.height = Math.round(a * 16 / 9) & ~1; }
   }
-  let calidad = 1, lentos = 0, dtProm = 16;
+  let quieta = 0, calidad = 1, lentos = 0, dtProm = 16;
   function cuadro(ahora) {
     requestAnimationFrame(cuadro);
     const dt = Math.min(100, ahora - antes); antes = ahora; if (!corriendo || est.haciendo || document.hidden) return;
     dtProm += (dt - dtProm) * 0.05;
     /* teléfono lento: menos puntos en la vista previa, el video sale igual */
     if (dtProm > 34 && calidad > 0.5 && ++lentos > 25) { calidad *= 0.8; lentos = 0; dtProm = 20; medida(); }
-    reloj = (reloj + dt / 1000) % Calle.DURA;
+    /* recién cambiado algo, la alfombra terminada se queda quieta un rato antes de que la barran */
+    if (!(ahora < quieta && reloj > 12)) reloj = (reloj + dt / 1000) % Calle.DURA;
     calle.pinta(reloj, est.ejemplo);
   }
   function irA(t) { reloj = t; sonar(); }
@@ -95,10 +96,10 @@
     await document.fonts.load('40px "Saira Stencil One"', 'A'); if (/[^\x00-\xff]/.test(est.texto)) await document.fonts.load('40px "Black Han Sans"', est.texto);
     const p = Dibujo.plano(est.lect, { combo: est.combo, texto: est.texto }); est.auto = p.combo; calle.poner(p, polaroid());
     est.vale = false; if (!est.haciendo) $('textoHacer').textContent = T('hacer');
-    const conFondo = est.lect.fondo, [c0, orilla] = Dibujo.COMBOS[p.combo], fondo = conFondo ? c0 : orilla, claro = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11 > 150; };
-    const b = claro(fondo) ? (claro(orilla) ? fondo : orilla) : fondo;
+    const [fondo, orilla] = Dibujo.COMBOS[p.combo], claro = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11 > 150; };
+    const b = claro(orilla) ? (claro(fondo) ? orilla : fondo) : orilla;
     document.documentElement.style.setProperty('--tinte', b); document.documentElement.style.setProperty('--sobre', claro(b) ? '#1B1C1F' : '#fff');
-    document.querySelectorAll('#colores button').forEach(e => { e.setAttribute('aria-pressed', e.dataset.c === p.combo); const c = Dibujo.COMBOS[e.dataset.c]; /* el círculo muestra sólo lo que se va a ver: sin fondo liso, el color de fondo no aparece */ e.firstChild.style.background = conFondo ? `radial-gradient(circle,${c[2]} 0 20%,${c[0]} 21% 58%,${c[1]} 59%)` : `radial-gradient(circle,${c[2]} 0 26%,${c[1]} 27%)`; }); recordar();
+    document.querySelectorAll('#colores button').forEach(e => { e.setAttribute('aria-pressed', e.dataset.c === p.combo); }); recordar();
   }
   const leyendo = v => { $('espera').hidden = !v; app.classList.toggle('leyendo', v); };
   const respira = () => new Promise(s => requestAnimationFrame(() => setTimeout(s, 20)));
@@ -120,8 +121,8 @@
   $('archivo').onchange = e => { const f = e.target.files[0]; if (f) abrir(f); };
 
   /* al cambiar algo, se muestra la alfombra ya terminada */
-  const ver = () => { if (reloj < 10.2 || reloj > 12) irA(10.9); };
-  $('colores').replaceChildren(...Object.entries(Dibujo.COMBOS).map(([n, c]) => { const b = document.createElement('button'), i = document.createElement('i'); b.dataset.c = n; b.setAttribute('aria-label', n); b.append(i); b.onclick = async () => { est.combo = est.elegido = n; await tender(); ver(); }; return b; }));
+  const ver = () => { quieta = performance.now() + 6000; if (reloj < 10.2 || reloj > 12) irA(10.9); };
+  $('colores').replaceChildren(...Object.entries(Dibujo.COMBOS).map(([n, c]) => { const b = document.createElement('button'), i = document.createElement('i'); b.dataset.c = n; b.setAttribute('aria-label', n);  /* el color grande es el de la orilla y el nombre, que siempre se ve; el de adentro, el del fondo */ i.style.background = `radial-gradient(circle,${c[2]} 0 16%,${c[0]} 17% 38%,${c[1]} 39%)`; b.append(i); b.onclick = async () => { est.combo = est.elegido = n; await tender(); ver(); }; return b; }));
   function contar() { const n = $('nombre').value.length; $('cuenta').hidden = n < 40; $('cuenta').textContent = n + '/60'; $('cuenta').classList.toggle('lleno', n >= 60); }
   let espera; function cambiaTexto() { contar(); clearTimeout(espera); espera = setTimeout(async () => { const t = $('nombre').value.trim(); if (t === est.texto) return; est.texto = t; est.combo = est.auto; await tender(); ver(); }, 220); }
   $('nombre').oninput = cambiaTexto; $('nombre').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
@@ -142,15 +143,17 @@
   const dentroDe = (v, marco, total) => (marco > total ? (total - marco) / 2 : Math.min(total - marco, Math.max(0, v)));
   function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = dentroDe(k.x, k.an, est.foto.width); k.y = dentroDe(k.y, k.al, est.foto.height); }
   function pintaMarco() { fija(); rg.fillStyle = Dibujo.COMBOS[est.auto][0]; rg.fillRect(0, 0, 640, 800); rg.drawImage(est.foto, k.x, k.y, k.an, k.al, 0, 0, 640, 800); $('zoom').value = 1 - Math.log(k.al / minAl()) / Math.log(maxAl() / minAl()); clearTimeout(pausa); pausa = setTimeout(previa, 450); }
-  function acerca(al, cx = 0.5, cy = 0.5) { const px = k.x + k.an * cx, py = k.y + k.al * cy; k.al = al; k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = px - k.an * cx; k.y = py - k.al * cy; pintaMarco(); }
-  $('encuadrar').onclick = () => { k = { ...est.corte }; $('liso').checked = est.lect.persona; $('llaveFondo').style.visibility = est.gente ? '' : 'hidden'; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
+  /* el centro elegido se recuerda: alejar y volver a acercar regresa al mismo lugar */
+  let centro = null; const centrar = () => { centro = [k.x + k.an / 2, k.y + k.al / 2]; };
+  function acerca(al) { k.al = Math.min(maxAl(), Math.max(minAl(), al)); k.an = k.al * 0.8; k.x = centro[0] - k.an / 2; k.y = centro[1] - k.al / 2; pintaMarco(); }
+  $('encuadrar').onclick = () => { k = { ...est.corte }; centrar(); $('liso').checked = est.lect.persona; $('llaveFondo').style.visibility = est.gente ? '' : 'hidden'; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
   $('zoom').oninput = e => acerca(minAl() * (maxAl() / minAl()) ** (1 - e.target.value));
   const dedos = new Map();
   $('marco').onpointerdown = e => { dedos.set(e.pointerId, e); $('marco').setPointerCapture(e.pointerId); };
   $('marco').onpointerup = $('marco').onpointercancel = e => { dedos.delete(e.pointerId); clearTimeout(pausa); pausa = setTimeout(previa, 250); };
   $('marco').onpointermove = e => {
     const a = dedos.get(e.pointerId); if (!a) return; const esc = k.an / R.clientWidth;
-    if (dedos.size === 1) { k.x -= (e.clientX - a.clientX) * esc; k.y -= (e.clientY - a.clientY) * esc; pintaMarco(); } else {
+    if (dedos.size === 1) { k.x -= (e.clientX - a.clientX) * esc; k.y -= (e.clientY - a.clientY) * esc; pintaMarco(); centrar(); } else {
       const b = [...dedos.values()].find(d => d.pointerId !== e.pointerId), d0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), d1 = Math.hypot(e.clientX - b.clientX, e.clientY - b.clientY); if (d1 > 8) acerca(k.al * d0 / d1);
     }
     dedos.set(e.pointerId, e);
