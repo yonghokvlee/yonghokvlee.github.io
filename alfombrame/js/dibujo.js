@@ -81,7 +81,11 @@ const Dibujo = (() => {
     const W = foto.width, H = foto.height;
     if (cosa) {
       /* mascota o vehículo entero, con aire alrededor. Si es ancho, el marco puede pasarse de la foto: ahí va el fondo liso */
-      const b = cosa.caja, al = Math.max(b.an * 1.14 * 1.25, b.al * 1.14, H * 0.1), an = al * 0.8;
+      const b = cosa.caja, orillas = (b.x < W * 0.03) + (b.y < H * 0.03) + (b.x + b.an > W * 0.97) + (b.y + b.al > H * 0.97);
+      let al = Math.max(b.an * 1.14 * 1.25, b.al * 1.14, H * 0.1);
+      /* si la foto le cortó dos lados, mejor un retrato que llene el marco: así no se ven los cortes rectos */
+      if (orillas > 1) { al = Math.min(al, H, W * 1.25); const an = al * 0.8; return { an, al, x: Math.min(W - an, Math.max(0, b.x + b.an / 2 - an / 2)), y: Math.min(H - al, Math.max(0, b.y + b.al / 2 - al / 2)) }; }
+      const an = al * 0.8;
       /* si la foto lo cortó, el corte va contra la orilla de la alfombra */
       const poner = (d, largo, marco, total) => { const a = d < total * 0.03, z = d + largo > total * 0.97; return a && !z ? 0 : z && !a ? total - marco : d + largo / 2 - marco / 2; };
       return { an, al, x: poner(b.x, b.an, an, W), y: b.y + b.al > H * 0.97 ? H - al : poner(b.y, b.al, al, H) };
@@ -217,6 +221,8 @@ const Dibujo = (() => {
     const h = Float32Array.from(dentro, i => L[i]).sort(), lo = h[h.length * 0.02 | 0], hi = h[h.length * 0.985 | 0], e = Math.min(2.2, 0.74 / Math.max(0.05, hi - lo));
     const centro = (hi + lo) / 2, meta = 0.5 * centro + 0.5 * 0.6;
     for (let i = 0; i < n; i++) L[i] = Math.min(1, Math.max(0.05, meta + (L[i] - centro) * e));
+    /* al aclarar una foto oscura, el color sube igual que la luz: si no, lo rojo queda café */
+    const sube = Math.min(1.9, Math.max(1, 0.5 / Math.max(0.05, centro))); if (sube > 1) for (let i = 0; i < n; i++) { P[1][i] *= sube; P[2][i] *= sube; }
     P[0] = L;
     const k = fondo ? TONOS : TONOS + 1, arriba = [];
     /* la cara pesa más que la ropa */
@@ -224,9 +230,12 @@ const Dibujo = (() => {
       let y0 = al, y1 = 0; for (const i of dentro) { const y = i / an | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       const corte = (y0 + (y1 - y0) * 0.5 | 0) * an; for (const i of dentro) if (i < corte) arriba.push(i);
     }
-    /* sin personas, los colores vivos pesan más: el pico de un tucán o las manchas de un gato son pocas y son lo que se reconoce */
-    const vivos = claro ? [] : dentro.filter(i => Math.hypot(P[1][i], P[2][i]) > 0.075);
-    const { C, d2 } = agrupar(P, vivos.length < n * 0.3 ? dentro.concat(arriba, arriba, vivos, vivos, vivos) : dentro.concat(arriba, arriba), k, claro ? 2.2 : 4);
+    /* sin personas, los colores que se salen de lo común pesan más: las flores entre las hojas o las manchas de un gato son pocas y son lo que se reconoce */
+    let ma = 0, mb = 0; for (const i of dentro) { ma += P[1][i] / dentro.length; mb += P[2][i] / dentro.length; }
+    const raro = i => Math.hypot(P[1][i] - ma, P[2][i] - mb), rs = Float32Array.from(dentro.filter((_, j) => j % 7 === 0), raro).sort(), corteR = Math.max(0.05, rs[rs.length * 0.9 | 0] || 0);
+    let vivos = claro ? [] : dentro.filter(i => Math.hypot(P[1][i], P[2][i]) > 0.075); if (vivos.length > n * 0.3) vivos = [];
+    if (!claro) vivos = vivos.concat(dentro.filter(i => raro(i) > corteR));
+    const { C, d2 } = agrupar(P, dentro.concat(arriba, arriba, vivos, vivos, vivos), k, claro ? 2.2 : 4);
     const clase = new Uint8Array(n);
     for (const i of dentro) { let b = 0, q2 = 1e9; for (let q = 0; q < k; q++) { const v = d2(i, C[q]); if (v < q2) { q2 = v; b = q; } } clase[i] = b; }
     if (fondo) for (const i of fuera) clase[i] = 255;
@@ -266,8 +275,8 @@ const Dibujo = (() => {
   }
   function punto(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
 
-  function moldeOrilla(figura, centros, texto) {
-    figura.fillStyle = centros.fillStyle = '#fff';
+  function moldeOrilla(figura, centros, texto, tinta = '#fff') {
+    figura.fillStyle = tinta; centros.fillStyle = '#fff';
     const m = 36, lados = [];
     const nx = 9, ny = 15;
     for (let i = 0; i < nx; i++) { const x = m + (AN - 2 * m) * i / (nx - 1); lados.push([x, m, 0, i], [x, AL - m, 0, i]); }
@@ -340,11 +349,11 @@ const Dibujo = (() => {
     }
     let cen;
     const fig = bits(g => { cen = bits(h => moldeOrilla(g, h, texto)); });
-    const emoji = [];
+    /* la letra cambia con la tinta; el emoji trae sus colores: lo que sale igual con dos tintas es emoji */
+    const emoji = [], otra = texto && /[^\u0000-\u024f\u1100-\uffdc]|[\u2000-\u2bff\ufe0f]/.test(texto) ? bits(g => bits(h => moldeOrilla(g, h, texto, '#000'))) : null;
     for (let i = 0; i < idx.length; i++) {
       if (cen[i * 4 + 3] > 127) { idx[i] = 12; continue; } if (fig[i * 4 + 3] <= 127) continue;
-      idx[i] = 2; const R = fig[i * 4], V = fig[i * 4 + 1], A = fig[i * 4 + 2];
-      if (texto && Math.max(R, V, A) - Math.min(R, V, A) > 26 || Math.max(R, V, A) < 150) emoji.push(i);
+      idx[i] = 2; if (otra && Math.abs(fig[i * 4] - otra[i * 4]) + Math.abs(fig[i * 4 + 1] - otra[i * 4 + 1]) + Math.abs(fig[i * 4 + 2] - otra[i * 4 + 2]) < 90) emoji.push(i);
     }
     /* los emojis llevan sus propios colores (tres aserrines) y un borde del color de la letra para que se despeguen del fondo */
     const extra = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
