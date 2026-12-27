@@ -27,10 +27,10 @@ export const crea = (v, { nivel = 1, ayuda = 0, mano = 0, primera = false, ense�
     if (c.popo && d.chile > 0) { d.chile = .001; empuja(-.8 / v.m); d.pausa = .3; d.tJalon = M.max(d.tJalon, d.t + 2); ev("popo", c); return; }
     if (buena(c)) { d.comidas++; d.com++; d.racha++; empuja((d.chile > 0 ? .3 : 1 + (l.robo ? .3 : 0)) / v.m * (1 - mano * .36)); if (l.robo) d.robos++; ev("mia", { c, robo: l.robo }); if (d.primera && d.comidas >= 2 && d.riv.t > 50) d.riv.t = .6; }
     else muerde(c); };
-  const muerde = c => { const salva = c.bomba && d.dientes === 1; if (d.perdon > 0) d.perdon--; else if (!salva) d.dientes--; d.nMal++; d.racha = 0; empuja((salva ? -2.2 : -1.3) / v.m); // el último diente solo se pierde por comer mal
+  const muerde = c => { const salva = c.bomba && d.dientes === 1, libre = d.perdon > 0; if (libre) d.perdon--; else if (!salva) d.dientes--; d.nMal++; d.racha = 0; if (!libre) empuja((salva ? -2.2 : -1.3) / v.m); // el último diente solo se pierde por comer mal
      d.fallo = { c, g: d.orden, t: d.t }; d.pausa = .45; ev("mal", c); };
   const pega = q => { const c = q.c; // lo que aventaste llega a la boca del vecino
-    if (r0().asco > 0) return ev("esquiva", c); if (!c.bomba && buena(c)) { empuja(-.6 / v.m); d.riv.ja = .7; return ev("suya", c); }
+    if (r0().asco > 0) return ev("esquiva", c); if (!c.bomba && buena(c)) { empuja(-.6 / v.m); d.riv.ja = .7; ev("suya", c); return ev("regalo", c); }
     const punto = c.bomba || !!q.punto; d.riv.asco = punto ? 1.7 : 1.15; d.riv.obj = null; d.riv.t = M.max(d.riv.t, .5); d.nTiros++; if (enseña && d.riv.t > 50) { d.riv.t = 1.4; d.enseña = false; d.cosas = []; d.sale = 1; d.tOrden = 0; } empuja((punto ? 1.35 : .8) / v.m); ev("pum", { c, punto }); }, r0 = () => d.riv; d.nTiros = 0;
   const acaba = gana => { d.fase = gana ? "gana" : "pierde"; d.fin = 0; d.cosas = []; d.lenguas = []; d.tiros = []; d.chile = 0; d.riv.obj = null; ev(d.fase); };
   d.nivel = nivel; d.enseña = enseña; d.perdon = primera || ayuda > 0 ? 1 : 0; // un error gratis al empezar y después de perder

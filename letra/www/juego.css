@@ -57,3 +57,4 @@ h1, h2, h3, .g { font: 400 30px/1.08 Alfa, Jua; text-wrap: balance; }
 @keyframes seva { to { opacity: 0; visibility: hidden; } }
 /* el botón claro se separa del vecino aunque lleve ropa clara */
 .fila .g.c { box-shadow: 0 0 0 3px var(--t), 0 7px 0 #0004; }
+.dien b { font: 400 17px Alfa, Jua; color: #fff; background: var(--t); border-radius: 12px; padding: 4px 12px 5px; margin-left: 10px; align-self: center; }
