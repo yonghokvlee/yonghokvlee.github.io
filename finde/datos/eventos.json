@@ -4474,7 +4474,8 @@
         "en": "Inside the green palace",
         "ko": "초록 궁전 안으로"
       },
-      "extranjero": 40
+      "extranjero": 40,
+      "foto": "lugar-palacio"
     },
     {
       "id": "navi-kart-2026",
@@ -6986,7 +6987,8 @@
         "url": "https://livinginguatemala.com/es/actividades/kaminaljuyu/",
         "tipo": "prensa"
       },
-      "publicado": "2026-12-23"
+      "publicado": "2026-12-23",
+      "foto": "lugar-kaminal"
     },
     {
       "verificado": "2026-12-26",
@@ -7473,7 +7475,8 @@
         "ko": "과테말라인 Q5, 외국인 Q50."
       },
       "adulto": 5,
-      "extranjero": 50
+      "extranjero": 50,
+      "foto": "lugar-zaculeu"
     },
     {
       "verificado": "2026-12-27",
@@ -7629,26 +7632,25 @@
         10
       ],
       "fuente": {
-        "nombre": "Living in Guatemala",
-        "url": "https://livinginguatemala.com/activities/xocomil-xetulul-irtra-parks/",
-        "tipo": "prensa"
+        "nombre": "IRTRA",
+        "url": "https://irtra.org.gt/parques/?pid=54",
+        "tipo": "oficial"
       },
-      "publicado": "2026-12-23",
       "nota": {
-        "es": "El adulto sin carné del IRTRA paga Q100; niños de 1 m a 1.40 m, Q50; de menos de 1 m, gratis. Los juegos se pagan aparte. No encontramos cuánto cuestan.",
-        "en": "Adults without an IRTRA card pay Q100; children from 1 m to 1.40 m, Q50; under 1 m, free. Rides cost extra. We couldn’t find how much.",
-        "ko": "IRTRA 카드가 없는 어른은 Q100, 키 1m~1.4m 아이는 Q50, 1m 미만은 무료예요. 놀이기구는 따로 내요. 얼마인지는 찾지 못했어요."
+        "es": "El adulto sin carné del IRTRA paga Q100; niños de 1 m a 1.40 m, Q50; de menos de 1 m, gratis. Los juegos se pagan aparte: Q60 el brazalete de un día o el pasaporte de 12 juegos, que se puede compartir.",
+        "en": "Adults without an IRTRA card pay Q100; children from 1 m to 1.40 m, Q50; under 1 m, free. Rides cost extra: Q60 for a one-day wristband, or Q60 for a 12-ride pass you can share.",
+        "ko": "IRTRA 카드가 없는 어른은 Q100, 키 1m~1.4m 아이는 Q50, 1m 미만은 무료예요. 놀이기구는 따로 내요. 하루 이용 팔찌가 Q60이고, 나눠 쓸 수 있는 12회권도 Q60이에요."
       },
       "adulto": 100,
       "libreHasta": 3,
       "porAltura": true,
       "telefono": "+50278241300",
       "aparte": {
-        "es": "juegos",
-        "en": "rides",
-        "ko": "놀이기구"
+        "es": "juegos (Q60)",
+        "en": "rides (Q60)",
+        "ko": "놀이기구 (Q60)"
       },
-      "foto": "rueda"
+      "foto": "lugar-xetulul"
     },
     {
       "verificado": "2026-12-27",
@@ -7719,11 +7721,10 @@
         12
       ],
       "fuente": {
-        "nombre": "Living in Guatemala",
-        "url": "https://livinginguatemala.com/activities/xocomil-xetulul-irtra-parks/",
-        "tipo": "prensa"
+        "nombre": "IRTRA",
+        "url": "https://irtra.org.gt/parques/?pid=56",
+        "tipo": "oficial"
       },
-      "publicado": "2026-12-23",
       "nota": {
         "es": "El adulto sin carné del IRTRA paga Q100; niños de 1 m a 1.40 m, Q50; de menos de 1 m, gratis.",
         "en": "Adults without an IRTRA card pay Q100; children from 1 m to 1.40 m, Q50; under 1 m, free.",
@@ -7733,7 +7734,8 @@
       "libreHasta": 3,
       "porAltura": true,
       "telefono": "+50278241200",
-      "icono": "piscina"
+      "icono": "piscina",
+      "foto": "lugar-xocomil"
     },
     {
       "verificado": "2026-12-27",
@@ -8103,7 +8105,8 @@
         "en": "boat",
         "ko": "배"
       },
-      "icono": "animales"
+      "icono": "animales",
+      "foto": "lugar-petencito"
     },
     {
       "verificado": "2026-12-27",
@@ -8741,7 +8744,8 @@
           "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
         }
       },
-      "adulto": 25
+      "adulto": 25,
+      "foto": "lugar-castillo"
     },
     {
       "verificado": "2026-12-27",
@@ -9976,6 +9980,884 @@
       },
       "icono": "bloques",
       "enMall": true
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "ix-arte-1227",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Manualidades navideñas",
+        "en": "Christmas crafts",
+        "ko": "크리스마스 만들기"
+      },
+      "gancho": {
+        "es": "Taller en el Rincón del Arte",
+        "en": "A craft table inside the mall",
+        "ko": "쇼핑몰 안 만들기 자리"
+      },
+      "lugar": "Interplaza Xela, Rincón del Arte",
+      "zona": "La Esperanza, Quetzaltenango",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "11:00",
+          "a": "15:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        3,
+        10
+      ],
+      "fuente": {
+        "nombre": "Interplaza Xela",
+        "url": "https://interplazaxela.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/interplazaxela/",
+      "telefono": "+50278840400",
+      "compra": 50,
+      "icono": "arte",
+      "nota": {
+        "es": "Necesitás una factura de Q50 o más de cualquier tienda.",
+        "en": "You need a receipt of Q50 or more from any store.",
+        "ko": "어느 매장이든 Q50 이상 산 영수증이 필요해요."
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "ix-lunita-0102",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Fotos con Lany y Lunita",
+        "en": "Photos with Lany and Lunita",
+        "ko": "라니와 루니타랑 사진 찍기"
+      },
+      "gancho": {
+        "es": "Pasean por el mall y se toman fotos",
+        "en": "They walk the mall and pose for photos",
+        "ko": "쇼핑몰을 돌며 함께 사진을 찍어요"
+      },
+      "lugar": "Interplaza Xela, plazas y pasillos",
+      "zona": "La Esperanza, Quetzaltenango",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-01-02",
+          "de": "16:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        1,
+        8
+      ],
+      "fuente": {
+        "nombre": "Interplaza Xela",
+        "url": "https://interplazaxela.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/interplazaxela/",
+      "telefono": "+50278840400",
+      "puntual": true,
+      "icono": "globo"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "ix-payasitas-0103",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Payasitas en los pasillos",
+        "en": "Clowns around the mall",
+        "ko": "어릿광대 만나기"
+      },
+      "gancho": {
+        "es": "Dos payasitas juegan con la gente",
+        "en": "Two clowns play with visitors",
+        "ko": "어릿광대 두 명이 함께 놀아 줘요"
+      },
+      "lugar": "Interplaza Xela, plazas y pasillos",
+      "zona": "La Esperanza, Quetzaltenango",
+      "cuando": [
+        {
+          "desde": "2027-01-03",
+          "hasta": "2027-01-03",
+          "de": "16:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        2,
+        9
+      ],
+      "fuente": {
+        "nombre": "Interplaza Xela",
+        "url": "https://interplazaxela.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/interplazaxela/",
+      "telefono": "+50278840400",
+      "puntual": true,
+      "icono": "circo"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "ix-reyes-0106",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Visita de los Reyes Magos",
+        "en": "A visit from the Three Kings",
+        "ko": "동방박사가 와요"
+      },
+      "gancho": {
+        "es": "Saludos y fotos con los Reyes",
+        "en": "Say hi and take photos with the Kings",
+        "ko": "동방박사와 인사하고 사진 찍기"
+      },
+      "lugar": "Interplaza Xela, plazas y pasillos",
+      "zona": "La Esperanza, Quetzaltenango",
+      "cuando": [
+        {
+          "desde": "2027-01-06",
+          "hasta": "2027-01-06",
+          "de": "15:00",
+          "a": "18:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        1,
+        9
+      ],
+      "fuente": {
+        "nombre": "Interplaza Xela",
+        "url": "https://interplazaxela.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/interplazaxela/",
+      "telefono": "+50278840400"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "ix-arte-enero",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Taller de regreso a clases",
+        "en": "Back-to-school crafts",
+        "ko": "새 학기 만들기 교실"
+      },
+      "gancho": {
+        "es": "Con los materiales incluidos",
+        "en": "Materials included",
+        "ko": "재료가 모두 준비돼 있어요"
+      },
+      "lugar": "Interplaza Xela, Rincón del Arte",
+      "zona": "La Esperanza, Quetzaltenango",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-01-31",
+          "de": "11:00",
+          "a": "19:00",
+          "dias": [
+            0,
+            6
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        3,
+        10
+      ],
+      "fuente": {
+        "nombre": "Interplaza Xela",
+        "url": "https://interplazaxela.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/interplazaxela/",
+      "telefono": "+50278840400",
+      "icono": "arte",
+      "nota": {
+        "es": "Se entra con una factura de cualquier tienda del mall. Cada factura sirve para una participación.",
+        "en": "Bring any receipt from the mall. Each receipt covers one participant.",
+        "ko": "쇼핑몰 영수증이면 어떤 것이든 돼요. 영수증 한 장에 한 명이에요."
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "mj-arte-1227",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Taller en el Rincón del Arte",
+        "en": "Crafts at the Rincón del Arte",
+        "ko": "만들기 교실"
+      },
+      "gancho": {
+        "es": "Manualidades de fin de semana",
+        "en": "Weekend crafts",
+        "ko": "주말 만들기"
+      },
+      "lugar": "Metroplaza Jutiapa, Rincón del Arte",
+      "zona": "Jutiapa",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "10:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        3,
+        10
+      ],
+      "fuente": {
+        "nombre": "Metroplaza Jutiapa",
+        "url": "https://www.metroplazajutiapa.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/metroplaza.jutiapa/",
+      "telefono": "+50224132600",
+      "icono": "arte"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "mj-fotos-2026",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Set de fotos navideño",
+        "en": "Christmas photo set",
+        "ko": "크리스마스 포토존"
+      },
+      "gancho": {
+        "es": "Fotos con Santa de fondo",
+        "en": "Photos with Santa in the background",
+        "ko": "산타와 함께 찍는 사진"
+      },
+      "lugar": "Metroplaza Jutiapa, Plaza de Eventos",
+      "zona": "Jutiapa",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-28",
+          "de": "10:00",
+          "a": "20:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        0,
+        8
+      ],
+      "fuente": {
+        "nombre": "Metroplaza Jutiapa",
+        "url": "https://www.metroplazajutiapa.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/metroplaza.jutiapa/",
+      "telefono": "+50224132600"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "mj-belen-0103",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Teatro: Un viaje a Belén",
+        "en": "Play: A Trip to Bethlehem",
+        "ko": "연극 「베들레헴 가는 길」"
+      },
+      "gancho": {
+        "es": "Obra de teatro en el mall",
+        "en": "A play at the mall",
+        "ko": "쇼핑몰에서 보는 연극"
+      },
+      "lugar": "Metroplaza Jutiapa, Plaza de Eventos",
+      "zona": "Jutiapa",
+      "cuando": [
+        {
+          "desde": "2027-01-03",
+          "hasta": "2027-01-03"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        3,
+        10
+      ],
+      "fuente": {
+        "nombre": "Metroplaza Jutiapa",
+        "url": "https://www.metroplazajutiapa.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/metroplaza.jutiapa/",
+      "telefono": "+50224132600",
+      "dudoso": true,
+      "duda": {
+        "es": "El mall no publica la hora: llamá antes de ir",
+        "en": "The mall doesn’t list a time: call first",
+        "ko": "쇼핑몰이 시간을 알리지 않았어요. 먼저 전화해 보세요"
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "pa-arte-enero",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Taller de regreso a clases",
+        "en": "Back-to-school crafts",
+        "ko": "새 학기 만들기 교실"
+      },
+      "gancho": {
+        "es": "Manualidades junto a la juguetería",
+        "en": "Crafts next to the toy store",
+        "ko": "장난감 가게 옆 만들기 자리"
+      },
+      "lugar": "Plaza Américas, frente a Juguetón",
+      "zona": "Mazatenango",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-01-31"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        3,
+        10
+      ],
+      "fuente": {
+        "nombre": "Plaza Américas",
+        "url": "https://plazaamericas.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/plaza.americas/",
+      "telefono": "+50224132600",
+      "icono": "arte",
+      "dudoso": true,
+      "duda": {
+        "es": "El mall no publica días ni horas: llamá antes de ir",
+        "en": "The mall doesn’t list days or times: call first",
+        "ko": "요일과 시간 안내가 없어요. 먼저 전화해 보세요"
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "pa-reyes-0106",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Fotos con los Reyes Magos",
+        "en": "Photos with the Three Kings",
+        "ko": "동방박사와 사진 찍기"
+      },
+      "gancho": {
+        "es": "Para la foto de Reyes en familia",
+        "en": "A family photo for Three Kings’ Day",
+        "ko": "가족이 함께 찍는 동방박사 사진"
+      },
+      "lugar": "Plaza Américas",
+      "zona": "Mazatenango",
+      "cuando": [
+        {
+          "desde": "2027-01-06",
+          "hasta": "2027-01-06"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        0,
+        9
+      ],
+      "fuente": {
+        "nombre": "Plaza Américas",
+        "url": "https://plazaamericas.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/plaza.americas/",
+      "telefono": "+50224132600",
+      "dudoso": true,
+      "duda": {
+        "es": "El mall no publica la hora: llamá antes de ir",
+        "en": "The mall doesn’t list a time: call first",
+        "ko": "쇼핑몰이 시간을 알리지 않았어요. 먼저 전화해 보세요"
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "pa-ballet-1229",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Baby ballet",
+        "en": "Baby ballet",
+        "ko": "아기 발레"
+      },
+      "gancho": {
+        "es": "Clase para niños de 4 a 6 años",
+        "en": "A class for ages 4 to 6",
+        "ko": "4~6세 발레 수업"
+      },
+      "lugar": "Plaza Américas, frente a Cinépolis",
+      "zona": "Mazatenango",
+      "cuando": [
+        {
+          "desde": "2026-12-29",
+          "hasta": "2026-12-29",
+          "de": "15:00",
+          "a": "16:00"
+        }
+      ],
+      "precio": null,
+      "edad": [
+        4,
+        6
+      ],
+      "techo": null,
+      "ideal": [
+        4,
+        6
+      ],
+      "fuente": {
+        "nombre": "Plaza Américas",
+        "url": "https://plazaamericas.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/plaza.americas/",
+      "telefono": "+50224132600"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "ie-marimba-0103",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Marimba en vivo",
+        "en": "Live marimba",
+        "ko": "마림바 공연"
+      },
+      "gancho": {
+        "es": "Música para bailar con los peques",
+        "en": "Music the kids can dance to",
+        "ko": "아이와 함께 듣는 마림바"
+      },
+      "lugar": "Interplaza Escuintla, Foodhall",
+      "zona": "Escuintla",
+      "cuando": [
+        {
+          "desde": "2027-01-03",
+          "hasta": "2027-01-03",
+          "de": "16:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        1,
+        10
+      ],
+      "fuente": {
+        "nombre": "Interplaza Escuintla",
+        "url": "https://interplazaescuintla.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/interplaza_escuintla/",
+      "telefono": "+50224132600",
+      "icono": "musica",
+      "alerta": {
+        "hasta": "2027-01-21",
+        "texto": {
+          "es": "Hay estado de sitio en el departamento: puede haber retenes o calles cerradas",
+          "en": "A state of siege is in force in this department: expect checkpoints or closed roads",
+          "ko": "이 지역은 계엄 중이라 검문이나 도로 통제가 있을 수 있어요"
+        },
+        "para": [
+          "Escuintla",
+          "Santa Lucía Cotzumalguapa",
+          "Puerto San José"
+        ],
+        "fuente": {
+          "nombre": "Prensa Libre, 22/12/2026",
+          "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
+        }
+      },
+      "puntual": true
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "ie-marimba-0124",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Marimba en vivo",
+        "en": "Live marimba",
+        "ko": "마림바 공연"
+      },
+      "gancho": {
+        "es": "Música para bailar con los peques",
+        "en": "Music the kids can dance to",
+        "ko": "아이와 함께 듣는 마림바"
+      },
+      "lugar": "Interplaza Escuintla, Foodhall",
+      "zona": "Escuintla",
+      "cuando": [
+        {
+          "desde": "2027-01-24",
+          "hasta": "2027-01-24",
+          "de": "16:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        1,
+        10
+      ],
+      "fuente": {
+        "nombre": "Interplaza Escuintla",
+        "url": "https://interplazaescuintla.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/interplaza_escuintla/",
+      "telefono": "+50224132600",
+      "icono": "musica",
+      "alerta": {
+        "hasta": "2027-01-21",
+        "texto": {
+          "es": "Hay estado de sitio en el departamento: puede haber retenes o calles cerradas",
+          "en": "A state of siege is in force in this department: expect checkpoints or closed roads",
+          "ko": "이 지역은 계엄 중이라 검문이나 도로 통제가 있을 수 있어요"
+        },
+        "para": [
+          "Escuintla",
+          "Santa Lucía Cotzumalguapa",
+          "Puerto San José"
+        ],
+        "fuente": {
+          "nombre": "Prensa Libre, 22/12/2026",
+          "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
+        }
+      },
+      "puntual": true
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "mm-loteria-1227",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Tarde de lotería",
+        "en": "Lotería afternoon",
+        "ko": "로테리아 하는 오후"
+      },
+      "gancho": {
+        "es": "Lotería con premio junto al árbol",
+        "en": "Play lotería by the Christmas tree",
+        "ko": "트리 앞에서 하는 그림 빙고"
+      },
+      "lugar": "Metroplaza Mundo Maya, frente al árbol",
+      "zona": "Flores, Petén",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "15:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        4,
+        10
+      ],
+      "fuente": {
+        "nombre": "Metroplaza Mundo Maya",
+        "url": "https://metroplazamundomaya.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/metroplaza.mundomaya/",
+      "telefono": "+50224132600",
+      "puntual": true,
+      "icono": "juegos"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "mm-fotos-1227",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Set de fotos navideño",
+        "en": "Christmas photo set",
+        "ko": "크리스마스 포토존"
+      },
+      "gancho": {
+        "es": "Último día para la foto",
+        "en": "Last day for the photo",
+        "ko": "오늘까지 찍을 수 있어요"
+      },
+      "lugar": "Metroplaza Mundo Maya, segundo nivel",
+      "zona": "Flores, Petén",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "10:00",
+          "a": "20:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        0,
+        8
+      ],
+      "fuente": {
+        "nombre": "Metroplaza Mundo Maya",
+        "url": "https://metroplazamundomaya.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/metroplaza.mundomaya/",
+      "telefono": "+50224132600"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "m4-nieve-1227",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Taller de amigos de la nieve",
+        "en": "Snow friends craft table",
+        "ko": "눈사람 친구 만들기"
+      },
+      "gancho": {
+        "es": "También hacen colgantes navideños",
+        "en": "They make Christmas ornaments too",
+        "ko": "크리스마스 장식도 만들어요"
+      },
+      "lugar": "Metroplaza 4 Caminos, Rincón del Arte",
+      "zona": "San Cristóbal Totonicapán",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "11:00",
+          "a": "19:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": null,
+      "ideal": [
+        3,
+        10
+      ],
+      "fuente": {
+        "nombre": "Metroplaza 4 Caminos",
+        "url": "https://metroplaza4caminos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/metroplaza4caminos/",
+      "telefono": "+50224132600",
+      "icono": "arte"
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "xejuyup",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Xejuyup, del IRTRA",
+        "en": "Xejuyup adventure park",
+        "ko": "셰후유프 모험 공원"
+      },
+      "gancho": {
+        "es": "Senderos, pesca y juegos",
+        "en": "Trails, fishing and rides",
+        "ko": "숲길과 낚시, 놀이기구"
+      },
+      "lugar": "Xejuyup",
+      "zona": "San Martín Zapotitlán, Retalhuleu",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2027-01-03",
+          "de": "09:00",
+          "a": "17:00",
+          "duda": true,
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2027-01-07",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 50,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        4,
+        12
+      ],
+      "fuente": {
+        "nombre": "IRTRA",
+        "url": "https://irtra.org.gt/parques/?pid=93",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "El adulto sin carné del IRTRA paga Q100; niños de 1 m a 1.40 m, Q50; de menos de 1 m, gratis. Los juegos se pagan aparte: Q60.",
+        "en": "Adults without an IRTRA card pay Q100; children from 1 m to 1.40 m, Q50; under 1 m, free. Rides cost extra: Q60.",
+        "ko": "IRTRA 카드가 없는 어른은 Q100, 키 1m~1.4m 아이는 Q50, 1m 미만은 무료예요. 놀이기구는 Q60을 따로 내요."
+      },
+      "adulto": 100,
+      "libreHasta": 3,
+      "porAltura": true,
+      "telefono": "+50278241000",
+      "icono": "aire",
+      "aparte": {
+        "es": "juegos (Q60)",
+        "en": "rides (Q60)",
+        "ko": "놀이기구 (Q60)"
+      }
+    },
+    {
+      "verificado": "2026-12-27",
+      "peques": true,
+      "id": "xetulha",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Xetulhá, del IRTRA",
+        "en": "Xetulhá water park",
+        "ko": "셰툴라 워터파크"
+      },
+      "gancho": {
+        "es": "Piscinas; se entra por Xocomil",
+        "en": "Pools; you enter through Xocomil",
+        "ko": "수영장, 입구는 쇼코밀이에요"
+      },
+      "lugar": "Xetulhá, a la par de Xocomil",
+      "zona": "San Martín Zapotitlán, Retalhuleu",
+      "cuando": [
+        {
+          "desde": "2027-01-07",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 90,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        4,
+        12
+      ],
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/economia/xetulha-precios-horarios-y-otros-detalles-para-visitar-el-nuevo-parque-acuatico-del-irtra/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-07-31",
+      "nota": {
+        "es": "Sin carné del IRTRA: Q175 el adulto y Q90 los niños, con entrada a Xocomil incluida. Para las atracciones de agua se paga un brazalete de Q80.",
+        "en": "Without an IRTRA card: Q175 adults and Q90 children, Xocomil included. Water attractions need a Q80 wristband.",
+        "ko": "IRTRA 카드가 없으면 어른 Q175, 아이 Q90이고 쇼코밀 입장이 포함돼요. 물놀이 기구를 타려면 Q80 팔찌를 따로 사야 해요."
+      },
+      "adulto": 175,
+      "icono": "piscina",
+      "aparte": {
+        "es": "juegos de agua (Q80)",
+        "en": "water rides (Q80)",
+        "ko": "물놀이 (Q80)"
+      }
     }
   ]
 }

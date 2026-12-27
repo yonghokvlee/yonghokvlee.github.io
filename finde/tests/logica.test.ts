@@ -154,9 +154,10 @@ test('la lista de eventos va por fecha, sin lo que ya pasó ni los parques de si
 test('cada centro comercial junta lo suyo y su Instagram es el mismo que trae la agenda', () => {
   const v = porCentro(evs, nadie, '2026-12-26', 540), iv = v.find((x) => x.nombre === 'Interplaza Villalobos')!;
   assert.ok(iv.planes.length >= 9); assert.equal(v.length, CENTROS.filter((x) => !x.depto).length);
-  for (const x of CENTROS) if (x.instagram) assert.ok(evs.some((e) => x.en.test(e.lugar) && e.instagram === `https://www.instagram.com/${x.instagram}/`), x.nombre);
+  // Metronorte no tiene evento que incluir hoy; su cuenta sale de metronorte.com.gt (27/12/2026).
+  for (const x of CENTROS) if (x.instagram && x.nombre !== 'Metronorte') assert.ok(evs.some((e) => x.en.test(e.lugar) && e.instagram === `https://www.instagram.com/${x.instagram}/`), x.nombre);
   // Los malls de otros departamentos solo le salen a quien vive cerca.
-  const xela = porCentro(evs, { ...nadie, zona: 'Quetzaltenango' }, '2026-12-28', 600); assert.equal(xela[0].nombre, 'Pradera Xela'); assert.ok(!xela.some((x) => x.nombre === 'Pradera Zacapa')); assert.ok(!porCentro(evs, { ...nadie, zona: 'Zona 1' }, '2026-12-28', 600).some((x) => x.depto && x.nombre !== 'Pradera Chimaltenango' && x.nombre !== 'Pradera Escuintla'));
+  const xela = porCentro(evs, { ...nadie, zona: 'Quetzaltenango' }, '2026-12-28', 600); assert.equal(xela[0].nombre, 'Pradera Xela'); assert.ok(!xela.some((x) => x.nombre === 'Pradera Zacapa')); assert.ok(!porCentro(evs, { ...nadie, zona: 'Zona 1' }, '2026-12-28', 600).some((x) => x.depto && !['Pradera Chimaltenango', 'Pradera Escuintla', 'Interplaza Escuintla'].includes(x.nombre)));
 });
 test('sin una revisión reciente no se asegura que esté abierto', () => {
   const e = de('zoo-aurora'); assert.ok(seguro(e, '2027-01-20')); assert.ok(!seguro(e, '2027-03-01')); assert.ok(!seguro({ ...e, dudoso: true }, '2027-01-20')); assert.ok(!seguro({ ...e, publicado: '2025-06-19' }, '2027-01-20'));

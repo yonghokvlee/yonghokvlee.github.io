@@ -68,3 +68,12 @@ De Wikimedia Commons. Se recortaron y achicaron. La app muestra autor, licencia,
 | lugar-biblioteca | Biblioteca Nacional | Garin Fons | CC BY 2.0 | 2008 | [ficha](https://commons.wikimedia.org/wiki/File:Biblioteca_nacional_in_guatemala_city.jpg) |
 | lugar-ixchel | Museo Ixchel | Clau.mrossal | dominio público |  | [ficha](https://commons.wikimedia.org/wiki/File:Museo_Ixchel.JPG) |
 | lugar-americas | Avenida Las Américas | Rene Hernandez | CC BY-SA 2.0 | 2022 | [ficha](https://commons.wikimedia.org/wiki/File:Las_Am%C3%A9ricas_y_Zona_14.jpg) |
+| lugar-castillo | Castillo de San Felipe de Lara | xorge | CC BY-SA 2.0 |  | [ficha](https://commons.wikimedia.org/wiki/File:Rio_dulce2_sm_%284290055704%29.jpg) |
+| lugar-zaculeu | Zaculeu | HJPD | CC BY 3.0 |  | [ficha](https://commons.wikimedia.org/wiki/File:Zacuelu2.jpg) |
+| lugar-xetulul | Réplica del Gran Jaguar en Xetulul | Fernando Reyes Palencia; recorte de IronGargoyle | CC BY-SA 2.0 |  | [ficha](https://commons.wikimedia.org/wiki/File:Xetulul_El_Gran_Jaguar,_la_R%C3%A9plica_crop.jpg) |
+| lugar-xocomil | Toboganes de Xocomil | Netogonzalez | CC BY 2.0 |  | [ficha](https://commons.wikimedia.org/wiki/File:Xocomil.jpg) |
+| lugar-petencito | Llegada a Petencito | EulaliaNexeli | CC BY-SA 4.0 |  | [ficha](https://commons.wikimedia.org/wiki/File:Llegando_a_Petencito.JPG) |
+| lugar-palacio | Palacio Nacional de la Cultura | Waender Alonso Bello | CC BY 3.0 |  | [ficha](https://commons.wikimedia.org/wiki/File:Palacio_De_Gobierno_De_Guatemala_%28243091369%29.jpeg) |
+| lugar-kaminal | Parque Kaminaljuyú | Simon Burchell | CC BY-SA 3.0 |  | [ficha](https://commons.wikimedia.org/wiki/File:Kaminaljuyu_14.jpg) |
+
+Las últimas siete (castillo, zaculeu, xetulul, xocomil, petencito, palacio y kaminal) también son de Wikimedia Commons, pero la copia viene de Google Landmarks v2, que Google publica en Amazon S3 (`google-landmark/train/images_NNN.tar`). Autor, licencia y ficha salen de su `train_attribution.csv` (consultado el 27/12/2026). El año no viene ahí y por eso queda vacío. No se pudo abrir la ficha de Commons desde aquí, así que falta confirmar que la licencia siga igual en la página.

@@ -15,7 +15,7 @@ export const DEPTOS: Record<string, [number, number]> = {
   Salamá: [15.104, -90.318], 'San Marcos': [14.965, -91.795], 'Santa Cruz del Quiché': [15.030, -91.149], 'Santa Lucía Cotzumalguapa': [14.333, -91.023], Sololá: [14.774, -91.183], Totonicapán: [14.911, -91.361], Zacapa: [14.972, -89.530],
 };
 /** Municipios donde hay algún lugar, pero que no se ofrecen al elegir la zona. */
-const SITIOS: Record<string, [number, number]> = { 'Cantel, Quetzaltenango': [14.811, -91.455], 'Masagua, Escuintla': [14.201, -90.860], 'San José del Golfo': [14.763, -90.376], 'San Juan Ostuncalco': [14.868, -91.621], 'San Pedro Sacatepéquez, San Marcos': [14.966, -91.777], 'Santa Ana Huista': [15.682, -91.816], 'San Martín Zapotitlán, Retalhuleu': [14.606, -91.604], 'Guanagazapa, Escuintla': [14.087, -90.585], 'El Progreso, Jutiapa': [14.355, -89.849], 'Estanzuela, Zacapa': [14.998, -89.573] };
+const SITIOS: Record<string, [number, number]> = { 'Cantel, Quetzaltenango': [14.811, -91.455], 'Masagua, Escuintla': [14.201, -90.860], 'La Esperanza, Quetzaltenango': [14.872, -91.562], 'San Cristóbal Totonicapán': [14.918, -91.441], 'San José del Golfo': [14.763, -90.376], 'San Juan Ostuncalco': [14.868, -91.621], 'San Pedro Sacatepéquez, San Marcos': [14.966, -91.777], 'Santa Ana Huista': [15.682, -91.816], 'San Martín Zapotitlán, Retalhuleu': [14.606, -91.604], 'Guanagazapa, Escuintla': [14.087, -90.585], 'El Progreso, Jutiapa': [14.355, -89.849], 'Estanzuela, Zacapa': [14.998, -89.573] };
 const PUNTOS = { ...ZONAS, ...DEPTOS, ...SITIOS };
 /** Lo guardaba una versión anterior: viven en otro departamento, sin decir en cuál. */
 export const FUERA = 'fuera';

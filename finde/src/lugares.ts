@@ -13,4 +13,11 @@ export const DEL_LUGAR: Record<string, DelLugar | undefined> = {
   'lugar-biblioteca': { titulo: 'Biblioteca Nacional', autor: 'Garin Fons', licencia: 'CC BY 2.0', anio: '2008', url: 'https://commons.wikimedia.org/wiki/File:Biblioteca_nacional_in_guatemala_city.jpg' },
   'lugar-ixchel': { titulo: 'Museo Ixchel', autor: 'Clau.mrossal', licencia: 'dominio público', anio: '', url: 'https://commons.wikimedia.org/wiki/File:Museo_Ixchel.JPG' },
   'lugar-americas': { titulo: 'Avenida Las Américas', autor: 'Rene Hernandez', licencia: 'CC BY-SA 2.0', anio: '2022', url: 'https://commons.wikimedia.org/wiki/File:Las_Am%C3%A9ricas_y_Zona_14.jpg' },
+  'lugar-castillo': { titulo: 'Castillo de San Felipe de Lara', autor: 'xorge', licencia: 'CC BY-SA 2.0', anio: '', url: 'https://commons.wikimedia.org/wiki/File:Rio_dulce2_sm_(4290055704).jpg' },
+  'lugar-zaculeu': { titulo: 'Zaculeu', autor: 'HJPD', licencia: 'CC BY 3.0', anio: '', url: 'https://commons.wikimedia.org/wiki/File:Zacuelu2.jpg' },
+  'lugar-xetulul': { titulo: 'Réplica del Gran Jaguar en Xetulul', autor: 'Fernando Reyes Palencia; recorte de IronGargoyle', licencia: 'CC BY-SA 2.0', anio: '', url: 'https://commons.wikimedia.org/wiki/File:Xetulul_El_Gran_Jaguar,_la_R%C3%A9plica_crop.jpg' },
+  'lugar-xocomil': { titulo: 'Toboganes de Xocomil', autor: 'Netogonzalez', licencia: 'CC BY 2.0', anio: '', url: 'https://commons.wikimedia.org/wiki/File:Xocomil.jpg' },
+  'lugar-petencito': { titulo: 'Llegada a Petencito', autor: 'EulaliaNexeli', licencia: 'CC BY-SA 4.0', anio: '', url: 'https://commons.wikimedia.org/wiki/File:Llegando_a_Petencito.JPG' },
+  'lugar-palacio': { titulo: 'Palacio Nacional de la Cultura', autor: 'Waender Alonso Bello', licencia: 'CC BY 3.0', anio: '', url: 'https://commons.wikimedia.org/wiki/File:Palacio_De_Gobierno_De_Guatemala_(243091369).jpeg' },
+  'lugar-kaminal': { titulo: 'Parque Kaminaljuyú', autor: 'Simon Burchell', licencia: 'CC BY-SA 3.0', anio: '', url: 'https://commons.wikimedia.org/wiki/File:Kaminaljuyu_14.jpg' },
 };

@@ -46,12 +46,13 @@ export function deUnDia(eventos: Evento[], p: Perfil, fecha: string, hoy: string
 }
 /** Centros comerciales. El Instagram es el que enlaza el sitio oficial de cada uno; sin ese enlace no se pone. */
 export const CENTROS: { nombre: string; zona: string; en: RegExp; instagram?: string; /** Fuera de la capital: solo se muestra a quien vive cerca. */ depto?: true }[] = [
-  { nombre: 'Interplaza Villalobos', zona: 'Villa Nueva', en: /Interplaza/, instagram: 'interplazavillalobos' },
+  { nombre: 'Interplaza Villalobos', zona: 'Villa Nueva', en: /Interplaza Villalobos/, instagram: 'interplazavillalobos' },
   { nombre: 'Parque Las Américas', zona: 'Zona 14', en: /Parque Las Américas/, instagram: 'parquelasamericas' },
   { nombre: 'Ciudad Cayalá', zona: 'Zona 16', en: /Ciudad Cayalá|Cardales de Cayalá/, instagram: 'ciudadcayala' },
   { nombre: 'Oakland Place', zona: 'Zona 10', en: /Oakland Place/, instagram: 'oaklandplace.gt' },
   { nombre: 'Galerías La Pradera', zona: 'Zona 10', en: /La Pradera/, instagram: 'lapradera_gt' },
   { nombre: 'Naranjo Mall', zona: 'Mixco', en: /Naranjo Mall/, instagram: 'naranjomallgt' },
+  { nombre: 'Metronorte', zona: 'Zona 17', en: /Metronorte/, instagram: 'metronortegt' },
   { nombre: 'Portales', zona: 'Zona 17', en: /Portales/, instagram: 'portalesgt' },
   { nombre: 'Pradera Concepción', zona: 'Carretera a El Salvador', en: /Pradera Concepción/, instagram: 'pradera_concepcion' },
   { nombre: 'Condado Concepción', zona: 'Carretera a El Salvador', en: /Condado Concepción/, instagram: 'condadoconcepcion' },
@@ -65,6 +66,12 @@ export const CENTROS: { nombre: string; zona: string; en: RegExp; instagram?: st
   { nombre: 'Pradera Chiquimula', zona: 'Chiquimula', en: /Pradera Chiquimula/, depto: true },
   { nombre: 'Pradera Zacapa', zona: 'Zacapa', en: /Pradera Zacapa/, depto: true },
   { nombre: 'Pradera Puerto Barrios', zona: 'Puerto Barrios', en: /Pradera Puerto Barrios/, depto: true },
+  { nombre: 'Interplaza Xela', zona: 'La Esperanza, Quetzaltenango', en: /Interplaza Xela/, instagram: 'interplazaxela', depto: true },
+  { nombre: 'Interplaza Escuintla', zona: 'Escuintla', en: /Interplaza Escuintla/, instagram: 'interplaza_escuintla', depto: true },
+  { nombre: 'Metroplaza 4 Caminos', zona: 'San Cristóbal Totonicapán', en: /Metroplaza 4 Caminos/, instagram: 'metroplaza4caminos', depto: true },
+  { nombre: 'Metroplaza Jutiapa', zona: 'Jutiapa', en: /Metroplaza Jutiapa/, instagram: 'metroplaza.jutiapa', depto: true },
+  { nombre: 'Metroplaza Mundo Maya', zona: 'Flores, Petén', en: /Metroplaza Mundo Maya/, instagram: 'metroplaza.mundomaya', depto: true },
+  { nombre: 'Plaza Américas', zona: 'Mazatenango', en: /Plaza Américas/, instagram: 'plaza.americas', depto: true },
 ];
 /** Lo que hay en cada centro comercial, con juegos fijos incluidos. Primero los que quedan más cerca. */
 export function porCentro(eventos: Evento[], p: Perfil, hoy: string, ahora: number, /** Solo lo que abre este día. */ dia: string | null = null) {
