@@ -93,7 +93,7 @@ function Inicio() {
     } };
   };
   /** Todo lo guardado para un día en un solo mensaje: cada lugar con su horario, su precio y cómo llegar. */
-  const planDelDia = (l: Evento[], d: string) => [fechaLarga(d, i), ...l.map((e) => { const p = periodoEn(e, d)!, aviso = [alerta(e, hoy)?.[i], porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : ''].filter(Boolean).join('. '); return [`*${e.titulo[i]}*`, horario(p, e, t, hoy), precioLargo(e, prefs.edades, i, t, prefs.adultos), `${e.lugar}, ${e.zona}`, e.telefono ? `${t.tel} ${numero(e.telefono)}` : '', aviso, rutas(`${e.lugar}, ${e.zona}`).maps].filter(Boolean).join('\n'); }), t.visto].join('\n\n');
+  const planDelDia = (l: Evento[], d: string) => [t.vamos, fechaLarga(d, i), ...l.map((e) => { const p = periodoEn(e, d)!, aviso = [alerta(e, hoy)?.[i], porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : ''].filter(Boolean).join('. '); return [`*${e.titulo[i]}*`, horario(p, e, t, hoy), precioLargo(e, prefs.edades, i, t, prefs.adultos), `${e.lugar}, ${e.zona}`, e.telefono ? `${t.tel} ${numero(e.telefono)}` : '', aviso, rutas(`${e.lugar}, ${e.zona}`).maps].filter(Boolean).join('\n'); }), t.visto].join('\n\n');
   const lejosDe = (e: Evento) => { const d = prefs.zona ? km(prefs.zona, e.zona) : null; return d === null ? undefined : Math.round(d); };
   /** El mismo día va primero lo que cierra o empieza antes. */
   const orden = ({ e, f }: { e: Evento; f: string }) => { const p = periodoEn(e, f); return e.puntual ? p?.de ?? '99' : p?.a ?? p?.de ?? '99'; };
@@ -149,8 +149,8 @@ function Inicio() {
         {primero ? tarjeta(primero, fecha, { forma: 'grande', numero: 1, alOtra: tres.length === 1 && !saltados.length && (!prefs.gratis || pagados) ? undefined : () => otra(primero.evento.id), alVolver: saltados.length ? volver : undefined }) : <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12 }} testID="vacio">{agotado ? t.agotado : lluvia ? t.nadaLluvia : sinDatosDelDia(agenda.eventos, fecha) ? t.feriado : donde ? t.nadaCerca : cuando ? t.nada : t.nadaHoy}</T>}
         {!primero && saltados.length ? <View style={s.filtros}><Ficha testID="previo" texto={t.volver} activa={false} onPress={volver} /></View> : null}
         {cercano ? <View testID="cercano" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{t.masCercano}</T>{tarjeta(cercano, fecha, { forma: 'fila' })}</View> : null}
-        <Rejilla fija lista={resto} conFoto={(x) => tieneFoto(x.evento)} dibujar={(x, o) => tarjeta(x, fecha, { ...o, alto: 0.7, numero: 2, sinFoto: sinFoto.has(x.evento.id) })} />
         {sinHoras.length ? <View testID="sin-hora" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{t.r.tuZona}</T>{sinHoras.map((x) => tarjeta(x, fecha, { forma: 'fila' }))}</View> : null}
+        <Rejilla fija lista={resto} conFoto={(x) => tieneFoto(x.evento)} dibujar={(x, o) => tarjeta(x, fecha, { ...o, alto: 0.7, numero: 2, sinFoto: sinFoto.has(x.evento.id) })} />
         {donde?.evitado ? <T testID="evitado" style={{ marginTop: 12 }}>{t.evitado(`${donde.evitado.titulo[i]}, ${donde.evitado.zona}`)}</T> : null}
         {otro ? <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="otro-dia" fuerte texto={t.mejor(nombreDia(otro, i), fechaCorta(otro, i))} onPress={() => irDia(otro)} /></View> : null}
         {tres.length < 3 && prefs.gratis && !pagados ? <Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /> : null}

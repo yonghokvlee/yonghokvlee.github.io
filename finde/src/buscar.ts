@@ -4,7 +4,7 @@ import type { Evento, Idioma } from './logica.ts';
 
 const llano = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase();
 /** Palabras con las que se busca lo mismo. */
-const IGUALES = [['tren', 'ferrocarril', 'train', 'railway', '기차', '철도'], ['piscina', 'acuatic', 'pool', 'water', 'swim', 'nadar', 'nata', 'agua', '수영', '물놀이'], ['animal', 'zoo', 'granja', 'farm', 'mariposa', 'butterfl', '동물', '농장'], ['juego', 'playground', 'arcade', '놀이'], ['techo', 'techad', 'lluvia', 'llueve', 'rain', 'indoor', '실내', '비'], ['taller', 'manualidad', 'pintar', 'pintura', 'arte', 'workshop', 'craft', 'paint', '만들기', '공방', '그림', '미술'], ['futbol', 'soccer', 'cancha', 'deport', 'sport', '축구', '운동'], ['cuento', 'story', '동화', '이야기']];
+const IGUALES = [['tren', 'ferrocarril', 'train', 'railway', '기차', '철도'], ['piscina', 'acuatic', 'pool', 'water', 'swim', 'nadar', 'nata', 'agua', '수영', '물놀이'], ['animal', 'zoo', 'granja', 'farm', 'mariposa', 'butterfl', '동물', '농장'], ['juego', 'playground', 'arcade', '놀이'], ['techo', 'techad', 'lluvia', 'llueve', 'rain', 'indoor', '실내', '비'], ['taller', 'manualidad', 'pintar', 'pintura', 'arte', 'workshop', 'craft', 'paint', '만들기', '공방', '그림', '미술'], ['futbol', 'soccer', 'cancha', 'deport', 'sport', '축구', '운동'], ['foto', 'photo', 'jardin', 'garden', 'mirador', 'laguna', 'bosque', '전망', '정원', '사진'], ['cuento', 'story', '동화', '이야기']];
 /** «Trenes», «tren» y «trencito» son lo mismo para quien busca. */
 const raiz = (x: string) => (x.length > 5 && /[^aeiou]es$/.test(x) ? x.slice(0, -2) : x.length > 3 ? x.replace(/s$/, '') : x);
 const tiene = (texto: string, palabra: string) => (/^(bus|car|art)$/.test(palabra) ? ` ${texto} `.includes(` ${palabra} `) : /[가-힣]{2}/.test(palabra) ? texto.includes(palabra) : /[가-힣]/.test(palabra) ? ` ${texto} `.includes(` ${palabra} `) : ` ${texto}`.includes(` ${palabra}`));
@@ -12,12 +12,12 @@ const limpio = (...x: (string | undefined)[]) => llano(x.filter(Boolean).join(' 
 
 /** «Q10 por carro» habla del parqueo, no de carritos para jugar. */
 const sinCarro = (x?: string) => x?.replace(/[^.;,]*(parqueo|(por|en) (el )?carro|parking|\bdrive\b|per car|주차|차로)[^.;,]*/gi, ' ');
-const claves = (texto: string) => limpio(texto).split(' ').filter((x) => x && !/^(de|del|la|las|el|los|en|para|con|bajo|donde|que|hay|un|una|al?|y|ir|cerca|lugar|lugares|the|of|in|for|where|to|an|near|places?)$/.test(x));
+const claves = (texto: string) => limpio(texto).split(' ').filter((x) => x && !/^(de|del|la|las|el|los|en|para|con|bajo|donde|que|hay|un|una|al?|y|ir|cerca|lugar|lugares|the|of|in|for|where|to|an|near|places?|bonit[oa]s?|lind[oa]s?|nice|pretty)$/.test(x));
 /** Cuánto se parece un plan a lo que escribieron: 2 si lo dice el título o el lugar, 1 si lo dice lo demás, 0 si no. */
 export function parecido(e: Evento, texto: string, i: Idioma): number {
   const palabras = claves(texto).map(raiz);
   if (!palabras.length) return 0;
-  const alto = limpio(e.titulo[i], e.titulo.es, e.lugar, e.zona, e.icono), bajo = limpio(sinCarro(e.gancho?.[i]), sinCarro(e.gancho?.es), sinCarro(e.nota?.[i]), sinCarro(e.nota?.es), /aire|parque/.test(e.categoria) ? 'correr corra run 뛰어놀기' : '', e.techo || (e.techo === null && e.enMall) ? 'techo' : '', e.techo === false ? 'aire libre outdoor 야외' : '', e.precio === 0 && !e.adulto ? 'gratis free 무료' : '').replace(/piscinas? de pelotas|ball pit|볼풀/g, 'pelotas'), vale = palabras.map((p) => { const v = IGUALES.find((g) => g.some((x) => p.startsWith(x))) ?? [p], cual = (x: string) => v.some((y) => tiene(x, y)); return cual(alto) || tiene(alto, p) ? 2 : cual(bajo) || tiene(bajo, p) ? 1 : 0; });
+  const alto = limpio(e.titulo[i], e.titulo.es, e.lugar, e.zona, e.icono), bajo = limpio(sinCarro(e.gancho?.[i]), sinCarro(e.gancho?.es), sinCarro(e.nota?.[i]), sinCarro(e.nota?.es), e.instagram ? 'instagram 인스타' : '', /aire|parque/.test(e.categoria) ? 'correr corra run 뛰어놀기' : '', e.techo || (e.techo === null && e.enMall) ? 'techo' : '', e.techo === false ? 'aire libre outdoor 야외' : '', e.precio === 0 && !e.adulto ? 'gratis free 무료' : '').replace(/piscinas? de pelotas|ball pit|볼풀/g, 'pelotas'), vale = palabras.map((p) => { const v = IGUALES.find((g) => g.some((x) => p.startsWith(x))) ?? [p], cual = (x: string) => v.some((y) => tiene(x, y)); return cual(alto) || tiene(alto, p) ? 2 : cual(bajo) || tiene(bajo, p) ? 1 : 0; });
   return Math.min(...vale);
 }
 /** Una letra de más, de menos o cambiada. */
