@@ -50,7 +50,7 @@ export function tocaHoy(db, ahora = Date.now()) {
 }
 export function resumen(db, ahora = Date.now()) {
   const h = hoy0(new Date(ahora)); let fio = 0, cobro = 0, n = 0;
-  for (const m of db.movs) if (!m.anulado && m.t >= h && !m.inicial) { n++; if (m.tipo === 'fio') fio += m.c; else if (!m.devol) cobro += m.c; }
+  for (const m of [...db.movs, ...(db.idos || [])]) if (!m.anulado && m.t >= h && !m.inicial) { n++; if (m.tipo === 'fio') fio += m.c; else if (!m.devol) cobro += m.c; }
   const S = saldos(db); return { fio, cobro, n, total: Object.values(S).reduce((a, b) => a + Math.max(0, b), 0) };
 }
 // Lo que sigue sin pagarse de antes de una fecha: los pagos cubren primero lo más viejo
@@ -58,7 +58,7 @@ function atrasado(db, cid, antes) { const M = movsDe(db, cid), p = M.reduce((s, 
 // Resumen del mes: fiado, cobrado y cuentas viejas
 export function mes(db, ahora = Date.now()) {
   const d = new Date(ahora), a = new Date(d.getFullYear(), d.getMonth(), 1).getTime(), S = saldos(db); let fio = 0, cobro = 0;
-  for (const m of db.movs) if (!m.anulado && !m.inicial && m.t >= a && m.t <= ahora) m.tipo === 'fio' ? fio += m.c : m.devol ? 0 : cobro += m.c;
+  for (const m of [...db.movs, ...(db.idos || [])]) if (!m.anulado && !m.inicial && m.t >= a && m.t <= ahora) m.tipo === 'fio' ? fio += m.c : m.devol ? 0 : cobro += m.c;
   const deben = db.clientes.filter(c => S[c.id] > 0).sort((x, y) => S[y.id] - S[x.id]);
   const viejas = deben.filter(c => ahora - debeDesde(db, c.id) > 30 * DIA);
   return { fio, cobro, total: deben.reduce((s, c) => s + S[c.id], 0), deben: deben.slice(0, 5).map(c => ({ c, s: S[c.id] })), viejas: viejas.length, viejasQ: viejas.reduce((s, c) => s + Math.min(S[c.id], atrasado(db, c.id, ahora - 30 * DIA)), 0) };
@@ -82,18 +82,18 @@ export function avisos(db, ahora = Date.now()) {
 }
 const saludo = d => d.getHours() < 12 ? 'Buenos días' : d.getHours() < 19 ? 'Buenas tardes' : 'Buenas noches';
 // En el mensaje va el nombre, no el apodo del cuaderno: "Juan el del taller" -> "Juan"; "La de la esquina" -> sin nombre.
-export const trato = n => /^(?:(la|el)\s|(hij[oa]|espos[oa]|mam[aá]|pap[aá]|niet[oa]|herman[oa]|suegr[oa]|cuñad[oa]|sobrin[oa]|prim[oa]|vecin[oa]|muchach[oa]|yerno|nuera|se[ñn]ora)\s+del?\s)/i.test(n) ? '' : n.replace(/\s+(la|el)\s+.*$/i, '').trim();
-const firma = db => db.tienda ? `Le saludamos de ${db.tienda}.` : 'Le escribo de la tienda.';
+export const trato = n => /^(?:(la|el|los|las)\s|(hij[oa]|espos[oa]|mam[aá]|pap[aá]|niet[oa]|herman[oa]|suegr[oa]|cuñad[oa]|sobrin[oa]|prim[oa]|vecin[oa]|muchach[oa]|yerno|nuera|se[ñn]ora)\s+del?\s)/i.test(n) ? '' : n.replace(/\s+(la|el)\s+.*$/i, '').trim();
+const firma = db => db.tienda ? `Le saludamos de ${db.tienda}.` : '';
 // Tono según cuántas veces ya se le escribió desde su último pago.
 export function mensaje(db, c, cual, ahora = Date.now()) {
-  const d = new Date(ahora), Q = dinero(saldo(db, c.id)), i = `${saludo(d)}${trato(c.nombre) ? ', ' + trato(c.nombre) : ''}. ${firma(db)}`;
+  const d = new Date(ahora), Q = dinero(saldo(db, c.id)), i = `${saludo(d)}${trato(c.nombre) ? ', ' + trato(c.nombre) : ''}. ${firma(db)}`.trim();
   if (cual === 'recibo') { const p = movsDe(db, c.id).filter(m => m.tipo === 'pago').at(-1), s = saldo(db, c.id); return `${i} Recibí su pago de ${dinero(p ? p.c : 0)}. ${s > 0 ? `Le quedan pendientes ${Q}.` : 'Su cuenta queda en cero.'} ¡Muchas gracias!`; }
   if (cual === 'cuenta') { const M = movsDe(db, c.id).slice(-8); return `${i} Le comparto su cuenta:\n${M.map(m => `${fechaCorta(m.t)}  ${m.tipo === 'fio' ? (m.nota || 'Fiado') : 'Su pago'}  ${m.tipo === 'fio' ? '' : '-'}${dinero(m.c)}`).join('\n')}\nTotal: ${Q}`; }
   const n = cual ?? Math.min(c.avisos || 0, 2);
   if (n === 0 && c.promesa && hoy0(new Date(c.promesa)) < hoy0(d)) return `${i} Habíamos quedado para el ${fechaCorta(c.promesa)} con su cuenta de ${Q}. ¿Será que puede pasar estos días? ¡Muchas gracias!`;
   if (n === 0) return `${i} Fíjese que tiene ${Q} pendientes en su cuenta. Cuando tenga un tiempito, aquí le esperamos. ¡Muchas gracias!`;
   if (n === 1) return `${i} Con mucha pena le molesto por su cuenta de ${Q}. ¿Será que me puede ayudar esta semana, aunque sea con un abono? Se lo voy a agradecer mucho.`;
-  return `${i} Le escribo por su cuenta de ${Q}. Necesito surtir la tienda y su pago me ayudaría bastante. ¿Qué día le quedaría bien pasar? Gracias por su comprensión.`;
+  return `${i} Le escribo por su cuenta de ${Q}. Necesito surtir el negocio y su pago me ayudaría bastante. ¿Qué día le quedaría bien pasar? Gracias por su comprensión.`;
 }
 const MES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
 export const fechaLarga = t => { const d = new Date(t); return `${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`; };

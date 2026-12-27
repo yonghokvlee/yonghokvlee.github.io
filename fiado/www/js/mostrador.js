@@ -256,6 +256,8 @@ const COD = /(?<![\p{L}\d.,-])(?!q\d)(?=[\p{L}\d/-]*\d)(?=[\p{L}\d/-]*\p{L})(?:(
 const letra = i => 'zq' + String.fromCharCode(97 + i) + 'x';
 export function oirTodo(V, clientes, idioma, memoria, hoy) {
   const C = [], M = V.map(v => v.replace(COD, c => /^Q\d|^\d+(?:X|KG|LB|ML|L|G|OZ|C\/U)$/.test(c) || clientes.some(y => y.nombre.includes(c)) ? c : letra(C.push(c) - 1)));
+  // "clavo 2 1/2 a 8.50", "varilla 3/8 40": es la medida de la cosa
+  M.forEach((v, i) => { M[i] = v.replace(/(?<=\p{L}+\s+(?:\S+\s+)*\p{L}{3,}\s+(?:de\s+)?)(\d{1,2}(?:\s+\d\/\d{1,2}|\/\d{1,2})?\s*(?:pulgadas?|pulg)|\d{1,2}\s+\d\/\d{1,2}|\d{1,3}\/\d{1,3})(?=\s*(?:["”,]|$|q?\d|(?:a|por|x|en)\s+q?\d))/giu, c => letra(C.push(c) - 1)); });
   if (!C.length) return oirTodo0(V, clientes, idioma, memoria, hoy);
   const pon = s => s.replace(/zq([a-z])x/gi, (_, l) => C[l.toLowerCase().charCodeAt(0) - 97] ?? _), x = oirTodo0(M, clientes, idioma, memoria, hoy);
   const abre = o => { for (const k in o) if (typeof o[k] === 'string') o[k] = pon(o[k]); return o; }; abre(x); for (const r of x.R || []) { abre(r); r.items = r.items?.map(y => abre({ ...y })); } return x;

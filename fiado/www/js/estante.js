@@ -27,16 +27,23 @@ export function linea(x, k, idioma) {
   if (k === 1) return { n: x.n, q: 1, c: x.u, p: x.p };
   return { n: /[가-힣]/.test(x.n) ? `${x.n} ${k}개` : `${k} ${varios(x.n, idioma)}`, q: k, u: x.u, c: x.u * k, p: x.p };
 }
-const INICIO = { es: ['agua', 'pan', 'leche', 'cartón de huevos', 'libra de frijol', 'libra de azúcar', 'tortillas', 'recarga'], en: ['soda', 'bread', 'milk', 'carton of eggs', 'pound of beans', 'pound of sugar', 'tortillas', 'phone credit'], ko: ['음료수', '빵', '우유', '달걀 한 판', '콩 1파운드', '설탕 1파운드', '토르티야', '휴대폰 충전'] };
+// Con qué empieza cada negocio, mientras no se sabe qué vende. El orden es el mismo en los tres idiomas.
+export const GIROS = {
+  tienda: { es: ['agua', 'pan', 'leche', 'cartón de huevos', 'libra de frijol', 'libra de azúcar', 'tortillas', 'recarga'], en: ['soda', 'bread', 'milk', 'carton of eggs', 'pound of beans', 'pound of sugar', 'tortillas', 'phone credit'], ko: ['음료수', '빵', '우유', '달걀 한 판', '콩 1파운드', '설탕 1파운드', '토르티야', '휴대폰 충전'] },
+  comedor: { es: ['almuerzo', 'desayuno', 'cena', 'refresco', 'café', 'agua', 'tortillas', 'caldo'], en: ['lunch', 'breakfast', 'dinner', 'fruit drink', 'coffee', 'soda', 'tortillas', 'soup'], ko: ['점심', '아침', '저녁', '과일 음료', '커피', '음료수', '토르티야', '국물 요리'] },
+  fruta: { es: ['libra de tomate', 'libra de cebolla', 'libra de papa', 'aguacate', 'banano', 'sandía', 'piña', 'manojo de cilantro'], en: ['pound of tomatoes', 'pound of onions', 'pound of potatoes', 'avocado', 'banana', 'watermelon', 'pineapple', 'bunch of cilantro'], ko: ['토마토 1파운드', '양파 1파운드', '감자 1파운드', '아보카도', '바나나', '수박', '파인애플', '고수 한 단'] },
+  ferreteria: { es: ['bolsa de cemento', 'libra de clavo', 'galón de pintura', 'brocha', 'varilla', 'foco', 'tubo de PVC', 'lámina'], en: ['bag of cement', 'pound of nails', 'gallon of paint', 'paint brush', 'steel bar', 'light bulb', 'PVC pipe', 'roofing sheet'], ko: ['시멘트 한 포', '못 1파운드', '페인트 1갤런', '붓', '철근', '전구', 'PVC 파이프', '함석판'] },
+  taller: { es: ['aceite', 'filtro', 'llanta', 'bujía', 'pastillas de freno', 'batería', 'parchar llanta', 'mano de obra'], en: ['oil change', 'filter', 'tire', 'spark plug', 'brake pads', 'battery', 'tire patch', 'labor'], ko: ['엔진 오일', '필터', '타이어', '점화 플러그', '브레이크 패드', '배터리', '타이어 때우기', '공임'] },
+};
 // El papel que recibe el cliente va en español aunque la app esté en otro idioma
 export function alEs(x) {
-  for (const l of ['en', 'ko']) { const i = INICIO[l].findIndex(s => llaveDe(s) === (x.p || llaveDe(x.n)) || raiz(s) === raiz(uno(x.n.replace(/^\d+ |\s*\d+개$/g, '')))); if (i >= 0) return { ...x, n: x.q > 1 ? `${x.q} ${varios(INICIO.es[i], 'es')}` : INICIO.es[i] }; }
+  for (const G of Object.values(GIROS)) for (const l of ['en', 'ko']) { const i = G[l].findIndex(s => llaveDe(s) === (x.p || llaveDe(x.n)) || raiz(s) === raiz(uno(x.n.replace(/^\d+ |\s*\d+개$/g, '')))); if (i >= 0) return { ...x, n: x.q > 1 ? `${x.q} ${varios(G.es[i], 'es')}` : G.es[i] }; }
   return x;
 }
 // "pastillas D1210": el número es de la pieza, no una cantidad
 const sinCod = s => s.replace(/(?<![\p{L}\d])(?=[\p{L}\d-]*\d)(?=[\p{L}\d-]*\p{L})(?!q\d)[\p{L}\d-]{3,}/giu, 'x');
 export function surtido(db, cid, n = 8) {
-  const F = new Map(), V = new Map(), pon = (nom, u, q, m, p) => {
+  const INICIO = GIROS[db.giro] || GIROS.tienda, F = new Map(), V = new Map(), pon = (nom, u, q, m, p) => {
     const medio = MEDIOS.test(nom), k = medio ? 'm ' + raiz(nom) : llaveDe(p || nom); if (!k || !u || nom.length > 60) return;
     const x = F.get(k) || { k, v: 0, mio: 0 }; x.v += m.cid === cid ? 12 : 1; if (m.cid === cid) x.mio++;
     if (!x.n || q === 1 || !x.firme) { x.n = q === 1 || medio ? solo(nom) : uno(sinNum(nom)); x.n = x.n[0].toLowerCase() + x.n.slice(1); x.firme ||= q === 1; }
@@ -44,7 +51,8 @@ export function surtido(db, cid, n = 8) {
   };
   for (const m of db.movs.slice(-2000)) {
     if (m.anulado || m.inicial || m.tipo !== 'fio') continue;
-    if (m.items) for (const x of m.items) if (x.valor || x.solo) { const k = llaveDe(x.n), y = F.get(k); if (y) { y.v += m.cid === cid ? 12 : 1; if (m.cid === cid) y.mio++; } else V.set(k, { k, p: k, n: x.q > 1 ? uno(sinNum(x.n)) : solo(x.n), u: 0, v: .4, mio: 0, t: m.t }); } else x.q > 0 && Number.isInteger(x.q) ? pon(x.n, x.u || Math.round(x.c / x.q), x.q, m, x.p) : pon(x.n, x.c, 1, m);
+    if (m.items) for (const x of m.items) if (x.valor || x.solo) { const k = llaveDe(x.n), y = F.get(k); if (y) { y.v += m.cid === cid ? 12 : 1; if (m.cid === cid) y.mio++; } else V.set(k, { k, p: k, n: x.q > 1 ? uno(sinNum(x.n)) : solo(x.n), u: 0, v: .4, mio: 0, t: m.t }); } else if (x.q > 1 && !x.u && x.c % x.q) { const k = llaveDe(x.p || x.n); V.set(k, { k, p: k, n: uno(sinNum(x.n)), u: 0, v: .4, mio: 0, t: m.t }); } // "6 aguacates por 20": eso no dice a cómo da uno
+      else x.q > 0 && Number.isInteger(x.q) ? pon(x.n, x.u || Math.round(x.c / x.q), x.q, m, x.p) : pon(x.n, x.c, 1, m);
     // Un monto con una sola cosa anotada; si se puso con "Solo el monto" no se sabe cuántas eran
     else if (m.nota && !m.suelto && !/[\d,]|\s(y|and)\s/.test(sinCod(m.nota)) && sinNum(m.nota).toLowerCase() === solo(m.nota).toLowerCase()) pon(m.nota, m.c, 1, m);
   }

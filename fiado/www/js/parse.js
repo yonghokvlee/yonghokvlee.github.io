@@ -220,6 +220,10 @@ function largoNombre(z, clientes) {
   const corta = k => !k || PRODUCTO.has(k) || k in UNI || k in DEC || k in CEN || ARTICULO.has(k) || /^\d/.test(k);
   // "vecina de enfrente 2 leches"
   if (PARIENTE.test(K[0]) && ['de', 'del'].includes(K[1])) { let j = 2; if (['la', 'el', 'don', 'doña', 'seño'].includes(K[j])) j++; if (K[j] && !corta(K[j])) return Math.max(mejorN, j + 1); }
+  if (['los', 'las'].includes(K[0]) && PARIENTE.test((K[1] || '').replace(/s$/, ''))) return Math.max(mejorN, seña(K, 2, corta));
+  // "los de la obra", "la seño de los tamales"
+  if (['los', 'las'].includes(K[0]) && ['de', 'del'].includes(K[1])) { let j = 2; if (['la', 'el', 'los', 'las'].includes(K[j])) j++; if (K[j] && !/^\d/.test(K[j])) return Math.max(mejorN, j + 1); }
+  { const j = ['la', 'el'].includes(K[0]) ? 1 : 0; if ((TITULO.has(K[j]) || PARIENTE.test(K[j] || '')) && K[j + 1] === 'de' && ['los', 'las'].includes(K[j + 2]) && K[j + 3] && !/^\d/.test(K[j + 3])) return Math.max(mejorN, j + 4); }
   if (K[0] === 'la' || K[0] === 'el') { i = apodo(K, 0) || i; i = Math.max(seña(K, i, corta), pariente(K, 0, corta)); }
   else { if (corta(K[i])) return Math.max(mejorN, i ? 0 : 0); i++; }
   if (K[i] === 'del' && K[i + 1] && !corta(K[i + 1]) && i) i += 2;
@@ -234,6 +238,7 @@ function largoNombre(z, clientes) {
     else if (K[i] === 'de' && /^(dios|jesus|maria|leon|paz)$/.test(K[i + 1] || '')) i += 2;
     else if (K[i] === 'de' && APELLIDO.has(K[i + 1])) i += 2;
     else if (apodo(K, i)) { i = apodo(K, i); break; }
+    else if (/^(viuda|vda)$/.test(K[i] || '') && K[i + 1] === 'de' && K[i + 2]) { i += ['la', 'los', 'las'].includes(K[i + 2]) ? 4 : 3; }
     // Apellido raro: viene con mayúscula y lo que sigue no
     else if (z[i] && !corta(K[i]) && !RELLENO.has(K[i]) && /^\p{Lu}/u.test(z[i].o) && (z[i + 1] ? !/^\p{Lu}/u.test(z[i + 1].o) : v === 0) && i === (TITULO.has(K[0]) ? 2 : 1) + dosN) i++;
     else break;

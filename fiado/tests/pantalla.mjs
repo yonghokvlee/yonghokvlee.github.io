@@ -279,4 +279,29 @@ for (const idioma of ['es', 'en', 'ko']) { const p = await sesion(); await p.eva
   await di(p, 'Doña Marta 5'); await ap(p); await pausa(p); await p.evaluate(() => { const d = JSON.parse(localStorage.apuntemelo); d.clientes.push({ id: 'dm', nombre: 'Dona Marta', tel: '', paga: 'nose' }); d.movs.push({ id: 'dmm', cid: 'dm', tipo: 'fio', c: 100, nota: 'pan', t: Date.now() - 1e6 }); localStorage.apuntemelo = JSON.stringify(d); }); await p.reload(); await p.waitForSelector('#q'); await di(p, 'Dona Marta 8'); assert.match(await T(), /Dona Marta/); await ap(p); await pausa(p); d = await db(); assert.equal(d.movs.at(-1).cid, 'dm');
   await p.close(); }
 
+// 23. Ronda 3 de la noche: qué vende cada negocio, medidas, juntar, borrar sin bajar el mes
+{ const p = await sesion({ t: '2026-12-15T18:00:00-06:00' }), db = () => p.evaluate(() => JSON.parse(localStorage.apuntemelo)), T = () => p.textContent('.pliego'), av = () => p.textContent('#aviso'), X = async () => { await p.click('.pliego [data-a=cerrar]'); await pausa(p); };
+  await di(p, 'los de la obra'); await pausa(p); assert.match(await T(), /Los de la Obra/); assert.match(await p.textContent('.est'), /Recarga/);
+  await p.click('.giro button:has-text("Ferretería")'); await revisar(p, '140-giro'); assert.match(await p.textContent('.est'), /cemento/i); assert.doesNotMatch(await p.textContent('.est'), /Recarga/); assert.equal((await db()).giro, 'ferreteria');
+  // una cosa con "y" se agrega entera
+  await p.click('[data-a=otraCosa]'); await p.fill('#bq', 'Pan con queso y jamón 10'); await pausa(p); await revisar(p, '141-con-y'); await p.keyboard.press('Enter'); await pausa(p); assert.match(await p.textContent('.lleva'), /Pan con queso y jamón/i); await p.click('.p-cli .fijo .bt.v'); await pausa(p);
+  if (await p.locator('.pliego [data-a=cerrar]').count()) await X();
+  // medida, no cantidad
+  await di(p, 'Wilmer 3 lbs clavo 2 1/2 a 8.50, 2 brochas de 3 pulgadas a 15'); assert.match(await T(), /Q55\.50/); assert.match(await T(), /2 brochas de 3 pulgadas/i); await ap(p); await pausa(p);
+  await di(p, 'Wilmer pagó 20'); await ap(p); await pausa(p);
+  await di(p, 'Wicho Paz pan 10'); await ap(p); await pausa(p);
+  const m0 = await db(), id = n => m0.clientes.find(c => c.nombre === n).id;
+  await p.evaluate(i => { const d = JSON.parse(localStorage.apuntemelo), c = d.clientes.find(x => x.id === i); c.limite = 50000; c.promesa = new Date('2026-12-20T00:00:00-06:00').getTime(); localStorage.apuntemelo = JSON.stringify(d); }, id('Wilmer')); await p.reload(); await pausa(p);
+  const mes = () => p.evaluate(async () => (await import('./js/core.js')).mes(JSON.parse(localStorage.apuntemelo)).cobro); assert.equal(await mes(), 2000);
+  // buscar "clavos" encuentra "clavo"
+  await p.fill('#q', 'clavos'); await pausa(p); assert.match(await p.textContent('#lista'), /Wilmer/); await p.fill('#q', ''); await pausa(p);
+  await p.click('#lista button:has-text("Wilmer")'); await pausa(p); await revisar(p, '142-cliente');
+  // borrar al cliente no baja lo cobrado del mes, y deshacer no lo cuenta dos veces
+  await p.click('.pliego button:has-text("Sus datos")'); await pausa(p); await p.click('[data-a=borrar]'); await pausa(p); await p.click('[data-a=borrarSi]'); await pausa(p); assert.equal(await mes(), 2000);
+  await p.click('#aviso button:has-text("Deshacer")'); await pausa(p); assert.equal(await mes(), 2000); assert.equal((await db()).idos.length, 0);
+  // el nombre de la cosa se corrige en el papelito, antes de apuntar
+  await di(p, 'Beto arina 5 aceite 12'); await p.click('.pliego button:has-text("Cambiar")'); await pausa(p); await revisar(p, '143-cambia'); await p.fill('.cosas .ed >> nth=0', 'Harina'); await p.fill('[data-it="1"]', '13'); await ap(p); await pausa(p); await revisar(p, '144-cambiado');
+  assert.match((await db()).movs.map(m => m.nota).join(), /Harina, aceite/i); assert.equal((await db()).movs.at(-1).c, 1800);
+  await p.close(); }
+
 await b.close(); srv.close(); console.log(fallas.length ? 'FALLAS\n' + [...new Set(fallas)].join('\n') : 'todo bien'); process.exit(fallas.length ? 1 : 0);
