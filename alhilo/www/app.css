@@ -116,5 +116,5 @@ button.pregunta{display:flex;align-items:center;justify-content:center;gap:8px}b
 .enl.alc{margin:0 20px;width:calc(100% - 40px)}.dicho.equi{color:var(--suave);font-weight:400}.nomobra span{padding-bottom:0;line-height:1.25}
 .campo.monto{margin:4px 20px 14px}.monto .veredicto{margin-top:8px}
 #c-alta[hidden]{display:none}
-.zoom{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9;overflow:auto;background:#fff}.zoom img{display:block;width:150%;max-width:none;height:auto;cursor:zoom-out}.zoom .ic{position:fixed;top:10px;right:10px;background:#fff;border-radius:50%}.quit .enl{flex:none;white-space:nowrap;margin-left:12px}.compra #n-cuesta{margin-top:6px}
+.zoom{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9;overflow:auto;background:#fff}.zoom img{display:block;width:150%;margin-top:58px;max-width:none;height:auto;cursor:zoom-out}.zoom .ic{position:fixed;top:10px;right:10px;background:#fff;border-radius:50%}.quit .enl{flex:none;white-space:nowrap;margin-left:12px}.compra #n-cuesta{margin-top:6px}
 .rot{font-weight:700;margin:0 0 8px}#c-vent[hidden]{display:none}#c-vent .nota{margin-top:8px}
