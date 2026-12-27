@@ -38,7 +38,7 @@ export type Evento = {
   /** Lugar que abre todo el año: sus fechas no son un final que haya que anunciar. */ fijo?: boolean;
   /** La fuente se contradice o no dice hasta cuándo: se avisa en la tarjeta y nunca va de primero si hay otra cosa. */ dudoso?: boolean;
   /** Fecha de la fuente cuando es de un año anterior. */ publicado?: string;
-  /** Aviso de las autoridades para esa zona. Mientras dura se dice en la tarjeta y solo se propone a quien ya vive ahí. */ alerta?: { hasta: string; texto: Texto; /** Las zonas donde viven quienes ya están ahí. */ para: string[] };
+  /** Aviso de las autoridades para esa zona. Mientras dura se dice en la tarjeta y solo se propone a quien ya vive ahí. */ alerta?: { hasta: string; texto: Texto; /** Las zonas donde viven quienes ya están ahí. */ para: string[]; fuente: { nombre: string; url: string } };
   fuente: { nombre: string; url: string; tipo: 'oficial' | 'prensa' | 'organizador' };
   verificado: string;
 };
@@ -114,7 +114,7 @@ export function errores(e: any): string[] {
   if (e.instagram !== undefined && !/^https:\/\/www\.instagram\.com\/[\w.]+\/$/.test(e.instagram)) m.push('instagram debe ser un perfil');
   if (e.imagen !== undefined && !(IMAGEN.test(e.imagen?.url) && typeof e.imagen.credito === 'string' && e.imagen.credito.trim() && fechaOk(e.imagen.permiso))) m.push('imagen sin permiso, sin crédito o fuera de nuestro sitio');
   if (e.telefono !== undefined && !/^\+502\d{8}$/.test(e.telefono)) m.push('teléfono inválido');
-  if (e.alerta !== undefined && !(fechaOk(e.alerta?.hasta) && Array.isArray(e.alerta.para) && textoOk(e.alerta.texto))) m.push('alerta incompleta');
+  if (e.alerta !== undefined && !(fechaOk(e.alerta?.hasta) && Array.isArray(e.alerta.para) && e.alerta.fuente?.nombre && https(e.alerta.fuente.url) && textoOk(e.alerta.texto))) m.push('alerta incompleta');
   if (e.aparte !== undefined && !textoOk(e.aparte)) m.push('aparte incompleto');
   if (e.notaHasta !== undefined && !fechaOk(e.notaHasta)) m.push('notaHasta inválida');
   if ([e.previa, e.minimo, e.notaDuda].some((x) => x !== undefined && typeof x !== 'boolean')) m.push('previa o minimo inválido');
