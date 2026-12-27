@@ -45,7 +45,7 @@ export class Juego {
     this.escena = new Escena(this.app, m, { fondo: nivel.region, guiaLarga: G.op.guia, letra: 'Titulo' }); this.camino = !mundo && !medio && !corrida && conFantasma(nivel) ? [] : null; this.yo = mundo ? null : yo; if (this.yo) this.escena.ex.ponerFantasma(this.yo); this.yoLlego = 0;
     if (this.escena.colg) this.escena.colg.forEach((o) => { if (nivel.tipo === 'mapa' && o.c.sinBrote) o.g.alpha = 0; });
     this.gente(); this.ambiente(); this.cuadroCara(); this.vestir();
-    this.anda = null; this.perdio = 0; this.nivel = nivel; this.pausa = false; this.resto = 0; this.fin = 0; this.pasoGuia = 0; this.tGuia = 0;
+    this.anda = null; this.frente = null; this.freno = 0; this.perdio = 0; this.nivel = nivel; this.pausa = false; this.resto = 0; this.fin = 0; this.pasoGuia = 0; this.tGuia = 0;
     tocar(nivel.musica || (this.alternar++ % 2 ? 'arbol2' : 'arbol1'));
     this.ui.hud(this); if (nivel.tipo !== 'mapa' && nivel.tipo !== 'secreto' && !mundo && id !== 'r1a1') corrida ? letrero(this.ui, corrida) : this.yo && (G.vistos.yo || 0) < 2 ? (G.vistos.yo = (G.vistos.yo || 0) + 1, this.ui.regla(nivel), this.ui.nota(L.x.contraVos, true)) : this.ui.regla(nivel); if (medio) this.ui.nota(L.x.sigueAhi, true);
     if (m.fuga.length && !mundo) this.escena.ver = { o: m.fuga[0], t: 1.7 };
@@ -122,6 +122,12 @@ export class Juego {
     if (this.tLento > 0) { this.tLento -= dtReal; dt *= this.lento; }
     if (this.congela > 0) { this.congela -= dtReal; dt = 0; }
     const ent = this.control.leer(); if (this.fin || this.ui.hablo) { ent.x = 0; ent.salto = false; } if (this.pideTuca) ent.rescate = 1; else if (this.pideJugo || this.control.teclas.has('e')) ent.rescate = 2;
+    // Al pasar frente a la puerta que sigue, se detiene un momento: así se ve el botón de entrar.
+    if (m.nivel.tipo === 'mapa' && !this.pausa) {
+      const s = siguiente(`r${m.nivel.region}a0`), d = s && this.frente !== s && m.nivel.puertas.find((q) => q.destino === s);
+      if (d && Math.abs(m.j.x - d.x) < 26 && m.j.estado === 'suelo') { this.frente = s; this.freno = 0.9; }
+      if (this.freno > 0) { this.freno -= dtReal; ent.x = 0; }
+    }
     if (this.anda !== null && this.anda !== undefined) { // la flecha del mapa: camina solo hasta la puerta
       const d = this.anda - m.j.x; if (this.tAnda > 0) { this.tAnda -= dtReal; ent.salto = false; } if (m.nivel.tipo !== 'mapa' || ent.x || ent.salto || this.pausa || this.hablando || Math.abs(d) < 45) this.anda = null; else { ent.x = Math.sign(d) * Math.min(1, Math.abs(d) / 160 + 0.3); this.atora = Math.abs(m.j.vx) < 30 ? (this.atora || 0) + dt : 0; if (this.atora > 0.25) { ent.salto = true; if (this.atora > 0.6) this.atora = 0; } }
     }

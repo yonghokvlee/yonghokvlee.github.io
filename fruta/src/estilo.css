@@ -242,3 +242,6 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 @media (max-height: 660px) { .papel-g .tabla li { min-height: 25px; font-size: 16px; } }
 .dicho em { display: block; font-style: normal; font-size: 15px; text-align: right; margin: 4px 0 -6px; color: #a8502a; animation: late 1.2s ease-in-out infinite; } @keyframes late { 50% { opacity: .35; } }
 .dicho::before { content: ''; position: absolute; left: -20px; right: -20px; bottom: -20px; top: calc(100% - 100vh + var(--st) + 150px); z-index: -1; }
+.fila.par .b { white-space: normal; line-height: 1; font-size: 19px; } .b.ojo { background: #ffd9cf; color: #b3301c; }
+.dicho.tuca { padding-left: 84px; } .dicho.tuca img { position: absolute; left: 12px; top: 12px; width: 62px; height: 62px; object-fit: contain; }
+@media (max-width: 380px) { .fila.par .b { font-size: 17px; } }

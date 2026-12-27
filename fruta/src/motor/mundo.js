@@ -95,6 +95,7 @@ export function crearMundo(nivel, animal = 'coati') {
     seguidas: { pepino: 0, brocoli: 0, limon: 0 }, pisoSuelo: false, ultimaFruta: 0,
   };
   const v = vidas(nivel); if (v) { mundo.cor = mundo.corTope = v; mundo.cuentaCor = 0; mundo.paga = 1e9; mundo.hab.oro = 1; }
+  mundo.deUna = nivel.id === 'r1a1' || nivel.id === 'r1a2'; // en los dos primeros árboles un toque corto salta completo
   if (nivel.torre) mundo.torre = [];
   if (nivel.ladron) mundo.ladrones = Array.from({ length: nivel.ladron }, (_, i) => ({ i, est: 'fuera', t: 5 + i * 5, x: 0, y: 0, c: null, saco: [] }));
   else if (v && nivel.tipo === 'arbol' && !nivel.sinfin && !nivel.marea?.v && ['normal', 'suelo', 'ritmo', 'noche', 'madura', 'vivo'].includes(nivel.modo) && !(nivel.region === 1 && /a[1-4]$/.test(nivel.id))) mundo.ladrones = [{ i: 0, est: 'fuera', siesta: 1, t: 1e9, x: 0, y: 0, c: null, saco: [] }];
@@ -207,7 +208,7 @@ function exprimir(m, c) { // lo que pasa con cada fruta durante la fiesta
 }
 function desatar(m) { m.sabor = sabor(m); m.fiestas = (m.fiestas || 0) + 1; if (m.hab.bomba) for (const q of m.colg) if (q.clase === 'verdura' && !q.fuera && Math.hypot(q.x - m.j.x, q.y - m.j.y) < 1000) { q.fuera = 1e9; m.puntos += 300; ev(m, 'boing', { c: q, verdura: q.verdura, pts: 300, x: q.x, y: q.y }); if (m.cor !== undefined) m.cuentaCor++; } m.jugo = 0; m.solo = false; m.frenesi = F.frenesi * corto(m) * (m.hab.fiesta || 1); m.serie = 0; m.j.efecto = null; m.j.tEfecto = 0; ev(m, 'frenesi', { x: m.j.x, y: m.j.y - 60, z: m.sabor }); if (m.sabor === 5) barrer(m, m.j.x, m.j.y, 900); if (m.sabor === 3) { m.lluvia = m.frenesi; m.lluviaDe = 'mango'; } }
 const corto = (m) => m.nivel.id === 'r1a1' ? 0.42 : lim(m.total / 27, 0.62, 1); // en un árbol chico el frenesí no se come el árbol entero
-const alarga = (m, s) => { m.frenesi = Math.min(F.frenesiMax * corto(m) * (m.hab.fiesta || 1), m.frenesi + s * corto(m)); };
+const alarga = (m, s) => { if (m.nivel.id === 'r1a1') return; m.frenesi = Math.min(F.frenesiMax * corto(m) * (m.hab.fiesta || 1), m.frenesi + s * corto(m)); };
 
 // En el frenesí el tiro llega exacto a una fruta que falte: la palanca elige hacia qué lado; sin palanca, a la más cercana.
 const ORO = 950; // en la propina, hasta aquí alcanza el salto a la dorada
@@ -216,7 +217,7 @@ function tiroFrenesi(m, e, suave) {
   for (const c of m.colg) {
     const verd = c.clase === 'verdura'; if (suave && (verd || m.evita?.includes(c) || Math.hypot(c.x - hx, c.y - hy) > 560)) continue; if (c === j.colg || c.tomado || c.fuera || c.suelta || c.descanso > 0 || (sig && !verd && c !== sig)) continue;
     const dx = c.x - hx, dy = c.y - hy, d = Math.hypot(dx, dy); if (oro ? !c.dorada || d > ORO : fin ? verd || c.dorada || c.extra : d > 980 || dy > 260) continue;
-    const v = d + (lado && dx * lado < 30 ? 1300 : 0) + (dy > 60 ? dy : 0) + (verd ? 90 : 0); if (!mejor || v < mejor.v) mejor = { v, c, dx, dy };
+    const v = d + (lado && dx * lado < 30 ? 1300 : 0) + (dy > 60 ? dy : 0) + (verd ? 90 : 0) + (suave ? (c.visto || 0) * 260 : 0); if (!mejor || v < mejor.v) mejor = { v, c, dx, dy };
   }
   if (!mejor) return null; const { c } = mejor; let t = lim(Math.sqrt(Math.max(0, -mejor.dy + 130) / 1000) * 0.9, 0.36, fin ? 1.15 : 0.72); let { dx, dy } = mejor;
   if (dy > 0) t = (420 + Math.sqrt(420 * 420 + 2 * F.g * dy)) / F.g; // hacia abajo: un brinco y a caer
@@ -316,7 +317,7 @@ function cosechar(m, c, justo) {
 // si no hay ninguna a mano, la ramita lo suelta y baja al suelo.
 function repite(m, entrada) {
   const c = m.j.colg; if (c !== m.ramita) { m.ramita = c; m.mismo = 0; m.evita = []; } else m.mismo = (m.mismo || 0) + 1;
-  if (!c.tomado || m.mismo < 1 || Math.abs(entrada.x) > 0.15 || m.frenesi > 0 || m.ultima || m.salva || m.jefe) return null;
+  c.visto = (c.visto || 0) + 1; if (!c.tomado || (m.mismo < 1 && c.visto < 3) || Math.abs(entrada.x) > 0.15 || m.frenesi > 0 || m.ultima || m.salva || m.jefe) return null;
   const t = tiroFrenesi(m, entrada, true); if (t) m.evita.push(t.c); else c.reposo = true; return t; // si ya se intentó y algo estorba, prueba con otra
 }
 
@@ -568,7 +569,7 @@ function moverJugador(m, e, dt) {
   }
   if (j.estado !== 'aire') j.aleteo = false;
   if (j.saltando && dentro.length && dentro.some((z) => z.tipo === 'agua' && j.x > z.x && j.x < z.x + z.w && j.y - 40 > z.y && j.y - 40 < z.y + z.h)) j.saltando = false; // en el agua un toque es una brazada entera
-  if (j.saltando && !e.salto && j.vy < -200) { j.vy *= F.corte; j.saltando = false; }
+  if (j.saltando && !e.salto && j.vy < -200 && !m.deUna) { j.vy *= F.corte; j.saltando = false; }
   if (j.vy >= 0) j.saltando = false;
 
   // Vertical
