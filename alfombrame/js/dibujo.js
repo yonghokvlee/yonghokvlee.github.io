@@ -96,8 +96,27 @@ const Dibujo = (() => {
       const an = al * 0.8;
       c = { an, al, x: px + pan / 2 - an / 2, y: py - al * 0.09 };
     }
+    else interes(foto, c);
     c.x = Math.min(W - c.an, Math.max(0, c.x)); c.y = Math.min(H - c.al, Math.max(0, c.y));
     return c;
+  }
+
+  /* Sin personas: corre el marco hacia lo que se distingue del resto (una mascota a la orilla de la foto). */
+  function interes(foto, c) {
+    const W = foto.width, H = foto.height, e = 64 / Math.max(W, H), an = Math.max(8, W * e | 0), al = Math.max(8, H * e | 0), n = an * al;
+    const t = lienzo(an, al), g = t.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(foto, 0, 0, an, al);
+    const d = g.getImageData(0, 0, an, al).data, P = [0, 1, 2].map(() => new Float32Array(n)), s = new Float32Array(n);
+    for (let i = 0; i < n; i++) lab(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]).forEach((v, q) => { P[q][i] = v; });
+    for (const f of P) { const fino = caja(f, an, al, 1), lejos = caja(f, an, al, 14); for (let i = 0; i < n; i++) s[i] += (fino[i] - lejos[i]) ** 2; }
+    const v = caja(s.map(Math.sqrt), an, al, 2), w = c.an * e, h = c.al * e; let top = -1, x0 = c.x, y0 = c.y;
+    for (let y = 0; y <= al - h + 0.5; y++) for (let x = 0; x <= an - w + 0.5; x++) {
+      let q = 0;
+      /* lo del centro del marco cuenta más, y también que el marco no se aleje sin razón */
+      for (let b = 0; b < al; b++) for (let a = 0; a < an; a++) { const u = (a + 0.5 - x - w / 2) / w, z = (b + 0.5 - y - h / 2) / h; q += v[b * an + a] * Math.exp(-9 * (u * u + z * z)); }
+      q *= 1 - 0.22 * Math.abs(x + w / 2 - an / 2) / (an / 2) - 0.22 * Math.abs(y + h / 2 - al / 2) / (al / 2);
+      if (q > top) { top = q; x0 = x / e; y0 = y / e; }
+    }
+    c.x = x0; c.y = y0;
   }
 
   function azar(s) { return () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 | 0) >>> 0) / 4294967296; }
@@ -143,7 +162,7 @@ const Dibujo = (() => {
   }
 
   /* Lo caro: se hace una vez por encuadre. */
-  function leer(foto, c, fondoLiso) {
+  function leer(foto, c, fondoLiso, gente) {
     const an = 328, al = 410, n = an * al, t = lienzo(an, al), g = t.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, an, al);
     g.drawImage(foto, c.x, c.y, c.an, c.al, 0, 0, an, al);
@@ -158,10 +177,15 @@ const Dibujo = (() => {
       M[y * an + x] = w; if (w > 0.5) hay++; if (w > 0.12 && w < 0.88) duda++;
     }
     /* si el recorte no está claro, mejor usar la foto entera */
-    const claro = hay > 0.1 * n && duda < 0.42 * hay;
+    const claro = gente === undefined ? hay > 0.1 * n && duda < 0.42 * hay : gente;
     const persona = fondoLiso === undefined ? claro : fondoLiso && hay > 0.02 * n;
     const Ms = persona ? alisar(M, P[0], an, al, 5, 0.002) : null;
     if (persona) sinPedazos(Ms, an, al);
+
+    /* si el marco es más grande que la foto, alrededor va el color de fondo */
+    const x0 = Math.ceil(-c.x / c.an * an), x1 = Math.floor((foto.width - c.x) / c.an * an), y0 = Math.ceil(-c.y / c.al * al), y1 = Math.floor((foto.height - c.y) / c.al * al);
+    const sobra = x0 > 0 || y0 > 0 || x1 < an || y1 < al, fondo = persona || sobra;
+    const es = i => { const x = i % an, y = i / an | 0; return x >= x0 && x < x1 && y >= y0 && y < y1 && (!persona || Ms[i] > 0.5); };
 
     const G = P[0].slice();
     let L = alisar(P[0], G, an, al, 3, 0.0012);
@@ -176,13 +200,13 @@ const Dibujo = (() => {
       L[i] += Math.min(1.5 + 4 * osc, Math.max(0.45, (0.035 + 0.045 * osc) / (fuerza[i] + 0.004))) * (L[i] - cerca[i]) + 0.07 * osc;
     }
     const dentro = [], fuera = [];
-    for (let i = 0; i < n; i++) (!persona || Ms[i] > 0.5 ? dentro : fuera).push(i);
+    for (let i = 0; i < n; i++) (es(i) ? dentro : fuera).push(i);
     /* estira la luz de la persona de negro a blanco */
     const h = Float32Array.from(dentro, i => L[i]).sort(), lo = h[h.length * 0.02 | 0], hi = h[h.length * 0.985 | 0], e = Math.min(2.2, 0.74 / Math.max(0.05, hi - lo));
     const centro = (hi + lo) / 2, meta = 0.5 * centro + 0.5 * 0.6;
     for (let i = 0; i < n; i++) L[i] = Math.min(1, Math.max(0.05, meta + (L[i] - centro) * e));
     P[0] = L;
-    const k = persona ? TONOS : TONOS + 1, arriba = [];
+    const k = fondo ? TONOS : TONOS + 1, arriba = [];
     /* la cara pesa más que la ropa */
     if (persona) {
       let y0 = al, y1 = 0; for (const i of dentro) { const y = i / an | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -193,9 +217,9 @@ const Dibujo = (() => {
     const { C, d2 } = agrupar(P, vivos.length < n * 0.3 ? dentro.concat(arriba, arriba, vivos, vivos, vivos) : dentro.concat(arriba, arriba), k);
     const clase = new Uint8Array(n);
     for (const i of dentro) { let b = 0, q2 = 1e9; for (let q = 0; q < k; q++) { const v = d2(i, C[q]); if (v < q2) { q2 = v; b = q; } } clase[i] = b; }
-    if (persona) for (const i of fuera) clase[i] = 255;
+    if (fondo) for (const i of fuera) clase[i] = 255;
     const area = C.map((_, q) => { let s = 0; for (let i = 0; i < n; i++) if (clase[i] === q) s++; return s / dentro.length; });
-    return { an, al, clase, C, area, persona, claro };
+    return { an, al, clase, C, area, persona, claro, fondo };
   }
 
   /* color de la foto → color de aserrín teñido */
@@ -282,16 +306,16 @@ const Dibujo = (() => {
   function plano(lect, { combo, texto }) {
     combo = combo || comboPara(lect);
     const cols = COMBOS[combo], idx = new Uint8Array(AN * AL).fill(1);
-    const { an, al, clase, C, persona } = lect, F = FOTO;
+    const { an, al, clase, C, fondo } = lect, F = FOTO;
     /* cada tono se suaviza por separado y gana el más fuerte: bordes de molde, sin píxeles */
-    const usos = persona ? [255, ...C.keys()] : [...C.keys()];
+    const usos = fondo ? [255, ...C.keys()] : [...C.keys()];
     const mejor = new Float32Array(F.an * F.al).fill(-1);
     const oscuro = C.length - 1;
     for (const u of usos) {
       const v = new Float32Array(an * al); for (let i = 0; i < v.length; i++) v[i] = clase[i] === u ? 1 : 0;
       const fino = caja(caja(v, an, al, 1), an, al, 1), ancho = caja(caja(v, an, al, 2), an, al, 2);
       const peso = u === oscuro ? 1.25 : 1; // no perder pupilas ni cejas
-      const capa = u === 255 ? 3 : persona ? 4 + u : u === 0 ? 3 : 3 + u;
+      const capa = u === 255 ? 3 : fondo ? 4 + u : u === 0 ? 3 : 3 + u;
       for (let y = 0; y < F.al; y++) {
         const fy = Math.min(al - 1.001, y / F.al * al), b = fy | 0, w = fy - b;
         for (let x = 0; x < F.an; x++) {
@@ -320,7 +344,7 @@ const Dibujo = (() => {
     }
     const colores = [[222, 184, 128], hexRgb(cols[1]), hexRgb(cols[2]), hexRgb(cols[0])];
     const tonos = C.map(c => tenir(c, lect.claro));
-    if (!persona) colores[3] = tonos.shift();
+    if (!fondo) colores[3] = tonos.shift();
     colores.push(...tonos, hexRgb(cols[3]), ...extra);
     /* caja que ocupa cada capa, para saber por dónde pasa el colador */
     const cajas = colores.map(() => [AN, AL, 0, 0]);
