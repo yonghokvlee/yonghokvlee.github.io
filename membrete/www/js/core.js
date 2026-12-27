@@ -35,10 +35,12 @@ function numero(x, dinero) {
 }
 // Números dichos con palabras: «2 y medio», «media», «dos y cuarto»
 const UNOS = { un: 1, una: 1, uno: 1, one: 1, dos: 2, two: 2, tres: 3, three: 3, cuatro: 4, four: 4, cinco: 5, five: 5, seis: 6, six: 6, siete: 7, seven: 7, ocho: 8, eight: 8, nueve: 9, nine: 9, diez: 10, ten: 10 };
-export const palabras = x => ancho(x).toLowerCase().replace(/(^|\s)(?:una? |an? )?(?:medi[oa]|half|반)(?![\p{L}])/gu, '$11/2').replace(/((?:\sy|\sand)\s)(?:(?:un |a )?cuarto|(?:a |one )?quarter)(?![\p{L}])/gu, '$11/4').replace(/((?:\sy|\sand)\s)(?:tres cuartos|three quarters)(?![\p{L}])/gu, '$13/4')
-  .replace(/^\s*(\p{L}+)(?=\s|$)/u, (s, w) => UNOS[w] || s).replace(/(\d)\s+(?:y|and|con)\s+(?=\d+\/\d)/g, '$1 ');
+const HANG = { 한: 1, 하나: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 네: 4, 넷: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10 };
+export const palabras = x => ancho(x).toLowerCase().replace(/^\s*(한|하나|두|둘|세|셋|네|넷|다섯|여섯|일곱|여덟|아홉|열)(?=\s|$|개|장|명|켤레)/, (s, w) => HANG[w]).replace(/(^|\s)(?:una? |an? )?(?:medi[oa]|half|반)(?![\p{L}])/gu, '$11/2').replace(/((?:\sy|\sand)\s)(?:(?:un |a )?cuarto|(?:a |one )?quarter)(?![\p{L}])/gu, '$11/4').replace(/((?:\sy|\sand)\s)(?:tres cuartos|three quarters)(?![\p{L}])/gu, '$13/4')
+  .replace(/^\s*(\d+)\s*[가-힣]{1,3}\s+(?=1\/2)/, '$1 ').replace(/^\s*(\p{L}+)(?=\s|$)/u, (s, w) => UNOS[w] || s).replace(/(\d)\s+(?:y|and|con)\s+(?=\d+\/\d)/g, '$1 ');
 // "1,500.50", "1.500,50", "Q 1500", "1.500" → centavos. null si no se entiende.
 export function leeMonto(x, tope = 1e12) {
+  const kr = /\d\s*[만천백]/.test(ancho(x)) && ancho(x).match(/^\D*?(?:([\d.,]+)\s*만)?\s*(?:(\d)\s*천)?\s*(?:(\d)\s*백)?\s*(\d{1,4})?\s*원?\s*$/); if (kr) { const v = kr[1] == null ? 0 : leeMonto(kr[1], tope), n = v == null ? null : v * 1e4 + ((+kr[2] || 0) * 1000 + (+kr[3] || 0) * 100 + (+kr[4] || 0)) * 100; return n != null && n <= tope ? n : null; } // 3만 5천
   const mil = ancho(x).match(/^(.*\d)\s*(mil|k|thousand|천|만|mill[oó]n(?:es)?|millions?)(?![\p{L}\d])\D*$/iu); if (mil) { const v = leeMonto(mil[1], tope), n = v * (/^mill/i.test(mil[2]) ? 1e6 : mil[2] === '만' ? 1e4 : 1e3); return v != null && n <= tope ? n : null; } // «15 mil» no son 15
   if (/[-−–]\s*(?:Q|L|C?\$|S\/|[₡₩])?\s*\d/i.test(String(x ?? ''))) return null; // un menos no se ignora: no es lo que la persona quiso
   const suma = String(x ?? '').split('+'); if (suma.length > 1) { const v = suma.map(y => leeMonto(y, tope)), n = v.reduce((a, b) => a + b, 0); return v.every(y => y != null) && n <= tope ? n : null; } // 85+340
@@ -106,6 +108,7 @@ export function leeLista(txt) {
   return String(txt).split(/\r?\n/).map(s => s.replace(/^\s*(?:[-*•·–]|\d+[.)](?=\s))\s*/, '').trim()).filter(Boolean).map(s => {
     // Si el número del final se puede leer de dos formas (hierro 1 250, tabla 2 x 4, cola 1/2, silla 1..5), no se adivina: queda escrito como venía y sin precio, y la app lo pide
     let p = null, c = 1, d = s;
+    if (/(^|\s)[-−–][QL$₡₩]?\d[\d.,]*$|\d\p{L}+[.,]\d+$|\p{L}\d+$/u.test(s) && !/(^|[^\p{L}])(?:[QL$₡₩]|C\$|S\/)\.?\d[\d.,]*$/u.test(s.replace(/[-−–][QL$₡₩]?\d.*$/, '-'))) return { d: d[0].toUpperCase() + d.slice(1), c: 1, p: null }; // «-100», «12O.5», «Tabla4»: no es un precio claro
     const S = '(?:[QL$₡₩]|C\\$|S\\/)\\.?', fin = '\\s*(?:quetzales|pesos|c\\/u|cada un[oa]|each|원)?\\.?$', por = d.match(new RegExp(`^(.*?\\D)[\\s:=–-]*(\\d+)\\s*[x×*]\\s*(${S}\\s*\\d[\\d.,]*|\\d[\\d.,]*[.,]\\d\\d)${fin}`, 'iu'));
     if (por && leeMonto(por[3]) && /\p{L}/u.test(por[1])) return { d: por[1][0].toUpperCase() + por[1].slice(1).replace(/[\s:=–-]+$/, ''), c: leeCant(por[2]) || 1, p: leeMonto(por[3]) };
     const f = d.match(new RegExp(`^(.*?\\D)[\\s:=–-]*(${S}\\s*[1-9]\\d{0,2}(?: \\d{3})+(?:[.,]\\d{1,2})?|(?:${S})?\\s*\\d[\\d.,]*)${fin}`, 'iu'));
