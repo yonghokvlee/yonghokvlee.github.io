@@ -39,7 +39,7 @@ export function Detalle({ plan, fecha, hoy, edades, adultos, enCasa, alVan, i, t
   // Lo que se repite dice qué días, para poder elegir otro.
   const abre = diasEntre(p.desde, p.hasta) > 7 ? [1, 2, 3, 4, 5, 6, 0].filter((n) => e.cuando.some((x) => x.desde <= fecha && x.hasta >= fecha && diasEntre(x.desde, x.hasta) > 7 && (x.dias ?? [0, 1, 2, 3, 4, 5, 6]).includes(n))) : null;
   const datos: [string, string][] = [[t.cuando, (e.sinDia ? [t.sinDia(fechaCorta(p.desde, i), fechaCorta(p.hasta, i))] : [`${fechaLarga(fecha, i)}`, hora, sigue, abre && abre.length < 7 ? t.abre(abre.map((n) => inicial(sumar('2027-01-03', n), i)).join(', ')) : '']).filter(Boolean).join('\n')], [t.donde, `${sitio}${plan.lejos ? ` · ${t.recta(plan.lejos)}` : ''}${e.techo === null ? (e.enMall ? `\n${t.enMall}` : '') : `\n${e.techo ? t.r.techo : t.aireLibre}`}`], [t.precio, precio], [t.edad, paraQuien], [t.fuente, `${e.fuente.nombre} · ${t.revisado(fechaCorta(e.verificado, i, hoy))}`]];
-  const foto = fotoDe(e), hay = !!(foto || e.imagen);
+  const pregunta = porConfirmar(e, hoy, p), foto = fotoDe(e), hay = !!(foto || e.imagen);
   return <Hoja visible cerrar={cerrar} etiqueta={t.cerrar} testID={`detalle-${e.id}`}>
       <View style={s.barra}><T numberOfLines={1} style={{ flex: 1, color: C.gris }}>{e.lugar.split(',')[0]}</T>
         <Guardar hoja id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} />
@@ -51,16 +51,21 @@ export function Detalle({ plan, fecha, hoy, edades, adultos, enCasa, alVan, i, t
         <View style={{ padding: 20, paddingTop: hay ? 12 : 4 }}>
           <T role="heading" style={s.titulo}>{e.titulo[i]}</T>{e.gancho ? <T>{e.gancho[i]}</T> : null}
           {dudas ? <T testID={`viejo-${e.id}`} style={{ fontFamily: F.medio, marginTop: 8 }}>{dudas}</T> : null}{e.previa ? <T style={{ fontFamily: F.medio, marginTop: 4 }}>{t.previa}</T> : null}
+          {/* Si hay que confirmar, por dónde se dice aquí mismo y no hasta abajo. */}
+          {pregunta ? <View testID="por-donde" style={{ marginTop: 10, alignItems: 'flex-start' }}>
+            {e.telefono ? <Boton chico borde testID={`llamar-${e.id}`} texto={`${t.llamar} ${numero(e.telefono)}`} etiqueta={`${t.llamar}: ${e.lugar}`} url={`tel:${e.telefono}`} />
+              : e.instagram ? <Boton chico borde testID={`insta-${e.id}`} texto={t.preguntar} etiqueta={`Instagram: ${e.lugar}`} url={e.instagram} />
+              : <><T style={{ color: C.gris, marginBottom: 8 }}>{t.sinTelefono}</T><Boton chico borde testID={`buscar-${e.id}`} texto={t.buscar} etiqueta={`${t.buscar}: ${e.titulo[i]}, ${sitio}`} url={enGoogle(e.titulo.es, e.lugar)} /></>}
+          </View> : null}
           <View style={{ marginVertical: 12 }}>{datos.map(([k, v]) => <View key={k} style={s.dato}><T style={s.clave}>{k}</T><View style={{ flex: 1 }}><T>{v}</T>{k === t.precio && e.adulto && edades.length ? <View testID="cuantos-van" style={{ marginTop: 8 }}><T style={{ color: C.gris, marginBottom: 6 }}>{t.cuantosVan}</T><View style={{ flexDirection: 'row', gap: 6 }}>{[1, 2, 3, 4].map((n) => <Ficha key={n} testID={`van-${n}`} ancho={46} texto={`${n}`} activa={adultos === n} onPress={() => alVan(n)} />)}</View></View> : null}</View></View>)}</View>
           {nota ? <T style={{ marginBottom: 14 }}>{nota[i]}</T> : null}
           <T style={{ color: C.gris }}>{t.mapa}</T>
           <View style={s.dos}><View style={{ flex: 1 }}><Boton fuerte chico testID={`mapa-${e.id}`} texto="Google Maps" etiqueta={`${t.mapa}, Google Maps: ${sitio}`} url={r.maps} /></View><View style={{ flex: 1 }}><Boton fuerte chico testID={`waze-${e.id}`} texto="Waze" etiqueta={`${t.mapa}, Waze: ${sitio}`} url={r.waze} /></View></View>
           <View style={{ marginTop: 8 }}>
             <Boton renglon testID={`compartir-${e.id}`} texto={t.compartir} etiqueta={`${t.compartir}: ${e.titulo[i]}`} url={`https://wa.me/?text=${encodeURIComponent(mensaje)}`} />
-            {e.telefono ? <Boton renglon testID={`llamar-${e.id}`} texto={`${t.llamar} ${numero(e.telefono)}`} etiqueta={`${t.llamar}: ${e.lugar}`} url={`tel:${e.telefono}`} /> : null}
-            {e.instagram ? <Boton renglon testID={`insta-${e.id}`} texto={t.enInstagram} etiqueta={`Instagram: ${e.lugar}`} url={e.instagram} /> : null}
-            {!e.telefono && porConfirmar(e, hoy, p) ? <T style={{ color: C.gris, marginBottom: 6 }}>{t.sinTelefono}</T> : null}
-            {!e.telefono && !e.instagram ? <Boton renglon testID={`buscar-${e.id}`} texto={t.buscar} etiqueta={`${t.buscar}: ${e.titulo[i]}, ${sitio}`} url={enGoogle(e.titulo.es, e.lugar)} /> : null}
+            {e.telefono && !pregunta ? <Boton renglon testID={`llamar-${e.id}`} texto={`${t.llamar} ${numero(e.telefono)}`} etiqueta={`${t.llamar}: ${e.lugar}`} url={`tel:${e.telefono}`} /> : null}
+            {e.instagram && (!pregunta || e.telefono) ? <Boton renglon testID={`insta-${e.id}`} texto={t.enInstagram} etiqueta={`Instagram: ${e.lugar}`} url={e.instagram} /> : null}
+            {!e.telefono && !e.instagram && !pregunta ? <Boton renglon testID={`buscar-${e.id}`} texto={t.buscar} etiqueta={`${t.buscar}: ${e.titulo[i]}, ${sitio}`} url={enGoogle(e.titulo.es, e.lugar)} /> : null}
             {oficial(e, hoy) ? <Boton renglon testID={`alerta-${e.id}`} texto={t.sitioFuente} etiqueta={`${t.sitioFuente}: ${e.alerta!.fuente.nombre}`} url={e.alerta!.fuente.url} /> : null}
             <Boton renglon testID={`fuente-${e.id}`} texto={t.original} etiqueta={`${t.original}: ${e.fuente.nombre}`} url={e.fuente.url} />
             <Boton renglon testID={`calendario-${e.id}`} texto={t.calendario} url={calendario(e, p, fecha, i, [costo, `${t.edad}: ${paraQuien}`, alerta, e.puntual && p.de && !p.a ? t.finEstimado : ''].filter(Boolean).join('\n'), sigue ?? '', hora, seguro(e, hoy, p))} />

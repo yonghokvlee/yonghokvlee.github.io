@@ -255,6 +255,10 @@ const casos = {
     const { p } = await abrir({ fecha: '2027-01-12T13:00:00-06:00', prefs: { paso: 3, edades: [4], zona: 'Zona 1' } }); await p.getByTestId('todos-eventos').scrollIntoViewIfNeeded(); const b = p.getByTestId('todos-eventos'), antes = (await b.boundingBox()).y, t = p.locator('[data-testid^="pick-"] [data-testid^="abrir-"]').last(), c = await t.boundingBox();
     await p.mouse.click(c.x + 40, c.y + c.height - 10); await p.getByTestId('cerrar-detalle').click(); await p.waitForTimeout(600); assert.equal((await b.boundingBox()).y, antes);
   },
+  async 'otra idea cambia de tipo de lugar y confirmar está arriba del detalle'() {
+    const { p } = await abrir({ fecha: '2027-01-23T08:00:00-06:00', escala: 2, prefs: { paso: 3, edades: [3, 5], zona: 'Zona 18' } }), van = []; for (let k = 0; k < 4; k++) { const [id] = await picks(p); van.push(agenda.eventos.find((e) => e.id === id).categoria); await p.getByTestId('otra').click(); await p.waitForTimeout(100); }
+    assert.ok(new Set(van).size > 1 && van.some((x) => x !== van[0]) && !(van[0] === van[1] && van[1] === van[2]), van.join()); await p.getByTestId('ver-eventos').click(); await p.getByTestId('buscar').fill('h2o'); await p.getByTestId('abrir-h2o-olas').click(); await p.getByTestId('por-donde').getByTestId('buscar-h2o-olas').waitFor(); await p.waitForTimeout(300); await p.screenshot({ path: 'pruebas/por-donde.png' });
+  },
   async 'al pedir otra idea a media pantalla, la nueva se ve desde arriba'() {
     const { p } = await abrir({ fecha: '2027-01-09T09:30:00-06:00', prefs: { paso: 3, edades: [2, 5], zona: 'Zona 6' } }); const tope = async () => (await p.getByTestId('titulo-dia').boundingBox()).y, antes = await tope();
     await p.getByTestId('listo').hover(); await p.mouse.wheel(0, 150); await p.waitForTimeout(200); assert.ok((await tope()) < antes); await p.getByTestId('otra').click(); await p.waitForTimeout(200); assert.equal(await tope(), antes);

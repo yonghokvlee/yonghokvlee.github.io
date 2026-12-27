@@ -7,7 +7,7 @@ const llano = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').
 const IGUALES = [['tren', 'ferrocarril', 'train', 'railway', '기차', '철도'], ['piscina', 'acuatic', 'pool', 'water', 'swim', 'nadar', 'nata', 'agua', '수영', '물놀이'], ['animal', 'zoo', 'granja', 'farm', 'mariposa', 'butterfl', '동물', '농장'], ['juego', 'playground', 'arcade', '놀이'], ['techo', 'techad', 'lluvia', 'llueve', 'rain', 'indoor', '실내', '비'], ['taller', 'manualidad', 'pintar', 'pintura', 'arte', 'workshop', 'craft', 'paint', '만들기', '공방', '그림', '미술'], ['futbol', 'soccer', 'cancha', 'deport', 'sport', '축구', '운동'], ['cuento', 'story', '동화', '이야기']];
 /** «Trenes», «tren» y «trencito» son lo mismo para quien busca. */
 const raiz = (x: string) => (x.length > 5 && /[^aeiou]es$/.test(x) ? x.slice(0, -2) : x.length > 3 ? x.replace(/s$/, '') : x);
-const tiene = (texto: string, palabra: string) => (/[가-힣]{2}/.test(palabra) ? texto.includes(palabra) : /[가-힣]/.test(palabra) ? ` ${texto} `.includes(` ${palabra} `) : ` ${texto}`.includes(` ${palabra}`));
+const tiene = (texto: string, palabra: string) => (/^(bus|car|art)$/.test(palabra) ? ` ${texto} `.includes(` ${palabra} `) : /[가-힣]{2}/.test(palabra) ? texto.includes(palabra) : /[가-힣]/.test(palabra) ? ` ${texto} `.includes(` ${palabra} `) : ` ${texto}`.includes(` ${palabra}`));
 const limpio = (...x: (string | undefined)[]) => llano(x.filter(Boolean).join(' ')).replace(/[^a-z0-9ñ가-힣]+/g, ' ');
 
 /** «Q10 por carro» habla del parqueo, no de carritos para jugar. */

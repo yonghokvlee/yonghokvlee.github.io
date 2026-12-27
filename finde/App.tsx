@@ -45,7 +45,7 @@ function Inicio() {
   const vieja = agendaVieja(agenda, hoy), zona = prefs?.zona ?? null, recomendables = useMemo(() => aMano(vieja ? agenda.eventos.filter((e) => e.fijo) : agenda.eventos, zona), [agenda, vieja, zona]);
   const { tres, techoLejos, otro, pagados, sabados } = useMemo(() => {
     if (!prefs) return { tres: [], techoLejos: false, otro: null, pagados: false, sabados: [] };
-    const p: Contexto = { ...prefs, fecha, hoy, ahora, lluvia }, c: Contexto = { ...p, fuera: { ...prefs.fuera, ...Object.fromEntries(saltados.map((id) => [id, fecha])) }, primero: regreso }, gratis = elegirDia(recomendables, c, base), pagados = c.gratis && !gratis.length,
+    const p: Contexto = { ...prefs, fecha, hoy, ahora, lluvia }, c: Contexto = { ...p, fuera: { ...prefs.fuera, ...Object.fromEntries(saltados.map((id) => [id, fecha])) }, primero: regreso, saltos: saltados.slice(-2).flatMap((id) => agenda.eventos.find((e) => e.id === id)?.categoria ?? []) }, gratis = elegirDia(recomendables, c, base), pagados = c.gratis && !gratis.length,
       // Si nada gratis sirve ese día, mejor mostrar lo que cuesta (y decirlo) que una pantalla vacía.
       cerca = pagados ? elegirDia(recomendables, { ...c, gratis: false }, base) : gratis,
       // Con lluvia y nada techado cerca, por lo menos se dice cuál es el más cercano.
@@ -146,8 +146,8 @@ function Inicio() {
         {primero && !vieja && fecha !== base && !prefs.gratis && !lluvia && !recomendables.some((e) => !e.fijo && periodoEn(e, fecha)) ? <T testID="sin-eventos-dia" style={{ marginBottom: 8 }}>{t.sinEventosDia}</T> : null}
         {primero ? tarjeta(primero, fecha, { forma: 'grande', numero: 1, alOtra: tres.length === 1 && !saltados.length && (!prefs.gratis || pagados) ? undefined : () => otra(primero.evento.id), alVolver: saltados.length ? volver : undefined }) : <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12 }} testID="vacio">{agotado ? t.agotado : lluvia ? t.nadaLluvia : sinDatosDelDia(agenda.eventos, fecha) ? t.feriado : donde ? t.nadaCerca : cuando ? t.nada : t.nadaHoy}</T>}
         {!primero && saltados.length ? <View style={s.filtros}><Ficha testID="previo" texto={t.volver} activa={false} onPress={volver} /></View> : null}
-        <Rejilla fija lista={resto} conFoto={(x) => tieneFoto(x.evento)} dibujar={(x, o) => tarjeta(x, fecha, { ...o, alto: 0.7, numero: 2, sinFoto: sinFoto.has(x.evento.id) })} />
         {cercano ? <View testID="cercano" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{t.masCercano}</T>{tarjeta(cercano, fecha, { forma: 'fila' })}</View> : null}
+        <Rejilla fija lista={resto} conFoto={(x) => tieneFoto(x.evento)} dibujar={(x, o) => tarjeta(x, fecha, { ...o, alto: 0.7, numero: 2, sinFoto: sinFoto.has(x.evento.id) })} />
         {sinHoras.length ? <View testID="sin-hora" style={{ marginTop: 16 }}><T role="heading" style={s.h}>{t.r.tuZona}</T>{sinHoras.map((x) => tarjeta(x, fecha, { forma: 'fila' }))}</View> : null}
         {donde?.evitado ? <T testID="evitado" style={{ marginTop: 12 }}>{t.evitado(`${donde.evitado.titulo[i]}, ${donde.evitado.zona}`)}</T> : null}
         {otro ? <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="otro-dia" fuerte texto={t.mejor(nombreDia(otro, i), fechaCorta(otro, i))} onPress={() => irDia(otro)} /></View> : null}
