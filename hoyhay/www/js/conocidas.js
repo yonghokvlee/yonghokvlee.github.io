@@ -9,13 +9,13 @@ const C = {
     ["Cocé el pollo en 2 litros de agua con sal, 30 minutos. Sacalo y guardá el caldo.", "Simmer the chicken in 2 litres of salted water for 30 minutes. Take it out and keep the broth.", "닭고기를 소금물 2리터에 30분 삶아 꺼내고 국물은 남겨 둬요."],
     ["Dorá la pepitoria y el ajonjolí en una sartén seca, sin dejar de mover. Aparte, tostá la canela, una tortilla y los chiles sin semilla: los chiles, solo unos segundos. Remojalos 10 minutos en caldo.", "Toast the pumpkin and sesame seeds in a dry pan, stirring all the time. Separately, toast the cinnamon, one tortilla and the seeded chiles: the chiles for a few seconds only. Soak them in broth for 10 minutes.", "마른 팬에 호박씨와 참깨를 계속 저으며 볶아요. 계피, 토르티야 1장, 씨를 뺀 고추는 따로 구워요. 고추는 몇 초만 굽고 국물에 10분 불려요."],
     ["Asá el tomate, el miltomate, la cebolla y el ajo hasta que se manchen. Licuá todo con 2 tazas de caldo tibio, por partes, y colalo.", "Char the tomatoes, tomatillos, onion and garlic. Blend everything with 2 cups of lukewarm broth, in batches, and strain.", "토마토, 토마티요, 양파, 마늘을 거뭇하게 구워요. 모두 미지근한 국물 2컵과 나눠 갈아 체에 걸러요."],
-    ["Hervilo a fuego bajo con el pollo, la papa, el güisquil y el ejote, 25 minutos. Movelo para que no se pegue. Serví con arroz.", "Simmer on low with the chicken, potatoes, chayote and green beans for 25 minutes, stirring so it doesn’t stick. Serve with rice.", "닭고기, 감자, 차요테, 껍질콩을 넣고 약한 불에 25분 끓여요. 눌어붙지 않게 저어요. 밥과 내요."],
+    ["Hervilo a fuego bajo con el pollo, la papa, el güisquil y el ejote, 25 minutos. Movelo para que no se pegue. Mientras, hacé el arroz y serví.", "Simmer on low with the chicken, potatoes, chayote and green beans for 25 minutes, stirring so it doesn’t stick. Meanwhile, cook the rice. Serve with rice.", "닭고기, 감자, 차요테, 껍질콩을 넣고 약한 불에 25분 끓여요. 눌어붙지 않게 저어요. 밥과 내요."],
   ] },
   pollo_guisado: { t: 60, g: 'pollo', n: ['Pollo guisado', 'Chicken stew', '닭고기 감자 스튜 (포요 기사도)'], i: [['pollo', 3, 'lb'], ['tomate', 5], ['chile', 1], ['papa', 3], ['zanahoria', 2], ['cebolla', 1], ['ajo', 2, 'd'], ['arroz', 1.5, 't']], p: [
     ["Salá el pollo y doralo en aceite, 5 minutos por lado.", "Salt the chicken and brown it in oil, 5 minutes a side.", "닭고기에 소금을 치고 기름에 앞뒤로 5분씩 구워요."],
     ["Herví el tomate, el chile, la cebolla y el ajo 10 minutos. Licualos.", "Boil the tomatoes, pepper, onion and garlic for 10 minutes. Blend them.", "토마토, 피망, 양파, 마늘을 10분 삶아 갈아요."],
     ["Echá la salsa sobre el pollo con 1 taza de agua y sal. Tapá 15 minutos.", "Pour the sauce over the chicken with 1 cup of water and salt. Cover for 15 minutes.", "소스를 닭고기에 붓고 물 1컵과 소금을 넣어 뚜껑을 덮고 15분 익혀요."],
-    ["Agregá la papa y la zanahoria, 20 minutos más. Junto al hueso no debe quedar nada rosado. Serví con arroz.", "Add the potatoes and carrots for 20 more minutes. There should be no pink at the bone. Serve with rice.", "감자와 당근을 넣고 20분 더 익혀요. 뼈 옆에 분홍빛이 없어야 해요. 밥과 내요."],
+    ["Agregá la papa y la zanahoria, 20 minutos más. Junto al hueso no debe quedar nada rosado. Mientras, hacé el arroz para servir.", "Add the potatoes and carrots for 20 more minutes. There should be no pink at the bone. Meanwhile, cook the rice. Serve with rice.", "감자와 당근을 넣고 20분 더 익혀요. 뼈 옆에 분홍빛이 없어야 해요. 밥과 내요."],
   ] },
   volteados: { t: 30, g: 'frijol', n: ['Frijoles volteados', 'Refried black beans', '볶아 으깬 검은콩 (프리홀 볼테아도)'], i: [['frijol', 1, 'lb'], ['cebolla', 1], ['crema', .5, 't'], ['queso', .25, 'lb'], ['platano', 2], ['tortilla', 12]], p: [
     ["Licuá los frijoles cocidos con un poco de su caldo, hasta que quede una pasta. Si el frijol está crudo, primero cocelo: lleva unas 2 horas.", "Blend the cooked beans with a little of their broth into a paste. If the beans are dry, cook them first: about 2 hours.", "삶은 콩을 콩 국물 조금과 되직하게 갈아요. 마른 콩이면 먼저 2시간쯤 삶아요."],
@@ -74,8 +74,8 @@ const ANTES = ['pollo_guisado', 'hamburguesas', 'pescado', 'chuletas', 'tortas_c
 export const CON_FOTO = [...Object.keys(CREDITOS).slice(0, 9), ...ANTES, ...Object.keys(CREDITOS).slice(9)].filter((id, k, l) => l.indexOf(id) === k).filter((id) => PLATOS[id]?.c.match(/[an]/) && !['platanos', 'crema_tomate'].includes(id));
 
 // Lo que escriben ellos: con el nombre basta para saber más o menos de qué es.
-const PISTAS = [['pollo', /pollo|pechuga|gallina|chicken|닭/i], ['cerdo', /cerdo|chicharr|lomo|costilla|pork|돼지|삼겹/i], ['pescado', /pescad|at[uú]n|camar|marisc|ceviche|fish|tuna|shrimp|생선|참치|새우/i], ['molida', /molida|alb[oó]nd|hambur|burger|ground/i], ['res', /\bres\b|carne|bistec|beef|steak|소고기|불고기/i], ['huevo', /huevo|egg|달걀|계란/i], ['frijol', /frijol|beans/i], ['pasta', /pasta|espag|fideo|lasa|noodle|면|파스타/i], ['verdura', /ensalada|verdura|sopa de|vegeta|salad|채소|나물/i], ['fuera', /pizza|comprad|takeout|피자|배달/i]];
-export const adivinar = (nombre) => PISTAS.find(([, r]) => r.test(nombre))?.[0] || 'otro';
+const PISTAS = [['pollo', /pollo|pechuga|gallina|chicken|닭/i], ['res', /\bpata\b|panza|mondongo|lengua|salpic|\bcaldo de res/i], ['cerdo', /cerdo|chicharr|lomo|costilla|pork|돼지|삼겹/i], ['pescado', /pescad|at[uú]n|camar|marisc|ceviche|fish|tuna|shrimp|생선|참치|새우/i], ['molida', /molida|alb[oó]nd|hambur|burger|ground/i], ['res', /\bres\b|carne|bistec|beef|steak|소고기|불고기/i], ['huevo', /huevo|egg|달걀|계란/i], ['frijol', /frijol|beans/i], ['pasta', /pasta|espag|fideo|lasa|noodle|면|파스타/i], ['verdura', /ensalada|verdura|vegeta|salad|채소|나물/i], ['fuera', /pizza|comprad|takeout|피자|배달/i]];
+export const adivinar = (nombre) => PISTAS.find(([, r]) => r.test(nombre.replace(/con verduras?/i, '')))?.[0] || 'otro';
 // "2 libras de tomate" se suma con el tomate de los demás platos; lo que no se entiende queda como lo escribieron.
 const llano = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const UNIDAD = { libra: 'lb', libras: 'lb', lb: 'lb', lbs: 'lb', taza: 't', tazas: 't', cup: 't', cups: 't', manojo: 'm', manojos: 'm', bunch: 'm', bunches: 'm', diente: 'd', dientes: 'd', clove: 'd', cloves: 'd' };
@@ -88,13 +88,14 @@ const ING_DE = (x) => Object.keys(ING).find((y) => ING[y].slice(0, 5).some((z) =
 export const partir = (x) => x.replace(/(\d),(\d{3})(?!\d)/g, (m, a, b) => (a === '0' ? `0.${b}` : a + b)).replace(/(\d),(\d)/g, '$1.$2').split(/[,;\n]/).map((y) => y.trim()).filter(Boolean);
 // { id, q, u, resto }: qué es, cuánto y lo demás del renglón sin el número. Vale "1 1/2 libras de papas", "3 tomates" y "tomates 3".
 export function leerCosa(txt) {
-  let x = llano(txt.replace(/\s*([½¼¾])/g, (_, c) => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4' }[c]}`)).replace(/^(libra|taza) y media/, '1.5 $1');
+  const orig = txt.normalize('NFC').replace(/\s*([½¼¾])/g, (_, c) => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4' }[c]}`).trim().replace(/^(libra|taza) y media/i, '1.5 $1');
+  let x = llano(orig);
   const alFinal = x.match(new RegExp(`^(\\D+?)\\s+${N}\\s*(${U})?$`));
   if (alFinal) x = [alFinal[2], alFinal[3], alFinal[1]].filter(Boolean).join(' ');
   const m = x.match(new RegExp(`^${N}\\s*(?:(${U})(?=\\s))?\\s*(?:de |of )?\\s*(.+)$`));
   if (!m) return { id: ING_DE(x) };
   const q = valor(m[1]), u = UNIDAD[m[2]] || '';
-  return { id: ING_DE(m[3]), q: q > 0 ? q : undefined, u, resto: alFinal ? null : x.slice(m[1].length).trim() };
+  return { id: ING_DE(m[3]), q: q > 0 ? q : undefined, u, resto: alFinal ? `${alFinal[3] ? `${alFinal[3]} de ` : ''}${orig.slice(0, alFinal[1].length)}` : orig.slice(m[1].length).trim() };
 }
 export function entender(txt) {
   const { id, q, u } = leerCosa(txt);

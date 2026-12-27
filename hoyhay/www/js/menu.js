@@ -91,7 +91,8 @@ export function paraComprar({ id, q, u }) {
   if (POR_LIBRA[id]) { const n = sube(q / POR_LIBRA[id], .5); return { q: n, u: 'lb', rinde: n * POR_LIBRA[id] }; }
   if (u === 'd') { const n = sube(q, 10) / 10; return { q: n, u: 'z', rinde: n * 10 }; }
   if (u === 'c') return { q: 0, u, rinde: 40 }; // una botella
-  const n = sube(q, u === 'lb' ? .25 : u === 't' || POR_MITAD.has(id) ? .5 : 1);
+  if (u === 'lb' || u === 't') { const n = cantidad(id, q, u, 4); return { q: n, u, rinde: Math.max(n, q) }; } // igual que en la receta
+  const n = sube(q, POR_MITAD.has(id) ? .5 : 1);
   return { q: n, u, rinde: n };
 }
 
@@ -100,7 +101,7 @@ const CUANTO = { media: .5, una: 1, half: .5, a: 1, '반': .5 };
 export function conAgua(txt, gente, num) {
   const f = gente / 4, sobra = f < 1 ? .1 : 0;
   if (gente === 4) return txt;
-  const litros = (q) => Math.max(.5, Math.round(q * (f + sobra) * 4) / 4), tazas = (q) => Math.max(.25, Math.round(q * f * 4) / 4);
+  const litros = (q) => Math.max(.5, Math.round(q * (f + sobra) * 4) / 4), tazas = (q) => (q < 2 ? Math.max(.25, Math.round(q * f * 4) / 4) : Math.ceil(q * f * 2) / 2);
   return txt
     .replace(/(\d+(?:\.\d+)?) litros?( y medio)?/g, (_, q, m) => { const n = litros(+q + (m ? .5 : 0)); return `${num(n)} ${n > 1 ? 'litros' : 'litro'}`; })
     .replace(/(\d+|media|una) tazas?(?= )/g, (_, q) => { const n = tazas(CUANTO[q] || +q); return `${num(n)} ${n > 1 ? 'tazas' : 'taza'}`; })

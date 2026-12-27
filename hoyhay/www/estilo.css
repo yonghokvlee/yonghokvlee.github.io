@@ -214,5 +214,13 @@ html[lang=ko] .vista>.foto .sinfoto b{font-size:36px;line-height:1.15}
 .enlace.borra{display:block;margin-top:22px;color:var(--rojo)}
 #pasos{display:flex;align-items:center}
 .cosa em{max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.plato .sobre{position:fixed;left:max(12px,calc(50vw - 228px));right:auto;z-index:2}.plato .redondo{box-shadow:0 1px 5px #0004}
+.titulo{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px}
+.titulo .redondo{background:var(--claro);flex:none}.titulo h1{font-size:30px}html[lang=ko] .titulo h1{font-size:23px}.titulo+.cuerpo{padding-top:4px}
+.pagina>.arribaq:first-child{position:sticky;top:0;z-index:2;background:#fff;padding:8px 0;margin-top:-8px}
+.opcion strong,.sinfoto b,.dia strong,.titulo h1,.platos.cuatro span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.vista>.foto .sinfoto b{-webkit-line-clamp:4;max-height:4em;padding-right:44px}.platos.cuatro span{-webkit-line-clamp:2;font-size:14px;line-height:1.15}
+.fichas .ficha{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.gente button:disabled{opacity:.35}
 .aviso .fichas{padding:10px 0 0}.aviso .ficha{text-decoration:none;background:#fff;padding:0 14px;min-height:44px}
+.barra span::first-letter{text-transform:uppercase}
+.barra span,.cabeza p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
