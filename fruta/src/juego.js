@@ -27,11 +27,12 @@ export class Juego {
   // Guarda el árbol a medias: `alMapa` cuando la persona salió ella misma al mapa.
   guardaMedio(alMapa) {
     const m = this.escena && this.m; if (!m || m.nivel.tipo === 'mapa') return;
-    if (m.terminado || m.fallo || this.corrida || m.nivel.diario || m.nivel.ladoB || m.nivel.tipo === 'secreto') { G.medio = null; return; }
-    const f = foto(m); G.medio = f || !alMapa ? { id: m.nivel.id, f, mapa: !!alMapa } : null;
+    if (m.terminado || m.fallo || this.corrida || m.nivel.diario || m.nivel.ladoB || m.nivel.tipo === 'secreto') { G.medio = null; if (!this.corrida) delete G.medios?.[m.nivel.id]; return; }
+    const f = foto(m), M = (G.medios ||= {}); delete M[m.nivel.id]; if (f) { M[m.nivel.id] = f; const k = Object.keys(M); if (k.length > 6) delete M[k[0]]; } // cada árbol recuerda lo suyo
+    G.medio = f || !alMapa ? { id: m.nivel.id, f, mapa: !!alMapa } : null;
   }
   async abrir(id, { mundo = null, corrida = null, nuevo = false } = {}) {
-    const medio = !mundo && !corrida && !nuevo && G.medio?.id === id && G.medio.f?.a === (G.animal || 'coati') ? G.medio.f : null; if (!mundo && nivelDe(id)?.tipo !== 'mapa') G.medio = null;
+    const medio = !mundo && !corrida && !nuevo && G.medios?.[id]?.a === (G.animal || 'coati') ? G.medios[id] : null; if (!mundo && nivelDe(id)?.tipo !== 'mapa') { G.medio = null; if (!corrida && G.medios) delete G.medios[id]; }
     if (corrida) mundo = null; const hecha = corrida && mundoDe(corrida, G.animal || 'coati'), nivel = hecha ? hecha.nivel : nivelDe(id), otro = nivel.rival && (['jaguar', 'rana', 'capibara', 'coati'].find((a) => a !== (G.animal || 'coati')));
     const yo = !corrida && !medio && conFantasma(nivel) && hecho(id) ? leer(id) : null;
     await Promise.all([cargarAnimal(G.animal || 'coati'), otro && cargarAnimal(otro), yo && cargarAnimal(yo.a), cargarZona(nivel.region, nivel)]);
@@ -141,7 +142,7 @@ export class Juego {
     if (m.j.viaje?.tuca && dt) this.escena.giro = 0;
     else if (m.j.viaje && dt) { this.escena.giro += dt * 13 * m.j.mira; this.escena.chispa('estrella', m.j.x + (Math.random() - 0.5) * 40, m.j.y - 40, { color: [0xffa0c0, 0xffe14d, 0xffffff][Math.floor(Math.random() * 3)], d: 0.6, e0: 1.1, vy: 60 }); }
     if (m.nivel.ambiente.lluvia && dt && m.t > 3 && (m.t + 8) % 12 < dt && !m.terminado) { m.lluvia = 3; m.lluviaDe = FIRMA[m.nivel.region]; }
-    if (m.nivel.rival && dt && !m.terminado && m.t >= m.nivel.rival.t && !this.perdio) { this.perdio = 1; this.ui.cartel(L.x.perdiste, L.x.sigueIgual, 4.5); son('pedido_no', { v: 0.6 }); }
+    if (m.nivel.rival && dt && !m.terminado && m.t >= m.nivel.rival.t && !this.perdio) { this.perdio = 1; if (this.ui.bEl) { this.ui.bEl.dataset.tarde = L.x.perdiste; this.ui.bEl.classList.add('tarde'); } this.ui.cartel(L.x.perdiste, L.x.sigueIgual, 4.5); son('pedido_no', { v: 0.6 }); }
     if (this.yo && dt && !m.terminado && m.cor !== 0 && m.t >= this.yo.t && !this.yoLlego) { this.yoLlego = 1; this.ui.cartel(L.x.yoLlego, '', 1.8); son('pedido_no', { v: 0.4 }); }
     this.moverGente(dt);
     this.escena.dibujar(this.escena.festeja ? dtReal : this.pausa ? dtReal * 0.0001 : Math.max(dt, this.congela > 0 ? 0.0005 : dt), ent);

@@ -245,3 +245,4 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .fila.par .b { white-space: normal; line-height: 1; font-size: 19px; } .b.ojo { background: #ffd9cf; color: #b3301c; }
 .dicho.tuca { padding-left: 84px; } .dicho.tuca img { position: absolute; left: 12px; top: 12px; width: 62px; height: 62px; object-fit: contain; }
 @media (max-width: 380px) { .fila.par .b { font-size: 17px; } }
+.barra.tarde { margin-bottom: 26px; } .barra.tarde::after { content: attr(data-tarde); position: absolute; left: -6px; top: 15px; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: #ffd84a; }
