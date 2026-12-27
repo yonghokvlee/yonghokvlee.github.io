@@ -22,7 +22,7 @@ const raiz = w => w.replace(/[aeo]?s?$/, '');
 function acomoda(s, d, h, m, med) {
   if (h > 12 || h === 0) return h * 60 + m;
   if (med) return (h % 12 + (/^(p|오후|낮|저녁|밤)|tarde|noche|afternoon|evening/.test(med) ? 12 : 0)) * 60 + m;
-  const a = (h % 12) * 60 + m, j = jornada(s, d), lejos = q => q < j[0] ? j[0] - q : Math.max(0, q - j[1]); if (j) { for (const q of [a, a + 720]) if (q >= j[0] && q < j[1]) return q; return lejos(a) < lejos(a + 720) ? a : a + 720; }
+  const a = (h % 12) * 60 + m, j = jornada(s, d) || s.cfg.horas.find(q => q), lejos = q => q < j[0] ? j[0] - q : Math.max(0, q - j[1]); if (j) { for (const q of [a, a + 720]) if (q >= j[0] && q < j[1]) return q; return lejos(a) < lejos(a + 720) ? a : a + 720; }
   return h < 7 || h === 12 ? a + 720 : a;
 }
 
@@ -50,7 +50,7 @@ function comienzo(texto) {
 /** Esas mismas palabras como venían escritas, con sus tildes. */
 function trozoDe(texto, q) { const o = texto.trim().split(/\s+/), n = q.split(' ').length; for (let z = 0; z + n <= o.length; z++) { const w = o.slice(z, z + n).join(' '); if (normal(w).replace(/[.,;]/g, '') === q.replace(/[.,;]/g, '')) return w.replace(/[.,;]+$/, ''); } return q; }
 function analiza(s, texto, d, t) {
-  const [q0, sem] = proxima(limpia(texto), t); let q = ' ' + q0.replace(/\s+/g, ' ').trim() + ' ', h = null, m = 0, med = '', dia = null, dicho = false, tel = '', precio = 0, dur = 0, eq = '';
+  const [q0, sem] = proxima(limpia(texto), t); let q = ' ' + q0.replace(/\s+/g, ' ').trim() + ' ', h = null, m = 0, med = '', dia = null, dicho = false, tel = '', precio = 0, cero = false, dur = 0, eq = '';
   const quita = r => { const k = r.exec(q); if (k) q = q.slice(0, k.index) + ' · ' + q.slice(k.index + k[0].length); return k; };
   const num = v => NUM[v] || +v, min = v => v === 'media' ? 30 : v === 'cuarto' ? 15 : +v || 0, duda = { duda: true };
   const fecha = (dd, mm) => { const a = +t.d.slice(0, 4); for (const y of [a, a + 1]) { const f = `${y}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`; if (Number.isNaN(Date.parse(f)) || new Date(f + 'T00:00:00Z').getUTCDate() !== +dd) continue; if (f >= t.d) return entre(t.d, f) > 330 ? null : f; } return null; };
@@ -61,7 +61,7 @@ function analiza(s, texto, d, t) {
     dia = `${+y < 100 ? 2000 + +y : y}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`; if (Number.isNaN(Date.parse(dia)) || +mas(dia, 0).slice(8) !== +dd || dia < t.d || entre(t.d, dia) > 400) return duda;
   }
   k = quita(/(?<![\d.,]|[q$₡₩] ?)(?:\+\d{1,3} ?)?\(?\d{3}\)?[ -]\d{3,4}[ -]\d{4}(?= )/) || quita(/(?<![\d.,]|[q$₡₩] ?)\+?\d[\d-]*(?: \d{4})?(?= )(?<=\d[\d -]{6,})/); if (k) tel = k[0].replace(/\D/g, '');
-  if ((k = quita(/(?<= )(?:c\$|q|\$|₩|₡) ?(\d[\d.,]*)(?= )/))) precio = plata(k[1]);
+  if ((k = quita(/(?<= )(?:c\$|q|\$|₩|₡) ?(\d[\d.,]*)(?= )/))) { precio = plata(k[1]); cero = !precio; }
   for (const p of equipo(s)) if (!eq && quita(new RegExp(` (?:con|with) ${normal(p.n).replace(/[^\p{L}\p{N} ]/gu, '.')}(?= )`, 'u'))) eq = p.id;
   // Fechas con mes: «28 de diciembre», «December 28», «12월 28일», «28/12»
   if (dia) { /* ya venía con año */ } else if ((k = quita(/(\d{1,2})월 ?(\d{1,2})일/))) { dia = fecha(+k[2], +k[1]); if (!dia) return duda; } else if ((k = quita(new RegExp(`(?:\\b(?:el|dia) )?\\b(\\d{1,2})(?:st|nd|rd|th)? (?:de |of )?(${MES})\\b`)))) { dia = fecha(+k[1], numMes(k[2])); if (!dia) return duda; } else if ((k = quita(new RegExp(`(?:\\bon )?\\b(${MES}) (\\d{1,2})(?:st|nd|rd|th)?\\b(?![:.]\\d| ?[ap]m)`)))) { dia = fecha(+k[2], numMes(k[1])); if (!dia) return duda; } else if ((k = quita(/(?<= )(\d{1,2})\/(\d{1,2})(?= )/))) { dia = s.cfg.lang === 'en' || s.cfg.lang === 'ko' ? fecha(+k[2], +k[1]) : fecha(+k[1], +k[2]); if (!dia) return duda; }
@@ -90,7 +90,7 @@ function analiza(s, texto, d, t) {
   nn = tramos[0] || '';
   if (tramos.length > 1 && !eq) { const z = tramos.findIndex((q, i) => i && equipo(s).some(e => normal(e.n) === q)); if (z > 0) { eq = equipo(s).find(e => normal(e.n) === tramos[z]).id; tramos.splice(z, 1); } }
   // Con nombre, día y hora claros, lo que no se conoce («color vino», «short coffin») se guarda como nota, a la vista. Si trae números o días, no se adivina
-  let extra = ''; if (tramos.length > 1 && h !== null && nn.split(' ').length < 4 && !tramos.slice(1).some(q => /\d/.test(q) || q.split(' ').length > 8 || q.split(' ').some(w => queDia(w) >= 0 || LUEGO.some(([r]) => r.test(w))) || CANCELA.test(q))) extra = tramos.splice(1).map(q => q.replace(/^[+&/·\s-]+/, '')).filter(q => /\p{L}{2}/u.test(q)).map(q => trozoDe(texto, q)).join('. ');
+  let extra = ''; if (tramos.length > 1 && h !== null && nn.split(' ').length < 6 && !tramos.slice(1).some(q => /\d/.test(q) || q.split(' ').length > 8 || q.split(' ').some(w => queDia(w) >= 0 || LUEGO.some(([r]) => r.test(w))) || CANCELA.test(q))) extra = tramos.splice(1).map(q => q.replace(/^[+&/·\s-]+/, '')).filter(q => /\p{L}{2}/u.test(q)).map(q => trozoDe(texto, q)).join('. ');
   if (tramos.length > 1 || /\d/.test(nn)) return { duda: true, sobra: tramos.length > 1 ? tramos.slice(1).join(' ') : '' };
   if (nn.split(' ').slice(1).some(w => SEMANA.some(r => r.test(w.replace(/[^\p{L}]/gu, ''))) || LUEGO.some(([r]) => r.test(w)))) return duda;
   if (h === 12 && /noche|저녁|밤/.test(med)) return duda; // ¿la de ese día o la del siguiente?
@@ -99,7 +99,7 @@ function analiza(s, texto, d, t) {
   let D = dia || d, H = h === null ? null : m < 0 ? acomoda(s, D, h, 0, med) + m : acomoda(s, D, h, m, med);
   if (exacto && H !== null && D === t.d && H < t.h - 5 && !med && h <= 12 && H < 720 && H + 720 >= t.h - 5) return duda; // «hoy a las 8» a media mañana: ¿ya pasó, o es en la noche?
   if (H !== null && D === t.d && H < t.h - 5 && !exacto) { D = dia ? mas(D, 7) : mas(t.d, 1); }
-  return D < t.d ? duda : { n, d: D, h: H, srv, tel, q: precio, dur, eq, con: !!dia, ...(extra && { nota: extra.replace(/^\p{Ll}/u, c => c.toUpperCase()) }) };
+  return D < t.d ? duda : { n, d: D, h: H, srv, tel, q: precio, ...(cero && { cero: 1 }), dur, eq, con: !!dia, ...(extra && { nota: extra.replace(/^\p{Ll}/u, c => c.toUpperCase()) }) };
 }
 
 /* ---- Varias citas pegadas de un cuaderno o de WhatsApp ---- */
@@ -253,7 +253,7 @@ export function leeVarias(s, texto, d, hoy) {
     // «sab 2 Caro»: si el 2 es la fecha de ese sábado, falta la hora
     const wn = /^(?:el )?(\p{L}+)\.? (\d{1,2}) (?!de |y |a las? |[ap]\.?m)(?=\p{L})/u.exec(normal(q)); if (wn && queDia(wn[1]) >= 0 && !/\d/.test(q.replace(/\d/, '').replace(/\d/, wn[2].length > 1 ? '' : '$&').slice(wn[0].length))) { const v = titulo(s, `${wn[1]} ${wn[2]}`, d, T, 14); if (v?.d) { grupo.d = v.d; falta('hora'); continue; } }
     q = q.replace(/^(\d{1,2})(00|15|30|45)(?=\s+\p{L})/u, (m, h, i) => +h < 24 ? `${+h}:${i}` : m);
-    const base = grupo.d || (dia?.mal ? null : dia?.d), D = base || (f.nuevo || T.d < hoy.d ? T.d : d), T1 = { d: D < T.d ? D : T.d, h: 0 }, precio = z => z.replace(/ (\d{2,6}(?:[.,]\d{2})?)$/, (m, n) => plata(n) >= 25 ? ` q${n}` : m), en0 = z => /^\d{1,2} /.test(z) ? z.replace(/^(\d{1,2})(?= )/, '$1:00') : (z.match(/(?<![\d:./$])\b\d{1,2}\b(?![:./]?\d)/g) || []).length === 1 ? z.replace(/(?<![\d:./$])\b(\d{1,2})\b(?![:./]?\d)/, '$1:00') : z;
+    const base = grupo.d || (dia?.mal ? null : dia?.d), D = base || (f.nuevo || T.d < hoy.d ? T.d : d), T1 = { d: D < T.d ? D : T.d, h: 0 }, precio = z => z.replace(/ (\d{2,6}(?:[.,]\d{2})?)$/, (m, n) => plata(n) >= 25 ? ` q${n}` : m).replace(/ 0$/, ' q0'), en0 = z => /^\d{1,2} /.test(z) ? z.replace(/^(\d{1,2})(?= )/, '$1:00') : (z.match(/(?<![\d:./$])\b\d{1,2}\b(?![:./]?\d)/g) || []).length === 1 ? z.replace(/(?<![\d:./$])\b(\d{1,2})\b(?![:./]?\d)/, '$1:00') : z;
     let r = null; for (const z of [q, en0(q), precio(q), en0(precio(q))]) { r = lee(s, z, D, T1); if (r && !r.duda && r.h != null) break; }
     if (CANCELA.test(normal(txt))) { falta('nada'); continue; }
     if (!r || r.h == null && !r.duda) { if (LIBRE.test(normal(q))) falta('tacha'); else if (encabeza(txt, r) && !grupo.d) { dia = { mal: 1 }; l.push({ txt, falta: 'dia' }); } else falta('hora'); continue; } if (r.duda) { if (encabeza(txt, r) && !grupo.d) { dia = { mal: 1 }; l.push({ txt, falta: 'dia' }); continue; } falta('nada'); if (r.sobra) l.at(-1).sobra = r.sobra; continue; }

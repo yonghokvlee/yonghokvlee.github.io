@@ -89,15 +89,15 @@ await Promise.all([
   caso('quitar y deshacer', async () => { const p = await abre(), n = (await p.lee()).cit.length; await p.click('.cita >> nth=2'); await p.click('.hace [data-a=quitar]'); assert.equal((await p.lee()).cit.length, n - 1); await p.click('[data-a=aviso]'); await p.waitForTimeout(50); assert.equal((await p.lee()).cit.length, n); }),
   caso('cita encimada: se ve con quién choca al tocar la hora, y guardarla es otro botón', async () => {
     const p = await abre(), n = (await p.lee()).cit.length; await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Nueva Persona'); await p.click('[data-a=srv]'); await p.click('.hr.oc:has-text("Sofi")'); assert.match(await p.innerText('.accion .ojo'), /ya está Sofi/); assert.equal((await p.lee()).cit.length, n); await p.click('.accion >> text=Apuntar encima'); await p.waitForTimeout(50); assert.equal((await p.lee()).cit.length, n + 1);
-    // Si el choque aparece al guardar, un doble toque no la apunta
-    await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Otra Persona'); await p.click('[data-a=srv]'); await p.click('.hr:not(.oc):not(.poco) >> nth=0'); await p.click('[data-a=mas]'); await p.fill('[data-m="c.dur"]', '400'); await p.locator('.accion [data-a=guardar]').dblclick(); await p.waitForTimeout(80); assert.equal((await p.lee()).cit.length, n + 1);
+    // Al alargar el tiempo, el choque se ve antes de guardar; un doble toque la apunta una sola vez
+    await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Otra Persona'); await p.click('[data-a=srv]'); await p.click('.hr:not(.oc):not(.poco) >> nth=0'); await p.click('[data-a=mas]'); await p.fill('[data-m="c.dur"]', '400'); assert.match(await p.innerText('.accion .ojo'), /ya está/); assert.equal((await p.lee()).cit.length, n + 1); await p.locator('.accion [data-a=guardar]').last().dblclick(); await p.waitForTimeout(80); assert.equal((await p.lee()).cit.length, n + 2);
   }),
   caso('tocar la hora y un nombre deja la cita apuntada: cuatro toques, ninguna letra', async () => {
     const p = await abre(), n = (await p.lee()).cit.length; await p.click('.semana [data-d="2026-12-24"]'); await p.click('footer [data-a=nueva]'); await p.click('.hr >> text="4:00"'); await p.click('.personas button:has-text("Karla")'); await p.waitForTimeout(60);
     const s = await p.lee(), c = s.cit.at(-1); assert.equal(s.cit.length, n + 1); assert.deepEqual([c.d, c.h, c.srv[0], c.q], ['2026-12-24', 960, 'gel', 150]); assert.equal(await p.locator('.papel').count() && await p.locator('#hoja:not(.baja) .papel').count(), 0);
   }),
   caso('una línea escrita o dictada apunta la cita', async () => {
-    const p = await abre(); await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'karla jueves 4 pedicure'); assert.match(await p.innerText('.accion'), /Mañana, jue 24, 4:00 pm · Pedicure\s+Apuntar a Karla Méndez\s+«Karla» es otra persona/); await p.click('.accion .fuerte'); await p.waitForTimeout(60); let c = (await p.lee()).cit.at(-1); assert.deepEqual([c.d, c.h, c.srv[0]], ['2026-12-24', 960, 'pedi']);
+    const p = await abre(); await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'karla jueves 4 pedicure'); assert.match(await p.innerText('.accion'), /Mañana, jue 24, 4:00 pm · Pedicure · Q125\s+Apuntar a Karla Méndez\s+«Karla» es otra persona/); await p.click('.accion .fuerte'); await p.waitForTimeout(60); let c = (await p.lee()).cit.at(-1); assert.deepEqual([c.d, c.h, c.srv[0]], ['2026-12-24', 960, 'pedi']);
     await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Berta Ruiz 5555 9876 el lunes a las 10'); await p.press('#nom', 'Enter'); await p.waitForTimeout(60); const s = await p.lee(); c = s.cit.at(-1); assert.deepEqual([c.d, c.h], ['2026-12-28', 600]); assert.deepEqual([s.cli.at(-1).n, s.cli.at(-1).tel], ['Berta Ruiz', '55559876']);
   }),
   caso('escribir un nombre a medias pregunta quién es, y las tocayas se distinguen por el número', async () => {
@@ -226,6 +226,18 @@ await Promise.all([
     const k = (await p.lee()).cli.find(c => c.n === 'Zoila Paz'); assert.deepEqual([k.tel, k.nota], ['55551234', 'sin acetona']); await p.clock.runFor(400);
     await p.click('[data-a=ajustes]'); await p.click('[data-a=hoja][data-v=horario]'); await p.fill('[data-j="1,0"]', '19:00'); assert.ok(await p.isVisible('#horaMal')); await p.fill('[data-j="1,1"]', '22:00'); assert.ok(!await p.isVisible('#horaMal')); await p.waitForTimeout(60); assert.deepEqual((await p.lee()).cfg.horas[1], [1140, 1320]);
     await p.locator('[data-j="2,1"]').focus(); await p.keyboard.type('0800p'); await p.waitForTimeout(60); assert.equal((await p.lee()).cfg.horas[2][1], 1200); assert.ok(await p.locator('[data-a=todosDias]').count());
+  }),
+  caso('un número suelto al final de la línea es el precio, y lo gratis también se entiende', async () => {
+    const linea = async t => { const p = await abre(); await p.click('footer [data-a=nueva]'); await p.fill('#nom', t); await p.waitForTimeout(80); return p.innerText('.accion'); };
+    assert.match(await linea('Berta lunes 4 gel 125'), /4:00 pm[\s\S]*Q125/); assert.match(await linea('Berta lunes 4 gel 1,250'), /Q1,250/); assert.match(await linea('Berta lunes 4 gel Q0'), /Q0/);
+  }),
+  caso('dos citas quitadas seguidas regresan las dos', async () => {
+    const p = await abre(), n = (await p.lee()).cit.length; for (let i = 0; i < 2; i++) { await p.locator('.cita').last().click(); await p.click('#hoja [data-a=quitar]'); await p.clock.runFor(700); }
+    assert.equal((await p.lee()).cit.length, n - 2); await p.click('#aviso button >> text=Deshacer'); await p.clock.runFor(700); assert.equal((await p.lee()).cit.length, n - 1); await p.click('#aviso button >> text=Deshacer'); await p.waitForTimeout(100); assert.equal((await p.lee()).cit.length, n);
+  }),
+  caso('un servicio que no está se agrega sin perder la cita', async () => {
+    const p = await abre(); await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Berta'); await p.click('[data-a=srvOtro]'); await p.fill('[data-m="q.n"]', 'Tinte de cejas'); await p.click('[data-a=srvOk]'); await p.waitForTimeout(80);
+    assert.equal(await p.inputValue('#nom'), 'Berta'); assert.match(await p.innerText('.chips .si'), /Tinte de cejas/);
   }),
   caso('quitar un servicio se deshace, y desde la semana se mandan los espacios de esa semana', async () => {
     const p = await abre(); await p.click('[data-a=ajustes]'); await p.click('[data-a=hoja][data-v=servicios]'); const n = await p.locator('[data-a=srvEd]').count(); await p.click('[data-a=srvEd] >> nth=0'); await p.click('[data-a=srvNo]'); assert.equal(await p.locator('[data-a=srvEd]').count(), n - 1); await p.click('#aviso [data-a=aviso]'); assert.equal(await p.locator('[data-a=srvEd]').count(), n);

@@ -471,3 +471,4 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 .pie > button:first-child > span { white-space: normal; }
 .h-ajustes .menu b { flex: none; } .h-ajustes .menu span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .h-persona .menu b { flex: none; }
 .grande { overflow-wrap: anywhere; } h1.titulo { font-size: min(26px, 6.4vw); white-space: nowrap; }
+@media (max-width: 899px) { .papel.h-horario { height: 93%; } } button.queda1 { text-align: left; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; } .estrena .mihora { margin-top: 4px; }

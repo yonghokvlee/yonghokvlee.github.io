@@ -59,7 +59,7 @@ export const equipo = s => { const l = (s.eq || []).filter(q => !q.off); return 
 /** Quienes hacen esos servicios. `no` guarda lo que cada persona no hace: un servicio nuevo lo hacen todas mientras no se diga. */
 export const hacen = (s, srv = []) => { const g = equipo(s), l = g.filter(q => !srv.some(i => q.no?.includes(i))); if (l.length) return l; const n = q => srv.filter(i => q.no?.includes(i)).length, m = Math.min(...g.map(n)); return g.filter(q => n(q) === m); }; // si nadie hace todo, quien haga más
 /** Columnas de un día: quienes atienden y quien ya no está pero dejó citas ese día. */
-export const columnas = (s, d) => { const g = equipo(s); if (!g.length) return g; const l = delDia(s, d); return (s.eq || []).filter(q => !q.off || l.some(c => c.eq === q.id)); };
+export const columnas = (s, d) => { const l = delDia(s, d), r = (s.eq || []).filter(q => !q.off || l.some(c => c.cli && c.eq === q.id)); return r.length > 1 ? r : []; };
 /** ¿Esta cita ocupa a `q`? Lo que no tiene persona (un bloqueo general) ocupa a todos. */
 const ocupa = (c, q) => !q || !c.eq || c.eq === q;
 
@@ -113,9 +113,9 @@ export function ratos(s, d, dur, desde = 0, { srv, eq } = {}) {
 }
 
 /** Próximos días con lugar para ese servicio. */
-export function diasConLugar(s, hoy, dur, n = 3, { srv, eq, max = 21 } = {}) {
+export function diasConLugar(s, hoy, dur, n = 3, { srv, eq, max = 21, fiestas } = {}) {
   const r = [];
-  for (let i = 0; i <= max && r.length < n; i++) { const d = mas(hoy.d, i); if (i && /-(01-01|12-25)$/.test(d) && !delDia(s, d).some(q => q.cli)) continue; // Navidad y Año Nuevo no se ofrecen solos
+  for (let i = 0; i <= max && r.length < n; i++) { const d = mas(hoy.d, i); if (i && !fiestas && /-(01-01|12-25)$/.test(d) && !delDia(s, d).some(q => q.cli)) continue; // Navidad y Año Nuevo no se ofrecen solos
     const l = inicios(s, d, dur, { desde: i ? 0 : hoy.h + 15, srv, eq }); if (l.length) r.push([d, l]); }
   return r;
 }
@@ -201,13 +201,6 @@ export function candidatos(s, hoy, d) {
 /** Hora de inicio dentro del rato [a, b], lo más cerca de la de siempre. null si no cabe. */
 export function horaEn(a, b, dur, pref = 0) { let m = null; for (let h = sube(a, 15); h + dur <= b; h += 15) if (m === null || Math.abs(h - pref) < Math.abs(m - pref)) m = h; return m; }
 
-/** Lo más que puede dejar un rato de `min` minutos con los servicios que ya tienen precio. */
-export function cabe(s, min) {
-  const l = s.srv.filter(q => !q.off && q.q > 0 && q.dur > 0).map(q => [Math.ceil(q.dur / 15), q.q]), n = Math.floor(min / 15), v = Array(n + 1).fill(0);
-  for (let i = 1; i <= n; i++) for (const [k, q] of l) if (k <= i) v[i] = Math.max(v[i], v[i - k] + q);
-  return n >= 0 ? v[n] || 0 : 0;
-}
-
 /** Las siguientes citas de una serie: mismo día de la semana y hora; si está ocupado, lo más cerca que haya. null donde no hubo lugar. */
 export function serie(s, c, semanas, veces) {
   const r = [];
@@ -253,7 +246,8 @@ export function devuelveDep(s, i, hoy) { for (const q of s.dep || []) if (q.cli 
 export function plata(t) { const n = String(t ?? '').replace(/[^\d.,]/g, ''), m = /[.,](\d{1,2})$/.exec(n); return +((m ? n.slice(0, m.index) : n).replace(/\D/g, '') + (m ? '.' + m[1] : '')) || 0; }
 /** Borra a una persona y lo que viene. Lo ya cobrado se queda en las cuentas, sin su nombre. */
 export function borraCli(s, i, hoy, nombre) {
-  const v = s.cit.filter(c => c.cli === i && (c.e === 'vino' || c.d < hoy)), dep = (s.dep || []).filter(q => q.cli === i); s.cit = s.cit.filter(c => c.cli !== i || v.includes(c)); s.esp = (s.esp || []).filter(q => q.cli !== i); s.cli = s.cli.filter(c => c.id !== i);
+  const suyas = s.cit.filter(c => c.cli === i), v = suyas.filter(c => c.e === 'vino' || c.d < hoy); apartaDep(s, suyas.filter(c => !v.includes(c))); // el anticipo de lo que se borra sí se recibió
+  const dep = (s.dep || []).filter(q => q.cli === i); s.cit = s.cit.filter(c => c.cli !== i || v.includes(c)); s.esp = (s.esp || []).filter(q => q.cli !== i); s.cli = s.cli.filter(c => c.id !== i);
   if (v.length || dep.length) { const k = { ...ponCliente(s, nombre), paso: 1, no: true }; s.cli[s.cli.length - 1] = k; for (const c of v) { c.cli = k.id; c.nota = ''; } for (const q of dep) q.cli = k.id; }
 }
 /** Citas que salieron de escribirle a alguien o de la lista de espera. */

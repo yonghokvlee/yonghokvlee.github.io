@@ -97,8 +97,7 @@ test('serie: misma hora si se puede, nunca encima de otra ni en día cerrado', (
   const l = C.serie(s, c, 1, 4); assert.equal(l.length, 3); assert.deepEqual([l[0].d, l[0].igual], ['2026-12-30', false]); assert.notEqual(l[1].d, '2027-01-06'); assert.deepEqual(l[2], { d: '2027-01-13', h: 600, igual: true });
   for (const q of l) assert.equal(C.choca(s, { ...c, ...q }).length, 0); s.cfg.horas = s.cfg.horas.map(() => null); assert.deepEqual(C.serie(s, c, 1, 3), [null, null]);
 });
-test('cuánto cabe en un rato y a qué hora empieza', () => {
-  const { s } = conGente(); assert.equal(C.cabe(s, 30), 0); assert.equal(C.cabe(s, 60), 150); assert.equal(C.cabe(s, 105), 225); assert.equal(C.cabe(s, 0), 0);
+test('a qué hora empieza dentro de un rato', () => {
   assert.equal(C.horaEn(610, 720, 60, 700), 660); assert.equal(C.horaEn(610, 660, 60), null);
 });
 
