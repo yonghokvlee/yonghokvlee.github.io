@@ -41,7 +41,7 @@ export const resuelve = (tipo, w) => (PROPS[w] || []).find(p => L(TIPOS[tipo].si
 export function arma(e) { const r = []; const va = a => { const w = a.join(""); if (COSAS[w]?.s.length === a.length) r.push(w); if (a.length < 3) for (const s of e.s) if (!a.includes(s)) va([...a, s]); }; va([]); return r; }
 export const maneras = e => arma(e).filter(w => resuelve(e.tipo, w));
 // Palabras de verdad que no tienen dibujo: salen escritas en un letrero.
-export const LETRERO = new Set(L("aula beso cabo callo caso casta cava coma cono cura fuera gira giro laca lana lava lema llavero loba loto maja mala mantel mero metano mola morro mucama musa nabo nata pala palomar paro paso pata pecas pelo pepita peña picas pita piñata rabo raro roma romano rota roto saca sola solapa solo sono sotano soya tapa tara tarro tomo uso velo vena veto yate lave toca toco tape tapan tapia talón tilo caro paca mami canas mica mota tosa quepa robe trompe"));
+export const LETRERO = new Set(L("nulo cota rasa ñata aula beso cabo callo caso casta cava coma cono cura fuera gira giro laca lana lava lema llavero loba loto maja mala mantel mero metano mola morro mucama musa nabo nata pala palomar paro paso pata pecas pelo pepita peña picas pita piñata rabo raro roma romano rota roto saca sola solapa solo sono sotano soya tapa tara tarro tomo uso velo vena veto yate lave toca toco tape tapan tapia talón tilo caro paca mami canas mica mota tosa quepa robe trompe"));
 // Una sílaba sola que ya es palabra.
 export const MONO = new Set(L("yo ya te no si sí la lo me se tu tú su mi mí de da ve va le es un"));
 // A dónde se puede ir después: la palabra que se lee y el fondo donde termina el viaje.

@@ -35,4 +35,4 @@ const D = {
 export const dicho = (k, idioma, w = "") => D[k]?.[{ en: 1, ko: 2 }[idioma] || 0].replace("#", w) || "";
 
 // Cuando algo no sirvió, abajo del porqué se sigue leyendo qué hacía falta.
-export const conTema = (k, tema, idioma) => D[tema] && /^no/.test(k) ? dicho(tema, idioma) : "";
+export const conTema = (k, tema, idioma) => D[tema] && /^no(ayuda|existe|\d)$/.test(k) ? dicho(tema, idioma) : "";
