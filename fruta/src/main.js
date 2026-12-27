@@ -41,14 +41,16 @@ ui.alFinal = async () => { juego.cerrar(); ui.hudEl.innerHTML = ''; ui.limpiar()
 ui.verMesa = async (op, sale) => { const quien = G.animal || 'coati'; juego.cerrar(); ui.hudEl.innerHTML = ''; ui.limpiar(); tocar('mapa1'); cambiar(await Mesa.abrir(app, { ...op, animal: quien, hechos: hecho, jefe: hecho(`r${op.z}c`) })); const mesa = escena, toca = (e) => { if (!e.target.closest?.('button')) mesa.toca(e.clientX, e.clientY); }; addEventListener('pointerdown', toca); ui.pieMesa(op, (directo) => ui.telon(async () => { removeEventListener('pointerdown', toca); cambiar(null); await sale(directo); })); };
 ui.alJugar = () => {
   if (G.animal) return ui.telon(async () => { cambiar(null); await juego.abrir(G.niveles.r1a1?.hecho ? `r${G.mapa || 1}m` : 'r1a1'); if (G.recado && G.mapa == G.recado[1]) ui.alLlegar(juego, G.recado, true); });
-  ui.telon(async () => { let ido = false; const sigue = () => { if (ido) return; ido = true; ui.telon(elegir); }; const e = await Intro.abrir(app, sigue); cambiar(e); ui.poner('<button style="position:absolute;inset:0;width:100%" aria-label="Seguir"></button>').addEventListener('click', () => { if (e.t > 0.6) sigue(); }); });
+  ui.telon(async () => { let ido = false; const sigue = () => { if (ido) return; ido = true; ui.telon(elegir); }; const e = await Intro.abrir(app, sigue); cambiar(e); ui.poner('<button style="position:absolute;inset:0;width:100%" aria-label="Seguir"></button>').addEventListener('click', () => { if (e.t > 0.15) sigue(); }); });
 };
 // Botón de atrás del teléfono: cierra lo que esté abierto o pone pausa; desde la portada, sale.
 const atras = () => {
-  if (ui.hablo || ui.enTelon) return; if (juego.escena && !juego.pausa) return ui.pausa();
-  if (juego.escena) { const v = ui.capa.querySelector('#v') || ui.capa.querySelector('#n') || ui.capa.querySelector('#m'); return v ? v.click() : ui.capa.querySelector('.escoge') ? ui.telon(() => juego.abrir(`r${G.mapa || 1}m`)) : undefined; }
+  if (ui.enTelon) return; if (ui.hablo) return ui.capa.querySelector('.dicho')?.click(); const hay = ui.capa.firstElementChild; if (juego.escena && !hay) return ui.pausa();
+  if (juego.escena) { const v = ui.capa.querySelector('#v') || ui.capa.querySelector('#n') || ui.capa.querySelector('#m') || ui.capa.querySelector('#s'); return v ? v.click() : ui.capa.querySelector('.escoge') ? ui.telon(() => juego.abrir(`r${G.mapa || 1}m`)) : undefined; }
   if (ui.capa.querySelector('.portada #mudo')) return Capacitor.isNativePlatform() && Aparato.exitApp();
-  const b = ui.capa.querySelector('#m, #ok, #j, button'); if (b) b.click(); // mesa, final o elegir animal: sigue por su botón
+  if (ui.capa.querySelector('.elige') && G.niveles.r1a1?.hecho) return ui.telon(async () => { cambiar(null); await juego.abrir(`r${G.mapa || 1}m`); });
+  if (ui.capa.querySelector('.elige')) return;
+  const b = ui.capa.querySelector('#m') || ui.capa.querySelector('#j') || ui.capa.querySelector('button'); if (b) b.click(); // mesa, final o elegir animal: sigue por su botón
 };
 if (Capacitor.isNativePlatform()) Aparato.addListener('backButton', atras);
 else addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat) atras(); });

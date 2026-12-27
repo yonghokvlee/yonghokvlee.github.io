@@ -37,7 +37,7 @@ export class Juego {
     this.escena = new Escena(this.app, m, { fondo: nivel.region, guiaLarga: G.op.guia, letra: 'Titulo' }); this.camino = !mundo && !corrida && conFantasma(nivel) ? [] : null; this.yo = mundo ? null : yo; if (this.yo) this.escena.ex.ponerFantasma(this.yo); this.yoLlego = 0;
     if (this.escena.colg) this.escena.colg.forEach((o) => { if (nivel.tipo === 'mapa' && o.c.sinBrote) o.g.alpha = 0; });
     this.gente(); this.ambiente(); this.cuadroCara(); this.vestir();
-    this.perdio = 0; this.nivel = nivel; this.pausa = false; this.resto = 0; this.fin = 0; this.pasoGuia = 0; this.tGuia = 0;
+    this.anda = null; this.perdio = 0; this.nivel = nivel; this.pausa = false; this.resto = 0; this.fin = 0; this.pasoGuia = 0; this.tGuia = 0;
     tocar(nivel.musica || (this.alternar++ % 2 ? 'arbol2' : 'arbol1'));
     this.ui.hud(this); if (nivel.tipo !== 'mapa' && nivel.tipo !== 'secreto' && !mundo && id !== 'r1a1') corrida ? letrero(this.ui, corrida) : this.yo && (G.vistos.yo || 0) < 2 ? (G.vistos.yo = (G.vistos.yo || 0) + 1, this.ui.cartel(nombreNivel(id), L.x.contraVos, 3.2)) : this.ui.regla(nivel);
     if (m.fuga.length && !mundo) this.escena.ver = { o: m.fuga[0], t: 1.7 };
@@ -108,10 +108,13 @@ export class Juego {
     if (this.tLento > 0) { this.tLento -= dtReal; dt *= this.lento; }
     if (this.congela > 0) { this.congela -= dtReal; dt = 0; }
     const ent = this.control.leer(); if (this.fin) { ent.x = 0; ent.salto = false; } if (this.pideTuca) ent.rescate = 1; else if (this.pideJugo || this.control.teclas.has('e')) ent.rescate = 2;
+    if (this.anda !== null && this.anda !== undefined) { // la flecha del mapa: camina solo hasta la puerta
+      const d = this.anda - m.j.x; if (m.nivel.tipo !== 'mapa' || ent.x || ent.salto || this.pausa || this.hablando || Math.abs(d) < 45) this.anda = null; else { ent.x = Math.sign(d) * Math.min(1, Math.abs(d) / 160 + 0.3); this.atora = Math.abs(m.j.vx) < 30 ? (this.atora || 0) + dt : 0; if (this.atora > 0.25) { ent.salto = true; if (this.atora > 0.6) this.atora = 0; } }
+    }
     if (dt) {
-      this.resto += dt;
+      const antes = m.t; this.resto += dt;
       while (this.resto >= DT) { this.resto -= DT; if (!m.rescate) this.pideTuca = 0; if (m.jugo < 1) this.pideJugo = 0; paso(m, this.cinta ? this.cinta.shift() || { x: 0, salto: false } : ent); if (this.camino && !m.terminado) apuntar(this.camino, m); for (const v of m.eventos) { this.vig.suceso(v); this.suceso(v); } m.eventos.length = 0; if (!this.escena || this.m !== m) return; }
-      this.vig.cuadro(dt); this.sonar(dt); if (m.nivel.tipo !== 'mapa') G.seg += dt;
+      if (m.t !== antes) this.control.gasta(); this.vig.cuadro(dt); this.sonar(dt); if (m.nivel.tipo !== 'mapa') G.seg += dt;
     }
     if (this.cita && dt) { this.cita.t -= dtReal; if (this.cita.t <= 0) { const c = this.cita; this.cita = null; if (c.m === m) { c.f(); if (!this.escena) return; } } }
     if (this.fin && !this.pausa) { this.fin += dtReal; if (this.fin > 2.6 && !this.mostro) { this.mostro = true; this.terminar(); if (!this.escena) return; } }

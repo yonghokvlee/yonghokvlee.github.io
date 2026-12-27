@@ -25,8 +25,11 @@ export class Control {
     if (!this.activo) return { x: 0, salto: false };
     const k = this.teclas, kx = (k.has('ArrowRight') || k.has('d') ? 1 : 0) - (k.has('ArrowLeft') || k.has('a') ? 1 : 0);
     // Un toque muy corto entre dos cuadros también cuenta
-    const salto = this.sal.size > 0 || k.has(' ') || k.has('ArrowUp') || k.has('w') || !!this.pulso; this.pulso = false;
-    return { x: kx || this.x, salto };
+    const abajo = this.sal.size > 0 || k.has(' ') || k.has('ArrowUp') || k.has('w') || !!this.pulso;
+    this.va = abajo && !(this.pulso && this.antes); // soltar y volver a tocar entre dos cuadros son dos toques
+    return { x: kx || this.x, salto: this.va };
   }
+  // El juego avisa cuando de verdad usó la lectura: en una pausa de golpe el toque espera.
+  gasta() { if (this.va) this.pulso = false; this.antes = this.va; }
   soltar() { this.sal.clear(); this.pal = null; this.x = 0; this.teclas.clear(); this.pulso = false; this.alMover?.(null); }
 }

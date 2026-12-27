@@ -601,6 +601,7 @@ function moverJugador(m, e, dt) {
     if (s.tipo === 'suelo' && j.y > y1 + 26 && (y0 === null || py <= y0 + 1)) { j.x = px; j.vx = 0; continue; }
     if (j.vy >= 0 && j.estado === 'aire' && j.y >= y1 && py <= (y0 ?? y1) + 10) { j.y = y1; pisar(m, s, j.vy); break; }
     // Si casi llega, se encarama: rozar la rama con los pies no debe tirar a nadie.
+    if (s.tipo === 'rama' && j.estado === 'aire' && j.vy > -60 && j.vy < 260 && j.y > y1 + 52 && j.y < y1 + 96 && j.tAire > 0.2 && !j.meta && !dentro.length) { j.vy = -Math.sqrt(2 * F.g * (n.ambiente.g || 1) * (j.y - y1 + 8)); j.saltando = false; ev(m, 'encarama', { x: j.x, y: y1 }); break; } // las manos ya pasaron la rama: se impulsa
     if (s.tipo === 'rama' && j.estado === 'aire' && j.vy > -60 && j.vy < 260 && j.y > y1 && j.y < y1 + 52) { j.y = y1; ev(m, 'encarama', { x: j.x, y: y1 }); pisar(m, s, 120); break; }
     if (s.tipo === 'suelo' && j.y > y1 + 1 && j.estado === 'aire' && j.y > y1 + 200) { j.y = y1; j.vy = 0; }
   }
