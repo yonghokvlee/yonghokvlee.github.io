@@ -7818,16 +7818,16 @@
       },
       "publicado": "2026-12-22",
       "nota": {
-        "es": "El parqueo cuesta Q5. Por la tarde hace frío: lleven suéter.",
-        "en": "Parking is Q5. Afternoons get cold, so bring a sweater.",
-        "ko": "주차는 Q5예요. 오후에는 쌀쌀하니 겉옷을 챙기세요."
+        "es": "Por la tarde hace frío: lleven suéter.",
+        "en": "Afternoons get cold, so bring a sweater.",
+        "ko": "오후에는 쌀쌀하니 겉옷을 챙기세요."
       },
       "adulto": 5,
       "telefono": "+50279616363",
       "aparte": {
-        "es": "lancha (Q5)",
-        "en": "boat (Q5)",
-        "ko": "배 (Q5)"
+        "es": "parqueo (Q5) y lancha (Q5)",
+        "en": "parking (Q5) and boat (Q5)",
+        "ko": "주차 (Q5), 배 (Q5)"
       }
     },
     {
@@ -8744,9 +8744,9 @@
       },
       "publicado": "2026-12-09",
       "nota": {
-        "es": "Adultos Q25, extranjeros Q75. No encontramos cuánto pagan los menores de 12 años. Afuera hay columpios.",
-        "en": "Adults Q25, foreigners Q75. We couldn’t find the price for under-12s. There are swings outside.",
-        "ko": "어른 Q25, 외국인 Q75. 12세 미만 요금은 찾지 못했어요. 밖에 그네가 있어요."
+        "es": "No encontramos cuánto pagan los menores de 12 años. Los extranjeros pagan Q75. Afuera hay columpios.",
+        "en": "We couldn’t find the price for under-12s. There are swings outside.",
+        "ko": "12세 미만 요금은 찾지 못했어요. 밖에 그네가 있어요."
       },
       "telefono": "+50247957494",
       "extranjero": 75,
@@ -8765,7 +8765,8 @@
           "nombre": "Prensa Libre, 22/12/2026",
           "url": "https://www.prensalibre.com/guatemala/politica/prorroga-al-estado-de-sitio-en-izabal-zacapa-escuintla-y-dos-municipios-de-san-marcos-es-publicado-en-el-diario-oficial/"
         }
-      }
+      },
+      "adulto": 25
     },
     {
       "verificado": "2026-12-27",
