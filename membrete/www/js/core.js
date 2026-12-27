@@ -40,10 +40,12 @@ export function leeCant(x) {
 }
 // Los decimales van con punto; un tercio, que no cabe en decimales, se escribe 1/3
 export const cant = n => { const e = Math.floor(n + 1e-9), x = n - e; if (Math.abs(x) < 1e-9) return miles(e, ','); if (Math.abs(x * 1000 - Math.round(x * 1000)) < 1e-6) return miles(e, ',') + String(Math.round(x * 1000) / 1000).slice(1); for (let q = 3; q < 65; q++) if (Math.abs(x * q - Math.round(x * q)) < 1e-9) return `${e ? miles(e, ',') + ' ' : ''}${Math.round(x * q)}/${q}`; return miles(e, ',') + String(Math.round(x * 1000) / 1000).slice(1); };
-export const importe = l => l.p == null ? 0 : Math.round(l.p * (l.c ?? 1));
+// El won no tiene decimales
+export const entero = (c, mon) => mon === 'KRW' && c != null ? Math.round(c / 100) * 100 : c;
+export const importe = (l, mon) => l.p == null ? 0 : entero(Math.round(l.p * (l.c ?? 1)), mon);
 export function totales(d) {
-  const sub = d.lineas.reduce((a, l) => a + importe(l), 0), desc = Math.min(d.descp ? Math.round(sub * d.descp / 100) : d.desc || 0, sub), total = sub - desc, a = d.c?.ant;
-  return { sub, desc, total, anticipo: !a ? 0 : a.m ? Math.min(a.m, total) : Math.round(total * a / 100) };
+  const sub = d.lineas.reduce((a, l) => a + importe(l, d.mon), 0), desc = Math.min(d.descp ? entero(Math.round(sub * d.descp / 100), d.mon) : d.desc || 0, sub), total = sub - desc, a = d.c?.ant;
+  return { sub, desc, total, anticipo: !a ? 0 : a.m ? Math.min(a.m, total) : entero(Math.round(total * a / 100), d.mon) };
 }
 
 // ---- Cantidad en letras
@@ -106,5 +108,6 @@ export function memoria(docs, fijos = {}) {
 export const busca = (lista, q, campo) => { q = normal(q); if (!q) return lista; const a = [], b = []; for (const x of lista) { const s = normal(x[campo]); if (s === q) continue; if (s.startsWith(q)) a.push(x); else if (s.includes(' ' + q)) b.push(x); } return [...a, ...b]; };
 
 // Un recibo cuenta desde que se crea, aunque no se mande: el dinero ya se recibió. antes: solo los anteriores a ese número
-export const recibido = (docs, cot, antes = Infinity) => docs.filter(r => r.tipo === 'rec' && r.de === cot.id && (r.env || r.hecho) && r.num < antes).reduce((a, r) => a + (r.monto || 0), 0);
+// Con un recibo en «antes», lo que se recibió hasta ese recibo: por fecha, y el mismo día por número
+export const recibido = (docs, cot, antes) => docs.filter(r => r.tipo === 'rec' && r.de === cot.id && (r.env || r.hecho) && (!antes || r.fecha < antes.fecha || r.fecha === antes.fecha && r.num < antes.num)).reduce((a, r) => a + (r.monto || 0), 0);
 export const vacia = d => !d.cli.n.trim() && !(d.lineas || []).length && !d.trabajo?.trim() && !d.monto && !d.concepto?.trim() && !d.nota?.trim();

@@ -81,7 +81,7 @@ export function acomodar(d, neg) {
   function cotizacion() {
     par(L.para, d.cli.n, 17, 'cli'); par(L.trabajo, d.trabajo, 14, 'trabajo'); zn = '';
     const T = totales(d); y += 20; ln(M, y, X, 1, TX);
-    const filas = d.lineas.map(l => { const v = l.p == null ? L.incluido : $(importe(l)), w = X - M - medir(v, 'S', 13) - 20, c = l.c ?? 1, t = partir(l.d, 'R', 13.5, w), q = conUnidad(cant(c), c, l.u, d.idioma), b = c === 1 && !l.u ? '' : l.p == null ? l.u ? q : `${L.cant} ${q}` : `${q} × ${$(l.p)}`; return { l, v, t, b, h: Math.max(1, t.length) * 17.5 + (b ? 16 : 0) + 15 }; });
+    const filas = d.lineas.map(l => { const v = l.p == null ? L.incluido : $(importe(l, d.mon)), w = X - M - medir(v, 'S', 13) - 20, c = l.c ?? 1, t = partir(l.d, 'R', 13.5, w), q = conUnidad(cant(c), c, l.u, d.idioma), b = c === 1 && !l.u ? '' : l.p == null ? l.u ? q : `${L.cant} ${q}` : `${q} × ${$(l.p)}`; return { l, v, t, b, h: Math.max(1, t.length) * 17.5 + (b ? 16 : 0) + 15 }; });
     const fin = cierre(true), n = filas.length;
     filas.forEach((f, i) => {
       // Los dos últimos renglones se van con el total: nunca un total solo en una hoja
@@ -204,9 +204,9 @@ export function cuadra(a, d) {
     const l = d.lineas[i], v = x.filter(o => o.q === 'r' + i).at(-1); if (!v) return false;
     if (l.p == null) { if (/\d/.test(v.s)) return false; continue; }
     // cantidad × precio con enteros: millonésimas por centavos
-    const m = Number(BigInt(Math.round((l.c ?? 1) * 1e6)) * BigInt(l.p)) / 1e6; if (!(Math.abs(lee(v.s) - m) <= 0.51 + l.p / 2e6)) return false; suma += lee(v.s);
+    const m = Number(BigInt(Math.round((l.c ?? 1) * 1e6)) * BigInt(l.p)) / 1e6; if (!(Math.abs(lee(v.s) - m) <= (d.mon === 'KRW' ? 50.01 : 0.51) + l.p / 2e6)) return false; suma += lee(v.s);
   }
-  const de = x.filter(o => o.q === 'desc' && /^[−-]/.test(o.s)), debe = Math.min(d.descp ? Math.round(suma * d.descp / 100) : d.desc || 0, suma); if (de.length !== (debe ? 1 : 0) || debe && lee(de[0].s) !== -debe) return false; suma -= debe;
+  const de = x.filter(o => o.q === 'desc' && /^[−-]/.test(o.s)), debe = Math.min(d.descp ? Math.round(suma * d.descp / (d.mon === 'KRW' ? 1e4 : 100)) * (d.mon === 'KRW' ? 100 : 1) : d.desc || 0, suma); if (de.length !== (debe ? 1 : 0) || debe && lee(de[0].s) !== -debe) return false; suma -= debe;
   if (d.reci) { const e = x.filter(o => o.q === 'reci' && o.a === 'r').map(o => lee(o.s)); if (e[0] !== d.reci || (e[1] ?? 0) !== Math.abs(suma - d.reci)) return false; }
   return grande.length === 1 && lee(grande[0].s) === suma;
 }
