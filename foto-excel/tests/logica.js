@@ -172,5 +172,18 @@ Object.assign(casos, {
     const o = XL.open(XL.save(b)); XL.removeRows(o, "H", 1, 3, [{ 1: "b", 2: "2" }], [{ c: 1, type: "text" }, { c: 2, type: "number" }]); assert(/SUM\(B2:B500\)/.test(o.read(p)), o.read(p).slice(0, 900));
   },
   "세금 뺀 금액은 세금이 아니고, 세금 든 단가는 금액이 아니다"() { assert.equal(TABLA.concept("Importe s/IVA"), "amount"); assert.equal(TABLA.concept("IVA 12%"), "tax"); assert.equal(TABLA.concept("P. Unitario con IVA (Q)"), "price"); assert.equal(TABLA.concept("발주수량"), "qty"); },
+  "넣지 않기로 고른 열은 다른 규칙으로도 돌아오지 않고, 두 칸이 붙은 손글씨는 나뉜다"() {
+    const w = (t, x, y) => ({ text: t, conf: .99, q: [[x, y], [x + t.length * 10, y], [x + t.length * 10, y + 20], [x, y + 20]], chars: [...t].map((ch, i) => ({ ch, p: .99, x: (i + .5) / t.length })) }), P = [["Mango Tommy", 88, "6.25", "550.00"], ["Papaya Maradol", 42, "6.00", "252.00"], ["Piña Azucarón", 56, "5.50", "308.00"]];
+    const C = [w("Clase de grano", 20, 20), w("lbs", 300, 20), w("Precio lb", 420, 20), w("hace", 560, 20)]; P.forEach((f, i) => { const y = 60 + i * 40; C.push(w(f[0], 20, y), w(String(f[1]), 300, y), w(f[2], 420, y), w(f[3], 560, y)); });
+    const d = { columns: [{ c: 1, name: "Producto", type: "text" }, { c: 2, name: "Libras", type: "number" }, { c: 3, name: "Precio lb", type: "number" }], relations: [] }, m = TABLA.map(C, d, {}); assert.equal(m.rows[1][2].text, "42"); assert.equal(m.rows[0][1].text, "Mango Tommy");
+    assert.equal(TABLA.map(C, d, { aliases: { [TABLA.tight("Clase de grano")]: null } }).rows[0][1].text, "");
+    const V = [w("Fecha", 20, 20), w("Subí en", 160, 20), w("Bajé en", 400, 20), w("Valor", 700, 20)]; ["7/12/2026", "8/12/2026", "9/12/2026"].forEach((f, i) => V.push(w(f, 20, 60 + i * 40), w("Mercado Sur" + " ".repeat(13) + "Portón Rojo", 160, 60 + i * 40), w((5 + i) + ".00", 700, 60 + i * 40)));
+    const n = TABLA.nuevo(V, "Col"), r = TABLA.map(V, n, {}), x = Object.fromEntries(n.columns.map((c) => [c.name, r.rows[0][c.c].text])); assert.equal(x["Subí en"], "Mercado Sur"); assert.equal(x["Bajé en"], "Portón Rojo");
+  },
+  "표보다 위에 적힌 총액에는 아래의 IVA도 견주고, 유효 기한은 서류의 날짜가 아니다"() {
+    const w = (t, x, y) => ({ text: t, conf: .99, q: [[x, y], [x + t.length * 10, y], [x + t.length * 10, y + 20], [x, y + 20]], chars: [...t].map((ch, i) => ({ ch, p: .99, x: (i + .5) / t.length })) });
+    const c = TABLA.cobro([w("Total Q 112.00", 20, 20), w("Cargo", 20, 100), w("Valor", 400, 100), w("Agua", 20, 140), w("60.00", 400, 140), w("Drenaje", 20, 180), w("40.00", 400, 180), w("IVA 12.00", 400, 220)]); assert.equal(c.t, 112); assert.deepEqual(c.cargos, [{ n: "IVA", v: 12 }]);
+    const d = { columns: [{ c: 1, name: "Fecha", type: "date" }], relations: [] }; assert.equal(TABLA.map([w("Válido hasta 20/12/26", 20, 20), w("Canjeado el: 03/12/26", 20, 60), w("Tractor azul", 20, 100)], d, {}).rows[0]?.[1].text, "2026-12-03");
+  },
 });
 (async () => { let mal = 0; for (const [n, f] of Object.entries(casos)) { try { await f(); console.log("통과", n); } catch (e) { mal++; console.log("실패", n, "\n  ", e.message); } } process.exit(mal ? 1 : 0); })();

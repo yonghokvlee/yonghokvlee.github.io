@@ -15,12 +15,12 @@
     // 첫 화면 위쪽: 이번 달에 넣은 서류
     function resumen() {
       const m = A.dia(S.docs[0]).slice(0, 7), r = A.mes(S.docs, m), s = r.sumas.length === 1 && r.sumas[0], varios = A.meses(S.docs).length > 1, n = varios ? S.docs.length : r.docs.length;
-      return el("button", { id: "b-mes", class: "mesa", onclick: () => lista(varios ? undefined : m) }, varios ? null : el("span", { textContent: nombreMes(m) }), el("strong", { textContent: t("nDocs", { n }) }), el("span", { textContent: [t("filas", { n: S.docs.reduce((a, d) => a + d.filas.length, 0) }), !varios && s && r.tipos.length === 1 && !r.fuera && !r.sinTotal && plata(s.v, s.m)].filter(Boolean).join(", ") }));
+      return el("button", { id: "b-mes", class: "mesa", onclick: () => lista(varios ? undefined : m) }, varios ? null : el("span", { textContent: nombreMes(m) }), el("strong", { textContent: t("nDocs", { n }) }), el("span", { textContent: [t("filas", { n: S.docs.reduce((a, d) => a + d.filas.length, 0) }), !varios && s && r.tipos.length === 1 && !r.fuera && plata(s.v, s.m)].filter(Boolean).join(", ") }));
     }
     // 엑셀 하나가 서류철 하나. 저장한 서류가 위로 살짝 보인다
     const enCarpeta = (d) => S.docs.filter((x) => x.destino === d.id);
     // 한 엑셀에 넣은 서류가 모두 같은 돈으로 끝나면 그 합을 이름 아래에 적는다
-    const suma = (L) => (L.length > 1 && L.every((d) => A.enDinero(d) !== null && d.moneda === L[0].moneda) ? plata(Math.round(L.reduce((a, d) => a + A.enDinero(d), 0) * 100) / 100, L[0].moneda) : "");
+    const suma = (L) => { const C = L.filter((d) => A.enDinero(d) !== null), M = [...new Set(C.map((d) => d.moneda).filter(Boolean))]; return C.length > 1 && M.length < 2 ? plata(Math.round(C.reduce((a, d) => a + A.enDinero(d), 0) * 100) / 100, M[0] || "") + (C.length < L.length ? ". " + t("sumaDocs", { n: C.length }) : "") : ""; };
     function archivo() {
       const D = S.destinos.concat(S.enlaces).map((d) => ({ d, L: enCarpeta(d) })).filter((x) => x.L.length).sort((a, b) => b.L[0].at - a.L[0].at);
       return el("div", { class: "archivo" }, D.slice(0, 7).map(({ d, L }) => { return X.carpeta({ nombre: (S.destinos.some((o) => o !== d && o.nombre === d.nombre) ? d.hoja + ", " : "") + X.corto(d.nombre), color: X.colorDe((d.tipos || [""])[0] || d.nombre), hojas: L.slice(0, 2).reverse().map(carita), onclick: () => abrir(d), frente: el("span", { class: "que" }, el("b", { textContent: t("filas", { n: L.reduce((a, x) => a + x.filas.length, 0) }) }), el("small", { textContent: [t("nDocs", { n: L.length }), suma(L)].filter(Boolean).join(" · ") })) }); }));
