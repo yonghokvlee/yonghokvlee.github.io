@@ -2,6 +2,8 @@
 import { clave } from "./datos.js";
 // Con la voz apagada todo dura lo mismo, pero no suena: así el juego no se adelanta.
 let sorda = false; try { sorda = localStorage["leo.mudo"] === "1"; } catch { /* sin memoria */ }
+// una sola vez, aunque esté apagada: lo pide quien toca lo escrito; lo demás sigue callado
+export const unaVez = f => { if (!sorda) return f(); sorda = false; try { return f(); } finally { sorda = true; } };
 export const muda = () => sorda, enmudece = x => { sorda = x; try { localStorage["leo.mudo"] = x ? "1" : ""; } catch { /* sin memoria */ } };
 let turno = 0, actual = null, ctx = null; export const registro = []; // registro: para las pruebas
 const ruta = k => { const f = (k[0] === "s" ? "s-" : k[0] === "w" ? "w-" : "f-") + clave(k.slice(2)); return globalThis.LEO_VOZ ? "data:audio/mpeg;base64," + globalThis.LEO_VOZ[f] : `voz/${f}.mp3`; };
