@@ -58,7 +58,7 @@ export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, corregi
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 14 }} showsVerticalScrollIndicator={false} bounces={false}>
       {it.f === 'senal' && !escoge ? <View style={[e.cielo, (corregida || h < 620) && { paddingVertical: 12 }]}><View style={e.palo} /><View style={{ zIndex: 1 }}><Senal id={it.senal} s={Math.min(190, h * (corregida || h < 620 ? 0.2 : 0.27))} /></View></View>
-        : <View style={[e.rotulo, (!corregida || h > 740) && { flexGrow: 0, minHeight: h < 620 || junto ? 0 : h * (dibujo ? 0.47 : 0.37) }]}><View style={[e.filo, { paddingVertical: h < 620 || junto ? 9 : bajo ? 14 : 20 }]}>
+        : <View style={[e.rotulo, (!corregida || h > 740) && { flexGrow: 0, minHeight: h < 620 || junto ? 0 : h * (dibujo ? 0.47 : escoge ? 0.26 : 0.37) }]}><View style={[e.filo, { paddingVertical: h < 620 || junto ? 9 : bajo ? 14 : 20 }]}>
           {img && <View style={e.dibujo}><Otro id={img} s={Math.min(140, h * 0.2)} prende={prende} /></View>}{raya && <View style={{ marginBottom: junto ? 8 : 16, alignSelf: 'center' }}><Raya k={raya} w={Math.min(w - 76, 380)} h={Math.min(140, h * (h < 620 || junto ? 0.13 : 0.19))} /></View>}
           {it.f === 'texto' ? <Dos es={dice} otro={ex && it.txt[ex][0]} t={junto ? 19 : dibujo ? 21 : larga || bajo ? 22 : 26} c="#fff" /> : <Dos es={tx('es', 'cualSenal', { n: s!.n.es })} otro={ex && tx(ex, 'cualSenal', { n: s!.n[ex] })} t={bajo ? 22 : 26} c="#fff" />}
         </View></View>}

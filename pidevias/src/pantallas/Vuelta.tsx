@@ -2,7 +2,7 @@ import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { conRonda, type Estado, type Ronda } from '../guardado.ts';
 import type { Item, Licencia } from '../data/tipos.ts';
-import { anotar, hecha, item, META, puntos, sumarDia, type HojaLista, type Paso } from '../motor.ts';
+import { acertadas, anotar, DICE, hecha, item, itemsDe, META, puntos, sumarDia, type HojaLista, type Paso } from '../motor.ts';
 import { sonar } from '../sonido.ts';
 import { C, NATIVO } from '../tema.ts';
 import { tx } from '../textos.ts';
@@ -25,7 +25,7 @@ function Avance({ w, n, va, de, son, malas, oculta, prende, lic, alSalir }: { /*
     <View style={{ flexDirection: 'row', alignItems: 'center', height: 54 }}>
       <BotonCasa alTocar={alSalir} />
       <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: de, now: n }} style={{ width: largo, height: 30, borderRadius: 6, backgroundColor: C.asfalto, justifyContent: 'center' }}>
-        <View style={{ flexDirection: 'row', paddingHorizontal: 9, gap: de > 16 ? 4 : 7 }}>{Array.from({ length: de }, (_, i) => <View key={i} style={{ flex: 1, height: 3, backgroundColor: i < n ? (malas[i] ? '#FF6B5E' : C.ambar) : 'rgba(255,255,255,.6)' }} />)}</View>
+        <View style={{ flexDirection: 'row', paddingHorizontal: 9, gap: de > 16 ? 4 : 7 }}>{Array.from({ length: de }, (_, i) => <View key={i} style={{ flex: 1, height: 3, backgroundColor: i < n ? (malas[i] ? '#FF6B5E' : '#5FD39A') : 'rgba(255,255,255,.6)' }} />)}</View>
         <Animated.View style={{ position: 'absolute', left: 2, width: 42, height: 30, alignItems: 'center', justifyContent: 'center', transform: [{ translateX: x }, { rotate: '90deg' }] }}><Vehiculo k={mio.k} color={mio.color} escala={mio.k === 'bus' ? 0.48 : 0.72} prende={prende} /></Animated.View>
       </View>
       <View style={{ flex: 1, alignItems: 'center' }}><Tx testID="cuenta" t={18} p="g" c={C.verde} maxFontSizeMultiplier={1.1} style={{ paddingTop: 3 }}>{oculta ? '' : `${va}/${son}`}</Tx></View>
@@ -91,7 +91,7 @@ function Fin({ e, items, hoja, w, h, prende, hoy, cambiar, alSalir, paso, seguir
           {hoja && h > 660 && !invita && <View style={{ marginBottom: 16, alignSelf: 'flex-start', borderRadius: 14, padding: 9, backgroundColor: '#fff' }}><Emblema h={hoja} s={76} /></View>}
           <Tx testID="fin" t={21} p="m" c="#fff">{cruzo ? t('cruzaste') : hoja ? `${hecha(e.mem, hoja) ? t('hojaLista', { n: hoja.n }) : t('hojaMitad', { n: hoja.n })}` : t('repasoListo')}</Tx>
           <Tx t={i === 'ko' ? (w < 380 ? 27 : 31) : hoja && fallos.length < items.length ? (w < 340 ? 30 : w < 380 ? 34 : 38) : w < 380 ? 38 : 44} p="g" c={C.ambar} style={{ letterSpacing: -1, marginTop: 2 }}>{fallos.length === items.length ? t('vuelveManana') : t(hoja ? 'aPrimera' : 'buenasDe', { a: items.length - fallos.length, b: items.length })}</Tx>
-          <Tx t={18} p="m" c="#fff" style={{ marginTop: 4 }}>{`${t('valen', { n: ahora < 1 && ahora > 0 ? ahora.toFixed(1) : va })}\n${rumbo(e, hoy).replace('\n', ' ')}`}</Tx>
+          <Tx t={18} p="m" c="#fff" style={{ marginTop: 4 }}>{`${ahora < DICE ? t('llevas', { n: acertadas(e.mem, e.lic), de: itemsDe(e.lic).length }) : t('valen', { n: va })}\n${rumbo(e, hoy).replace('\n', ' ')}`}</Tx>
           {(!hoja || fallos.length === items.length) && fallos.length > 0 && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{mas < 0 ? t('bajaron', { n: -mas }) : t('porQueNo')}</Tx>}
           <View style={{ height: 22 }} />{!invita && <Marcador p={ahora} antes={antes} lic={e.lic} idioma={i} w={w - 40} prende={prende} />}
         </Animated.View>}

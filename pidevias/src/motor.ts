@@ -65,6 +65,8 @@ const VALOR = Object.fromEntries((['C', 'M', 'B', 'A'] as const).map((l) => [l, 
 /** Acertar una vez da tres cuartos del punto y repasarla, el resto: así las hojas llevan a 75 y el repaso a 100. En la simulación, quien aquí llega a 75 saca cerca de 75 en el examen del día siguiente. */
 export const PRIMERA = 0.75;
 /** Los puntos que la persona ya tiene ganados. Lo que no ha visto vale cero, sin contar con la suerte. */
+/** Con menos puntos que esto no se dice cuánto se sacaría hoy: «9 de 10» y «5 de 100» juntos se leen como haberlo hecho mal. */
+export const DICE = 40;
 export const puntos = (m: Memoria, lic: Licencia, hoy: number, de = itemsDe(lic)) => de.reduce((s, i) => { const n = nivel(m, i.id, hoy); return s + VALOR[lic][i.t] * (n === 'sabida' ? 1 : n === 'casi' && seguidas(m[i.id]) ? PRIMERA : 0); }, 0);
 
 /** Segundos que toma leer una hoja, contestar una pregunta nueva y repasar una ya vista. Son supuestos nuestros; se ajustan con gente real. */
@@ -102,7 +104,8 @@ const RINDE = [0.45, 0.25, 0.1, 0.04], rinde = (x: Marca, hoy: number) => RINDE[
 export type Paso = { k: 'hoja'; h: HojaLista } | { k: 'repaso'; items: Item[] } | { k: 'examen' };
 /** Qué hacer ahora. Se avanza por hojas y cada tanto se mezcla lo de antes: así se queda. */
 export function siguientePaso(m: Memoria, lic: Licencia, hoy: number, r: Azar, faltan: number | null = null, probado = false): Paso {
-  const falta = hojasDe(lic).find((h) => !hecha(m, h)), repaso = (x: Item[]): Paso => ({ k: 'repaso', items: separar(revolver(x.slice(0, REPASO), r)) });
+  // Primero el tema que ya se empezó, aunque no sea el primero de la lista.
+  const falta = hojasDe(lic).find((h) => !hecha(m, h) && vistas(m, h) > 0) ?? hojasDe(lic).find((h) => !hecha(m, h)), repaso = (x: Item[]): Paso => ({ k: 'repaso', items: separar(revolver(x.slice(0, REPASO), r)) });
   // El día empieza con lo de ayer: recordarlo en días distintos es lo que más lo fija.
   const deAyer = porRepasar(m, lic, hoy).filter((i) => m[i.id].u < hoy && (m[i.id].v <= hoy || !seguidas(m[i.id])));
   if ((faltan === null || faltan > 1) && deAyer.length >= 5 && Object.values(m).filter((x) => x.u === hoy).length < REPASO) return repaso(deAyer);

@@ -17,13 +17,14 @@ const Q = (n: number) => `Q${n.toLocaleString('en-US')}`;
 /** Fecha escrita con teclado de números; las barras se ponen solas. */
 function Fecha({ v, alGuardar, i, id }: { v: string | null; alGuardar: (iso: string | null) => void; i: Estado['idioma']; id: string }) {
   const [s, setS] = useState(v ? mostrarFecha(v) : ''), [mala, setMala] = useState<'' | 'fechaMala' | 'fechaNoHay' | 'fechaLejos'>(''), nueva = leerFecha(s);
-  const guarda = () => { if (!s && v) return alGuardar(null); if (!nueva) return setMala(s.length === 10 ? 'fechaNoHay' : 'fechaMala'); if (Math.abs(Number(nueva.slice(0, 4)) - new Date().getFullYear()) > 6) return setMala('fechaLejos'); alGuardar(nueva); };
+  /** cuándo se guardó: «Borrar» sale donde estaba «Guardar» y un toque doble la borraba */ const puso = useRef(0);
+  const guarda = () => { if (!s && v) return alGuardar(null); if (!nueva) return setMala(s.length === 10 ? 'fechaNoHay' : 'fechaMala'); if (Math.abs(Number(nueva.slice(0, 4)) - new Date().getFullYear()) > 6) return setMala('fechaLejos'); puso.current = Date.now(); alGuardar(nueva); };
   return (
     <View style={{ gap: 10 }}>
       <TextInput testID={id} value={s} onChangeText={(x) => { setS(conBarras(x)); setMala(''); }} keyboardType="number-pad" returnKeyType="done" onSubmitEditing={guarda} placeholder={tx(i, 'fechaEj')} placeholderTextColor="#94A09A" style={[e.campo, { fontSize: 24, fontFamily: F.m }, mala && { borderColor: C.rojo }]} />
       {mala && <Tx t={15} c={C.rojo}>{tx(i, mala)}</Tx>}
       {(nueva !== v || !v) && <Boton id={`${id}-guardar`} t={tx(i, 'guardar')} alTocar={guarda} />}
-      {v && nueva === v && <Pressable testID={`${id}-borrar`} onPress={() => { setS(''); alGuardar(null); }} style={{ minHeight: 44, justifyContent: 'center' }}><Tx t={16} p="m" c={C.rojo}>{tx(i, 'borrar')}</Tx></Pressable>}
+      {v && nueva === v && <Pressable testID={`${id}-borrar`} onPress={() => { if (Date.now() - puso.current < 600) return; setS(''); alGuardar(null); }} style={{ minHeight: 44, justifyContent: 'center' }}><Tx t={16} p="m" c={C.rojo}>{tx(i, 'borrar')}</Tx></Pressable>}
     </View>
   );
 }

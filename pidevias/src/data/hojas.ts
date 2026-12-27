@@ -86,7 +86,7 @@ export const HOJAS: Hoja[] = [
       ['1', ['Emergencia con sirena, aunque tenga rojo', 'Emergency vehicle with siren, even on red', '사이렌 켠 긴급 차량 (빨간불이어도)']], ['2', ['Peatón', 'Person on foot', '보행자']], ['3', ['Bicicleta', 'Bicycle', '자전거']], ['4', ['Vehículos de motor', 'Motor vehicles', '자동차와 오토바이']],
     ] },
     { k: 'colores', f: [
-      ['#00853F', ['Verde', 'Green', '초록'], ['Ambulancia', 'Ambulance', '구급차']], ['#C4161C', ['Rojo', 'Red', '빨강'], ['Bomberos', 'Firefighters', '소방차']], ['#1B5FAA', ['Azul', 'Blue', '파랑'], ['Policía', 'Police', '경찰차']],
+      ['#00853F', ['Verde', 'Green', '초록'], ['Luces de ambulancia', 'Ambulance lights', '구급차 경광등']], ['#C4161C', ['Rojo', 'Red', '빨강'], ['Luces de bomberos', 'Fire truck lights', '소방차 경광등']], ['#1B5FAA', ['Azul', 'Blue', '파랑'], ['Luces de policía', 'Police lights', '경찰차 경광등']],
     ] },
     { k: 'cruces', f: [
       ['x2', ['Sin señal, vías locales: la avenida va antes que la calle', 'No signs, local streets: the avenida goes before the calle', '표지판 없는 동네 길: avenida가 calle보다 먼저']],
@@ -216,7 +216,7 @@ export const HOJAS: Hoja[] = [
     { k: 'tabla', t: ['Frenar', 'Braking', '브레이크'], f: [
       [['Pie', 'Foot', '발'], ['Freno de servicio, para ir parando', 'Service brake, to slow and stop', '달리다 멈출 때 쓰는 브레이크']], [['Mano', 'Hand', '손'], ['Con el carro ya detenido', 'Once the car has stopped', '이미 멈춘 차를 고정할 때']], [['En bajada', 'Downhill', '내리막'], ['Un cambio más bajo ayuda a frenar', 'A lower gear helps you brake', '낮은 단이 속도를 잡아 줘요']], [['Normal', 'Normal', '보통'], ['Embrague y después freno', 'Clutch, then brake', '클러치 먼저, 그다음 브레이크']], [['Rápido', 'Fast', '고속'], ['En dos tiempos', 'In two stages', '두 번에 나눠 밟아요']],
     ] },
-    { k: 'truco', x: ['Hasta 3.5 toneladas es ligero. Más, como un bus, es pesado.', 'Up to 3.5 metric tons is light. More, like a bus, is heavy.', '3.5톤까지는 소형, 버스처럼 넘으면 대형이에요.'] },
+    { k: 'truco', x: ['Hasta 3.5 toneladas es ligero. Más, como un bus, es pesado.', 'Up to 3.5 metric tons is light. More, like a bus, is heavy.', '3.5톤까지는 소형차, 버스처럼 더 무거우면 대형차예요.'] },
   ] },
   { id: 'revision', t: ['Seguridad y revisión del carro', 'Car safety and checks', '안전 장치와 점검'], icono: 'tool', items: 'm6 m7 c7 m9 m10 c5 c6 m15 m16 i1 i2 i3 i4 i5 i6 i7', p: [
     { k: 'tabla', f: [
