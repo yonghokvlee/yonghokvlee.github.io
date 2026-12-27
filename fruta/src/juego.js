@@ -279,7 +279,7 @@ export class Juego {
       case 'jefeAvisa': son('sudor', { v: 0.8, tono: -4 }); if ((G.vistos.pisa = (G.vistos.pisa || 0) + 1) < 5) e.letrero(L.x.pisa, v.x, v.y - 40, { tam: 44, color: 0xffb04a, d: 0.9 }); break;
       case 'jefePisa': son('jefe_golpe', { v: 0.9, tono: -6 }); toque('golpe', v); e.cam.golpe = 1; e.estallido('humo', v.x, v.y, 16, 420, { color: 0xf6e7c8, d: 0.6, e0: 0.9, e1: 2, a: 0.7, dir: -1.57, abre: 3.4 }); break;
       case 'pinataAdios': son('viento', { v: 0.3 }); break;
-      case 'cansancio': son('sudor', { v: 0.6 }); break;
+      case 'cansancio': son('sudor', { v: 0.6 }); e.letrero(L.x.seCanso, v.f.x, v.f.y - 150, { tam: 34, color: 0xffe14d, d: 1.5 }); break;
       case 'atrapa': son('zas', { v: 0.9 }); son('puaj', { v: 0.6, tono: 5 }); e.letrero(`${v.n}!`, v.x, v.y - 140, { tam: 80, color: 0xffe14d, d: 1 }); e.estallido('estrella', v.x, v.y - 50, 20, 520, { color: 0xffe14d, d: 0.8, roce: 1.5 }); e.cam.golpe = 1; this.camaraLenta(0.3, 0.5); break;
       case 'completo': this.completar(); break;
     }

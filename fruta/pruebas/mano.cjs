@@ -27,6 +27,7 @@ const [, , URL_, PORT, DIR, MOV, IDIOMA] = process.argv; fs.mkdirSync(DIR, { rec
         if (!o.salto) await pon(1, null); else { await pon(1, null); await pon(1, [W * 0.78, y]); }
         for (let k = Math.min(o.s || 0.3, 8); k > 0.001; k -= 0.3) { await avanza(Math.min(k, 0.3)); tira.push((await p.screenshot({ type: 'jpeg', quality: 78 })).toString('base64')); } break; }
       case 'click': await p.touchscreen.tap(o.x, o.y); await p.waitForTimeout(1200); await avanza(0.5); break;
+      case 'dbl': await p.touchscreen.tap(o.x, o.y); await avanza(0.2); await p.touchscreen.tap(o.x, o.y); await p.waitForTimeout(1200); await avanza(0.5); break;
       case 'drag': await pon(5, [o.x, o.y]); for (let i = 1; i <= 10; i++) { await pon(5, [o.x + (o.x2 - o.x) * i / 10, o.y + (o.y2 - o.y) * i / 10]); await avanza(0.03); } await pon(5, null); break;
       case 'key': await p.keyboard.press(o.k); await avanza(0.2); break;
       case 'type': await p.keyboard.type(o.t); break;
