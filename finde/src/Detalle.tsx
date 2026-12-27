@@ -54,7 +54,7 @@ export function Detalle({ plan, fecha, hoy, edades, adultos, enCasa, alVan, i, t
           {pregunta ? <View testID="por-donde" style={{ marginTop: 10, alignItems: 'flex-start' }}>
             {e.telefono ? <Boton chico borde testID={`llamar-${e.id}`} texto={`${t.llamar} ${numero(e.telefono)}`} etiqueta={`${t.llamar}: ${e.lugar}`} url={`tel:${e.telefono}`} />
               : e.instagram ? <Boton chico borde testID={`insta-${e.id}`} texto={t.preguntar} etiqueta={`Instagram: ${e.lugar}`} url={e.instagram} />
-              : <><T style={{ color: C.gris, marginBottom: 8 }}>{t.sinTelefono}</T><Boton chico borde testID={`buscar-${e.id}`} texto={t.buscar} etiqueta={`${t.buscar}: ${e.titulo[i]}, ${sitio}`} url={enGoogle(e.titulo.es, e.lugar)} /></>}
+              : <><T style={{ color: C.gris, marginBottom: 8 }}>{t.sinTelefono}</T><Boton chico borde testID={`buscar-${e.id}`} texto={t.buscar} etiqueta={`${t.buscar}: ${e.titulo[i]}, ${sitio}`} url={enGoogle(e.titulo.es, e.lugar, i)} /></>}
           </View> : null}
           <View style={{ marginVertical: 12 }}>{datos.map(([k, v]) => <View key={k} style={s.dato}><T style={s.clave}>{k}</T><View style={{ flex: 1 }}><T>{v}</T>{k === t.precio && e.adulto ? <View testID="cuantos-van" style={{ marginTop: 8 }}><T style={{ color: C.gris, marginBottom: 6 }}>{t.cuantosVan}</T><View style={{ flexDirection: 'row', gap: 6 }}>{[1, 2, 3, 4].map((n) => <Ficha key={n} testID={`van-${n}`} ancho={46} texto={`${n}`} activa={adultos === n} onPress={() => alVan(n)} />)}</View></View> : null}</View></View>)}</View>
           {nota ? <T style={{ marginBottom: 14 }}>{nota[i]}</T> : null}
@@ -64,7 +64,7 @@ export function Detalle({ plan, fecha, hoy, edades, adultos, enCasa, alVan, i, t
             <Boton renglon testID={`compartir-${e.id}`} texto={t.compartir} etiqueta={`${t.compartir}: ${e.titulo[i]}`} url={`https://wa.me/?text=${encodeURIComponent(mensaje)}`} />
             {e.telefono && !pregunta ? <Boton renglon testID={`llamar-${e.id}`} texto={`${t.llamar} ${numero(e.telefono)}`} etiqueta={`${t.llamar}: ${e.lugar}`} url={`tel:${e.telefono}`} /> : null}
             {e.instagram && (!pregunta || e.telefono) ? <Boton renglon testID={`insta-${e.id}`} texto={t.enInstagram} etiqueta={`Instagram: ${e.lugar}`} url={e.instagram} /> : null}
-            {!e.telefono && !e.instagram && !pregunta ? <Boton renglon testID={`buscar-${e.id}`} texto={t.buscar} etiqueta={`${t.buscar}: ${e.titulo[i]}, ${sitio}`} url={enGoogle(e.titulo.es, e.lugar)} /> : null}
+            {!e.telefono && !e.instagram && !pregunta ? <Boton renglon testID={`buscar-${e.id}`} texto={t.buscar} etiqueta={`${t.buscar}: ${e.titulo[i]}, ${sitio}`} url={enGoogle(e.titulo.es, e.lugar, i)} /> : null}
             {oficial(e, hoy) ? <Boton renglon testID={`alerta-${e.id}`} texto={t.sitioFuente} etiqueta={`${t.sitioFuente}: ${e.alerta!.fuente.nombre}`} url={e.alerta!.fuente.url} /> : null}
             <Boton renglon testID={`fuente-${e.id}`} texto={t.original} etiqueta={`${t.original}: ${e.fuente.nombre}`} url={e.fuente.url} />
             <Boton renglon testID={`calendario-${e.id}`} texto={t.calendario} url={calendario(e, p, fecha, i, [costo, `${t.edad}: ${paraQuien}`, alerta, e.puntual && p.de && !p.a ? t.finEstimado : ''].filter(Boolean).join('\n'), sigue ?? '', hora, seguro(e, hoy, p))} />

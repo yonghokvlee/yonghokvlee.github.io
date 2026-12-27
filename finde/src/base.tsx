@@ -4,6 +4,7 @@ import { Linking, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensi
 import { Dibujo } from './Dibujo';
 import { C, F } from './tema';
 import type { Textos } from './textos';
+import type { Idioma } from './logica';
 const abrir = (u: string) => { Linking.openURL(u).catch(() => {}); };
 /** En la web un enlace de verdad (se puede abrir en otra pestaña o copiar); en el teléfono, la app que corresponda. */
 const toque = (url?: string, onPress?: () => void): object => (!url ? { accessibilityRole: 'button', onPress } : Platform.OS === 'web' ? { href: url, hrefAttrs: { target: '_blank', rel: 'noopener' } } : { accessibilityRole: 'link', onPress: () => abrir(url) });
@@ -55,7 +56,7 @@ export function Hoja({ visible, cerrar, alVolver = cerrar, etiqueta, testID, sty
   </Modal>;
 }
 /** Para confirmar lo que no trae teléfono ni Instagram: ahí salen el horario y el número que publican otros. */
-export const enGoogle = (titulo: string, lugar: string) => `https://www.google.com/search?q=${encodeURIComponent(`${titulo} ${lugar} Guatemala horario teléfono`)}`;
+export const enGoogle = (titulo: string, lugar: string, i: Idioma = 'es') => `https://www.google.com/search?q=${encodeURIComponent(`${titulo} ${lugar} Guatemala ${i === 'es' ? 'horario teléfono' : i === 'en' ? 'hours phone number' : '영업시간 전화번호'}`)}`;
 /** Cómo llegar: Google Maps con la ruta y Waze con el lugar buscado. No usamos coordenadas, solo la dirección publicada. */
 /** «7760-1213», sin el +502. */
 export const numero = (tel: string) => `${tel.slice(4, 8)}-${tel.slice(8)}`;

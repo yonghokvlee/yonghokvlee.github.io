@@ -14,12 +14,12 @@ const limpio = (...x: (string | undefined)[]) => llano(x.filter(Boolean).join(' 
 const sinCarro = (x?: string) => x?.replace(/[^.;,]*(parqueo|(por|en) (el )?carro|parking|\bdrive\b|per car|주차|차로)[^.;,]*/gi, ' ');
 /** Lo que se dice de otro modo: «비 올 때» es lluvia, «키즈카페» un lugar de juegos techado, «14구역» la zona 14. */
 const comoSea = (x: string) => x.replace(/비가?\s*(오|올|와)[가-힣]*(\s*(날|때|요)[가-힣]*)?/g, '비').replace(/키즈\s*카페|키카/g, '실내 놀이').replace(/(\d+)\s*구역/g, 'zona $1').replace(/안티구?과|안티구아/g, 'antigua').replace(/코반/g, 'coban').replace(/셸라|케찰테낭고/g, 'quetzaltenango').replace(/에스쿠인틀라/g, 'escuintla');
-const claves = (texto: string) => limpio(comoSea(texto)).split(' ').filter((x) => x && !/^(de|del|la|las|el|los|en|para|con|bajo|dias?|days?|cuando|when|곳|데|장소|donde|que|hay|un|una|al?|y|ir|cerca|lugar|lugares|the|of|in|for|where|to|an|near|places?|bonit[oa]s?|lind[oa]s?|nice|pretty)$/.test(x));
-/** Cuánto se parece un plan a lo que escribieron: 2 si lo dice el título o el lugar, 1 si lo dice lo demás, 0 si no. */
+const claves = (texto: string) => limpio(comoSea(texto)).split(' ').filter((x) => x && !/^(de|del|la|las|el|los|en|para|con|bajo|dias?|days?|cuando|when|곳|데|장소|donde|que|hay|un|una|al?|y|ir|cerca|lugar|lugares|the|of|in|for|where|to|an|near|places?|tardes?|noche|afternoon|morning|evening|on|오후|오전|bonit[oa]s?|lind[oa]s?|nice|pretty)$/.test(x));
+/** Cuánto se parece un plan a lo que escribieron: 3 si está en el nombre, 2 si lo dice el lugar o un sinónimo del nombre, 1 si lo dice lo demás, 0 si no. */
 export function parecido(e: Evento, texto: string, i: Idioma): number {
   const palabras = claves(texto).map(raiz);
   if (!palabras.length) return 0;
-  const alto = limpio(e.titulo[i], e.titulo.es, e.lugar, e.zona, e.icono), bajo = limpio(sinCarro(e.gancho?.[i]), sinCarro(e.gancho?.es), sinCarro(e.nota?.[i]), sinCarro(e.nota?.es), e.instagram ? 'instagram 인스타' : '', e.precio !== null && e.precio <= 20 && (e.adulto ?? 0) <= 25 ? 'barato economico cheap 저렴 싼' : '', (e.edad || e.ideal) && desdeEdad(e) <= 1 ? 'bebe baby 아기' : '', /aire|parque/.test(e.categoria) ? 'correr corra run 뛰어놀기' : '', e.techo || (e.techo === null && e.enMall) ? 'techo' : '', e.techo === false ? 'aire libre outdoor 야외' : '', e.precio === 0 && !e.adulto ? 'gratis free 무료' : '').replace(/piscinas? de pelotas|ball pit|볼풀/g, 'pelotas'), vale = palabras.map((p) => { const v = IGUALES.find((g) => g.some((x) => p.startsWith(x))) ?? [p], cual = (x: string) => v.some((y) => tiene(x, y)); return cual(alto) || tiene(alto, p) ? 2 : cual(bajo) || tiene(bajo, p) ? 1 : 0; });
+  const nombre = limpio(e.titulo[i], e.titulo.es), alto = limpio(e.titulo[i], e.titulo.es, e.lugar, e.zona, e.icono), bajo = limpio(sinCarro(e.gancho?.[i]), sinCarro(e.gancho?.es), sinCarro(e.nota?.[i]), sinCarro(e.nota?.es), e.instagram ? 'instagram 인스타' : '', e.precio !== null && e.precio <= 20 && (e.adulto ?? 0) <= 25 ? 'barato economico cheap 저렴 싼' : '', (e.edad || e.ideal) && desdeEdad(e) <= 1 ? 'bebe baby 아기' : '', /aire|parque/.test(e.categoria) ? 'correr corra run 뛰어놀기' : '', e.techo || (e.techo === null && e.enMall) ? 'techo' : '', e.techo === false ? 'aire libre outdoor 야외' : '', e.precio === 0 && !e.adulto ? 'gratis free 무료' : '').replace(/piscinas? de pelotas|ball pit|볼풀/g, 'pelotas'), vale = palabras.map((p) => { const v = IGUALES.find((g) => g.some((x) => p.startsWith(x))) ?? [p], cual = (x: string) => v.some((y) => tiene(x, y)); return tiene(nombre, p) ? 3 : cual(alto) || tiene(alto, p) ? 2 : cual(bajo) || tiene(bajo, p) ? 1 : 0; });
   return Math.min(...vale);
 }
 /** Una letra de más, de menos o cambiada. */
@@ -29,9 +29,10 @@ function casi(a: string, b: string): boolean {
   const x = a.slice(i), y = b.slice(i);
   return x.slice(1) === y || x === y.slice(1) || x.slice(1) === y.slice(1);
 }
+const GRATIS = /(^|\s)(gratis|gratuit[oa]s?|free|무료|공짜)(?=\s|$)/gi;
 const DIAS = [/^(domingos?|sundays?|일요일)$/, /^(lunes|mondays?|월요일)$/, /^(martes|tuesdays?|화요일)$/, /^(miercoles|wednesdays?|수요일)$/, /^(jueves|thursdays?|목요일)$/, /^(viernes|fridays?|금요일)$/, /^(sabados?|saturdays?|토요일)$/];
 /** «Zoológico domingo» es el zoológico, para el domingo que viene. */
-function conDia(x: string, hoy: string): { texto: string; dia: string | null } {
+export function conDia(x: string, hoy: string): { texto: string; dia: string | null } {
   let dia: string | null = null;
   const texto = x.split(/\s+/).filter((w) => {
     const v = llano(w).replace(/[^a-z가-힣]/g, ''), n = DIAS.findIndex((d) => d.test(v)), mas = /^(hoy|today|오늘)$/.test(v) ? 0 : /^(manana|tomorrow|내일)$/.test(v) ? 1 : n < 0 ? null : (n - diaSemana(hoy) + 7) % 7;
@@ -42,9 +43,9 @@ function conDia(x: string, hoy: string): { texto: string; dia: string | null } {
 }
 export type Hallazgo = { planes: { plan: Plan; fecha: string }[]; /** Lo que se entendió, si había una letra mal. */ enVez?: string; /** La zona que escribieron, si ahí no hay nada: se muestra lo más cercano. */ vacia?: string };
 /** Busca en todo lo que hay: primero lo que abre el día que ya habían elegido, después lo que queda a menos de una hora, lo que lo dice en el nombre y lo más cercano. */
-export function buscar(eventos: Evento[], pedido: string, p: Perfil, i: Idioma, hoy: string, ahora: number, elegido: string | null = null): Hallazgo {
-  const { texto, dia: dicho } = conDia(pedido, hoy), dia = dicho ?? elegido;
-  if (dicho && !claves(texto).length) return { planes: ordenar(eventos, new Map(), p, hoy, ahora, dia).filter((x) => x.fecha === dia) };
+export function buscar(eventos: Evento[], pedido: string, perfil: Perfil, i: Idioma, hoy: string, ahora: number, elegido: string | null = null): Hallazgo {
+  const { texto: sinDia, dia: dicho } = conDia(pedido, hoy), dia = dicho ?? elegido, texto = sinDia.replace(GRATIS, ' '), sinPagar = texto !== sinDia, p = sinPagar ? { ...perfil, gratis: true } : perfil; // «gratis» es lo mismo que el botón Gratis, no una palabra de la nota
+  if ((dicho || sinPagar) && !claves(texto).length) return { planes: ordenar(eventos, new Map(), p, hoy, ahora, dia).filter((x) => !dicho || x.fecha === dia) };
   const c = claves(texto).join(' '), punto = Object.keys(PUNTOS).find((z) => claves(z).join(' ') === c || claves(z.split(',')[0]).join(' ') === c), esa = !punto ? [] : eventos.filter((e) => e.zona === punto || (!/^Zona /.test(punto) && limpio(e.zona, e.lugar).includes(claves(punto.split(',')[0]).join(' '))));
   if (punto) return esa.length ? { planes: ordenar(esa, new Map(esa.map((e) => [e.id, 2])), p, hoy, ahora, dia) } : { vacia: punto, planes: ordenar(eventos.filter((e) => e.fijo && (km(punto, e.zona) ?? 999) <= 12), new Map(), { ...p, zona: punto }, hoy, ahora, dia).slice(0, 6) };
   const zonas = new Set(eventos.flatMap((e) => limpio(e.zona).split(' '))), esZona = claves(texto).every((x) => zonas.has(x)); // «Antigua» es el lugar, no las locomotoras antiguas

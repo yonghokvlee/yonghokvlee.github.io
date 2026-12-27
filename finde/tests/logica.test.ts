@@ -222,6 +222,8 @@ test('buscar encuentra por tema, lugar o zona, sin tildes y en los tres idiomas'
   assert.equal(buscar(agenda.eventos, 'parque erik', p, 'es', '2027-01-08', 1140).planes[0].plan.evento.id, 'erick-barrondo'); assert.ok(ids('fútbol').length > 1);
   assert.ok(ids('bebé').length > 5);
   assert.ok(ids('juegos baratos').length > 2);
+  for (const x of ['gratis', 'free', '무료', 'gratis sábado']) { const r = buscar(agenda.eventos, x, p, 'es', '2027-01-14', 540).planes.map((y) => y.plan.evento); assert.ok(r.length > 5 && r.every((e) => e.precio === 0 && !e.adulto), x); }
+  assert.ok(ids('el domingo en la tarde').length > 20); assert.equal(ids('zoo', 'en')[0], 'zoo-aurora');
   assert.deepEqual(buscar(agenda.eventos, 'zoologico domingo', p, 'es', '2027-01-09', 480).planes.slice(0, 1).map((x) => [x.plan.evento.id, x.fecha]), [['zoo-aurora', '2027-01-10']]); assert.ok(buscar(agenda.eventos, 'mañana', p, 'es', '2027-01-09', 480).planes.every((x) => x.fecha === '2027-01-10'));
   for (const x of ['비 올 때', '비 오는 날', '비가 와요', '키즈카페', '14구역', '싼 곳']) assert.ok(ids(x).length > 2, x);
   assert.deepEqual(ids('   '), []); assert.deepEqual(ids('zzzz'), []);
