@@ -421,13 +421,19 @@
   }
 
   // ---------- 추가 ----------
+  // 날짜(14)나 퍼센트(10) 서식이 파일에 없으면 하나 더한다
+  function estilo(book, id) {
+    const K = "xf" + id; if (book[K] !== undefined) return book[K]; let x = book.read(book.stylesPath); const m = /<cellXfs\b([^>]*)>([\s\S]*?)<\/cellXfs>/.exec(x); if (!m) return (book[K] = 0); const n = book.styles.length;
+    x = x.replace(m[0], () => `<cellXfs${setAttr(m[1], "count", n + 1)}>${m[2]}<xf numFmtId="${id}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>`); book.files[book.stylesPath] = enc.encode(x); book.styles.push(id === 14 ? { id, date: true } : { id, pct: true }); return (book[K] = n);
+  }
   // rows: [{ [열번호]: 화면값 }]
-  function append(book, name, headerRow, rows) {
+  function append(book, name, headerRow, rows, tipos) {
     if (!rows.length) throw new XlsxError("no_rows");
     const d = describe(book, name, headerRow), sh = parseSheet(book, name);
     if (!d.columns.length) throw new XlsxError("no_header");
     if (/<sheetProtection\b[^>]*\bsheet="(1|true)"/.test(sh.tail)) throw new XlsxError("protected");
     if (/<autoFilter\b/.test(sh.tail) && /<filterColumn\b/.test(sh.tail)) d.filtered = true;
+    for (const t of tipos || []) { const c = d.columns.find((x) => x.c === t.c); if (c) { c.type = t.type; if (t.pct) c.pct = true; } } // 방금 더한 열은 아직 값이 없어서 종류를 알려 줘야 한다
     const cols = new Map(d.columns.map((c) => [c.c, c])), log = { inserted: 0, sums: 0, formulas: 0 };
     const start = d.lastRow + 1, need = rows.length, model = d.count ? sh.byR.get(d.lastRow) : null;
     const modelF = new Map(); if (model) for (const c of model.cells.keys()) { const f = formulaOf(sh, d.lastRow, c); if (f && !f.special) modelF.set(c, f.text); }
@@ -437,15 +443,7 @@
       if (free < need) { insertRows(book, name, d.footer, need - free); log.inserted = need - free; }
     }
     const end = start + need - 1;
-    const dateStyle = () => {
-      if (book.dateXf !== undefined) return book.dateXf;
-      let x = book.read(book.stylesPath); const m = /<cellXfs\b([^>]*)>([\s\S]*?)<\/cellXfs>/.exec(x);
-      if (!m) return (book.dateXf = 0);
-      const n = book.styles.length;
-      x = x.replace(m[0], () => `<cellXfs${setAttr(m[1], "count", n + 1)}>${m[2]}<xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>`);
-      book.files[book.stylesPath] = enc.encode(x); book.styles.push({ id: 14, date: true });
-      return (book.dateXf = n);
-    };
+    const dateStyle = () => estilo(book, 14), pctStyle = () => estilo(book, 10);
     let seqNext = null; const seq = d.columns.find((c) => c.seq);
     if (seq && model) seqNext = valueOf(book, model.cells.get(seq.c)) + 1;
     const written = [];
@@ -472,6 +470,7 @@
         const v = col ? toCell(col, raw, book.d1904) : null;
         if (!v) { if (!had && s) row.cells.set(c, { attrs: A(), inner: "" }); continue; }
         if (v.kind === "d" && !(book.styles[+(s || 0)] || {}).date) s = String(dateStyle());
+        if (v.kind === "n" && /%\s*$/.test(String(raw)) && !/%/.test((book.styles[+(s || 0)] || {}).code || "") && !(book.styles[+(s || 0)] || {}).pct && ![9, 10].includes((book.styles[+(s || 0)] || {}).id)) s = String(pctStyle());
         if (v.kind === "s") row.cells.set(c, { attrs: A(' t="inlineStr"'), inner: `<is><t xml:space="preserve">${esc(v.v)}</t></is>` });
         else row.cells.set(c, { attrs: A(), inner: `<v>${v.v}</v>` });
         rec[c] = v.v;
@@ -557,8 +556,9 @@
   function fix(book, name, r, col, antes, ahora) {
     const sh = parseSheet(book, name); if (/<sheetProtection\b[^>]*\bsheet="(1|true)"/.test(sh.tail)) throw new XlsxError("protected");
     const row = sh.byR.get(r), had = row && row.cells.get(col.c), a = toCell(col, antes, book.d1904), v = toCell(col, ahora, book.d1904), hay = had ? valueOf(book, had) : null;
-    if (!row || (had && /<f\b/.test(had.inner)) || (a ? hay !== a.v : !blank(hay))) throw new XlsxError("cambiado");
-    const s = had && attr(had.attrs, "s"), at = `r="${colName(col.c) + r}"${s ? ` s="${s}"` : ""}`;
+    if (!row || (had && /<f\b/.test(had.inner)) || (a ? hay !== a.v && !(typeof hay === "number" && parseNumber(String(antes))?.v === hay) : !blank(hay))) throw new XlsxError("cambiado");
+    let s = had && attr(had.attrs, "s"); if (!s || s === "0") for (const q of sh.rows) { const z = q.r > 1 && q.r !== r && q.cells.get(col.c), w = z && typeof valueOf(book, z) === "number" && attr(z.attrs, "s"); if (w && w !== "0") { s = w; if (Math.abs(q.r - r) < 2) break; } } // 비어 있던 칸은 같은 열의 숫자 서식을 따른다
+    const at = `r="${colName(col.c) + r}"${s ? ` s="${s}"` : ""}`;
     row.cells.set(col.c, !v ? { attrs: at, inner: "" } : v.kind === "s" ? { attrs: at + ' t="inlineStr"', inner: `<is><t xml:space="preserve">${esc(v.v)}</t></is>` } : { attrs: at, inner: `<v>${v.v}</v>` });
     row.cells = new Map([...row.cells].sort((x, y) => x[0] - y[0])); escribe(book, sh); return { r, c: col.c, v: v ? v.v : null };
   }
@@ -593,9 +593,10 @@
     const str = (ref, v, s) => `<c r="${ref}"${s ? ` s="${s}"` : ""} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
     const w = headers.map((h, i) => Math.min(42, Math.max(9, ...[h, ...rows.map((r) => r[i])].map((v) => [...String(v ?? "")].reduce((n, ch) => n + (ch > "\u1100" ? 2 : 1), 0) + 2))));
     // 소수가 하나라도 있는 열은 모두 소수 둘째 자리까지 보여 준다(78과 135.50이 섞이지 않게)
-    const deci = headers.map((h, i) => rows.some((r) => { const v = toCell({ type: (types && types[i]) || "auto" }, r[i]); return v && v.kind === "n" && !Number.isInteger(v.v); }));
+    const pct = headers.map((h, i) => { const v = rows.map((r) => String(r[i] ?? "").trim()).filter(Boolean); return v.length > 0 && v.filter((x) => /%$/.test(x)).length > v.length / 2; }), T = (i) => ({ type: (types && types[i]) || "auto", pct: pct[i] });
+    const deci = headers.map((h, i) => rows.some((r) => { const v = toCell(T(i), r[i]); return v && v.kind === "n" && !Number.isInteger(v.v); }));
     let body = `<row r="1">${headers.map((h, i) => str(colName(i + 1) + 1, h, 1)).join("")}</row>`;
-    rows.forEach((r, k) => { body += `<row r="${k + 2}">${headers.map((h, i) => { const v = toCell({ type: (types && types[i]) || "auto" }, r[i]), ref = colName(i + 1) + (k + 2); return !v ? "" : v.kind === "s" ? str(ref, v.v) : `<c r="${ref}"${v.kind === "d" ? ' s="2"' : /%\s*$/.test(String(r[i])) ? ' s="4"' : deci[i] ? ' s="3"' : ""}><v>${v.v}</v></c>`; }).join("")}</row>`; });
+    rows.forEach((r, k) => { body += `<row r="${k + 2}">${headers.map((h, i) => { const v = toCell(T(i), r[i]), ref = colName(i + 1) + (k + 2); return !v ? "" : v.kind === "s" ? str(ref, v.v) : `<c r="${ref}"${v.kind === "d" ? ' s="2"' : pct[i] || /%\s*$/.test(String(r[i])) ? ' s="4"' : deci[i] ? ' s="3"' : ""}><v>${v.v}</v></c>`; }).join("")}</row>`; });
     const f = {
       "[Content_Types].xml": `${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
       "_rels/.rels": `${H}<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
