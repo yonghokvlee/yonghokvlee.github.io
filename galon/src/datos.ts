@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import incluidos from '../datos/precios.json';
-import { hoyEs, leerDatos, numero, type Carga, type Comb, type Datos, type Idioma, type Lugar, type Servicio } from './logica';
+import { hoyEs, leerDatos, numero, porFecha, type Carga, type Comb, type Datos, type Idioma, type Lugar, type Servicio } from './logica';
 
 /** Se publica con el sitio: los precios cambian sin subir otra versión a Play. */
 const URL_DATOS = 'https://yonghokvlee.github.io/galon/datos/precios.json';
@@ -77,12 +77,12 @@ export const galDe = (monto: number, precio: number) => Math.round((monto / prec
 export function useCargas() {
   const [lista, setLista] = useState<Carga[]>([]), [borradas, setBorradas] = useState<Carga[]>([]);
   useEffect(() => { json(K_CARGAS).then((x) => { if (Array.isArray(x)) setLista(x.filter((y) => y?.precio > 0 && y?.gal >= 0 && typeof y?.f === 'string' && [0, 1, 2].includes(y?.comb))); }); }, []);
-  const poner = (f: (l: Carga[]) => Carga[]) => setLista((l) => { const n = f(l).sort((a, b) => b.id - a.id).slice(0, 1000); AsyncStorage.setItem(K_CARGAS, JSON.stringify(n)).catch(() => {}); return n; });
+  const poner = (f: (l: Carga[]) => Carga[]) => setLista((l) => { const n = f(l).sort(porFecha).slice(0, 1000); AsyncStorage.setItem(K_CARGAS, JSON.stringify(n)).catch(() => {}); return n; });
   return {
     lista, borradas,
     /** Con `monto`, los galones salen de lo que pagó. */
     anotar: ({ monto, ...x }: Omit<Carga, 'id' | 'f' | 'gal'> & ({ gal: number; monto?: never } | { monto: number; gal?: never })) => { const hoy = Date.now(), gal = x.gal ?? galDe(monto!, x.precio), id = Math.max(hoy, (lista[0]?.id ?? 0) + 1); poner((l) => [{ ...x, gal, id, f: hoyEs(hoy) }, ...l]); return id; },
-    completar: (id: number, x: Partial<Pick<Carga, 'est' | 'gal' | 'precio'>>) => poner((l) => l.map((y) => (y.id === id ? { ...y, ...x } : y))),
+    completar: (id: number, x: Partial<Pick<Carga, 'est' | 'gal' | 'precio' | 'f'>>) => poner((l) => l.map((y) => (y.id === id ? { ...y, ...x } : y))),
     quitar: (id: number) => poner((l) => l.filter((x) => x.id !== id)),
     /** Quita una nota que se puede recuperar mientras la app siga abierta, aunque se cambie de pestaña. */
     borrar: (x: Carga) => { poner((l) => l.filter((y) => y.id !== x.id)); setBorradas((l) => [...l, x]); },

@@ -99,11 +99,13 @@ export const plata = (n: number) => `Q${n.toLocaleString('en-US', { minimumFract
 export const contra = (dif: number) => (dif < -0.05 ? -1 : dif > 0.2 ? 1 : 0);
 /** Primero lo que ubica: municipio si no es la capital, zona, y después la calle. */
 export const direccion = (e: Estacion) => { const z = /,?\s*Zona (\d+)/i.exec(e[2]); return [e[3] === 'Guatemala' ? '' : e[3], z ? `zona ${z[1]}` : '', (z ? e[2].replace(z[0], '') : e[2]).replace(/^[\s,]+|[\s,]+$/g, '').replace(/\s*,\s*,/g, ',')].filter(Boolean).join(', ').replace(/^z/, 'Z'); };
+/** De la más nueva a la más vieja. */
+export const porFecha = (a: Carga, b: Carga) => b.f.localeCompare(a.f) || b.id - a.id;
 /** Las gasolineras que anotó la persona en este departamento, de la más barata a la más cara contra lo usual del día en que vio cada precio. Así un precio de hace tres semanas se puede comparar con uno de ayer. */
 export function mias(d: Datos, dep: string, l: Carga[], c: Comb, s: Servicio): { est: string; precio: number; f: string; dif: number }[] {
   const r = new Map<string, { est: string; precio: number; f: string; dif: number }>();
   const aqui = new Set(d.referencia.municipios[dep]?.map((m) => m[0]));
-  for (const x of [...l].sort((a, b) => b.id - a.id)) if (x.est && aqui.has(x.mun) && x.justo && x.comb === c && (x.serv ?? s) === s && !r.has(sinTilde(x.est))) r.set(sinTilde(x.est), { est: x.est, precio: x.precio, f: x.f, dif: r2(x.precio - x.justo) });
+  for (const x of [...l].sort(porFecha)) if (x.est && aqui.has(x.mun) && x.justo && x.comb === c && (x.serv ?? s) === s && !r.has(sinTilde(x.est))) r.set(sinTilde(x.est), { est: x.est, precio: x.precio, f: x.f, dif: r2(x.precio - x.justo) });
   return [...r.values()].sort((a, b) => a.dif - b.dif);
 }
 /** Fecha de hoy en Guatemala. */
@@ -212,9 +214,9 @@ const VECINOS: Record<string, string[]> = { 'Alta Verapaz': ['Baja Verapaz', 'Qu
 /** Desde cuánto por galón vale la diferencia entre dos departamentos, y hasta qué edad del informe. En los informes de 2026, una diferencia de Q0.30 o más seguía del mismo lado 3 de cada 4 veces en los 16 días siguientes; después baja. */
 const SE_NOTA_VECINO = 0.3, VECINO_VENCE = 16;
 /** Para quien va a salir del departamento: en cuáles vecinos el promedio es más bajo (`dif` negativa) o más alto que aquí, de la mayor ventaja a la menor. */
-export function vecinos(d: Datos, dep: string, c: Comb, s: Servicio, ahora: number): { fecha: string; aqui: number; lista: { dep: string; dif: number; precio: number; enLista?: boolean }[] } {
+export function vecinos(d: Datos, dep: string, c: Comb, s: Servicio, ahora: number): { fecha: string; lista: { dep: string; dif: number; precio: number; enLista?: boolean }[] } {
   const f = ultima(d.departamentos), mov = movido(d, f, c), de = (x: string) => (s === 'c' ? d.departamentos[f][x]?.c : d.departamentos[f][x]?.a)?.[c], aqui = de(dep);
-  return { fecha: ultima(d.capital), aqui: aqui ? r2(aqui + mov) : 0, lista: aqui && dias(f, ahora) <= VECINO_VENCE ? VECINOS[dep].flatMap((x) => {
+  return { fecha: ultima(d.capital), lista: aqui && dias(f, ahora) <= VECINO_VENCE ? VECINOS[dep].flatMap((x) => {
     const v = de(x), dif = v ? r2(v - aqui) : 0, mejor = x === 'Guatemala' ? estaciones(d, c, s, ahora)[0] : undefined, enLista = mejor ? r2(precioDe(mejor, c) - (aqui + mov)) : 0;
     // En la capital hay nombres: vale más el precio de la lista que el promedio
     if (mejor && enLista <= -SE_NOTA_VECINO) return [{ dep: x, dif: enLista, precio: precioDe(mejor, c), enLista: true }];

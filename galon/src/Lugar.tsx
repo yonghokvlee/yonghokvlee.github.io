@@ -1,10 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAtras } from './atras';
 import { Boton, Icono, Opciones, Renglon, T } from './base';
-import { buscar, type Datos, type Idioma, type Lugar as Sitio } from './logica';
-import { autoDe, FUENTE, AUTOS, TANQUE, URL_PRIVACIDAD, type Prefs } from './datos';
+import { buscar, numero, type Datos, type Idioma, type Lugar as Sitio } from './logica';
+import { autoDe, FUENTE, AUTOS, limpio, TANQUE, URL_PRIVACIDAD, type Prefs } from './datos';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
@@ -28,15 +28,15 @@ export function Lugar({ d, p, t, cambiar, cerrar }: { d: Datos; p: Prefs; t: Tex
 }
 /** Tanque, idioma, privacidad y créditos. */
 export function Ajustes({ p, t, cambiar, cerrar }: { p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cerrar: () => void }) {
-  const [creditos, setCreditos] = useState(false), [gal, setGal] = useState(String(p.tanque)), poner = (n: number) => { const tanque = Math.min(TANQUE.max, Math.max(TANQUE.min, n)); cambiar({ tanque }); setGal(String(tanque)); }, mover = (n: number) => poner(p.tanque + n);
+  const [creditos, setCreditos] = useState(false), [gal, setGal] = useState(String(p.tanque)), antes = useRef(p.tanque), leer = (x: string) => { const n = Math.round(numero(x) * 10) / 10; return n >= TANQUE.min && n <= TANQUE.max ? n : 0; }, poner = (n: number) => { const tanque = Math.min(TANQUE.max, Math.max(TANQUE.min, n)); cambiar({ tanque }); setGal(String(tanque)); }, mover = (n: number) => poner(p.tanque + n);
   return <Hoja id="ajustes-hoja" titulo={t.ajustesT} t={t} cerrar={cerrar}><ScrollView style={{ flex: 1 }}>
     <View style={s.bloque}><T style={s.fuerte}>{t.tam}</T>
       <Opciones activa={autoDe(p.tanque)} elegir={poner} lista={AUTOS.map(([k, gal]) => ({ k: gal, id: `auto-${k}`, texto: t.autos[k] }))} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
         <Pressable testID="menos" accessibilityRole="button" accessibilityLabel={`${t.tam} -1`} onPress={() => mover(-1)} style={s.paso}><Icono de="menos" /></Pressable>
-        <TextInput testID="galones" value={gal} onChangeText={(x) => { const n = x.replace(/\D/g, ''); setGal(n); if (Number(n) >= TANQUE.min && Number(n) <= TANQUE.max) cambiar({ tanque: Number(n) }); }} onBlur={() => setGal(String(p.tanque))} keyboardType="number-pad" selectTextOnFocus maxLength={2} accessibilityLabel={t.tam} maxFontSizeMultiplier={1.2} style={s.gal} /><T style={s.fuerte}>{t.tanqueDe(p.tanque).replace(/^\d+ ?/, '')}</T>
+        <TextInput testID="galones" value={gal} onFocus={() => { antes.current = p.tanque; }} onChangeText={(x) => { setGal(limpio(x)); cambiar({ tanque: leer(x) || antes.current }); }} keyboardType="decimal-pad" selectTextOnFocus maxLength={5} accessibilityLabel={t.tam} maxFontSizeMultiplier={1.2} style={s.gal} /><T style={s.fuerte}>{t.tanqueDe(p.tanque).replace(/^[\d.]+ ?/, '')}</T>
         <Pressable testID="mas" accessibilityRole="button" accessibilityLabel={`${t.tam} +1`} onPress={() => mover(1)} style={s.paso}><Icono de="mas" /></Pressable>
-      </View></View>
+      </View>{!leer(gal) && <T testID="falta-tanque" accessibilityLiveRegion="polite" style={{ color: C.alto, marginTop: 6 }}>{t.tanqueMal}</T>}</View>
     <View style={s.bloque}><T style={s.fuerte}>{t.idiomaT}</T><Opciones lista={IDIOMAS} activa={p.idioma} elegir={(idioma) => cambiar({ idioma })} /></View>
     <View style={s.bloque}><T style={s.fuerte}>{t.deDonde}</T><T testID="de-donde">{t.fuente}</T></View>
     <View><Renglon testID="ajustes-fuente" url={FUENTE} texto={t.verFuente} /><Renglon testID="privacidad" url={URL_PRIVACIDAD} texto={t.privacidad} /><Renglon testID="ver-creditos" onPress={() => setCreditos(!creditos)} texto={t.licencias} />{creditos && <T testID="creditos" style={[s.dep, { paddingVertical: 12 }]}>{t.creditos}</T>}</View>

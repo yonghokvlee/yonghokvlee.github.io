@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'rea
 import type { Seccion } from './Barra';
 import { Bomba, Boton, Icono, Opciones, T } from './base';
 import { galDe, limpio, montoDe, type Cargas, type Prefs } from './datos';
-import { fecha, frescura, movida, plata, q, raro, veredicto, type Comb, type Datos, type Servicio } from './logica';
+import { fecha, frescura, hoyEs, movida, plata, q, raro, veredicto, type Comb, type Datos, type Servicio } from './logica';
 import { Medidor } from './Medidor';
 import { C, F, M, NIVEL } from './tema';
 import type { Textos } from './textos';
@@ -13,7 +13,7 @@ const MARCAS = ['Shell', 'Puma', 'Uno', 'Texaco'], OTRA = '+';
 const TECLAS = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['<', '0', 'ok']];
 /** Cuatro toques y sale la respuesta: el punto decimal se pone solo. Con dos o tres cifras, el botón de listo completa con ceros. */
 export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cargas: Cargas; ir: (x: Seccion) => void }) {
-  const [n, setN] = useState(''), [nota, setNota] = useState<{ id: number; marca: string } | null>(null), [echo, setEcho] = useState(''), [monto, setMonto] = useState(''), [sitio, setSitio] = useState(''), alto = useWindowDimensions().height, chico = alto < 660, holgado = alto >= 700 && !nota;
+  const [n, setN] = useState(''), [nota, setNota] = useState<{ id: number; marca: string } | null>(null), [echo, setEcho] = useState(''), [monto, setMonto] = useState(''), [sitio, setSitio] = useState(''), [puesto, setPuesto] = useState(''), alto = useWindowDimensions().height, chico = alto < 660, holgado = alto >= 700 && !nota;
   const listo = n.length === 4, precio = Number(n) / 100, v = veredicto(d, p, p.comb, p.servicio, precio), mal = raro(v, precio), fr = frescura(d, Date.now()), tono = NIVEL[v.nivel].texto;
   // La respuesta sale sola al cuarto dígito y «Ver otro precio» queda donde estaba el ✓: un toque de costumbre borraba lo marcado
   const asentada = useRef(false);
@@ -21,8 +21,9 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
   const tecla = (k: string) => setN((x) => (k === '<' ? x.slice(0, -1) : k === 'ok' ? (x.length > 1 ? x.padEnd(4, '0') : x) : x.length < 4 && (x || k !== '0') ? x + k : x));
   const conocidas = [...new Set(cargas.lista.flatMap((x) => (x.est && d.referencia.municipios[p.dep]?.some((m) => m[0] === x.mun) ? [x.est] : [])))].slice(0, 3), visto = `${n.slice(0, 2).padEnd(2, '-')}.${n.slice(2).padEnd(2, '-')}`;
   // En la capital «Tus gasolineras» queda debajo de la lista oficial; lo recién guardado se ve antes en las notas
-  const aHoy = p.dep !== 'Guatemala', limpiar = () => { setN(''); setNota(null); setSitio(''); setMonto(''); setEcho(''); };
-  const guardar = (m: string) => { setNota({ id: cargas.anotar({ comb: p.comb, mun: p.mun, precio, justo: fr.estado === 'viejo' ? 0 : v.techo, serv: p.servicio, est: m === OTRA ? t.otraGas : m, gal: 0 }), marca: m }); };
+  const aHoy = p.dep !== 'Guatemala', limpiar = () => { setN(''); setPuesto(''); setNota(null); setSitio(''); setMonto(''); setEcho(''); };
+  // Cambiar de combustible y regresar no debe dejar el mismo precio anotado dos veces
+  const guardar = (m: string) => { const est = m === OTRA ? t.otraGas : m, ya = cargas.lista.find((x) => !x.gal && x.f === hoyEs(Date.now()) && x.est === est && x.precio === precio && x.comb === p.comb && x.serv === p.servicio && x.mun === p.mun); setNota({ id: ya?.id ?? cargas.anotar({ comb: p.comb, mun: p.mun, precio, justo: fr.estado === 'viejo' ? 0 : v.techo, serv: p.servicio, est, gal: 0 }), marca: m }); };
   const ubicar = (x: string) => { const lugar = x.trim(); setSitio(x); cargas.completar(nota!.id, { est: nota!.marca === OTRA ? lugar || t.otraGas : [nota!.marca, lugar].filter(Boolean).join(', ') }); };
   const llenar = (gal: number, texto: string) => { cargas.completar(nota!.id, { gal }); setEcho(texto); };
   // Lo escrito se guarda de una vez: si cambia de pestaña sin tocar Guardar, no se pierde
@@ -34,9 +35,9 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
     <View style={s.marcas}>{[...conocidas, ...MARCAS.filter((m) => !conocidas.includes(m)), OTRA].map((m) => <Pressable key={m} testID={`en-${m}`} accessibilityRole="button" accessibilityLabel={`${t.guardar}, ${m === OTRA ? t.otraMarca : m}`} onPress={() => { if (asentada.current) guardar(m); }} style={({ pressed }) => [s.marca, { maxWidth: '100%' }, pressed && { backgroundColor: C.ambar }]}><T numberOfLines={2}>{m === OTRA ? t.otraMarca : m}</T></Pressable>)}</View>
     <View style={[s.fila, { marginTop: 4 }]}>{otroPrecio}</View>
   </View> : <View testID="guardado" accessibilityLiveRegion="polite" style={{ gap: 12 }}>
-    <View style={[s.fila, { alignItems: 'center' }]}><Icono de="listo" tam={24} color={C.bajo} /><T style={[s.titulo, { flex: 1, minWidth: 0 }]}>{t.guardado}: {nota.marca === OTRA ? t.otraGas : nota.marca}{echo ? `, ${echo}` : ''}</T>
-      <Pressable testID="dejarlo" accessibilityRole="button" onPress={() => { cargas.quitar(nota.id); setNota(null); setSitio(''); setEcho(''); setMonto(''); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={s.enlace}>{t.deshacer}</T></Pressable></View>
-    {(nota.marca === OTRA || MARCAS.includes(nota.marca)) && <View style={s.fila}><View style={s.caja}><TextInput testID="en-sitio" maxLength={80} value={sitio} onChangeText={ubicar} placeholder={nota.marca === OTRA ? t.cualNombre : t.porDonde} placeholderTextColor={C.gris} accessibilityLabel={nota.marca === OTRA ? t.cualNombre : t.porDonde} maxFontSizeMultiplier={1.2} style={s.entrada} /></View></View>}
+    <View style={[s.fila, { alignItems: 'center' }]}><Icono de="listo" tam={24} color={C.bajo} /><T style={[s.titulo, { flex: 1, minWidth: 0 }]}>{t.guardado}: {nota.marca === OTRA ? puesto || t.otraGas : [nota.marca, puesto].filter(Boolean).join(', ')}{echo ? `, ${echo}` : ''}</T>
+      <Pressable testID="dejarlo" accessibilityRole="button" onPress={() => { cargas.quitar(nota.id); setNota(null); setSitio(''); setPuesto(''); setEcho(''); setMonto(''); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={s.enlace}>{t.deshacer}</T></Pressable></View>
+    {(nota.marca === OTRA || MARCAS.includes(nota.marca)) && <View style={s.fila}><View style={s.caja}><TextInput testID="en-sitio" maxLength={80} value={sitio} onChangeText={ubicar} onBlur={() => setPuesto(sitio.trim())} placeholder={nota.marca === OTRA ? t.cualNombre : t.porDonde} placeholderTextColor={C.gris} accessibilityLabel={nota.marca === OTRA ? t.cualNombre : t.porDonde} maxFontSizeMultiplier={1.2} style={s.entrada} /></View></View>}
     {!echo && <><T style={{ fontFamily: F.fuerte }}>{t.cuanto}</T><View style={s.marcas}><Pressable testID="echo-lleno" accessibilityRole="button" onPress={() => llenar(p.tanque, t.tanqueDe(p.tanque))} style={s.marca}><T>{t.lleno}, {t.tanqueDe(p.tanque)}</T></Pressable>{[50, 100, 200].map((x) => <Pressable key={x} testID={`echo-${x}`} accessibilityRole="button" onPress={() => llenar(galDe(x, precio), `Q${x}`)} style={s.marca}><T>Q{x}</T></Pressable>)}</View>
     {!!monto && !montoDe(monto) && <T testID="falta-monto" accessibilityLiveRegion="polite" style={{ color: C.alto }}>{t.montoMal}</T>}
     <View style={s.fila}><View style={s.caja}><T style={s.titulo}>Q</T><TextInput testID="echo-otro" value={monto} onChangeText={escribir} onSubmitEditing={confirmar} returnKeyType="done" keyboardType="decimal-pad" selectTextOnFocus placeholder={t.otraCantidad} placeholderTextColor={C.gris} accessibilityLabel={t.otraCantidad} maxFontSizeMultiplier={1.2} style={s.entrada} /></View>{montoDe(monto) > 0 && <Boton testID="echo-guardar" fuerte texto={t.guardarlo} onPress={confirmar} />}</View></>}
@@ -61,7 +62,7 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
       : <View testID={`nivel-${v.nivel}`} accessibilityLiveRegion="polite">
         <View style={[s.veredicto, { backgroundColor: NIVEL[v.nivel].fondo }]}>
           <View style={holgado ? { alignItems: 'center', gap: 8, paddingTop: 8 } : s.renglon}>{holgado && <Medidor k={1.35} dif={v.dif} nivel={v.nivel} color={tono} />}<T testID="respuesta" maxFontSizeMultiplier={1.1} style={[s.nivel, { color: tono }, holgado ? s.nivelGrande : { flex: 1 }]}>{t.nivel[v.nivel]}</T>{!holgado && <Medidor dif={v.dif} nivel={v.nivel} color={tono} />}</View>
-          <T testID="tanque" style={{ color: tono, fontSize: 20, lineHeight: 26, fontFamily: F.fuerte }}>{v.nivel === 'normal' || Math.abs(v.dif) < 0.1 ? t.igual : v.dif > 0 ? t.mas(q(v.dif * p.tanque)) : t.menos(q(v.dif * p.tanque))}</T>
+          <T testID="tanque" style={{ color: tono, fontSize: 20, lineHeight: 26, fontFamily: F.fuerte }}>{Math.abs(v.dif) < 0.1 || (v.nivel === 'normal' && v.dif > 0) ? t.igual : v.dif > 0 ? t.mas(q(v.dif * p.tanque)) : t.menos(q(v.dif * p.tanque))}</T>
         </View>
         <View style={s.cuerpo}>
           {!nota && <T testID="nota" style={s.nota}>{t.nota(p.mun, q(v.techo), fecha(v.fecha, p.idioma), v.estimado)}{fr.estado === 'espera' || movida(d, p.comb) ? <T testID="aviso" style={s.nota}> {fr.estado === 'espera' ? t.esperaNuevo : t.espera}</T> : null}</T>}

@@ -29,7 +29,7 @@ export default function App() {
   const { datos: d, leidos, sinRed, bajar } = useDatos(), { prefs: p, cambiar } = usePrefs(), [hoja, setHoja] = useState<'' | 'lugar' | 'ajustes'>(''), [mira, setMira] = useState(false), [sec, setSec] = useState<Seccion>('hoy'), cargas = useCargas();
   const rollo = useRef<ScrollViewInstance>(null);
   useEffect(() => { preguntarMovimiento().then(() => setMira(true)); }, []);
-  const ir = (x: Seccion) => { setSec(x); rollo.current?.scrollTo({ y: 0, animated: false }); };
+  const [vez, setVez] = useState(0), ir = (x: Seccion) => { if (x === sec) setVez(vez + 1); setSec(x); rollo.current?.scrollTo({ y: 0, animated: false }); };
   useAtras(sec !== 'hoy', () => ir('hoy'));
   const listo = (letra || !!error) && !!p && mira && leidos;
   useEffect(() => { if (listo) SplashScreen.hideAsync().catch(() => {}); }, [listo]);
@@ -46,7 +46,7 @@ export default function App() {
         <Pressable testID="abrir-ajustes" accessibilityRole="button" onPress={() => setHoja('ajustes')} style={s.idioma}><T style={s.idiomaT}>{t.ajustesT}</T></Pressable>
       </View>
       {sec === 'hoy' ? <Hoy d={d} sinRed={sinRed} bajar={bajar} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} rodar={(y) => rollo.current?.scrollTo({ y: y + 48, animated: true })} />
-        : sec === 'revisar' ? <Consulta d={d} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
+        : sec === 'revisar' ? <Consulta key={vez} d={d} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
         : sec === 'precios' ? <Precios d={d} p={p} t={t} cambiar={cambiar} />
         : sec === 'calcular' ? <Calcular d={d} p={p} t={t} cambiar={cambiar} />
         : <MisCargas p={p} t={t} cargas={cargas} ir={ir} />}

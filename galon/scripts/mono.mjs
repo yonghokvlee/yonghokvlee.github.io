@@ -11,7 +11,7 @@ const uno = async () => { while (Date.now() < fin) {
   for (let i = 0; i < 60 && Date.now() < fin; i++) {
     const r = await p.evaluate((n) => { const m = document.querySelector('[data-testid=lugar],[data-testid=ajustes-hoja]'), b = [...(m ?? document).querySelectorAll('[role=button],[role=tab]')]; if (!b.length) return null; const x = b[n % b.length], id = x.dataset.testid; x.click(); return id; }, az(1e6));
     if (!r) { mal('sin botones'); break; } pasos.push(r); toques++; await p.waitForTimeout(8);
-    if (az(25) === 0) { await p.reload(); await entrar(p); pasos.push('reabrir'); }
+    if (az(25) === 0) { await p.waitForTimeout(150); await p.reload(); await entrar(p); pasos.push('reabrir'); }
     const q = await p.evaluate(() => { const t = document.body.innerText, n = document.querySelectorAll('[data-testid^="nivel-"],[data-testid=raro],[data-testid=consulta] [data-testid=sin-datos],[data-testid=t-0],[data-testid=hoy],[data-testid=precios],[data-testid=calcular],[data-testid=cargas]').length, b = [...document.querySelectorAll('[role=button]')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.width < 43.5 || r.height < 43.5); }).map((x) => x.dataset.testid); return { raro: /NaN|undefined|null|Infinity|\[object/.test(t), n, ancho: document.documentElement.scrollWidth > innerWidth + 1, b, nombre: [...document.querySelectorAll('[role=button]')].filter((x) => !(x.ariaLabel || x.innerText.trim())).length }; });
     if (q.raro) mal('texto roto'); if (q.n !== 1) mal(`${q.n} estados a la vez`); if (q.ancho) mal('desborda'); if (q.b.length) mal('botón chico: ' + q.b.join(',')); if (q.nombre) mal('botón sin nombre');
   }

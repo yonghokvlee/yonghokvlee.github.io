@@ -9,7 +9,7 @@ import type { Textos } from './textos';
 const Campo = ({ id, rotulo, antes, despues, valor, poner }: { id: string; rotulo: string; antes?: string; despues?: string; valor: string; poner: (x: string) => void }) => { const caja = useRef<TextInputInstance>(null); return <Pressable accessible={false} tabIndex={-1} onPress={() => caja.current?.focus()} style={s.campo}>
   <T style={{ flex: 1 }}>{rotulo}</T>
   <View style={s.caja}>{antes && <T style={s.unidad}>{antes}</T>}
-  <TextInput ref={caja} testID={id} value={valor} onChangeText={(x) => poner(limpio(x))} keyboardType="decimal-pad" selectTextOnFocus maxLength={9} maxFontSizeMultiplier={1.2} accessibilityLabel={[rotulo, antes, despues].filter(Boolean).join(' ')} style={s.entrada} /></View>{despues && <T style={s.unidad}>{despues}</T>}
+  <TextInput ref={caja} testID={id} value={valor} onChangeText={(x) => poner(limpio(x))} keyboardType="decimal-pad" selectTextOnFocus maxLength={8} maxFontSizeMultiplier={1.2} accessibilityLabel={[rotulo, antes, despues].filter(Boolean).join(' ')} style={s.entrada} /></View>{despues && <T style={s.unidad}>{despues}</T>}
 </Pressable>; };
 // Las notas no se quitan al escribir: el campo de abajo se movía justo cuando la persona iba a tocarlo
 const miles = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
