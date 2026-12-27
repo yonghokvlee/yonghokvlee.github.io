@@ -315,3 +315,4 @@ button.lema { background: none; border: 0; min-height: 44px; } .oye-l::before, .
 .es-inv { display: inline-block; border: 3px dashed var(--anil); background: var(--claro); padding: 2px 12px 4px; font-size: 19px; }
 .mas-m { margin: 0; font-size: 15px; font-weight: 600; text-align: center; color: var(--anil); } .con-voz { align-self: center; margin: 0 auto; }
 @media (max-height: 620px) { .mas-m { display: none; } }
+.conoce-l { align-self: center; border: 3px solid var(--anil); color: var(--anil); }
