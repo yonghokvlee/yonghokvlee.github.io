@@ -82,7 +82,7 @@ export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambia
       {cercanos.slice(0, hasta).map(fila)}
       {lejanos.length && hasta > cercanos.length ? <View testID="hallados-lejos">{cercanos.length ? <T role="heading" style={s.dia}>{t.masLejosHallado}</T> : null}{lejanos.slice(0, hasta - cercanos.length).map(fila)}</View> : null}
       {hallados.length > hasta ? <Boton testID="mas-hallados" texto={t.verMas} onPress={() => alCambiar({ hasta: hasta + TANDA })} /> : null}
-      {otrosDias.length ? <View testID="otros-dias"><T role="heading" style={s.dia}>{t.otrosDias}</T>{otrosDias.slice(0, hasta).map(fila)}</View> : null}
+      {otrosDias.length ? <View testID="otros-dias"><T role="heading" style={s.dia}>{t.otrosDias}</T>{otrosDias.slice(0, hasta).map((x) => tarjeta(x.plan, x.fecha, { forma: 'fila', conDia: true, conHoy: true }))}</View> : null}
       {paraGrandes(hallo.filter((x) => !paraEllos(x.plan.evento)).map((x) => ({ ...x.plan, fecha: x.fecha })), true)}
     </View> : <>
     <View style={s.fila}>
