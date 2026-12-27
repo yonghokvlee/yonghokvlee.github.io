@@ -86,7 +86,7 @@
     if (/tal ?vez|quizas?|a ver si|dejeme ver|dejame ver|deje veo|\bno se\b|(te|le|les) (aviso|confirmo|digo)|confirm\w* (manana|luego|despues|mas tarde|el |en )|depende|no es seguro|no estoy segur|(creo|espero) que si|a lo mejor|puede que|(tengo|hay) que ver|voy a ver|vamos a ver|\bsi (puedo|podemos|me da|nos da|logro|logramos|me dan|nos dan)\b|maybe|not sure|might|let you know|i'll see|아마|모르겠|봐서|확실하지|나중에 알려/.test(s)) return 'tal';
     if (/\bno (puedo|podemos|podre|podremos|voy|vamos|ire|iremos|llego|llegamos|llegare|llegaremos|creo|me|nos|asist\w+|alcanz\w+)\b|^\W*no\b|imposible|tengo (otro|un) (compromiso|evento|viaje)|voy a estar (fuera|trabajando|de viaje)|can'?t\b|cannot|won'?t|not (coming|going)|unable|\bnel\b|못\s?(가|갈|간)|어려[울운워]|어렵|힘들|불참/.test(s)) return 'no';
     if (preg && !/\bsi+\b|claro|confirm|yes|갈게|참석/.test(s)) return '';
-    if (/\bsi+p?\b|claro|con (mucho |todo )?gusto|\bvan \d|\basistir(?:e|emos)\b|\basistimos\b|\bpong(a|an)(me|nos)\b|\bcabal\b|\bsimon\b|cuent[ea]n? con|conta con|confirm(o|ad[oa]s?|amos)|\bvoy\b|\bvamos\b|\bire(mos)?\b|\blleg(o|amos|are|aremos)\b|ahi (est|nos|voy|cae)|estare(mos)?\b|\bcaigo\b|\bcaemos\b|apunt[ae](me|nos)|anot[ae](me|nos)|primero dios|\bde una\b|seguro|\byes\b|\byep\b|\bsure\b|count (me|us)|be there|(i'?m|we'?re|i am|we are) (in\b|coming|going)|갈게|갑니다|가요|참석|\u{1F44D}|\u2705|\u{1F64C}/u.test(s)) return 'si';
+    if (/\bsi+p?\b|claro|con (mucho |todo )?gusto|\bvan \d|\basistir(?:e|emos)\b|\basistimos\b|\bpong(a|an)(me|nos)\b|\bcabal\b|\bsimon\b|cuent[ea]n? con|conta con|confirm(o|ad[oa]s?|amos)|\bvoy\b|\bvamos\b|\bire(mos)?\b|\blleg(o|amos|are|aremos)\b|ahi (est|nos|voy|cae)|estare(mos)?\b|\bcaigo\b|\bcaemos\b|apunt[ae](me|nos)|anot[ae](me|nos)|primero dios|\bde una\b|seguro|\byes\b|\byep\b|\bsure\b|count (me|us)|be there|(i'?m|we'?re|i am|we are) (in\b|coming|going)|^\W*coming\b|갈게|갑니다|가요|참석|\u{1F44D}|\u2705|\u{1F64C}/u.test(s)) return 'si';
     if (re('\\b(somos|seremos|nosotros)\\s+(?:como |los )?' + N).test(s) || re('^ (?:perdon|sorry|corrijo|mejor)?\\W*' + N + ' ?(?:personas?|adultos?|people|명)').test(s)) return 'si';
     return '';
   }
@@ -105,10 +105,13 @@
       .replace(/\b(?:pregunt\w+|avis\w+|dig[oa]|permiso|habl\w+|consult\w+)(?: (?:con|a|de|primero|antes))* (?:mis?|my) \w+/g, ' ');
     /* Lo que no son personas: horas, carros, minutos. */
     s = s.replace(re(N + ' ?(?:horas?|hrs?|h\\b|min\\w*|carros?|motos?|pm\\b|am\\b|p\\. ?m|a\\. ?m|cajas?|bolsas?|libras?|docenas?|dias?|cars?|hours?)'), ' ').replace(re('a las? ' + N), ' ').replace(/\b(?:un|una) (?:beso|abrazo|gusto|placer|rato|momento)/g, ' ');
+    /* "저희 둘이", "아이 둘": en coreano el número va detrás y sin 명. */
+    s = s.replace(/(둘|셋|넷)(?=이서|이요|이랑|이|서|랑|하고|과|\s|,|$)/g, function (x) { return { '둘': '2', '셋': '3', '넷': '4' }[x] + '명'; });
     if ((m = re('(?:^|\\W)' + N + ' ?' + CRIO).exec(s)) || (m = /(?:아이|애)\s?(\d{1,2}|한|두|세|네)\s?명/.exec(s))) k = n(m[1]);
     if (!k) k = (s.match(/\b(?:el|la|mi|un|una|con|my|the) (?:nen[ea]|nin[oa]|bebe|bebita?o?|patoj[oa]|chiquit[oa]|baby|kid)\b/g) || []).length;
     if ((m = re('(?:^|\\W)' + N + ' ?(?:adultos?|grandes|adults?)').exec(s)) || (m = /(?:어른|성인)\s?(\d{1,2}|한|두|세|네)\s?명/.exec(s))) a = n(m[1]);
     if (a) return { a: a, k: k, claro: true, exp: true, partes: true, fin: 0 };
+    if (k && /(남편|아내|와이프|여자친구|남자친구)(?:이?랑|하고|과|와)/.test(s)) return { a: 2, k: k, claro: true, exp: true, partes: true, fin: 0 };
     /* "15 y 3 patojos" */
     if ((m = re('(?:^|\\W)(?:(?:somos|vamos|seremos) )?' + N + ' ?(?:y|mas|\\+|and) ' + N + ' ?' + CRIO).exec(s))) return { a: n(m[1]), k: n(m[2]), claro: !/\b(?:somos|vamos|seremos)\b/.test(m[0]), exp: true, partes: true, fin: 0 };
     if ((m = re('(?:^|\\W)' + N + ' ?(?:personas?|people|of us|en total)').exec(s)) || (m = /(\d{1,3}|한|두|세|네|다섯|여섯|일곱|여덟)\s?명/.exec(s)) ||
@@ -133,6 +136,8 @@
     var otr = re('(?:^|\\W)(?:mis |los |las |my )?' + N + ' (?:niet|sobrin|prim|herman|amig|cunad|compa|grandkid|cousin|friend|niece|nephew)').exec(s), mas = otr ? n(otr[1]) : 0;
     /* Familia nombrada: "mi esposa, los 2 nenes y yo", "yo y mis papás". */
     var fam = (s.match(new RegExp('\\b(?:mi|my) ' + UNO, 'g')) || []).length + (/\b(mis (papas|padres|suegros|abuelos)|my parents)\b/.test(s) ? 2 : 0) + (/(남편|아내|와이프|여자친구|남자친구|부부)/.test(s) ? 1 : 0);
+    /* "Yo no voy pero mi esposa sí": quien escribe no se cuenta. */
+    if (fam && !k && /\byo no\b|\bno (?:voy|puedo|llego|podre|ire)\b(?! sol)|\bi (?:can'?t|won'?t|cannot)\b/.test(s)) return { a: fam, k: 0, claro: false, u: 0 };
     var vago = /\bmis (hij|nen|nin|herman|prim|patoj|ti[oa]s|sobrin)|toda la familia|la familia|todos|with the kids|가족|아이들/.test(s) && !k;
     var plural = /\b(vamos|llegamos|iremos|llegaremos|estaremos|caemos|nosotros|nos vemos|cuenten? con nosotros|conta con nosotros|confirmamos|apuntenos|anotenos|we|us)\b/.test(s);
     return { a: 1 + fam + mas, k: k, claro: !mas && !vago && !(plural && !fam && !k), u: mas && !k ? 1 : fam && !k && /\b(?:mi|my) (?:herman|prim|sobrin|niet|hij|amig|son|daughter|brother|sister|friend)/.test(s) ? 1 : 0, sin: !fam && !k && !vago && !/\d/.test(s), cero: /\b(?:somos|vamos|seremos|llegamos) (?:0|cero)\b|\d[.,]\d{3}\b|\b\d{4,}\b/.test(s) };
@@ -176,7 +181,7 @@
   }
   /* Lo que dice que trae: "llevo hielo, tamales y pastel" son tres cosas. `sale` es el pedazo del mensaje que habla de eso. */
   function trozo(txt) {
-    var m = /\b(?:llev(?:o|amos|are|aremos|aré)|traigo|pongo|ponemos)\s+(?:yo\s+)?([^\n.;!?]{3,140})/i.exec(txt) || /(?:i['’]?ll|we['’]?ll|can) bring\s+([^\n.;!?]{3,140})/i.exec(txt); if (!m) return null;
+    var m = /\b(?:llev(?:o|amos|are|aremos|aré)|traigo|pongo|ponemos)\s+(?:yo\s+)?([^\n.;!?]{3,140})/i.exec(txt) || /(?:(?:i['’]?ll|we['’]?ll|can) bring|\bbringing)\s+([^\n.;!?]{3,140})/i.exec(txt); if (!m) return null;
     if (/^(?:a |mis? |nuestr\w+ |my |our )/i.test(m[1]) || new RegExp('^(?:un|una|dos|tres|cuatro|cinco|seis|\\d{1,2}) ' + GENTES + '\\b').test(llano(m[1]))) return null;
     var par = m[1].replace(/\bplatos y vasos\b/i, 'platos&vasos').replace(/\bplates and cups\b/i, 'plates&cups').split(/(,\s*(?:y |and )?| y | e | and )/i), out = [], largo = 0, i;
     for (i = 0; i < par.length; i += 2) {
