@@ -1,0 +1,292 @@
+/* Convierte una foto en el plano de una alfombra: qué color de aserrín va en cada punto.
+   Todo ocurre en el teléfono. */
+const Dibujo = (() => {
+  const AN = 800, AL = 1280;                       // tamaño del plano
+  const FOTO = { x: 72, y: 72, an: 656, al: 820 };  // ventana de la foto (4:5)
+  const FAJA = { x: 72, y: 956, an: 656, al: 252 }; // franja de abajo, para el nombre
+  const TONOS = 6;
+
+  /* fondo de la foto, orilla, figura de la orilla, centro de las flores */
+  const COMBOS = {
+    turquesa: ['#10A7A2', '#5C1F7C', '#FFC01E', '#EF3E7E'],
+    morado: ['#6B2A96', '#F5B400', '#C5174F', '#FFF3DC'],
+    amarillo: ['#FBB800', '#C2181E', '#FFF0D2', '#17803F'],
+    rosado: ['#EA2F80', '#0B7A88', '#FFCF33', '#FFFFFF'],
+    azul: ['#1C4FB0', '#EE5F1C', '#FFF4E0', '#FFC61A'],
+    verde: ['#2C8F3F', '#7C1B5B', '#FF9CBD', '#FFD23F'],
+  };
+
+  const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const lin = v => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const LIN = Float32Array.from({ length: 256 }, (_, i) => lin(i));
+  function lab(r, g, b) {
+    r = LIN[r | 0]; g = LIN[g | 0]; b = LIN[b | 0];
+    const l = Math.cbrt(0.4122 * r + 0.5363 * g + 0.0815 * b), m = Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * b), s = Math.cbrt(0.0883 * r + 0.2817 * g + 0.63 * b);
+    return [0.2105 * l + 0.7936 * m - 0.0041 * s, 1.978 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7828 * m - 0.8087 * s];
+  }
+  function rgbDeLab(L, a, b) {
+    const l = (L + 0.3963 * a + 0.2158 * b) ** 3, m = (L - 0.1056 * a - 0.0639 * b) ** 3, s = (L - 0.0895 * a - 1.2915 * b) ** 3;
+    return [4.0767 * l - 3.3077 * m + 0.231 * s, -1.2685 * l + 2.6098 * m - 0.3413 * s, -0.0042 * l - 0.7034 * m + 1.7076 * s]
+      .map(v => (v = Math.min(1, Math.max(0, v)), Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055))));
+  }
+
+  function lienzo(an, al) { const c = document.createElement('canvas'); c.width = an; c.height = al; return c; }
+
+  /* media en caja, separable, O(n) */
+  function caja(f, an, al, r) {
+    const t = new Float32Array(f.length), o = new Float32Array(f.length);
+    for (let y = 0; y < al; y++) {
+      let s = 0, n = 0;
+      for (let x = -r; x < an; x++) {
+        if (x + r < an) { s += f[y * an + x + r]; n++; }
+        if (x - r - 1 >= 0) { s -= f[y * an + x - r - 1]; n--; }
+        if (x >= 0) t[y * an + x] = s / n;
+      }
+    }
+    for (let x = 0; x < an; x++) {
+      let s = 0, n = 0;
+      for (let y = -r; y < al; y++) {
+        if (y + r < al) { s += t[(y + r) * an + x]; n++; }
+        if (y - r - 1 >= 0) { s -= t[(y - r - 1) * an + x]; n--; }
+        if (y >= 0) o[y * an + x] = s / n;
+      }
+    }
+    return o;
+  }
+
+  /* suaviza sin borrar los bordes (filtro guiado por la luz de la misma foto) */
+  function alisar(canal, guia, an, al, r, eps) {
+    const n = guia.length, mg = caja(guia, an, al, r), mc = caja(canal, an, al, r);
+    const gg = new Float32Array(n), gc = new Float32Array(n);
+    for (let i = 0; i < n; i++) { gg[i] = guia[i] * guia[i]; gc[i] = guia[i] * canal[i]; }
+    const mgg = caja(gg, an, al, r), mgc = caja(gc, an, al, r), a = new Float32Array(n), b = new Float32Array(n);
+    for (let i = 0; i < n; i++) { a[i] = (mgc[i] - mg[i] * mc[i]) / (mgg[i] - mg[i] * mg[i] + eps); b[i] = mc[i] - a[i] * mg[i]; }
+    const ma = caja(a, an, al, r), mb = caja(b, an, al, r);
+    for (let i = 0; i < n; i++) a[i] = ma[i] * guia[i] + mb[i];
+    return a;
+  }
+
+  function mascara(foto, c) {
+    const t = lienzo(256, 256), g = t.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = '#888'; g.fillRect(0, 0, 256, 256);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(foto, c.x, c.y, c.an, c.al, 0, 0, 256, 256);
+    const d = g.getImageData(0, 0, 256, 256).data, e = new Float32Array(256 * 256 * 3);
+    for (let i = 0, j = 0; i < d.length; i += 4) { e[j++] = d[i] / 255; e[j++] = d[i + 1] / 255; e[j++] = d[i + 2] / 255; }
+    return Recorte.persona(e);
+  }
+
+  /* Busca a la persona y propone el encuadre: cara y hombros, no el cuerpo entero. */
+  function encuadre(foto) {
+    const W = foto.width, H = foto.height, m = mascara(foto, { x: 0, y: 0, an: W, al: H });
+    let total = 0, x0 = 256, x1 = 0, y0 = 256;
+    const fila = new Float32Array(256);
+    for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) if (m[y * 256 + x] > 0.6) { total++; fila[y]++; }
+    const maxAl = Math.min(H, W * 1.25);
+    let c = { al: maxAl, an: maxAl * 0.8 }; c.x = (W - c.an) / 2; c.y = (H - c.al) * 0.42;
+    if (total > 0.03 * 65536) {
+      while (y0 > 0 && fila[256 - y0] < 3) y0--;
+      y0 = 256 - y0;
+      /* ancho de los hombros: mirar sólo la parte de arriba */
+      let y1 = 255; while (y1 > 0 && fila[y1] < 3) y1--;
+      const alto = (y1 - y0) / 256 * H, hasta = Math.min(y1, y0 + Math.max(24, (alto > 1.7 * W * 0.4 ? 0.42 : 0.75) * (y1 - y0)));
+      for (let y = y0; y <= hasta; y++) for (let x = 0; x < 256; x++) if (m[y * 256 + x] > 0.6) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+      const px = x0 / 256 * W, pan = (x1 - x0) / 256 * W, py = y0 / 256 * H;
+      let al = Math.min(maxAl, Math.max(pan * 1.16 * 1.25, H * 0.12));
+      const an = al * 0.8;
+      c = { an, al, x: px + pan / 2 - an / 2, y: py - al * 0.09 };
+    }
+    c.x = Math.min(W - c.an, Math.max(0, c.x)); c.y = Math.min(H - c.al, Math.max(0, c.y));
+    return c;
+  }
+
+  function azar(s) { return () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 | 0) >>> 0) / 4294967296; }
+
+  /* k-medias sobre los puntos elegidos */
+  function agrupar(P, cuales, k) {
+    const r = azar(7), C = [], paso = Math.max(1, cuales.length / 9000 | 0), M = [];
+    for (let i = 0; i < cuales.length; i += paso) M.push(cuales[i]);
+    const d2 = (i, c) => 1.5 * (P[0][i] - c[0]) ** 2 + 2.2 * ((P[1][i] - c[1]) ** 2 + (P[2][i] - c[2]) ** 2);
+    const D = new Float32Array(M.length).fill(1e9);
+    let i = M[r() * M.length | 0];
+    for (let q = 0; q < k; q++) {
+      C.push([P[0][i], P[1][i], P[2][i]]);
+      let s = 0;
+      for (let j = 0; j < M.length; j++) { D[j] = Math.min(D[j], d2(M[j], C[q])); s += D[j]; }
+      let u = r() * s; for (let j = 0; j < M.length; j++) { u -= D[j]; i = M[j]; if (u <= 0) break; }
+    }
+    for (let v = 0; v < 14; v++) {
+      const S = C.map(() => [0, 0, 0, 0]);
+      for (const j of M) {
+        let b = 0, m = 1e9; for (let q = 0; q < k; q++) { const e = d2(j, C[q]); if (e < m) { m = e; b = q; } }
+        S[b][0] += P[0][j]; S[b][1] += P[1][j]; S[b][2] += P[2][j]; S[b][3]++;
+      }
+      S.forEach((s, q) => { if (s[3]) C[q] = [s[0] / s[3], s[1] / s[3], s[2] / s[3]]; });
+    }
+    C.sort((a, b) => b[0] - a[0]);
+    return { C, d2 };
+  }
+
+  /* Lo caro: se hace una vez por encuadre. */
+  function leer(foto, c, fondoLiso) {
+    const an = 328, al = 410, n = an * al, t = lienzo(an, al), g = t.getContext('2d', { willReadFrequently: true });
+    g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, an, al);
+    g.drawImage(foto, c.x, c.y, c.an, c.al, 0, 0, an, al);
+    const d = g.getImageData(0, 0, an, al).data, P = [0, 1, 2].map(() => new Float32Array(n));
+    for (let i = 0; i < n; i++) { const v = lab(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); P[0][i] = v[0]; P[1][i] = v[1]; P[2][i] = v[2]; }
+
+    const m = mascara(foto, c), M = new Float32Array(n);
+    let hay = 0, duda = 0;
+    for (let y = 0; y < al; y++) for (let x = 0; x < an; x++) {
+      const fx = x / (an - 1) * 255, fy = y / (al - 1) * 255, a = fx | 0, b = fy | 0, a1 = Math.min(255, a + 1), b1 = Math.min(255, b + 1), u = fx - a, v = fy - b;
+      const w = (m[b * 256 + a] * (1 - u) + m[b * 256 + a1] * u) * (1 - v) + (m[b1 * 256 + a] * (1 - u) + m[b1 * 256 + a1] * u) * v;
+      M[y * an + x] = w; if (w > 0.5) hay++; if (w > 0.12 && w < 0.88) duda++;
+    }
+    /* si el recorte no está claro, mejor usar la foto entera */
+    const claro = hay > 0.1 * n && duda < 0.42 * hay;
+    const persona = fondoLiso === undefined ? claro : fondoLiso && hay > 0.02 * n;
+    const Ms = persona ? alisar(M, P[0], an, al, 5, 0.002) : null;
+
+    const G = P[0].slice();
+    let L = alisar(P[0], G, an, al, 3, 0.0012);
+    P[1] = alisar(P[1], G, an, al, 5, 0.0012); P[2] = alisar(P[2], G, an, al, 5, 0.0012);
+    /* resalta ojos, boca y nariz: luz menos la luz de alrededor */
+    const cerca = caja(caja(L, an, al, 16), an, al, 16);
+    const dif = new Float32Array(n); for (let i = 0; i < n; i++) dif[i] = Math.abs(L[i] - cerca[i]);
+    const fuerza = caja(dif, an, al, 20);
+    for (let i = 0; i < n; i++) L[i] += Math.min(1.5, Math.max(0.45, 0.035 / (fuerza[i] + 0.004))) * (L[i] - cerca[i]);
+    const dentro = [], fuera = [];
+    for (let i = 0; i < n; i++) (!persona || Ms[i] > 0.5 ? dentro : fuera).push(i);
+    /* estira la luz de la persona de negro a blanco */
+    const h = Float32Array.from(dentro, i => L[i]).sort(), lo = h[h.length * 0.02 | 0], hi = h[h.length * 0.985 | 0], e = Math.min(2.2, 0.74 / Math.max(0.05, hi - lo));
+    const centro = (hi + lo) / 2, meta = 0.5 * centro + 0.5 * 0.6;
+    for (let i = 0; i < n; i++) L[i] = Math.min(1, Math.max(0.05, meta + (L[i] - centro) * e));
+    P[0] = L;
+    const k = persona ? TONOS : TONOS + 1, arriba = [];
+    /* la cara pesa más que la ropa */
+    if (persona) {
+      let y0 = al, y1 = 0; for (const i of dentro) { const y = i / an | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      const corte = (y0 + (y1 - y0) * 0.5 | 0) * an; for (const i of dentro) if (i < corte) arriba.push(i);
+    }
+    const { C, d2 } = agrupar(P, dentro.concat(arriba, arriba), k);
+    const clase = new Uint8Array(n);
+    for (const i of dentro) { let b = 0, q2 = 1e9; for (let q = 0; q < k; q++) { const v = d2(i, C[q]); if (v < q2) { q2 = v; b = q; } } clase[i] = b; }
+    if (persona) for (const i of fuera) clase[i] = 255;
+    const area = C.map((_, q) => { let s = 0; for (let i = 0; i < n; i++) if (clase[i] === q) s++; return s / dentro.length; });
+    return { an, al, clase, C, area, persona };
+  }
+
+  /* color de la foto → color de aserrín teñido */
+  function tenir([L, a, b]) {
+    const c = Math.hypot(a, b), f = c < 0.012 ? 1 : Math.min(1.7, Math.max(1, 0.15 / c));
+    return rgbDeLab(Math.min(0.97, 0.14 + L * 0.85), a * f, b * f);
+  }
+
+  function comboPara(lect) {
+    let mejor = 'turquesa', top = -1;
+    for (const [n, c] of Object.entries(COMBOS)) {
+      const f = lab(...hexRgb(c[0])); let s = 0;
+      lect.C.forEach((q, i) => { const v = lab(...tenir(q)); s += lect.area[i] * Math.min(0.32, Math.hypot(1.2 * (v[0] - f[0]), v[1] - f[1], v[2] - f[2])); });
+      if (s > top) { top = s; mejor = n; }
+    }
+    return mejor;
+  }
+
+  /* ---- la orilla: cada figura es un molde ---- */
+  function flor(g, x, y, r, petalos, giro) {
+    for (let i = 0; i < petalos; i++) {
+      const a = giro + i / petalos * Math.PI * 2;
+      g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.ellipse(r * 0.62, 0, r * 0.42, r * 0.27, 0, 0, 7); g.fill(); g.restore();
+    }
+  }
+  function hoja(g, x, y, l, a, w = 0.3) {
+    g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l / 2, -l * w, l, 0); g.quadraticCurveTo(l / 2, l * w, 0, 0); g.fill(); g.restore();
+  }
+  function punto(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+
+  function moldeOrilla(figura, centros, texto) {
+    figura.fillStyle = centros.fillStyle = '#fff';
+    const m = 36, lados = [];
+    const nx = 9, ny = 15;
+    for (let i = 0; i < nx; i++) { const x = m + (AN - 2 * m) * i / (nx - 1); lados.push([x, m, 0, i], [x, AL - m, 0, i]); }
+    for (let i = 1; i < ny - 1; i++) { const y = m + (AL - 2 * m) * i / (ny - 1); lados.push([m, y, 1, i], [AN - m, y, 1, i]); }
+    for (const [x, y, v, i] of lados) {
+      if (i % 2 === 0) { flor(figura, x, y, 31, 8, 0); punto(centros, x, y, 8.5); }
+      else for (const s of [-1, 1]) for (const d of [-1, 1]) hoja(figura, x, y, 27, (v ? Math.PI / 2 : 0) + (d > 0 ? 0 : Math.PI) + s * 0.5, 0.26);
+    }
+    const f = FAJA, cy = f.y + f.al / 2;
+    figura.strokeStyle = '#fff'; figura.lineWidth = 9;
+    if (texto) {
+      figura.textAlign = 'center'; figura.textBaseline = 'alphabetic';
+      const letra = s => `${s}px "Saira Stencil One","Black Han Sans",sans-serif`;
+      const partes = partir(texto, figura, letra);
+      const s = partes.s, alto = partes.r.length * s * 1.0;
+      partes.r.forEach((r, i) => {
+        figura.font = letra(s); const q = figura.measureText(r);
+        const sub = q.actualBoundingBoxAscent, des = q.actualBoundingBoxDescent;
+        const y = cy - alto / 2 + s * (i + 0.5) + (sub - des) / 2;
+        figura.fillText(r, AN / 2, y);
+      });
+    } else {
+      flor(figura, AN / 2, cy, 104, 12, 0); punto(centros, AN / 2, cy, 27);
+      for (const s of [-1, 1]) {
+        const b = s < 0 ? Math.PI : 0;
+        for (const a of [-0.55, 0, 0.55]) hoja(figura, AN / 2 + s * 112, cy + a * 30, 118, b + s * a, 0.2);
+        flor(figura, AN / 2 + s * 268, cy, 46, 8, 0); punto(centros, AN / 2 + s * 268, cy, 12);
+        for (const v of [-1, 1]) { flor(figura, AN / 2 + s * 205, cy + v * 84, 30, 6, 0); punto(centros, AN / 2 + s * 205, cy + v * 84, 8); }
+      }
+    }
+  }
+  function partir(t, g, letra) {
+    t = t.trim().replace(/\s+/g, ' ');
+    const cabe = (r, s) => { g.font = letra(s); return Math.max(...r.map(x => g.measureText(x).width)) <= FAJA.an - 34 && r.length * s <= FAJA.al - 22; };
+    const p = t.split(' '), ops = [[t]];
+    for (let i = 1; i < p.length; i++) ops.push([p.slice(0, i).join(' '), p.slice(i).join(' ')]);
+    let mejor = { s: 0, r: [t] };
+    for (const r of ops) { let s = 190; while (s > 30 && !cabe(r, s)) s -= 4; if (s > mejor.s) mejor = { s, r }; }
+    return mejor;
+  }
+
+  const bits = (f) => { const c = lienzo(AN, AL), g = c.getContext('2d', { willReadFrequently: true }); f(g); return g.getImageData(0, 0, AN, AL).data; };
+
+  /* Capas: 0 cama, 1 orilla, 2 figura, 3 fondo, 4…9 tonos (claro → oscuro), 10 centros */
+  function plano(lect, { combo, texto }) {
+    combo = combo || comboPara(lect);
+    const cols = COMBOS[combo], idx = new Uint8Array(AN * AL).fill(1);
+    const { an, al, clase, C, persona } = lect, F = FOTO;
+    /* cada tono se suaviza por separado y gana el más fuerte: bordes de molde, sin píxeles */
+    const usos = persona ? [255, ...C.keys()] : [...C.keys()];
+    const mejor = new Float32Array(F.an * F.al).fill(-1);
+    const oscuro = C.length - 1;
+    for (const u of usos) {
+      const v = new Float32Array(an * al); for (let i = 0; i < v.length; i++) v[i] = clase[i] === u ? 1 : 0;
+      const fino = caja(caja(v, an, al, 1), an, al, 1), ancho = caja(caja(v, an, al, 2), an, al, 2);
+      const peso = u === oscuro ? 1.25 : 1; // no perder pupilas ni cejas
+      const capa = u === 255 ? 3 : persona ? 4 + u : u === 0 ? 3 : 3 + u;
+      for (let y = 0; y < F.al; y++) {
+        const fy = Math.min(al - 1.001, y / F.al * al), b = fy | 0, w = fy - b;
+        for (let x = 0; x < F.an; x++) {
+          const fx = Math.min(an - 1.001, x / F.an * an), a = fx | 0, q = fx - a, j = b * an + a;
+          const s = (o) => (o[j] * (1 - q) + o[j + 1] * q) * (1 - w) + (o[j + an] * (1 - q) + o[j + an + 1] * q) * w;
+          const z = (0.5 * s(fino) + 0.5 * s(ancho)) * peso, k = y * F.an + x;
+          if (z > mejor[k]) { mejor[k] = z; idx[(y + F.y) * AN + x + F.x] = capa; }
+        }
+      }
+    }
+    let cen;
+    const fig = bits(g => { cen = bits(h => moldeOrilla(g, h, texto)); });
+    for (let i = 0; i < idx.length; i++) { if (cen[i * 4 + 3] > 127) idx[i] = 10; else if (fig[i * 4 + 3] > 127) idx[i] = 2; }
+    const colores = [[222, 184, 128], hexRgb(cols[1]), hexRgb(cols[2]), hexRgb(cols[0])];
+    const tonos = C.map(tenir);
+    if (!persona) colores[3] = tonos.shift();
+    colores.push(...tonos, hexRgb(cols[3]));
+    /* caja que ocupa cada capa, para saber por dónde pasa el colador */
+    const cajas = colores.map(() => [AN, AL, 0, 0]);
+    for (let y = 0; y < AL; y += 4) for (let x = 0; x < AN; x += 4) {
+      const c = cajas[idx[y * AN + x]]; if (x < c[0]) c[0] = x; if (y < c[1]) c[1] = y; if (x > c[2]) c[2] = x; if (y > c[3]) c[3] = y;
+    }
+    return { idx, colores, cajas, combo };
+  }
+
+  return { AN, AL, COMBOS, encuadre, leer, plano, lienzo, azar };
+})();

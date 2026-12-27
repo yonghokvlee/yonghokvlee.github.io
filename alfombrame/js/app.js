@@ -1,0 +1,163 @@
+(() => {
+  const $ = id => document.getElementById(id), app = $('app'), D = DATOS;
+  const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+  const memoria = { lee(k) { try { return localStorage.getItem('alfombrame.' + k); } catch (e) { return null; } }, pon(k, v) { try { localStorage.setItem('alfombrame.' + k, v); } catch (e) { /* sin memoria */ } } };
+  let idioma = memoria.lee('idioma') || (navigator.language || 'es').slice(0, 2); if (!TEXTOS[idioma]) idioma = idioma === 'ko' ? 'ko' : 'es';
+  const T = k => TEXTOS[idioma][k];
+  const est = { foto: null, corte: null, lect: null, combo: null, auto: null, texto: '', liso: undefined, video: null, haciendo: null, ejemplo: true };
+  let calle, reloj = 0, antes = 0, corriendo = true, puestaEn = 0;
+
+  /* ---------- textos ---------- */
+  function traducir() {
+    document.documentElement.lang = idioma;
+    document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); });
+    document.querySelectorAll('[data-i]').forEach(e => e.setAttribute('aria-pressed', e.dataset.i === idioma));
+    $('nombre').placeholder = T('nombre'); $('nombre').setAttribute('aria-label', T('nombre')); $('sonido').setAttribute('aria-label', T('sonido'));
+    $('idiomas').setAttribute('aria-label', T('idioma')); $('colores').setAttribute('aria-label', T('colores'));
+    if (!est.haciendo) $('textoHacer').textContent = T('hacer');
+    $('ideas').replaceChildren(...T('ideas').map(t => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { $('nombre').value = t; cambiaTexto(); }; return b; }));
+  }
+  $('idiomas').onclick = e => { const i = e.target.dataset.i; if (i) { idioma = i; memoria.pon('idioma', i); traducir(); } };
+  let quita; function avisar(t) { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(quita); quita = setTimeout(() => { $('aviso').hidden = true; }, 4500); }
+
+  /* ---------- sonido ---------- */
+  const son = { ctx: null, buffer: null, fuente: null, on: false };
+  async function abreSonido() {
+    if (son.ctx) return; const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    son.ctx = new C(); try { son.buffer = await son.ctx.decodeAudioData(bytes(D.pista).buffer); } catch (e) { son.buffer = null; }
+  }
+  function callar() { if (son.fuente) { try { son.fuente.stop(); } catch (e) { /* ya paró */ } son.fuente = null; } }
+  function sonar() {
+    callar(); if (!son.on || !son.buffer || !corriendo) return;
+    const f = son.ctx.createBufferSource(); f.buffer = son.buffer; f.loop = true; f.loopEnd = Calle.DURA; f.connect(son.ctx.destination); f.start(0, (reloj - Calle.EMPIEZA + Calle.DURA) % Calle.DURA); son.fuente = f;
+  }
+  async function ponSonido(v) { son.on = v; $('sonido').setAttribute('aria-pressed', v); if (v) { await abreSonido(); if (son.ctx) await son.ctx.resume().catch(() => {}); } sonar(); }
+  $('sonido').onclick = () => ponSonido(!son.on);
+
+  /* ---------- vista previa ---------- */
+  function medida() {
+    const ini = app.classList.contains('inicio'), v = $('vista'), h = v.clientHeight, w = v.clientWidth, c = calle.canvas;
+    let W, H; if (ini) { W = Math.max(w, h * 9 / 16); H = W * 16 / 9; c.style.cssText = ''; } else { H = Math.min(h, w * 16 / 9); W = H * 9 / 16; c.style.width = W + 'px'; c.style.height = H + 'px'; }
+    const d = Math.min(devicePixelRatio || 1, 2) * calidad, a = Math.min(720, Math.round(W * d)) & ~1;
+    if (c.width !== a) { c.width = a; c.height = Math.round(a * 16 / 9) & ~1; }
+  }
+  let calidad = 1, lentos = 0, dtProm = 16;
+  function cuadro(ahora) {
+    requestAnimationFrame(cuadro);
+    const dt = Math.min(100, ahora - antes); antes = ahora; if (!corriendo || est.haciendo || document.hidden) return;
+    dtProm += (dt - dtProm) * 0.05;
+    /* teléfono lento: menos puntos en la vista previa, el video sale igual */
+    if (dtProm > 34 && calidad > 0.5 && ++lentos > 25) { calidad *= 0.8; lentos = 0; dtProm = 20; medida(); }
+    reloj = (reloj + dt / 1000) % Calle.DURA;
+    calle.pinta(reloj, est.ejemplo);
+  }
+  function irA(t) { reloj = t; sonar(); }
+
+  /* ---------- foto → alfombra ---------- */
+  function polaroid() {
+    const c = Dibujo.lienzo(464, 560), g = c.getContext('2d'), k = est.corte; g.imageSmoothingQuality = 'high';
+    g.drawImage(est.foto, k.x, k.y, k.an, k.an * 560 / 464, 0, 0, 464, 560); return c;
+  }
+  async function tender() {
+    await document.fonts.load('40px "Saira Stencil One"', 'A'); if (/[^\x00-\xff]/.test(est.texto)) await document.fonts.load('40px "Black Han Sans"', est.texto);
+    const p = Dibujo.plano(est.lect, { combo: est.combo, texto: est.texto }); est.auto = p.combo; calle.poner(p, polaroid());
+    const [fondo, orilla] = Dibujo.COMBOS[p.combo], claro = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11 > 150; };
+    const b = claro(fondo) ? (claro(orilla) ? fondo : orilla) : fondo;
+    document.documentElement.style.setProperty('--tinte', b); document.documentElement.style.setProperty('--sobre', claro(b) ? '#1B1C1F' : '#fff');
+    document.querySelectorAll('#colores button').forEach(e => e.setAttribute('aria-pressed', e.dataset.c === p.combo));
+  }
+  const respira = () => new Promise(s => requestAnimationFrame(() => setTimeout(s, 20)));
+  async function abrir(archivo) {
+    let img;
+    try { img = await createImageBitmap(archivo, { imageOrientation: 'from-image' }); } catch (e) {
+      try { const u = URL.createObjectURL(archivo); img = await new Promise((s, n) => { const i = new Image(); i.onload = () => s(i); i.onerror = n; i.src = u; }); } catch (e2) { return avisar(T('noFoto')); }
+    }
+    const f = Math.min(1, 1600 / Math.max(img.width, img.height)), c = Dibujo.lienzo(Math.max(1, img.width * f | 0), Math.max(1, img.height * f | 0)), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); if (img.close) img.close();
+    app.classList.remove('inicio'); $('portada').hidden = true; $('panel').hidden = false; $('sonido').hidden = false; medida();
+    $('espera').textContent = T('leyendo'); $('espera').hidden = false; corriendo = false; callar(); await respira();
+    est.foto = c; est.liso = undefined; est.ejemplo = false; est.combo = null; est.corte = Dibujo.encuadre(c); est.lect = Dibujo.leer(c, est.corte);
+    await tender(); $('espera').hidden = true; corriendo = true; irA(0);
+  }
+  const pedir = () => { ponSonido(true); $('archivo').value = ''; $('archivo').click(); };
+  $('elegir').onclick = $('otra').onclick = pedir;
+  $('archivo').onchange = e => { const f = e.target.files[0]; if (f) abrir(f); };
+
+  /* al cambiar algo, se muestra la alfombra ya terminada */
+  const ver = () => { if (reloj < 10.2 || reloj > 12) irA(10.9); };
+  $('colores').replaceChildren(...Object.entries(Dibujo.COMBOS).map(([n, c]) => { const b = document.createElement('button'), i = document.createElement('i'); b.dataset.c = n; b.setAttribute('aria-label', n); i.style.background = `radial-gradient(circle,${c[2]} 0 20%,${c[0]} 21% 58%,${c[1]} 59%)`; b.append(i); b.onclick = async () => { est.combo = n; await tender(); ver(); }; return b; }));
+  let espera; function cambiaTexto() { clearTimeout(espera); espera = setTimeout(async () => { const t = $('nombre').value.trim(); if (t === est.texto) return; est.texto = t; est.combo = est.auto; await tender(); ver(); }, 220); }
+  $('nombre').oninput = cambiaTexto; $('nombre').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+
+  /* ---------- encuadre ---------- */
+  const R = $('recorte'), rg = R.getContext('2d'); let k = null;
+  const maxAl = () => Math.min(est.foto.height, est.foto.width * 1.25), minAl = () => maxAl() * 0.16;
+  function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = Math.min(est.foto.width - k.an, Math.max(0, k.x)); k.y = Math.min(est.foto.height - k.al, Math.max(0, k.y)); }
+  function pintaMarco() { fija(); rg.fillStyle = '#fff'; rg.fillRect(0, 0, 640, 800); rg.drawImage(est.foto, k.x, k.y, k.an, k.al, 0, 0, 640, 800); $('zoom').value = 1 - Math.log(k.al / minAl()) / Math.log(maxAl() / minAl()); }
+  function acerca(al, cx = 0.5, cy = 0.5) { const px = k.x + k.an * cx, py = k.y + k.al * cy; k.al = al; k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = px - k.an * cx; k.y = py - k.al * cy; pintaMarco(); }
+  $('encuadrar').onclick = () => { k = { ...est.corte }; $('liso').checked = est.lect.persona; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
+  $('zoom').oninput = e => acerca(minAl() * (maxAl() / minAl()) ** (1 - e.target.value));
+  const dedos = new Map();
+  $('marco').onpointerdown = e => { dedos.set(e.pointerId, e); $('marco').setPointerCapture(e.pointerId); };
+  $('marco').onpointerup = $('marco').onpointercancel = e => dedos.delete(e.pointerId);
+  $('marco').onpointermove = e => {
+    const a = dedos.get(e.pointerId); if (!a) return; const esc = k.an / R.clientWidth;
+    if (dedos.size === 1) { k.x -= (e.clientX - a.clientX) * esc; k.y -= (e.clientY - a.clientY) * esc; pintaMarco(); } else {
+      const b = [...dedos.values()].find(d => d.pointerId !== e.pointerId), d0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), d1 = Math.hypot(e.clientX - b.clientX, e.clientY - b.clientY); if (d1 > 8) acerca(k.al * d0 / d1);
+    }
+    dedos.set(e.pointerId, e);
+  };
+  $('marco').onwheel = e => { e.preventDefault(); acerca(k.al * (e.deltaY > 0 ? 1.08 : 0.93)); };
+  $('bien').onclick = async () => {
+    $('encuadre').hidden = true; $('espera').textContent = T('leyendo'); $('espera').hidden = false; await respira();
+    est.corte = k; if ($('liso').checked !== est.lect.persona) est.liso = $('liso').checked;
+    est.lect = Dibujo.leer(est.foto, k, est.liso); est.combo = est.auto; await tender(); $('espera').hidden = true; corriendo = true; irA(10.9);
+  };
+
+  /* ---------- video ---------- */
+  let descargas = null; if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { descargas = d; });
+  const nombreArchivo = () => 'alfombrame.' + (est.video.type.includes('webm') ? 'webm' : 'mp4');
+  $('botonHacer').onclick = async () => {
+    if (est.haciendo) { est.haciendo.ya = true; return; }
+    clearTimeout(espera); const t = $('nombre').value.trim(); if (t !== est.texto) { est.texto = t; est.combo = est.auto; await tender(); }
+    est.haciendo = { ya: false }; callar(); $('panel').querySelectorAll('button:not(#botonHacer),input').forEach(e => { e.disabled = true; });
+    const c = calle.canvas, avance = v => { $('barra').style.width = v * 100 + '%'; $('textoHacer').textContent = `${T('haciendo')} ${Math.floor(v * 100)}%`; }; avance(0);
+    let candado; try { candado = await navigator.wakeLock.request('screen'); } catch (e) { /* no es indispensable */ }
+    c.width = est.ancho || 720; c.height = Math.round(c.width * 8 / 9) * 2;
+    try {
+      est.video = await Video.hacer({ calle, dura: Calle.DURA, aac: bytes(D.pista), son, avance, corte: est.haciendo });
+      const v = $('peli'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(est.video);
+      const puede = navigator.canShare && navigator.canShare({ files: [new File([est.video], nombreArchivo(), { type: est.video.type })] });
+      $('mandar').hidden = !puede; $('guardar').classList.toggle('solo', !puede);
+      $('final').hidden = false; corriendo = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+    } catch (e) { if (e.name !== 'AbortError') { console.error(e); avisar(T('noVideo')); } }
+    if (candado) candado.release().catch(() => {});
+    est.haciendo = null; $('barra').style.width = 0; $('textoHacer').textContent = T('hacer'); $('panel').querySelectorAll('button,input').forEach(e => { e.disabled = false; });
+    medida(); if (corriendo) irA(10.9);
+  };
+  $('mandar').onclick = async () => { try { await navigator.share({ files: [new File([est.video], nombreArchivo(), { type: est.video.type })], text: T('frase') + ' #Alfombrame' }); } catch (e) { if (e.name !== 'AbortError') guardar(); } };
+  async function guardar() {
+    try {
+      if (descargas) await descargas.save({ filename: nombreArchivo(), data: est.video });
+      else { const a = document.createElement('a'); a.href = $('peli').src; a.download = nombreArchivo(); document.body.append(a); a.click(); a.remove(); }
+      avisar(T('guardado'));
+    } catch (e) { /* la persona dijo que no */ }
+  }
+  $('guardar').onclick = guardar;
+  $('editar').onclick = () => { $('peli').pause(); $('final').hidden = true; corriendo = true; irA(10.9); };
+
+  /* ---------- arranque ---------- */
+  async function empezar() {
+    traducir();
+    Recorte.cargar(D.modelo, bytes(D.pesos).buffer);
+    calle = Calle.crear($('calle')); if (!calle) { $('elegir').disabled = true; return avisar(T('noWeb')); }
+    $('calle').addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
+    medida(); addEventListener('resize', medida); new ResizeObserver(medida).observe($('vista'));
+    const i = new Image(); i.src = D.ejemplo; await i.decode();
+    const c = Dibujo.lienzo(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0);
+    est.foto = c; est.corte = Dibujo.encuadre(c); est.lect = Dibujo.leer(c, est.corte); est.texto = 'Canelo'; await tender(); est.texto = '';
+    reloj = 9.2; requestAnimationFrame(t => { antes = t; cuadro(t); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) callar(); else sonar(); });
+    window.__alfombrame = { est, calle, abrir, irA, pausa: v => { corriendo = !v; } };
+  }
+  empezar();
+})();
