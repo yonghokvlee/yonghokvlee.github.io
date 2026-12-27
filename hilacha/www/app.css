@@ -175,3 +175,6 @@ a.op{color:inherit;text-decoration:none}
 .sinhueco .fondo>*+*,.sinhueco .aviso>*+*{margin-top:10px}.sinhueco .fila>*,.sinhueco .pie>*,.sinhueco .elige>*{margin:4px}.sinhueco .op .sel>*+*,.sinhueco .agujas>*+*,.sinhueco .focos b>*+*{margin-left:4px}
 .sinhueco .eti>*+*,.sinhueco .cuero>*+*,.sinhueco .cajita>*+*,.sinhueco .visita>*+*,.sinhueco .manana>*+*,.sinhueco .aviso.habla span>*+*,.sinhueco .guia li>*+*{margin-left:10px}.sinhueco .num.loca>*+*{margin-left:18px}
 @supports not (aspect-ratio:1){.ropa button{height:25vw;max-height:130px}}
+
+/* ventana demasiado baja (teléfono acostado o pantalla partida): se pide girarlo */
+.bajita body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:99;background:#cfe7fb url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 24 24' fill='none' stroke='%234b2f5c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='8' y='6.500' width='8' height='14' rx='2'/><path d='M11 18h2M4 9a8.500 8.500 0 0 1 13-5.500M17.500 1v3h-3'/></svg>") center/96px no-repeat}

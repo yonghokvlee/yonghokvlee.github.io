@@ -1,4 +1,4 @@
-// El instructivo de Ajustes: seis dibujos con las mismas piezas del juego. Caja de 120 x 88.
+// El instructivo de Ajustes: los dibujos con las mismas piezas del juego. Caja de 120 x 88.
 import { hebra, encima, boton, carrete, gata, alfiler, tono, lazo, tijeras, corteAqui, ovillo } from './pintura.js';
 import { dibujo } from './lana.js';
 
@@ -24,6 +24,7 @@ export const GUIA = [
   (g) => { const v = hilo(60, 8, 60, 72, 4), l = [[12, 22, 108, 20, 1], [12, 42, 108, 42, 3], [12, 62, 108, 60, 5]].map(([a, b, c, d, k]) => [hilo(a, b, c, d, 3), k]); l.forEach(([p, k]) => pinta(g, p, k)); pinta(g, v, 4); l.forEach(([p]) => encima(g, v, cruce(v, p), 4, 0, tono(4), W)); g.save(); g.lineJoin = 'round'; g.font = '700 27px Bola'; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = '#4b2f5c'; g.fillStyle = '#ffe27a'; g.strokeText('4', 98, 84); g.fillText('4', 98, 84); g.restore(); },
   (g) => { aguja(g, 34, 46); aguja(g, 60, 46); aguja(g, 88, 46, true); },
   (g) => { pinta(g, hilo(8, 30, 74, 26, 3), 4); gata(g, 40, 24, { e: 0.62 }); const p = hilo(44, 70, 110, 62, 3); pinta(g, p, 3); alfiler(g, p[18][0], p[18][1], 0, 7); },
+  (g) => { const p = hilo(10, 52, 110, 40, 8); pinta(g, p, 8); g.fillStyle = '#4C586D'; g.beginPath(); g.arc(p[20][0], p[20][1], 15, 0, 7); g.fill(); g.strokeStyle = '#F3EEE2'; g.lineWidth = 1.6; g.setLineDash([3, 2.4]); g.beginPath(); g.arc(p[20][0], p[20][1], 12, 0, 7); g.stroke(); g.setLineDash([]); g.fillStyle = '#fff'; g.font = '700 20px Bola'; g.textAlign = 'center'; g.fillText('?', p[20][0], p[20][1] + 7); },
   (g) => { pinta(g, hilo(30, 44, 108, 70), 10); const d = dibujo('d-globo'); if (d) g.drawImage(d, 2, -3, 54, 54); },
   (g) => { pinta(g, hilo(12, 26, 92, 54), 3); g.save(); g.translate(94, 52); g.rotate(-0.2); carrete(g, 0, 0, 42, null, 0); g.restore(); },
   (g) => { pinta(g, hilo(34, 24, 110, 16, 3), 5); pinta(g, hilo(34, 66, 110, 72, 3), 0); lazo(g, [34, 24], [34, 66], 0.9); },
