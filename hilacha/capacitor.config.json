@@ -1,0 +1,6 @@
+{
+  "appId": "app.patiolila.hilacha",
+  "appName": "Hilacha",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false }
+}

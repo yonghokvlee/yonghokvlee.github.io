@@ -1,0 +1,47 @@
+Marta, costurera      nudos 17   min 19.1   ajá 70s    seg/nudo 59    atascos/nudo 0.12  cadena≥2 100%  toque fallido 18%  sin ganas (2.5 min sin nada nuevo)  
+Kevin, estudiante     nudos 35   min 23.3   ajá 20s    seg/nudo 33    atascos/nudo 0.06  cadena≥2 97%  toque fallido 17%  sin ganas (3.4 min sin nada nuevo)  
+Doña Tere, abuela     nudos 7    min 13.4   ajá 82s    seg/nudo 108   atascos/nudo 0.14  cadena≥2 100%  toque fallido 26%  sin ganas (0.1 min sin nada nuevo)  
+Luis, chofer          nudos 17   min 16.5   ajá 30s    seg/nudo 53    atascos/nudo 0.18  cadena≥2 100%  toque fallido 18%  sin ganas (1.6 min sin nada nuevo)  
+Andrea, oficina       nudos 32   min 23.6   ajá 53s    seg/nudo 38    atascos/nudo 0.00  cadena≥2 100%  toque fallido 14%  sin ganas (3.9 min sin nada nuevo)  
+Sofi, 9 años          nudos 18   min 18.0   ajá 16s    seg/nudo 53    atascos/nudo 0.17  cadena≥2 100%  toque fallido 23%  sin ganas (4.0 min sin nada nuevo)  
+Mynor, operario       nudos 27   min 21.8   ajá 26s    seg/nudo 40    atascos/nudo 0.00  cadena≥2 100%  toque fallido 17%  sin ganas (4.3 min sin nada nuevo)  
+Karla, mamá           nudos 21   min 19.7   ajá 30s    seg/nudo 49    atascos/nudo 0.00  cadena≥2 100%  toque fallido 14%  sin ganas (0.1 min sin nada nuevo)  
+Don Beto, tendero     nudos 8    min 14.5   ajá 121s   seg/nudo 103   atascos/nudo 0.00  cadena≥2 100%  toque fallido 35%  sin ganas (2.2 min sin nada nuevo)  
+Paola, diseñadora     nudos 38   min 24.7   ajá 24s    seg/nudo 33    atascos/nudo 0.00  cadena≥2 95%  toque fallido 14%  sin ganas (6.0 min sin nada nuevo)  
+Josué, repartidor     nudos 35   min 23.4   ajá 29s    seg/nudo 34    atascos/nudo 0.00  cadena≥2 100%  toque fallido 20%  sin ganas (5.8 min sin nada nuevo)  
+Lucía, maestra        nudos 24   min 19.8   ajá 42s    seg/nudo 45    atascos/nudo 0.00  cadena≥2 92%  toque fallido 15%  sin ganas (0.1 min sin nada nuevo)  
+Ana, enfermera        nudos 21   min 19.4   ajá 32s    seg/nudo 49    atascos/nudo 0.00  cadena≥2 95%  toque fallido 20%  sin ganas (0.1 min sin nada nuevo)  
+Diego, gamer          nudos 55   min 29.5   ajá 15s    seg/nudo 26    atascos/nudo 0.04  cadena≥2 98%  toque fallido 17%  sin ganas (3.9 min sin nada nuevo)  
+Rosa, vendedora       nudos 10   min 16.0   ajá 47s    seg/nudo 86    atascos/nudo 0.10  cadena≥2 100%  toque fallido 23%  sin ganas (5.3 min sin nada nuevo)  
+Emilio, 12 años       nudos 30   min 22.0   ajá 22s    seg/nudo 38    atascos/nudo 0.03  cadena≥2 97%  toque fallido 21%  sin ganas (1.0 min sin nada nuevo)  
+Glenda, contadora     nudos 28   min 21.4   ajá 30s    seg/nudo 41    atascos/nudo 0.04  cadena≥2 96%  toque fallido 15%  sin ganas (3.6 min sin nada nuevo)  
+Wilson, guardia       nudos 17   min 18.1   ajá 36s    seg/nudo 58    atascos/nudo 0.00  cadena≥2 100%  toque fallido 18%  sin ganas (2.2 min sin nada nuevo)  
+Nati, univer.         nudos 31   min 22.0   ajá 20s    seg/nudo 36    atascos/nudo 0.06  cadena≥2 100%  toque fallido 18%  sin ganas (2.4 min sin nada nuevo)  
+Óscar, jubilado       nudos 10   min 15.5   ajá 63s    seg/nudo 86    atascos/nudo 0.00  cadena≥2 100%  toque fallido 17%  sin ganas (5.3 min sin nada nuevo)  
+Ingrid, cocinera      nudos 14   min 16.6   ajá 41s    seg/nudo 66    atascos/nudo 0.14  cadena≥2 100%  toque fallido 22%  sin ganas (0.1 min sin nada nuevo)  
+Rudy, mecánico        nudos 32   min 22.8   ajá 30s    seg/nudo 37    atascos/nudo 0.03  cadena≥2 100%  toque fallido 17%  sin ganas (2.8 min sin nada nuevo)  
+Mirna, ama de casa    nudos 11   min 15.1   ajá 44s    seg/nudo 76    atascos/nudo 0.00  cadena≥2 100%  toque fallido 21%  sin ganas (4.4 min sin nada nuevo)  
+Fer, impaciente       nudos 27   min 13.5   ajá 15s    seg/nudo 21    atascos/nudo 0.14  cadena≥2 96%  toque fallido 17%  harto en 88  
+Pedro, daltónico      nudos 19   min 19.9   ajá 34s    seg/nudo 53    atascos/nudo 0.00  cadena≥2 100%  toque fallido 18%  sin ganas (4.0 min sin nada nuevo)  
+Vilma, lentes         nudos 9    min 14.5   ajá 83s    seg/nudo 90    atascos/nudo 0.00  cadena≥2 100%  toque fallido 22%  sin ganas (2.9 min sin nada nuevo)  
+Grace, nurse          nudos 22   min 19.6   ajá 52s    seg/nudo 48    atascos/nudo 0.00  cadena≥2 100%  toque fallido 19%  sin ganas (0.1 min sin nada nuevo)  
+Tyler, student        nudos 36   min 23.6   ajá 10s    seg/nudo 34    atascos/nudo 0.00  cadena≥2 100%  toque fallido 20%  sin ganas (1.0 min sin nada nuevo)  
+Mary, retired         nudos 11   min 16.7   ajá 71s    seg/nudo 81    atascos/nudo 0.00  cadena≥2 100%  toque fallido 17%  sin ganas (6.3 min sin nada nuevo)  
+Sam, puzzle fan       nudos 37   min 25.1   ajá 27s    seg/nudo 34    atascos/nudo 0.00  cadena≥2 100%  toque fallido 15%  sin ganas (6.6 min sin nada nuevo)  
+Jess, commuter        nudos 26   min 20.2   ajá 25s    seg/nudo 40    atascos/nudo 0.12  cadena≥2 96%  toque fallido 20%  sin ganas (2.4 min sin nada nuevo)  
+김지은, 회사원              nudos 27   min 21.7   ajá 20s    seg/nudo 41    atascos/nudo 0.15  cadena≥2 100%  toque fallido 18%  sin ganas (5.2 min sin nada nuevo)  
+박서준, 대학생              nudos 39   min 25.9   ajá 16s    seg/nudo 34    atascos/nudo 0.03  cadena≥2 100%  toque fallido 18%  sin ganas (8.0 min sin nada nuevo)  
+이영자, 할머니              nudos 7    min 18.6   ajá 95s    seg/nudo 153   atascos/nudo 0.00  cadena≥2 100%  toque fallido 34%  sin ganas (0.1 min sin nada nuevo)  
+최민호, 공장 관리            nudos 19   min 18.1   ajá 44s    seg/nudo 51    atascos/nudo 0.05  cadena≥2 100%  toque fallido 16%  sin ganas (4.0 min sin nada nuevo)  
+정하늘, 10살              nudos 25   min 21.1   ajá 31s    seg/nudo 40    atascos/nudo 0.15  cadena≥2 100%  toque fallido 24%  harto en 86  
+
+Tiempo de juego sumado: 11.91 h (espera real 1.2 min)
+15 minutos o más por gusto (modelo supuesto): 32 de 36; mediana 19.8 min
+Rato más largo sin nada nuevo en los primeros 15 min: mediana 5.3 min
+Se van hartos: 2 de 36
+Ajá mediano: 31s
+Nudos con atasco: 3%  con cadena: 99%
+Ronda loca, hilos por ronda: de 42 a 239, mediana 143 (35 rondas)
+Toques fallidos: 18.5%
+Por nudo (personas, segundos, atascos medios, abandonos):
+61: 36p 47s 0.0a 0x | 62: 36p 41s 0.0a 0x | 63: 36p 43s 0.0a 0x | 64: 36p 44s 0.0a 0x | 65: 37p 49s 0.0a 0x | 66: 36p 36s 0.0a 0x | 67: 36p 99s 0.0a 0x | 68: 34p 51s 0.0a 0x | 69: 33p 47s 0.0a 0x | 70: 32p 48s 0.1a 0x | 71: 30p 39s 0.0a 0x | 72: 28p 61s 0.2a 0x | 73: 28p 38s 0.0a 0x | 74: 28p 54s 0.1a 0x | 75: 30p 27s 0.0a 0x | 76: 27p 44s 0.1a 0x | 77: 27p 40s 0.0a 0x | 78: 24p 77s 0.1a 0x | 79: 23p 46s 0.0a 0x | 80: 21p 37s 0.0a 0x | 81: 20p 31s 0.0a 0x | 82: 19p 29s 0.0a 0x | 83: 17p 38s 0.1a 0x | 84: 17p 32s 0.1a 0x | 85: 21p 26s 0.0a 0x | 86: 16p 35s 0.3a 1x | 87: 15p 33s 0.1a 0x | 88: 12p 33s 0.3a 1x | 89: 11p 53s 0.0a 0x | 90: 10p 29s 0.0a 0x | 91: 10p 35s 0.0a 0x | 92: 9p 37s 0.0a 0x | 93: 7p 24s 0.0a 0x | 94: 7p 27s 0.0a 0x | 95: 8p 19s 0.0a 0x | 96: 5p 41s 0.0a 0x | 97: 3p 34s 0.0a 0x | 98: 2p 20s 0.0a 0x | 99: 2p 112s 0.5a 0x | 100: 1p 19s 0.0a 0x | 101: 1p 21s 0.0a 0x | 102: 1p 22s 0.0a 0x | 103: 1p 17s 0.0a 0x | 104: 1p 17s 0.0a 0x | 105: 1p 19s 0.0a 0x | 106: 1p 23s 0.0a 0x | 107: 1p 43s 2.0a 0x | 108: 1p 56s 0.0a 0x | 109: 1p 19s 0.0a 0x | 110: 1p 27s 0.0a 0x | 111: 1p 30s 0.0a 0x | 112: 1p 23s 0.0a 0x | 113: 1p 22s 0.0a 0x | 114: 1p 25s 0.0a 0x
