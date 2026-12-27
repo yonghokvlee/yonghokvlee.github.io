@@ -35,10 +35,10 @@ export function aMano(eventos: Evento[], zona: string | null): Evento[] {
   return eventos.filter((e) => lejos(e) <= max);
 }
 /** Para quien vive en otro departamento: cuántos lugares hay por ahí y cuál es el más cercano. */
-export function region(eventos: Evento[], zona: string | null, hoy: string): { cerca: number; proximo: Evento; lejos: number; /** Queda más cerca, pero hay un aviso oficial y no se propone. */ evitado: Evento | null } | null {
+export function region(eventos: Evento[], zona: string | null, hoy: string): { cerca: number; proximo: Evento; lejos: number; /** Queda más cerca, pero hay un aviso oficial y no se propone. */ evitado: Evento | null; /** Está ahí mismo, pero no publica a qué hora abre. */ sinHora: Evento | null } | null {
   if (!zona || !(zona in DEPTOS)) return null;
   const todos = eventos.filter((e) => e.fijo && e.cuando.some((p) => p.de)).map((e) => ({ e, k: km(zona, e.zona) ?? Infinity })).sort((a, b) => a.k - b.k), v = todos.filter((x) => prudente(x.e, zona, hoy));
-  return v.length ? { cerca: v.filter((x) => x.k <= AQUI).length, proximo: v[0].e, lejos: Math.round(v[0].k), evitado: todos[0].k < v[0].k ? todos[0].e : null } : null;
+  return v.length ? { cerca: v.filter((x) => x.k <= AQUI).length, proximo: v[0].e, lejos: Math.round(v[0].k), evitado: todos[0].k < v[0].k ? todos[0].e : null, sinHora: eventos.find((e) => e.fijo && !e.cuando.some((p) => p.de) && prudente(e, zona, hoy) && (km(zona, e.zona) ?? Infinity) <= AQUI) ?? null } : null;
 }
 export type Perfil = { /** La del menor, si son varios: manda para saber desde cuándo le sirve. */ edad: number | null; /** Las de todos, de menor a mayor. */ edades?: number[]; zona: string | null; siesta: string | null; gratis: boolean };
 export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde medianoche. */ ahora: number; lluvia: boolean; /** Para las listas: entra todo lo que todavía les puede servir, aunque hoy le quede grande a alguno. */ lista?: boolean; /** El primero que ya se les propuso para un día que viene: se respeta cuando llega. */ prometidos?: Record<string, string>; /** Qué salió entre los tres cada día. */ vistos?: Record<string, string[]>; /** Regresaron a esta idea: va de primera. */ primero?: string | null; /** Lo que la familia apartó, y hasta qué día. */ fuera?: Record<string, string> };
@@ -116,7 +116,7 @@ export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   const quedan = eventos.filter((e) => !(c.fuera?.[e.id] && c.fuera[e.id] >= c.fecha)).map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c)), van: Plan[] = [];
   const conHistoria = Object.keys(c.vistos ?? {}).some((d) => d < c.fecha), nuevo = (x: Plan) => conHistoria && !visto(x.evento.id, c);
   // De lo cercano y sin dudas que todavía no ha salido, primero lo que menos le queda grande.
-  const minimo = Math.min(9, ...quedan.filter((x) => dudas(x, c) < 12).map((x) => sobra(x.evento, c))), sobran = quedan.filter((x) => !sobra(x.evento, c) && !repetido(x, c)).length;
+  const tope = 12 + (c.zona && c.zona in DEPTOS && quedan.length ? Math.min(...quedan.map((x) => dudas(x, c))) : 0), minimo = Math.min(9, ...quedan.filter((x) => dudas(x, c) < tope).map((x) => sobra(x.evento, c))), sobran = quedan.filter((x) => !sobra(x.evento, c) && !repetido(x, c)).length;
   while (van.length < cuantos && quedan.length) {
     const ya = van.some(nuevo), ultimo = van.length === cuantos - 1;
     // Lo que ya se les mostró hoy se queda mientras todavía sirva.

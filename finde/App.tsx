@@ -126,7 +126,7 @@ function Inicio() {
           <Ficha testID="lluvia" texto={t.llueve} activa={lluvia} onPress={() => setLluvia(!lluvia)} />
           {agotado ? <Ficha testID="de-nuevo" texto={t.deNuevo} activa={false} onPress={() => setSaltados([])} /> : null}
         </View>
-        {(donde || prefs.zona === FUERA) && !saltados.length && !prefs.gratis && fecha === base ? <T testID="solo-capital" style={{ marginBottom: 8 }}>{!donde ? t.elegiCiudad : donde.cerca ? t.porAqui(prefs.zona!, donde.cerca) : t.aunNo(prefs.zona!)}{donde && alerta(donde.proximo, hoy) ? ` ${alerta(donde.proximo, hoy)![i]}.` : ''}</T> : null}
+        {(donde || prefs.zona === FUERA) && !saltados.length && !prefs.gratis && fecha === base ? <T testID="solo-capital" style={{ marginBottom: 8 }}>{!donde ? t.elegiCiudad : donde.cerca ? t.porAqui(prefs.zona!, donde.cerca) : donde.sinHora ? t.sinSuHora(prefs.zona!, donde.sinHora.titulo[i]) : t.aunNo(prefs.zona!)}{donde && alerta(donde.proximo, hoy) ? ` ${alerta(donde.proximo, hoy)![i]}.` : ''}</T> : null}
         {pagados && !agotado ? <T testID="pagados" style={{ marginBottom: 8 }}>{lluvia ? t.sinGratisLluvia : donde ? t.sinGratisCerca : t.sinGratisHay}</T> : null}
         {primero ? tarjeta(primero, fecha, { forma: 'grande', numero: 1, alOtra: () => otra(primero.evento.id), alVolver: saltados.length ? volver : undefined }) : <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12 }} testID="vacio">{agotado ? t.agotado : lluvia ? t.nadaLluvia : sinDatosDelDia(agenda.eventos, fecha) ? t.feriado : cuando ? t.nada : t.nadaHoy}</T>}
         {pagados && agotado ? <T testID="pagados" style={{ marginBottom: 12 }}>{t.agotadoGratis}</T> : null /* debajo: arriba empujaría «Otra idea» mientras la tocan */}

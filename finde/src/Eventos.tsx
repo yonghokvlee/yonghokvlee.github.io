@@ -42,7 +42,7 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
     return <View testID="un-dia"><T role="heading" style={s.dia}>{fechaLarga(elegido!, i)}</T>
       {!d.conFecha.length && !d.varios.length && !d.siempre.length ? <T>{t.enEsteDia}</T> : null}
       {!d.conFecha.length && !d.varios.length && d.siempre.length ? <T>{t.sinEventosDia}</T> : null}
-      {otroDepto ? <>{deEseDia}{d.conFecha.length + d.varios.length ? <T role="heading" style={s.dia}>{t.eventosDia}</T> : null}</> : null}
+      {otroDepto ? <>{d.siempre.length && d.conFecha.length + d.varios.length ? <T>{t.eventosAbajo}</T> : null}{deEseDia}{d.conFecha.length + d.varios.length ? <T role="heading" style={s.dia}>{t.eventosDia}</T> : null}</> : null}
       <Rejilla lista={[...d.conFecha, ...d.varios]} conFoto={foto} dibujar={(x, o) => tarjeta(x, elegido!, { ...o, sinFoto: rep.has(x.evento.id) })} />
       {otroDepto ? null : deEseDia}
       {paraGrandes(otros)}
@@ -75,7 +75,7 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
         </View> : null}
       </View>;
     })}</View> : elegido ? unDia() : <>
-      {otroDepto ? deSiempre : null}
+      {otroDepto ? <>{deSiempre}{!vieja && lista.length ? <T testID="de-capital" style={{ marginTop: 24 }}>{t.eventosCapital}</T> : null}</> : null}
       {vieja && lista.length ? <View><Boton testID="anunciados" texto={t.anunciados(lista.length)} onPress={() => alCambiar({ antes: !antes })} />{antes ? <T style={s.chico}>{t.sinRevisarMas}</T> : null}</View> : null}
       {!vieja || antes ? <>
       {dias.map((d) => <Fragment key={d}><T role="heading" style={s.dia}>{d === hoy ? `${t.hoy}, ` : ''}{d === hoy && i === 'es' ? fechaLarga(d, i).toLowerCase() : fechaLarga(d, i)}</T><Rejilla lista={cortos.filter((x) => x.fecha === d)} conFoto={conFoto} dibujar={(x, o) => tarjeta(x.plan, x.fecha, { ...o, sinFoto: sinFoto.has(x.plan.evento.id) })} /></Fragment>)}

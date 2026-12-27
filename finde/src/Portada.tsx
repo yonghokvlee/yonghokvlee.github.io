@@ -25,11 +25,13 @@ export function Portada({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Part
   return <View testID="portada" style={[s.todo, ancha && { flexDirection: 'row' }]}>
     <View style={{ flex: 1, minHeight: 120 }}>{arriba}</View>
     <View style={[s.panel, ancha && s.panelAncho, { paddingBottom: m.bottom + 16 }, mini && { paddingTop: 4 }]}>
+      {zonas ? null : <>
       <View style={{ marginLeft: -5 }}><Idiomas i={prefs.idioma} alElegir={(idioma) => cambiar({ idioma })} /></View>
       <T role="heading" testID="lema" style={[s.titulo, mini && { fontSize: 25, lineHeight: 30 }]}>{t.lema}</T>
       <T style={{ fontSize: 15, lineHeight: 21, color: C.verde, marginTop: 4 }}>{t.introQue}</T>
       <T style={[s.rotulo, mini && { marginTop: 8 }]}>{t.edadCorta}</T>
       <Edades edades={prefs.edades} alElegir={(v) => cambiar(conEdades(v))} id="p-edad" t={t} />
+      </>}
       <Pressable testID="elegir-zona" accessibilityRole="button" aria-expanded={zonas} onPress={() => setZonas(!zonas)} style={s.zona}><T style={{ fontSize: 15, color: C.verde }}>{t.zonaCorta}</T><T numberOfLines={1} style={{ fontFamily: F.fuerte, flexShrink: 1 }}>{prefs.zona ?? t.elegir}  {zonas ? '−' : '+'}</T></Pressable>
       {zonas ? <T testID="p-solo-capital" style={{ fontSize: 15, lineHeight: 21, marginBottom: 8 }}>{t.pocosFuera}</T> : null}
       <Boton testID="empezar" fuerte texto={t.empezar} onPress={() => cambiar({ paso: 3 })} />
