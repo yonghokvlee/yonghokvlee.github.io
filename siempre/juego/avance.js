@@ -41,6 +41,6 @@ export function retomar(a) {
   if (!a.r[a.n]) return a;
   const i = (a.n / POR_FIESTA) | 0;
   if (hayFiesta(a, i)) a.n = (i + 1) * POR_FIESTA;
-  a.max = Math.max(a.max, a.n);
+  a.f = i; // le falta ver la foto: se le enseña al volver
   return a;
 }

@@ -100,7 +100,7 @@ const L = {
     jala: ['Jale', 'para arriba'],
     mal: 'Esto no llegó bien:',
     rasgado: 'Se rasgó un poco',
-    mitades: n => `Si la bolsa truena, quedan ${n}`,
+    mitades: 'Si la bolsa truena, queda la mitad',
     cierre: n => `Cerrar con ${n}`,
     sigue: 'Otra fiesta',
     traer: 'Traer otra vez',
@@ -200,7 +200,7 @@ const L = {
     jala: ['Pull', 'up'],
     mal: 'These didn’t make it:',
     rasgado: 'It ripped a little',
-    mitades: n => `If the bag bursts, you keep ${n}`,
+    mitades: 'If the bag bursts, you keep half',
     cierre: n => `Close with ${n}`,
     sigue: 'Next party',
     traer: 'Bring another',
@@ -305,7 +305,7 @@ const L = {
     jala: ['', '위로 빼 주세요'],
     mal: '이건 무사하지 못했어요',
     rasgado: '조금 찢어졌어요',
-    mitades: n => `봉지가 터지면 ${n}개만 남아요`,
+    mitades: '봉지가 터지면 절반만 남아요',
     cierre: n => `${n}개로 끝내기`,
     sigue: '다음 잔치로',
     traer: '다시 가져오기',
@@ -746,11 +746,18 @@ function presenta(B) {
 // Vuelve a armar la bolsa que quedó a medias, con cada cosa donde estaba.
 function repone(s, l) {
   const w = g.w;
-  for (const [k, px, py, an, chico, f, ap] of s.cs) {
+  let igual = 1;
+  for (const [k, px, py, an, chico, f, ap, ps, forma] of s.cs) {
     const c = nace(cosa(k, 0));
     meter(w, c, sil(k).bol, px, py, an);
     if (chico < 1) encoger(c, chico);
     Object.assign(c, { extra: f & 1, ya: f & 2 ? 1 : 0, mal: f & 4 ? 1 : 0, ap, sono: 1, golpe: 9 });
+    if (ps?.length === c.ps.length * 2 && forma) {
+      // cada puntito donde estaba: la bolsa vuelve idéntica
+      c.S = forma;
+      c.q = c.q0.map(([a, b]) => [(forma[0] * a + forma[1] * b) * c.chico, (forma[2] * a + forma[3] * b) * c.chico]);
+      c.ps.forEach((p, i) => ((p.x = p.ox = ps[i * 2] / 10), (p.y = p.oy = ps[i * 2 + 1] / 10)));
+    } else igual = 0;
   }
   for (const c of w.cs) for (const p of c.ps) p.vy = 0;
   if (s.pi) {
@@ -761,13 +768,14 @@ function repone(s, l) {
   if (s.pi?.[2]) g.pi.hoyos = s.pi[2].map(([x, y]) => ({ x, y, t: 1 }));
   if (s.sa) [g.sa.n, g.sa.gasta] = s.sa;
   if (s.fase === 'cupo') w.tapa = g.boca + 4;
-  for (let i = 0; i < 45; i++) paso(w, 1 / 90, BX);
+  if (igual) s.pared?.forEach((l, i) => w.pared[i].set(l));
+  for (let i = igual ? 2 : 45; i--; ) paso(w, 1 / 90, BX);
   for (const c of w.cs) c.pre = 0;
   if (s.cu) E.nueva(g, 'cuelga', [...s.cu]);
   if (s.cn) E.nueva(g, 'canasto', [...s.cn]);
   if (s.co) E.nueva(g, 'saca', Object.assign([], { colado: s.co }));
   if (s.ci) V.lluvia(g, [...s.ci]);
-  for (const k in s) if (!/^(v|n|d|i|jefe|come|l|cs|cinta|cu|cn|ci|co|gatos|sa|pi|gi|rasga)$/.test(k)) g[k] = s[k];
+  for (const k in s) if (!/^(v|n|d|i|jefe|come|l|cs|cinta|cu|cn|ci|co|gatos|sa|pi|gi|rasga|pared)$/.test(k)) g[k] = s[k];
   g.rasga = s.rasga.map(([a, y]) => ({ s: a, y, t: 1 }));
   g.gatos = (s.gatos || []).map(([k, colado]) => ({ c: { k, chico: 1 }, x: BX, y: g.boca, t: 1, k: C[k][1] / 112, i: C[k][0], colado, ok: 1, g: 9 }));
   g.tRoto = 2;
@@ -1150,13 +1158,33 @@ function cartel(dt) {
 }
 const vioCartel = {};
 const diario = HOY.leer();
+// Si dejó una bolsa lista de otro día, cuenta para ese día.
+const deAyer = () => {
+  const s = G.deAyer(HOY.dia());
+  if (!s) return;
+  const y = ((FORMA[HOY.bolsaDe(s.d, s.i).f]?.[1] ?? 286) + PISO) / 2;
+  HOY.usar(diario, s.d);
+  HOY.anotar(
+    diario,
+    s.d,
+    s.cs.length,
+    s.cs.map(([k, a, b, an, ch]) => [
+      k,
+      ...[a - BX, b - y].map(Math.round),
+      ...[Math.cos(an), -Math.sin(an), Math.sin(an), Math.cos(an)].map(v => Math.round(v * ch * 100) / 100),
+    ]),
+  );
+  HOY.guardar(diario);
+};
 const aHoy = (res = null) => {
   reto = null;
+  deAyer();
   HOY.abrir(diario, { C, L, sil, IDI, res, sigue: G.leer(1, s => s.d === HOY.dia() && s.cs.length > 0) });
   modo = 'hoy';
   mano = m = letra = va = null;
 };
 const alaFoto = i => {
+  delete avance.f;
   FOTO.abrir(i, avance, { C, sil, L, IDI, hoy: HOY.quedan(diario) > 0 });
   modo = 'foto';
   mano = m = letra = null;
@@ -2701,7 +2729,7 @@ function cuadro(dt) {
       x.restore();
       if (!letra && g.cinta[0]) {
         const mas = reto ? 0 : llegan(valor([...g.w.cs, g.cinta[0]])) - llegan(vale());
-        if (reto && g.w.cs.length > 1) txt(L.mitades((g.w.cs.length / 2) | 0), BX, 584, 21, '#ffb4a0');
+        if (reto && g.w.cs.length > 1) txt(L.mitades, BX, 584, 21, '#ffb4a0');
         const y = (reto ? 550 : 556) + 4 * Math.sin(T * 6),
           s = reto && g.cinta.length > 1 ? L.unos(g.cinta.length) : mas > 0 ? L.con(mas + llegan(vale())) : L.uno;
         txt(s, mas > 0 ? BX - 18 : BX, y, 32, '#fff');
@@ -3388,7 +3416,7 @@ function guia() {
       const t = (T * 0.8) % 1;
       punto(BX + 62, mez(210, 400, lim(t * 1.5, 0, 1)), 17);
     }
-  } else if (!M.manda(g) && !mano && ((g.come && g.tirado < 4 && !m) || g.t - (g.avisoH ?? -9) < 0.6)) txt(L.aparte, BX, 728 - baj, 30);
+  } else if (!M.manda(g) && !mano && !sacable() && ((g.come && g.tirado < 4 && !m) || g.t - (g.avisoH ?? -9) < 0.6)) txt(L.aparte, BX, 728 - baj, 30);
   else if (nivel === 1 && g.tirado > 0 && g.tirado < 4 && !m) txt(g.roto ? '' : L.cuida, BX, 728 - baj, 28);
   else if (nivel === 1 && g.tirado < 1 && !m && g.t > 0.7) {
     const t = (T * 0.75) % 1,
@@ -3509,7 +3537,7 @@ dedo({
       AV.guardar(avance);
       return aCasa();
     }
-    if (!portada && modo === 'juego' && !g.cartel && Math.hypot(px - (g.hoy ? W - 32 : CASA), py - 28) < 28) return aCasa();
+    if (!portada && (modo === 'juego' || modo === 'trueno') && !g.cartel && Math.hypot(px - (g.hoy ? W - 32 : CASA), py - 28) < 28) return aCasa();
     if (modo === 'foto') {
       const i = FOTO.actual().i,
         q = FOTO.toca(px, py);
@@ -3529,6 +3557,7 @@ dedo({
     py -= baj;
     const estaba = portada;
     if (portada) quitarPortada();
+    if (estaba && avance.f != null) return alaFoto(avance.f); // cerró el juego justo antes de la foto
     if (estaba && nivel) return void S.toc(); // este toque solo empieza: no suelta ni empuja nada
     if (g.cartel) {
       if (estaba) return;

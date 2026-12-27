@@ -50,6 +50,7 @@ test('hace falta el mínimo de cosas enteras para seguir', () => {
   AV.anotar(a, MINIMO - 1, ENTERO, 3);
   assert.ok(AV.hayFiesta(a, 0));
   assert.equal(AV.retomar(a).n, POR_FIESTA);
+  assert.equal(a.f, 0); // y al volver todavía ve la foto
 });
 test('romper algo quita un invitado y cada extra trae uno', () => {
   const c = [{ sana: true }, { sana: true }];
@@ -104,11 +105,30 @@ test('la bolsa a medias se guarda y solo vuelve si es la misma', async () => {
   const caja = {};
   globalThis.localStorage = { getItem: k => caja[k] ?? null, setItem: (k, v) => (caja[k] = v), removeItem: k => delete caja[k] };
   const G = await import('../juego/guarda.js');
-  const c = k => ({ k, x: 1.23456, y: 2, M: [1, 0, 0, 1], chico: 0.7, extra: 1, ap: 0.2 }),
-    g = { n: 6, fase: 'cupo', pagado: 1, l: ['pan'], cinta: [{ k: 'lata', lugar: 2 }], w: { cs: [c('gato')] }, rasga: [], dados: ['gato'] };
+  const c = k => ({ k, x: 1.23456, y: 2, M: [1, 0, 0, 1], chico: 0.7, extra: 1, ap: 0.2, ps: [{ x: 1.23, y: 2 }], S: [1, 0, 0, 1] }),
+    g = {
+      n: 6,
+      fase: 'cupo',
+      pagado: 1,
+      l: ['pan'],
+      cinta: [{ k: 'lata', lugar: 2 }],
+      w: {
+        cs: [c('gato')],
+        pared: [
+          [0, 1.5],
+          [0, 2],
+        ],
+      },
+      rasga: [],
+      dados: ['gato'],
+    };
   G.guardar(G.retrato(g, null, null), false);
   const s = G.leer(false, s => s.n === 6);
-  assert.deepEqual(s.cs, [['gato', 1.235, 2, 0, 0.7, 1, 0.2]]);
+  assert.deepEqual(s.cs, [['gato', 1.235, 2, 0, 0.7, 1, 0.2, [12, 20], [1, 0, 0, 1]]]);
+  assert.deepEqual(s.pared, [
+    [0, 1.5],
+    [0, 2],
+  ]); // la bolsa vuelve con la misma forma
   assert.deepEqual([s.fase, s.cinta, s.dados], ['cupo', [['lata', 2, 0]], ['gato']]);
   assert.equal(
     G.leer(false, s => s.n === 7),

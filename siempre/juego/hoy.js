@@ -32,6 +32,7 @@ export function bolsita(px, py, an, v, col = '#4aa3b8') {
   if (v?.[2]) {
     x.save();
     x.clip();
+    x.scale(0.88, 0.88); // que nada quede cortado por la orilla
     for (const [n, cx, cy, ...M] of v[2]) if (h.C[n]) dib(h.C[n][0], cx, cy, h.sil(n).w, { M });
     x.fillStyle = '#ffffff30';
     x.fillRect(-104, -90, 16, 170);
@@ -88,7 +89,7 @@ export function cuadro(dt, T) {
     re = Math.max(mejor(a, d), tot);
   const lema = [usadas && L.total3(tot), cumplio(a, d) ? L.logro : L.meta(b.tema.meta)].filter(Boolean).join('  ·  ');
   if (lema) txt(lema, BX, 374, 23, '#ffd23f', { e: res ? e(0.6) : 1 });
-  if (re && !(res?.trono && !q)) txt(res?.rec && mejor(a, d) ? L.rec : L.mejor(re), BX, 398, 17, '#fff');
+  if (re) txt(res?.rec && mejor(a, d) ? L.rec : L.mejor(re), BX, 398, 17, '#fff');
   if (res && !h.f && h.t > 0.5) {
     h.f = 1;
     S.moneda();

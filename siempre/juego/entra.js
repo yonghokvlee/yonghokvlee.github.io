@@ -140,7 +140,7 @@ function canasto(g, dt) {
   if (vierte && q.r > 0.75 && (q.t -= dt) < 0) {
     q.t = 0.13;
     const k = q.l.shift();
-    q.cae.push({ k, x: q.x + q.lado * 62, y: 128, vx: q.lado * az(20, 90), vy: az(20, 90), r: az(-1, 1), g: az(-5, 5) });
+    q.cae.push({ k, x: q.x + q.lado * 62, y: 148, vx: q.lado * az(20, 90), vy: az(20, 90), r: az(-1, 1), g: az(-5, 5) });
     S.caer((q.l.length % 5) + 1);
     navigator.vibrate?.(5);
   }
@@ -265,7 +265,7 @@ export function encima(g, T, q0) {
   if (n) {
     for (const o of n.cae) cosa(g, q0, o.k, o.x, o.y, o.r, 0.58);
     if (!(n.va >= 1)) {
-      const y = 84 - 260 * (n.va || 0) ** 2 + 4 * Math.sin(T * 3);
+      const y = 104 - 260 * (n.va || 0) ** 2 + 4 * Math.sin(T * 3);
       // lo que asoma del canasto
       x.save();
       x.translate(n.x, y);
@@ -298,7 +298,7 @@ export function guia(g, T, { L, letra, baj }) {
       const t = (T * 0.8) % 1;
       punto(BX, 560, t < 0.25 ? 20 : 14);
       txt(L.vierta, BX, 640, 30, '#ffd23f');
-    } else if (g.cn.l.length) txt('' + g.cn.l.length, g.cn.x, 40, 30, '#fff');
+    } else if (g.cn.l.length) txt('' + g.cn.l.length, g.cn.x, 112, 34, '#fff');
   } else if (!g.co.c) {
     const c = colados(g).sort((a, b) => a.y - b.y)[0],
       t = lim(((T * 0.8) % 1) * 1.4, 0, 1);

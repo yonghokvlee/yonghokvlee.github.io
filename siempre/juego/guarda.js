@@ -10,6 +10,8 @@ const una = c => [
   red(c.chico || 1),
   (c.extra ? 1 : 0) | (c.ya ? 2 : 0) | (c.mal ? 4 : 0),
   red(c.ap || 0),
+  c.ps.flatMap(p => [Math.round(p.x * 10), Math.round(p.y * 10)]),
+  c.S.map(red),
 ];
 // Lo que hace falta para volver a armar la misma bolsa. null si no hay nada que valga la pena guardar.
 export function retrato(g, llevada, reto) {
@@ -24,8 +26,10 @@ export function retrato(g, llevada, reto) {
   if (g.co) s.co = g.co.k;
   if (g.gatos?.length) s.gatos = g.gatos.map(o => [o.c.k, o.colado ? 1 : 0]);
   if (g.gi?.a) s.gi = red(g.gi.a);
+  if (g.debil != null) s.debil = g.debil;
   if (g.sa) s.sa = [g.sa.n, red(g.sa.gasta)];
   if (g.pi) s.pi = [g.pi.seca ? 1 : 0, red(g.w.agua), g.pi.hoyos.map(h => [red(h.x), red(h.y)])];
+  s.pared = g.w.pared.map(l => [...l].map(red));
   s.rasga = g.rasga.map(r => [r.s, r.y]);
   for (const k of ['total', 'tirado', 'extra', 'dados', 'roto', 'porque', 'perdio', 'fuera', 'fase', 'pagado', 'solo', 'pide', 'toco', 'sucio', 'viajo', 'colado', 'volvio', 'entero', 'perdidas'])
     if (g[k]) s[k] = g[k]; // prettier-ignore
@@ -37,6 +41,16 @@ export const guardar = (s, hoy) => {
     s ? localStorage.setItem(cual(hoy), JSON.stringify(s)) : localStorage.removeItem(cual(hoy));
   } catch {}
 };
+// Una bolsa de un día que ya pasó y que solo faltaba cerrar.
+export function deAyer(hoy) {
+  try {
+    const s = JSON.parse(localStorage.getItem(K.hoy));
+    if (!(s?.d < hoy)) return null;
+    olvidar(1);
+    return s.fase === 'cupo' && Array.isArray(s.cs) && s.cs.length ? s : null;
+  } catch {}
+  return null;
+}
 export const olvidar = hoy => guardar(null, hoy);
 // Solo sirve si es de la misma bolsa y el juego todavía conoce todo lo que lleva.
 export function leer(hoy, vale) {
