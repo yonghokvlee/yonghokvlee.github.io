@@ -11,13 +11,15 @@ export const URL_PRIVACIDAD = 'https://yonghokvlee.github.io/galon/tienda/privac
 /** La página del Ministerio de donde salen los precios. */
 export const FUENTE = 'https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-downstream/precios-combustible-nacionales/';
 const K_DATOS = 'galon:datos', K_PREFS = 'galon:prefs', K_CARGAS = 'galon:cargas';
-export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; auto: number; elegido: boolean; visto: boolean; rinde: number; avisos: boolean; area: string; dinero: string; km: string; propio: { x: string; de: string } | null };
-const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, auto: 12, elegido: false, visto: false, rinde: 0, avisos: false, area: '', dinero: '100', km: '100', propio: null };
-export const TANQUE = { min: 1, max: 60 };
+export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; auto: number; tanques: Record<number, number>; elegido: boolean; visto: boolean; rinde: number; avisos: boolean; area: string; dinero: string; km: string; propio: { x: string; de: string } | null };
+const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, auto: 12, tanques: {}, elegido: false, visto: false, rinde: 0, avisos: false, area: '', dinero: '100', km: '100', propio: null };
+export const TANQUE = { min: 1, max: 200 };
 /** Tamaños aproximados para empezar; se ajustan galón por galón en los ajustes. */
 export const AUTOS = [['moto', 3], ['carro', 12], ['pickup', 18]] as const;
 /** El vehículo que corresponde a un tanque, para quien eligió antes de que se guardara aparte. */
 const autoDe = (tanque: number) => (tanque <= 5 ? 3 : tanque <= 15 ? 12 : 18);
+/** Cambia de vehículo con su tanque; el tamaño que la persona puso en cada uno se recuerda. */
+export const conAuto = (p: Prefs, auto: number): Partial<Prefs> => { const tanques = { ...p.tanques, [p.auto]: p.tanque }, n = tanques[auto]; return { auto, tanques, tanque: n >= TANQUE.min && n <= TANQUE.max ? n : auto }; };
 /** La primera vez usa el idioma del teléfono; se cambia en los ajustes. */
 const delTelefono = (): Idioma => { try { const l = Intl.DateTimeFormat().resolvedOptions().locale.slice(0, 2); return l === 'ko' || l === 'en' ? l : 'es'; } catch { return 'es'; } };
 /** Kilómetros por galón comunes para empezar, según el vehículo. Son una idea; la persona pone el suyo. */
@@ -57,7 +59,7 @@ export function usePrefs() {
         comb: [0, 1, 2].includes(x?.comb) ? x.comb : INICIAL.comb,
         elegido: x?.elegido === true, rinde: x?.rinde > 0 && x?.rinde <= 400 ? x.rinde : 0, avisos: x?.avisos === true, visto: x?.visto === true || (x?.visto === undefined && x?.elegido === true), area: typeof x?.area === 'string' ? x.area : '', dinero: typeof x?.dinero === 'string' ? x.dinero : INICIAL.dinero, km: typeof x?.km === 'string' ? x.km : INICIAL.km, propio: typeof x?.propio?.x === 'string' ? x.propio : null,
         servicio: x?.servicio === 'c' ? 'c' : 'a',
-        tanque, auto: AUTOS.some(([, g]) => g === x?.auto) ? x.auto : autoDe(tanque),
+        tanque, auto: AUTOS.some(([, g]) => g === x?.auto) ? x.auto : autoDe(tanque), tanques: x?.tanques && typeof x.tanques === 'object' ? x.tanques : {},
       });
     });
   }, []);

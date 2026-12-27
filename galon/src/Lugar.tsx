@@ -1,10 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { FlatList, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Modal, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAtras } from './atras';
 import { Boton, Icono, Opciones, Renglon, T } from './base';
 import { buscar, numero, type Datos, type Idioma, type Lugar as Sitio } from './logica';
-import { FUENTE, AUTOS, limpio, TANQUE, URL_PRIVACIDAD, type Prefs } from './datos';
+import { FUENTE, AUTOS, conAuto, limpio, TANQUE, URL_PRIVACIDAD, type Prefs } from './datos';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
@@ -28,10 +28,10 @@ export function Lugar({ d, p, t, cambiar, cerrar }: { d: Datos; p: Prefs; t: Tex
 }
 /** Tanque, idioma, privacidad y créditos. */
 export function Ajustes({ p, t, cambiar, cerrar }: { p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cerrar: () => void }) {
-  const [creditos, setCreditos] = useState(false), [gal, setGal] = useState(String(p.tanque)), antes = useRef(p.tanque), leer = (x: string) => { const n = Math.round(numero(x) * 10) / 10; return n >= TANQUE.min && n <= TANQUE.max ? n : 0; }, poner = (n: number) => { const tanque = Math.min(TANQUE.max, Math.max(TANQUE.min, n)); cambiar({ tanque }); setGal(String(tanque)); }, mover = (n: number) => poner(p.tanque + n);
-  return <Hoja id="ajustes-hoja" titulo={t.ajustesT} t={t} cerrar={cerrar}><ScrollView style={{ flex: 1 }}>
+  const rollo = useRef<ScrollViewInstance>(null), [creditos, setCreditos] = useState(false), [gal, setGal] = useState(String(p.tanque)), antes = useRef(p.tanque), leer = (x: string) => { const n = Math.round(numero(x) * 10) / 10; return n >= TANQUE.min && n <= TANQUE.max ? n : 0; }, poner = (n: number) => { const tanque = Math.min(TANQUE.max, Math.max(TANQUE.min, n)); cambiar({ tanque }); setGal(String(tanque)); }, mover = (n: number) => poner(p.tanque + n);
+  return <Hoja id="ajustes-hoja" titulo={t.ajustesT} t={t} cerrar={cerrar}><ScrollView ref={rollo} style={{ flex: 1 }}>
     <View style={s.bloque}><T style={s.fuerte}>{t.tam}</T>
-      <Opciones activa={p.auto} elegir={(auto) => { cambiar({ auto }); poner(auto); }} lista={AUTOS.map(([k, gal]) => ({ k: gal, id: `auto-${k}`, texto: t.autos[k] }))} />
+      <Opciones activa={p.auto} elegir={(auto) => { const x = conAuto(p, auto); cambiar(x); setGal(String(x.tanque)); }} lista={AUTOS.map(([k, gal]) => ({ k: gal, id: `auto-${k}`, texto: t.autos[k] }))} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
         <Pressable testID="menos" accessibilityRole="button" accessibilityLabel={`${t.tam} -1`} onPress={() => mover(-1)} style={s.paso}><Icono de="menos" /></Pressable>
         <TextInput testID="galones" value={gal} onFocus={() => { antes.current = p.tanque; }} onChangeText={(x) => { setGal(limpio(x)); cambiar({ tanque: leer(x) || antes.current }); }} keyboardType="decimal-pad" selectTextOnFocus maxLength={5} accessibilityLabel={t.tam} maxFontSizeMultiplier={1.2} style={s.gal} /><T style={s.fuerte}>{t.tanqueDe(p.tanque).replace(/^[\d.]+ ?/, '')}</T>
@@ -39,7 +39,7 @@ export function Ajustes({ p, t, cambiar, cerrar }: { p: Prefs; t: Textos; cambia
       </View>{!leer(gal) && <T testID="falta-tanque" accessibilityLiveRegion="polite" style={{ color: C.alto, marginTop: 6 }}>{t.tanqueMal}</T>}</View>
     <View style={s.bloque}><T style={s.fuerte}>{t.idiomaT}</T><Opciones lista={IDIOMAS} activa={p.idioma} elegir={(idioma) => cambiar({ idioma })} /></View>
     <View style={s.bloque}><T style={s.fuerte}>{t.deDonde}</T><T testID="de-donde">{t.fuente}</T></View>
-    <View><Renglon testID="ajustes-fuente" url={FUENTE} texto={t.verFuente} /><Renglon testID="privacidad" url={URL_PRIVACIDAD} texto={t.privacidad} /><Renglon testID="ver-creditos" onPress={() => setCreditos(!creditos)} texto={t.licencias} />{creditos && <T testID="creditos" style={[s.dep, { paddingVertical: 12 }]}>{t.creditos}</T>}</View>
+    <View><Renglon testID="ajustes-fuente" url={FUENTE} texto={t.verFuente} /><Renglon testID="privacidad" url={URL_PRIVACIDAD} texto={t.privacidad} /><Renglon testID="ver-creditos" onPress={() => { setCreditos(!creditos); if (!creditos) setTimeout(() => rollo.current?.scrollToEnd({ animated: true }), 80); }} texto={t.licencias} />{creditos && <T testID="creditos" style={[s.dep, { paddingVertical: 12 }]}>{t.creditos}</T>}</View>
   </ScrollView></Hoja>;
 }
 const s = StyleSheet.create({

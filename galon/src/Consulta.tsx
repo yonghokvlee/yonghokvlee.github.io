@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { useAtras } from './atras';
 import type { Seccion } from './Barra';
 import { Bomba, Boton, Icono, Opciones, T } from './base';
 import { galDe, limpio, montoDe, nombreGas, type Cargas, type Prefs } from './datos';
@@ -19,11 +20,12 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
   const asentada = useRef(false);
   useEffect(() => { asentada.current = false; if (!listo) return; const x = setTimeout(() => { asentada.current = true; }, 700); return () => clearTimeout(x); }, [listo]);
   const tecla = (k: string) => setN((x) => (k === '<' ? x.slice(0, -1) : k === 'ok' ? (x.length > 1 ? x.padEnd(4, '0') : x) : x.length < 4 && (x || k !== '0') ? x + k : x));
-  const conocidas = [...new Set(cargas.lista.flatMap((x) => (x.est && esDe(d, p.dep, x) ? [x.est] : [])))].slice(0, 3), visto = `${n.slice(0, 2).padEnd(2, '-')}.${n.slice(2).padEnd(2, '-')}`;
+  const conocidas = [...new Set(cargas.lista.flatMap((x) => (x.est && esDe(d, p.dep, x) ? [x.est] : [])))].slice(0, 3).sort(), visto = `${n.slice(0, 2).padEnd(2, '-')}.${n.slice(2).padEnd(2, '-')}`;
+  useAtras(listo, () => limpiar());
   // Las independientes que la app recomienda en la capital no están entre las marcas de siempre
   const sueltas = p.dep === 'Guatemala' ? estaciones(d, p.comb, p.servicio, Date.now()).filter((e) => e[0] === 'Independiente').slice(0, 2).map((e) => e[1].replace(/^Gasolinera /, '')).filter((x) => !conocidas.includes(x)) : [];
-  // Quien echa lo mismo cada día lo repite con un toque
-  const ultima = cargas.lista.find((x) => x.gal > 0 && x.id !== nota?.id), montos = [...new Set([...(ultima ? [pagado(ultima)] : []), 50, 100, 200])], enQ = (x: number) => (Number.isInteger(x) ? `Q${x}` : plata(x));
+  // Quien echa lo mismo cada día lo repite con un toque. Va al final, y las gasolineras en orden alfabético, para que ningún botón cambie de lugar
+  const ultima = cargas.lista.find((x) => x.gal > 0 && x.id !== nota?.id), montos = [...new Set([50, 100, 200, ...(ultima ? [pagado(ultima)] : [])])], enQ = (x: number) => (Number.isInteger(x) ? `Q${x}` : plata(x));
   // En la capital «Tus gasolineras» queda debajo de la lista oficial; lo recién guardado se ve antes en las notas
   const aHoy = p.dep !== 'Guatemala', limpiar = () => { setN(''); setCierto(false); setNota(null); setSitio(''); setMonto(''); setEcho(''); };
   // Cambiar de combustible y regresar no debe dejar el mismo precio anotado dos veces
@@ -31,6 +33,8 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
   const ubicar = (x: string) => { const lugar = x.trim(); setSitio(x); cargas.completar(nota!.id, { est: nota!.marca === OTRA ? lugar : [nota!.marca, lugar].filter(Boolean).join(', ') }); };
   // Ya anotado cuánto echó, la diferencia se dice por eso y no por un tanque lleno: así coincide con Mis notas
   const llenar = (gal: number, texto: string) => { setPuesto({ id: nota!.id, x: sitio.trim() }); setEchado(gal); cargas.completar(nota!.id, { gal }); setEcho(texto); };
+  // Deshacer quita primero el monto y después la nota
+  const sinMonto = () => { setEcho(''); setMonto(''); cargas.completar(nota!.id, { gal: 0 }); };
   // Lo escrito se guarda de una vez: si cambia de pestaña sin tocar Guardar, no se pierde
   const escribir = (x: string) => { const y = limpio(x), m = montoDe(y); setMonto(y); cargas.completar(nota!.id, { gal: m ? galDe(m, precio) : 0 }); }, confirmar = () => { const m = montoDe(monto); if (m) llenar(galDe(m, precio), plata(m)); };
   const otroPrecio = <Boton testID="otro" fuerte texto={t.otro} onPress={() => { if (asentada.current) limpiar(); }} />;
@@ -43,12 +47,12 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
     <View style={[s.fila, { marginTop: 4 }]}>{otroPrecio}</View>
   </View> : <View testID="guardado" accessibilityLiveRegion="polite" style={{ gap: 12 }}>
     <View style={[s.fila, { alignItems: 'center' }]}><Icono de="listo" tam={24} color={C.bajo} /><T style={[s.titulo, { flex: 1, minWidth: 0 }]}>{t.guardado}: {nota.marca === OTRA ? nombreGas({ est: dicho }, t) : [nota.marca, dicho].filter(Boolean).join(', ')}{echo ? `, ${echo}` : ''}</T>
-      <Pressable testID="dejarlo" accessibilityRole="button" onPress={() => { cargas.quitar(nota.id); setNota(null); setSitio(''); setEcho(''); setMonto(''); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={s.enlace}>{t.deshacer}</T></Pressable></View>
-    {(nota.marca === OTRA || MARCAS.includes(nota.marca)) && <View style={s.fila}><View style={s.caja}><TextInput testID="en-sitio" maxLength={80} value={sitio} onChangeText={ubicar} onBlur={() => { const id = nota.id, x = sitio.trim(); setTimeout(() => setPuesto({ id, x }), 300); }} placeholder={nota.marca === OTRA ? t.cualNombre : t.porDonde} placeholderTextColor={C.gris} accessibilityLabel={nota.marca === OTRA ? t.cualNombre : t.porDonde} maxFontSizeMultiplier={1.2} style={s.entrada} /></View></View>}
-    {!!echo && echado > p.tanque * 1.25 && <View testID="no-cabe" style={s.fila}><T style={{ flex: 1, color: C.alto }}>{t.noCabe(String(Math.round(echado * 10) / 10), t.tanqueDe(p.tanque))}</T><Pressable testID="revisar-monto" accessibilityRole="button" onPress={() => { setEcho(''); setMonto(''); cargas.completar(nota.id, { gal: 0 }); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={s.enlace}>{t.corregir}</T></Pressable></View>}
+      <Pressable testID="dejarlo" accessibilityRole="button" onPress={() => { if (echo) { sinMonto(); return; } cargas.quitar(nota.id); setNota(null); setSitio(''); setMonto(''); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={s.enlace}>{t.deshacer}</T></Pressable></View>
+    {!!echo && echado > p.tanque * 1.25 && <View testID="no-cabe" style={s.fila}><T style={{ flex: 1, color: C.alto }}>{t.noCabe(String(Math.round(echado * 10) / 10), t.tanqueDe(p.tanque))}</T><Pressable testID="revisar-monto" accessibilityRole="button" onPress={sinMonto} style={{ minHeight: 44, justifyContent: 'center' }}><T style={s.enlace}>{t.corregir}</T></Pressable></View>}
     {!echo && <><T style={{ fontFamily: F.fuerte }}>{t.cuanto}</T><View style={s.marcas}><Pressable testID="echo-lleno" accessibilityRole="button" onPress={() => llenar(p.tanque, t.tanqueDe(p.tanque))} style={s.marca}><T>{t.lleno}, {t.tanqueDe(p.tanque)}</T></Pressable>{montos.map((x) => <Pressable key={x} testID={`echo-${x}`} accessibilityRole="button" onPress={() => llenar(galDe(x, precio), enQ(x))} style={s.marca}><T>{enQ(x)}</T></Pressable>)}</View>
     {!!monto && !montoDe(monto) && <T testID="falta-monto" accessibilityLiveRegion="polite" style={{ color: C.alto }}>{t.montoMal}</T>}
     <View style={s.fila}><View style={s.caja}><T style={s.titulo}>Q</T><TextInput testID="echo-otro" value={monto} onChangeText={escribir} onSubmitEditing={confirmar} returnKeyType="done" keyboardType="decimal-pad" selectTextOnFocus placeholder={t.otraCantidad} placeholderTextColor={C.gris} accessibilityLabel={t.otraCantidad} maxFontSizeMultiplier={1.2} style={s.entrada} /></View>{montoDe(monto) > 0 && <Boton testID="echo-guardar" fuerte texto={t.guardarlo} onPress={confirmar} />}</View></>}
+    {(nota.marca === OTRA || MARCAS.includes(nota.marca)) && <View style={s.fila}><View style={s.caja}><TextInput testID="en-sitio" maxLength={80} value={sitio} onChangeText={ubicar} onBlur={() => { const id = nota.id, x = sitio.trim(); setTimeout(() => setPuesto({ id, x }), 300); }} placeholder={nota.marca === OTRA ? t.cualNombre : t.porDonde} placeholderTextColor={C.gris} accessibilityLabel={nota.marca === OTRA ? t.cualNombre : t.porDonde} maxFontSizeMultiplier={1.2} style={s.entrada} /></View></View>}
     <View style={s.fila}><Boton testID="ver-cargas" texto={aHoy ? t.verMias : t.verCargas} onPress={() => ir(aHoy ? 'hoy' : 'cargas')} />{otroPrecio}</View>
   </View>;
   return <View testID="consulta" style={{ flexGrow: 1 }}>
