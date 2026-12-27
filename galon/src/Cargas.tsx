@@ -21,11 +21,11 @@ export function MisCargas({ d, p, t, cargas, ir, asomar, foco, alRodar }: { foco
   const lugar = (b: Carga) => lista.findIndex((x) => porFecha(b, x) < 0), dia = (f: string, n: number) => new Date(Date.parse(`${f}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10), hoy = hoyEs(Date.now()), ponerDia = (x: Carga, f: string) => { cargas.completar(x.id, { f, justo: usualAl(d, x, f) }); };
   // Lo borrado hace poco se ve entero, para poder recuperar también lo que se borró antes
   const deshacer = (en: number) => borradas.slice(-3).reverse().map((b, i) => (lugar(b) === en ? <View key={b.id} style={s.fila}><T style={{ flex: 1, minWidth: 0 }}>{t.borraste(`${nombreGas(b, t)}, ${fecha(b.f, p.idioma, b.f.slice(0, 4) !== hoy.slice(0, 4))}, ${b.gal ? plata(pagado(b)) : `${t.visto.toLowerCase()} ${q(b.precio)}`}`)}</T><Pressable testID={i ? `deshacer-${i}` : 'deshacer'} accessibilityRole="button" onPress={() => cargas.devolver(b)} style={s.enlace}><T style={s.enlaceT}>{t.deshacer}</T></Pressable></View> : null));
-  const abrir = (x: Carga) => { setAbierta(abierta === x.id ? 0 : x.id); setAntes(x); setEra({ f: x.f, mes: hayMes, barras: hayBarras }); setV({ est: x.est ?? '', precio: x.precio.toFixed(2), monto: x.gal ? pagado(x).toFixed(2) : '' }); };
+  const abrir = (x: Carga) => { setNueva(0); setAbierta(abierta === x.id ? 0 : x.id); setAntes(x); setEra({ f: x.f, mes: hayMes, barras: hayBarras }); setV({ est: x.est ?? '', precio: x.precio.toFixed(2), monto: x.gal ? pagado(x).toFixed(2) : '' }); };
   // Volver a echar en el mismo lugar copia la nota con fecha de hoy y la abre, para cambiar solo lo que fue distinto
   const repetir = ({ id: _, f: __, justo: ___, ...x }: Carga) => {
     const dep = x.dep ?? p.dep, justo = frescura(d, Date.now()).estado === 'viejo' ? 0 : veredicto(d, { dep, mun: x.mun }, x.comb, x.serv ?? 'a', x.precio).techo, id = cargas.anotar({ ...x, justo });
-    setNueva(id); setAlMonto(false); abrir({ ...x, id, justo, f: hoy });
+    setAlMonto(false); abrir({ ...x, id, justo, f: hoy }); setNueva(id);
   };
   // Desde Hoy se llega con la nota ya abierta
   useEffect(() => { const x = lista.find((y) => y.id === foco); if (x) abrir(x); }, []);
@@ -42,7 +42,7 @@ export function MisCargas({ d, p, t, cargas, ir, asomar, foco, alRodar }: { foco
   };
   const cambia = (x: Carga, y: { comb?: Comb; serv?: Servicio }) => cargas.completar(x.id, { ...y, justo: usualDe(d, { dep: x.dep ?? p.dep, mun: x.mun }, { ...x, ...y }) });
   if (!lista.length) return <View testID="cargas" style={[s.cuerpo, { flexGrow: 1, paddingTop: 24, gap: 12 }]}>
-    <T accessibilityRole="header" style={s.titulo}>{t.sinCargas}</T><T>{t.sinCargasSub}</T><View style={{ flexDirection: 'row' }}><Boton testID="ir-a-revisar" fuerte texto={t.marcarUno} onPress={() => ir('revisar', -1)} /></View>{deshacer(-1)}
+    <T accessibilityRole="header" style={s.titulo}>{t.sinCargas}</T><T>{t.sinCargasSub}</T><View style={{ flexDirection: 'row' }}><Boton testID="ir-a-revisar" fuerte texto={t.apuntar} onPress={() => ir('revisar', -1)} /></View>{deshacer(-1)}
   </View>;
   return <View testID="cargas" style={{ flexGrow: 1 }}>
     {hayMes && <View style={s.pantalla}>
@@ -71,11 +71,11 @@ export function MisCargas({ d, p, t, cargas, ir, asomar, foco, alRodar }: { foco
           <Pressable testID="dia-menos" accessibilityRole="button" accessibilityLabel={`${t.dia} -1`} onPress={() => ponerDia(x, dia(x.f, -1))} style={s.paso}><Icono de="menos" /></Pressable>
           <T testID="dia" style={{ flex: 1, textAlign: 'center', fontFamily: F.fuerte }}>{fecha(x.f, p.idioma, x.f.slice(0, 4) !== hoy.slice(0, 4))}</T>
           <Pressable testID="dia-mas" accessibilityRole="button" accessibilityLabel={`${t.dia} +1`} disabled={x.f >= hoy} onPress={() => ponerDia(x, dia(x.f, 1))} style={[s.paso, x.f >= hoy && { opacity: 0.35 }]}><Icono de="mas" /></Pressable></View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Pressable testID="mes-menos" accessibilityRole="button" onPress={() => ponerDia(x, otroMes(x.f, -1))} style={s.enlace}><T style={s.enlaceT}>{t.mesAntes}</T></Pressable>{otroMes(x.f, 1) <= hoy && <Pressable testID="mes-mas" accessibilityRole="button" onPress={() => ponerDia(x, otroMes(x.f, 1))} style={s.enlace}><T style={s.enlaceT}>{t.mesDespues}</T></Pressable>}</View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 16 }}><Pressable testID="semana-menos" accessibilityRole="button" onPress={() => ponerDia(x, dia(x.f, -7))} style={s.enlace}><T style={s.enlaceT}>{t.semanaAntes}</T></Pressable><Pressable testID="mes-menos" accessibilityRole="button" onPress={() => ponerDia(x, otroMes(x.f, -1))} style={s.enlace}><T style={s.enlaceT}>{t.mesAntes}</T></Pressable>{otroMes(x.f, 1) <= hoy && <Pressable testID="mes-mas" accessibilityRole="button" onPress={() => ponerDia(x, otroMes(x.f, 1))} style={s.enlace}><T style={s.enlaceT}>{t.mesDespues}</T></Pressable>}</View>
         <T testID="solo" style={s.gris}>{t.seGuarda}</T>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Boton testID="cerrar-nota" fuerte texto={t.cerrar} onPress={() => setAbierta(0)} /><Pressable testID="quitar" accessibilityRole="button" onPress={() => { cargas.borrar(x); setAbierta(0); }} style={s.enlace}><T style={s.enlaceT}>{t.quitar}</T></Pressable></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Boton testID="cerrar-nota" fuerte texto={t.cerrar} onPress={() => { if (vale(x, v.precio) && (nada(v.monto) || montoDe(v.monto))) setAbierta(0); }} /><Pressable testID="quitar" accessibilityRole="button" onPress={() => { cargas.borrar(x); setAbierta(0); }} style={s.enlace}><T style={s.enlaceT}>{t.quitar}</T></Pressable></View>
       </View>}
-    </View>)}{deshacer(-1)}<View style={[s.fila, { marginVertical: 18 }]}><Boton testID="otra-nota" fuerte texto={t.marcarUno} onPress={() => ir('revisar', -1)} /></View>{delMes.length > 0 && <Compartir testID="mandar-mes" texto={t.mandarMes} copiado={t.copiado} mensaje={() => [`${t.esteMes}: ${plata(m.total)}, ${t.gastado(m.n, String(m.gal))}`, ...delMes.map((x) => `${fecha(x.f, p.idioma)}, ${nombreGas(x, t)}, ${t.comb[x.comb]} ${q(x.precio)}, ${plata(pagado(x))}`)].join('\n')} />}</View><Tapa de={`nota${abierta}`} />
+    </View>)}{deshacer(-1)}<View style={[s.fila, { marginVertical: 18 }]}><Boton testID="otra-nota" fuerte texto={t.apuntar} onPress={() => ir('revisar', -1)} /></View>{delMes.length > 0 && <Compartir testID="mandar-mes" texto={t.mandarMes} copiado={t.copiado} mensaje={() => [`${t.esteMes}: ${plata(m.total)}, ${t.gastado(m.n, String(m.gal))}`, ...delMes.map((x) => `${fecha(x.f, p.idioma)}, ${nombreGas(x, t)}, ${t.comb[x.comb]} ${q(x.precio)}, ${plata(pagado(x))}`)].join('\n')} />}</View><Tapa de={`nota${abierta}`} />
   </View>;
 }
 const s = StyleSheet.create({

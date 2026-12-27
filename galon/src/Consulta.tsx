@@ -48,7 +48,7 @@ export function Consulta({ deNotas, d, p, t, cambiar, cargas, ir }: { deNotas: b
   // Un toque en la marca guarda el precio; el lugar y lo que echó se agregan después, si quiere
   const anotar = !nota ? <View testID="anotar" style={{ gap: 10 }}>
     <T accessibilityRole="header" style={s.titulo}>{t.enCual}</T>
-    <View style={s.marcas}>{[...MARCAS.filter((m) => !sabe(m)), ...conocidas, ...sueltas, OTRA].map((m) => <Pressable key={m} testID={`en-${m}`} accessibilityRole="button" accessibilityLabel={`${t.guardar}, ${m === OTRA ? t.otraMarca : m}`} onPress={() => { if (asentada.current) guardar(m); }} style={({ pressed }) => [s.marca, { maxWidth: '100%' }, pressed && { backgroundColor: C.ambar }]}><T numberOfLines={2}>{m === OTRA ? t.otraMarca : m}</T></Pressable>)}</View>
+    <View style={s.marcas}>{[...MARCAS.filter((m) => !sabe(m)), ...conocidas, ...sueltas, OTRA].map((m) => <Pressable key={m} testID={`en-${m}`} accessibilityRole="button" accessibilityLabel={`${t.guardar}, ${m === OTRA ? t.otraMarca : m}`} onPress={() => { if (asentada.current) guardar(m); }} style={({ pressed }) => [s.marca, { maxWidth: 230 }, pressed && { backgroundColor: C.ambar }]}><T numberOfLines={1}>{m === OTRA ? t.otraMarca : m}</T></Pressable>)}</View>
     <View style={[s.fila, { marginTop: 4 }]}>{otroPrecio}</View>
   </View> : <View testID="guardado" accessibilityLiveRegion="polite" style={{ gap: 12 }}>
     <View style={[s.fila, { alignItems: 'center' }]}><Icono de="listo" tam={24} color={C.bajo} /><T numberOfLines={echo ? undefined : 2} style={[s.titulo, { flex: 1, minWidth: 0 }]}>{t.guardado}: {nota.marca === OTRA ? nombreGas({ est: dicho }, t) : [nota.marca, dicho].filter(Boolean).join(', ')}{echo ? `, ${echo}` : ''}</T>
@@ -71,7 +71,7 @@ export function Consulta({ deNotas, d, p, t, cambiar, cargas, ir }: { deNotas: b
       {!listo && <T accessibilityRole="header" style={s.pregunta}>{t.marca}</T>}
       <View style={s.renglon}><Bomba bajo={chico} id="visor" texto={visto} lee={`Q${visto}`} /><View style={{ flex: 1 }}><T style={[s.rotulo, { flex: undefined }]}>{listo ? t.tuyo[p.servicio] : fr.estado === 'viejo' ? t.ultimoOficial(fecha(v.fecha, p.idioma)) : t.hasta(q(v.limite))}</T>
         {/* Un dedazo en la última cifra se arregla sin marcar todo otra vez */}
-        {listo && !nota && !mal && <Pressable testID="un-digito" accessibilityRole="button" onPress={() => { if (asentada.current) { setSupuesto(false); setN(n.slice(0, 3)); } }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={[s.enlace, { color: C.blanco }]}>{t.corregir}</T></Pressable>}</View></View>
+        {listo && !nota && !mal && <Pressable testID="un-digito" accessibilityRole="button" onPress={() => { if (asentada.current) { setSupuesto(false); setN(n.endsWith('00') ? n.slice(0, 2) : n.slice(0, 3)); } }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={[s.enlace, { color: C.blanco }]}>{t.corregir}</T></Pressable>}</View></View>
       {!listo && atajo > 0 && <Pressable testID="atajo" accessibilityRole="button" onPress={() => { setSupuesto(!previo); setN(String(Math.round(atajo * 100))); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={{ color: C.blanco, textDecorationLine: 'underline' }}>{previo ? t.repetir(q(atajo)) : t.sinPrecio(q(atajo))}</T></Pressable>}
     </View>
     {!listo ? <View style={s.teclado}>{TECLAS.map((f, i) => <View key={i} style={[s.filaT, i > 0 && { borderTopWidth: 1 }]}>{f.map((k, j) =>

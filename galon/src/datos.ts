@@ -12,7 +12,7 @@ export const URL_PRIVACIDAD = 'https://yonghokvlee.github.io/galon/tienda/privac
 export const FUENTE = 'https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-downstream/precios-combustible-nacionales/';
 const K_DATOS = 'galon:datos', K_PREFS = 'galon:prefs', K_CARGAS = 'galon:cargas';
 export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; auto: number; tanques: Record<number, number>; elegido: boolean; visto: boolean; rinde: number; avisos: boolean; area: string; dinero: string; km: string; entre: number; /** Qué cuenta se ve en Calcular: 0, para cuánto alcanza; 1, un viaje. */ cuenta: 0 | 1; propio: { x: string; de: string } | null };
-const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, auto: 12, tanques: {}, elegido: false, visto: false, rinde: 0, avisos: false, area: '', dinero: '100', km: '100', entre: 1, cuenta: 0, propio: null };
+const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, auto: 12, tanques: {}, elegido: false, visto: false, rinde: 0, avisos: false, area: '', dinero: '100', km: '', entre: 1, cuenta: 0, propio: null };
 export const TANQUE = { min: 1, max: 200 };
 /** Tamaños aproximados para empezar; se ajustan galón por galón en los ajustes. */
 export const AUTOS = [['moto', 3], ['carro', 12], ['pickup', 18], ['camion', 50]] as const;

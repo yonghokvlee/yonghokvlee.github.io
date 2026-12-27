@@ -5,7 +5,7 @@ import { Bomba, Boton, Compartir, Enlace, Flecha, Icono, Opciones, Renglon, T } 
 import { nombreGas, rindeDe, type Cargas, type Prefs } from './datos';
 import { useAtras } from './atras';
 import { dondeEstoy } from './donde';
-import { atiendenIgual, cabeceraCerca, contra, convienen, direccion, esDe, estaciones, fecha, frescura, km, mias, movida, nombreDe, noticia, plata, precioDe, q, rango, semana, vecinos, veredicto, type Aqui, type Comb, type Datos, type Estacion, type Rumbo, type Servicio } from './logica';
+import { atiendenIgual, cabeceraCerca, contra, convienen, direccion, esDe, estaciones, fecha, frescura, km, mias, movida, nombreDe, noticia, plata, porGal, precioDe, q, rango, semana, vecinos, veredicto, type Aqui, type Comb, type Datos, type Estacion, type Rumbo, type Servicio } from './logica';
 import { Mapa } from './Mapa';
 import { useCorrido } from './movimiento';
 import { C, F, M } from './tema';
@@ -143,7 +143,7 @@ const Rango = ({ r, t }: { r: { min: number; medio: number; max: number }; t: Te
 </View>; };
 /** Las que la persona fue anotando. Fuera de la capital el Ministerio no da nombres, y esta lista los reemplaza. */
 function Mias({ d, p, t, cargas, ir }: { d: Datos; p: Prefs; t: Textos; cargas: Cargas; ir: (x: Seccion, nota?: number) => void }) {
-  const l = mias(d, p.dep, cargas.lista, p.comb, p.servicio).slice(0, 6), nuevas = l.filter((x) => !x.vieja), vista = (x: { dif: number }) => (contra(x.dif) ? x.dif : 0), entre = nuevas.length > 1 ? (vista(nuevas.at(-1)!) - vista(nuevas[0])) * p.tanque : 0, mias0 = cargas.lista.some((x) => x.est !== undefined && esDe(d, p.dep, x)), mismoDia = l.length > 1 && l.every((x) => x.f === l[0].f);
+  const l = mias(d, p.dep, cargas.lista, p.comb, p.servicio).slice(0, 6), nuevas = l.filter((x) => !x.vieja), entre = nuevas.length > 1 ? porGal(nuevas.at(-1)!.dif - nuevas[0].dif, p.tanque) : 0, mias0 = cargas.lista.some((x) => x.est !== undefined && esDe(d, p.dep, x)), mismoDia = l.length > 1 && l.every((x) => x.f === l[0].f);
   return <View testID="mias" style={{ marginBottom: 20 }}>
     <T accessibilityRole="header" style={s.titulo}>{l.length ? t.mias : t.miasVacia}</T><T style={l.length ? s.gris : undefined}>{!l.length ? (mias0 ? t.miasOtras : t.miasVaciaSub) : mismoDia ? t.miasOrden : t.miasSub(p.tanque)}</T>{entre >= SE_NOTA && <T testID="mias-gana" style={{ fontFamily: F.fuerte, marginTop: 6 }}>{t.miasGana(nombreGas(l[0], t), q(entre), nombreGas(nuevas.at(-1)!, t))}</T>}
     {l.map((x, i) => { const n = x.dif * p.tanque, k = contra(x.dif); return <Pressable key={x.est} testID={`mia-${i}`} accessibilityRole="button" onPress={() => ir('cargas', x.id)} style={s.estacion}><View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{nombreGas(x, t)}</T><T style={[s.gris, !mismoDia && !x.vieja && { color: k < 0 ? C.bajo : k ? C.alto : C.gris }]}>{x.mun && x.mun !== p.mun ? `${nombreDe(d, { dep: p.dep, mun: x.mun }, t.ciudad)}, ` : ''}{fecha(x.f, p.idioma)}{mismoDia || x.vieja ? '' : `, ${k < 0 ? t.enTanque(t.miaMenos(q(n))) : k ? t.enTanque(t.miaMas(q(n))) : t.miaIgual.toLowerCase()}`}</T></View><T style={s.precio}>{q(x.precio)}</T><Icono de="derecha" tam={20} color={C.gris} /></Pressable>; })}
