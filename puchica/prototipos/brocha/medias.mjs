@@ -1,0 +1,8 @@
+import {createRequire} from 'module';const {chromium}=createRequire('/home/user/')('playwright');
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const c=await b.newContext({viewport:{width:360,height:640}});let p=await c.newPage();const er=p=>p.on('pageerror',e=>console.log('ERR',String(e)));er(p);const U='file:///home/user/jugar3/index.html?l=es';
+await p.goto(U);await p.evaluate(()=>localStorage.setItem('brocha-g',JSON.stringify({cuento:1,nv:3,tot:900,sabe:['poste']})));await p.reload();await p.waitForTimeout(500);
+const Z=p=>p.evaluate(()=>[__z().est,__z().pausa,__z().nv?.n,__z().gente,__z().torre.length,__z().tam,!!__z().tiro,__G().tot]);
+const juega=(p,c)=>p.evaluate(c=>{const f=new Function('z','return '+c);let n=0;while(n++<9000&&!f(__z())){__dedo(__robot(.03));__paso1(1/60)}__dedo(false)},c);
+await p.evaluate(()=>__nivel(3));await juega(p,'z.gente>40');console.log('antes',await Z(p));await p.close({runBeforeUnload:true});await new Promise(r=>setTimeout(r,500));p=await c.newPage();er(p);await p.goto(U);await p.waitForTimeout(700);console.log('después',await Z(p));
+await p.mouse.click(180,640*.45+30);await p.waitForTimeout(700);console.log('sigue',await Z(p));await juega(p,'z.tiro&&z.tiro.f>.3');console.log('tirando',await Z(p));await p.reload();await p.waitForTimeout(600);console.log('tirón vuelve',await Z(p));await p.mouse.click(180,640*.45+30);await p.waitForTimeout(300);await juega(p,"z.est==='fin'");console.log('fin',await Z(p));await p.reload();await p.waitForTimeout(500);console.log('reabrir tras fin',await Z(p));
+await p.mouse.click(34,34);await p.waitForTimeout(700);const q=await p.evaluate(()=>1);await b.close();
