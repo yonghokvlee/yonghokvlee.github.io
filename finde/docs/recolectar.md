@@ -55,6 +55,14 @@
 - 쇼핑몰 안이지만 지붕이 있는지 출처가 말하지 않으면 `techo: null`과 `enMall: true`를 씁니다.
 - `alerta`는 정부가 낸 안전 안내입니다(끝나는 날, 글, 그 지역 도시, 기사). 지금은 에스쿠인틀라, 이사발, 사카파의 계엄이고 2027-01-21까지입니다. 연장되거나 풀리면 바로 고칩니다. 다른 지역 사람에게는 추천하지 않습니다.
 - `foto`는 그 장소이거나 바로 그 활동일 때만 씁니다. `piscina`는 볼풀, `tobogan`은 실내 미끄럼틀 사진이라 수영장에 쓰지 않습니다. 대신 `icono`의 `piscina`와 `animales` 그림이 있습니다.
+- 지방 쇼핑몰의 공식 행사 페이지: interplazaxela.com.gt/actividades/, metroplazajutiapa.com.gt/actividades/, plazaamericas.com.gt/actividades/, interplazaescuintla.com.gt/actividades/, metroplazamundomaya.com.gt/actividades/, metroplaza4caminos.com.gt/actividades/, metronorte.com.gt/actividades/. 이르트라 공원은 irtra.org.gt에서 봅니다.
+- 지방 장소의 시간과 요금은 livinginguatemala.com/activities/와 신문 기사에서 봅니다. 문화부 박물관 목록은 오래된 것이 있습니다(철도 박물관의 토요일). 신문이나 박물관 페이지와 다르면 겹치는 시간만 쓰고 `dudoso`로 둡니다.
+- 출처가 여는 요일을 말하지 않으면 지어내지 않고 `duda`에 적습니다. 요일에 따라 다르면 그 요일의 `cuando`에만 `duda: true`를 씁니다(라스 빅토리아스 공원).
+- 연말 안내에서 가져온 시간은 1월부터 `duda: true`로 둡니다(문도 페타파).
+- 어린이 요금이 몇 살부터인지 나오면 `ninoDesde`, 무료 나이는 `libreHasta`, 외국인 요금은 `extranjero`, 따로 내는 돈은 `aparte`에 적습니다. 설명 글에만 적으면 목록과 합계에 나오지 않습니다.
+- `gancho`는 42자까지입니다. 넘으면 그 행사가 통째로 빠집니다.
+- 그림(`icono`)에 `tren`이 있습니다.
+- 사진은 라이선스가 확인된 것만 씁니다. 위키미디어는 신원을 밝히지 않은 자동 다운로드를 거절합니다. 브라우저인 척하지 않습니다.
 
 ## 규칙
 
