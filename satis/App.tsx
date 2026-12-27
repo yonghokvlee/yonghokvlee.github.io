@@ -51,7 +51,7 @@ export default function App() {
   /** Las primeras preguntas de una prueba. Se escogen de una en una, según lo que va contestando. */
   const ubicar = (m: Materia) => { const c = [datos.curso, ...datos.espera].find((x) => x?.diag === m && x.ids.every(existe)); if (c) { retomar(c); return; } const semilla = Date.now() % 1e6, id = otraDeUbicar(datos.mem, m, [], Math.random); setDia(numDia(new Date())); if (id) poner({ ids: [id], propias: 0, diag: m }, semilla); };
   /** Seguir lo que quedó a medias; si no hay nada, un repaso. */
-  const repasar = () => { const hoy = numDia(new Date()), semilla = Date.now() % 1e6; setDia(hoy); poner({ ...repasos(datos.mem, datos.mats, hoy, conSemilla(semilla), datos.hechos), propias: 0 }, semilla); };
+  const repasar = () => { const hoy = numDia(new Date()), semilla = Date.now() % 1e6; const lo = repasos(datos.mem, datos.mats, hoy, conSemilla(semilla), datos.hechos); if (!lo.ids.length) return; setDia(hoy); poner({ ...lo, propias: 0 }, semilla); };
   const seguir = () => {
     const hoy = numDia(new Date()), c = datos.curso; setDia(hoy);
     if (c && (c.dia === hoy || aMedias(c)) && c.ids.every(existe) && c.fallas.every(existe) && (c.i < c.ids.length || c.fallas.length)) { retomar(c); return; }

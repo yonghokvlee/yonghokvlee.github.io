@@ -182,7 +182,7 @@ export const NOVENA: typeof SEXTA = [
     [2, '¿Dónde están los receptores del tacto?', 'En la piel', 'En los huesos', 'En la sangre', 'En la retina', 'Sienten presión, temperatura y dolor.'],
     [3, 'La miopía hace que se vea borroso de lejos porque la imagen se forma…', 'antes de la retina', 'detrás de la retina', 'en la pupila', 'en el nervio óptico', 'Los lentes la corren hasta la retina.']]],
   ['bio', 4, 10, [
-    [2, '¿Cómo se llama la formación de los gametos?', 'Gametogénesis', 'Fecundación', 'Mitosis', 'Implantación', 'Génesis es «origen»: el origen de los gametos.'],
+    [2, '¿Cómo se llama la formación de los gametos?', 'Gametogénesis', 'Fecundación', 'Mitosis', 'Implantación', 'Los gametos son el óvulo y el espermatozoide. Génesis es «origen».'],
     [2, 'De una célula que empieza la meiosis en el testículo salen…', 'cuatro espermatozoides', 'un espermatozoide', 'dos óvulos', 'ocho espermatozoides', 'Las cuatro células que deja la meiosis llegan a espermatozoides.'],
     [3, 'De una célula que completa la meiosis en la mujer sale…', 'un solo óvulo', 'cuatro óvulos', 'dos óvulos', 'ocho óvulos', 'Las otras células son muy pequeñas, los cuerpos polares, y no sirven de óvulo.'],
     [2, '¿Qué se desprende en la menstruación?', 'La capa interna del útero', 'El ovario', 'La trompa', 'El cuello del útero', 'Se llama endometrio. Se preparó para un embarazo que no llegó.'],

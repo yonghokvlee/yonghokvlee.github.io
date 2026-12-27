@@ -184,7 +184,7 @@ export const OCTAVA: typeof SEXTA = [
     [2, '¿Cuál de estas acciones devuelve carbono al aire?', 'Quemar leña', 'Sembrar árboles', 'Hacer fotosíntesis', 'Fijar nitrógeno', 'Al quemar, el carbono sale como CO₂.']]],
   ['bio', 8, 8, [
     [2, '¿De dónde viene casi toda la energía de un ecosistema?', 'Del sol', 'Del suelo', 'De los descomponedores', 'De los depredadores', 'Las plantas la atrapan y de ahí pasa a los demás.'],
-    [2, 'Los conejos de un campo guardan 5,000 kcal. ¿Cuántas llegan, más o menos, a los coyotes que se los comen?', '500', '5,000', '4,500', '50', 'Pasa cerca del 10 %.']]],
+    [2, 'Los conejos de un campo guardan 5,000 kcal. ¿Cuántas llegan, más o menos, a los coyotes que se los comen?', '500', '5,000', '4,500', '50', 'Pasa cerca del 10 %: 5,000 ÷ 10 = 500. Lo demás lo gastan los conejos en vivir o se va como calor.']]],
   ['bio', 8, 9, [
     [2, 'La lluvia ácida se debe sobre todo a la contaminación…', 'del aire', 'del suelo', 'de los ríos', 'del mar', 'Los gases del humo se mezclan con el agua de las nubes.'],
     [2, '¿Cuál acción contamina directamente el suelo?', 'Enterrar baterías usadas', 'Quemar gasolina', 'Encender un bombillo', 'Usar una bicicleta', 'Sueltan metales tóxicos en la tierra.']]],
@@ -336,7 +336,7 @@ export const OCTAVA: typeof SEXTA = [
     [2, '¿Cuáles son las soluciones de x² − 7x + 12 = 0?', '3 y 4', '−3 y −4', '2 y 6', '1 y 12', '(x − 3)(x − 4) = 0.'],
     [3, '¿Cuántas soluciones reales tiene x² + 3x − 1 = 0?', 'Dos', 'Una', 'Ninguna', 'Tres', '9 + 4 = 13, y 13 es positivo.']]],
   ['mat', 5, 3, [
-    [2, '¿Qué desigualdad es el intervalo (−∞, 7]?', 'x ≤ 7', 'x < 7', 'x ≥ 7', 'x > 7', 'El corchete incluye al 7.'],
+    [2, '¿Qué desigualdad es el intervalo (−∞, 7]?', 'x ≤ 7', 'x < 7', 'x ≥ 7', 'x > 7', 'Empieza en −∞, así que son los menores que 7. El corchete incluye al 7.'],
     [3, '¿Cuántos números enteros hay en el intervalo (1, 5]?', '4', '5', '3', '6', 'Son 2, 3, 4 y 5: el 1 no entra.']]],
   ['mat', 5, 4, [
     [2, 'Si F = m·a y a no es 0, entonces m es igual a…', 'F/a', 'a/F', 'F·a', 'F − a', 'La a multiplica, así que pasa a dividir.'],

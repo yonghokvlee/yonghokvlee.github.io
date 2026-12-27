@@ -4,7 +4,7 @@ const X: Record<string, [string, string]> = {
   'Has estudiado {n} días': ['{n} days of study', '공부한 날 {n}일'],
   'Lo dejaste en la pregunta {a} de {b}': ['You stopped at question {a} of {b}', '{b}문제 중 {a}번에서 멈췄어요'],
   'Volver a: {x}': ['Back to: {x}', '다시 보기: {x}'],
-  'Te costó: no te salieron {n} preguntas.': ['This one was hard: you missed {n} questions.', '어려웠던 주제예요. {n}문제를 놓쳤어요.'],
+  'Te costó. Vale la pena verlo otra vez.': ['This one was hard. It’s worth another look.', '어려웠던 주제예요. 한 번 더 보면 좋아요.'],
   'Para empezar {m}:': ['To start {m}:', '{m}, 여기부터:'],
   'No te salió la pregunta de {u}. Empezamos por ahí.': ['You missed the question on {u}. We’ll start there.', '‘{u}’ 문제를 놓쳤어요. 여기부터 시작할게요.'],
   'No te salió la pregunta de {u}. Empezamos por «{base}», que va antes: sin eso, lo demás cuesta más.': ['You missed the question on {u}. We’ll start with “{base}” because it comes first and the rest builds on it.', '‘{u}’ 문제를 놓쳤어요. 그 바탕이 되는 ‘{base}’부터 시작해요.'],
