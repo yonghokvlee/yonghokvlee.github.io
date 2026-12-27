@@ -49,7 +49,7 @@ export class Juego {
     this.gente(); this.ambiente(); this.cuadroCara(); this.vestir();
     this.anda = null; this.frente = null; this.freno = 0; this.perdio = 0; this.nivel = nivel; this.pausa = false; this.resto = 0; this.fin = 0; this.pasoGuia = 0; this.tGuia = 0;
     tocar(nivel.musica || (this.alternar++ % 2 ? 'arbol2' : 'arbol1'));
-    this.ui.hud(this); if (nivel.tipo !== 'mapa' && nivel.tipo !== 'secreto' && !mundo && id !== 'r1a1') corrida ? letrero(this.ui, corrida) : this.yo && (G.vistos.yo || 0) < 2 ? (G.vistos.yo = (G.vistos.yo || 0) + 1, this.ui.regla(nivel), this.ui.nota(L.x.contraVos, true)) : medio || this.ui.regla(nivel); if (medio) this.ui.nota(L.x.sigueAhi, true);
+    this.ui.hud(this); if (nivel.tipo !== 'mapa' && nivel.tipo !== 'secreto' && !mundo && id !== 'r1a1') corrida ? letrero(this.ui, corrida) : this.yo && (G.vistos.yo || 0) < 2 ? (G.vistos.yo = (G.vistos.yo || 0) + 1, this.ui.regla(nivel), this.ui.nota(L.x.contraVos, true)) : medio || this.ui.regla(nivel); if (medio) this.ui.nota(L.x.sigueAhi, true); else if (m.cor && nivel.tipo === 'arbol' && !mundo && !G.vistos.unCorazon) { G.vistos.unCorazon = 1; this.ui.nota(L.x.unCorazon, true); }
     if (m.fuga.length && !mundo) this.escena.ver = { o: m.fuga[0], t: 1.7 };
     if (m.jefe && !mundo) this.escena.ver = { o: m.jefe, t: 1.9 };
     this.escena.cam.z = nivel.tipo === 'arbol' && !mundo ? 0.72 : 1; this.escena.cam.vel = 1.8;
@@ -195,7 +195,7 @@ export class Juego {
       case 'aleteo': son('viaje_salto', { v: 0.6, tono: 7 }); e.estallido('hojita', v.x, v.y - 10, 6, 220, { color: 0xffffff, d: 0.4, dir: 1.57, abre: 1.6 }); e.jug.pose.ey = 1.2; e.jug.pose.ex = 0.86; break;
       case 'doble': son('salto', { v: 0.7, tono: 5 }); e.estallido('estrella', v.x, v.y - 10, 7, 200, { color: 0xffe14d, d: 0.4 }); break;
       case 'aterriza': { const k = Math.min(1, v.vy / 1100); if (k > 0.2) { son('pasto', { v: 0.25 + k * 0.5 }); e.estallido('humo', v.x, v.y, 4 + k * 8, 160 * k + 40, { color: 0xf6e7c8, d: 0.4, e0: 0.5, e1: 1.1, a: 0.7, dir: -1.57, abre: 3.6 }); e.jug.pose.ey = 1 - k * 0.42; e.jug.pose.ex = 1 + k * 0.36; if (v.s.tipo === 'rama') { son('rama', { v: 0.35 }); e.estallido('hojita', v.x, v.y + 10, 5, 160, { color: 0x7ccb4a, g: 500, d: 0.9 }); } } break; }
-      case 'agarre': son('agarre', { v: 0.7 }); son('rama', { v: 0.3, varia: 0.12 }); e.estallido('hojita', v.c.x, v.c.y - 30, 6, 190, { color: 0x7ccb4a, g: 420, d: 0.9, roce: 1 }); e.reaccion = null; break;
+      case 'agarre': if (v.brote && m.nivel.tipo === 'arbol' && !G.vistos.brote) { G.vistos.brote = 1; this.ui.nota(L.x.tallito, true); } son('agarre', { v: 0.7 }); son('rama', { v: 0.3, varia: 0.12 }); e.estallido('hojita', v.c.x, v.c.y - 30, 6, 190, { color: 0x7ccb4a, g: 420, d: 0.9, roce: 1 }); e.reaccion = null; break;
       case 'vuelo': {
         const a = Math.atan2(j.vy, j.vx); son('pluc' + (1 + Math.floor(Math.random() * 3)), { v: v.brote ? 0.45 : 0.95 });
         e.estallido('raya', j.x, j.y - 80, 6, 420, { dir: a + Math.PI, abre: 0.9, color: 0xffffff, d: 0.25, e0: 1.1, e1: 0.3 }); e.vGiro = v.rayo ? 0 : j.mira * 11; e.giro = 0; e.jug.pose.ey = 1.3; e.jug.pose.ex = 0.78; if (!v.brote) this.congela = 0.035;
@@ -216,7 +216,7 @@ export class Juego {
       case 'plaf': son('puaj', { v: 0.7, tono: -2 }); this.mostrarCara('puaj', 0x9a7350, 0.9); e.letrero(L.x.plaf, v.x, v.y - 50, { tam: 40, color: 0xd8b48a, d: 0.9 }); e.estallido('gota', v.x, v.y, 18, 380, { color: 0x8a5a34, g: 1100, d: 0.7, e0: 1.2 }); break;
       case 'sombraSale': son('viaje_salto', { v: 0.6, tono: -8 }); e.estallido('humo', v.x, v.y - 40, 12, 180, { color: 0x4a2470, d: 0.7, e0: 0.8, e1: 1.6, a: 0.8 }); break;
       case 'sombraAlcanza': e.letrero(L.x.sombraYa, v.x, v.y - 140, { tam: 40, color: 0xd9b0ff, d: 1 }); e.estallido('humo', v.x, v.y - 40, 16, 300, { color: 0x4a2470, d: 0.7, e0: 1, e1: 1.8, a: 0.9 }); break;
-      case 'remate': if ((G.vistos.remate = (G.vistos.remate || 0) + 1) <= 4) this.ui.nota(L.x.remate(v.n)); break;
+      case 'remate': if ((G.vistos.remate = (G.vistos.remate || 0) + 1) <= 4) this.ui.nota(() => L.x.remate(Math.max(1, m.total - m.frutas))); break;
       case 'jugoLleno': son('hoja', { v: 0.9, tono: 5 }); break;
       case 'frenesi': son('secreto', { v: 0.8, tono: 4 }); son(`voz_${animal}_yupi`, { v: 1, espera: 0.1 }); if (!m.nivel.ritmo) acelerar(1.16); e.cam.tz = 0.84; e.cam.vel = 5; e.cam.golpe = 1; this.congela = 0.12; this.camaraLenta(0.3, 0.35); e.reaccionar('fiesta', 9); this.ui.grito(L.x.frenesis[(v.z || 1) - 1]); e.estallido('estrella', v.x, v.y, 34, 760, { color: 0xffe14d, d: 0.9, e0: 1.5, roce: 1.6 }); break;
       case 'frenesiFin': acelerar(1); if (!this.fin) e.cam.tz = 1; e.reaccion = null; if (v.n > 2 && !m.terminado && !['viene', 'esta'].includes(m.pin?.est) && !e.textos.some((o) => o.d - o.vida > 0.3 && o.tam > 40)) { son('pedido_si', { v: 0.8 }); this.ui.cEl.style.opacity = 0; this.ui.hudEl.querySelector('.grito')?.remove(); e.letrero(L.x.deUnJalon(v.n), j.x, j.y - 210, { tam: 34, color: 0xffe14d, d: 1 }); } break;
@@ -236,7 +236,7 @@ export class Juego {
       case 'comboFin': if (!G.vistos.racha) { G.vistos.racha = 1; this.ui.nota(L.x.rachaBaja); } if (v.combo > 4) son(`voz_${animal}_yupi`, { v: 0.6 }); break;
       case 'comboRoto': if (m.nivel.torre && m.sueltas.length > 1) e.letrero(L.x.torreCae, m.j.x, m.j.y - 150, { tam: 44, color: 0xff8a6a, d: 1.1 }); else if (m.sueltas.length) e.letrero('−1', m.j.x, m.j.y - 130, { tam: 46, color: 0xff8a6a, d: 1.1 }); son('frutas_ruedan', { v: 0.7 }); break;
       case 'casi': son('viaje_salto', { v: 0.5, tono: 4 }); e.letrero(`${L.x.casi} +150`, v.x, v.y - 40, { tam: 26, color: 0xb8ffb0, d: 0.8 }); if (!G.vistos.casi) { G.vistos.casi = 1; this.ui.nota(L.x.verduraNo); } break;
-      case 'propina': son('hoja', { v: 0.7 }); this.ui.cartel(L.x.ganado, L.x.propinaQue, 2.6); this.ui.cuenta(); break;
+      case 'propina': son('hoja', { v: 0.7 }); this.ui.cartel(L.x.ganado, L.x.propinaQue, 4.6); this.ui.cuenta(); break;
       case 'pedidoSi': son('pedido_si', { v: 0.8 }); this.ui.pedido(m, 1); break;
       case 'cansada': if (!v.era && !v.c.dorada && !m.ultima && !m.terminado && m.nivel.tipo === 'arbol' && !G.vistos.cansada) { G.vistos.cansada = 1; this.ui.nota(L.x.seLaComio, true); } break;
       case 'cocoNada': if ((G.vistos.nada || 0) < 3) { G.vistos.nada = (G.vistos.nada || 0) + 1; this.ui.nota(L.x.cocoNada); } break;
@@ -292,6 +292,7 @@ export class Juego {
   comer(v) {
     const e = this.escena, m = this.m, j = m.j, f = v.fruta, col = JUGO[f];
     son('mordida', { v: 0.55, espera: 0.09 }); nota(v.combo - 1, 0.75);
+    if (v.c.rebrote) { if (v.c.comida1 && (G.vistos.rebrote || 0) < 2) { G.vistos.rebrote = (G.vistos.rebrote || 0) + 1; this.ui.nota(L.x.yaLaTenias, true); } v.c.comida1 = true; }
     e.estallido('gota', v.x, v.y, 12, 380, { color: col, g: 1100, d: 0.6, e0: 1.1 });
     if (v.pts && !(m.terminado && m.nivel.pedido) && (!(m.frenesi > 0) || v.dorada)) e.letrero(v.justo && !v.c.dorada ? `${L.zas} ×2 +${v.pts}` : `+${v.pts}`, v.x + 40, v.y - 10, { tam: 24 + Math.min(v.combo, 10) * 2, color: v.justo ? 0xffe14d : 0xffffff });
     if (v.c.dorada) { son('hoja', { v: 0.8 }); e.estallido('estrella', v.x, v.y, 24, 480, { color: 0xffe14d, d: 0.9, roce: 1.4 }); if (m.nivel.tipo === 'mapa') { G.doradas[m.nivel.id + v.c.i] = 1; guardar(); } this.ui.dorada(m.doradas, v); if (m.nivel.tipo === 'mapa' && m.colg.every((c) => !c.dorada || c.tomado)) setTimeout(() => this.escena === e && this.vig.dar(5), 900); }
