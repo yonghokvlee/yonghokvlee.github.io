@@ -8,8 +8,8 @@ export default [
     suelo: [[0, 0], [330, 0], [520, 34], [760, 34], [1100, 0]],
     // Las seis primeras cuelgan en fila: quien se suelta a tiempo, sin apuntar, llega de una a otra.
     frutas: [[B, 370, 232], [B, 392, 410], [B, 350, 588], [B, 398, 766], [B, 345, 944], [B, 370, 1118],
-      // Descanso en la rama y, desde aquí, a apuntar: primero un poco, luego de lado a lado.
-      [B, 700, 1640], [B, 560, 1780], [C, 430, 1900], [B, 640, 2130]],
+      // Desde aquí, a apuntar: primero un pelito a la derecha, luego en diagonal cruzando el tronco.
+      [B, 445, 1300], [B, 565, 1475], [B, 700, 1640], [C, 430, 1900]],
     ramas: [[190, 640, 560, 646, { arco: 0 }], [300, 1235, 820, 1243], [600, 1395, 960, 1400], [150, 1660, 400, 1666]],
     doradas: [[880, 1640, B], [250, 1905, B], [860, 2120, B]],
     verduras: [['pepino', 760, 1470, { torpe: 1 }]].map(([v, x, h, o]) => [v, x + 150, h + 60, o]).concat([['pepino', 180, 1130, { torpe: 1 }]]),

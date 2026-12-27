@@ -122,7 +122,7 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 
 /* Tercera vuelta: nada tapa la fruta */
 .cartel { top: auto; bottom: calc(var(--sb) + 2.5vh); }
-.placa { transition: opacity .2s; } .placa.tenue { background: rgba(58, 28, 18, .2); } .placa.tenue > :not(.cors) { opacity: .4; }
+.placa { transition: opacity .2s; } .placa.tenue { background: rgba(58, 28, 18, .2); } .placa.tenue > :not(.cors) { opacity: .92; }
 .pts small { font-size: .62em; opacity: .8; margin-left: 3px; color: var(--crema); -webkit-text-stroke: 0; }
 .placa:not(.zona) { min-width: 0; width: max-content; max-width: calc(100vw - 92px); } .arriba .bots { flex: none; } .cuenta small { flex: none; }
 .islas { overflow-y: auto; max-height: calc(100vh - 190px); } .fila .b { white-space: nowrap; }
@@ -225,3 +225,6 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .idiomas button { white-space: nowrap; } @media (max-width: 350px) { .idiomas { gap: 6px; } .idiomas button { padding-left: 10px; padding-right: 10px; } }
 .flecha.toca { pointer-events: auto; } .gorros button.no img { filter: brightness(0) opacity(.22); width: 76%; } .islas button.no { opacity: .6; } .islas button.no em { filter: brightness(.25) saturate(.4); }
 .islas { max-height: calc(100vh - 262px); }
+.guia.baja { top: auto; bottom: calc(var(--sb) + 4vh); } .hoyr.no { animation: no .35s; }
+#telon::after { content: ''; position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; border: 7px solid rgba(255, 244, 220, .25); border-top-color: var(--mango, #ff9a2e); opacity: 0; } #telon.lento::after { opacity: 1; animation: gira .8s linear infinite; } @keyframes gira { to { transform: rotate(1turn); } }
+.guia.baja ~ .mano { translate: 0 -11vh; }

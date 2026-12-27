@@ -210,9 +210,9 @@ export class Juego {
       case 'quiebra': son('coco_rompe', { v: 0.7, tono: 4 }); son('caer', { v: 0.3 }); break;
       case 'cruje': son('rama', { v: 0.9, tono: 3 }); break;
       case 'recoge': son('agarre', { tono: 7, v: 0.6 }); e.estallido('estrella', v.x, v.y - 20, 4, 160, { color: 0xffffff, d: 0.35, e0: 0.7 }); this.ui.salta(); break;
-      case 'comboFin': if (v.combo > 4) son(`voz_${animal}_yupi`, { v: 0.6 }); break;
+      case 'comboFin': if (!G.vistos.racha) { G.vistos.racha = 1; this.ui.nota(L.x.rachaBaja); } if (v.combo > 4) son(`voz_${animal}_yupi`, { v: 0.6 }); break;
       case 'comboRoto': if (m.nivel.torre && m.sueltas.length > 1) e.letrero(L.x.torreCae, m.j.x, m.j.y - 150, { tam: 44, color: 0xff8a6a, d: 1.1 }); else if (m.sueltas.length) e.letrero('−1', m.j.x, m.j.y - 130, { tam: 46, color: 0xff8a6a, d: 1.1 }); son('frutas_ruedan', { v: 0.7 }); break;
-      case 'casi': son('viaje_salto', { v: 0.5, tono: 4 }); e.letrero(L.x.casi, v.x, v.y - 40, { tam: 26, color: 0xb8ffb0, d: 0.7 }); break;
+      case 'casi': son('viaje_salto', { v: 0.5, tono: 4 }); e.letrero(`${L.x.casi} +150`, v.x, v.y - 40, { tam: 26, color: 0xb8ffb0, d: 0.8 }); if (!G.vistos.casi) { G.vistos.casi = 1; this.ui.nota(L.x.verduraNo); } break;
       case 'propina': son('hoja', { v: 0.7 }); this.ui.cartel(L.x.propina, '', 1.6); this.ui.cuenta(); break;
       case 'pedidoSi': son('pedido_si', { v: 0.8 }); this.ui.pedido(m, 1); break;
       case 'pedidoNo': son('pedido_no', { v: 0.6 }); this.ui.pedido(m, -1); break;
