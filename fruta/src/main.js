@@ -44,10 +44,14 @@ ui.alJugar = () => {
   ui.telon(async () => { let ido = false; const sigue = () => { if (ido) return; ido = true; ui.telon(elegir); }; const e = await Intro.abrir(app, sigue); cambiar(e); ui.poner('<button style="position:absolute;inset:0;width:100%" aria-label="Seguir"></button>').addEventListener('click', () => { if (e.t > 0.6) sigue(); }); });
 };
 // Botón de atrás del teléfono: cierra lo que esté abierto o pone pausa; desde la portada, sale.
-if (Capacitor.isNativePlatform()) Aparato.addListener('backButton', () => {
-  if (ui.hablo) return; if (juego.escena && !juego.pausa) return ui.pausa();
-  const v = ui.capa.querySelector('#v'); if (juego.escena && v) return v.click(); if (juego.escena) return; Aparato.exitApp();
-});
+const atras = () => {
+  if (ui.hablo || ui.enTelon) return; if (juego.escena && !juego.pausa) return ui.pausa();
+  if (juego.escena) { const v = ui.capa.querySelector('#v') || ui.capa.querySelector('#n') || ui.capa.querySelector('#m'); return v ? v.click() : ui.capa.querySelector('.escoge') ? ui.telon(() => juego.abrir(`r${G.mapa || 1}m`)) : undefined; }
+  if (ui.capa.querySelector('.portada #mudo')) return Capacitor.isNativePlatform() && Aparato.exitApp();
+  const b = ui.capa.querySelector('#m, #ok, #j, button'); if (b) b.click(); // mesa, final o elegir animal: sigue por su botón
+};
+if (Capacitor.isNativePlatform()) Aparato.addListener('backButton', atras);
+else addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat) atras(); });
 cambiar(await Portada.abrir(app, G.animal || 'coati')); ui.portada(); tocar('portada');
 if (import.meta.env.DEV || location.hash === '#prueba') Object.assign(window, { app, juego, ui, G, control });
 document.body.dataset.listo = '1';

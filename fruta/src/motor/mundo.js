@@ -632,7 +632,7 @@ function moverColgantes(m, dt) {
   for (const c of m.colg) {
     if (Math.abs(c.y - hy) > 460) { if (c.sudor) c.sudor = 0; if (c.cerca === 1) c.cerca = 0; continue; }
     if (c.descanso > 0 || c.fuera > 0) continue;
-    const d = Math.hypot(c.x + c.dx - hx, (c.y + c.dy - hy) * (c.y > hy ? 0.8 : 1));
+    const d = Math.hypot(c.x + c.dx - hx, (c.y + c.dy - hy) * (c.y > hy ? 0.8 : 1)) - (c.dorada ? 20 : 0); // el sol dorado se agarra de los rayos
     if (c.clase === 'verdura') {
       if (d < 260 && !c.sudor) { c.sudor = 1; ev(m, 'sudor', { c }); } else if (d > 340) c.sudor = 0;
       if (d < (m.frenesi > 0 ? 58 : 30) && j.invul <= 0) { morderVerdura(m, c); return; }

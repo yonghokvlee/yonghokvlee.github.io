@@ -17,6 +17,7 @@ const POSTAL = import.meta.glob('../arte/postales/*.webp', { eager: true, query:
 export const img = (r) => IMG[`../arte/${r}.webp`];
 const $ = (s, p = document) => p.querySelector(s);
 const svg = (d, w = 2.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const SONIDO = svg('<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9.500q2 2.500 0 5M18.500 7q4 5 0 10"/>'), MUDO = svg('<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>');
 const PAUSA = svg('<path d="M7 5v14M17 5v14"/>', 5), LIBRO = svg('<path d="M4 5.500C7 4 10 4.500 12 6.500c2-2 5-2.500 8-1V19c-3-1.200-6-1-8 1-2-2-5-2.200-8-1zM12 6.500V20"/>'),
   MAPA = svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>'), CALEN = svg('<path d="M4 7h16v13H4zM4 11h16M8 4v4M16 4v4"/><path d="M9 15.500l2 2 4-3.500"/>'), GORRO = svg('<path d="M3 17c4 2.500 14 2.500 18 0M6 16c0-7 2-10 6-10s6 3 6 10"/>'), CANDADO = svg('<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3"/>');
 // El vaso de jugo: se llena con cada fruta; lleno, viene el frenesí.
@@ -43,9 +44,10 @@ export class UI {
 
   cabeza(a) { return cabezas[a] || ''; }
   portada() {
-    this.hudEl.innerHTML = '';
+    this.hudEl.innerHTML = ''; const o = G.op, suena = () => o.musica || o.efectos;
     this.poner(`<div class="portada"><div style="display:flex;flex-direction:column;align-items:center"><h1 class="logo" aria-label="${NOMBRE}"><span>P</span><span>l</span><span>u</span><span>c</span><img src="${img('frutas/coco')}" alt=""><span>c</span><img src="${img('frutas/limon')}" alt=""></h1><p class="lema">${L.lema}</p></div>
-      <div class="pie"><button class="b" id="j">${G.animal ? L.seguir : L.jugar}</button><div class="idiomas">${Object.entries(IDIOMAS).map(([k, v]) => `<button data-i="${k}" aria-pressed="${k === cod}">${v.idioma}</button>`).join('')}</div></div></div>`);
+      <div class="pie"><button class="b" id="j">${G.animal ? L.seguir : L.jugar}</button><div class="idiomas">${Object.entries(IDIOMAS).map(([k, v]) => `<button data-i="${k}" aria-pressed="${k === cod}">${v.idioma}</button>`).join('')}<button id="mudo" aria-pressed="${!suena()}" aria-label="${L.x.sonido}">${suena() ? SONIDO : MUDO}</button></div></div></div>`);
+    this.al('#mudo', (b) => { const v = suena() ? 0 : 1; volumen.musica = o.musica = v; volumen.efectos = o.efectos = v; ajustar(); guardar(); b.innerHTML = v ? SONIDO : MUDO; b.setAttribute('aria-pressed', !v); });
     this.al('#j', () => this.alJugar()); this.al('[data-i]', (b) => { ponerIdioma(b.dataset.i); G.idioma = b.dataset.i; guardar(); this.portada(); });
   }
   elegir(actual, cambia, listo) {
@@ -164,15 +166,15 @@ export class UI {
     else if (!n.viaje && n.objetivo !== 'cima' && n.objetivo !== 'jefe') { const falta = m.colg.filter((c) => c.clase === 'fruta' && !c.extra && !c.tomado); if (falta.length && (falta.length <= 3 || m.t - m.ultimaFruta > (n.id === 'r1a1' ? 4 : 10))) cerca(falta, (c) => ({ x: c.x, y: c.y, i: c.fruta })); }
     let oc = true;
     if (meta && !jg.fin) { const [x, y] = jg.escena.aPantalla(meta.x, meta.y), w = innerWidth, h = innerHeight, M = 38, arriba = this.hudEl.firstElementChild.getBoundingClientRect().bottom + 40; oc = x > 10 && x < w - 10 && y > 60 && y < h - 20;
-      if (!oc && (this.tFl = (this.tFl || 0) + 1 / 60) > 1.2) { const cx = Math.max(M, Math.min(w - M, x)), cy = n.tipo === 'mapa' ? h - 74 : Math.max(arriba, Math.min(h - 60, y)); if (!this.fEl?.isConnected) { this.hudEl.insertAdjacentHTML('beforeend', '<div class="flecha"><img alt=""></div>'); this.fEl = this.hudEl.lastElementChild; } const f = this.fEl; f.style.display = ''; f.style.transform = `translate(${cx}px,${cy}px)`; f.style.setProperty('--a', Math.atan2(y - cy, x - cx) + 'rad'); const s = img(meta.i === 'canasta' ? 'arbol/canasta' : 'frutas/' + meta.i); if (f.firstElementChild.getAttribute('src') !== s) f.firstElementChild.src = s; return; } }
+      if (!oc && (this.tFl = (this.tFl || 0) + 1 / 60) > (n.tipo === 'mapa' ? 0.1 : 1.2)) { const cx = Math.max(M, Math.min(w - M, x)), cy = n.tipo === 'mapa' ? h - 74 : Math.max(arriba, Math.min(h - 60, y)); if (!this.fEl?.isConnected) { this.hudEl.insertAdjacentHTML('beforeend', '<div class="flecha"><img alt=""></div>'); this.fEl = this.hudEl.lastElementChild; } const f = this.fEl; f.style.display = ''; f.style.transform = `translate(${cx}px,${cy}px)`; f.style.setProperty('--a', Math.atan2(y - cy, x - cx) + 'rad'); const s = img(meta.i === 'canasta' ? 'arbol/canasta' : 'frutas/' + meta.i); if (f.firstElementChild.getAttribute('src') !== s) f.firstElementChild.src = s; return; } }
     if (oc) this.tFl = 0; if (this.fEl) this.fEl.style.display = 'none';
   }
 
   // ---- mapa ----
   puertas(jg) {
     const m = jg.m, j = m.j, n = m.nivel; if (this.hablo) return; let q = null;
-    if (j.estado === 'suelo') { for (const p of n.puertas) if (Math.abs(p.x - j.x) < 78 && Math.abs(p.y - j.y) < 90) q = { id: p.destino, x: p.x, y: p.y - 215, puerta: 1 }; if (!q) for (const g of n.gente) if (g.habla && Math.abs(g.x - j.x) < 110) q = { id: g.quien, x: g.x, y: g.y - 150 }; }
-    if (!q && j.estado === 'suelo') { const c = n.cosas?.find((k) => k.cosa === 'canasta'); if (c && Math.abs(c.x - j.x) < 60) q = { id: 'mesa', x: c.x, y: c.y - 110, mesa: 1 }; }
+    if (j.estado === 'suelo') { for (const p of n.puertas) if (Math.abs(p.x - j.x) < (this.globo === p.destino ? 125 : 82) && Math.abs(p.y - j.y) < 90 && !(q && Math.abs(q.x - j.x) < Math.abs(p.x - j.x))) q = { id: p.destino, x: p.x, y: p.y - 215, puerta: 1 }; if (!q) for (const g of n.gente) if (g.habla && Math.abs(g.x - j.x) < (this.globo === g.quien ? 150 : 110)) q = { id: g.quien, x: g.x, y: g.y - 150 }; }
+    if (!q && j.estado === 'suelo') { const c = n.cosas?.find((k) => k.cosa === 'canasta'); if (c && Math.abs(c.x - j.x) < (this.globo === 'mesa' ? 95 : 60)) q = { id: 'mesa', x: c.x, y: c.y - 110, mesa: 1 }; }
     if (q?.id !== this.globo) { this.globo = q?.id; this.gEl?.remove(); this.gEl = null; if (q) { const ab = !q.puerta || abierta(q.id); let t; if (q.mesa) t = L.x.mesaVer; else if (!q.puerta) t = L.hablar; else if (ab && q.id === 'sinfin') t = SF.etiqueta(); else if (ab) t = `<small>${nombreNivel(q.id)}</small>${q.id[2] === 'v' ? L.x.zarpa : q.id[2] === 'c' ? L.x.reta : L.entrar}`; else { const [k, c] = falta(q.id); t = `<small>${nombreNivel(q.id)}</small>${CANDADO}${k === 'jefe' ? L.x.faltaJefe : L.x.faltan(c)}`; }
       this.hudEl.insertAdjacentHTML('beforeend', `<button class="b globo ${ab ? (q.puerta ? 'verde' : '') : 'papel'}">${t}</button>`); this.gEl = this.hudEl.lastElementChild; if (q.puerta && conLadoB(q.id)) { const b = ladoB(q.id), hs = (G.niveles[b]?.hojas || []).filter(Boolean).length, d = document.createElement('span'); d.className = 'lado'; d.setAttribute('role', 'button'); d.innerHTML = `${L.x.ladoB} <img src="${img('arbol/hoja_premio')}" alt="">${hs}/3`; this.gEl.append(d); d.addEventListener('click', (e) => { e.stopPropagation(); son('boton', { v: 0.6 }); guardar(); this.telon(() => jg.abrir(b)); }); }
       if (ab) this.gEl.addEventListener('click', () => { son('boton', { v: 0.6 }); if (q.id === 'sinfin') SF.puerta(this); else if (q.puerta) { guardar(); this.telon(() => jg.abrir(q.id)); } else if (q.mesa) { guardar(); const z = n.region, s = siguiente(`r${z}a0`); this.telon(() => this.verMesa({ z, sigue: platoDe(s) ? s : null, va: null }, () => jg.abrir(`r${z}m`))); } else this.charla(jg, q.id); }); } }
@@ -209,7 +211,7 @@ export class UI {
       <div class="enlaces"><button id="c">${L.creditos}</button>${mapa ? `<button id="b" class="peligro">${L.borrar}</button>` : ''}</div>`, '');
     this.al('#v', () => this.vuelve()); this.al('#r', () => { if (jg.corrida) return SF.entrar(this, true); jg.pila = []; this.telon(() => jg.abrir(jg.m.nivel.id)); }); this.al('#m', () => { jg.pila = []; if (jg.corrida) SF.dejar(jg.corrida, jg.m); this.telon(() => jg.abrir(`r${jg.corrida ? G.mapa || 1 : jg.m.nivel.region}m`)); }); this.al('#a', () => this.telon(() => this.alElegir())); this.al('#g', () => this.gorros());
     this.al('[data-k]', (b) => { const k = b.dataset.k; o[k] = o[k] ? 0 : 1; b.setAttribute('aria-pressed', !!o[k]); if (k === 'vibra') navigator.vibrate?.(o.vibra ? 40 : 0); else if (k !== 'guia') { volumen[k] = o[k]; ajustar(); } else jg.escena.op.guiaLarga = !!o[k]; guardar(); });
-    this.al('[data-i]', (b) => { ponerIdioma(b.dataset.i); G.idioma = cod; guardar(); this.pausa(); });
+    this.al('[data-i]', (b) => { ponerIdioma(b.dataset.i); G.idioma = cod; guardar(); if (mapa) this.hud(jg); this.pausa(); });
     this.al('#c', () => this.creditos()); this.al('#b', () => { this.hoja(L.seguro, `<div class="fila"><button class="b papel" id="s">${L.si}</button><button class="b" id="n">${L.no}</button></div>`, ''); this.al('#n', () => this.pausa()); this.al('#s', () => { borrar(); location.reload(); }); });
   }
   creditos(largo) { this.hoja(largo ? L.licencias : L.creditos, `<div class="cred"></div>${largo ? '' : `<div class="enlaces"><button id="l">${L.licencias}</button><button id="pr">${L.privacidad}</button></div>`}`); $('.cred').textContent = largo ? LICENCIAS : CREDITOS; this.al('#v', () => (largo ? this.creditos() : this.pausa())); this.al('#l', () => this.creditos(1)); this.al('#pr', () => this.privacidad()); }
@@ -219,7 +221,7 @@ export class UI {
     this.al('#v', () => this.vuelve()); this.al('[data-g]', (b) => { G.sombrero = b.dataset.g || null; guardar(); this.juego.vestir(); son('sombrero', { v: 0.7 }); this.gorros(); }); this.al('[data-e]', (b) => { G.estela = +b.dataset.e; guardar(); this.juego.vestir(); this.gorros(); });
   }
   libreta(z = this.juego.m.nivel.region) {
-    const zs = zonas(); this.hoja(L.libreta, `${zs.length > 1 ? `<div class="pest">${zs.map((k) => `<button data-z="${k}" aria-pressed="${k === z}">${k}</button>`).join('')}</div>` : ''}<h3 class="sub">${L.regiones[z]}</h3><p class="hoyr">${L.x.rumorQue}</p><div class="rumores">${L.secretos[z].map((s, i) => { const si = G.secretos[`${z}_${i}`]; return `<div class="rumor ${si ? 'si' : ''}"><b>${si ? s[0] : '???'}</b>${si || G.hoy.pistas?.[`${z}_${i}`] ? s[1] : s[2]}</div>`; }).join('')}</div>`);
+    const zs = zonas(), nada = !Object.keys(G.secretos).length; this.hoja(L.libreta, `${zs.length > 1 ? `<div class="pest">${zs.map((k) => `<button data-z="${k}" aria-pressed="${k === z}">${k}</button>`).join('')}</div>` : ''}<h3 class="sub">${L.regiones[z]}</h3><p class="hoyr">${L.x.rumorQue}</p><div class="rumores">${L.secretos[z].map((s, i) => { const si = G.secretos[`${z}_${i}`]; const ej = nada && !i; return `<div class="rumor ${si ? 'si' : ''}"><b>${si ? s[0] : ej ? L.x.rumorYa : '???'}</b>${si || ej || G.hoy.pistas?.[`${z}_${i}`] ? s[1] : s[2]}</div>`; }).join('')}</div>`);
     this.al('#v', () => this.vuelve()); this.al('[data-z]', (b) => this.libreta(+b.dataset.z));
   }
   // El árbol de hoy: un calendario del mes que solo suma. Faltar no quita nada.
