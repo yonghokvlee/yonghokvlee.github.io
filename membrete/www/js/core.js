@@ -24,6 +24,8 @@ export const casilla = c => crudo(c).replace(/^\d+/, n => miles(n, ','));
 // "1,500.50", "1.500,50", "Q 1500", "1.500" → centavos. null si no se entiende.
 export function leeMonto(x, tope = 1e12) {
   if (/[-−–]\s*(?:Q|L|C?\$|S\/|[₡₩])?\s*\d/i.test(String(x ?? ''))) return null; // un menos no se ignora: no es lo que la persona quiso
+  const suma = String(x ?? '').split('+'); if (suma.length > 1) { const v = suma.map(y => leeMonto(y, tope)), n = v.reduce((a, b) => a + b, 0); return v.every(y => y != null) && n <= tope ? n : null; } // 85+340
+  if (/\d\s*[^\d.,\s'’][^\d]*\d|\d\s+(?:\d{1,2}(?!\d)|\d{4})/.test(String(x ?? ''))) return null; // dos números sueltos no se pegan en uno
   let s = String(x ?? '').replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
   const u = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
   const dos = u > 0 && s.includes(s[u] === '.' ? ',' : '.') && s.indexOf(s[u]) === u; // con los dos signos, el último es el decimal: 1,250.505
@@ -40,7 +42,8 @@ export const porMedida = s => !!medida(s);
 export function leeCant(x) {
   const me = medida(x); if (me) { const v = me.map(y => leeCant(y)); return v.every(Boolean) ? Math.round(v.reduce((a, b) => a * b) * 1000) / 1000 || null : null; }
   let s = String(x ?? '').replace(/[½¼¾⅓⅔⅛]/g, c => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8' }[c]}`).trim(); const f = s.match(/^(?:(\d+)(?:\s+|[-+]))?(\d+)\s*\/\s*(\d+)$/); if (f && +f[3]) return (+f[1] || 0) + f[2] / f[3] || null; // 1/3 se guarda entero, no como 0.333
-  s = s.replace(/m[²³23]/gi, ''); if (/\/|[-−–]\s*\d|\d[\d.,]*[^\d.,]+\d/.test(s)) return null; // dos números sueltos no se pegan en uno s = s.replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
+  s = s.replace(/m[²³23]/gi, ''); if (/\/|[-−–]\s*\d|\d[\d.,]*[^\d.,]+\d/.test(s)) return null; // tampoco aquí
+  s = s.replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
   s = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
   const n = Math.round(parseFloat(s) * 1000) / 1000; return Number.isFinite(n) && n < 1e7 ? n : null;
 }
