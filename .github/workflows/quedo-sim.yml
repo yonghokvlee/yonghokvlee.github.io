@@ -1,0 +1,24 @@
+name: quedo-sim
+# Más de dos horas con 40 repartidores inventados usando "Me Quedó" en un navegador real. Arranca al cambiar quedo/tests/larga.txt o a mano.
+on:
+  push:
+    branches: ["claude/project-thread-tf6xjh"]
+    paths: ["quedo/tests/larga.txt"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: quedo-sim, cancel-in-progress: true }
+jobs:
+  larga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    defaults: { run: { working-directory: quedo } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright && npx playwright install --with-deps chromium && mkdir -p "$GITHUB_WORKSPACE/node_modules" && ln -s /tmp/pw/node_modules/playwright "$GITHUB_WORKSPACE/node_modules/playwright" && ln -s /tmp/pw/node_modules/playwright-core "$GITHUB_WORKSPACE/node_modules/playwright-core"
+      - run: node scripts/simular.mjs $(cat tests/larga.txt)
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: quedo-larga, path: quedo/pruebas/simulacion.json }
