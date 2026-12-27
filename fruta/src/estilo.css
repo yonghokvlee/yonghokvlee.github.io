@@ -247,3 +247,4 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 @media (max-width: 380px) { .fila.par .b { font-size: 17px; } }
 .barra.tarde { margin-bottom: 26px; } .barra.tarde::after { content: attr(data-tarde); position: absolute; left: -6px; top: 15px; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: #ffd84a; }
 .mano.aun { animation: none; opacity: .45; } .mano.ya { animation: ya .3s ease-in-out infinite alternate; background: #ffd84a; opacity: 1; } @keyframes ya { from { transform: scale(1.12); } to { transform: scale(.92); } }
+#hud .placa { transition: opacity .2s; } #hud.tapa .placa:not(.zona) { opacity: .4; }

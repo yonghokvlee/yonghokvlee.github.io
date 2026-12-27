@@ -236,7 +236,7 @@ export class Juego {
       case 'casi': son('viaje_salto', { v: 0.5, tono: 4 }); e.letrero(`${L.x.casi} +150`, v.x, v.y - 40, { tam: 26, color: 0xb8ffb0, d: 0.8 }); if (!G.vistos.casi) { G.vistos.casi = 1; this.ui.nota(L.x.verduraNo); } break;
       case 'propina': son('hoja', { v: 0.7 }); this.ui.cartel(L.x.ganado, L.x.propinaQue, 2.6); this.ui.cuenta(); break;
       case 'pedidoSi': son('pedido_si', { v: 0.8 }); this.ui.pedido(m, 1); break;
-      case 'cansada': if (!v.era && m.nivel.tipo === 'arbol' && !G.vistos.cansada) { G.vistos.cansada = 1; this.ui.nota(L.x.seLaComio, true); } break;
+      case 'cansada': if (!v.era && !v.c.dorada && !m.ultima && !m.terminado && m.nivel.tipo === 'arbol' && !G.vistos.cansada) { G.vistos.cansada = 1; this.ui.nota(L.x.seLaComio, true); } break;
       case 'cocoNada': if ((G.vistos.nada || 0) < 3) { G.vistos.nada = (G.vistos.nada || 0) + 1; this.ui.nota(L.x.cocoNada); } break;
       case 'cayo': if (!G.vistos.cayo && m.cor !== 0) { G.vistos.cayo = 1; this.ui.nota(L.x.cayo); } break;
       case 'pedidoNo': son('pedido_no', { v: 0.6 }); e.letrero(L.x.noToca, m.j.x, m.j.y - 170, { tam: 30, color: 0xff8a6a, d: 0.9 }); this.ui.pedido(m, -1); break;

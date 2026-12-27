@@ -270,7 +270,7 @@ export function apuntar(m, entrada, n = 30, dt = 0.028) {
     p = []; let x = hx, y = hy, vy = s.vy;
     for (let i = 0; i < n; i++) { const t = i * dt; vy = Math.min(vy + F.g * (t < s.rayo ? 0.12 : 1) * dt, F.caidaMax); x += s.vx * dt; y += vy * dt; p.push(x, y); }
   } else p = trayecto(m, hx, hy, s.vx, s.vy, s.flota, n, dt);
-  const caja = (x, y) => m.bloques.some((b) => !b.roto && x > b.x - 14 && x < b.x + b.w + 14 && y > b.y && y < b.y + b.h + 30); // los puntos no atraviesan una caja
+  const caja = (x, y) => m.nivel.objetivo !== 'cajas' && m.bloques.some((b) => !b.roto && x > b.x - 14 && x < b.x + b.w + 14 && y > b.y && y < b.y + b.h + 30); // los puntos no atraviesan una caja
   for (let i = 0; i < p.length; i += 2) if (caja(p[i], p[i + 1])) return { p: p.slice(0, i), c: null, justo: s.justo }; else for (const c of m.colg) {
     if (c === m.j.colg || c.fuera || c.suelta || c.sinBrote || (c.clase === 'fruta' && !libre(m, c)) || (c.tomado && (i < 2 || p[i + 1] < p[i - 1]))) continue;
     if (Math.hypot(p[i] - c.x, p[i + 1] - c.y) < (c.clase === 'verdura' ? 34 : c.tomado ? r * 0.8 : r)) return { p: p.slice(0, i + 2), c, justo: s.justo };
@@ -319,7 +319,7 @@ function cosechar(m, c, justo) {
 function repite(m, entrada) {
   const c = m.j.colg; if (c !== m.ramita) { m.ramita = c; m.mismo = 0; m.evita = []; } else m.mismo = (m.mismo || 0) + 1;
   c.visto = (c.visto || 0) + 1; if (!c.tomado || (m.mismo < 1 && c.visto < 3) || (Math.abs(entrada.x) > 0.15 && (m.nivel.region !== 1 || m.mismo < 1)) || m.frenesi > 0 || m.ultima || m.salva || m.jefe) return null;
-  const t = tiroFrenesi(m, entrada, true); if (t) m.evita.push(t.c); else if (Math.abs(entrada.x) <= 0.15) { c.reposo = true; if (m.nivel.region === 1) m.alcance = Math.min(1300, (m.alcance || 560) + 180); } return t; // si ya se intentó y algo estorba, prueba con otra
+  const t = tiroFrenesi(m, entrada, true); if (t) m.evita.push(t.c); else if (Math.abs(entrada.x) <= 0.15) { c.reposo = true; if (m.nivel.region === 1) m.alcance = Math.min(1800, (m.alcance || 560) + 180); } return t; // si ya se intentó y algo estorba, prueba con otra
 }
 
 function salirVolando(m, entrada, tiro = null) {
@@ -451,6 +451,7 @@ function chocarBloques(m, px, py) {
   for (const b of m.bloques) {
     if (b.roto) continue;
     if (j.x + w <= b.x || j.x - w >= b.x + b.w || j.y <= b.y || j.y - h >= b.y + b.h) continue;
+    if (b.fragil && m.nivel.objetivo === 'cajas' && !(py <= b.y + 6 && j.vy >= 0)) continue; // las cajas se cruzan desde abajo, como las ramas: nunca cierran el camino
     if (py <= b.y + 6 && j.vy >= 0) {
       j.y = b.y; pisar(m, b, j.vy);
     } else if (py - h >= b.y + b.h - 8 && j.vy < 0) {
@@ -562,7 +563,7 @@ function moverJugador(m, e, dt) {
     // En la primera isla, quien brinca y brinca sin alcanzar nada recibe un empujón hasta la fruta más cercana.
     if (n.region === 1 && n.tipo === 'arbol' && !n.rival && !(m.frenesi > 0) && !m.salva && !m.ultima && (m.brincos = (m.brincos || 0) + 1) > 3) {
       if (m.brincos === 4) m.evita = []; const q = tiroFrenesi(m, e, true);
-      if (q) { m.evita.push(q.c); j.vx = q.vx; j.vy = q.vy; j.meta = q.c; j.guiado = true; j.saltando = false; j.doble = false; if (Math.abs(q.vx) > 40) j.mira = Math.sign(q.vx); } else { m.brincos = 3; m.evita = []; m.alcance = Math.min(1300, (m.alcance || 560) + 180); }
+      if (q) { m.evita.push(q.c); j.vx = q.vx; j.vy = q.vy; j.meta = q.c; j.guiado = true; j.saltando = false; j.doble = false; if (Math.abs(q.vx) > 40) j.mira = Math.sign(q.vx); } else { m.brincos = 3; m.evita = []; m.alcance = Math.min(1800, (m.alcance || 560) + 180); }
     }
     j.sup = null; ev(m, 'salto', { x: j.x, y: j.y });
   } else if (j.tMemoria < F.memoria && j.doble && j.estado === 'aire') {
@@ -654,7 +655,7 @@ function moverColgantes(m, dt) {
   for (const c of m.colg) {
     if (Math.abs(c.y - hy) > 460) { if (c.sudor) c.sudor = 0; if (c.cerca === 1) c.cerca = 0; continue; }
     if (c.descanso > 0 || c.fuera > 0) continue;
-    const d = Math.hypot(c.x + c.dx - hx, (c.y + c.dy - hy) * (c.y > hy ? 0.8 : 1)) - (c.dorada ? 20 : 0); // el sol dorado se agarra de los rayos
+    const d = Math.hypot(c.x + c.dx - hx, (c.y + c.dy - hy) * (c.y > hy ? 0.8 : 1)) - (c.dorada ? 20 : m.nivel.region === 1 && c.clase === 'fruta' && !c.tomado ? 16 : 0); // el sol dorado se agarra de los rayos
     if (c.clase === 'verdura') {
       if (d < 260 && !c.sudor) { c.sudor = 1; ev(m, 'sudor', { c }); } else if (d > 340) c.sudor = 0;
       if (d < (m.frenesi > 0 ? 58 : 30) && j.invul <= 0) { morderVerdura(m, c); return; }
@@ -668,7 +669,7 @@ function moverColgantes(m, dt) {
     if (c.tomado && c !== j.meta && directo(m)) continue;
     if (c.tomado && ((j.vy < 0 && j.meta !== c) || j.estado === 'suelo' || c.suelta || c.sinBrote)) continue;
     if (j.estado === 'suelo' && !c.bajo && d > r * 0.8) continue;
-    if (d < r && d < dm) { dm = d; mejor = c; }
+    const e = d + (c.tomado ? 34 : 0); if (d < r && e < dm) { dm = e; mejor = c; } // entre un brote vacío y una fruta, la fruta
   }
   if (j.viaje && !j.viaje.tuca) return; // el agua que lo avienta no le regala fruta
   if (mejor) { enganchar(m, mejor); return; }
