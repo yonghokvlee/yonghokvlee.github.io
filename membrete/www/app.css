@@ -135,3 +135,4 @@ button.tot{width:100%}
 .modelos .op{gap:0 20px}.modelos .op button{display:inline-block;width:auto;border:0;min-height:48px;padding:0}.modelos .op{margin-top:2px}
 .viejot{display:block;width:100%;padding:10px 0;color:var(--pluma);font-size:15px;line-height:1.4;text-align:left}.tira{display:flex;align-items:center;gap:10px;margin:14px 24px 0;min-height:48px}
 .opc b{margin-left:auto;font:17px/1.2 mTN,hKS;white-space:nowrap}.opc[data-a=elige]{border-top:1px solid var(--raya);padding:8px 0}.opc[data-a=elige][aria-pressed=false] b{color:var(--gris)}.eltot{border-top:1.5px solid var(--tx);margin-bottom:12px}.eltot b{font-size:21px}
+.vez{margin:0 0 6px 32px}.vez .opc{display:flex;border-top:0;padding:0;color:var(--tx)}.opc i.r{border-radius:50%}.opc[aria-pressed=true] i.r{box-shadow:inset 0 0 0 4px #fff}

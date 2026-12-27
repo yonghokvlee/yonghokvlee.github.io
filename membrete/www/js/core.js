@@ -65,6 +65,8 @@ export const cant = n => { const e = Math.floor(n + 1e-9), x = n - e; if (Math.a
 // El won no tiene decimales
 export const entero = (c, mon) => mon === 'KRW' && c != null ? Math.round(c / 100) * 100 : c;
 export const importe = (l, mon) => l.p == null ? 0 : entero(Math.round(l.p * (l.c ?? 1)), mon);
+// Total si el cliente elige el renglón opcional i: se agrega, o entra en lugar de otro (vez)
+export const conEste = (d, i) => totales({ ...d, lineas: d.lineas.map((l, k) => k === i ? { ...l, op: 0 } : d.lineas[i].vez && l.d === d.lineas[i].vez ? { ...l, op: 1 } : l) }).total;
 export function totales(d) {
   const sub = d.lineas.reduce((a, l) => a + (l.op ? 0 : importe(l, d.mon)), 0), desc = Math.min(d.descp ? entero(Math.round(sub * d.descp / 100), d.mon) : d.desc || 0, sub), total = sub - desc, a = d.c?.ant;
   return { sub, desc, total, anticipo: !a ? 0 : a.m ? Math.min(a.m, total) : entero(Math.round(total * a / 100), d.mon) };

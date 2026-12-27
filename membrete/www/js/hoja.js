@@ -1,6 +1,6 @@
 // Dibuja la hoja. acomodar() decide dónde va cada cosa y devuelve páginas con trazos simples;
 // lienzo() las pinta en pantalla y pdf() las escribe en el archivo. Por eso lo que se ve es lo que llega.
-import { plata, cant, importe, totales, letras, leeMonto, entero, normal } from './core.js';
+import { plata, conEste, cant, importe, totales, letras, leeMonto, entero, normal } from './core.js';
 import { HOJA, conUnidad, plazo, impuesto, fecha, pct } from './textos.js';
 import { COBERTURA } from './cobertura.js';
 export const TINTAS = { negro: '#15171C', azul: '#1B3C8C', verde: '#1D5740', vino: '#7B1E33', cobre: '#8F4A1E' };
@@ -18,6 +18,8 @@ let cx; const ctx = () => cx ||= document.createElement('canvas').getContext('2d
 const mideTramo = (s, f, z) => { const c = ctx(); c.font = `100px ${familia(f)}`; c.fontKerning = f[0] === 'T' ? 'normal' : 'none'; return c.measureText(s).width * z / 100; };
 export const medir = (s, f, z) => tramos(s, f).reduce((a, t) => a + mideTramo(t.s, t.f, z), 0);
 export async function cargar(txt = '') { const co = tramos(txt, 'R').some(t => t.f === 'KR'); await Promise.all(['R', 'S', 'TN', 'T1', 'T2', 'T3', ...(co ? ['KR', 'KS'] : [])].map(f => document.fonts.load(`16px ${familia(f)}`, f[0] === 'K' ? '가' : 'a'))); }
+// Lo que dice debajo de un renglón opcional: cuánto sería el total con él. Cuando el cliente ya eligió, solo que no se suma
+export function opcional(d, l) { const L = HOJA[d.idioma], x = l.p == null || l.vez === undefined || d.elige || d.reci ? 0 : plata(conEste(d, d.lineas.indexOf(l)), d.mon); return !x ? L.opc : l.vez && d.lineas.some(y => y.d === l.vez && !y.op) ? L.opcVez(l.vez, x) : L.opcMas(x); }
 function partir(s, f, z, w) {
   const o = [];
   for (const par of String(s).split('\n')) {
@@ -82,12 +84,12 @@ export function acomodar(d, neg) {
   function cotizacion() {
     par(L.para, d.cli.n, 17, 'cli'); par(L.trabajo, d.trabajo, 14, 'trabajo'); zn = '';
     const T = totales(d); y += 20; ln(M, y, X, 1, TX);
-    const filas = d.lineas.map(l => { const v = l.p == null ? L.incluido : $(importe(l, d.mon)), w = X - M - medir(v, 'S', 13) - 20, c = l.c ?? 1, t = partir(l.d, 'R', 13.5, w), q = conUnidad(cant(c), c, l.u, d.idioma), b = [c === 1 && !l.u ? '' : l.p == null ? l.u ? q : `${L.cant} ${q}` : `${q} × ${$(l.p)}`, l.op ? L.opc : ''].filter(Boolean).join('. '); return { l, v, t, b, h: Math.max(1, t.length) * 17.5 + (b ? 16 : 0) + 15 }; });
+    const filas = d.lineas.map(l => { const v = l.p == null ? L.incluido : $(importe(l, d.mon)), w = X - M - medir(v, 'S', 13) - 20, c = l.c ?? 1, t = partir(l.d, 'R', 13.5, w), q = conUnidad(cant(c), c, l.u, d.idioma), b = [c === 1 && !l.u ? '' : l.p == null ? l.u ? q : `${L.cant} ${q}` : `${q} × ${$(l.p)}`].filter(Boolean).join('. '), op = l.op ? partir(opcional(d, l), 'R', 12.5, X - M - 20) : [], bs = [...(b ? [b] : []), ...op]; return { l, v, t, bs, h: Math.max(1, t.length) * 17.5 + bs.length * 16 + 15 }; });
     const fin = cierre(true), n = filas.length;
     filas.forEach((f, i) => {
       // Los dos últimos renglones se van con el total: nunca un total solo en una hoja
       const pide = i < n - 2 ? f.h : filas.slice(i).reduce((a, g) => a + g.h, 0) + fin; if (y + pide > (i < n - 2 ? tope : tope + 150) && y > 60) nueva();
-      zn = 'r' + i; const q = y + 21; f.t.forEach((s, k) => tx(M, q + k * 17.5, s, 'R', 13.5)); if (f.b) tx(M, q + Math.max(1, f.t.length) * 17.5 - 1.5, f.b, 'R', 12.5, GRIS);
+      zn = 'r' + i; const q = y + 21; f.t.forEach((s, k) => tx(M, q + k * 17.5, s, 'R', 13.5)); f.bs.forEach((s, k) => tx(M, q + Math.max(1, f.t.length) * 17.5 - 1.5 + k * 16, s, 'R', 12.5, GRIS));
       tx(X, q, f.v, f.l.p == null || f.l.op ? 'R' : 'S', 13, f.l.p == null || f.l.op ? GRIS : TX, 'r'); y += f.h; if (i < n - 1) ln(M, y, X);
     });
     cierre(false); zn = 'fotos';
