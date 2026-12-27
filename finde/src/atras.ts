@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { BackHandler, Platform } from 'react-native';
+/** Si recargaron la página con algo abierto, los pasos de antes siguen en el historial: se cuentan para quitarlos. */
+const pendientes = () => (Platform.OS === 'web' ? (window.history.state as { finde?: number } | null)?.finde ?? 0 : 0);
 /** «Atrás» cierra lo último que se abrió antes de salir de la app. En Android llega como botón (las hojas lo atienden solas); en el navegador hay que dejar un paso en el historial por cada cosa abierta. */
 export function useAtras(abiertas: (false | (() => void))[]) {
-  const pila = abiertas.filter((x): x is () => void => !!x), n = pila.length, ultima = useRef<(() => void) | undefined>(undefined), pasos = useRef(0), propios = useRef(0);
+  const pila = abiertas.filter((x): x is () => void => !!x), n = pila.length, ultima = useRef<(() => void) | undefined>(undefined), pasos = useRef(pendientes()), propios = useRef(0);
   ultima.current = pila[n - 1];
   useEffect(() => {
     if (Platform.OS !== 'web') return;

@@ -2129,9 +2129,9 @@
       "foto": "lugar-tren",
       "adulto": 2,
       "aparte": {
-        "es": "paseo en locomotora (Q75 en marzo)",
-        "en": "train ride (Q75 in March)",
-        "ko": "기관차 타기(3월 기준 Q75)"
+        "es": "paseo en locomotora (en marzo de 2026 costaba Q75)",
+        "en": "train ride (it was Q75 in March 2026)",
+        "ko": "기관차 타기 (2026년 3월에는 Q75)"
       }
     },
     {
@@ -3060,9 +3060,9 @@
       "precio": 0,
       "edad": null,
       "nota": {
-        "es": "Todos los domingos según la Municipalidad en mayo de 2025. Para el 27 de diciembre y el 3 de enero no encontramos aviso, por eso lo mostramos desde el 10. Confirmá antes de ir.",
-        "en": "Every Sunday, per the city in May 2025. We found no notice for December 27 or January 3, so we list it from January 10. Check before you go.",
-        "ko": "2025년 5월 시청 안내 기준 매주 일요일이에요. 12월 27일과 1월 3일은 안내를 찾지 못해서 1월 10일부터 보여 드려요. 가기 전에 확인하세요."
+        "es": "Todos los domingos según la Municipalidad en mayo de 2025. Confirmá antes de ir.",
+        "en": "Every Sunday, per the city in May 2025. Check before you go.",
+        "ko": "2025년 5월 시청 안내 기준 매주 일요일이에요. 가기 전에 확인하세요."
       },
       "fuente": {
         "nombre": "Municipalidad de Guatemala",
@@ -5133,9 +5133,9 @@
         "tipo": "prensa"
       },
       "nota": {
-        "es": "Q100 es el adulto sin carné del IRTRA. Niños de 1 m a 1.40 m, Q50; de menos de 1 m, gratis. Los juegos se pagan aparte. Dejan de recibir una hora antes de cerrar. Guatemala.com dice que abre el 25 de diciembre y el 1 de enero; confirmá el horario de esos días.",
-        "en": "Q100 is for an adult without an IRTRA card. Children from 1 m to 1.40 m, Q50; under 1 m, free. Rides cost extra. Last entry is one hour before closing. Guatemala.com says it opens on December 25 and January 1; confirm the hours for those days.",
-        "ko": "Q100은 IRTRA 카드가 없는 어른 요금이에요. 키 1m~1.4m 아이는 Q50, 1m 미만은 무료예요. 놀이기구는 따로 내요. 닫기 한 시간 전까지 들어가야 해요. Guatemala.com에 따르면 12월 25일과 1월 1일에도 열어요. 그날 시간은 확인하세요."
+        "es": "Q100 es el adulto sin carné del IRTRA. Niños de 1 m a 1.40 m, Q50; de menos de 1 m, gratis. Los juegos se pagan aparte. Dejan de recibir una hora antes de cerrar. En feriados el horario puede cambiar.",
+        "en": "Q100 is for an adult without an IRTRA card. Children from 1 m to 1.40 m, Q50; under 1 m, free. Rides cost extra. Last entry is one hour before closing. Hours may change on holidays.",
+        "ko": "Q100은 IRTRA 카드가 없는 어른 요금이에요. 키 1m~1.4m 아이는 Q50, 1m 미만은 무료예요. 놀이기구는 따로 내요. 닫기 한 시간 전까지 들어가야 해요. 공휴일에는 시간이 바뀔 수 있어요."
       },
       "foto": "rueda",
       "adulto": 100,

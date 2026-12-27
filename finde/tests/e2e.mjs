@@ -170,7 +170,19 @@ const casos = {
     assert.equal(await p.getByTestId(`guardar-${id}`).getAttribute('aria-pressed'), 'false'); assert.match(await p.getByTestId(`para-${id}`).innerText(), /Dom 3/);
   },
   async 'con varios hermanos el precio suma a todos'() { const { p } = await abrir({ prefs: { idioma: 'es', edades: [3, 6], zona: 'Zona 13', paso: 3 } }); await p.getByTestId('ver-eventos').click(); assert.match(await p.getByTestId('evento-zoo-aurora').innerText(), /Q120 adulto \+ 2 niños/); },
-  async 'sin teléfono ni Instagram hay dónde buscar el horario'() { const { p, c, salio } = await abrir({ prefs: { paso: 3, edad: 3, guardados: ['campos-roosevelt'] } }); await p.getByTestId('guardados').click(); await p.getByTestId('abrir-campos-roosevelt').click(); const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId('buscar-campos-roosevelt').click()]); await n.waitForLoadState(); assert.ok(salio.some((u) => u.startsWith('https://www.google.com/maps/search/'))); },
+  async 'sin teléfono ni Instagram hay dónde buscar el horario'() { const { p, c, salio } = await abrir({ prefs: { paso: 3, edad: 3, guardados: ['campos-roosevelt'] } }); await p.getByTestId('guardados').click(); await p.getByTestId('abrir-campos-roosevelt').click(); const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId('buscar-campos-roosevelt').click()]); await n.waitForLoadState(); assert.ok(salio.some((u) => u.startsWith('https://www.google.com/search?'))); },
+  async 'lo que apartaron tampoco sale en lo que viene, y el precio no repite lo aparte'() {
+    const { p } = await abrir({ fecha: '2026-12-28T09:00:00-06:00', prefs: { idioma: 'es', edades: [2, 5], zona: 'Zona 10', paso: 3 } }), l = p.getByTestId('vienen').locator('[data-testid^="evento-"]'), id = (await l.first().getAttribute('data-testid')).slice(7);
+    await p.getByTestId(`abrir-${id}`).first().click(); await p.getByTestId(`nova-${id}`).click(); await p.getByTestId('cerrar-detalle').click(); assert.equal(await p.getByTestId('vienen').getByTestId(`evento-${id}`).count(), 0);
+    await p.getByTestId('ver-eventos').click(); while (!(await p.getByTestId('abrir-irtra-petapa').count())) await p.getByTestId('otra-tanda').click(); await p.getByTestId('abrir-irtra-petapa').click(); assert.equal((await p.getByTestId('detalle-irtra-petapa').innerText()).split('juegos aparte').length, 2);
+  },
+  async 'con un bebé lo primero es para bebés y lo de grandes va aparte'() {
+    const { p } = await abrir({ fecha: '2027-01-08T09:00:00-06:00', prefs: { idioma: 'es', edades: [0], zona: 'Zona 10', paso: 3 } }); assert.equal((await picks(p))[0], 'kanajuyu');
+    await p.getByTestId('ver-eventos').click(); assert.equal(await p.getByTestId('evento-skyzone-cayala').count(), 0); await p.getByTestId('abrir-mayores').click(); assert.ok(await p.getByTestId('mayores').locator('[data-testid^="evento-"]').count() > 3);
+  },
+  async 'al recargar con algo abierto, atrás no se queda sin hacer nada'() {
+    const { p } = await abrir(); const id = (await picks(p))[0]; await p.getByTestId(`abrir-${id}`).click(); await p.waitForTimeout(100); await p.reload(); await p.getByTestId('listo').waitFor(); await p.waitForTimeout(400); assert.ok(!(await p.evaluate(() => history.state?.finde)));
+  },
   async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId('perfil').click(); await p.getByTestId(`idioma-${i}`).click(); await p.getByTestId('cerrar-ajustes').click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
 };
 let mal = 0;

@@ -46,8 +46,10 @@ export function Hoja({ visible, cerrar, alVolver = cerrar, etiqueta, testID, sty
     </View>
   </Modal>;
 }
+/** Para confirmar lo que no trae teléfono ni Instagram: ahí salen el horario y el número que publican otros. */
+export const enGoogle = (titulo: string, lugar: string) => `https://www.google.com/search?q=${encodeURIComponent(`${titulo} ${lugar} Guatemala horario teléfono`)}`;
 /** Cómo llegar: Google Maps con la ruta y Waze con el lugar buscado. No usamos coordenadas, solo la dirección publicada. */
-export const rutas = (lugar: string) => ({ /** La ficha del lugar: ahí salen el horario y el teléfono que otros publican. */ ficha: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lugar}, Guatemala`)}`, maps: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lugar}, Guatemala`)}`, waze: `https://waze.com/ul?q=${encodeURIComponent(`${lugar}, Guatemala`)}` });
+export const rutas = (lugar: string) => ({ maps: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lugar}, Guatemala`)}`, waze: `https://waze.com/ul?q=${encodeURIComponent(`${lugar}, Guatemala`)}` });
 const s = StyleSheet.create({
   capa: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   velo: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(20,28,23,0.55)' },

@@ -1,23 +1,24 @@
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Boton, Guardar, rutas, T } from './base';
+import { Boton, enGoogle, Guardar, rutas, T } from './base';
 import type { Plan } from './elegir';
 import { Dibujo, iconoDe } from './Dibujo';
 import { Foto } from './Foto';
 import { desdeEdad, diaSemana, porConfirmar, seguro, type Evento, type Idioma } from './logica';
 import { DEL_LUGAR } from './lugares';
 import { C, F, fotoDe } from './tema';
-import { cuandoIr, cuesta, diaFila, type Textos } from './textos';
+import { cuandoIr, cuesta, diaFila, fechaCorta, type Textos } from './textos';
 
 export type Forma = 'grande' | 'cuadro' | 'fila';
 export type Opciones = { forma?: Forma; /** Pasar a otra idea y regresar: van sobre la foto, en un lugar fijo, para poder tocar varias veces seguidas. */ alOtra?: () => void; alVolver?: () => void; /** Lugar entre los elegidos del día. */ numero?: number; conDia?: boolean; /** Alto de la foto entre su ancho. */ alto?: number; /** La foto ya salió antes en la misma lista. */ sinFoto?: boolean };
 /** Un plan en tres renglones: cuándo, cuánto y dónde. Al tocarlo se abre la hoja con todo lo demás. */
-export function Tarjeta({ plan, fecha, hoy, ahora, edad, edades, guardadoPara, i, t, guardado, alGuardar, alAbrir, forma = 'cuadro', numero, conDia, alto = 1, sinFoto, alOtra, alVolver }: Opciones & {
-  plan: Plan; fecha: string; hoy: string; ahora: number; edad: number | null; edades: number[]; /** Lo guardaron, pero para otro día. */ guardadoPara?: string; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; alAbrir: () => void;
+export function Tarjeta({ plan, fecha, hoy, ahora, edad, edades, guardadoPara, apartado, i, t, guardado, alGuardar, alAbrir, forma = 'cuadro', numero, conDia, alto = 1, sinFoto, alOtra, alVolver }: Opciones & {
+  plan: Plan; fecha: string; hoy: string; ahora: number; edad: number | null; edades: number[]; /** Lo guardaron, pero para otro día. */ guardadoPara?: string; /** Dijeron que ya fueron o que no es para ellos. */ apartado?: boolean; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; alAbrir: () => void;
 }) {
   const { height } = useWindowDimensions(), portada = Math.min(260, Math.max(96, height * 0.44 - 170)), { evento: e, periodo: p } = plan, grande = forma === 'grande', fila = forma === 'fila', sitio = e.lugar.split(',')[0];
   const dia = conDia && fecha !== hoy ? diaFila(fecha, hoy, inicial(fecha, i), i) : null, hora = cuandoIr(p, e, { fecha, hoy, ahora }, t), cuando = [dia, hora].filter(Boolean).join(' · ').replace(/(\d\d:\d\d) (a|to) (?=\d)/g, '$1\u00a0$2\u00a0');
   const firme = seguro(e, hoy, p), unico = (['soloHoy', 'ultimo'] as const).find((r) => plan.razones.includes(r));
-  const aviso = [(edad === null ? desdeEdad(e) > 2 : edad < desdeEdad(e)) ? t.desdeEdad(desdeEdad(e)) : null, e.previa ? t.previa : null, porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : numero && unico ? t.r[unico] : null].filter(Boolean).join(fila ? ' · ' : '\n');
+  const fin = e.cuando.reduce((a, x) => (x.hasta > a ? x.hasta : a), '');
+  const aviso = [(edad === null ? desdeEdad(e) > 2 : edad < desdeEdad(e)) ? `${t.desdeEdad(desdeEdad(e))}${grande && edad !== null ? `. ${edad === 0 ? t.paraBebe : t.noSuEdad(edades.length < 2)}` : ''}` : null, grande && (plan.lejos ?? 0) >= 20 ? t.quedaLejos : null, !numero && !e.fijo && !e.dudoso && fin > fecha ? `${t.hasta[0].toUpperCase()}${t.hasta.slice(1)} ${fechaCorta(fin, i)}` : null, apartado ? t.apartadoCorto : null, e.previa ? t.previa : null, porConfirmar(e, hoy, p) ? e.duda?.[i] ?? t.confirma : numero && unico ? t.r[unico] : null].filter(Boolean).join(fila ? ' · ' : '\n');
   const precio = cuesta(e, edades, t);
   const suya = sinFoto ? null : fotoDe(e), foto = suya && fila && !DEL_LUGAR[suya] ? null : suya, imagen = sinFoto ? undefined : e.imagen, hay = !!(foto || imagen), boton = <Guardar id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} sobre={!fila} />;
   const directo = !!(e.telefono || e.instagram), porDonde = e.telefono ? t.llamar : directo ? t.preguntar : t.buscar;
@@ -51,8 +52,8 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, edades, guardadoPara, i
 }
 /** Botón blanco sobre la foto: se ve de 36 y se toca en 44. */
 const Encima = ({ testID, texto, onPress }: { testID: string; texto: string; onPress: () => void }) => <Pressable testID={testID} accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.encima, pressed && { opacity: 0.6 }]}><View style={s.pastilla}><T numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: F.fuerte, fontSize: 15, lineHeight: 20 }}>{texto}</T></View></Pressable>;
-/** Por dónde se confirma más rápido: el teléfono del lugar, su Instagram o su ficha en el mapa. */
-export const confirmar = (e: Evento) => (e.telefono ? `tel:${e.telefono}` : e.instagram ?? rutas(`${e.lugar}, ${e.zona}`).ficha);
+/** Por dónde se confirma más rápido: el teléfono del lugar, su Instagram o lo que sale en Google. */
+export const confirmar = (e: Evento) => (e.telefono ? `tel:${e.telefono}` : e.instagram ?? enGoogle(e.titulo.es, e.lugar));
 export const inicial = (f: string, i: Idioma) => ({ es: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ko: ['일', '월', '화', '수', '목', '금', '토'] })[i][diaSemana(f)];
 const s = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: C.linea, paddingVertical: 10 },

@@ -1,4 +1,4 @@
-import { familia, periodoEn, proxima, sumar, type Evento, type Periodo, diaSemana, seguro } from './logica.ts';
+import { diasEntre, familia, periodoEn, proxima, sumar, type Evento, type Periodo, diaSemana, seguro } from './logica.ts';
 
 /** Centro aproximado de cada zona. Solo sirve para decir cerca, medio o lejos; no es una ubicación exacta. */
 export const ZONAS: Record<string, [number, number]> = {
@@ -41,6 +41,8 @@ export function espera(p: Periodo, c: Pick<Contexto, 'fecha' | 'hoy' | 'ahora'>)
   const [x, y] = p.pausa?.map(minutos) ?? [0, 0];
   return Math.max(0, minutos(p.de) - c.ahora, c.ahora >= x && c.ahora < y ? y - c.ahora : 0);
 }
+/** El dato tiene más de un año. Lo de hace unos meses solo se confirma. */
+const antiguo = (e: Evento, hoy: string) => !!e.publicado && diasEntre(e.publicado, hoy) > 365;
 const ninos = (c: Perfil) => (c.edades?.length ? c.edades : c.edad === null ? [] : [c.edad]);
 export function evaluar(e: Evento, c: Contexto): Plan | null {
   const p = periodoEn(e, c.fecha);
@@ -58,7 +60,7 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
   if (c.edad !== null && e.ideal) n += c.edad < e.ideal[0] ? -5 * (e.ideal[0] - c.edad) : Math.max(...ninos(c)) > e.ideal[1] ? -4 : 1; // primero lo que ya es para su edad
   if (e.precio === 0) n += 1.5; else if (e.precio === null) n -= e.compra ? 0.5 : 2; else n -= Math.min(3, (familia(e, ninos(c)) ?? e.precio * 2) / 40); // sin precio publicado toca preguntar; lo caro no va de primero
   n += p.de ? 1 : -3;
-  if (e.publicado) n -= 4;
+  if (e.publicado) n -= antiguo(e, c.hoy) ? 4 : 1;
   if (e.instagram) n += 1.5; // lo que más piden: ver la publicación de un toque
   return { evento: e, periodo: p, razones: r, puntos: n, ...(d === null ? {} : { lejos: Math.round(d) }) };
 }
@@ -82,7 +84,7 @@ const sobra = (e: Evento, c: Contexto) => (c.edad === null ? 0 : Math.max(0, (e.
 const lugar = (e: Evento) => e.lugar.split(',')[0];
 const MANANA = 8 * 60 + 30; // para otro día se supone que salen por la mañana
 /** El primero tiene que resolver la salida solo: se puede ir ya, queda a mano, dice cuánto cuesta y tiene datos de este año. */
-const dudas = ({ evento: e, periodo: p, lejos }: Plan, c: Contexto) => (espera(p, c.fecha === c.hoy ? c : { fecha: c.fecha, hoy: c.fecha, ahora: MANANA }) > YA ? 40 : 0) + Math.max(0, (lejos ?? 0) - 4) * 1.4 + (e.precio === null ? 11 : 0) + (seguro(e, c.hoy, p) ? 0 : 6) + (e.publicado ? 6 : 0) + (e.previa && c.fecha === c.hoy ? 12 : 0) + (sobra(e, c) ? 5 : 0) + (e.foto || e.imagen ? 0 : 3) + (queda({ evento: e, periodo: p } as Plan, c) < 120 ? 10 : 0);
+const dudas = ({ evento: e, periodo: p, lejos }: Plan, c: Contexto) => (espera(p, c.fecha === c.hoy ? c : { fecha: c.fecha, hoy: c.fecha, ahora: MANANA }) > YA ? 40 : 0) + Math.max(0, (lejos ?? 0) - 4) * 1.4 + (e.precio === null ? 11 : 0) + (seguro(e, c.hoy, p) ? 0 : 6) + (antiguo(e, c.hoy) ? 6 : 0) + (e.previa && c.fecha === c.hoy ? 12 : 0) + (sobra(e, c) ? 5 : 0) + (e.foto || e.imagen ? 0 : 3) + (queda({ evento: e, periodo: p } as Plan, c) < 120 ? 10 : 0);
 /** Tres planes distintos entre sí: no repite lugar y prefiere variar el tipo. Los lugares nuevos se reparten de uno en uno para que alcancen semanas. */
 export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   const quedan = eventos.filter((e) => !(c.fuera?.[e.id] && c.fuera[e.id] >= c.fecha)).map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c)), van: Plan[] = [];

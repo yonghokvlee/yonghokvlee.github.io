@@ -6,7 +6,7 @@ import { elegir, elegirDia, espera, evaluar, finde, km, otroDia, type Contexto }
 import { calendario } from '../src/calendario.ts';
 import { existsSync } from 'node:fs';
 import { CENTROS, lugares, porCentro, porVenir } from '../src/agenda.ts';
-import { agendaVieja, anunciosDe, desdeEdad, entreDos, errores, flojo, hoyGuate, leerAgenda, notaDe, paso, periodoEn, proxima, proximaVez, seguro, sinDatosDelDia, sinRevisar, sumar, type Evento } from '../src/logica.ts';
+import { agendaVieja, anunciosDe, desdeEdad, entreDos, errores, flojo, hoyGuate, leerAgenda, notaDe, paso, periodoEn, proxima, proximaVez, seguro, sinDatosDelDia, sinRevisar, sumar, type Evento, diasEntre } from '../src/logica.ts';
 const agenda = JSON.parse(readFileSync(new URL('../datos/eventos.json', import.meta.url), 'utf8'));
 const evs: Evento[] = agenda.eventos, de = (id: string) => evs.find((e) => e.id === id)!;
 const ctx = (p: Partial<Contexto> = {}): Contexto => ({ edad: null, zona: null, siesta: null, gratis: false, lluvia: false, hoy: '2026-12-23', fecha: '2026-12-26', ahora: 600, ...p });
@@ -143,7 +143,7 @@ test('la lista de lugares nunca queda vacía, va de cerca a lejos y no repite ev
   const v = lugares(evs, { ...nadie, zona: 'Zona 10' }, '2027-02-13', 540); assert.ok(v.length > 30 && v.every((x) => x.evento.fijo)); assert.deepEqual(v.map((x) => x.lejos), v.map((x) => x.lejos!).sort((a, b) => a - b));
 });
 test('lo primero que se ve trae precio y datos de este año', () => {
-  for (let d = 0; d < 21; d++) { const f = sumar('2026-12-24', d); for (const edad of [null, 0, 2, 4, 6]) for (const zona of [null, 'Zona 1', 'Zona 10', 'Zona 21', 'Mixco']) { const x = elegir(evs, ctx({ hoy: f, fecha: f, ahora: 540, edad, zona }))[0]?.evento; assert.ok(x && !x.publicado && (x.precio !== null || x.compra), `${f} ${edad} ${zona} ${x?.id}`); } }
+  for (let d = 0; d < 21; d++) { const f = sumar('2026-12-24', d); for (const edad of [null, 0, 2, 4, 6]) for (const zona of [null, 'Zona 1', 'Zona 10', 'Zona 21', 'Mixco']) { const x = elegir(evs, ctx({ hoy: f, fecha: f, ahora: 540, edad, zona }))[0]?.evento; assert.ok(x && !(x.publicado && diasEntre(x.publicado, f) > 365) && (x.precio !== null || x.compra), `${f} ${edad} ${zona} ${x?.id}`); } }
 });
 test('la lista de eventos va por fecha, sin lo que ya pasó ni los parques de siempre', () => {
   const v = porVenir(evs, nadie, '2026-12-26', 17 * 60), l = v.map((x) => x.plan.evento.id);

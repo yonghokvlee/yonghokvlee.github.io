@@ -1,7 +1,7 @@
 import '@expo/metro-runtime';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { AppState, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ajustes } from './src/Ajustes';
@@ -40,8 +40,8 @@ const NOCHE = 19 * 60; // desde las siete ya no se sale con peques: lo útil es 
 type Vista = 'hoy' | 'eventos' | 'guardados';
 function Inicio() {
   const m = useSafeAreaInsets(), { hoy, ahora } = useAhora(), agenda = useAgenda(), { prefs, cambiar } = usePrefs();
-  const [elegida, setElegida] = useState<string | null>(null), [vista, setVista] = useState<Vista>('hoy'), [ajustes, setAjustes] = useState(false), [saltados, setSaltados] = useState<string[]>([]), [regreso, setRegreso] = useState<string | null>(null), [quitados, setQuitados] = useState<({ nombre: string } & Pick<Prefs, 'guardados' | 'copias' | 'fechas'>)[]>([]), [licencias, setLicencias] = useState(false), [lista, setLista] = useState<Lista>(LISTA), [detalle, setDetalle] = useState<{ plan: Plan; fecha: string } | null>(null), { width } = useWindowDimensions();
-  const lluvia = prefs?.lluvia === hoy, noche = ahora >= NOCHE, base = noche ? sumar(hoy, 1) : hoy, fecha = elegida && elegida >= hoy ? elegida : base;
+  const [elegida, setElegida] = useState<string | null>(null), [vista, setVista] = useState<Vista>('hoy'), [ajustes, setAjustes] = useState(false), [lluvia, setLluvia] = useState(false), [saltados, setSaltados] = useState<string[]>([]), [regreso, setRegreso] = useState<string | null>(null), [quitados, setQuitados] = useState<({ nombre: string } & Pick<Prefs, 'guardados' | 'copias' | 'fechas'>)[]>([]), [licencias, setLicencias] = useState(false), [lista, setLista] = useState<Lista>(LISTA), [detalle, setDetalle] = useState<{ plan: Plan; fecha: string } | null>(null), { width } = useWindowDimensions();
+  const noche = ahora >= NOCHE, base = noche ? sumar(hoy, 1) : hoy, fecha = elegida && elegida >= hoy ? elegida : base;
   const vieja = agendaVieja(agenda, hoy), recomendables = useMemo(() => (vieja ? agenda.eventos.filter((e) => e.fijo) : agenda.eventos), [agenda, vieja]);
   const { tres, otro, pagados, sabados } = useMemo(() => {
     if (!prefs) return { tres: [], otro: null, pagados: false, sabados: [] };
@@ -65,14 +65,16 @@ function Inicio() {
     if (faltan.length) cambiar({ vistos: { ...Object.fromEntries(Object.entries(prefs.vistos).filter(([d]) => d >= sumar(hoy, -MEMORIA))), [fecha]: [...ya, ...faltan] } });
   }, [tres, sabados, fecha, base, hoy, prefs]);
   // «Atrás» cierra la hoja y después regresa a los planes de hoy, antes de salir de la app.
-  useAtras([fecha !== base && (() => setElegida(null)), vista !== 'hoy' && (() => setVista('hoy')), ajustes && (() => setAjustes(false)), ajustes && licencias && (() => setLicencias(false)), !!detalle && (() => setDetalle(null))]);
+  const hoja = useRef<ComponentRef<typeof ScrollView>>(null);
+  const volver = () => { setRegreso(saltados.at(-1) ?? null); setSaltados(saltados.slice(0, -1)); };
+  useAtras([fecha !== base && (() => setElegida(null)), ...saltados.map(() => volver), vista !== 'hoy' && (() => setVista('hoy')), ajustes && (() => setAjustes(false)), ajustes && licencias && (() => setLicencias(false)), !!detalle && (() => setDetalle(null))]);
   if (!prefs) return <View style={{ flex: 1, backgroundColor: C.blanco }} />;
   const i = prefs.idioma, t = TEXTOS[i];
   if (prefs.paso < 3) return <View style={{ flex: 1 }} testID="listo"><StatusBar style="dark" /><Portada prefs={prefs} cambiar={cambiar} t={t} /></View>;
   const aparta = (id: string, dias: number) => { const { [id]: _, ...fuera } = prefs.fuera; cambiar({ fuera: dias ? { ...fuera, [id]: sumar(hoy, dias) } : fuera }); };
-  const otra = (id: string) => { setSaltados([...saltados, id]); setRegreso(null); }, volver = () => { setRegreso(saltados.at(-1) ?? null); setSaltados(saltados.slice(0, -1)); };
+  const otra = (id: string) => { setSaltados([...saltados, id]); setRegreso(null); };
   /** Desde Hoy se llega a la lista con el día que ya venían viendo. */
-  const ir = (v: Vista) => { if (v === 'eventos' && vista !== 'eventos') setLista({ ...lista, dia: vista === 'hoy' ? (fecha === base ? null : fecha) : lista.dia }); setVista(v); };
+  const ir = (v: Vista) => { if (v === vista) hoja.current?.scrollTo({ y: 0, animated: true }); if (v === 'eventos' && vista !== 'eventos') setLista({ ...lista, dia: vista === 'hoy' ? (fecha === base ? null : fecha) : lista.dia }); setVista(v); };
   /** El marcador vale para el día que dice la tarjeta; si lo guardaron para otro, se dice cuál. */
   const guarda = (id: string, dia?: string) => {
     const e = agenda.eventos.find((x) => x.id === id), dias = e && prefs.guardados.includes(id) ? diasGuardados(e, prefs.fechas, hoy, ahora) : [], uno = !!dia, si = uno ? dias.includes(dia) : prefs.guardados.includes(id);
@@ -88,9 +90,9 @@ function Inicio() {
   const idos = prefs.guardados.filter((id) => !guard.some((x) => x.e.id === id)).map((id) => ({ id, c: prefs.copias[id] ?? agenda.eventos.find((e) => e.id === id) })), cita = (x: Copia) => { const e = { cuando: x.cuando } as Evento, f = proximaVez(e, hoy, ahora), p = f ? periodoEn(e, f) : null; return `${f} ${p?.de} ${p?.a} ${x.lugar}`; }, cambio = (e: Evento) => !e.fijo && !!prefs.copias[e.id] && cita(prefs.copias[e.id]) !== cita(e);
   /** Si la fuente nunca dijo cuándo termina, tampoco decimos que terminó. */
   const pie = (id: string, fin: string) => { const e = agenda.eventos.find((x) => x.id === id); return e && (e.dudoso || e.fijo) ? t.sinSaber : fin && fin <= hoy ? t.termino : t.seFue; };
-  const tarjeta = (plan: Plan, f: string, o: Opciones = {}) => <Tarjeta key={plan.evento.id} {...o} {...guarda(plan.evento.id, f)} plan={plan} fecha={f} hoy={hoy} ahora={ahora} edad={prefs.edad} edades={prefs.edades} i={i} t={t} alAbrir={() => { setDetalle({ plan, fecha: f }); if (cambio(plan.evento)) cambiar({ copias: { ...prefs.copias, [plan.evento.id]: copia(plan.evento) } }); }} />;
-  const perfil = [prefs.edades.length > 0 && textoEdades(prefs.edades, t), prefs.zona && prefs.zona !== FUERA && (CORTAS[prefs.zona] ?? prefs.zona.replace('Zona ', 'Z'))].filter(Boolean).join(' · ');
-  const agendados = porVenir(agenda.eventos, prefs, hoy, ahora), pronto = agendados.filter((x) => !vieja && !x.largo && x.fecha > fecha && !(lluvia && !x.plan.evento.techo) && !(prefs.edad !== null && prefs.edad < desdeEdad(x.plan.evento)) && !tres.some((y) => y.evento.id === x.plan.evento.id)).slice(0, 3), delFinde = pronto.length < 3 ? sabados.filter((x) => !tres.some((y) => y.evento.id === x.plan.evento.id)) : [], sinFoto = repetidas([...tres.map((x) => x.evento), ...delFinde.map((x) => x.plan.evento), ...pronto.map((x) => x.plan.evento)]);
+  const tarjeta = (plan: Plan, f: string, o: Opciones = {}) => <Tarjeta key={plan.evento.id} {...o} {...guarda(plan.evento.id, f)} plan={plan} fecha={f} hoy={hoy} ahora={ahora} edad={prefs.edad} edades={prefs.edades} apartado={vista !== 'hoy' && prefs.fuera[plan.evento.id] > hoy} i={i} t={t} alAbrir={() => { setDetalle({ plan, fecha: f }); if (cambio(plan.evento)) cambiar({ copias: { ...prefs.copias, [plan.evento.id]: copia(plan.evento) } }); }} />;
+  const perfil = [prefs.edades.length > 3 ? t.nPeques(prefs.edades.length) : prefs.edades.length > 0 && textoEdades(prefs.edades, t), prefs.zona && prefs.zona !== FUERA && (CORTAS[prefs.zona] ?? prefs.zona.replace('Zona ', 'Z'))].filter(Boolean).join(' · ');
+  const agendados = porVenir(agenda.eventos, prefs, hoy, ahora), pronto = agendados.filter((x) => !vieja && !x.largo && x.fecha > fecha && !(prefs.fuera[x.plan.evento.id] >= x.fecha) && !(lluvia && !x.plan.evento.techo) && !(prefs.edad !== null && prefs.edad < desdeEdad(x.plan.evento)) && !tres.some((y) => y.evento.id === x.plan.evento.id)).slice(0, 3), delFinde = pronto.length < 3 ? sabados.filter((x) => !tres.some((y) => y.evento.id === x.plan.evento.id)) : [], sinFoto = repetidas([...tres.map((x) => x.evento), ...delFinde.map((x) => x.plan.evento), ...pronto.map((x) => x.plan.evento)]);
   const [primero, ...resto] = tres;
   // Si llega una agenda nueva con la hoja abierta, la hoja muestra lo nuevo; si el plan ya no está, se cierra.
   const actual = detalle && agenda.eventos.find((e) => e.id === detalle.plan.evento.id), dia = actual && detalle ? (periodoEn(actual, detalle.fecha) ? detalle.fecha : proximaVez(actual, hoy, ahora)) : null, abierto = detalle && actual && dia ? { plan: { ...detalle.plan, evento: actual, periodo: periodoEn(actual, dia)! }, fecha: dia } : null;
@@ -104,7 +106,7 @@ function Inicio() {
       <T role="heading" numberOfLines={1} maxFontSizeMultiplier={1} style={s.marca}>Finde Peque</T>
       <Pressable testID="perfil" accessibilityRole="button" accessibilityLabel={`${t.personalizar}: ${perfil || t.tuPeque}`} onPress={() => setAjustes(true)} style={({ pressed }) => [s.perfil, pressed && { opacity: 0.6 }]}><T numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: F.medio, fontSize: 15, flexShrink: 1 }}>{perfil || t.tuPeque}</T><T maxFontSizeMultiplier={1.2} style={{ color: C.gris, fontSize: 15 }}>▾</T></Pressable>
     </View></View>
-    <ScrollView key={vista} contentContainerStyle={{ paddingBottom: 28, alignItems: 'center' }}><View style={[s.ancho, amplio, { paddingHorizontal: 16 }]}>
+    <ScrollView ref={hoja} key={vista} contentContainerStyle={{ paddingBottom: 28, alignItems: 'center' }}><View style={[s.ancho, amplio, { paddingHorizontal: 16 }]}>
       {vista === 'guardados' ? <View>
         <T role="heading" style={s.titulo}>{t.guardados}</T>
         {[...new Set(guard.map((x) => x.f))].map((d) => <View key={d}><T role="heading" style={s.fecha}>{fechaLarga(d, i)}</T><Rejilla lista={guard.filter((x) => x.f === d)} conFoto={(x) => tieneFoto(x.e)} dibujar={({ e, f }, o) => <Fragment key={e.id}>{cambio(e) ? <T testID={`cambio-${e.id}`} style={{ fontFamily: F.medio, marginTop: 8 }}>{t.cambio}</T> : null}{tarjeta({ evento: e, periodo: periodoEn(e, f)!, razones: [], puntos: 0, lejos: lejosDe(e) }, f, o)}</Fragment>} /></View>)}
@@ -119,11 +121,10 @@ function Inicio() {
         {vieja ? <Vieja f={agenda.actualizado} hoy={hoy} i={i} t={t} /> : null}
         <View style={s.filtros}>
           <Ficha testID="gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />
-          <Ficha testID="lluvia" texto={t.llueve} activa={lluvia} onPress={() => cambiar({ lluvia: lluvia ? null : hoy })} />
+          <Ficha testID="lluvia" texto={t.llueve} activa={lluvia} onPress={() => setLluvia(!lluvia)} />
           {agotado ? <Ficha testID="de-nuevo" texto={t.deNuevo} activa={false} onPress={() => setSaltados([])} /> : null}
         </View>
         {prefs.zona === FUERA ? <T testID="solo-capital" style={{ marginBottom: 8 }}>{t.soloCapital}</T> : null}
-        {primero && prefs.edad !== null && desdeEdad(primero.evento) > prefs.edad ? <T testID="no-su-edad" style={{ marginBottom: 8 }}>{t.noSuEdad(prefs.edades.length === 1)}</T> : null}
         {pagados ? <T testID="pagados" style={{ marginBottom: 8 }}>{agotado ? t.agotadoGratis : lluvia ? t.sinGratisLluvia : t.sinGratisHay}</T> : null}
         {primero ? tarjeta(primero, fecha, { forma: 'grande', numero: 1, alOtra: () => otra(primero.evento.id), alVolver: saltados.length ? volver : undefined }) : <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12 }} testID="vacio">{agotado ? t.agotado : lluvia ? t.nadaLluvia : sinDatosDelDia(agenda.eventos, fecha) ? t.feriado : cuando ? t.nada : t.nadaHoy}</T>}
         {!primero && saltados.length ? <View style={s.filtros}><Ficha testID="previo" texto={t.volver} activa={false} onPress={volver} /></View> : null}
