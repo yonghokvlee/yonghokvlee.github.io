@@ -213,7 +213,7 @@ const casos = {
   },
   async 'quien vive en otro departamento ve lo que tiene cerca o qué es lo más cercano'() {
     const { p, errores } = await abrir({ fecha: '2026-12-29T09:00:00-06:00', prefs: { paso: 0 } }); await p.getByTestId('elegir-zona').click(); await p.getByTestId('p-zona-deptos').click(); await p.getByTestId('p-zona-Cobán').scrollIntoViewIfNeeded(); await p.getByTestId('p-zona-Cobán').click(); await p.getByTestId('empezar').click();
-    assert.match(await p.getByTestId('solo-capital').innerText(), /A menos de 25 km de Cobán tenemos 2 lugares/); assert.equal((await picks(p))[0], 'las-victorias');
+    assert.match(await p.getByTestId('solo-capital').innerText(), /A menos de 25 km de Cobán tenemos 3 lugares/); assert.equal((await picks(p))[0], 'las-victorias');
     await p.getByTestId('perfil').click(); await p.getByTestId('zona-Salamá').click(); await p.getByTestId('cerrar-ajustes').click(); assert.match(await p.getByTestId('solo-capital').innerText(), /En Salamá todavía no tenemos/); assert.equal((await picks(p))[0], 'las-victorias');
     await p.getByTestId('abrir-las-victorias').click(); assert.match(await p.getByTestId('viejo-las-victorias').innerText(), /los lunes/); await p.getByTestId('cerrar-detalle').click();
     await p.getByTestId('ver-eventos').click(); await p.getByTestId('siempre').waitFor(); assert.match(await p.getByTestId('siempre').innerText(), /Las Victorias/); assert.deepEqual(errores, []);
