@@ -19,13 +19,20 @@ const Dias = ({ n, t, c = C.verde }: { n: number; t: string; c?: string }) => <V
  *  Aquí no se ganan puntos, porque cada quien se califica solo: al final se contestan las mismas como en el examen. */
 export function Memorizar({ e, items, mazo, van: siguen, hoja, w, h, prende, hoy, cambiar, alSalir, contestar }: { e: Estado; items: Item[]; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; contestar: () => void; /** las que quedaron a medias */ mazo?: Mazo; /** las preguntas que vienen después */ van: Item[]; hoja?: string }) {
   const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [cola, setCola] = useState(() => (mazo ? mazo.cola.flatMap((x) => items.find((y) => y.id === x) ?? []) : items)), [n, setN] = useState(mazo?.n ?? 0), [ve, setVe] = useState(false), [malas, setMalas] = useState<string[]>(mazo?.malas ?? []), [trad, setTrad] = useState(false), /** la respuesta no cabe: se aprieta en vez de obligar a bajar */ [junta, setJunta] = useState(false), alto = useRef(0), sube = useRef(new Animated.Value(0)).current;
-  const it = cola[n], /** las que ya no van a volver */ van = items.length - new Set(cola.slice(n).map((x) => x.id)).size, [novato] = useState(!Object.keys(e.fichas ?? {}).length), /** un segundo toque seguido no abre la respuesta de la que sigue */ paso = useRef(0), abrir = () => { if (!ve && Date.now() - paso.current > 350) { setVe(true); sube.setValue(0); Animated.timing(sube, { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start(); } };
+  const it = cola[n], /** las que ya no van a volver */ van = items.length - new Set(cola.slice(n).map((x) => x.id)).size, [novato] = useState(!Object.keys(e.fichas ?? {}).length), /** un segundo toque seguido no abre la respuesta de la que sigue */ paso = useRef(0), abierta = useRef(0), /** cómo estaba todo antes de la última, por si se tocó sin querer */ [previa, setPrevia] = useState<{ cola: Item[]; malas: string[]; n: number; fichas: Estado['fichas'] } | null>(null), abrir = () => { if (!ve && Date.now() - paso.current > 350) { abierta.current = Date.now(); setVe(true); sube.setValue(0); Animated.timing(sube, { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start(); } };
   const sigue = (si: boolean) => {
+    // El segundo toque de «Ver la respuesta» cae donde aparece «La sabía»: no califica una respuesta que nadie leyó.
+    if (Date.now() - abierta.current < 450) return;
+    setPrevia({ cola, malas, n, fichas: e.fichas });
     const mal = si || malas.includes(it.id) ? malas : [...malas, it.id], orden = si || cola.filter((x) => x.id === it.id).length > 2 ? cola : [...cola.slice(0, n + 4), it, ...cola.slice(n + 4)], ids = (x: Item[]) => x.map((y) => y.id);
     if (si) sonar('bien'); setMalas(mal); setCola(orden);
     // Se guarda en qué tarjeta va, para seguir ahí si se sale.
     cambiar((x) => { const [u, c] = x.fichas?.[it.id] ?? [-1, 0], va = { ...x, mazo: n + 1 < orden.length ? { d: hoy, lic: x.lic, ids: ids(items), van: ids(siguen), hoja, cola: ids(orden), n: n + 1, malas: mal } : undefined }; return !si || u === hoy ? va : { ...va, fichas: { ...x.fichas, [it.id]: [hoy, Math.min(DIAS_FICHA, c + 1)] } }; });
     paso.current = Date.now(); setVe(false); setTrad(false); setJunta(false); setN(n + 1);
+  };
+  const deshace = () => {
+    if (!previa) return; const a = previa, ids = (x: Item[]) => x.map((y) => y.id); setPrevia(null); setCola(a.cola); setMalas(a.malas); setN(a.n); setTrad(false); setJunta(false); abierta.current = Date.now(); sube.setValue(1); setVe(true);
+    cambiar((x) => ({ ...x, fichas: a.fichas, mazo: { d: hoy, lic: x.lic, ids: ids(items), van: ids(siguen), hoja, cola: ids(a.cola), n: a.n, malas: a.malas } }));
   };
   const fin = n >= cola.length; useEffect(() => { if (fin) { sonar('fin'); calmar(700); } }, [fin]);
   if (fin) return (
@@ -44,7 +51,7 @@ export function Memorizar({ e, items, mazo, van: siguen, hoja, w, h, prende, hoy
   const bien = s && !manda ? senal(s).n.es : correcta(it, 'es'), bien2 = ex && (s && !manda ? senal(s).n[ex] : correcta(it, ex)), corta = bien.length <= 14, bajo = h < 640, medio = h < 860, g = junta ? 18 : s ? (ve ? 20 : 25) : dice.length > 90 || (ve && medio) ? 21 : dice.length < 60 && !img && !raya && !ve && !bajo ? 31 : bajo ? 22 : 25;
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <View style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}><BotonCasa alTocar={alSalir} /><Tx t={17} p="g" style={{ flex: 1, paddingTop: 2 }}>{t('memorizar')}</Tx><Tx testID="cuenta" t={17} p="m" c={C.gris} style={{ paddingRight: 20, paddingTop: 2 }}>{`${van} / ${items.length}`}</Tx></View>
+      <View style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}><BotonCasa alTocar={alSalir} /><Tx t={17} p="g" style={{ flex: 1, paddingTop: 2 }}>{t('memorizar')}</Tx>{previa && !ve && <Pressable testID="deshacer" accessibilityRole="button" onPress={deshace} style={{ height: 48, justifyContent: 'center', paddingHorizontal: 14 }}><Tx t={16} p="m" c={C.verde} style={{ paddingTop: 2 }}>{t('deshaz')}</Tx></Pressable>}<Tx testID="cuenta" t={17} p="m" c={C.gris} style={{ paddingRight: 20, paddingTop: 2 }}>{`${van} / ${items.length}`}</Tx></View>
       <View style={{ height: 3, backgroundColor: C.linea }}><View style={{ height: 3, width: `${(100 * van) / items.length}%`, backgroundColor: C.verde }} /></View>
       <Pressable testID="ficha" accessibilityRole="button" accessibilityLabel={ve ? bien : t('verRespuesta')} onPress={abrir} style={{ flex: 1 }}>
         <ScrollView key={`${n}${ve}`} onLayout={(ev) => { alto.current = ev.nativeEvent.layout.height; }} onContentSizeChange={(_, y) => { if (ve && alto.current && y > alto.current + 1) setJunta(true); }} showsVerticalScrollIndicator={false} bounces={false} contentContainerStyle={{ flexGrow: 1 }}>
