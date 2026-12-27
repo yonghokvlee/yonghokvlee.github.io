@@ -42,7 +42,7 @@ export function Portada({ e, w, h, arriba, alSalir, alEmpezar, alIdioma }: Comun
 }
 /** Qué licencia se va a sacar. De eso dependen las hojas. */
 export function PideLicencia({ e, w, h, arriba, prende, alSalir, alEscoger }: Comun & { prende: boolean; alEscoger: (lic: Licencia) => void }) {
-  const t = (k: Parameters<typeof tx>[1]) => tx(e.idioma, k), an = (w - 40 - 12) / 2, al = Math.max(84, Math.min(138, (h - arriba - 392) / 2));
+  const t = (k: Parameters<typeof tx>[1]) => tx(e.idioma, k), an = (w - 40 - 12) / 2, al = Math.max(84, Math.min(138, (h - arriba - 416) / 2));
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.verde }} contentContainerStyle={{ flexGrow: 1, paddingTop: arriba, paddingBottom: 20 }} bounces={false} showsVerticalScrollIndicator={false}>
       <View style={{ height: 52, paddingLeft: 4 }}>{alSalir && <Redondo id="volver" n={t('aInicio')} icono="home" alTocar={alSalir} />}</View>
@@ -50,7 +50,7 @@ export function PideLicencia({ e, w, h, arriba, prende, alSalir, alEscoger }: Co
         <Tx t={33} p="g" c="#fff" style={{ letterSpacing: -0.5 }}>{t('licTitulo')}</Tx><Tx t={16.5} c="#DCEBE3" style={{ marginTop: 6, marginBottom: 22 }}>{t('licPortada')}</Tx>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{(['C', 'M', 'B', 'A'] as const).map((l) => <Pressable key={l} testID={`lic-${l}`} accessibilityRole="button" accessibilityLabel={nomLic(e.idioma, l)} onPress={() => alEscoger(l)} style={({ pressed }) => ({ width: an, borderRadius: 12, backgroundColor: '#fff', padding: 5, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
           <View style={{ height: al - 5, borderRadius: 8, backgroundColor: C.asfalto, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}><View style={{ position: 'absolute', left: 0, right: 0, bottom: 14, flexDirection: 'row', gap: 12, paddingHorizontal: 6 }}>{[0, 1, 2, 3].map((x) => <View key={x} style={{ flex: 1, height: 3, backgroundColor: 'rgba(255,255,255,.75)' }} />)}</View><View style={{ width: 130, height: 130, marginTop: -16, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '90deg' }] }}><Vehiculo k={MIO[l].k} color={MIO[l].color} escala={l === 'A' ? 1.5 : 2} prende={prende} pide={l === 'M' ? undefined : 'der'} /></View></View>
-          <View style={{ paddingHorizontal: 8, paddingTop: 8, paddingBottom: 6, minHeight: 58 }}><Tx t={16.5} p="g" style={{ lineHeight: 21 }}>{nomLic(e.idioma, l).split(', ')[0]}</Tx><Tx t={14.5} c={C.gris} style={{ lineHeight: 19 }}>{nomLic(e.idioma, l).split(', ')[1]}</Tx>{(l === 'B' || l === 'A') && <Tx t={13.5} c={C.gris} style={{ lineHeight: 17, marginTop: 2 }}>{tx(e.idioma, `pide${l}`)}</Tx>}</View>
+          <View style={{ paddingHorizontal: 8, paddingTop: 8, paddingBottom: 6, minHeight: 58 }}><Tx t={16.5} p="g" style={{ lineHeight: 21 }}>{nomLic(e.idioma, l).split(', ')[0]}</Tx><Tx t={14.5} c={C.gris} style={{ lineHeight: 19 }}>{nomLic(e.idioma, l).split(', ')[1]}</Tx>{<Tx t={13.5} c={C.gris} style={{ lineHeight: 17, marginTop: 2 }}>{tx(e.idioma, l === 'B' || l === 'A' ? `pide${l}` : 'pideC')}</Tx>}</View>
         </Pressable>)}</View>
       </View>
     </ScrollView>
