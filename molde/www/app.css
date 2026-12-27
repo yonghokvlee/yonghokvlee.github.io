@@ -134,7 +134,7 @@ details.mas summary{min-height:56px;display:flex;align-items:center;font-weight:
 .toma{flex-wrap:wrap}.toma #ay{flex:1;min-width:0}.fracs{display:flex;flex-basis:100%;margin:0 -8px -4px}.fracs button{flex:1;min-width:0;min-height:44px;font:600 17px C,sans-serif;border-left:1px solid var(--linea)}.fracs button:first-child{border:0}.fracs button:active{background:var(--cinta)}
 .telas{box-shadow:inset 0 1px var(--linea),inset 0 -1px var(--linea)}
 .tablero.chico{height:var(--alto)}.tablero.chico #mesa{position:fixed;z-index:1;top:0;left:50%;width:min(100%,560px);margin-left:calc(min(100%,560px)/-2);height:150px;min-height:0;background:var(--mesa);box-shadow:0 1px 0 var(--linea)}.tablero.chico .tresd,.tablero.chico #mesa>*{height:150px!important}.tablero.chico #mesa .nums{display:none}
-.tendido .fx{stroke:var(--tinta);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.tendido .dob{fill:var(--suave);letter-spacing:2px}.noVan{font-weight:600;color:var(--tinta)}.tendido .fx{stroke:var(--tinta);stroke-width:1.2;vector-effect:non-scaling-stroke}
 .med input{scroll-margin:180px 0 120px}.med.mia input:focus{border-color:var(--tinta)}.med input:focus{box-shadow:0 0 0 3px var(--cinta)}.med:not(.mia) input:focus{border-color:var(--tinta)}
 .meds~#avs~.intro,.toma~.intro{margin:12px 0 4px;font-size:16px}
 .tznav{position:sticky;bottom:0;z-index:1;margin:0 -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#F2F4F100,var(--fondo) 22%)}
@@ -173,3 +173,4 @@ body.conhoja{overflow:hidden}#hoja .panel{overscroll-behavior:contain}
 #aviso{pointer-events:none;z-index:5}#aviso button{pointer-events:auto}#hoja{position:relative;z-index:4}
 .total .mueve{border-bottom:0}
 .prendas{min-height:100dvh;align-content:start}footer .salio{background:var(--fondo);padding:6px 0;border-radius:6px}
+#hoja.ya .panel,#hoja.ya .velo{animation:none}

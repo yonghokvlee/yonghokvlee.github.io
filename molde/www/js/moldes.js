@@ -770,7 +770,10 @@ export function dibujoTela(z) {
     const alD = (x, d) => { v(x, 'doblezF'); for (const i of f.L) if (i.dob && (d ? i.lado === 'd' : i.lado !== 'd')) lin.push({ t: 'doblez', p: [[x, a + i.y], [x, a + i.y + i.h]] }); };
     alD(0, false); if (f.dos) { alD(medio, true); v(f.c, 'orilla'); if (!cotas.some(q => q.v === f.c && q.y === a - 0)) cotas.push({ x: f.c, y: a, v: f.c }); } else v(medio, 'orilla');
   }
-  const ys = lin.flatMap(l => l.p.map(q => q[1])); return { W: medio, H: Math.max(0, ...ys), lin, num, ley: ley.sort((a, b) => a.n - b.n), otras: z.orden.map((id, i) => ({ id, n: i + 1 })).filter(x => !ley.some(l => l.id === x.id)), cotas: new Set(cotas.map(q => q.v)).size > 1 ? cotas : [] };
+  const ys = lin.flatMap(l => l.p.map(q => q[1]));
+  // el nombre del doblez va escrito afuera de la tela, una vez por lado
+  const dobleces = [], y1 = Math.max(0, ...ys); if (y0) dobleces.push({ x: medio / 2, y: -12 }); if (z.franjas.length && y1 - y0 > 130) { const ym = (y0 + y1) / 2 | 0; dobleces.push({ x: -12, y: ym, v: 1 }); if (z.franjas.some(f => f.dos)) dobleces.push({ x: medio + 28, y: ym, v: 1 }); }
+  return { W: medio, dobleces, H: Math.max(0, ...ys), lin, num, ley: ley.sort((a, b) => a.n - b.n), otras: z.orden.map((id, i) => ({ id, n: i + 1 })).filter(x => !ley.some(l => l.id === x.id)), cotas: new Set(cotas.map(q => q.v)).size > 1 ? cotas : [] };
 }
 function acomodar(r, ancho, tiraSuelta, tiras = 1, orilla = 0, gem = null, atr = false) {
   const medio = ancho / 2 - orilla, cen = medio / 2, G = 5, todo = []; let cabe = true;
