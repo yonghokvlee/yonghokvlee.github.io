@@ -5,6 +5,7 @@ const L = s => s.split(" ");
 const NUEVAS = [["palo", "pa lo"], ["nave", "na ve"], ["capa", "ca pa"], ["cuna", "cu na"], ["jarra", "ja rra"], ["cometa", "co me ta"], ["manta", "man ta"]];
 const cp = e => [...e].map(c => c.codePointAt(0).toString(16)).join("-");
 export const COSAS = Object.fromEntries([...UNIDADES.flatMap(u => u.palabras.map(p => [p.t, { t: p.t, s: p.s, img: cp(p.e) }])), ...NUEVAS.map(([t, s]) => [t, { t, s: L(s), img: "v-" + t }])]);
+for (const [t, s, f] of [["bosque", "bos que"], ["calle", "ca lle"], ["milpa", "mil pa"], ["desierto", "de sier to"]]) COSAS[t] = { t, s: L(s), img: "fiesta/" + t }; // lugares a donde se va
 COSAS.caja.img = "v-caja"; // en las lecciones comparte dibujo con "paquete"; aquí es una caja de cartón
 // Una cosa puede servir de varias maneras: la cama es trampolín en el muro y abriga en el frío.
 export const PROPS = Object.entries({
@@ -41,5 +42,7 @@ export function arma(e) { const r = []; const va = a => { const w = a.join(""); 
 export const maneras = e => arma(e).filter(w => resuelve(e.tipo, w));
 // Palabras de verdad que no tienen dibujo: salen escritas en un letrero.
 export const LETRERO = new Set(L("aula beso cabo callo caso casta cava coma cono cura fuera gira giro laca lana lava lema llavero loba loto maja mala mantel mero metano mola morro mucama musa nabo nata pala palomar paro paso pata pecas pelo pepita peña picas pita piñata rabo raro roma romano rota roto saca sola solapa solo sono sotano soya tapa tara tarro tomo uso velo vena veto yate lave toca toco tape tapan tapia talón tilo caro paca mami canas mica mota tosa quepa robe trompe"));
+// Una sílaba sola que ya es palabra.
+export const MONO = new Set(L("yo ya te no si sí la lo me se tu tú su mi mí de da ve va le es un"));
 // A dónde se puede ir después: la palabra que se lee y el fondo donde termina el viaje.
-export const DESTINOS = [["mar", "playa"], ["río", "lago"], ["isla", "playa"], ["sol", "desierto"], ["árbol", "bosque"], ["elote", "milpa"], ["fiesta", "feria"], ["tienda", "mercado"], ["montaña", "nieve"], ["farol", "calle"]].map(([t, f]) => ({ t, f }));
+export const DESTINOS = [["mar", "playa"], ["río", "lago"], ["isla", "playa"], ["desierto", "desierto"], ["bosque", "bosque"], ["milpa", "milpa"], ["fiesta", "feria"], ["tienda", "mercado"], ["montaña", "nieve"], ["calle", "calle"]].map(([t, f]) => ({ t, f }));

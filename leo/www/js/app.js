@@ -41,11 +41,11 @@ const V = {
   adulto: () => { const s = S(), fl = UNIDADES.slice(0, s.u + 1).map(u => ({ u, n: u.palabras.filter(p => s.m["w:" + p.t]?.f === 0).length })).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 3);
     return `<main class="adulto">${cab(t("adulto"), "inicio")}
     <button class="gran" data-a="casa">${LAPIZ}${t("clases")}</button><p class="nota">${t("privado")}</p>
-    ${D.ninos.length > 1 ? `<p class="de-quien">${dib(CARAS[D.ninos[D.quien].c])}</p>` : ""}<dl><div><dt>${armadas(s)}</dt><dd>${t(armadas(s) === 1 ? "armada1" : "armadas")}</dd></div><div><dt>${UNIDADES.filter((u, i) => s.hist.some(h => h[1] === i) || TRAZA[u.id].some(l => s.escritas?.includes(l))).length}/${UNIDADES.length}</dt><dd>${t("letras")}</dd></div><div><dt>${s.dias.length}</dt><dd>${t(s.dias.length === 1 ? "dia1" : "dias")}</dd></div></dl>
+    ${D.ninos.length > 1 ? `<p class="de-quien">${dib(CARAS[D.ninos[D.quien].c])}</p>` : ""}<dl><div><dt>${armadas(s)}</dt><dd>${t(armadas(s) === 1 ? "armada1" : "armadas")}</dd></div><div><dt>${UNIDADES.filter((u, i) => s.hist.some(h => h[1] === i) || TRAZA[u.id].length === 1 && s.escritas?.includes(TRAZA[u.id][0])).length}/${UNIDADES.length}</dt><dd>${t("letras")}</dd></div><div><dt>${s.dias.length}</dt><dd>${t(s.dias.length === 1 ? "dia1" : "dias")}</dd></div></dl>
+    <h2>${t("consejo")}</h2><ul>${t("consejos").map(c => `<li>${c}</li>`).join("")}</ul>
     ${[["solo", s.leidas.filter(x => !x.includes(" ") && !INVENTO(x))], ["casi", [...new Set([...Object.entries(s.aciertos || {}).filter(([, a]) => a.v === 1), ...Object.entries(s.va || {}).filter(([, n]) => n === 1)].map(x => x[0]))].filter(n => !s.leidas.includes(n) && !INVENTO(n))], ["inventos", s.leidas.filter(INVENTO)], ["cuesta", (s.costo || []).filter(x => !INVENTO(x) && !s.leidas.includes(x) && s.aciertos?.[x]?.v !== 1)]].filter(x => x[1].length).map(([k, l]) => `<h2>${t(k)}</h2><p class="lista" lang="es">${l.slice(-24).join(", ")}</p>`).join("")}
     ${fl.length ? `<h2>${t("flojas")}</h2><div class="fila" lang="es">${fl.map(x => `<button class="chip letra" data-a="letra:${M.IDX[x.u.id]}">${x.u.muestra}</button>`).join("")}</div>` : ""}
     <h2>${t("seis")}</h2>${resultado(s)}<button class="gran hueco" data-a="prueba">${t(s.pruebas?.length ? "seisOtra" : "seisYa")}</button>
-    <h2>${t("consejo")}</h2><ul>${t("consejos").map(c => `<li>${c}</li>`).join("")}</ul>
     ${avisos.puede() ? `<h2>${t("aviso")}</h2><div class="fila">${[null, 7, 15, 18, 20].map(h => `<button class="chip ${D.aviso === h ? "si" : ""}" data-a="aviso:${h ?? "off"}">${h === null ? t("apagado") : `${h}:00`}</button>`).join("")}</div>` : ""}
     <h2>${t("ninos")}</h2><div class="fila">${D.ninos.map((n, i) => `<button class="cara ${i === D.quien ? "si" : ""}" data-a="quien:${i}" aria-label="${i + 1}">${dib(CARAS[n.c])}</button>`).join("")}${D.ninos.length >= CARAS.length ? `<p class="nota">${t("hasta6")}</p>` : `${P.nuevo ? `<p>${t("seguroN")}</p><button class="chip si" data-a="nino">${t("siN")}</button><button class="chip" data-a="queda">${t("no")}</button>` : `<button class="chip" data-a="nino:?">${t("otro")}</button>`}`}</div>
     <h2>${t("idioma")}</h2><div class="fila idiomas">${idiomas()}</div>
@@ -117,7 +117,7 @@ function siguiente() {
 // Dónde va la lección: queda guardado en cada paso, para seguir aunque se cierre la app.
 const apunta = () => { if (L.sondeo == null && !L.libre && !L.solo && L.i) S().lecc = { ej: L.ej, i: L.i, u: L.u, l: L.l, buenas: L.buenas, preg: L.preg, nuevas: L.nuevas, costaron: L.costaron || [], d: hoy() }; guarda(); };
 const siguienteLetra = () => M.termino(S()) ? "⭐" : UNIDADES[S().u].muestra;
-function sondear(i) { const x = M.sondeo(i); L = { sondeo: i, ej: [x.ej], i: 0, buenas: 0, preg: 0, nuevas: [] }; prepara(); P = { v: "leccion" }; pinta(); if (!i) di(f(VOZ.lee)); }
+function sondear(i) { const x = M.sondeo(i); L = { sondeo: i, ej: [x.ej], i: 0, buenas: 0, preg: 0, nuevas: [] }; prepara(); P = { v: "leccion" }; cambio = Date.now(); pinta(); if (!i) di(f(VOZ.lee)); }
 const niño = () => ({ c: [0, 1, 2, 3, 4, 5].find(c => !D.ninos.some(n => n.c === c)) ?? 0, s: M.nuevo() });
 
 const A = {

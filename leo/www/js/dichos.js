@@ -24,11 +24,12 @@ const D = {
   globos: ["Lea los globos. ¡A volar!", "Read the balloons. Up we go!", "풍선을 읽고 하늘로 올라가요!"],
   cambio: ["¡Se movió! Lea otra vez.", "They moved! Read it again.", "자리를 옮겼어요! 다시 읽어 보세요."],
   regalo: ["¡Un regalo para usted! Lea y elija.", "A gift for you! Read and choose.", "선물이에요! 읽고 골라 보세요."],
-  amigo: ["¡Un amigo nuevo! Si le toca, le da una idea.", "A new friend! Tap for an idea.", "새 친구예요! 누르면 도움을 줘요."],
-  bien: ["¡Eso es!", "That's it!", "맞았어요!"], falta: ["Todavía le falta encontrar esta.", "You haven't found this one yet.", "아직 못 찾은 낱말이에요."],
+  amigo: ["¡Un amigo nuevo! Tóquelo, y le da una idea.", "A new friend! Tap for an idea.", "새 친구예요! 누르면 도움을 줘요."],
+  bien: ["¡Eso es!", "That's it!", "맞았어요!"], falta: ["Esta todavía le falta. Puede armarla en otro viaje.", "Not found yet. You can build it on another trip.", "아직 못 찾은 낱말이에요. 다른 여행에서 만들 수 있어요."],
+  puesta: ["Esa sílaba ya está arriba.", "That syllable is already up there.", "그 음절은 이미 넣었어요."],
   si1: ["¡Funcionó!", "It worked!", "됐어요!"], si2: ["¡Qué buena idea!", "What a good idea!", "좋은 생각이에요!"], si3: ["¡Eso no me lo esperaba!", "I didn't expect that!", "이건 생각도 못 했어요!"],
   no1: ["¡Uy, así no!", "Oops, not like that!", "앗, 이건 아니네요!"], no2: ["¿Y si prueba otra cosa?", "How about something else?", "다른 것을 해 볼까요?"],
-  dice: ["Ahí dice «#». Pruebe otra vez.", "That says “#”. Try again.", "‘#’라고 쓰여 있어요. 다시 해 보세요."],
+  dice: ["Decía «#». Pruebe otra vez.", "That one said “#”. Try again.", "그건 ‘#’였어요. 다시 해 보세요."],
   llevo: ["Eso es «#». Lea otra vez.", "That is “#”. Read it again.", "그건 ‘#’예요. 다시 읽어 보세요."]
 };
 export const dicho = (k, idioma, w = "") => D[k]?.[{ en: 1, ko: 2 }[idioma] || 0].replace("#", w) || "";
