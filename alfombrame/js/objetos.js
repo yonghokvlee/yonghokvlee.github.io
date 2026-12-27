@@ -121,8 +121,9 @@ const Objetos = (() => {
     if (!d) { m = uno.cosa; r = { x: 0, y: 0, an: W, al: H }; d = c; }
     /* sin seguridad no se recorta: en 24 fotos de prueba, los aciertos pasan de 2.6 y los errores (un muro, monedas, una rama) no llegan a 2 */
     let s = 0, k = 0; for (const v of m) if (v > 0) { s += v; k++; } if (s / k < 2.3) return null;
+    /* si alguien posa junto al carro, recortar sólo el carro lo borraría */
     /* un carro chico casi siempre es parte de la foto de una casa o una calle: se ofrece recortarlo, pero no se hace solo */
-    const solo = d.lleno > 0.44 && (uno.ruedas < uno.cosas / 2 || uno.cosas > 0.12);
+    const conGente = uno.ruedas >= uno.cosas / 2 && uno.gente > 0.0035, solo = !conGente && d.lleno > 0.44 && (uno.ruedas < uno.cosas / 2 || uno.cosas > 0.12);
     return { solo, marco: r, m, caja: { x: r.x + d[0] / 33 * r.an, y: r.y + d[1] / 33 * r.al, an: (d[2] - d[0] + 1) / 33 * r.an, al: (d[3] - d[1] + 1) / 33 * r.al } };
   }
   /* la mancha más grande; las demás se borran si son chicas */

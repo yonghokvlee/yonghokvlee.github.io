@@ -223,7 +223,7 @@
   function entrar() { if (dentro) return; dentro = true; try { history.pushState(null, ''); } catch (e) { dentro = false; } }
   addEventListener('popstate', () => {
     dentro = false;
-    if (est.haciendo) { est.haciendo.ya = true; entrar(); } else if (!$('final').hidden) { cerrarFinal(); entrar(); } else if (!$('encuadre').hidden) { $('encuadre').hidden = true; corriendo = true; irA(10.9); entrar(); } else if (!$('panel').hidden) { $('panel').hidden = true; $('portada').hidden = false; $('sonido').hidden = true; app.classList.add('inicio'); ponSonido(false); medida(); ofrecer(); }
+    if (est.haciendo) { est.haciendo.ya = true; entrar(); } else if (!$('final').hidden) { cerrarFinal(); entrar(); } else if (!$('encuadre').hidden) { if (movido || $('liso').checked !== est.lect.persona) $('bien').onclick(); else { $('encuadre').hidden = true; corriendo = true; irA(10.9); } entrar(); } else if (!$('panel').hidden) { $('panel').hidden = true; $('portada').hidden = false; $('sonido').hidden = true; app.classList.add('inicio'); ponSonido(false); medida(); ofrecer(); }
   });
 
   /* ---------- arranque ---------- */

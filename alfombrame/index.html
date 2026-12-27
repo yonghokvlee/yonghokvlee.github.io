@@ -2326,8 +2326,9 @@ const Objetos = (() => {
     if (!d) { m = uno.cosa; r = { x: 0, y: 0, an: W, al: H }; d = c; }
     /* sin seguridad no se recorta: en 24 fotos de prueba, los aciertos pasan de 2.6 y los errores (un muro, monedas, una rama) no llegan a 2 */
     let s = 0, k = 0; for (const v of m) if (v > 0) { s += v; k++; } if (s / k < 2.3) return null;
+    /* si alguien posa junto al carro, recortar sólo el carro lo borraría */
     /* un carro chico casi siempre es parte de la foto de una casa o una calle: se ofrece recortarlo, pero no se hace solo */
-    const solo = d.lleno > 0.44 && (uno.ruedas < uno.cosas / 2 || uno.cosas > 0.12);
+    const conGente = uno.ruedas >= uno.cosas / 2 && uno.gente > 0.0035, solo = !conGente && d.lleno > 0.44 && (uno.ruedas < uno.cosas / 2 || uno.cosas > 0.12);
     return { solo, marco: r, m, caja: { x: r.x + d[0] / 33 * r.an, y: r.y + d[1] / 33 * r.al, an: (d[2] - d[0] + 1) / 33 * r.an, al: (d[3] - d[1] + 1) / 33 * r.al } };
   }
   /* la mancha más grande; las demás se borran si son chicas */
@@ -2537,6 +2538,21 @@ const Dibujo = (() => {
     C.sort((a, b) => b[0] - a[0]);
   }
 
+  /* el modelo ve en grueso y se come orejas y dedos: en la franja de la orilla decide también el color,
+     según se parezca más a la figura o al fondo */
+  function afinar(M, P, an, al) {
+    const n = an * al, D = new Float32Array(n); for (let i = 0; i < n; i++) D[i] = M[i] > 0.5 ? 1 : 0;
+    const B = caja(D, an, al, 20), si = [], no = [];
+    for (let i = 0; i < n; i++) { if (M[i] > 0.93) si.push(i); else if (M[i] < 0.07 && B[i] > 0) no.push(i); }
+    if (si.length < 400 || no.length < 400) return;
+    const F = agrupar(P, si, 7), G = agrupar(P, no, 7), cerca = (A, i) => { let m = 1e9; for (const c of A.C) m = Math.min(m, A.d2(i, c)); return m + 0.0012; };
+    for (let i = 0; i < n; i++) {
+      if (B[i] <= 0.02 || B[i] >= 0.98) continue;
+      const p = Math.min(0.985, Math.max(0.015, M[i])), g = Math.log(cerca(G, i) / cerca(F, i));
+      M[i] = 1 / (1 + Math.exp(-Math.log(p / (1 - p)) - 1.4 * Math.max(-1.6, Math.min(3, g))));
+    }
+  }
+
   /* quita del recorte los pedazos sueltos: gente u objetos del fondo que quedaron a medias */
   function sinPedazos(m, an, al) {
     const n = an * al, de = new Int32Array(n), cola = new Int32Array(n), areas = [0];
@@ -2574,6 +2590,7 @@ const Dibujo = (() => {
     /* si el recorte no está claro, mejor usar la foto entera */
     const claro = cosa ? false : gente === undefined ? hay > 0.1 * n && duda < 0.42 * hay : gente;
     const persona = fondoLiso === undefined ? claro || !!cosa : fondoLiso && hay > 0.02 * n;
+    if (persona) afinar(M, P, an, al);
     const Ms = persona ? alisar(M, P[0], an, al, 8, 0.002) : null;
     if (persona) sinPedazos(Ms, an, al);
 
@@ -2608,9 +2625,9 @@ const Dibujo = (() => {
     /* al aclarar una foto oscura, el color sube igual que la luz: si no, lo rojo queda café */
     const sube = Math.min(1.9, Math.max(1, 0.5 / Math.max(0.05, centro))); if (sube > 1) for (let i = 0; i < n; i++) { P[1][i] *= sube; P[2][i] *= sube; }
     /* un paisaje de día nublado quedaría gris: sus colores se avivan. Una foto en blanco y negro se queda como es */
-    if (!persona) {
+    if (!claro) {
       const cs = Float32Array.from(dentro.filter((_, j) => j % 11 === 0), i => Math.hypot(P[1][i], P[2][i])).sort(), alto = cs[cs.length * 0.85 | 0];
-      if (alto > 0.025) { const f = Math.min(1.8, Math.max(1, 0.085 / alto)); for (const i of dentro) { P[1][i] *= f; P[2][i] *= f; } }
+      if (alto > 0.025) { const f = Math.min(cosa ? 1.4 : 1.8, Math.max(1, 0.085 / alto)); for (const i of dentro) { P[1][i] *= f; P[2][i] *= f; } }
     }
     P[0] = L;
     const k = fondo ? TONOS : TONOS + 1, arriba = [];
@@ -2638,7 +2655,11 @@ const Dibujo = (() => {
     /* la piel rosada o gris se ve enferma en aserrín: se lleva hacia el tono madera.
        Sin gente sólo se corrige el pelo anaranjado; lo blanco y lo gris se quedan como son */
     const c0 = Math.hypot(a, b), g0 = Math.atan2(b, a) * 180 / Math.PI;
-    if (c0 < 0.1 && g0 > -50 && g0 < 52 && L > 0.3) { const m = Math.min(1, Math.max(0, (c0 - (gente ? 0.016 : 0.036)) / 0.016)), q = 58 * Math.PI / 180, v = Math.max(c0, 0.05); a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b); }
+    if (c0 < 0.1 && g0 > -50 && g0 < 52 && L > (gente ? 0.2 : 0.3)) { const m = Math.min(1, Math.max(0, (c0 - (gente ? 0.016 : 0.036)) / 0.016)), q = 58 * Math.PI / 180, v = Math.max(c0, 0.05); a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b); }
+    /* la piel morena y el pelo café claro traen muy poco color y quedarían grises: se les da su café */
+    if (c0 > 0.009 && c0 < 0.05 && g0 > 14 && g0 < 80 && L > 0.24 && L < (gente ? 0.56 : 0.86)) {
+      const m = Math.min(1, (c0 - 0.009) / 0.006), v = Math.max(c0, gente ? 0.039 : Math.min(0.07, c0 * 3)), q = (g0 + (55 - g0) * 0.6) * Math.PI / 180; a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b);
+    }
     const c = Math.hypot(a, b), f = c < 0.012 ? 1 : gente ? Math.min(1.7, Math.max(1, 0.15 / c)) : 1 + Math.min(1, Math.max(0, (c - 0.02) / 0.03)) * (Math.min(1.7, Math.max(1, 0.15 / c)) - 1);
     /* el amarillo oscuro se lee verde oliva: se aclara */
     if (!gente && c > 0.11 && g0 > 84 && g0 < 114 && L > 0.4) L += 0.7 * Math.max(0, 0.86 - L);
@@ -2708,8 +2729,8 @@ const Dibujo = (() => {
     for (let i = 1; i < p.length - 1; i++) for (let j = i + 1; j < p.length; j++) ops.push([p.slice(0, i).join(' '), p.slice(i, j).join(' '), p.slice(j).join(' ')]);
     /* una sola palabra larguísima: se parte */
     if (p.length === 1 && t.length > 11) for (const n of [2, 3]) { const l = [...t], q = Math.ceil(l.length / n); ops.push(Array.from({ length: n }, (_, i) => l.slice(i * q, i * q + q).join('')).filter(Boolean)); }
-    let mejor = { s: 0, r: [t] };
-    for (const r of ops) { let s = 190; while (s > 14 && !cabe(r, s)) s -= 4; if (s > mejor.s) mejor = { s, r }; }
+    let mejor = { s: 0, r: [t], v: 0 };  /* a casi igual tamaño, renglones parejos: que no quede una palabra sola */
+    for (const r of ops) { let s = 190; while (s > 14 && !cabe(r, s)) s -= 4; const w = r.map(x => g.measureText(x).width), v = s + 12 * Math.min(...w) / Math.max(...w); if (v > mejor.v) mejor = { s, r, v }; }
     return mejor;
   }
 
@@ -3472,7 +3493,7 @@ const Video = (() => {
   function entrar() { if (dentro) return; dentro = true; try { history.pushState(null, ''); } catch (e) { dentro = false; } }
   addEventListener('popstate', () => {
     dentro = false;
-    if (est.haciendo) { est.haciendo.ya = true; entrar(); } else if (!$('final').hidden) { cerrarFinal(); entrar(); } else if (!$('encuadre').hidden) { $('encuadre').hidden = true; corriendo = true; irA(10.9); entrar(); } else if (!$('panel').hidden) { $('panel').hidden = true; $('portada').hidden = false; $('sonido').hidden = true; app.classList.add('inicio'); ponSonido(false); medida(); ofrecer(); }
+    if (est.haciendo) { est.haciendo.ya = true; entrar(); } else if (!$('final').hidden) { cerrarFinal(); entrar(); } else if (!$('encuadre').hidden) { if (movido || $('liso').checked !== est.lect.persona) $('bien').onclick(); else { $('encuadre').hidden = true; corriendo = true; irA(10.9); } entrar(); } else if (!$('panel').hidden) { $('panel').hidden = true; $('portada').hidden = false; $('sonido').hidden = true; app.classList.add('inicio'); ponSonido(false); medida(); ofrecer(); }
   });
 
   /* ---------- arranque ---------- */
