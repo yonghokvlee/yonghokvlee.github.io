@@ -109,10 +109,18 @@ export function letras(c, mon, lang) {
 }
 
 // ---- Pegar una lista entera (por ejemplo, de un mensaje): un renglón por línea
+// Copiado de una hoja de cálculo: las celdas vienen separadas por tabulador. El número que va con el texto es la cantidad y el último, el precio
+const tabla = s => {
+  const v = s.split('\t').map(x => x.trim()).filter(Boolean); if (v.length < 3) return null;
+  const num = x => /^(?:[QL$₡₩]|C\$|S\/)?\.?\s*\d[\d.,]*$/u.test(x), i = v.findIndex(x => !num(x) && /\p{L}{2}/u.test(x)), n = v.filter(num), w = v.find((x, k) => k !== i && !num(x)); if (i < 0 || n.length < 2 || n.length > 3) return null;
+  const c = leeCant(n[0]), p = leeMonto(n[1]), z = n[2] && leeMonto(n[2]); if (!c || p == null || n[2] && Math.abs(Math.round(c * p) - z) > 1) return null; return { d: v[i][0].toUpperCase() + v[i].slice(1), c, p, ...(w && { w }) };
+};
 export function leeLista(txt) {
-  return String(txt).split(/\r?\n/).map(s => s.replace(/^\s*(?:[-*•·–]|\d+[.)](?=\s))\s*/, '').trim()).filter(Boolean).map(s => {
+  return String(txt).split(/\r?\n/).map(s => tabla(s) || s.replace(/^\s*(?:[-*•·–]|\d+[.)](?=\s))\s*/, '').trim()).filter(Boolean).map(s => {
+    if (s.d) return s;
     // Si el número del final se puede leer de dos formas (hierro 1 250, tabla 2 x 4, cola 1/2, silla 1..5), no se adivina: queda escrito como venía y sin precio, y la app lo pide
     let p = null, c = 1, d = s;
+    if (/(?:^|\s)(?:zona|calle|avenida|av\.?|km|n[uú]mero|n\.?º|no\.|lote|casa|apto\.?|apartamento|piso|bloque|grado|cal(?:ibre|\.)?|zone|street|unit|apt\.?|lot|room|gauge)\s*\d+$/iu.test(s)) return { d: d[0].toUpperCase() + d.slice(1), c: 1, p: null }; // «Flete a la zona 7»: el 7 no es el precio
     if (/(^|\s)[-−–][QL$₡₩]?\d[\d.,]*$|\d\p{L}+[.,]\d+$|\p{L}\d+$/u.test(s) && !/(^|[^\p{L}])(?:[QL$₡₩]|C\$|S\/)\.?\d[\d.,]*$/u.test(s.replace(/[-−–][QL$₡₩]?\d.*$/, '-'))) return { d: d[0].toUpperCase() + d.slice(1), c: 1, p: null }; // «-100», «12O.5», «Tabla4»: no es un precio claro
     const S = '(?:[QL$₡₩]|C\\$|S\\/)\\.?', fin = '\\s*(?:quetzales|pesos|c\\/u|cada un[oa]|each|원)?\\.?$', por = d.match(new RegExp(`^(.*?\\S)[\\s:=–-]+(\\d[\\d.,]*)\\s*(\\p{L}{1,9}[23²³]?)?\\s*[x×*]\\s*(${S}\\s*\\d[\\d.,]*|\\d[\\d.,]*[.,]\\d\\d)${fin}`, 'iu'));
     if (por && !/[x×*]$/.test(por[1]) && (/[QL$₡₩]/.test(por[4]) || (por[3] ? !/^(m|mts?|cm|mm|pulg|ft|in)$/i.test(por[3]) : !/[.,]/.test(por[2]))) && leeCant(por[2]) && leeMonto(por[4]) && /\p{L}/u.test(por[1])) return { d: por[1][0].toUpperCase() + por[1].slice(1).replace(/[\s:=–-]+$/, ''), c: leeCant(por[2]), p: leeMonto(por[4]), ...(por[3] && { w: por[3] }) };

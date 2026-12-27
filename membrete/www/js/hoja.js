@@ -1,7 +1,7 @@
 // Dibuja la hoja. acomodar() decide dónde va cada cosa y devuelve páginas con trazos simples;
 // lienzo() las pinta en pantalla y pdf() las escribe en el archivo. Por eso lo que se ve es lo que llega.
 import { plata, ajeno, conEste, conTodo, cant, importe, totales, letras, leeMonto, entero, normal } from './core.js';
-import { HOJA, conUnidad, conMedida, plazo, impuesto, fecha, fechaCorta, pct } from './textos.js';
+import { HOJA, aparte, conUnidad, conMedida, plazo, impuesto, fecha, fechaCorta, pct } from './textos.js';
 import { COBERTURA } from './cobertura.js';
 export const TINTAS = { negro: '#15171C', azul: '#1B3C8C', verde: '#1D5740', vino: '#7B1E33', cobre: '#8F4A1E', rosa: '#A62A63', mar: '#0F6470', morado: '#53307A' };
 const GRIS = '#5E646C', RAYA = '#C9CDD2', TX = '#15171C';
@@ -85,7 +85,7 @@ export function acomodar(d, neg) {
   function cotizacion() {
     par(L.para, d.cli.n, 17, 'cli'); par(L.trabajo, d.trabajo, 14, 'trabajo'); zn = '';
     const T = totales(d); y += 20; ln(M, y, X, 1, TX);
-    const filas = d.lineas.map(l => { const v = l.p == null ? L.incluido : $(importe(l, d.mon)), w = X - M - medir(v, 'S', 13) - 20, c = l.c ?? 1, t = partir(l.d, 'R', 13.5, w), q = conMedida({ ...l, c }, d.idioma), b = [c === 1 && !l.u ? '' : l.p == null ? l.u ? q : `${L.cant} ${q}` : `${q} × ${$(l.p)}`].filter(Boolean).join('. '), op = l.op ? partir(opcional(d, l), 'R', 13, X - M - 20) : [], bs = [...(b ? [b] : []), ...op]; return { l, v, t, bs, h: Math.max(1, t.length) * 17.5 + bs.length * 17 + 15 }; });
+    const filas = d.lineas.map(l => { const v = l.p == null ? aparte(l) ? L.aparte : L.incluido : $(importe(l, d.mon)), w = X - M - medir(v, 'S', 13) - 20, c = l.c ?? 1, t = partir(l.d, 'R', 13.5, w), q = conMedida({ ...l, c }, d.idioma), b = [c === 1 && !l.u ? '' : l.p == null ? l.u ? q : `${L.cant} ${q}` : `${q} × ${$(l.p)}`].filter(Boolean).join('. '), op = l.op ? partir(opcional(d, l), 'R', 13, X - M - 20) : [], bs = [...(b ? [b] : []), ...op]; return { l, v, t, bs, h: Math.max(1, t.length) * 17.5 + bs.length * 17 + 15 }; });
     const fin = cierre(true), n = filas.length, va = filas.map((f, i) => [f, i]); if (d.elige) va.sort((a, b) => !!a[0].l.op - !!b[0].l.op);
     va.forEach(([f, ix], i) => {
       // Los dos últimos renglones se van con el total: nunca un total solo en una hoja
