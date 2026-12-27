@@ -1,0 +1,9 @@
+{
+  "appId": "com.yonghokvlee.aquesicabe",
+  "appName": "¡A que sí cabe!",
+  "webDir": "dist-uno",
+  "backgroundColor": "#2A1C3A",
+  "android": {
+    "allowMixedContent": false
+  }
+}
