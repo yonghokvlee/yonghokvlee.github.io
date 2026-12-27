@@ -262,7 +262,7 @@ export function mes(s, m, hoy) {
 
 /* Cambios */
 export function ponCliente(s, n, tel = '') {
-  n = n.trim().replace(/\s+/g, ' '); if (/^\p{L}[\p{Ll} ]+$/u.test(n) && !/^(sin nombre|no name|walk-in)$/i.test(n)) n = n.replace(/(^|\s)(?!(?:de|del|la|las|los|y|e|da|do)\s)(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase()); // escrito a la carrera, sin mayúsculas
+  n = n.trim().replace(/\s+/g, ' '); if (/^\p{L}[\p{Ll} ]+$/u.test(n) && !/^(sin nombre|no name|walk-in)$/i.test(n)) n = n.replace(/(^|\s)(?!(?:de|del|el|la|las|los|y|e|da|do)\s)(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase()); // escrito a la carrera, sin mayúsculas
   const c = { id: id(s), n, tel: tel.replace(/\D/g, ''), nota: '', f: Math.random().toString(36).slice(2, 12) }; s.cli.push(c); return c;
 }
 export function guardaCita(s, c) {

@@ -73,7 +73,7 @@ function analiza(s, texto, d, t) {
   let p = q.split(' ').filter(Boolean); const nums = p.filter(w => /^\d{1,2}$/.test(w)).length, i = p.findLastIndex(w => SEMANA.some(r => r.test(w))); let exacto = dia !== null;
   if (i >= 0) {
     const w = SEMANA.findIndex(r => r.test(p[i])); if (dia) { if (diaSem(dia) === w) p[i] = '·'; else if (i) return duda; } else {
-      dia = sem || mas(t.d, (w - diaSem(t.d) + 7) % 7); if (sem) exacto = true; p[i] = '·';
+      dia = sem || mas(t.d, (w - diaSem(t.d) + 7) % 7 || (jornada(s, t.d) ? 0 : 7)); if (sem) exacto = true; p[i] = '·';
       if (/^\d{1,2}$/.test(p[i + 1]) && (h !== null || nums > 1)) { const e = delMes(+p[i + 1]); if (!e || diaSem(e) !== w) return duda; dia = e; exacto = true; p[i + 1] = '·'; }
     }
   } else if (!dia) { const e = p.findIndex((w, z) => /^(el|dia|on)$/.test(w) && /^\d{1,2}$/.test(p[z + 1])), z = p.findIndex(w => /^\d{1,2}일$/.test(w)); if (e >= 0) { dia = delMes(+p[e + 1]); p[e] = p[e + 1] = '·'; if (!dia) return duda; exacto = true; } else if (z >= 0) { dia = delMes(parseInt(p[z], 10)); p[z] = '·'; if (!dia) return duda; exacto = true; } }
