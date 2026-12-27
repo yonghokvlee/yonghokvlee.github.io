@@ -142,7 +142,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Con cuatro términos, agrupá de dos en dos y sacá factor común dos veces. Con dos cubos: a³ + b³ = (a + b)(a² − ab + b²) y a³ − b³ = (a − b)(a² + ab + b²).', 'mx + my + 3x + 3y = m(x + y) + 3(x + y) = (m + 3)(x + y).'],
     ],
     [
-      ['Una función es como una máquina: metés un número y sale otro, siempre el mismo. Lo que metés se llama x y lo que sale, y o f(x). A cada x le toca una sola y. En la gráfica, una línea vertical la corta una vez como máximo.', 'La máquina f(x) = 2x + 1 duplica y suma 1. Metés 3: f(3) = 2 × 3 + 1 = 7.'],
+      ['Una función es como una máquina: metés un número y sale otro. Para el mismo x siempre sale lo mismo. Lo que metés es x; lo que sale, y o f(x). A cada x le toca una sola y. En la gráfica, una vertical la corta una vez como máximo.', 'La máquina f(x) = 2x + 1 duplica y suma 1. Metés 3: f(3) = 2 × 3 + 1 = 7.'],
       ['Dominio: las x que se pueden usar. Rango: las y que salen. No se divide entre 0 ni se saca raíz cuadrada de un negativo.', 'En 1/(x − 4), x no puede ser 4. En √(x − 1), x ≥ 1.'],
       ['y = mx + b: m es la pendiente y b es donde corta el eje y. La pendiente es lo que sube entre lo que avanza.', 'Por (2, 1) y (4, 11): m = (11 − 1) ÷ (4 − 2) = 5.'],
       ['y = ax² + bx + c es una parábola. Abre hacia arriba si a es positivo y hacia abajo si es negativo. Su vértice, el punto más bajo o más alto, sale con la fórmula.', 'y = x² − 6x + 5: el vértice está en x = 6 ÷ 2 = 3.'],

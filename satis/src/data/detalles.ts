@@ -214,7 +214,7 @@ export const DETALLES: Record<Materia, Record<string, string[]>> = {
     '1.1': ['El ATP es la moneda de energía de la célula.', 'La enzima no se gasta: suelta el producto y vuelve a trabajar.'],
     '1.3': ['El colesterol es un lípido, del grupo de los esteroides. Las membranas están hechas de fosfolípidos.'],
     '2.0': ['No tiene metabolismo: solo, no come, no respira ni crece.'],
-    '2.1': ['Lítico viene de lisis, romper: al final salen muchos virus nuevos.', 'En el lisogénico, el ADN del virus se copia cada vez que la célula se divide.'],
+    '2.1': ['Lítico viene de lisis, romper: al final salen muchos virus nuevos.', 'En el lisogénico, el ADN del virus se copia solo cuando la célula se divide; no arma virus nuevos.'],
     '2.2': ['Schleiden vio que las plantas son de células y Schwann, que los animales también. Virchow dijo que toda célula viene de otra.'],
     '2.6': ['Ocurre en el cloroplasto, que tiene clorofila.'],
     '2.7': ['En la mitosis el número de cromosomas no cambia; en la meiosis queda la mitad.', 'Metafase: los cromosomas se alinean en el centro. Anafase: se separan.', 'En el ovario, solo una de las 4 células de la meiosis llega a óvulo. En el testículo, las 4 llegan a espermatozoides.'],

@@ -33,7 +33,7 @@ export const OCTAVA: typeof SEXTA = [
     [2, '¿Qué necesita un virus para reproducirse?', 'Entrar en una célula', 'Hacer fotosíntesis', 'Dividirse por mitosis', 'Comer glucosa', 'Usa la maquinaria de la célula para copiarse.'],
     [3, 'Un virus está sobre una mesa, fuera de toda célula. ¿Qué es cierto?', 'No puede copiarse ahí', 'Crece poco a poco', 'Produce su propio ATP', 'Se divide en dos', 'Sin una célula no tiene con qué copiarse.']]],
   ['bio', 2, 1, [
-    [3, 'Un virus metió su ADN en el de unas células y pasa meses sin hacer copias. ¿Qué ciclo es?', 'Lisogénico', 'Lítico', 'De Krebs', 'De Calvin', 'Espera dentro del ADN de la célula, sin romperla.'],
+    [3, 'Un virus metió su ADN en el de unas células y pasa meses sin hacer copias. ¿Qué ciclo es?', 'Lisogénico', 'Lítico', 'De Krebs', 'De Calvin', 'Espera dentro del ADN de la célula, sin armar virus nuevos ni romperla.'],
     [3, 'Un virus lisogénico «despierta», hace muchas copias y la célula se rompe. ¿A qué ciclo pasó?', 'Al lítico', 'Al celular', 'Al de Calvin', 'Al menstrual', 'Copiarse y romper la célula es el ciclo lítico.']]],
   ['bio', 2, 2, [
     [2, '¿Cuál es la unidad de la vida, según la teoría celular?', 'La célula', 'El átomo', 'El tejido', 'La proteína', 'Es lo más pequeño que cumple todas las funciones de la vida.'],

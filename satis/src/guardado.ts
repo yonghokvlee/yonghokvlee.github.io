@@ -7,7 +7,7 @@ import type { Foco, Hechos, Paso } from './logic/camino.ts';
 import { RITMO_INICIAL } from './logic/ritmo.ts';
 
 const CLAVE = 'satis:v1';
-export type EnCurso = { dia: number; ids: string[]; /** Repasos cambiados por otra pregunta del mismo tema: a cuál reemplazan. */ por?: Record<string, string>; /** Las primeras son del tema escogido; las demás, repasos. */ propias: number; tema?: Paso; i: number; fallas: string[]; bien: number; /** Aciertos del tema, sin los repasos. */ suyas?: number; semilla: number; seg: number; /** Aciertos seguidos. */ van?: number; /** Lo que tocó en la pregunta actual, si ya contestó y todavía no sigue: al volver no se le pregunta otra vez. */ puso?: number; /** Todas las que no salieron, para el resumen. */ malas?: string[]; /** Cuántas del tema salieron en la segunda vuelta. */ luego?: number; /** La prueba que se está ubicando: son sus primeras preguntas, para escoger por dónde empezar. */ diag?: Materia } | null;
+export type EnCurso = { dia: number; ids: string[]; /** Repasos cambiados por otra pregunta del mismo tema: a cuál reemplazan. */ por?: Record<string, string>; /** Las primeras son del tema escogido; las demás, repasos. */ propias: number; tema?: Paso; i: number; fallas: string[]; bien: number; /** Aciertos del tema, sin los repasos. */ suyas?: number; semilla: number; seg: number; /** Aciertos seguidos. */ van?: number; /** La explicación de esta pregunta se abrió con más ayuda. */ ayuda?: boolean; /** Lo que tocó en la pregunta actual, si ya contestó y todavía no sigue: al volver no se le pregunta otra vez. */ puso?: number; /** Todas las que no salieron, para el resumen. */ malas?: string[]; /** Cuántas del tema salieron en la segunda vuelta. */ luego?: number; /** La prueba que se está ubicando: son sus primeras preguntas, para escoger por dónde empezar. */ diag?: Materia } | null;
 export type Sim = { ids: string[]; semilla: number; r: (number | null)[] };
 /** Un simulacro sin terminar: si entra una llamada o el teléfono cierra la app, se sigue con el tiempo que quedaba. */
 export type SimAbierto = { m: Materia; ids: string[]; semilla: number; r: (number | null)[]; i: number; tope: number; seg: number } | null;
@@ -20,10 +20,12 @@ export const INICIAL: Datos = { hechos: {}, mats: [], ubicadas: [], carrera: '',
 export const aMedias = (c: EnCurso | undefined): c is NonNullable<EnCurso> => !!c && (!!c.diag || c.i > 0 || c.puso !== undefined);
 /** Las primeras preguntas de cada prueba, cada tema y los repasos se guardan aparte: empezar uno no borra lo que quedó a medias de otro. */
 export const clase = (c: NonNullable<EnCurso>) => c.diag ?? (c.tema ? `${c.tema.m}-${c.tema.t}-${c.tema.s}` : 'repaso');
-/** De qué prueba es; los repasos son de todas. */
-export const deMat = (c: NonNullable<EnCurso>) => c.diag ?? c.tema?.m;
+/** De qué prueba es; un repaso puede ser de varias. */
+export const deMat = (c: NonNullable<EnCurso>): Materia | undefined => c.diag ?? c.tema?.m ?? (new Set(c.ids.map((id) => id.slice(0, 3))).size === 1 ? c.ids[0].slice(0, 3) as Materia : undefined);
+/** Todo lo suyo es de pruebas que siguen marcadas. */
+export const vale = (c: NonNullable<EnCurso>, mats: Materia[]) => (c.diag || c.tema ? mats.includes(deMat(c)!) : c.ids.every((id) => mats.includes(id.slice(0, 3) as Materia)));
 /** Lo que espera y es de una prueba que sigue marcada. Lo de una que quitó se guarda, por si la vuelve a marcar. */
-export const esperando = (d: Datos) => d.espera.filter((c) => !deMat(c) || d.mats.includes(deMat(c)!));
+export const esperando = (d: Datos) => d.espera.filter((c) => vale(c, d.mats));
 /** Al terminar o soltar lo que está haciendo, vuelve lo último que dejó. */
 export const sigueEspera = (d: Datos): Pick<Datos, 'curso' | 'espera'> => { const curso = esperando(d).at(-1) ?? null; return { curso, espera: d.espera.filter((c) => c !== curso) }; };
 /** Lo que queda en espera al empezar `nuevo`. */

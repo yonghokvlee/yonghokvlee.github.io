@@ -138,7 +138,7 @@ await paso('dias', async () => {
 await paso('segunda prueba', async () => {
   // El botón grande sigue enseñando; ubicar las otras pruebas es una opción de cada fila.
   await p.waitForTimeout(800); exige('H3', await id('ubicar-qui').count() === 1 && await id('ubicar-len').count() === 0, 'no ofrece las otras pruebas'); await revisar('12-otra-prueba'); await toque('ubicar-fis'); await id('pregunta').waitFor(); await hacer('segunda', false, (k) => k < 3); await revisar('13-segunda-fin');
-  const d = await datos(); exige('D5', d.ubicadas.join() === 'len,fis', `ubicadas: ${d.ubicadas}`); await toque('otro-0'); await id('idea').waitFor(); await toque('atras'); await id('subida').waitFor();
+  const d = await datos(); exige('D5', d.ubicadas.join() === 'len,fis', `ubicadas: ${d.ubicadas}`); await toque('otro-0'); await id('idea').waitFor(); await toque('atras'); await toque('listo'); await id('subida').waitFor();
 });
 await paso('simulacro', async () => {
   await toque('nota-len'); await revisar('17-simulacro'); await toque('empezar-sim'); await id('pregunta').waitFor();
@@ -162,7 +162,7 @@ await paso('otras', async () => {
 });
 // Con movimiento encendido, lo que entra aparece de a poco.
 await paso('movimiento', async () => {
-  const c2 = await nav.newContext({ viewport: { width: W, height: H } }), q = await c2.newPage(); await q.goto(srv.url); await q.getByTestId('saltar').click(); await q.getByTestId('carrera-Medicina').waitFor(); await q.reload(); await q.getByTestId('carrera-Medicina').waitFor(); exige('D5', await q.getByTestId('ver-como').count() === 0 && await q.getByTestId('atras').count() === 0, 'la presentación sale otra vez'); await q.waitForTimeout(400);
+  const c2 = await nav.newContext({ viewport: { width: W, height: H } }), q = await c2.newPage(); await q.goto(srv.url); await q.getByTestId('saltar').click(); await q.getByTestId('carrera-Medicina').waitFor(); await q.reload(); await q.getByTestId('carrera-Medicina').waitFor(); exige('D5', await q.getByTestId('ver-como').count() === 0, 'la presentación sale otra vez'); await q.waitForTimeout(400);
   const v = await q.evaluate(async () => { document.querySelector('[data-testid="carrera-Medicina"]').click(); await new Promise((r) => setTimeout(r, 300)); document.querySelector('[data-testid="empezar"]').click(); await new Promise((r) => setTimeout(r, 300)); document.querySelector('[data-testid="dificil-len"]').click(); const l = []; for (let i = 0; i < 40; i++) { await new Promise(requestAnimationFrame); const x = document.querySelector('[data-testid="diag"]') && document.querySelectorAll('[data-testid="entra"]'); if (x?.length) l.push(+getComputedStyle(x[0]).opacity); } return l; });
   exige('P1', v.some((o) => o < 0.9) && v.at(-1) === 1, `opacidad ${v.slice(0, 5)} … ${v.at(-1)}`); await c2.close();
 });

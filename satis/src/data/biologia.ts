@@ -94,7 +94,7 @@ export const BIOLOGIA: Fila[][] = [
     [1, 'Hierba → conejo → coyote. ¿Qué es el conejo?', 'Consumidor primario', 'Productor', 'Consumidor secundario', 'Descomponedor', 'Come directamente al productor.'],
     [2, 'Un murciélago come el fruto y riega las semillas del árbol. Esa relación es…', 'mutualismo', 'parasitismo', 'comensalismo', 'depredación', 'Las dos especies ganan.'],
     [2, 'Una garrapata en un perro es ejemplo de…', 'parasitismo', 'mutualismo', 'comensalismo', 'competencia', 'Una gana y la otra se perjudica.'],
-    [2, 'El conjunto de individuos de la misma especie en un lugar es una…', 'población', 'comunidad', 'biósfera', 'cadena', 'La comunidad reúne varias poblaciones distintas.'],
+    [2, 'El conjunto de individuos de la misma especie en un lugar es una…', 'población', 'comunidad', 'biosfera', 'cadena', 'La comunidad reúne varias poblaciones distintas.'],
     [2, '¿Qué gas aumenta más el efecto invernadero por quemar combustibles?', 'Dióxido de carbono', 'Oxígeno', 'Nitrógeno', 'Helio', 'El CO₂ retiene calor en la atmósfera.'],
     [1, '¿Cuál es una fuente de energía renovable?', 'El viento', 'El petróleo', 'El carbón', 'El gas natural', 'El viento no se agota al usarlo.'],
     [2, '¿Qué organismos regresan los nutrientes al suelo?', 'Los descomponedores', 'Los productores', 'Los herbívoros', 'Los carnívoros', 'Son sobre todo hongos y bacterias.'],

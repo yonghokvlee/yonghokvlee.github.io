@@ -15,7 +15,7 @@ const Ejes = ({ x, y, w, h, nx, ny }: { x: number; y: number; w: number; h: numb
 export const Punto = ({ x, y, r = 3.4, c = C.tinta }: { x: number; y: number; r?: number; c?: string }) => <Circle cx={x} cy={y} r={r} fill={c} />;
 /** Un par de electrones. */
 const Par = ({ x, y, de }: { x: number; y: number; de: 'h' | 'v' }) => de === 'h' ? <G><Punto x={x - 6} y={y} c={R} /><Punto x={x + 6} y={y} c={R} /></G> : <G><Punto x={x} y={y - 6} c={R} /><Punto x={x} y={y + 6} c={R} /></G>;
-export const Celula = ({ x, y, r, n, mitad }: { x: number; y: number; r: number; n: string; /** Color del único cromosoma que queda. */ mitad?: string }) => <G><Circle cx={x} cy={y} r={r} fill={SUAVE} stroke={A} strokeWidth={2} /><L d={`M${x - (mitad ? 0 : 5)} ${y - 7} v10`} c={mitad ?? R} w={4} />{mitad ? null : <L d={`M${x + 5} ${y - 7} v10`} c={A} w={4} />}<Tx x={x} y={y + r - 3} z={14}>{n}</Tx></G>;
+export const Celula = ({ x, y, r, n, mitad }: { x: number; y: number; r: number; n: string; /** Color del único cromosoma que queda. */ mitad?: string }) => <G><Circle cx={x} cy={y} r={r} fill={SUAVE} stroke={A} strokeWidth={2} /><L d={`M${x - (mitad ? 0 : 5)} ${y - (r < 20 ? 11 : 7)} v10`} c={mitad ?? R} w={4} />{mitad ? null : <L d={`M${x + 5} ${y - (r < 20 ? 11 : 7)} v10`} c={A} w={4} />}<Tx x={x} y={y + r - 3} z={14}>{n}</Tx></G>;
 
 export const Caja = ({ x, y, w = 60, h = 40, n }: { x: number; y: number; w?: number; h?: number; n?: string }) => <G><Rect x={x} y={y} width={w} height={h} rx={3} fill={SUAVE} stroke={A} strokeWidth={2.5} />{n ? <Tx x={x + w / 2} y={y + h / 2 + 5}>{n}</Tx> : null}</G>;
 export const Piso = ({ y, de = 20, a = 300 }: { y: number; de?: number; a?: number }) => <L d={`M${de} ${y} H${a}`} c={G2} w={3} />;
