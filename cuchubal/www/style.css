@@ -89,3 +89,5 @@ details{border-top:1px solid var(--line)}summary{display:flex;align-items:center
 @media (max-height:620px){.demo{min-height:236px}.dr{min-height:35px}.dh{padding:5px 16px}.raw{line-height:1.6}.cover{gap:8px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 dialog label+.chips,dialog label+.chips.col{margin-top:12px}
+.varios{min-height:48px;display:flex;justify-content:center}.cambia{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}.cambia .hint{margin:0;flex:1}
+.varios{margin:-10px 0}.cambia .link{padding-inline:0}
