@@ -171,7 +171,11 @@ export function atender(texto, clientes, idioma = 'es', memoria = () => 0, hoy =
   { const W = s.split(' '), nm = clientes.map(c => ` ${norm(c.nombre)} `); for (let n = Math.min(4, W.length); n > 1; n--) { const a = ` ${norm(W.slice(0, n).join(' '))} `; if (/\d|,/.test(W.slice(0, n).join(' ')) || a.length < 8) continue; const L = clientes.filter((c, i) => nm[i].endsWith(a)); if (nm.includes(a)) break; if (L.length === 1) { s = `${L[0].nombre} ${W.slice(n).join(' ')}`.trim(); X.apodo = W.slice(0, n).join(' '); } if (L.length) break; } }
   // "Cooperativa Santa Ana 3 rebozos a 275": todo lo que va con mayúscula antes del número es el nombre
   { const m = /^(\p{Lu}[\p{L}.]+(?:\s+(?:(?:de|del|la|las|los|y|viuda|vda\.?)\s+){0,3}\p{Lu}[\p{L}.]+)+)\s+(?=\d[\d.,]*(?:\s+\p{Ll}|$)|(?!(?:de|del|la|las|los|el|y|e)\s)\p{Ll}+\s)/u.exec(s); if (m && idioma === 'es' && !/ y (?=(\p{L}+))/u.test(m[1].replace(/ y (\p{L}+)/gu, (x, w) => NOMBRES.has(norm(w)) ? x : ' ' + w)) && m[1].split(' ').length > 2 && !m[1].split(' ').slice(1).some(w => PRODUCTO.has(norm(w)) && !NOMBRES.has(norm(w))) && !clientes.some(c => `${norm(s)} `.startsWith(norm(c.nombre) + ' '))) X.largo = m[1]; }
+  // "C. L. 50" son iniciales; "Prueba Uno" sin otro número es un nombre
+  { const m = /^((?:\p{Lu}\.\s*){2,3})(?=\s|$)/u.exec(s) || !/\d/.test(s) && /^(\p{Lu}\p{L}+ Uno)$/u.exec(s); if (m) X.largo = m[1].trim(); }
   if (X.largo) s = s.replace(X.largo, 'Zutana');
+  // "Chepe 20 y chino pagó 50": chino es El Chino, si no hay otro
+  { const pelado = c => norm(c.nombre).replace(/^(?:el|la|don|dona|seno|nia|senora|senor|sr|sra) /, ''); s = s.replace(/(\sy\s+)(\p{L}{3,})(?=\s+(?:(?:me|ya)\s+)*(?:pag|abon|di[oó]\s|dej|debe\s|llev|\d))/giu, (x, y, w) => { const L = clientes.filter(c => pelado(c) === norm(w)); return L.length === 1 ? y + L[0].nombre : x; }); }
   s = s.replace(I('B<(\\d[\\d.]*) (litros?|libras?|metros?|galones|gal[oó]n|yardas?|quintal(?:es)?|onzas?|kilos?)( de \\p{L}+)?$'), (x, n, u, d) => montos(partir(s)).length === 1 ? (X.sinQ = `${n} ${u}${d || ''}`, x) : x);
   const crudo = s, en = idioma === 'en' && esIngles(s); if (!en) s = separa(s); else s = pulir(verbos(medidas(rodeos(deIngles(s), X, memoria)), X));
   s = promesa(s, X, hoy); if (X.hace === undefined) s = fecha(s, X, hoy); s = recorta(limpiar(s)) || s; s = orden(s);
@@ -207,7 +211,7 @@ export function atender(texto, clientes, idioma = 'es', memoria = () => 0, hoy =
   // "cervezas 24 y hielo 7, total 31": el total ya dicho no se suma otra vez
   const tt = /^(.+?\d.*?\d.*?)[\s,]+(?:en )?total (?:de )?(\d+(?:\.\d+)?)$/i.exec(s);
   if (tt && !X.tot) { const y = atender(tt[1], clientes, idioma, memoria, hoy); if (y.R?.length === 1 && y.R[0].centavos === Math.round(tt[2] * 100)) return { ...y, dicho: texto, R: y.R.map(r => ({ ...r, texto })) }; }
-  if (X.largo) for (const r of R) if (norm(r.nombre) === 'zutana') { r.nombre = r.dicho = X.largo; r.opciones = []; r.cliente = null; }
+  if (X.largo) for (const r of R) if (norm(r.nombre) === 'zutana') { r.nombre = r.dicho = X.largo; r.opciones = []; r.cliente = clientes.find(c => norm(c.nombre) === norm(X.largo)) || null; }
   if (X.sinQ && R.length === 1 && R[0].tipo === 'fio' && R[0].centavos === Math.round(parseFloat(X.sinQ) * 100)) Object.assign(R[0], { centavos: 0, debe: false, falta: true, duda: false, concepto: X.sinQ, items: [{ n: X.sinQ, q: parseFloat(X.sinQ), c: 0, p: X.sinQ.replace(/^\S+ /, '') }] });
   // "Hotel San José" y ya hay un "Hotel San José de la Montaña": puede ser el mismo, se pregunta
   for (const r of R) if (!r.cliente && !r.opciones.length && r.nombre && / /.test(r.nombre)) r.opciones = clientes.filter(c => norm(c.nombre).startsWith(norm(r.nombre) + ' ')).slice(0, 5);

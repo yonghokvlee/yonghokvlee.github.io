@@ -200,3 +200,4 @@ h2 .ed{border-bottom:1px dashed var(--gris);outline-offset:4px}
 .lin{grid-template-columns:1fr 92px 44px;gap:4px}.lin input{padding:0 10px}.dosQ{grid-column:1/-1;margin:2px 0 6px;flex-wrap:nowrap}.dosQ button{flex:1 1 0;padding:6px 10px;text-align:left;line-height:1.25}
 .p-hoy{height:94vh}#aviso .mini span{display:block;white-space:normal;line-height:1.25;max-height:2.5em}#aviso .mini i{display:block;white-space:nowrap}#aviso .mini i+b{margin-left:0;white-space:nowrap}
 #aviso .mini{padding-left:0}#aviso .mini span{padding-right:4px}.p-cli>.quien{position:sticky;top:-18px;background:#fff;z-index:4;margin:-18px -20px 0;padding:18px 20px 6px}
+.barra.larga form{flex-wrap:wrap;gap:8px}.barra.larga input{flex:1 0 100%}.barra.larga .mic.pon:not(.on){width:100%;height:52px}.barra.busca.larga .limp{position:absolute;right:4px;top:6px;margin:0}
