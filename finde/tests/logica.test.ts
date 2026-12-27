@@ -219,6 +219,7 @@ test('buscar encuentra por tema, lugar o zona, sin tildes y en los tres idiomas'
   const z6 = buscar(agenda.eventos, 'zona 6', p, 'es', '2027-01-08', 1140); assert.equal(z6.vacia, 'Zona 6'); assert.ok(z6.planes.length > 0 && z6.planes.every((x) => km('Zona 6', x.plan.evento.zona)! <= 12));
   assert.ok(buscar(agenda.eventos, 'Zona 1', p, 'es', '2027-01-08', 1140).planes.every((x) => x.plan.evento.zona === 'Zona 1')); const pic = buscar(agenda.eventos, 'picina', p, 'es', '2027-01-08', 1140); assert.equal(pic.enVez, 'piscina'); assert.ok(pic.planes.length > 5);
   assert.ok(ids('donde correr').length > 10); assert.ok(!ids('carros').includes('cerro-cruz'));
+  assert.equal(buscar(agenda.eventos, 'parque erik', p, 'es', '2027-01-08', 1140).planes[0].plan.evento.id, 'erick-barrondo'); assert.ok(ids('fútbol').length > 1);
   assert.deepEqual(ids('   '), []); assert.deepEqual(ids('zzzz'), []);
   assert.equal(parecido(agenda.eventos[0], 'de la', 'es'), 0);
 });

@@ -51,7 +51,7 @@ export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambia
   </View> : null;
   const unDia = () => {
     const x = deUnDia(vieja ? eventos.filter((e) => e.fijo) : eventos, prefs, elegido!, hoy, ahora), si = (l: Plan[]) => l.filter((y) => paraEllos(y.evento)), d = { conFecha: si(x.conFecha), varios: si(x.varios), siempre: si(x.siempre) }, otros = [...x.conFecha, ...x.varios, ...x.siempre].filter((y) => !paraEllos(y.evento)), rep = repetidas([...d.conFecha, ...d.varios, ...d.siempre].map((x) => x.evento)), foto = (x: Plan) => tieneFoto(x.evento) && !!x.periodo.de && !rep.has(x.evento.id);
-    const quedaCerca = (x: Plan) => !otroDepto || (x.lejos ?? 0) <= REGION, cerca = d.siempre.filter(quedaCerca), conFecha = [...d.conFecha, ...d.varios], eventosCerca = conFecha.filter(quedaCerca), porKm = (a: Plan, b: Plan) => (a.lejos ?? 0) - (b.lejos ?? 0);
+    const quedaCerca = (x: Plan) => !otroDepto || (x.lejos ?? 0) <= REGION, cerca = d.siempre.filter(quedaCerca), conFecha = [...d.conFecha, ...d.varios].sort((x, y) => +!!x.evento.sinDia - +!!y.evento.sinDia), eventosCerca = conFecha.filter(quedaCerca), porKm = (a: Plan, b: Plan) => (a.lejos ?? 0) - (b.lejos ?? 0);
     const lejos = [...conFecha, ...d.siempre].filter((x) => !quedaCerca(x)).sort(porKm);
     const deEseDia = cerca.length ? <><T role="heading" style={s.dia}>{t.siempre}</T>
         {cerca.slice(0, hasta).map((x) => tarjeta(x, elegido!, { forma: 'fila', sinFoto: rep.has(x.evento.id) }))}
@@ -60,7 +60,7 @@ export function Eventos({ todo, eventos, lista, vieja, hoy, ahora, prefs, cambia
       {!conFecha.length && !d.siempre.length ? <T>{t.enEsteDia}</T> : null}
       {!conFecha.length && d.siempre.length ? <T>{t.sinEventosDia}</T> : conFecha.length && !eventosCerca.length ? <T testID="sin-cerca">{t.sinCercaDia}</T> : null}
       {/* Fuera de la capital van primero los eventos que tienen cerca, del más cercano al más lejano. */}
-      {otroDepto ? (eventosCerca.length ? <View testID="eventos-cerca"><T role="heading" style={s.dia}>{t.eventosCerca}</T>{eventosCerca.sort(porKm).map((x) => tarjeta(x, elegido!, { forma: 'fila', sinFoto: rep.has(x.evento.id) }))}</View> : null)
+      {otroDepto ? (eventosCerca.length ? <View testID="eventos-cerca"><T role="heading" style={s.dia}>{t.eventosCerca}</T>{eventosCerca.sort((x, y) => +!!x.evento.sinDia - +!!y.evento.sinDia || porKm(x, y)).map((x) => tarjeta(x, elegido!, { forma: 'fila', sinFoto: rep.has(x.evento.id) }))}</View> : null)
         : <Rejilla lista={conFecha} conFoto={foto} dibujar={(x, o) => tarjeta(x, elegido!, { ...o, sinFoto: rep.has(x.evento.id) })} />}
       {deEseDia}
       {masLejos(lejos.map((x) => tarjeta(x, elegido!, { forma: 'fila', sinFoto: true })))}
