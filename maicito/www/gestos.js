@@ -43,7 +43,7 @@ export function voltear() { const e = $(".tapada"); if (!e || performance.now() 
 export async function actuar(k) {
   if (!G || G.k != null || performance.now() - volteada < 600) return; G.viva = true; anota(); G.k = k; // el dedo que volteó no escoge
   const t = ++turno, T = X.T; await V.despertar(); if (t !== turno) return;
-  mesa(`<div class="pon"><b class="tres">3</b><span>${T.enLaMesa}</span></div>`); $(".mesa2").classList.add("quieta"); for (const l of [0, 1]) tapa(l, `${ficha(l)}<b>${T.equipos[l]}</b>${l === G.act ? `<small>${T.sinTocar}</small>` : `<small>${T.robar}</small>`}`, "lado");
+  mesa(`<div class="pon"><b class="tres">3</b><span>${T.enLaMesa}</span></div>`); $(".mesa2").classList.add("quieta"); for (const l of [0, 1]) tapa(l, `${ficha(l)}<b>${T.equipos[l]}</b>${l === G.act ? `<small>${T.unToque}</small>` : `<small>${T.robar}</small>`}`, "lado");
   for (const n of [3, 2, 1]) { const e = $(".tres"); e.textContent = n; e.animate([{ transform: "scale(1.6)" }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,1.7,.4,1)" }); M.nota(64 + (3 - n) * 4, 1); await dormir(900); if (t !== turno) return; }
   $(".mesa2").classList.remove("quieta"); tapa(G.act, ""); espera = VENTAJA; $(".medianera").innerHTML = `<div class="tiempo"><i></i><b>${TURNO}</b></div>${equis("salirGestos")}`; aguarda(); M.nota(79, 1.2); N.vibra(); listo = true; quedan = TURNO * 1000; if (X.S.musica !== false) M.empezar();
   let antes = performance.now(), ult = TURNO; clearInterval(reloj); reloj = setInterval(() => {
@@ -71,7 +71,7 @@ async function destapa(k, l, t) {
 }
 const tarde = t => listo && nadie(t, X.T.seAcabo);
 export async function tocar(l, p) {
-  if (!listo || espera && l !== G.act || G.fuera[l] || document.querySelector(".velo") || G.de[G.ord[l][p]] != null) return; const e = $(`.mitad.l${l} [data-p="${p}"]`), t = turno, T = X.T, r = toca(G, l, p);
+  if (!listo || espera && l !== G.act || G.fuera[l] || document.querySelector(".velo")) return; const d = G.de[G.ord[l][p]]; if (d != null) { if (d !== l && !espera) avisa(l, X.T.delOtro, 1500); return; } const e = $(`.mitad.l${l} [data-p="${p}"]`), t = turno, T = X.T, r = toca(G, l, p);
   if (!r.bien) { // un solo toque por carta: ese lado se queda viendo y el otro puede tomarse su tiempo
     V.efecto("no"); N.vibra(false); e.classList.add("mal"); tapa(l, `<b>${T.noEra}</b><small>${T.quedaViendo}</small>`, "no"); quedan = Math.min(quedan, APURO * 1000); if (espera) { espera = 0; aguarda(); } if (!r.nadie) { avisa(1 - l, T.soloUstedes(APURO), 2600); }
     if (r.nadie) { listo = false; clearInterval(reloj); await dormir(700); if (t === turno) nadie(t, T.deNadie); } return;
