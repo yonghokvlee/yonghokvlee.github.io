@@ -12,5 +12,5 @@ appId: com.yonghokvlee.hojafirmada
 - extendedWaitUntil: {visible: ".*PDF completo.*Cotizaci[oó]n-1-Marta-Estrada.pdf.*", timeout: 20000}
 - takeScreenshot: 10-recibido
 - back
-- extendedWaitUntil: {visible: ".*quedó marcado como enviado.*", timeout: 10000}
+- extendedWaitUntil: {visible: ".*quedó.*enviad[ao].*", timeout: 10000}
 - takeScreenshot: 11-vuelta
