@@ -157,7 +157,7 @@ export function memoria(docs, fijos = {}) {
   for (const [k, f] of Object.entries(fijos)) if (f.d && !(f.s && reng.get(k)?.p != null)) reng.set(k, { ...f, u: f.u, v: (reng.get(k)?.v || 0) + 1 });
   return { renglones: [...reng.values()], clientes: [...cli.values()] };
 }
-export const busca = (lista, q, campo) => { q = normal(q); if (!q) return lista; const a = [], b = []; for (const x of lista) { const s = normal(x[campo]); if (s === q) continue; if (s.startsWith(q)) a.push(x); else if (s.includes(' ' + q)) b.push(x); } return [...a, ...b]; };
+export const busca = (lista, q, campo) => { q = normal(q); if (!q) return lista; const a = [], b = [], junto = s => s.replace(/[^\p{L}\p{N}]/gu, ''), qj = /\d/.test(q) && junto(q).length > 3 ? junto(q) : ''; for (const x of lista) { const s = normal(x[campo]); if (s === q) continue; if (s.startsWith(q)) a.push(x); else if (s.includes(' ' + q) || qj && junto(s).includes(qj)) b.push(x); } return [...a, ...b]; };
 
 // Un recibo cuenta desde que se crea, aunque no se mande: el dinero ya se recibió. antes: solo los anteriores a ese número
 // Con un recibo en «antes», lo que se recibió hasta ese recibo: por fecha, y el mismo día por número

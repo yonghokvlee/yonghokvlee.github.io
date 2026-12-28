@@ -127,7 +127,10 @@ export function acomodar(d, neg) {
     par(L.recibi, d.cli.n, 17, 'cli'); zn = 'monto'; y += 18;
     const le = partir(letras(d.monto || 0, d.mon, d.idioma), 'R', 12.5, X - M), panel = 66 + le.length * 16.5, st = $(d.monto || 0), s = d.tot ? d.tot - (d.antes || 0) - d.monto : 1;
     re(0, y, W, panel, CLARO); ln(0, y, W, 1.5, color); const y0 = y; y += 44; tx(M, y, st, 'TN', cabe(st, 'TN', 38, X - M), color); y += 5; le.forEach(r => { y += 16.5; tx(M, y, r, 'R', 12.5); }); y = y0 + panel;
-    dato(L.concepto, d.concepto, 'concepto'); if (d.ref && (d.refV > 1 || !String(d.concepto).includes(L.ref(d.ref)))) dato(L.cot, `${L.no} ${d.ref}${d.refV > 1 ? `, ${L.ver} ${d.refV}` : ''}`, 'ref'); dato(L.forma, d.forma ? L.formas[d.forma] : '', 'forma');
+    dato(L.concepto, d.concepto, 'concepto');
+    const det = d.lineas?.length && !d.de ? d.lineas : d.de && d.tot && !(d.hace && d.concepto === d.hace.join(', ')) && d.det || [];
+    det.forEach((l, i) => { const v = l.p == null ? aparte(l) ? L.aparte : L.incluido : $(importe(l, d.mon)), c = l.c ?? 1, t = partir(l.d, 'R', 13, X - M - medir(v, 'S', 12.5) - 20), b = c === 1 && !l.u ? '' : `${conMedida({ ...l, c }, d.idioma)}${l.p == null ? '' : ` × ${$(l.p)}`}`; zn = 'l' + i; t.forEach((s, k) => tx(M, y + 19 + k * 17, s, 'R', 13)); if (b) tx(M, y + 18 + t.length * 17, b, 'R', 12.5, GRIS); tx(X, y + 19, v, l.p == null ? 'R' : 'S', 12.5, l.p == null ? GRIS : TX, 'r'); y += t.length * 17 + (b ? 17 : 0) + 11; ln(M, y, X); });
+    if (d.ref && (d.refV > 1 || !String(d.concepto).includes(L.ref(d.ref)))) dato(L.cot, `${L.no} ${d.ref}${d.refV > 1 ? `, ${L.ver} ${d.refV}` : ''}`, 'ref'); dato(L.forma, d.forma ? L.formas[d.forma] : '', 'forma');
     if (d.tot) { for (const [a, b] of [[L.tot, $(d.tot)], ...(d.antes ? [[L.antes, $(d.antes)]] : []), [L.este, st], ...(s > 0 ? [[L.saldo, $(s)]] : s < 0 ? [[L.favor, $(-s)]] : [])]) { const u = a === L.saldo || a === L.favor; zn = !d.de && (a === L.tot || a === L.antes) ? 'parte' : 'monto'; tx(M, y + 19, a, u ? 'S' : 'R', 12, u ? TX : GRIS); tx(X, y + 19, b, u ? 'S' : 'R', 12.5, TX, 'r'); y += 28; ln(M, y, X); } }
     zn = 'firma'; const yf = Math.max(y + 16, AL - PIE - 94); zona(zn, M, yf - 6, 170, 80); if (neg.firma) firma(neg.firma, neg.nombre, M, yf, 160); else { ln(M, yf + 53, M + 160, 0.75, TX); partir(neg.nombre || L.firma, 'R', 12, 160).forEach((s, i) => tx(M, yf + 68 + i * 14, s, 'R', 12, GRIS)); }
     if (s <= 0) { const w = Math.max(medir(L.sello, 'T3', 30), medir(fecha(d.fecha, d.idioma), 'R', 8)) + 30; p.push({ t: 's', x: X - w / 2 - 4, y: yf + 36, w, s: L.sello, f: fecha(d.fecha, d.idioma) }); }
@@ -204,7 +207,10 @@ export async function pdf(h, d, neg) {
 // Si no coincide, la hoja no se muestra ni se manda.
 export function cuadra(a, d) {
   const x = a.pags.flat().filter(o => o.t === 'x'), lee = s => (/^[−-]/.test(s) ? -1 : 1) * (leeMonto(s.replace(/^[−-]/, ''), 1e15) ?? NaN), grande = x.filter(o => o.f === 'TN');
-  if (d.tipo === 'rec') return grande.some(o => lee(o.s) === (d.monto || 0));
+  if (d.tipo === 'rec') {
+    if (d.lineas?.length && !d.de) { let s = 0; for (let i = 0; i < d.lineas.length; i++) { const l = d.lineas[i], v = x.filter(o => o.q === 'l' + i).at(-1); if (!v) return false; if (l.p == null) continue; const m = Number(BigInt(Math.round((l.c ?? 1) * 1e6)) * BigInt(l.p)) / 1e6; if (!(Math.abs(lee(v.s) - m) <= (d.mon === 'KRW' ? 50.51 : 0.51) + l.p / 2e6)) return false; s += lee(v.s); } if (s !== (d.monto || 0)) return false; }
+    return grande.some(o => lee(o.s) === (d.monto || 0));
+  }
   let suma = 0;
   for (let i = 0; i < d.lineas.length; i++) {
     const l = d.lineas[i], v = x.filter(o => o.q === 'r' + i).at(-1); if (!v) { if (l.op && d.elige) continue; return false; }
