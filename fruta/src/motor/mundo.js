@@ -448,7 +448,7 @@ function pisar(m, s, vy) {
   // Tras una caída larga, Tuca se ofrece a subir a quien quiera volver a la rama más alta que alcanzó. Nunca lo hace sola: a veces se baja a propósito.
   if (alto && m.nivel.tipo === 'arbol' && m.nivel.modo !== 'bajada' && !m.terminado && s.tipo !== 'hongo' && j.y - alto[1] > 420) {
     // Si lo poco que falta no está allá arriba, lleva a la fruta que falta; y si está aquí cerca, no se ofrece.
-    const q = faltan(m), lejos = !(m.torre?.length) && q.length && q.length <= 3 && !q.some((c) => Math.hypot(c.x - alto[0], c.y - alto[1]) < 600) && q.sort((a, b) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(b.x - j.x, b.y - j.y))[0];
+    const q = faltan(m), lejos = !(m.torre?.length) && q.length && q.length <= 8 && !q.some((c) => Math.hypot(c.x - alto[0], c.y - alto[1]) < 600) && q.sort((a, b) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(b.x - j.x, b.y - j.y))[0];
     if (!lejos) m.rescate ||= { x: alto[0], y: alto[1], t: 12 }; else if (Math.hypot(lejos.x - j.x, lejos.y - j.y) > 380) m.rescate ||= { x: lejos.x, y: lejos.y + F.manos - 70, t: 12, fruta: lejos.fruta };
     // Si abajo ya no queda nada, Tuca sube sola a quien se cayó: volver a trepar un tronco vacío no es jugar.
     if (m.rescate && !m.torre && !m.marea?.v && !faltan(m).some((c) => c.y > alto[1] + 160) && !(m.nivel.pedido || m.nivel.objetivo === 'cajas') && !m.rescate.fruta) m.rescate.sola = 0.35;
@@ -476,7 +476,7 @@ function chocarBloques(m, px, py) {
   for (const b of m.bloques) {
     if (b.roto) continue;
     if (j.x + w <= b.x || j.x - w >= b.x + b.w || j.y <= b.y || j.y - h >= b.y + b.h) continue;
-    if (cruza(m) && (b.fragil || m.nivel.region === 1) && !(py <= b.y + 6 && j.vy >= 0)) continue; // las cajas se cruzan desde abajo, como las ramas: nunca cierran el camino
+    if (cruza(m) && (b.fragil || m.nivel.region === 1 || m.frenesi > 0) && !(py <= b.y + 6 && j.vy >= 0)) continue; // las cajas se cruzan desde abajo, como las ramas: nunca cierran el camino
     if (py <= b.y + 6 && j.vy >= 0) {
       j.y = b.y; pisar(m, b, j.vy);
     } else if (py - h >= b.y + b.h - 8 && j.vy < 0) {
@@ -682,6 +682,7 @@ function moverColgantes(m, dt) {
   for (const c of m.colg) {
     if (Math.abs(c.y - hy) > 460) { if (c.sudor) c.sudor = 0; if (c.cerca === 1) c.cerca = 0; continue; }
     if (c.descanso > 0 || c.fuera > 0) continue;
+    if (c.dorada && !c.tomado && j.estado === 'suelo' && Math.hypot(c.x + c.dx - j.x, c.y + c.dy - j.y + 10) < 78) { cosechar(m, c, false); return; } // caminar sobre el sol también lo agarra
     const d = Math.hypot(c.x + c.dx - hx, (c.y + c.dy - hy) * (c.y > hy ? 0.8 : 1)) - (c.dorada ? 20 : m.nivel.region === 1 && c.clase === 'fruta' && !c.tomado ? 16 : 0); // el sol dorado se agarra de los rayos
     if (c.clase === 'verdura') {
       if (d < 260 && !c.sudor) { c.sudor = 1; ev(m, 'sudor', { c }); } else if (d > 340) c.sudor = 0;
@@ -829,7 +830,7 @@ function moverRama(m, s, dt) {
 function moverRacha(m, dt) {
   const j = m.j; if (m.combo !== m.comboAntes) { if (m.combo > (m.comboAntes || 0)) m.racha = 1; m.comboAntes = m.combo; }
   if (m.t < m.recien) { m.racha = 1; return; } // al volver a un árbol a medias, unos segundos para ubicarse
-  if (!m.combo || m.frenesi > 0 || m.ultima || m.terminado) return;
+  if (!m.combo || m.frenesi > 0 || m.ultima || m.terminado || (m.vigia && (m.vigia.mira || m.vigia.aviso))) return;
   if (j.estado === 'suelo') m.racha -= dt / 1.3; else if (j.estado === 'colgado' && j.tColg > 0.9) m.racha -= dt / 3.2; if (m.racha > 0) return;
   if (m.nivel.racha) return cuentas(m, 3);
   if (m.combo > 2) ev(m, 'comboFin', { combo: m.combo }); m.combo = m.combo > 3 ? Math.floor(m.combo / 2) : 0; m.comboAntes = m.combo; m.racha = 0.7;
@@ -914,7 +915,7 @@ export function paso(m, e, dt = DT) {
   if (!m.terminado && (m.listas || (ob === 'todas' && m.total && m.frutas >= m.total && !m.sueltas.some((o) => o.c)))) { // m.listas: ya no quedan cajas
     // Si quedan doradas a mano, unos segundos de propina para ir por ellas.
     if (!m.ultima && m.doradas < m.totalDoradas && !m.nivel.vuelos) { m.tFin = m.t; if (m.colg.some((c) => c.dorada && !c.tomado && Math.hypot(c.x - j.x, c.y - j.y) < ORO) || m.nivel.region === 1) { m.ultima = 8; ev(m, 'propina', {}); const f = m.colg.filter((c) => c.dorada && !c.tomado && !c.fuera).sort((a, b) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(b.x - j.x, b.y - j.y))[0]; if (f && Math.hypot(f.x - j.x, f.y - j.y) > ORO) { if (j.colg) soltarColgante(m); const y = f.y + 260; j.viaje = { t: 0, d: 0.9 + Math.abs(j.y - y) / 1500, x0: j.x, y0: j.y, x1: f.x, y1: y, yc: (j.y + y) / 2, tuca: 1 }; m.ultima += j.viaje.d; j.invul = Math.max(j.invul, j.viaje.d + 0.6); j.estado = 'aire'; j.sup = null; ev(m, 'rescate', { x: j.x, y: j.y }); } } } // en la primera isla Tuca lo acerca al sol que quedó lejos
-    if (m.ultima) m.ultima -= dt;
+    if (m.ultima && !(m.frenesi > 0 && m.ultima >= 8)) m.ultima -= dt;
     if (m.ultima <= 0 || m.doradas >= m.totalDoradas) { const t = m.ultima ? m.tFin || m.t : m.t; terminar(m); m.tFin = t; }
   }
 }
@@ -1125,12 +1126,14 @@ function moverTiros(m, dt) {
 // Las carreras, los jefes y los árboles donde algo persigue no se guardan: ahí se empieza de nuevo.
 export const guardable = (m) => m.nivel.tipo === 'arbol' && !m.nivel.sinfin && !m.nivel.rival && !m.nivel.racha && !m.nivel.sombra && !m.nivel.hambre && !m.nivel.tormenta && !m.torre && !m.jefe && !m.fuga.length;
 const FUERA = ['ultima', 'frenesi', 'falla', 'tFin', 'impulso'];
+// Quien cierra parado en una rama que se rompe, o en el aire, vuelve colgado de lo más cercano.
+const cercana = (m) => { let b = -1, bd = 620; for (const c of m.colg) if (c.clase === 'fruta' && !c.dorada && !c.fuera && !c.suelta) { const d = Math.hypot(c.x - m.j.x, c.y - m.j.y); if (d < bd) { bd = d; b = c.i; } } return b; };
 export function foto(m) {
   if (!guardable(m) || m.terminado || m.fallo || m.ultima || m.salva || !(m.frutas || m.puntos)) return null;
   const n = {}; for (const k in m) if (typeof m[k] === 'number' && Number.isFinite(m[k]) && !FUERA.includes(k)) n[k] = m[k];
   const cortada = (c) => c.tomado && !c.suelta && !c.robada, j = m.j;
   n.frutas = m.colg.filter((c) => c.clase === 'fruta' && !c.extra && cortada(c)).length;
-  return { n, a: m.animal, salvo: !!m.yaSalvo, c: m.colg.filter(cortada).map((c) => c.i), r: m.colg.filter((c) => c.rebrote).map((c) => c.i), b: m.bloques.filter((b) => b.roto).map((b) => b.i), x: Math.round(j.x), y: Math.round(j.y), de: j.colg ? j.colg.i : -1, mar: m.marea ? [Math.round(m.marea.y), m.marea.t] : 0, v: m.colg.filter((c) => c.clase === 'verdura' && c.fuera > 0).map((c) => [c.i, Math.min(c.fuera, 1e6)]), p: m.pin && ['rota', 'seva', 'fin'].includes(m.pin.est) ? 1 : 0 };
+  return { n, a: m.animal, salvo: !!m.yaSalvo, c: m.colg.filter(cortada).map((c) => c.i), r: m.colg.filter((c) => c.rebrote).map((c) => c.i), b: m.bloques.filter((b) => b.roto).map((b) => b.i), x: Math.round(j.x), y: Math.round(j.y), de: j.colg ? j.colg.i : j.sup?.quiebra || !j.sup ? cercana(m) : -1, mar: m.marea ? [Math.round(m.marea.y), m.marea.t] : 0, v: m.colg.filter((c) => c.clase === 'verdura' && c.fuera > 0).map((c) => [c.i, Math.min(c.fuera, 1e6)]), p: m.pin && ['rota', 'seva', 'fin'].includes(m.pin.est) ? 1 : 0 };
 }
 export function revelar(m, f) {
   Object.assign(m, f.n); m.yaSalvo = f.salvo; for (const i of f.c) if (m.colg[i]) m.colg[i].tomado = true; for (const i of f.r || []) if (m.colg[i]) { m.colg[i].rebrote = true; if (m.colg[i].tomado) m.colg[i].vuelve = 4; } for (const i of f.b) if (m.bloques[i]) m.bloques[i].roto = true;

@@ -266,7 +266,7 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
   .franja .cors { order: 0; padding: 0; gap: 1px; } .franja .cors i { width: 21px; height: 21px; } .franja .cuenta { order: 1; } .franja .cuenta img { height: 32px; } .franja .cuenta { font-size: 23px; } .franja .cuenta small { font-size: 15px; } .franja .vue { order: 2; font-size: 25px; padding: 0; margin-left: 9px !important; } .franja .pedido img { height: 24px; } .franja .pedido img.ya { height: 40px; } .franja .pedido small { font-size: 17px; }
   .franja .placa .vaso { order: 4; position: static !important; width: 31px; height: 42px; margin: 0; filter: none; }
   .franja .placa .pts { position: absolute !important; left: 12px; bottom: -25px; margin: 0; padding: 0 9px 2px 7px; border-radius: 0 0 11px 11px; background: #4a2618; min-height: 19px; } .franja .placa .pts > img { display: none; } .franja .placa .pts:not(.oculto) { display: flex; align-items: center; font-size: 15px; } .franja .placa .met { width: 46px; }
-  .franja .barra { position: absolute !important; left: 43%; bottom: -13px; width: 30%; margin: 0 !important; }
+  .franja .barra { position: absolute !important; left: 43%; bottom: -20px; width: 30%; margin: 0 !important; }
   .franja .ico { width: 44px; height: 44px; } .combo { font-size: 26px; } .combo i { width: 40px; height: 9px; }
   .cartel.alto { bottom: auto; top: calc(var(--st) + 92px); } .cartel.alto.espera { max-width: 62vw; left: 42%; } .cartel.alto.espera .t { font-size: 24px; } .cartel.alto.espera p { font-size: 18px; }
   .extra { top: calc(var(--st) + 100px); } .franja .pts.cero { visibility: hidden; }
@@ -278,4 +278,5 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .flecha.oro::before { background: #ffd83a; }
 .tri { position: relative; width: 52px; height: 48px; flex: none; margin-right: 11px; } .tri img { width: 44px; height: 44px; object-fit: contain; } .tri i { position: absolute; right: -4px; bottom: -4px; font: 400 17px Titulo; color: #7a3f9a; background: #fff4dc; border-radius: 9px; padding: 0 5px 2px; } .tri.sol { background: radial-gradient(#fff4dc 45%, #ffd83a 47% 68%, transparent 70%); } .tri.sol img { width: 30px; margin: 2px 11px; }
 @media (orientation: portrait) { .nota { bottom: calc(var(--sb) + 1.2vh); font-size: 16px; padding: 5px 14px 7px; border-width: 3px; }
-  .cartel.alto.espera { top: calc(var(--st) + 66px); max-width: 60vw; } .cartel.alto.espera .t { font-size: 20px; } .cartel.alto.espera p { font-size: 15px; padding: 4px 10px 6px; margin-top: 2px; } }
+  .cartel.alto.espera { top: calc(var(--st) + 90px); max-width: 60vw; } .cartel.alto.espera .t { font-size: 20px; } .cartel.alto.espera p { font-size: 15px; padding: 4px 10px 6px; margin-top: 2px; } }
+.franja .vue { white-space: nowrap; margin-left: 12px !important; } .franja .vue small { font-size: 13px; margin: 0; }
