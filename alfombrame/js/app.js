@@ -54,13 +54,16 @@
   function medida() {
     const ini = app.classList.contains('inicio'), v = $('vista'), h = v.clientHeight, w = v.clientWidth, c = calle.canvas;
     let W, H; if (ini) { W = Math.max(w, h * 9 / 16); H = W * 16 / 9; c.style.cssText = ''; } else { H = Math.min(h, w * 16 / 9); W = H * 9 / 16; c.style.width = W + 'px'; c.style.height = H + 'px'; }
-    const d = Math.min(devicePixelRatio || 1, 2) * calidad, a = Math.min(720, Math.round(W * d)) & ~1;
+    const d = Math.min(devicePixelRatio || 1, 2) * (nitida ? 1 : calidad), a = Math.min(720, Math.round(W * d)) & ~1;
     if (c.width !== a) { c.width = a; c.height = Math.round(a * 16 / 9) & ~1; }
   }
-  let quieta = 0, calidad = 1, lentos = 0, dtProm = 16;
+  let quieta = 0, nitida = false, calidad = 1, lentos = 0, dtProm = 16;
   function cuadro(ahora) {
     requestAnimationFrame(cuadro);
     const dt = Math.min(100, ahora - antes); antes = ahora; if (!corriendo || est.haciendo || document.hidden) return;
+    /* en un teléfono lento, la alfombra terminada se pinta una sola vez, pero con toda la nitidez: así se leen las letras */
+    const posa = calidad < 1 && ahora < quieta && reloj > 12; if (posa && nitida) return;
+    if (posa !== nitida) { nitida = posa; medida(); if (posa) return calle.pinta(reloj, est.ejemplo); }
     dtProm += (dt - dtProm) * 0.05;
     /* teléfono lento: menos puntos en la vista previa, el video sale igual */
     if (dtProm > 34 && calidad > 0.5 && ++lentos > 25) { calidad *= 0.8; lentos = 0; dtProm = 20; medida(); }
@@ -102,7 +105,7 @@
   }
   async function tender() {
     await document.fonts.load('40px "Saira Stencil One"', 'A'); if (/[^\x00-\xff]/.test(est.texto)) await document.fonts.load('40px "Black Han Sans"', est.texto);
-    const p = Dibujo.plano(est.lect, { combo: est.combo, texto: est.texto }); est.auto = p.combo; calle.poner(p, polaroid());
+    const p = Dibujo.plano(est.lect, { combo: est.combo, texto: est.texto }); est.auto = p.combo; calle.poner(p, polaroid()); if (nitida) { nitida = false; medida(); }
     est.vale = false; if (!est.haciendo) $('textoHacer').textContent = T('hacer');
     const [fondo, orilla] = Dibujo.COMBOS[p.combo], claro = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11 > 150; };
     const b = claro(orilla) ? (claro(fondo) ? orilla : fondo) : orilla;
@@ -168,23 +171,23 @@
   const dentroDe = (v, marco, total, ini, fin) => $('liso').checked ?
     /* donde la foto ya cortó la figura, el corte se queda en la orilla de la alfombra: adentro se vería recto, como a regla */
     ini && fin && marco > total ? (total - marco) / 2 : Math.min(fin ? total - marco : total - marco * 0.5, Math.max(ini ? 0 : -marco * 0.5, v)) : (marco > total ? (total - marco) / 2 : Math.min(total - marco, Math.max(0, v)));
-  let deQuien = null, bordes; const orillas = () => { if (deQuien !== est.foto) { deQuien = est.foto; bordes = Dibujo.cortes(est.foto, est.cosa); } return bordes; };
-  function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; const o = orillas(); k.x = dentroDe(k.x, k.an, est.foto.width, o[0], o[1]); k.y = dentroDe(k.y, k.al, est.foto.height, o[2], o[3]); }
+  let deQuien = null, bordes, arrastra = false; const orillas = () => { if (deQuien !== est.foto) { deQuien = est.foto; bordes = Dibujo.cortes(est.foto, est.cosa); } return bordes; };
+  function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; const o = arrastra ? [] : orillas(); k.x = dentroDe(k.x, k.an, est.foto.width, o[0], o[1]); k.y = dentroDe(k.y, k.al, est.foto.height, o[2], o[3]); }
   function pintaMarco() { fija(); rg.fillStyle = Dibujo.COMBOS[est.auto][0]; rg.fillRect(0, 0, 640, 800); rg.drawImage(est.foto, k.x, k.y, k.an, k.al, 0, 0, 640, 800); $('zoom').value = 1 - Math.log(k.al / minAl()) / Math.log(maxAl() / minAl()); clearTimeout(pausa); pausa = setTimeout(previa, 450); }
   /* el centro elegido se recuerda: alejar y volver a acercar regresa al mismo lugar */
   let centro = null, movido = false, tocado = false; const centrar = () => { centro = [k.x + k.an / 2, k.y + k.al / 2, k.al]; };
-  function acerca(al) { movido = tocado = true; k.al = Math.min(maxAl(), Math.max(minAl(), al)); k.an = k.al * 0.8; 
+  function acerca(al) { movido = tocado = true; arrastra = false; k.al = Math.min(maxAl(), Math.max(minAl(), al)); k.an = k.al * 0.8; 
     /* al alejar, la foto vuelve poco a poco al centro */
     const q = Math.min(1, Math.max(0, (k.al - centro[2]) / Math.max(1, maxAl() - centro[2])));
     k.x = centro[0] + (est.foto.width / 2 - centro[0]) * q - k.an / 2; k.y = centro[1] + (est.foto.height / 2 - centro[1]) * q - k.al / 2; pintaMarco(); }
-  $('encuadrar').onclick = () => { k = { ...est.corte }; movido = est.movido; tocado = false; centrar(); $('liso').checked = est.lect.persona; $('llaveFondo').style.visibility = est.gente || est.cosa ? '' : 'hidden'; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
+  $('encuadrar').onclick = () => { arrastra = est.movido; k = { ...est.corte }; movido = est.movido; tocado = false; centrar(); $('liso').checked = est.lect.persona; $('llaveFondo').style.visibility = est.gente || est.cosa ? '' : 'hidden'; $('encuadre').hidden = false; corriendo = false; callar(); pintaMarco(); };
   $('zoom').oninput = e => acerca(minAl() * (maxAl() / minAl()) ** (1 - e.target.value));
   const dedos = new Map();
   $('marco').onpointerdown = e => { dedos.set(e.pointerId, e); $('marco').setPointerCapture(e.pointerId); };
   $('marco').onpointerup = $('marco').onpointercancel = e => { dedos.delete(e.pointerId); clearTimeout(pausa); pausa = setTimeout(previa, 250); };
   $('marco').onpointermove = e => {
     const a = dedos.get(e.pointerId); if (!a) return; const esc = k.an / R.clientWidth;
-    if (dedos.size === 1) { movido = tocado = true; k.x -= (e.clientX - a.clientX) * esc; k.y -= (e.clientY - a.clientY) * esc; pintaMarco(); centrar(); } else {
+    if (dedos.size === 1) { movido = tocado = arrastra = true; k.x -= (e.clientX - a.clientX) * esc; k.y -= (e.clientY - a.clientY) * esc; pintaMarco(); centrar(); } else {
       const b = [...dedos.values()].find(d => d.pointerId !== e.pointerId), d0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), d1 = Math.hypot(e.clientX - b.clientX, e.clientY - b.clientY); if (d1 > 8) acerca(k.al * d0 / d1);
     }
     dedos.set(e.pointerId, e);
