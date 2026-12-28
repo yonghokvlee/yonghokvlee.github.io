@@ -613,8 +613,10 @@
     if (ido && ev.detail && Date.now() < ido.h && ev.clientY >= ido.t) { ido = null; return; }
 
     /* Un doble toque en el botón de una hoja no debe abrir lo que quedó debajo. */
-    var mismo = ult && Math.abs(ev.clientX - ult[0]) < 30 && Math.abs(ev.clientY - ult[1]) < 30; ult = [ev.clientX, ev.clientY];
-    if (mismo && ev.detail && Date.now() < quieto) return; var f = A[e.dataset.a]; if (f) { D.pone_al_dia(); ev.preventDefault(); f(e); } });
+    /* Dos toques seguidos en el mismo lugar cuentan como uno: el segundo no debe caer en lo que apareció ahí. Solo los + y − se repiten. */
+    var cl = [e.dataset.a, e.dataset.v, e.dataset.d, e.dataset.id].join('|'), mismo = ult && Math.abs(ev.clientX - ult[0]) < 30 && Math.abs(ev.clientY - ult[1]) < 30, seg = ev.timeStamp - (ult ? ult[2] : 0);
+    if (mismo && ev.detail && (Date.now() < quieto || seg < 400 && !(cl === ult[3] && /^(?:cc|g-n|l-k|l-n|p-n)$/.test(e.dataset.a)))) { ult[2] = ev.timeStamp; return; }
+    ult = [ev.clientX, ev.clientY, ev.timeStamp, cl]; var f = A[e.dataset.a]; if (f) { D.pone_al_dia(); ev.preventDefault(); f(e); } });
   document.addEventListener('submit', function (ev) {
     ev.preventDefault(); var s = ev.target.dataset.s;
     if (s === 'otra') { vuelcaOtra(); borra(); var y = scrollY; pinta(); scrollTo(0, y); $('#otra').focus(); }
