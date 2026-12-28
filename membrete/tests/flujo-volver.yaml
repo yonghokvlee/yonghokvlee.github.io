@@ -1,0 +1,6 @@
+appId: com.yonghokvlee.hojafirmada
+---
+- launchApp
+- extendedWaitUntil: {visible: ".*Marta Estrada.*", timeout: 60000}
+- assertVisible: ".*Q1,850.00.*"
+- takeScreenshot: 7-despues-de-reinstalar

@@ -1,0 +1,32 @@
+appId: com.yonghokvlee.hojafirmada
+---
+- launchApp: {clearState: true}
+- extendedWaitUntil: {visible: "Español", timeout: 60000}
+- tapOn: "Español"
+- takeScreenshot: 0-portada
+- tapOn: "Empezar"
+- extendedWaitUntil: {visible: "¿Cómo se llama su negocio.*", timeout: 10000}
+- inputText: "Muebles Avila"
+- hideKeyboard
+- takeScreenshot: 1-membrete
+- tapOn: "Cotizar"
+- tapOn: {id: "cli"}
+- inputText: "Marta Estrada"
+- hideKeyboard
+- tapOn: "Agregar renglón.*"
+- tapOn: {id: "rd"}
+- inputText: "Puerta de cedro"
+- tapOn: {id: "rp"}
+- inputText: "1850"
+- takeScreenshot: 3-renglon
+- hideKeyboard
+- tapOn: "Listo"
+- extendedWaitUntil: {visible: ".*Q1,850.00.*", timeout: 10000}
+- takeScreenshot: 4-hoja
+- tapOn: "Crear documento"
+- extendedWaitUntil: {visible: "Toque lo que quiera cambiar.*", timeout: 20000}
+- takeScreenshot: 5-lista
+- tapOn: "Enviar"
+- tapOn: ".*Enviar PDF.*"
+- extendedWaitUntil: {visible: ".*(Cotizacion|Cotización)-1-Marta-Estrada.*", timeout: 30000}
+- takeScreenshot: 6-compartir

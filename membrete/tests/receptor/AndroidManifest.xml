@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Doble de prueba, solo para el emulador: ocupa el lugar de WhatsApp y dice en pantalla qué recibió. No se publica. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.whatsapp" android:versionCode="1" android:versionName="1">
+  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
+  <application android:label="Receptor de prueba" android:debuggable="true">
+    <activity android:name=".Recibe" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="application/pdf"/></intent-filter>
+    </activity>
+  </application>
+</manifest>

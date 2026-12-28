@@ -1,0 +1,6 @@
+appId: com.yonghokvlee.hojafirmada
+---
+- launchApp
+- extendedWaitUntil: {visible: ".*se dañó.*", timeout: 60000}
+- assertVisible: ".*Marta Estrada.*"
+- takeScreenshot: 8-archivo-danado
