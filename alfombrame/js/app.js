@@ -165,8 +165,11 @@
   /* alejando del todo entra la foto completa, con el color de la alfombra alrededor */
   const maxAl = () => Math.max(est.foto.height, est.foto.width * 1.25), minAl = () => Math.min(est.foto.height, est.foto.width * 1.25) * 0.16;
   /* con fondo liso la figura se puede poner donde sea; con la foto completa, el marco no se sale */
-  const dentroDe = (v, marco, total) => $('liso').checked ? Math.min(total - marco * 0.5, Math.max(-marco * 0.5, v)) : (marco > total ? (total - marco) / 2 : Math.min(total - marco, Math.max(0, v)));
-  function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = dentroDe(k.x, k.an, est.foto.width); k.y = dentroDe(k.y, k.al, est.foto.height); }
+  const dentroDe = (v, marco, total, ini, fin) => $('liso').checked ?
+    /* donde la foto ya cortó la figura, el corte se queda en la orilla de la alfombra: adentro se vería recto, como a regla */
+    ini && fin && marco > total ? (total - marco) / 2 : Math.min(fin ? total - marco : total - marco * 0.5, Math.max(ini ? 0 : -marco * 0.5, v)) : (marco > total ? (total - marco) / 2 : Math.min(total - marco, Math.max(0, v)));
+  let deQuien = null, bordes; const orillas = () => { if (deQuien !== est.foto) { deQuien = est.foto; bordes = Dibujo.cortes(est.foto, est.cosa); } return bordes; };
+  function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; const o = orillas(); k.x = dentroDe(k.x, k.an, est.foto.width, o[0], o[1]); k.y = dentroDe(k.y, k.al, est.foto.height, o[2], o[3]); }
   function pintaMarco() { fija(); rg.fillStyle = Dibujo.COMBOS[est.auto][0]; rg.fillRect(0, 0, 640, 800); rg.drawImage(est.foto, k.x, k.y, k.an, k.al, 0, 0, 640, 800); $('zoom').value = 1 - Math.log(k.al / minAl()) / Math.log(maxAl() / minAl()); clearTimeout(pausa); pausa = setTimeout(previa, 450); }
   /* el centro elegido se recuerda: alejar y volver a acercar regresa al mismo lugar */
   let centro = null, movido = false, tocado = false; const centrar = () => { centro = [k.x + k.an / 2, k.y + k.al / 2, k.al]; };

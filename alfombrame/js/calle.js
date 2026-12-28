@@ -5,9 +5,9 @@ const Calle = (() => {
   /* El archivo empieza en EMPIEZA: primero se ve la alfombra terminada y la barren, luego se hace. Así la miniatura
      es la alfombra, y el final empalma con el principio. */
   /* capa → [inicio, duración] */
-  const PASOS = [[0, 1.0], [1.0, 1.0], [2.0, 1.0], [3.0, 1.0], [4.0, 0.58], [4.54, 0.58], [5.08, 0.58], [5.62, 0.58], [6.16, 0.58], [6.7, 0.58], [7.24, 0.58], [7.75, 1.0], [8.75, 0.6], [2.7, 0.5], [2.7, 0.5], [2.7, 0.5]];
+  const PASOS = [[0, 1.0], [1.0, 1.0], [2.0, 1.0], [3.0, 1.0], [4.0, 0.46], [4.415, 0.46], [4.83, 0.46], [5.245, 0.46], [5.66, 0.46], [6.075, 0.46], [6.49, 0.46], [6.905, 0.46], [7.32, 0.46], [7.75, 1.0], [8.75, 0.6], [2.7, 0.5], [2.7, 0.5], [2.7, 0.5]];
   /* con molde de cartón sólo algunas: así se ve crecer el dibujo, y el último lo destapa */
-  const CON_MOLDE = { 2: 1, 11: 1 };
+  const CON_MOLDE = { 2: 1, 13: 1 };
   const PINO = 9.0, FOTO = 10.4, ESCOBA = 12.7, BARRIDA = 1.0;
 
   const VS = `#version 300 es
@@ -35,7 +35,7 @@ precision highp float; precision highp int;
 in vec2 q; out vec4 o;
 uniform vec2 res; uniform float t; uniform vec3 ojo,mira; uniform float zoom;
 uniform sampler2D tIdx,tPiedra,tGrano,tPino,tHerr,tFoto,tRuido;
-uniform vec3 col[16]; uniform vec4 caja[16]; uniform vec2 paso[16];
+uniform vec3 col[18]; uniform vec4 caja[18]; uniform vec2 paso[18];
 uniform vec4 colador; uniform float moldeZ; uniform int molde; uniform float moldeA; uniform vec4 moldeB; /* centro y mitad del cartón */
 uniform vec4 escoba; uniform vec4 foto; uniform float barrida[3];
 const vec3 SOL=normalize(vec3(-.55,.5,.86));
@@ -192,7 +192,7 @@ void main(){
 precision highp float; in float n; out vec3 vc; out float va;
 uniform vec2 res; uniform vec3 ojo,mira; uniform float zoom,t; uniform vec4 sem; /* modo, inicio, dura, - */
 uniform vec4 cj; uniform vec3 tinte; uniform float par; uniform float barrida[3];
-uniform vec3 col[16];
+uniform vec3 col[18];
 float h(float a){ return fract(sin(a*12.9898)*43758.5453); }
 void main(){
   float a=h(n+.1),b=h(n+.37),c=h(n+.71),e=h(n+.93); vec3 P; va=1.; vc=tinte*(.55+.75*e);
@@ -355,7 +355,7 @@ precision mediump float; in vec3 vc; in float va; out vec4 o; void main(){ vec2 
       comun(E); gl.uniform4fv(E.u('caja'), cajas); gl.uniform2fv(E.u('paso'), PASOS.flat());
 
       /* molde y colador de la capa que toca */
-      let k = -1; for (let i = 1; i <= 12; i++) if (t >= PASOS[i][0] && t < PASOS[i][0] + PASOS[i][1]) k = i;
+      let k = -1; for (let i = 1; i <= 14; i++) if (t >= PASOS[i][0] && t < PASOS[i][0] + PASOS[i][1]) k = i;
       let cz = [0, 0, 0, 0], mz = 0, ma = 0;
       if (k > 0) {
         const [a, d] = PASOS[k], s = (t - a) / d, baja = curva(s / 0.17), sube2 = curva((s - 0.82) / 0.18);

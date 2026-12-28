@@ -4,7 +4,7 @@ const Dibujo = (() => {
   const AN = 800, AL = 1280;                       // tamaño del plano
   const FOTO = { x: 72, y: 72, an: 656, al: 820 };  // ventana de la foto (4:5)
   const FAJA = { x: 72, y: 956, an: 656, al: 252 }; // franja de abajo, para el nombre
-  const TONOS = 8;
+  const TONOS = 10;
 
   /* fondo de la foto, orilla, figura de la orilla, centro de las flores */
   const COMBOS = {
@@ -88,6 +88,13 @@ const Dibujo = (() => {
       if (w) { q++; if (v < 0.5) falta++; } if (v > 0.6) { s++; if (!w) sobra++; }
     }
     return { falta: falta / (q || 1), sobra: sobra / (s || 1), q: q / 1089, s: s / 1089 };
+  }
+
+  /* ¿en qué orillas de la foto está cortada la figura? [izquierda, derecha, arriba, abajo] */
+  function cortes(foto, cosa) {
+    if (cosa) { const b = cosa.caja, W = foto.width, H = foto.height; return [b.x < W * 0.03, b.x + b.an > W * 0.97, b.y < H * 0.03, b.y + b.al > H * 0.97]; }
+    const m = entera(foto), s = [0, 0, 0, 0]; for (let i = 0; i < 256; i++) { s[0] += m[i * 256 + 2] > 0.6; s[1] += m[i * 256 + 253] > 0.6; s[2] += m[512 + i] > 0.6; s[3] += m[253 * 256 + i] > 0.6; }
+    return s.map(v => v > 10);
   }
 
   /* Busca a la persona y propone el encuadre: cara y hombros, no el cuerpo entero. */
@@ -318,6 +325,15 @@ const Dibujo = (() => {
       let y0 = al, y1 = 0; for (const i of dentro) { const y = i / an | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       const corte = (y0 + (y1 - y0) * 0.5 | 0) * an; for (const i of dentro) if (i < corte) arriba.push(i);
     }
+    /* una cara morena o en sombra junta todos sus rasgos en poca luz: se le reservan más tonos y se abre la luz ahí */
+    if (persona && claro) {
+      const piel = arriba.filter(i => L[i] < 0.52 && P[1][i] > 0.002 && P[2][i] > -0.004 && P[2][i] < 0.12);
+      if (piel.length > 0.05 * dentro.length) {
+        const v = Float32Array.from(piel, i => L[i]).sort(), a = v[v.length * 0.06 | 0], b = v[v.length * 0.94 | 0], f = Math.min(1.7, 0.36 / Math.max(0.08, b - a));
+        if (f > 1) for (const i of dentro) if (L[i] < 0.52) { const q = Math.min(1, (0.52 - L[i]) / 0.08); L[i] = Math.max(0.05, L[i] + q * (f - 1) * (L[i] - (a + b) / 2)); }
+        for (const i of piel) arriba.push(i, i);
+      }
+    }
     /* sin personas, los colores que se salen de lo común pesan más: las flores entre las hojas o las manchas de un gato son pocas y son lo que se reconoce */
     let ma = 0, mb = 0; for (const i of dentro) { ma += P[1][i] / dentro.length; mb += P[2][i] / dentro.length; }
     const raro = i => Math.hypot(P[1][i] - ma, P[2][i] - mb), rs = Float32Array.from(dentro.filter((_, j) => j % 7 === 0), raro).sort(), corteR = Math.max(0.05, rs[rs.length * 0.9 | 0] || 0);
@@ -339,7 +355,7 @@ const Dibujo = (() => {
     const c0 = Math.hypot(a, b), g0 = Math.atan2(b, a) * 180 / Math.PI;
     if (c0 < 0.1 && g0 > -50 && g0 < 52 && L > (gente ? 0.2 : 0.3)) { const m = Math.min(1, Math.max(0, (c0 - (gente ? 0.016 : 0.036)) / 0.016)), q = 58 * Math.PI / 180, v = Math.max(c0, 0.05); a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b); }
     /* la piel morena y el pelo café claro traen muy poco color y quedarían grises: se les da su café */
-    if ((gente || pelo) && c0 > 0.009 && c0 < 0.05 && g0 > 14 && g0 < 80 && L > 0.24 && L < (gente ? 0.56 : 0.74)) {
+    if ((gente || pelo) && c0 > 0.009 && c0 < 0.05 && g0 > 14 && g0 < 80 && L > 0.24 && L < (gente ? 0.62 : 0.74)) {
       const m = Math.min(1, (c0 - 0.009) / 0.006), v = Math.max(c0, gente ? 0.039 : Math.min(0.055, c0 * 2.1)), q = (g0 + (55 - g0) * 0.6) * Math.PI / 180; a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b);
     }
     const c = Math.hypot(a, b), f = c < 0.012 ? 1 : gente ? Math.min(1.7, Math.max(1, 0.15 / c)) : 1 + Math.min(1, Math.max(0, (c - 0.02) / 0.03)) * (Math.min(1.7, Math.max(1, 0.15 / c)) - 1);
@@ -432,7 +448,7 @@ const Dibujo = (() => {
 
   const bits = (f) => { const c = lienzo(AN, AL), g = c.getContext('2d', { willReadFrequently: true }); f(g); return g.getImageData(0, 0, AN, AL).data; };
 
-  /* Capas: 0 cama, 1 orilla, 2 figura, 3 fondo, 4…11 tonos (claro → oscuro), 12 centros, 13…15 colores de los emojis */
+  /* Capas: 0 cama, 1 orilla, 2 figura, 3 fondo, 4…13 tonos (claro → oscuro), 14 centros, 15…17 colores de los emojis */
   function plano(lect, { combo, texto }) {
     combo = combo || comboPara(lect);
     const cols = COMBOS[combo], idx = new Uint8Array(AN * AL).fill(1);
@@ -461,7 +477,7 @@ const Dibujo = (() => {
     /* la letra cambia con la tinta; el emoji trae sus colores: lo que sale igual con dos tintas es emoji */
     const emoji = [], otra = texto && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(texto) ? bits(g => bits(h => moldeOrilla(g, h, texto, lect.hueco, '#000'))) : null;
     for (let i = 0; i < idx.length; i++) {
-      if (cen[i * 4 + 3] > 127) { idx[i] = 12; continue; } if (fig[i * 4 + 3] <= 127) continue;
+      if (cen[i * 4 + 3] > 127) { idx[i] = 14; continue; } if (fig[i * 4 + 3] <= 127) continue;
       idx[i] = 2; if (otra && Math.abs(fig[i * 4] - otra[i * 4]) + Math.abs(fig[i * 4 + 1] - otra[i * 4 + 1]) + Math.abs(fig[i * 4 + 2] - otra[i * 4 + 2]) < 90) emoji.push(i);
     }
     /* los emojis llevan sus propios colores (tres aserrines) y un borde del color de la letra para que se despeguen del fondo */
@@ -469,7 +485,7 @@ const Dibujo = (() => {
     if (emoji.length) {
       const Q = [0, 1, 2].map(() => new Float32Array(emoji.length)); emoji.forEach((i, j) => { const v = lab(fig[i * 4], fig[i * 4 + 1], fig[i * 4 + 2]); Q[0][j] = v[0]; Q[1][j] = v[1]; Q[2][j] = v[2]; });
       const e = agrupar(Q, emoji.map((_, j) => j), 3); e.C.forEach((c, q) => { extra[q] = rgbDeLab(...c); });
-      emoji.forEach((i, j) => { let b = 0, m = 1e9; for (let q = 0; q < 3; q++) { const v = e.d2(j, e.C[q]); if (v < m) { m = v; b = q; } } idx[i] = 13 + b; });
+      emoji.forEach((i, j) => { let b = 0, m = 1e9; for (let q = 0; q < 3; q++) { const v = e.d2(j, e.C[q]); if (v < m) { m = v; b = q; } } idx[i] = 15 + b; });
       for (const i of emoji) for (let y = -4; y <= 4; y += 2) for (let x = -4; x <= 4; x += 2) { const j = i + y * AN + x; if (x * x + y * y < 21 && idx[j] === 1) idx[j] = 2; }
     }
     const colores = [[222, 184, 128], hexRgb(cols[1]), hexRgb(cols[2]), hexRgb(cols[0])];
@@ -484,5 +500,5 @@ const Dibujo = (() => {
     return { idx, colores, cajas, combo };
   }
 
-  return { acuerdo, AN, AL, FOTO, COMBOS, encuadre, leer, plano, lienzo, azar };
+  return { acuerdo, cortes, AN, AL, FOTO, COMBOS, encuadre, leer, plano, lienzo, azar };
 })();

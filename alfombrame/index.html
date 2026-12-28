@@ -2046,7 +2046,7 @@ const TEXTOS = {
     lema: 'Tu foto, hecha alfombra de aserrín en un video', elegir: 'Elegir una foto', privado: 'Tu foto no sale de tu teléfono',
     nombre: 'Nombre o mensaje', ideas: ['Feliz cumple', 'Te quiero', 'Gracias, mamá'], colores: 'Color', encuadrar: 'Encuadre y fondo', soloEncuadre: 'Encuadre', otra: 'Otra foto',
     hacer: 'Hacer mi video', haciendo: 'Haciendo tu video', cancelar: 'Cancelar', mandar: 'Mandar', guardar: 'Guardar', listo: 'Tu video está listo', editar: 'Cambiar algo',
-    mover: 'Mové la foto con el dedo. Con dos dedos, acercala.', fondo: 'Quitar el fondo', bien: 'Así está bien', acercar: 'Acercar',
+    mover: 'Mové la foto con el dedo. Con dos dedos, acercala.', fondo: 'Quitar el fondo', bien: 'Así está bien', acercar: 'Tamaño',
     leyendo: 'Cortando los moldes…', noFoto: 'No pude abrir esa foto. Probá con otra o con una captura de pantalla.', noWeb: 'Este navegador no puede dibujar la alfombra. Abrila en Chrome actualizado.',
     noVideo: 'No se pudo hacer el video en este teléfono. Cerrá otras aplicaciones y probá otra vez.', guardado: 'Video guardado', frase: 'Mirá esta alfombra de aserrín', seguir: 'Seguir con mi última foto', verVideo: 'Ver mi video', sonido: 'Sonido', idioma: 'Idioma', lento: 'Dejá la pantalla abierta mientras termina',
   },
@@ -2054,7 +2054,7 @@ const TEXTOS = {
     lema: 'Your photo becomes a sawdust carpet, on video', elegir: 'Choose a photo', privado: 'Your photo never leaves your phone',
     nombre: 'Name or message', ideas: ['Happy birthday', 'Love you', 'Thanks, Mom'], colores: 'Color', encuadrar: 'Crop & background', soloEncuadre: 'Crop', otra: 'New photo',
     hacer: 'Make my video', haciendo: 'Making your video', cancelar: 'Cancel', mandar: 'Send', guardar: 'Save', listo: 'Your video is ready', editar: 'Change something',
-    mover: 'Drag the photo. Pinch to zoom.', fondo: 'Remove background', bien: 'Looks good', acercar: 'Zoom',
+    mover: 'Drag the photo. Pinch to zoom.', fondo: 'Remove background', bien: 'Looks good', acercar: 'Size',
     leyendo: 'Cutting the stencils…', noFoto: 'That photo would not open. Try another one, or a screenshot of it.', noWeb: 'This browser can’t draw the carpet. Try an up-to-date Chrome.',
     noVideo: 'The video could not be made on this phone. Close other apps and try again.', guardado: 'Video saved', frase: 'Look at this sawdust carpet', seguir: 'Continue with my last photo', verVideo: 'Watch my video', sonido: 'Sound', idioma: 'Language', lento: 'Keep the screen open until it’s done',
   },
@@ -2062,7 +2062,7 @@ const TEXTOS = {
     lema: '내 사진이 톱밥 카펫이 되는 영상', elegir: '사진 고르기', privado: '사진은 휴대폰 밖으로 나가지 않아요',
     nombre: '이름이나 한마디', ideas: ['생일 축하해', '사랑해', '엄마 고마워요'], colores: '색', encuadrar: '자리와 배경', soloEncuadre: '자리 맞추기', otra: '다른 사진',
     hacer: '영상 만들기', haciendo: '영상을 만드는 중', cancelar: '취소', mandar: '보내기', guardar: '저장', listo: '영상이 다 됐어요', editar: '고치기',
-    mover: '손가락으로 옮기고, 두 손가락으로 키워 보세요.', fondo: '배경 지우기', bien: '이대로 할게요', acercar: '크게',
+    mover: '손가락으로 옮기고, 두 손가락으로 키워 보세요.', fondo: '배경 지우기', bien: '이대로 할게요', acercar: '크기',
     leyendo: '본을 뜨고 있어요…', noFoto: '이 사진은 열리지 않아요. 다른 사진이나 화면 캡처로 해 보세요.', noWeb: '이 브라우저에서는 그릴 수 없어요. 최신 크롬에서 열어 주세요.',
     noVideo: '이 휴대폰에서는 영상을 만들지 못했어요. 다른 앱을 닫고 다시 해 보세요.', guardado: '저장했어요', frase: '톱밥으로 만든 카펫이에요', seguir: '하던 사진 이어서 하기', verVideo: '만든 영상 보기', sonido: '소리', idioma: '언어', lento: '끝날 때까지 화면을 켜 두세요',
   },
@@ -2370,7 +2370,7 @@ const Dibujo = (() => {
   const AN = 800, AL = 1280;                       // tamaño del plano
   const FOTO = { x: 72, y: 72, an: 656, al: 820 };  // ventana de la foto (4:5)
   const FAJA = { x: 72, y: 956, an: 656, al: 252 }; // franja de abajo, para el nombre
-  const TONOS = 8;
+  const TONOS = 10;
 
   /* fondo de la foto, orilla, figura de la orilla, centro de las flores */
   const COMBOS = {
@@ -2454,6 +2454,13 @@ const Dibujo = (() => {
       if (w) { q++; if (v < 0.5) falta++; } if (v > 0.6) { s++; if (!w) sobra++; }
     }
     return { falta: falta / (q || 1), sobra: sobra / (s || 1), q: q / 1089, s: s / 1089 };
+  }
+
+  /* ¿en qué orillas de la foto está cortada la figura? [izquierda, derecha, arriba, abajo] */
+  function cortes(foto, cosa) {
+    if (cosa) { const b = cosa.caja, W = foto.width, H = foto.height; return [b.x < W * 0.03, b.x + b.an > W * 0.97, b.y < H * 0.03, b.y + b.al > H * 0.97]; }
+    const m = entera(foto), s = [0, 0, 0, 0]; for (let i = 0; i < 256; i++) { s[0] += m[i * 256 + 2] > 0.6; s[1] += m[i * 256 + 253] > 0.6; s[2] += m[512 + i] > 0.6; s[3] += m[253 * 256 + i] > 0.6; }
+    return s.map(v => v > 10);
   }
 
   /* Busca a la persona y propone el encuadre: cara y hombros, no el cuerpo entero. */
@@ -2684,6 +2691,15 @@ const Dibujo = (() => {
       let y0 = al, y1 = 0; for (const i of dentro) { const y = i / an | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       const corte = (y0 + (y1 - y0) * 0.5 | 0) * an; for (const i of dentro) if (i < corte) arriba.push(i);
     }
+    /* una cara morena o en sombra junta todos sus rasgos en poca luz: se le reservan más tonos y se abre la luz ahí */
+    if (persona && claro) {
+      const piel = arriba.filter(i => L[i] < 0.52 && P[1][i] > 0.002 && P[2][i] > -0.004 && P[2][i] < 0.12);
+      if (piel.length > 0.05 * dentro.length) {
+        const v = Float32Array.from(piel, i => L[i]).sort(), a = v[v.length * 0.06 | 0], b = v[v.length * 0.94 | 0], f = Math.min(1.7, 0.36 / Math.max(0.08, b - a));
+        if (f > 1) for (const i of dentro) if (L[i] < 0.52) { const q = Math.min(1, (0.52 - L[i]) / 0.08); L[i] = Math.max(0.05, L[i] + q * (f - 1) * (L[i] - (a + b) / 2)); }
+        for (const i of piel) arriba.push(i, i);
+      }
+    }
     /* sin personas, los colores que se salen de lo común pesan más: las flores entre las hojas o las manchas de un gato son pocas y son lo que se reconoce */
     let ma = 0, mb = 0; for (const i of dentro) { ma += P[1][i] / dentro.length; mb += P[2][i] / dentro.length; }
     const raro = i => Math.hypot(P[1][i] - ma, P[2][i] - mb), rs = Float32Array.from(dentro.filter((_, j) => j % 7 === 0), raro).sort(), corteR = Math.max(0.05, rs[rs.length * 0.9 | 0] || 0);
@@ -2705,7 +2721,7 @@ const Dibujo = (() => {
     const c0 = Math.hypot(a, b), g0 = Math.atan2(b, a) * 180 / Math.PI;
     if (c0 < 0.1 && g0 > -50 && g0 < 52 && L > (gente ? 0.2 : 0.3)) { const m = Math.min(1, Math.max(0, (c0 - (gente ? 0.016 : 0.036)) / 0.016)), q = 58 * Math.PI / 180, v = Math.max(c0, 0.05); a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b); }
     /* la piel morena y el pelo café claro traen muy poco color y quedarían grises: se les da su café */
-    if ((gente || pelo) && c0 > 0.009 && c0 < 0.05 && g0 > 14 && g0 < 80 && L > 0.24 && L < (gente ? 0.56 : 0.74)) {
+    if ((gente || pelo) && c0 > 0.009 && c0 < 0.05 && g0 > 14 && g0 < 80 && L > 0.24 && L < (gente ? 0.62 : 0.74)) {
       const m = Math.min(1, (c0 - 0.009) / 0.006), v = Math.max(c0, gente ? 0.039 : Math.min(0.055, c0 * 2.1)), q = (g0 + (55 - g0) * 0.6) * Math.PI / 180; a += m * (Math.cos(q) * v - a); b += m * (Math.sin(q) * v - b);
     }
     const c = Math.hypot(a, b), f = c < 0.012 ? 1 : gente ? Math.min(1.7, Math.max(1, 0.15 / c)) : 1 + Math.min(1, Math.max(0, (c - 0.02) / 0.03)) * (Math.min(1.7, Math.max(1, 0.15 / c)) - 1);
@@ -2798,7 +2814,7 @@ const Dibujo = (() => {
 
   const bits = (f) => { const c = lienzo(AN, AL), g = c.getContext('2d', { willReadFrequently: true }); f(g); return g.getImageData(0, 0, AN, AL).data; };
 
-  /* Capas: 0 cama, 1 orilla, 2 figura, 3 fondo, 4…11 tonos (claro → oscuro), 12 centros, 13…15 colores de los emojis */
+  /* Capas: 0 cama, 1 orilla, 2 figura, 3 fondo, 4…13 tonos (claro → oscuro), 14 centros, 15…17 colores de los emojis */
   function plano(lect, { combo, texto }) {
     combo = combo || comboPara(lect);
     const cols = COMBOS[combo], idx = new Uint8Array(AN * AL).fill(1);
@@ -2827,7 +2843,7 @@ const Dibujo = (() => {
     /* la letra cambia con la tinta; el emoji trae sus colores: lo que sale igual con dos tintas es emoji */
     const emoji = [], otra = texto && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(texto) ? bits(g => bits(h => moldeOrilla(g, h, texto, lect.hueco, '#000'))) : null;
     for (let i = 0; i < idx.length; i++) {
-      if (cen[i * 4 + 3] > 127) { idx[i] = 12; continue; } if (fig[i * 4 + 3] <= 127) continue;
+      if (cen[i * 4 + 3] > 127) { idx[i] = 14; continue; } if (fig[i * 4 + 3] <= 127) continue;
       idx[i] = 2; if (otra && Math.abs(fig[i * 4] - otra[i * 4]) + Math.abs(fig[i * 4 + 1] - otra[i * 4 + 1]) + Math.abs(fig[i * 4 + 2] - otra[i * 4 + 2]) < 90) emoji.push(i);
     }
     /* los emojis llevan sus propios colores (tres aserrines) y un borde del color de la letra para que se despeguen del fondo */
@@ -2835,7 +2851,7 @@ const Dibujo = (() => {
     if (emoji.length) {
       const Q = [0, 1, 2].map(() => new Float32Array(emoji.length)); emoji.forEach((i, j) => { const v = lab(fig[i * 4], fig[i * 4 + 1], fig[i * 4 + 2]); Q[0][j] = v[0]; Q[1][j] = v[1]; Q[2][j] = v[2]; });
       const e = agrupar(Q, emoji.map((_, j) => j), 3); e.C.forEach((c, q) => { extra[q] = rgbDeLab(...c); });
-      emoji.forEach((i, j) => { let b = 0, m = 1e9; for (let q = 0; q < 3; q++) { const v = e.d2(j, e.C[q]); if (v < m) { m = v; b = q; } } idx[i] = 13 + b; });
+      emoji.forEach((i, j) => { let b = 0, m = 1e9; for (let q = 0; q < 3; q++) { const v = e.d2(j, e.C[q]); if (v < m) { m = v; b = q; } } idx[i] = 15 + b; });
       for (const i of emoji) for (let y = -4; y <= 4; y += 2) for (let x = -4; x <= 4; x += 2) { const j = i + y * AN + x; if (x * x + y * y < 21 && idx[j] === 1) idx[j] = 2; }
     }
     const colores = [[222, 184, 128], hexRgb(cols[1]), hexRgb(cols[2]), hexRgb(cols[0])];
@@ -2850,7 +2866,7 @@ const Dibujo = (() => {
     return { idx, colores, cajas, combo };
   }
 
-  return { acuerdo, AN, AL, FOTO, COMBOS, encuadre, leer, plano, lienzo, azar };
+  return { acuerdo, cortes, AN, AL, FOTO, COMBOS, encuadre, leer, plano, lienzo, azar };
 })();
 
 </script>
@@ -2862,9 +2878,9 @@ const Calle = (() => {
   /* El archivo empieza en EMPIEZA: primero se ve la alfombra terminada y la barren, luego se hace. Así la miniatura
      es la alfombra, y el final empalma con el principio. */
   /* capa → [inicio, duración] */
-  const PASOS = [[0, 1.0], [1.0, 1.0], [2.0, 1.0], [3.0, 1.0], [4.0, 0.58], [4.54, 0.58], [5.08, 0.58], [5.62, 0.58], [6.16, 0.58], [6.7, 0.58], [7.24, 0.58], [7.75, 1.0], [8.75, 0.6], [2.7, 0.5], [2.7, 0.5], [2.7, 0.5]];
+  const PASOS = [[0, 1.0], [1.0, 1.0], [2.0, 1.0], [3.0, 1.0], [4.0, 0.46], [4.415, 0.46], [4.83, 0.46], [5.245, 0.46], [5.66, 0.46], [6.075, 0.46], [6.49, 0.46], [6.905, 0.46], [7.32, 0.46], [7.75, 1.0], [8.75, 0.6], [2.7, 0.5], [2.7, 0.5], [2.7, 0.5]];
   /* con molde de cartón sólo algunas: así se ve crecer el dibujo, y el último lo destapa */
-  const CON_MOLDE = { 2: 1, 11: 1 };
+  const CON_MOLDE = { 2: 1, 13: 1 };
   const PINO = 9.0, FOTO = 10.4, ESCOBA = 12.7, BARRIDA = 1.0;
 
   const VS = `#version 300 es
@@ -2892,7 +2908,7 @@ precision highp float; precision highp int;
 in vec2 q; out vec4 o;
 uniform vec2 res; uniform float t; uniform vec3 ojo,mira; uniform float zoom;
 uniform sampler2D tIdx,tPiedra,tGrano,tPino,tHerr,tFoto,tRuido;
-uniform vec3 col[16]; uniform vec4 caja[16]; uniform vec2 paso[16];
+uniform vec3 col[18]; uniform vec4 caja[18]; uniform vec2 paso[18];
 uniform vec4 colador; uniform float moldeZ; uniform int molde; uniform float moldeA; uniform vec4 moldeB; /* centro y mitad del cartón */
 uniform vec4 escoba; uniform vec4 foto; uniform float barrida[3];
 const vec3 SOL=normalize(vec3(-.55,.5,.86));
@@ -3049,7 +3065,7 @@ void main(){
 precision highp float; in float n; out vec3 vc; out float va;
 uniform vec2 res; uniform vec3 ojo,mira; uniform float zoom,t; uniform vec4 sem; /* modo, inicio, dura, - */
 uniform vec4 cj; uniform vec3 tinte; uniform float par; uniform float barrida[3];
-uniform vec3 col[16];
+uniform vec3 col[18];
 float h(float a){ return fract(sin(a*12.9898)*43758.5453); }
 void main(){
   float a=h(n+.1),b=h(n+.37),c=h(n+.71),e=h(n+.93); vec3 P; va=1.; vc=tinte*(.55+.75*e);
@@ -3212,7 +3228,7 @@ precision mediump float; in vec3 vc; in float va; out vec4 o; void main(){ vec2 
       comun(E); gl.uniform4fv(E.u('caja'), cajas); gl.uniform2fv(E.u('paso'), PASOS.flat());
 
       /* molde y colador de la capa que toca */
-      let k = -1; for (let i = 1; i <= 12; i++) if (t >= PASOS[i][0] && t < PASOS[i][0] + PASOS[i][1]) k = i;
+      let k = -1; for (let i = 1; i <= 14; i++) if (t >= PASOS[i][0] && t < PASOS[i][0] + PASOS[i][1]) k = i;
       let cz = [0, 0, 0, 0], mz = 0, ma = 0;
       if (k > 0) {
         const [a, d] = PASOS[k], s = (t - a) / d, baja = curva(s / 0.17), sube2 = curva((s - 0.82) / 0.18);
@@ -3497,8 +3513,11 @@ const Video = (() => {
   /* alejando del todo entra la foto completa, con el color de la alfombra alrededor */
   const maxAl = () => Math.max(est.foto.height, est.foto.width * 1.25), minAl = () => Math.min(est.foto.height, est.foto.width * 1.25) * 0.16;
   /* con fondo liso la figura se puede poner donde sea; con la foto completa, el marco no se sale */
-  const dentroDe = (v, marco, total) => $('liso').checked ? Math.min(total - marco * 0.5, Math.max(-marco * 0.5, v)) : (marco > total ? (total - marco) / 2 : Math.min(total - marco, Math.max(0, v)));
-  function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; k.x = dentroDe(k.x, k.an, est.foto.width); k.y = dentroDe(k.y, k.al, est.foto.height); }
+  const dentroDe = (v, marco, total, ini, fin) => $('liso').checked ?
+    /* donde la foto ya cortó la figura, el corte se queda en la orilla de la alfombra: adentro se vería recto, como a regla */
+    ini && fin && marco > total ? (total - marco) / 2 : Math.min(fin ? total - marco : total - marco * 0.5, Math.max(ini ? 0 : -marco * 0.5, v)) : (marco > total ? (total - marco) / 2 : Math.min(total - marco, Math.max(0, v)));
+  let deQuien = null, bordes; const orillas = () => { if (deQuien !== est.foto) { deQuien = est.foto; bordes = Dibujo.cortes(est.foto, est.cosa); } return bordes; };
+  function fija() { k.al = Math.min(maxAl(), Math.max(minAl(), k.al)); k.an = k.al * 0.8; const o = orillas(); k.x = dentroDe(k.x, k.an, est.foto.width, o[0], o[1]); k.y = dentroDe(k.y, k.al, est.foto.height, o[2], o[3]); }
   function pintaMarco() { fija(); rg.fillStyle = Dibujo.COMBOS[est.auto][0]; rg.fillRect(0, 0, 640, 800); rg.drawImage(est.foto, k.x, k.y, k.an, k.al, 0, 0, 640, 800); $('zoom').value = 1 - Math.log(k.al / minAl()) / Math.log(maxAl() / minAl()); clearTimeout(pausa); pausa = setTimeout(previa, 450); }
   /* el centro elegido se recuerda: alejar y volver a acercar regresa al mismo lugar */
   let centro = null, movido = false, tocado = false; const centrar = () => { centro = [k.x + k.an / 2, k.y + k.al / 2, k.al]; };
