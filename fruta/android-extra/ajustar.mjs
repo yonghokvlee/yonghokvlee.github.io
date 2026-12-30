@@ -10,9 +10,9 @@ if (!s.includes('userPortrait') || s.includes('permission.INTERNET')) throw new 
 fs.writeFileSync(M, s);
 
 // Pantalla completa: las barras del sistema se esconden y vuelven al deslizar desde el borde.
-const A = R + 'java/com/yonghokvlee/plucoco/MainActivity.java';
+const A = R + 'java/app/patiolila/plucoco/MainActivity.java';
 if (!fs.existsSync(A)) throw new Error('No está MainActivity.java');
-fs.writeFileSync(A, `package com.yonghokvlee.plucoco;
+fs.writeFileSync(A, `package app.patiolila.plucoco;
 
 import android.os.Build;
 import android.os.Bundle;

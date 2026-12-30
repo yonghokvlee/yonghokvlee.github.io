@@ -1,9 +1,11 @@
 # Ficha de la tienda
 
+Los gráficos salen de `node herramientas/tienda.mjs direccion carpeta`. Las respuestas para Play Console están en `declaraciones.md`.
+
 Nada de prometer que no habrá anuncios. Lo que dice aquí tiene que existir en el juego.
 
 ## Español (Guatemala)
-**Nombre (30):** Plucoco
+**Nombre (30):** Plucoco: soltate y ¡pluc!
 
 **Descripción corta (80):** Colgate de la fruta, doblá la rama y ¡pluc! Ojo: hay verduras disfrazadas.
 
@@ -23,7 +25,7 @@ El problema es que la noche antes de la gran merienda las verduras se disfrazaro
 En español, inglés y coreano.
 
 ## English
-**Name (30):** Plucoco
+**Name (30):** Plucoco: Swing and Pluck
 
 **Short description (80):** Hang from the fruit, bend the branch, and pluck! Watch for veggies in disguise.
 
@@ -43,7 +45,7 @@ Trouble is, the night before the big feast, the vegetables put on disguises. Tha
 In Spanish, English, and Korean.
 
 ## 한국어
-**이름 (30):** Plucoco 플루코코
+**이름 (30):** Plucoco 플루코코: 과일 따기
 
 **짧은 설명 (80):** 과일에 매달려 가지를 휘고, 뽁! 변장한 채소는 조심하세요.
 

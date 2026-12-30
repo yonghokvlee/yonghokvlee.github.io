@@ -173,7 +173,7 @@ export class Escena {
   verdura(o, g) {
     const v = o.c.verdura, I = datos['frutas/frutas'], G = I.gestos, claro = !!this.m?.nivel?.viaje; // en los viajes todo pasa volando: ahí las verduras no se disfrazan
     // Un resplandor lila pálido detrás de cada verdura: se distingue de la fruta y del follaje sin leerle la cara.
-    const l = new Sprite(T.luz); l.anchor.set(0.5); l.tint = this.m?.nivel?.region === 4 ? 0xf0c0ff : 0x5a2a6e; l.scale.set(0.95); l.position.y = 34; l.alpha = 0.6; g.addChild(l);
+    const l = new Sprite(T.luz); l.anchor.set(0.5); l.tint = [3, 4].includes(this.m?.nivel?.region) ? 0xf0c0ff : 0x5a2a6e; l.scale.set(0.95); l.position.y = 34; l.alpha = 0.6; g.addChild(l);
     o.disf = this.frutaSprite(!claro && I.items[v + '_disfraz'] ? v + '_disfraz' : v); o.real = this.frutaSprite(v); o.real.visible = false; g.addChild(o.disf, o.real);
     const ro = (!claro && I.items[v + '_disfraz']?.rostro) || I.items[v].rostro; o.ro = ro;
     const pon = (k, x, y, e) => { const p = G[k], s = new Sprite(T['frutas/' + p.img]); s.pivot.set(p.px, p.py); s.position.set(x, y); s.scale.set(e); g.addChild(s); return s; };

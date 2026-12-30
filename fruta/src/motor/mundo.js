@@ -576,7 +576,7 @@ function moverJugador(m, e, dt) {
     j.vx = hacia(j.vx, (j.efecto === 'fuego' && !e.x ? j.mira : e.x) * vmax, F.acel * freno * dt);
   } else {
     const meta = e.x * vmax;
-    if (((m.frenesi > 0 && !(j.vy > 260 && Math.abs(e.x) > 0.3 && Math.sign(e.x) !== Math.sign(j.vx))) /* si ya cae de largo, el pulgar lo devuelve al árbol */ || (j.guiado && j.vy < 200 && !(j.pulgar !== undefined && Math.abs(e.x) > 0.3 && Math.sign(e.x) !== j.pulgar))) && j.meta) { /* el tiro ya va apuntado */ } else
+    if (((m.frenesi > 0 && !(j.vy > 260 && Math.abs(e.x) > 0.3 && (Math.sign(e.x) !== Math.sign(j.vx) || !directo(m)))) /* si ya cae de largo, el pulgar lo devuelve al árbol */ || (j.guiado && j.vy < 200 && !(j.pulgar !== undefined && Math.abs(e.x) > 0.3 && Math.sign(e.x) !== j.pulgar))) && j.meta) { /* el tiro ya va apuntado */ } else
     // En el aire no se frena la velocidad ganada si se empuja hacia el mismo lado.
     if (Math.abs(j.vx) > vmax && Math.sign(j.vx) === Math.sign(e.x || j.vx)) j.vx = hacia(j.vx, meta, 420 * dt);
     else if (Math.abs(e.x) > 0.1) j.vx = hacia(j.vx, meta, F.acelAire * m.hab.aire * dt);
@@ -595,6 +595,8 @@ function moverJugador(m, e, dt) {
     j.sup = null; ev(m, 'salto', { x: j.x, y: j.y });
   } else if (j.tMemoria < F.memoria && j.doble && j.estado === 'aire') {
     j.vy = -880; j.doble = false; j.tMemoria = 9; ev(m, 'doble', { x: j.x, y: j.y });
+  } else if (j.estado === 'aire' && !j.viaje && j.tMemoria < F.memoria && Math.abs(j.vy) < 260 && dentro.some((z) => (z.tipo === 'burbuja' || (z.tipo === 'viento' && z.vy < 0 && !z.apagado)) && j.x > z.x && j.x < z.x + z.w && Math.abs(j.y - 40 - z.y) < 90)) {
+    j.vy = -880; j.brote = 0.3; j.aleteo = false; j.tMemoria = 9; ev(m, 'doble', { x: j.x, y: j.y }); // quien flota en la punta de una corriente también puede saltar: si no, quedaba ahí colgado del aire
   } else if (j.estado === 'aire' && !j.aleteo && j.vy > 60 && j.tMemoria < (m.toque ? F.memoria : 0.4)) {
     // El aletazo: uno por vuelo y solo cayendo (si se tocó un poco antes de caer, también cuenta). Fallar una fruta deja de costar el viaje hasta el suelo.
     j.aleteo = true; j.vy = -700; j.tMemoria = 9;
@@ -602,7 +604,7 @@ function moverJugador(m, e, dt) {
     let q = null, d = 420; for (const c of m.colg) if (c.clase === 'fruta' && !c.tomado && !c.fuera && !c.suelta && !(c.descanso > 0) && libre(m, c)) { const dx = c.x - j.x, dy = c.y - (j.y - F.manos), k = Math.hypot(dx, dy * 0.8); if (k < d && dy > -100 && !(e.x && Math.sign(e.x) !== Math.sign(dx) && Math.abs(dx) > 60)) { d = k; q = [dx, dy]; } }
     if (q) { const g = F.g * (n.ambiente.g || 1), t = (700 + Math.sqrt(Math.max(0, 490000 + 2 * g * Math.max(-95, q[1])))) / g; j.vx = lim(q[0] / t, -620, 620); } else if (e.x) j.vx = hacia(j.vx, e.x * F.correr * 1.15, 380); ev(m, 'aleteo', { x: j.x, y: j.y });
   }
-  if (j.estado !== 'aire') j.aleteo = false;
+  if (j.brote > 0) j.brote -= dt; if (j.estado !== 'aire') j.aleteo = false;
   if (j.saltando && dentro.length && dentro.some((z) => z.tipo === 'agua' && j.x > z.x && j.x < z.x + z.w && j.y - 40 > z.y && j.y - 40 < z.y + z.h)) j.saltando = false; // en el agua un toque es una brazada entera
   if (j.saltando && !e.salto && j.vy < -200 && !m.deUna) { j.vy *= F.corte; j.saltando = false; }
   if (j.vy >= 0) j.saltando = false;
@@ -619,7 +621,7 @@ function moverJugador(m, e, dt) {
       if (j.x < z.x || j.x > z.x + z.w || j.y - 40 < z.y || j.y - 40 > z.y + z.h) continue;
       if (z.tipo === 'viento' && !z.apagado) { j.vx += (z.vx || 0) * dt; if (z.vy) { g += z.vy; max = 500; if (j.vy < -(z.tope || 620)) g = F.g * 0.4; } }
       if (z.tipo === 'agua') { g = 620; max = 210; j.vx *= 1 - 1.4 * dt; j.vy *= 1 - 1.6 * dt; if (j.tMemoria < F.memoria) { j.vy = j.y - 40 < z.y + 90 ? -1000 : -560; j.tMemoria = 9; ev(m, 'nada', { x: j.x, y: j.y }); } }
-      if (z.tipo === 'burbuja') { g = -600; max = 200; if (j.vy < -330) j.vy = -330; }
+      if (z.tipo === 'burbuja') { g = -600; max = 200; if (j.vy < -330 && !(j.brote > 0)) j.vy = -330; }
     }
     j.vy = Math.min(j.vy + g * dt, max);
     j.tAire += dt;

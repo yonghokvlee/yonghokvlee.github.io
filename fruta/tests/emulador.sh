@@ -2,7 +2,7 @@
 # Abre el juego en el emulador, juega un poco, lo cierra y revisa que no se caiga.
 . tests/firme.sh
 adb shell settings put secure immersive_mode_confirmations confirmed || true
-set -e; A=com.yonghokvlee.plucoco; mkdir -p pruebas-android
+set -e; A=app.patiolila.plucoco; mkdir -p pruebas-android
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -b all -c || true
 # El emulador dibuja sin tarjeta gráfica: a 1080x2400 cada cuadro tarda 300 ms y la cola roza los 5 s con que Android declara "no responde".
 # A 720x1600, la pantalla de un teléfono económico, se prueba lo mismo con menos de la mitad de los píxeles.
