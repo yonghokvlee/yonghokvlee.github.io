@@ -163,7 +163,7 @@ export class Escena {
       }
       if (c.clase === 'fruta') {
         if (c.dorada) { const e = new Graphics(), P = []; for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, r = i % 2 ? 47 : 64; P.push(Math.cos(a) * r, Math.sin(a) * r); } e.poly(P).fill(0xffd02e).stroke({ width: 6, color: 0x4a2618, join: 'round' }); e.circle(0, 0, 40).fill(0xfff3b0); e.position.y = 24; o.sol = e; const l = new Sprite(T.luz); l.anchor.set(0.5); l.tint = 0xffe27a; l.scale.set(1.1); l.position.y = 24; g.addChild(l, e); o.luz = l; }
-        o.s = this.frutaSprite(c.fruta); if (c.dorada) o.s.tint = 0xfff0a0; g.addChild(o.s);
+        o.s = this.frutaSprite(c.dorada ? 'carambola' : c.fruta); if (c.dorada) o.s.tint = 0xfff0a0; g.addChild(o.s);
         o.b = new Sprite(T.brote); o.b.anchor.set(0.5, 0.05); o.b.visible = false; g.addChild(o.b);
       } else this.verdura(o, g);
       o.h = [this.pieza('hojas' + (1 + Math.floor(az() * 6)), 0, 0, 0.34 + az() * 0.1, o.brote ? this.cCosas : this.cRamitas, az() > 0.5)];
