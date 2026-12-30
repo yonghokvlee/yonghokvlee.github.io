@@ -1,0 +1,72 @@
+{
+ "estrella": {
+  "img": "estrella.webp",
+  "w": 360,
+  "h": 352,
+  "px": 180,
+  "py": 49.9
+ },
+ "burro": {
+  "img": "burro.webp",
+  "w": 340,
+  "h": 360,
+  "px": 148.8,
+  "py": 93.5
+ },
+ "pez": {
+  "img": "pez.webp",
+  "w": 360,
+  "h": 296,
+  "px": 204.3,
+  "py": 6.9
+ },
+ "dulce1": {
+  "img": "dulce1.webp",
+  "w": 96,
+  "h": 70,
+  "px": 47.7,
+  "py": 34.5
+ },
+ "dulce2": {
+  "img": "dulce2.webp",
+  "w": 63,
+  "h": 96,
+  "px": 27.8,
+  "py": 41.4
+ },
+ "dulce3": {
+  "img": "dulce3.webp",
+  "w": 96,
+  "h": 91,
+  "px": 47.4,
+  "py": 42.7
+ },
+ "dulce4": {
+  "img": "dulce4.webp",
+  "w": 96,
+  "h": 79,
+  "px": 47.5,
+  "py": 36.5
+ },
+ "papel1": {
+  "img": "papel1.webp",
+  "w": 48,
+  "h": 31,
+  "px": 24.3,
+  "py": 14.7
+ },
+ "papel2": {
+  "img": "papel2.webp",
+  "w": 48,
+  "h": 47,
+  "px": 23.6,
+  "py": 23.3
+ },
+ "papel3": {
+  "img": "papel3.webp",
+  "w": 48,
+  "h": 41,
+  "px": 25.6,
+  "py": 22
+ }
+}

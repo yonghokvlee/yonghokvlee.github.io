@@ -1,0 +1,6 @@
+// Ningún golpe debe atravesar el piso: quieto 40 segundos frente a cada jefe y cada guardia. node pruebas/caidas.mjs
+import { nivelDe, ponerBosque } from '../src/niveles/indice.js'; import { crearMundo, paso, DT } from '../src/motor/mundo.js'; import fs from 'node:fs';
+const DIR = new URL('../src/niveles/bosque/', import.meta.url), b = {}; for (const f of fs.readdirSync(DIR)) Object.assign(b, JSON.parse(fs.readFileSync(new URL(f, DIR)))); ponerBosque(b);
+const ids = [...[1, 2, 3, 4, 5, 6, 7, 8].map((z) => `r${z}c`), ...Object.values(b).filter((d) => d.vigia || d.marea).map((d) => d.id), 'r1a5', 'r3a11']; let mal = 0;
+for (const id of ids) for (const x of [0, 1, -1]) { const n = nivelDe(id), m = crearMundo(n); let v = 0, g = 0; for (let i = 0; i < 40 / DT && !m.terminado; i++) { paso(m, { x: x && Math.floor(m.t / 2) % 2 ? x : -x, salto: false }); for (const e of m.eventos) { if (e.tipo === 'vuelve') v++; if (e.tipo === 'golpe') g++; } m.eventos.length = 0; if (m.j.sup && m.j.estado !== 'suelo') { console.log('sup colgada', id, m.t); mal++; break; } } if (v) { mal++; console.log(id, x, 'golpes', g, 'atraviesa', v); } }
+console.log(mal ? 'MAL ' + mal : 'ok, nadie atraviesa el piso'); process.exit(mal ? 1 : 0);

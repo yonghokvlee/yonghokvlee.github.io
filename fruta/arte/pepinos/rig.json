@@ -1,0 +1,132 @@
+{
+ "vecino": "pepinos",
+ "unidad": "1 = 1 px del juego; imagenes a 3x",
+ "partes": {
+  "brazo_d": {
+   "img": "brazo_d.webp",
+   "w": 14,
+   "h": 27.67,
+   "px": 7,
+   "py": 4.5,
+   "x": 15.5,
+   "y": -26.5,
+   "rot": -0.7,
+   "padre": "cuerpo",
+   "z": 0
+  },
+  "pierna_i": {
+   "img": "pierna_i.webp",
+   "w": 19.67,
+   "h": 18.33,
+   "px": 7.83,
+   "py": 4.67,
+   "x": -7,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "pierna_d": {
+   "img": "pierna_d.webp",
+   "w": 19.67,
+   "h": 18,
+   "px": 7.83,
+   "py": 4.67,
+   "x": 7,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 40.67,
+   "h": 74.67,
+   "px": 20.17,
+   "py": 68.33,
+   "x": 0,
+   "y": -11,
+   "rot": 0,
+   "padre": null,
+   "z": 2
+  },
+  "brazo_i": {
+   "img": "brazo_i.webp",
+   "w": 14.33,
+   "h": 27.33,
+   "px": 6.83,
+   "py": 4.5,
+   "x": -15,
+   "y": -26.5,
+   "rot": 0.7,
+   "padre": "cuerpo",
+   "z": 4
+  },
+  "cascara": {
+   "img": "cascara.webp",
+   "w": 62,
+   "h": 43.33,
+   "px": 30.83,
+   "py": 26,
+   "x": 0,
+   "y": -59,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 5
+  },
+  "bigote": {
+   "img": "bigote.webp",
+   "w": 33,
+   "h": 10.67,
+   "px": 16.5,
+   "py": 5.17,
+   "x": 0,
+   "y": -34.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  },
+  "unicejo": {
+   "img": "unicejo.webp",
+   "w": 27,
+   "h": 7,
+   "px": 13.5,
+   "py": 3.5,
+   "x": 0,
+   "y": -50.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  },
+  "corbatin": {
+   "img": "corbatin.webp",
+   "w": 27.33,
+   "h": 16,
+   "px": 13.5,
+   "py": 7.67,
+   "x": 0,
+   "y": -21,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  }
+ },
+ "rostro": {
+  "nota": "desde el eje de cuerpo; usar frutas/ojo, pupila, boca_*",
+  "ojos": [
+   [
+    -5.5,
+    -43.5
+   ],
+   [
+    5.5,
+    -43.5
+   ]
+  ],
+  "boca": [
+   0,
+   -30
+  ],
+  "escala": 1.15
+ }
+}

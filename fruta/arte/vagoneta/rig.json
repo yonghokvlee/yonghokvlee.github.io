@@ -1,0 +1,80 @@
+{
+ "figura": "vagoneta",
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "partes": {
+  "detras": {
+   "img": "detras.webp",
+   "w": 91.5,
+   "h": 20,
+   "px": 45.5,
+   "py": 40,
+   "x": 0,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 3
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 101.5,
+   "h": 47,
+   "px": 50.5,
+   "py": 39.5,
+   "x": 0,
+   "y": -15,
+   "rot": 0,
+   "padre": null,
+   "z": 6
+  },
+  "farol": {
+   "img": "farol.webp",
+   "w": 19,
+   "h": 21,
+   "px": 5.5,
+   "py": 5.5,
+   "x": 37.5,
+   "y": -27.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6.5
+  },
+  "rueda_1": {
+   "img": "rueda_1.webp",
+   "w": 22,
+   "h": 21.5,
+   "px": 11,
+   "py": 10,
+   "x": -21.5,
+   "y": 6.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 7
+  },
+  "rueda_2": {
+   "img": "rueda_2.webp",
+   "w": 21.5,
+   "h": 22,
+   "px": 10.5,
+   "py": 10,
+   "x": 21.5,
+   "y": 6.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 7
+  }
+ },
+ "asiento": {
+  "nota": "pies del animal desde el eje de cuerpo; el animal va con z 5",
+  "x": 0,
+  "y": -6
+ },
+ "extra": {
+  "via": {
+   "img": "via.webp",
+   "w": 84,
+   "h": 13,
+   "px": 42,
+   "py": 3.5
+  }
+ }
+}

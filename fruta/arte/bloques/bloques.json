@@ -1,0 +1,42 @@
+{
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "piezas": {
+  "bloque": {
+   "img": "bloque.webp",
+   "w": 128,
+   "h": 128,
+   "px": 0,
+   "py": 0,
+   "borde": 24
+  },
+  "fragil": {
+   "img": "fragil.webp",
+   "w": 128,
+   "h": 128,
+   "px": 0,
+   "py": 0,
+   "borde": 24
+  },
+  "tocon": {
+   "img": "tocon.webp",
+   "w": 108.5,
+   "h": 74,
+   "px": 54,
+   "py": 69.5
+  },
+  "tocon_abierto": {
+   "img": "tocon_abierto.webp",
+   "w": 130,
+   "h": 153.5,
+   "px": 54,
+   "py": 147.5
+  },
+  "diana": {
+   "img": "diana.webp",
+   "w": 68,
+   "h": 99,
+   "px": 36,
+   "py": 96
+  }
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "figura": "teleferico",
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "partes": {
+  "polea": {
+   "img": "polea.webp",
+   "w": 73,
+   "h": 112,
+   "px": 36.5,
+   "py": 13.5,
+   "x": 0,
+   "y": -120,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "rueda": {
+   "img": "rueda.webp",
+   "w": 22,
+   "h": 21.5,
+   "px": 11,
+   "py": 10,
+   "x": 0,
+   "y": -10,
+   "rot": 0,
+   "padre": "polea",
+   "z": 2
+  },
+  "detras": {
+   "img": "detras.webp",
+   "w": 77.5,
+   "h": 17,
+   "px": 39,
+   "py": 33.5,
+   "x": 0,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 3
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 86,
+   "h": 44,
+   "px": 43,
+   "py": 30,
+   "x": 0,
+   "y": -10,
+   "rot": 0,
+   "padre": null,
+   "z": 6
+  }
+ },
+ "asiento": {
+  "nota": "pies del animal desde el eje de cuerpo; el animal va con z 5",
+  "x": 0,
+  "y": 0
+ }
+}

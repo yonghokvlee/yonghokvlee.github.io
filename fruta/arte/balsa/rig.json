@@ -1,0 +1,71 @@
+{
+ "figura": "balsa",
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "partes": {
+  "mastil": {
+   "img": "mastil.webp",
+   "w": 9,
+   "h": 123,
+   "px": 4.5,
+   "py": 116,
+   "x": -20,
+   "y": -5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 2
+  },
+  "vela": {
+   "img": "vela.webp",
+   "w": 73.5,
+   "h": 104.5,
+   "px": 4,
+   "py": 17,
+   "x": 0,
+   "y": -107.5,
+   "rot": 0,
+   "padre": "mastil",
+   "z": 3
+  },
+  "banderin": {
+   "img": "banderin.webp",
+   "w": 32.5,
+   "h": 15.5,
+   "px": 28.5,
+   "py": 11.5,
+   "x": 0.5,
+   "y": -112.5,
+   "rot": 0,
+   "padre": "mastil",
+   "z": 3
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 173,
+   "h": 33.5,
+   "px": 85.5,
+   "py": 25,
+   "x": 0,
+   "y": -7.5,
+   "rot": 0,
+   "padre": null,
+   "z": 4
+  },
+  "borde": {
+   "img": "borde.webp",
+   "w": 125,
+   "h": 20,
+   "px": 61,
+   "py": 7.5,
+   "x": 0,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  }
+ },
+ "asiento": {
+  "nota": "pies del animal desde el eje de cuerpo; el animal va con z 5",
+  "x": 7.5,
+  "y": -6
+ }
+}

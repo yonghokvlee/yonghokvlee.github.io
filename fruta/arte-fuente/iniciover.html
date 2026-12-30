@@ -1,0 +1,10 @@
+<!doctype html><body style="margin:0;background:#222"><script type="module">
+const J=async f=>(await fetch('salida/'+f)).json(),I=s=>new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=x;i.src='salida/'+s});
+const A=(await J('inicio/inicio.json')).piezas,P=await J('pepinos/rig.json'),F=await J('frutas/frutas.json');for(const p of Object.values(A))p.i=await I('inicio/'+p.img);for(const p of Object.values(P.partes))p.i=await I('pepinos/'+p.img);F.items.banana.i=await I('frutas/banana.webp');for(const p of Object.values(F.gestos))p.i=await I('frutas/'+p.img);
+const cv=document.createElement('canvas');cv.width=1600;cv.height=1440;document.body.append(cv);const g=cv.getContext('2d');
+const D=(p,x=0,y=0,s=1)=>g.drawImage(p.i,x-p.px*s,y-p.py*s,p.w*s,p.h*s);
+[1,3].forEach((n,k)=>{g.save();g.beginPath();g.rect(k*800,0,796,1440);g.clip();g.translate(k*800,0);g.scale(3,3);g.translate(-62,-430);const c=A.cuarto;g.drawImage(c.i,-400,-10,1024,1024);const S=c.suelo-10+34;
+ D(A.espejo,268,S-6,1.2);g.save();g.beginPath();g.ellipse(268,S-6-84,35,50,0,0,7);g.clip();g.globalAlpha=.85;D(F.items.banana,268,S-128,1.5);g.restore();D(A.cubo,96,S+26,1);D(A.vela,306,S+30,1);D(A.llama,306,S+12,1);
+ g.save();g.translate(165,S+14);g.scale(1.25,1.25);const R=P.partes,T={...R,cuerpo:{...A['cuerpo_'+n],x:R.cuerpo.x,y:R.cuerpo.y,z:R.cuerpo.z,o:1}};for(const [q,p] of Object.entries(T).filter(e=>!['cascara','bigote','unicejo','corbatin'].includes(e[0])).sort((a,b)=>a[1].z-b[1].z)){g.save();if(p.o){D(p);g.restore();continue}g.translate(R.cuerpo.x,R.cuerpo.y);g.translate(p.x,p.y);g.rotate(q=='brazo_i'?.5:q=='brazo_d'?-1.9:0);if(q=='brazo_d'){g.save();g.translate(0,18);g.rotate(3.6);D(A.brocha,0,0,1);g.restore()}g.drawImage(p.i,-p.px,-p.py,p.w,p.h);g.restore()}
+ g.translate(R.cuerpo.x,R.cuerpo.y);const e=P.rostro;e.ojos.forEach(([x,y])=>{D(F.gestos.ojo,x,y,e.escala);D(F.gestos.pupila,x+1.5,y,e.escala)});D(F.gestos.boca_contenta,...e.boca,e.escala);g.restore();g.restore()});
+document.title='ok'</script>

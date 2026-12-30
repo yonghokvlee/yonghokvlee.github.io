@@ -1,0 +1,185 @@
+{
+ "animal": "perezoso",
+ "unidad": "1 = 1 px del juego; imagenes a 4x",
+ "alto": 96,
+ "partes": {
+  "brazo_d": {
+   "img": "brazo_d.webp",
+   "w": 13.5,
+   "h": 33.25,
+   "px": 6.5,
+   "py": 5.5,
+   "x": 14.5,
+   "y": -18,
+   "rot": -0.34,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "pierna_d": {
+   "img": "pierna_d.webp",
+   "w": 21.75,
+   "h": 20.75,
+   "px": 9,
+   "py": 6.75,
+   "x": 8,
+   "y": 1,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 2
+  },
+  "pierna_i": {
+   "img": "pierna_i.webp",
+   "w": 22,
+   "h": 20.5,
+   "px": 9,
+   "py": 6.75,
+   "x": -8,
+   "y": 1,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 3
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 43,
+   "h": 39.5,
+   "px": 21.75,
+   "py": 29.75,
+   "x": 0,
+   "y": -12.5,
+   "rot": 0,
+   "padre": null,
+   "z": 4
+  },
+  "brazo_i": {
+   "img": "brazo_i.webp",
+   "w": 14.25,
+   "h": 34,
+   "px": 6.75,
+   "py": 5.75,
+   "x": -12.5,
+   "y": -17.5,
+   "rot": 0.2,
+   "padre": "cuerpo",
+   "z": 5
+  },
+  "cabeza": {
+   "img": "cabeza.webp",
+   "w": 75.5,
+   "h": 65.75,
+   "px": 37.75,
+   "py": 60.25,
+   "x": 0.5,
+   "y": -24.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 7
+  }
+ },
+ "caras": {
+  "normal": {
+   "img": "cara_normal.webp",
+   "w": 58.25,
+   "h": 27.5,
+   "px": 23.25,
+   "py": 32
+  },
+  "parpadeo": {
+   "img": "cara_parpadeo.webp",
+   "w": 58.25,
+   "h": 22.25,
+   "px": 23.25,
+   "py": 26.75
+  },
+  "feliz": {
+   "img": "cara_feliz.webp",
+   "w": 59.75,
+   "h": 37,
+   "px": 24,
+   "py": 33.25
+  },
+  "esfuerzo": {
+   "img": "cara_esfuerzo.webp",
+   "w": 60.25,
+   "h": 34.75,
+   "px": 24.25,
+   "py": 37.25
+  },
+  "acido": {
+   "img": "cara_acido.webp",
+   "w": 63.25,
+   "h": 35.25,
+   "px": 26,
+   "py": 36
+  },
+  "puaj": {
+   "img": "cara_puaj.webp",
+   "w": 63.25,
+   "h": 46.25,
+   "px": 26,
+   "py": 40.5
+  },
+  "guau": {
+   "img": "cara_guau.webp",
+   "w": 58.25,
+   "h": 43.5,
+   "px": 23.25,
+   "py": 41.5
+  },
+  "amor": {
+   "img": "cara_amor.webp",
+   "w": 62.25,
+   "h": 40.25,
+   "px": 25.5,
+   "py": 36.5
+  },
+  "mareo": {
+   "img": "cara_mareo.webp",
+   "w": 60.25,
+   "h": 30.25,
+   "px": 24.25,
+   "py": 34.25
+  },
+  "dormido": {
+   "img": "cara_dormido.webp",
+   "w": 58.25,
+   "h": 22.5,
+   "px": 23.25,
+   "py": 25.75
+  }
+ },
+ "altos": {
+  "brazo_d_alto": {
+   "img": "brazo_d_alto.webp",
+   "w": 19.5,
+   "h": 87.75,
+   "px": 13,
+   "py": 81,
+   "x": 13,
+   "y": -16.5,
+   "mano": [
+    -5.5,
+    -74
+   ],
+   "padre": "cuerpo",
+   "z": 5.4,
+   "reemplaza": "brazo_d"
+  },
+  "brazo_i_alto": {
+   "img": "brazo_i_alto.webp",
+   "w": 20.25,
+   "h": 88,
+   "px": 6.5,
+   "py": 81,
+   "x": -12,
+   "y": -16.5,
+   "mano": [
+    6,
+    -74
+   ],
+   "padre": "cuerpo",
+   "z": 5.5,
+   "reemplaza": "brazo_i"
+  }
+ }
+}

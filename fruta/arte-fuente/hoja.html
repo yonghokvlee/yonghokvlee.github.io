@@ -1,0 +1,9 @@
+<!doctype html><body style="margin:0"><script type="module">
+import {ANIMALES,orden} from './animales.js';import {CARAS,cara} from './caras.js';
+const q=new URLSearchParams(location.search);const cv=document.createElement('canvas');cv.width=2400;cv.height=1500;document.body.append(cv);const G=cv.getContext('2d');G.fillStyle='#3aa38c';G.fillRect(0,0,2400,1500);
+const ver=(a,id,x,y,s)=>{const c=document.createElement('canvas');c.width=560;c.height=460;const g=c.getContext('2d');g.lineCap=g.lineJoin='round';g.translate(310,430);
+ for(const [n,p] of orden(a)){ g.save();g.translate(...p.eje);g.rotate(p.rot||0);g.translate(-p.eje[0],-p.eje[1]);p.pinta(g);g.restore() } cara(g,id,a.cara);
+ G.drawImage(c,x,y,560*s,460*s)};
+if(q.get('a')){CARAS.forEach((c,i)=>ver(ANIMALES[q.get('a')],c,i%5*480,(i/5|0)*400,.86));}
+else {Object.values(ANIMALES).slice(-2).forEach((a,i)=>{ver(a,'normal',i*400-60,20,1.05);ver(a,'feliz',i*400-60+0,520,.55);ver(a,'acido',i*400-60+290,520,.55);ver(a,'puaj',i*400-60,780,.55);ver(a,'guau',i*400-60+290,780,.55);ver(a,'normal',i*400-60+150,1060,.25);ver(a,'amor',i*400-60+290,1060,.25)})}
+document.title='ok'</script>

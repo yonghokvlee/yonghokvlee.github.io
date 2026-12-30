@@ -1,0 +1,66 @@
+{
+ "vecino": "tortuga",
+ "unidad": "1 = 1 px del juego; imagenes a 3x",
+ "partes": {
+  "pata_d": {
+   "img": "pata_d.webp",
+   "w": 19.67,
+   "h": 17,
+   "px": 8.33,
+   "py": 5.5,
+   "x": 21.5,
+   "y": -3.5,
+   "rot": 0,
+   "padre": "caparazon",
+   "z": 0
+  },
+  "pata_i": {
+   "img": "pata_i.webp",
+   "w": 19,
+   "h": 17,
+   "px": 11,
+   "py": 5.5,
+   "x": -21.5,
+   "y": -3.5,
+   "rot": 0,
+   "padre": "caparazon",
+   "z": 0
+  },
+  "colita": {
+   "img": "colita.webp",
+   "w": 16.33,
+   "h": 12.33,
+   "px": 11,
+   "py": 4.5,
+   "x": -31.5,
+   "y": -2.5,
+   "rot": 0,
+   "padre": "caparazon",
+   "z": 0
+  },
+  "cabeza": {
+   "img": "cabeza.webp",
+   "w": 41.67,
+   "h": 34.33,
+   "px": 5.83,
+   "py": 19.5,
+   "x": 28,
+   "y": -7.5,
+   "rot": 0,
+   "padre": "caparazon",
+   "z": 1
+  },
+  "caparazon": {
+   "img": "caparazon.webp",
+   "w": 79.33,
+   "h": 46,
+   "px": 40.17,
+   "py": 39.33,
+   "x": 0,
+   "y": -5,
+   "rot": 0,
+   "padre": null,
+   "z": 2
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "unidad": "1 = 1 px del juego; imagenes a 6x, para jefes",
+ "gestos": {
+  "ojo": {
+   "img": "ojo.webp",
+   "w": 10.33,
+   "h": 12,
+   "px": 5.17,
+   "py": 5.67
+  },
+  "pupila": {
+   "img": "pupila.webp",
+   "w": 4.67,
+   "h": 5.33,
+   "px": 2.33,
+   "py": 2.67
+  },
+  "ceja": {
+   "img": "ceja.webp",
+   "w": 10,
+   "h": 4.67,
+   "px": 5.17,
+   "py": 2.5
+  },
+  "boca_disimula": {
+   "img": "boca_disimula.webp",
+   "w": 8.67,
+   "h": 5.83,
+   "px": 4.33,
+   "py": 2.67
+  },
+  "boca_nervios": {
+   "img": "boca_nervios.webp",
+   "w": 15.17,
+   "h": 7,
+   "px": 7.5,
+   "py": 3
+  },
+  "boca_grita": {
+   "img": "boca_grita.webp",
+   "w": 13.83,
+   "h": 11.17,
+   "px": 6.83,
+   "py": 4
+  },
+  "boca_contenta": {
+   "img": "boca_contenta.webp",
+   "w": 13,
+   "h": 8.5,
+   "px": 6.5,
+   "py": 2.83
+  },
+  "sudor": {
+   "img": "sudor.webp",
+   "w": 6.17,
+   "h": 9.33,
+   "px": 3,
+   "py": 4.83
+  }
+ }
+}

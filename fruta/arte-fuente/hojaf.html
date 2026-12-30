@@ -1,0 +1,7 @@
+<!doctype html><body style="margin:0"><script type="module">
+import {FRUTAS,ROSTRO,GESTOS} from './frutas.js';
+const cv=document.createElement('canvas');cv.width=2400;cv.height=900;document.body.append(cv);const G=cv.getContext('2d');G.fillStyle='#3aa38c';G.fillRect(0,0,2400,900);
+const sp=(f,x,y,s,extra)=>{const c=document.createElement('canvas');c.width=c.height=360;const g=c.getContext('2d');g.lineCap=g.lineJoin='round';g.translate(180,60);f(g);extra?.(g);G.drawImage(c,x,y,360*s,360*s)};
+Object.entries(FRUTAS).forEach(([n,f],i)=>{const r=ROSTRO[n];const e=r&&(g=>{const st=(h,x,y)=>{g.save();g.translate(x,y);g.scale(r.escala,r.escala);GESTOS[h](g);g.restore()};r.ojos.forEach(([x,y])=>{st('ojo',x,y);st('pupila',x+5,y+2)});st(n.includes('_')?'boca_disimula':'boca_grita',...r.boca);if(n.includes('_'))st('sudor',r.ojos[1][0]+34,r.ojos[1][1]-20)});sp(f,i*300-30,30,1,e);sp(f,i*300+70,400,.25,e)});
+Object.values(GESTOS).forEach((f,i)=>{const c=document.createElement('canvas');c.width=c.height=360;const g=c.getContext('2d');g.lineCap=g.lineJoin='round';g.translate(180,180);f(g);G.drawImage(c,i*230,540)});
+document.title='ok'</script>

@@ -1,0 +1,96 @@
+{
+ "figura": "jefe2_brocoli",
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "partes": {
+  "sogas": {
+   "img": "sogas.webp",
+   "w": 105.5,
+   "h": 92.5,
+   "px": 52.5,
+   "py": 21.5,
+   "x": 0,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 0
+  },
+  "pasajero": {
+   "img": "pasajero.webp",
+   "w": 61.5,
+   "h": 48.5,
+   "px": 32,
+   "py": 38,
+   "x": 0,
+   "y": 70,
+   "rot": 0,
+   "padre": "sogas",
+   "z": 0.5
+  },
+  "canasta": {
+   "img": "canasta.webp",
+   "w": 89,
+   "h": 53.5,
+   "px": 44.5,
+   "py": 3,
+   "x": 0,
+   "y": 70,
+   "rot": 0,
+   "padre": "sogas",
+   "z": 1
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 192,
+   "h": 166,
+   "px": 96,
+   "py": 152.5,
+   "x": 0,
+   "y": -120,
+   "rot": 0,
+   "padre": null,
+   "z": 2
+  },
+  "parche": {
+   "img": "parche.webp",
+   "w": 35,
+   "h": 33,
+   "px": 17.5,
+   "py": 15,
+   "x": 42,
+   "y": -97,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 3
+  },
+  "parche_2": {
+   "img": "parche_2.webp",
+   "w": 28.5,
+   "h": 25,
+   "px": 14.5,
+   "py": 13,
+   "x": -46.5,
+   "y": -52.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 3
+  }
+ },
+ "rostro": {
+  "nota": "desde el eje de cuerpo; usar gestos_grandes, dibujado con z 3.5",
+  "ojos": [
+   [
+    -16.5,
+    -77.5
+   ],
+   [
+    16.5,
+    -77.5
+   ]
+  ],
+  "boca": [
+   0,
+   -52.5
+  ],
+  "escala": 2.7
+ }
+}

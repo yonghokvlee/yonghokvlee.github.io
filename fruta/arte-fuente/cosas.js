@@ -1,0 +1,61 @@
+// Piezas de las zonas 2 a 8 (franjas, burbuja, espinas, viento, cuerda) y bloques. 4 px = 1 unidad.
+import { blob, oval, curve, ribbon, rng, TAU, trace, move, rgba } from './base.js';
+import { pinta, brush, TINTA, contour } from './tinta.js';
+import { hoja } from './frutas.js';
+import { VECINOS2 } from './vecinos2.js';
+import { cara } from './caras.js';
+const brillo = (k, x, y, rx, ry, a = .2, o = .75) => { k.fillStyle = `rgba(255,255,255,${o})`; k.beginPath(); k.ellipse(x, y, rx, ry, a, 0, TAU); k.fill(); };
+// Lienzo W x H que se repite en x: se dibuja con sobra y el sobrante se funde con el comienzo.
+export function franja(W, H, dibuja, M = 80) {
+  const mk = w => { const c = document.createElement('canvas'); c.width = w; c.height = H; return c; }, a = mk(W + M), g = a.getContext('2d'); g.lineCap = g.lineJoin = 'round'; dibuja(g, -160, W + M + 160);
+  const o = mk(W), k = o.getContext('2d'), corte = (dx, x, y) => { const s = mk(M), q = s.getContext('2d'); q.drawImage(a, dx, 0); const r = q.createLinearGradient(0, 0, M, 0); r.addColorStop(0, `rgba(0,0,0,${x})`); r.addColorStop(1, `rgba(0,0,0,${y})`); q.globalCompositeOperation = 'destination-in'; q.fillStyle = r; q.fillRect(0, 0, M, H); return s; };
+  k.drawImage(a, 0, 0); k.clearRect(0, 0, M, H); k.globalCompositeOperation = 'lighter'; k.drawImage(corte(-W, 1, 0), 0, 0); k.drawImage(corte(0, 0, 1), 0, 0); return o;
+}
+const W = 2048, H = 384, per = (x, n, f = 0) => Math.sin(x / W * TAU * n + f);
+const linea = (a, b, f, p = 8) => { const L = []; for (let x = a; x <= b; x += p) L.push([x, f(x)]); return L; };
+const relleno = (g, L, c) => { g.beginPath(); L.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.lineTo(L[L.length - 1][0], H + 9); g.lineTo(L[0][0], H + 9); g.closePath(); g.fillStyle = c; g.fill(); };
+// Trazo largo que respira, periodico.
+const tinta = (g, f, a, b, w, c, n = 9) => { for (let x = a; x < b; x += 4) { g.strokeStyle = c; g.lineWidth = w * (.75 + .3 * per(x, n, 1)); g.beginPath(); g.moveTo(x, f(x)); g.lineTo(x + 5, f(x + 5)); g.stroke(); } };
+const grad = (g, L) => { const r = g.createLinearGradient(0, 0, 0, H); L.forEach(([t, c]) => r.addColorStop(t, c)); return r; };
+const repite = (a, b, L, f) => { for (let t = -W; t < W * 2; t += W) for (const [x, ...r] of L) if (x + t > a - 200 && x + t < b + 200) f(x + t, ...r); };
+export const BAJO = { agua: 'rgba(38,150,190,.78)', lava: '#d8321e', niebla: 'rgba(226,240,240,.8)' };
+export const FRANJAS = {
+  agua: (g, a, b) => { const c1 = x => 74 + 20 * per(x, 4) + 8 * per(x, 9, 1), c0 = x => 58 + 20 * per(x, 4, 2.4) + 7 * per(x, 7, 2);
+    relleno(g, linea(a, b, c0), 'rgba(150,236,236,.55)'); g.globalCompositeOperation = 'destination-out'; relleno(g, linea(a, b, c1), '#000'); g.globalCompositeOperation = 'source-over';
+    relleno(g, linea(a, b, c1), grad(g, [[.18, 'rgba(112,224,232,.86)'], [.45, 'rgba(56,178,208,.8)'], [1, BAJO.agua]]));
+    g.lineCap = 'round'; for (let x = a; x < b; x += 4) { const w = 15 + 9 * per(x, 14) + 5 * per(x, 23, 2); g.strokeStyle = '#f4fffb'; g.lineWidth = Math.max(3, w); g.beginPath(); g.moveTo(x, c1(x) + 11); g.lineTo(x + 5, c1(x + 5) + 11); g.stroke(); }
+    tinta(g, c1, a, b, 7.5, '#17586e'); const R = rng(5), L = Array.from({ length: 26 }, () => [R() * W, 130 + R() * 150, 40 + R() * 90, R()]); repite(a, b, L, (x, y, l, q) => brush(g, curve([[x, y], [x + l * .5, y - 7], [x + l, y + 2]]), 7, `rgba(225,255,250,${(.55 * (1 - (y - 110) / 210)).toFixed(2)})`)); },
+  lava: (g, a, b) => { const c = x => 78 + 15 * per(x, 3) + 11 * per(x, 7, 1) + 6 * per(x, 13, 2);
+    g.save(); g.filter = 'blur(16px)'; relleno(g, linea(a, b, x => c(x) - 14), 'rgba(255,170,40,.55)'); g.restore(); relleno(g, linea(a, b, c), grad(g, [[.18, '#fff08a'], [.3, '#ffb52a'], [.55, '#ff6a1e'], [1, BAJO.lava]]));
+    const R = rng(8), L = Array.from({ length: 15 }, (_, i) => [i * W / 15 + R() * 60, 165 + R() * 120, 46 + R() * 50, 14 + R() * 12, R() * 9]); repite(a, b, L, (x, y, rx, ry, s) => { const q = rng(s * 100 | 0 || 1), p = blob(Array.from({ length: 9 }, (_, i) => { const u = i / 9 * TAU, k = .75 + q() * .5; return [x + Math.cos(u) * rx * k, y + Math.sin(u) * ry * k]; })); trace(g, p.map(([X, Y]) => [X, Y - 5])); g.fillStyle = 'rgba(255,225,90,.75)'; g.fill(); trace(g, p); g.fillStyle = 'rgba(110,26,34,.72)'; g.fill(); });
+    const B = Array.from({ length: 9 }, (_, i) => [i * W / 9 + 40 + R() * 90, 14 + R() * 16]); tinta(g, c, a, b, 8, '#7a1c1c', 11); for (let x = a; x < b; x += 4) { g.strokeStyle = 'rgba(255,250,200,.85)'; g.lineWidth = Math.max(1, 7 + 6 * per(x, 11, 2)); g.beginPath(); g.moveTo(x, c(x) + 12); g.lineTo(x + 5, c(x + 5) + 12); g.stroke(); } repite(a, b, B, (x, r) => { const y = c(x) + 4; trace(g, oval(x, y, r * 1.2, r)); g.fillStyle = '#ffc63a'; g.fill(); contour(g, oval(x, y, r * 1.2, r), 7, '#7a1c1c', 2); brillo(g, x - r * .4, y - r * .4, r * .3, r * .18, -.4, .9); }); },
+  niebla: (g, a, b) => { const R = rng(3), L = Array.from({ length: 22 }, (_, i) => [i * W / 22 + R() * 40, 128 + R() * 34, 62 + R() * 44]); const c = document.createElement('canvas'); c.width = g.canvas.width; c.height = H; const k = c.getContext('2d');
+    repite(a, b, L, (x, y, r) => { k.beginPath(); k.arc(x, y, r, 0, TAU); k.fillStyle = '#fff'; k.fill(); }); k.fillRect(0, 150, c.width, H); k.globalCompositeOperation = 'source-in'; k.fillStyle = grad(k, [[.1, 'rgba(255,255,255,.95)'], [.45, 'rgba(240,248,246,.88)'], [1, BAJO.niebla]]); k.fillRect(0, 0, c.width, H); k.globalCompositeOperation = 'source-atop'; repite(a, b, L, (x, y, r) => { k.strokeStyle = 'rgba(150,196,200,.5)'; k.lineWidth = 7; k.beginPath(); k.arc(x + 6, y + 10, r * .8, 3.5, 5.3); k.stroke(); }); g.save(); g.filter = 'blur(2px)'; g.drawImage(c, 0, 0); g.restore(); },
+};
+// Zarza de 120 x 50 unidades: dos tallos trenzados con espinas claras, para que se lea "peligro" sin color.
+export const zarza = (g, a, b) => { const P = 480, f = s => x => 128 + s * 34 * Math.sin(x / P * TAU * 2), T = (s, c) => { const L = linea(a, b, f(s), 12); for (let t = -P; t < P * 3; t += P) for (let i = 0; i < 8; i++) { const x = t + i * 60 + (s > 0 ? 12 : 40); if (x < a || x > b) continue; const y = f(s)(x), u = i % 2 ? 1 : -1; pinta(g, move(blob([[-13, 4], [0, -46], [13, 4]], 6), x, y + u * 10, 1, (u > 0 ? Math.PI : 0) + (i % 3 - 1) * .3), '#ffe6b0', { size: 26, line: 5 }); } pinta(g, ribbon(L, () => 15), c, { size: 30, line: 6, grad: 0 }); }; T(-1, '#7a3f6e'); T(1, '#a04a78'); for (let t = -P; t < P * 3; t += P) for (const [x, y, r] of [[120, 128, -.8], [360, 128, -2.3]]) if (x + t > a && x + t < b) hoja(g, x + t, y, 56, r, '#5a9a4a'); };
+export const SUELTAS = {
+  burbuja: g => { g.save(); const p = oval(0, 0, 56, 56); const r = g.createRadialGradient(-10, -14, 6, 0, 0, 58); r.addColorStop(0, 'rgba(235,255,255,.12)'); r.addColorStop(.75, 'rgba(170,236,248,.4)'); r.addColorStop(1, 'rgba(255,190,230,.7)'); trace(g, p); g.fillStyle = r; g.fill(); contour(g, p, 7, '#2a7fa8', 2); brillo(g, -22, -26, 15, 8, -.7, .95); brillo(g, 24, 26, 7, 4, -.7, .8); g.restore(); },
+  viento: g => { const L = [curve([[-300, 10], [-120, -14], [60, -2], [190, -20], [246, -66], [214, -108], [168, -92], [176, -56]]), curve([[-210, 52], [-60, 36], [90, 50], [170, 46]])]; for (const [w, c] of [[19, 'rgba(60,140,180,.55)'], [11, '#ffffff']]) L.forEach((p, i) => brush(g, p, w * (i ? .8 : 1), c, .15)); },
+};
+export const cuerda = (g) => { for (let y = -64; y < 330; y += 32) pinta(g, move(blob([[-23, 13], [-6, -13], [20, -17], [23, -9], [7, 15], [-19, 20]]), 32, y, 1), '#e0ac5e', { size: 30, line: 5, seed: 4 }); };
+
+/* ---------- Bloques ---------- */
+const viga = (g, x, y, w, h, c, s = 1) => pinta(g, blob([[x + 4, y + 3], [x + w / 2, y], [x + w - 4, y + 3], [x + w, y + h / 2], [x + w - 4, y + h - 3], [x + w / 2, y + h], [x + 4, y + h - 3], [x, y + h / 2]], 5), c, { size: Math.min(w, h) * 1.2, line: 7, seed: s });
+const caja = (g, marco, tablas) => { // Interior solo con tablas verticales iguales: al estirarlo no se deforma nada reconocible.
+  g.fillStyle = tablas; g.fillRect(24, 24, 464, 464); const r = g.createLinearGradient(0, 40, 0, 480); r.addColorStop(0, 'rgba(255,220,140,.25)'); r.addColorStop(1, 'rgba(140,30,60,.28)'); g.fillStyle = r; g.fillRect(24, 24, 464, 464);
+  for (let i = 1; i < 6; i++) brush(g, [[96 + i * 54, 60], [96 + i * 54, 256], [96 + i * 54, 452]], 6, 'rgba(59,26,28,.55)', 1); const R = rng(6); for (let i = 0; i < 20; i++) { const x = 100 + R() * 310, y = 100 + R() * 260; brush(g, [[x, y], [x + 2, y + 30], [x, y + 60]], 4, 'rgba(90,40,20,.25)'); }
+  g.save(); g.filter = 'blur(6px)'; g.strokeStyle = 'rgba(60,14,30,.4)'; g.lineWidth = 16; g.strokeRect(92, 92, 328, 328); g.restore();
+  viga(g, 6, 40, 82, 432, marco, 2); viga(g, 424, 40, 82, 432, marco, 3); viga(g, 6, 6, 500, 82, marco, 4); viga(g, 6, 424, 500, 82, marco, 5); for (const x of [46, 466]) for (const y of [47, 465]) pinta(g, oval(x, y, 14, 14), '#ffd98a', { size: 22, line: 5 }); };
+const grietas = g => { const D = [[[96, 100], [170, 160], [150, 230], [236, 262], [220, 340], [300, 420]], [[236, 262], [318, 220], [350, 130], [416, 96]], [[150, 230], [96, 270]], [[220, 340], [150, 416]], [[318, 220], [416, 268]]]; for (const p of D) { brush(g, p.map(([x, y]) => [x + 4, y + 5]), 9, 'rgba(255,228,160,.7)', .3); brush(g, p, 14, TINTA, .25); } };
+const corteza = '#a8683a', tapa = (g, y, rx, ry) => pinta(g, oval(0, y, rx, ry), '#f0c888', { size: 70, line: 7.5, detail: k => { for (const q of [.76, .5, .24]) { trace(k, oval(4, y + 2, rx * q, ry * q)); k.strokeStyle = 'rgba(140,80,40,.55)'; k.lineWidth = 5; k.stroke(); } } });
+const tronco = (g, abierto) => { pinta(g, blob([[-132, -214], [-120, -110], [-150, -40], [-206, -2], [-110, -8], [-60, 4], [0, -6], [70, 4], [120, -8], [206, -2], [150, -42], [122, -110], [132, -214], [60, -196], [-60, -196]]), corteza, { line: 8.5, size: 150, detail: k => { const R = rng(4); for (let i = 0; i < 16; i++) { const x = -110 + i * 14.6, y = -180 + R() * 90; brush(k, curve([[x, y], [x + 4, y + 26], [x - 2, y + 56]]), 6, 'rgba(80,36,20,.45)'); } } });
+  pinta(g, blob([[-46, -4], [-48, -78], [0, -118], [48, -78], [46, -4]]), abierto ? '#4a2430' : '#d8623a', { size: 70, line: 7 }); if (!abierto) { for (const x of [-16, 16]) brush(g, [[x, -100], [x, -50], [x, -8]], 5, 'rgba(90,20,20,.5)'); pinta(g, oval(28, -50, 8, 8), '#ffd23a', { size: 14, line: 4 }); } else pinta(g, blob([[-46, -2], [-50, -80], [-84, -104], [-104, -72], [-102, 8]]), '#d8623a', { size: 50, line: 7 });
+  pinta(g, blob([[80, -130], [122, -136], [124, -100], [82, -96]], 6), '#ffd98a', { size: 34, line: 5.5, detail: k => brush(k, [[90, -114], [102, -116], [114, -117]], 6, TINTA) }); };
+export const BLOQUES = {
+  tocon: g => { tronco(g); tapa(g, -214, 136, 36); hoja(g, -104, -226, 54, -2.2, '#6cc84a'); },
+  tocon_abierto: g => { pinta(g, oval(0, -214, 136, 36), '#4a2430', { size: 60, line: 7.5, rim: .3 }); g.save(); g.beginPath(); g.rect(-400, -700, 800, 700 - 206); g.ellipse(0, -214, 128, 30, 0, 0, TAU); g.clip(); const v = VECINOS2.puercoespin; g.translate(-6, 0); for (const [k, p] of Object.entries(v.partes).sort((a, b) => a[1].z - b[1].z)) { if (/pierna|espalda/.test(k)) continue; g.save(); g.translate(0, -112); if (k.startsWith('brazo')) { g.translate(...p.eje); g.rotate(k == 'brazo_i' ? 1.1 : -1.1); g.translate(-p.eje[0], -p.eje[1]); } p.pinta(g); if (k == 'cabeza') cara(g, 'esfuerzo', { ...v.cara }); g.restore(); } g.restore();
+    g.save(); g.beginPath(); g.rect(-400, -212, 800, 400); g.clip(); tronco(g, 1); g.restore(); g.save(); g.translate(176, -520); g.rotate(.5); pinta(g, blob([[-120, 0], [-116, 34], [0, 62], [116, 34], [120, 0]]), corteza, { size: 60, line: 7 }); tapa(g, 0, 124, 32); g.restore(); },
+  diana: g => { pinta(g, ribbon([[0, 4], [0, -70], [0, -150]], () => 14), '#c98a4a', { size: 34, line: 6.5 }); pinta(g, oval(0, -236, 118, 118), corteza, { line: 8.5, size: 160 }); for (const [r, c] of [[98, '#fff3d8'], [74, '#e8443c'], [48, '#fff3d8'], [24, '#ffc02a']]) pinta(g, oval(0, -236, r, r), c, { size: r * 1.3, line: 5, depth: .45, rim: .5 }); hoja(g, -92, -326, 60, -2.4, '#6cc84a'); hoja(g, -88, -330, 48, -1.4, '#8fd052'); },
+};
+export const CAJAS = { bloque: g => caja(g, '#c98a4a', '#a8683a'), fragil: g => { caja(g, '#d8b078', '#c09058'); grietas(g); } };

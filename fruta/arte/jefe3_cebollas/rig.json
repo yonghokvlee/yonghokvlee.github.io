@@ -1,0 +1,156 @@
+{
+ "figura": "jefe3_cebollas",
+ "unidad": "1 = 1 px del juego; imagenes a 3x",
+ "partes": {
+  "brazo_d": {
+   "img": "brazo_d.webp",
+   "w": 16,
+   "h": 28.33,
+   "px": 7.5,
+   "py": 4.67,
+   "x": 30,
+   "y": -22.5,
+   "rot": -0.8,
+   "padre": "cuerpo",
+   "z": 0
+  },
+  "pierna_i": {
+   "img": "pierna_i.webp",
+   "w": 21.67,
+   "h": 19,
+   "px": 9.17,
+   "py": 4.5,
+   "x": -10,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "pierna_d": {
+   "img": "pierna_d.webp",
+   "w": 22,
+   "h": 19,
+   "px": 9.5,
+   "py": 4.5,
+   "x": 10,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "pelo": {
+   "img": "pelo.webp",
+   "w": 35.67,
+   "h": 39.67,
+   "px": 17.83,
+   "py": 31.5,
+   "x": 0,
+   "y": -60,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1.5
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 75,
+   "h": 70.67,
+   "px": 37.5,
+   "py": 63.83,
+   "x": 0,
+   "y": -11.5,
+   "rot": 0,
+   "padre": null,
+   "z": 2
+  },
+  "brazo_i": {
+   "img": "brazo_i.webp",
+   "w": 16,
+   "h": 28.33,
+   "px": 7.5,
+   "py": 4.67,
+   "x": -30,
+   "y": -22.5,
+   "rot": 0.8,
+   "padre": "cuerpo",
+   "z": 4
+  },
+  "flotador": {
+   "img": "flotador.webp",
+   "w": 86.33,
+   "h": 23.67,
+   "px": 43.17,
+   "py": 7.33,
+   "x": 0,
+   "y": -8.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 5
+  },
+  "bigote": {
+   "img": "bigote.webp",
+   "w": 43.33,
+   "h": 13.67,
+   "px": 21.5,
+   "py": 6.17,
+   "x": 0,
+   "y": -22,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  },
+  "lazo": {
+   "img": "lazo.webp",
+   "w": 43,
+   "h": 23.33,
+   "px": 21.17,
+   "py": 10.5,
+   "x": 0,
+   "y": -60,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  },
+  "chupete": {
+   "img": "chupete.webp",
+   "w": 23.67,
+   "h": 16.67,
+   "px": 11.83,
+   "py": 6.5,
+   "x": 0,
+   "y": -20,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  },
+  "lagrimas": {
+   "img": "lagrimas.webp",
+   "w": 89,
+   "h": 24.67,
+   "px": 44.5,
+   "py": 5.5,
+   "x": 0,
+   "y": -31,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  }
+ },
+ "rostro": {
+  "nota": "desde el eje de cuerpo; usar gestos_grandes, dibujado con z 3.5",
+  "ojos": [
+   [
+    -10,
+    -35
+   ],
+   [
+    10,
+    -35
+   ]
+  ],
+  "boca": [
+   0,
+   -19
+  ],
+  "escala": 1.6
+ }
+}

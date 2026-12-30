@@ -1,0 +1,20 @@
+<!doctype html><body style="margin:0;background:#2f9a86"><script type="module">
+// Usa solo los archivos entregados: comprueba rig.json y las articulaciones.
+const N=['coati','capibara','rana','jaguar','armadillo','perezoso'];const D={};const img=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s});
+for(const n of N){const r=await(await fetch(`salida/${n}/rig.json`)).json();for(const k of ['partes','altos','caras'])for(const v of Object.values(r[k]))v.i=await img(`salida/${n}/${v.img}`);D[n]=r}
+const fr=await(await fetch('salida/frutas/frutas.json')).json();for(const v of Object.values(fr.items))v.i=await img('salida/frutas/'+v.img);
+const cv=document.createElement('canvas');cv.width=1800;cv.height=1600;document.body.append(cv);const g=cv.getContext('2d');
+// pose: {parte:rot}, z distinta para brazos en alto
+function cola(p,a,curl){const n=14,s=p.w/n,iw=p.i.width/n;for(let i=0;i<n;i++){g.save();}for(let i=0;i<n;i++)g.restore();
+ g.save();g.rotate(a);let x=0;for(let i=n-1;i>=0;i--){g.save();g.drawImage(p.i,i*iw,0,iw+1,p.i.height,-(p.w-p.px>0&&i==n-1?s:s),-p.py,s+.6,p.h);g.restore();g.translate(-s,0);g.rotate(curl)}g.restore()}
+function dibuja(n,c,x,y,s,pose={},o={}){const r=D[n];g.save();g.translate(x,y);g.scale(s,s);const L=Object.entries(o.arriba?{...Object.fromEntries(Object.entries(r.partes).filter(([k])=>!k.startsWith('brazo'))),...r.altos}:r.partes).map(([k,p])=>[k,p,p.z]).sort((a,b)=>a[2]-b[2]);
+ const hasta=k=>{const p=r.partes[k]||r.altos[k];if(p.padre)hasta(p.padre);g.translate(p.x,p.y);if(k!='cola')g.rotate(pose[k]??p.rot??0);if(k==='cabeza'&&o.sq)g.scale(1+o.sq,1-o.sq)};
+ for(const [k,p,z] of L){g.save();hasta(k);if(k=='cola')cola(p,pose.cola??p.rot,o.curl??-.0);else g.drawImage(p.i,-p.px,-p.py,p.w,p.h);if(k=='cabeza'){const f=r.caras[c];g.drawImage(f.i,-f.px,-f.py,f.w,f.h)}g.restore()}g.restore()}
+const fruta=(k,x,y,s)=>{const f=fr.items[k];g.drawImage(f.i,x-f.px*s,y-f.py*s,f.w*s,f.h*s)};
+N.forEach((n,i)=>{const x=150+i*300,s=2;
+ dibuja(n,'normal',x,240,s,{},{curl:-.12});
+ fruta('banana',x+0,290,s);dibuja(n,'esfuerzo',x-4,590,s,{pierna_i:.3,pierna_d:-.3,cola:-.3,cuerpo:.08},{arriba:1,curl:.1});
+ dibuja(n,'feliz',x,900,s,{brazo_i:1.2,brazo_d:-1.1,pierna_i:.75,pierna_d:-.8,cola:.1,cabeza:-.08},{curl:-.1});
+ dibuja(n,'acido',x,1180,s,{brazo_i:-.5,brazo_d:.5,cola:1.2,cabeza:.12},{sq:.14,curl:.2});
+ dibuja(n,'amor',x,1460,s,{brazo_i:2.2,brazo_d:-2.2,cabeza:.15,cola:.5},{curl:-.2});});
+document.title='ok'</script>

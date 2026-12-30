@@ -1,0 +1,21 @@
+<!doctype html><body style="margin:0;background:#222"><script type="module">
+// Escena de prueba hecha solo con los archivos exportados.
+const J=async f=>(await fetch('salida/'+f)).json(),I=s=>new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=x;i.src='salida/'+s});
+const q=new URLSearchParams(location.search),VW=+(q.get('w')||1000),VH=844,S=2;const cv=document.createElement('canvas');cv.width=VW*S;cv.height=VH*S;cv.style.width='100%';document.body.append(cv);const g=cv.getContext('2d');g.scale(S,S);
+const A=await J('arbol/arbol.json'),Fr=await J('frutas/frutas.json');for(const p of Object.values(A.piezas))p.i=await I('arbol/'+p.img);for(const k of ['items','gestos'])for(const p of Object.values(Fr[k]))p.i=await I('frutas/'+p.img);
+const B={};for(const n of ['cielo','mar','selva','cerca_abajo','cerca_arriba'])B[n]=await I('fondo1/'+n+'.webp');
+const R={};for(const n of ['coati','capibara','rana','jaguar']){const r=R[n]=await J(n+'/rig.json');for(const k of ['partes','altos','caras'])for(const v of Object.values(r[k]))v.i=await I(n+'/'+v.img)}
+const fondo=(n,y,dx=0)=>{const c=B[n];for(let x=-dx;x<VW;x+=1024)g.drawImage(c,x,y,1024,c.height/1.5)};
+const P=(p,x,y,s=1,r=0,f=1)=>{g.save();g.translate(x,y);g.rotate(r);g.scale(s*f,s);g.drawImage(p.i,-p.px,-p.py,p.w,p.h);g.restore()},a=A.piezas;
+fondo('cielo',-120,200);fondo('mar',330,200);fondo('selva',270,350);
+P(a.rama,300,330,.85,-.05);P(a.rama,300,560,.65,.04);P(a.rama,300,430,.55,-.06,-1);
+for(const y of[-300,212])P(a.tronco,300,y);P(a.raices,300,732);
+[['hojas6',300,60],['hojas3',190,110],['hojas5',430,90],['hojas2',300,150],['hojas1',725,293],['hojas4',35,412],['hojas1',625,580],['hojas2',560,20],['hojas4',330,320]].forEach(([n,x,y])=>P(a[n],x,y));
+for(let x=0;x<VW;x+=256)P(a.tierra,x,772);for(let x=0;x<VW;x+=512)P(a.pasto,x,730);
+[['arbusto',70,1],['piedra',930,.8],['hongo',560,.7],['letrero',850,1],['canasta',740,.9]].forEach(([n,x,s])=>P(a[n],x,734,s));
+const fr=(n,x,y)=>{const f=Fr.items[n];P(f,x,y);if(f.rostro){const e=f.rostro;const st=(h,p,d=0)=>P(Fr.gestos[h],x+p[0]+d,y+p[1],e.escala);e.ojos.forEach(p=>{st('ojo',p);st('pupila',p,1)});st('boca_disimula',e.boca);st('sudor',[e.ojos[1][0]+8,e.ojos[1][1]-6])}};
+fr('banana',470,335);fr('limon',560,330);fr('pepino_disfraz',640,325);fr('mango',440,575);fr('brocoli_disfraz',530,578);fr('coco',160,450);
+const an=(n,c,x,y,up)=>{const r=R[n],t={...(up?Object.fromEntries(Object.entries(r.partes).filter(e=>!e[0].startsWith('brazo'))):r.partes),...(up?r.altos:{})};const h=k=>{const p=r.partes[k]||r.altos[k];if(p.padre)h(p.padre);g.translate(p.x,p.y);g.rotate(p.rot||0)};for(const [k,p] of Object.entries(t).sort((a,b)=>a[1].z-b[1].z)){g.save();g.translate(x,y);h(k);g.drawImage(p.i,-p.px,-p.py,p.w,p.h);if(k=='cabeza'){const f=r.caras[c];g.drawImage(f.i,-f.px,-f.py,f.w,f.h)}g.restore()}};
+an('jaguar','esfuerzo',440,718,1);an('coati','feliz',640,731);an('rana','guau',180,731);an('capibara','normal',500,556);
+if(!q.get('sin')){fondo('cerca_abajo',700,100);fondo('cerca_arriba',-90,60)}
+document.title='ok'</script>

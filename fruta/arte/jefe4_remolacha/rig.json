@@ -1,0 +1,117 @@
+{
+ "figura": "jefe4_remolacha",
+ "unidad": "1 = 1 px del juego; imagenes a 3x",
+ "partes": {
+  "hojas": {
+   "img": "hojas.webp",
+   "w": 80,
+   "h": 53,
+   "px": 39.67,
+   "py": 45.5,
+   "x": 0,
+   "y": -82.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "pierna_i": {
+   "img": "pierna_i.webp",
+   "w": 24,
+   "h": 22.67,
+   "px": 10.5,
+   "py": 4.67,
+   "x": -8.5,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "pierna_d": {
+   "img": "pierna_d.webp",
+   "w": 24.67,
+   "h": 22.67,
+   "px": 11,
+   "py": 4.67,
+   "x": 10,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 84.67,
+   "h": 98.33,
+   "px": 42.33,
+   "py": 86.33,
+   "x": 0,
+   "y": -15,
+   "rot": 0,
+   "padre": null,
+   "z": 2
+  },
+  "brazo_i": {
+   "img": "brazo_i.webp",
+   "w": 35.67,
+   "h": 61,
+   "px": 17.5,
+   "py": 4.5,
+   "x": -33.5,
+   "y": -37.5,
+   "rot": 0.75,
+   "padre": "cuerpo",
+   "z": 4
+  },
+  "brazo_d": {
+   "img": "brazo_d.webp",
+   "w": 22.33,
+   "h": 87.67,
+   "px": 10.83,
+   "py": 4.5,
+   "x": 33.5,
+   "y": -37.5,
+   "rot": -2.2,
+   "padre": "cuerpo",
+   "z": 4
+  },
+  "boina": {
+   "img": "boina.webp",
+   "w": 67,
+   "h": 41.67,
+   "px": 33.5,
+   "py": 29.33,
+   "x": -7.5,
+   "y": -82,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 5
+  }
+ },
+ "rostro": {
+  "nota": "desde el eje de cuerpo; usar gestos_grandes, dibujado con z 3.5",
+  "ojos": [
+   [
+    -12,
+    -52
+   ],
+   [
+    12,
+    -52
+   ]
+  ],
+  "boca": [
+   0,
+   -32.5
+  ],
+  "escala": 1.95
+ },
+ "extra": {
+  "mancha": {
+   "img": "mancha.webp",
+   "w": 60,
+   "h": 36.67,
+   "px": 31,
+   "py": 17.67
+  }
+ }
+}

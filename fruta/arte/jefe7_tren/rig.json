@@ -1,0 +1,160 @@
+{
+ "figura": "jefe7_tren",
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "partes": {
+  "hojas": {
+   "img": "hojas.webp",
+   "w": 64,
+   "h": 58.5,
+   "px": 55.5,
+   "py": 33,
+   "x": -75,
+   "y": -27.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 0
+  },
+  "chimenea": {
+   "img": "chimenea.webp",
+   "w": 30.5,
+   "h": 43.5,
+   "px": 14.5,
+   "py": 37.5,
+   "x": 10,
+   "y": -50,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "silbato": {
+   "img": "silbato.webp",
+   "w": 16.5,
+   "h": 24,
+   "px": 8,
+   "py": 16.5,
+   "x": -10,
+   "y": -54,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 181,
+   "h": 67.5,
+   "px": 79.5,
+   "py": 59.5,
+   "x": 0,
+   "y": -25,
+   "rot": 0,
+   "padre": null,
+   "z": 2
+  },
+  "cabina": {
+   "img": "cabina.webp",
+   "w": 78,
+   "h": 89,
+   "px": 41,
+   "py": 74,
+   "x": -47.5,
+   "y": -37.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 3
+  },
+  "rueda_1": {
+   "img": "rueda_1.webp",
+   "w": 41.5,
+   "h": 41.5,
+   "px": 20.5,
+   "py": 20,
+   "x": -56,
+   "y": 6.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 5
+  },
+  "rueda_2": {
+   "img": "rueda_2.webp",
+   "w": 41,
+   "h": 41.5,
+   "px": 20.5,
+   "py": 20,
+   "x": -15,
+   "y": 6.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 5
+  },
+  "rueda_3": {
+   "img": "rueda_3.webp",
+   "w": 34,
+   "h": 34.5,
+   "px": 16.5,
+   "py": 16.5,
+   "x": 27.5,
+   "y": 10,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 5
+  },
+  "parachoques": {
+   "img": "parachoques.webp",
+   "w": 48.5,
+   "h": 34.5,
+   "px": 13,
+   "py": 10,
+   "x": 75,
+   "y": 2.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  },
+  "biela": {
+   "img": "biela.webp",
+   "w": 57.5,
+   "h": 9,
+   "px": 29,
+   "py": 4,
+   "x": -35,
+   "y": 6.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  }
+ },
+ "rostro": {
+  "nota": "desde el eje de cuerpo; usar gestos_grandes, dibujado con z 3.5",
+  "ojos": [
+   [
+    34,
+    -30
+   ],
+   [
+    56.5,
+    -25.5
+   ]
+  ],
+  "boca": [
+   44,
+   -10.5
+  ],
+  "escala": 1.85
+ },
+ "extra": {
+  "vapor": {
+   "img": "vapor.webp",
+   "w": 38.5,
+   "h": 28.5,
+   "px": 19,
+   "py": 17
+  },
+  "riel": {
+   "img": "riel.webp",
+   "w": 84,
+   "h": 13,
+   "px": 42,
+   "py": 3.5
+  }
+ }
+}

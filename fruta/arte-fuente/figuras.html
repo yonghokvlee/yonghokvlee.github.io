@@ -1,0 +1,11 @@
+<!doctype html><body style="margin:0"><script type="module">
+// Hoja de contacto desde el codigo. ?m=modulo&e=export&esc=.6&sin=a,b
+import {GESTOS} from './frutas.js';import {cara as rostroA} from './caras.js';const Q=new URLSearchParams(location.search);const M=(await import('./'+(Q.get('m')||'jefes')+'.js'))[Q.get('e')||'JEFES'];
+const s=+(Q.get('esc')||.6),sin=(Q.get('sin')||'').split(','),solo=Q.get('solo')?.split(',');const cv=document.createElement('canvas');cv.width=innerWidth;cv.height=innerHeight;document.body.append(cv);const G=cv.getContext('2d');G.fillStyle='#3aa38c';G.fillRect(0,0,cv.width,cv.height);let X=0,Y=0,H=0;
+const pon=(W,A,ox,oy,f)=>{const c=document.createElement('canvas');c.width=W;c.height=A;const g=c.getContext('2d');g.lineCap=g.lineJoin='round';g.translate(ox,oy);f(g);if(X+W*s>cv.width){X=0;Y+=H;H=0}G.drawImage(c,X,Y,W*s,A*s);X+=W*s;H=Math.max(H,A*s)};
+for(const [n,v] of Object.entries(M)){if(solo&&!solo.includes(n))continue;const [W,A,ox,oy]=v.lienzo||[700,560,350,520];
+ pon(W,A,ox,oy,g=>{const P=v.partes,L=Object.entries(P).filter(e=>!sin.includes(e[0])).sort((a,b)=>a[1].z-b[1].z);const hasta=k=>{const p=P[k];if(p.padre)hasta(p.padre);g.translate(...p.eje);g.rotate(p.rot||0);g.translate(-p.eje[0],-p.eje[1])};
+ const cara=()=>{const r=v.rostro;if(!r)return;const st=(h,x,y)=>{g.save();g.translate(x,y);g.scale(r.escala,r.escala);GESTOS[h](g);g.restore()};r.ojos.forEach(([x,y])=>{st('ojo',x,y);st('pupila',x+4,y+1)});st(Q.get('b')||'boca_contenta',...r.boca)};let hecha=0;
+ for(const [k,p] of L){if(!hecha&&p.z>3&&!['cuchara'].includes(k)){cara();hecha=1}g.save();hasta(k);p.pinta(g);if(v.cara&&k==(v.caraEn||'cabeza'))rostroA(g,Q.get('c')||'normal',v.cara);g.restore()}if(!hecha)cara()});
+ for(const f of Object.values(v.extra||{}))pon(520,520,260,440,f)}
+document.title='ok'</script>

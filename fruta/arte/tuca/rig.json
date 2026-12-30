@@ -1,0 +1,114 @@
+{
+ "vecino": "tuca",
+ "unidad": "1 = 1 px del juego; imagenes a 3x",
+ "partes": {
+  "cola": {
+   "img": "cola.webp",
+   "w": 35.33,
+   "h": 32.67,
+   "px": 29,
+   "py": 7.33,
+   "x": -14.5,
+   "y": -13,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 0
+  },
+  "pie_i": {
+   "img": "pie_i.webp",
+   "w": 17,
+   "h": 14.33,
+   "px": 7.5,
+   "py": 3.5,
+   "x": -6,
+   "y": 1.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "pie_d": {
+   "img": "pie_d.webp",
+   "w": 17.33,
+   "h": 14.33,
+   "px": 7.67,
+   "py": 3.5,
+   "x": 6.5,
+   "y": 1.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 48.33,
+   "h": 54.67,
+   "px": 23.83,
+   "py": 48,
+   "x": 0,
+   "y": -10,
+   "rot": 0,
+   "padre": null,
+   "z": 2
+  },
+  "cabeza": {
+   "img": "cabeza.webp",
+   "w": 49.67,
+   "h": 49.67,
+   "px": 25.33,
+   "py": 43.83,
+   "x": 0.5,
+   "y": -41.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 4
+  },
+  "pico_inferior": {
+   "img": "pico_inferior.webp",
+   "w": 45.33,
+   "h": 14.67,
+   "px": 5.5,
+   "py": 6.33,
+   "x": 17.5,
+   "y": -15.5,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 5
+  },
+  "pico": {
+   "img": "pico.webp",
+   "w": 52.67,
+   "h": 31.67,
+   "px": 5.5,
+   "py": 18.83,
+   "x": 17.5,
+   "y": -20,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 5.5
+  },
+  "ala": {
+   "img": "ala.webp",
+   "w": 25.33,
+   "h": 36.67,
+   "px": 13.83,
+   "py": 7.67,
+   "x": -11,
+   "y": -30,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  },
+  "sombrero": {
+   "img": "sombrero.webp",
+   "w": 61.67,
+   "h": 27,
+   "px": 30.67,
+   "py": 19.5,
+   "x": -2,
+   "y": -35,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 7
+  }
+ }
+}

@@ -1,0 +1,12 @@
+<!doctype html><body style="margin:0"><script type="module">
+// Los 16 sombreros en los seis animales, y las puertas, desde los archivos entregados.
+const J=async f=>(await fetch('salida/'+f)).json(),I=s=>new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=x;i.src='salida/'+s});
+const cv=document.createElement('canvas');cv.width=2080;cv.height=1500;document.body.append(cv);const g=cv.getContext('2d');g.fillStyle='#3aa38c';g.fillRect(0,0,2080,1500);g.imageSmoothingQuality='high';
+const S=await J('sombreros/sombreros.json'),D=await J('puertas/puertas.json');for(const p of Object.values(S.piezas))p.i=await I('sombreros/'+p.img);for(const p of Object.values(D.piezas))p.i=await I('puertas/'+p.img);
+const A=['coati','capibara','rana','jaguar','armadillo','perezoso'];
+for(let j=0;j<6;j++){const n=A[j],r=await J(n+'/rig.json');for(const k of ['partes','caras'])for(const p of Object.values(r[k]))p.i=await I(n+'/'+p.img);
+ Object.entries(S.piezas).forEach(([s,p],i)=>{const c=S.cabezas[n];g.save();g.translate(65+i*130,170+j*200);g.scale(1.25,1.25);const h=k=>{const q=r.partes[k];if(q.padre)h(q.padre);g.translate(q.x,q.y);g.rotate(q.rot||0)};
+  for(const [k,q] of Object.entries(r.partes).sort((a,b)=>a[1].z-b[1].z)){if(k=='cola')continue;g.save();h(k);g.drawImage(q.i,-q.px,-q.py,q.w,q.h);if(k=='cabeza'){const f=r.caras[i%3?'normal':'feliz'];g.drawImage(f.i,-f.px,-f.py,f.w,f.h)}g.restore()}
+  h('cabeza');g.translate(c.x,c.y);g.rotate(c.rot);g.scale(c.escala,c.escala);g.drawImage(p.i,-p.px,-p.py,p.w,p.h);g.restore()})}
+Object.values(D.piezas).forEach((p,i)=>g.drawImage(p.i,200+i*400-p.px*2,1480-p.py*2,p.w*2,p.h*2));
+document.title='ok'</script>

@@ -1,0 +1,216 @@
+{
+ "figura": "jefe8_repollo",
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "partes": {
+  "fondo": {
+   "img": "fondo.webp",
+   "w": 226,
+   "h": 161.5,
+   "px": 113,
+   "py": 158,
+   "x": 0,
+   "y": 0,
+   "rot": 0,
+   "padre": null,
+   "z": 0
+  },
+  "pierna_i": {
+   "img": "pierna_i.webp",
+   "w": 21,
+   "h": 18.5,
+   "px": 9,
+   "py": 4.5,
+   "x": -9.5,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "pierna_d": {
+   "img": "pierna_d.webp",
+   "w": 21,
+   "h": 18.5,
+   "px": 9,
+   "py": 4.5,
+   "x": 9.5,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "brazo_d": {
+   "img": "brazo_d.webp",
+   "w": 15,
+   "h": 25.5,
+   "px": 7,
+   "py": 4.5,
+   "x": 26.5,
+   "y": -24,
+   "rot": -0.8,
+   "padre": "cuerpo",
+   "z": 1.5
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 75,
+   "h": 63,
+   "px": 37.5,
+   "py": 56.5,
+   "x": 0,
+   "y": -11,
+   "rot": 0,
+   "padre": null,
+   "z": 2
+  },
+  "brazo_i": {
+   "img": "brazo_i.webp",
+   "w": 15,
+   "h": 25.5,
+   "px": 7,
+   "py": 4.5,
+   "x": -26.5,
+   "y": -24,
+   "rot": 0.8,
+   "padre": "cuerpo",
+   "z": 2.5
+  },
+  "corona": {
+   "img": "corona.webp",
+   "w": 51,
+   "h": 38,
+   "px": 25.5,
+   "py": 30,
+   "x": 0,
+   "y": -51.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 3
+  },
+  "capa1_i": {
+   "img": "capa1_i.webp",
+   "w": 68,
+   "h": 101.5,
+   "px": 35.45,
+   "py": 96.5,
+   "x": -26.55,
+   "y": 8,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 4
+  },
+  "capa1_d": {
+   "img": "capa1_d.webp",
+   "w": 69,
+   "h": 102,
+   "px": 32.55,
+   "py": 96.5,
+   "x": 26.55,
+   "y": 8,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 4.1
+  },
+  "capa2_i": {
+   "img": "capa2_i.webp",
+   "w": 91,
+   "h": 130,
+   "px": 48.05,
+   "py": 124.5,
+   "x": -36.45,
+   "y": 8,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 5
+  },
+  "capa2_d": {
+   "img": "capa2_d.webp",
+   "w": 91,
+   "h": 130,
+   "px": 42.95,
+   "py": 124.5,
+   "x": 36.45,
+   "y": 8,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 5.1
+  },
+  "capa3_i": {
+   "img": "capa3_i.webp",
+   "w": 115,
+   "h": 165,
+   "px": 60.25,
+   "py": 158.5,
+   "x": -47.25,
+   "y": 8,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  },
+  "capa3_d": {
+   "img": "capa3_d.webp",
+   "w": 115.5,
+   "h": 165,
+   "px": 54.25,
+   "py": 158.5,
+   "x": 47.25,
+   "y": 8,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6.1
+  },
+  "puerta": {
+   "img": "puerta.webp",
+   "w": 65,
+   "h": 70.5,
+   "px": 32.5,
+   "py": 63,
+   "x": 0,
+   "y": 0,
+   "rot": 0,
+   "padre": "fondo",
+   "z": 7
+  },
+  "bandera_i": {
+   "img": "bandera_i.webp",
+   "w": 32,
+   "h": 44,
+   "px": 4.5,
+   "py": 40,
+   "x": -18.25,
+   "y": -137,
+   "rot": 0,
+   "padre": "capa3_i",
+   "z": 7.5
+  },
+  "bandera_d": {
+   "img": "bandera_d.webp",
+   "w": 32,
+   "h": 44,
+   "px": 4,
+   "py": 40,
+   "x": 18.25,
+   "y": -137,
+   "rot": 0,
+   "padre": "capa3_d",
+   "z": 7.5
+  }
+ },
+ "rostro": {
+  "nota": "desde el eje de cuerpo; usar gestos_grandes, dibujado con z 3.5",
+  "ojos": [
+   [
+    -10,
+    -30.5
+   ],
+   [
+    10,
+    -30.5
+   ]
+  ],
+  "boca": [
+   0,
+   -14
+  ],
+  "escala": 1.6
+ }
+}

@@ -1,0 +1,23 @@
+<!doctype html><body style="margin:0"><script type="module">
+// Jefes, vecinos y vehiculos leidos SOLO de los archivos entregados. ?m=jefes|vecinos|vehiculos
+const Q=new URLSearchParams(location.search).get('m')||'jefes',J=async f=>(await fetch('salida/'+f)).json(),I=s=>new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=x;i.src='salida/'+s});
+const S=2,cv=document.createElement('canvas');cv.width=innerWidth;cv.height=innerHeight;document.body.append(cv);const g=cv.getContext('2d');g.fillStyle='#3aa38c';g.fillRect(0,0,cv.width,cv.height);g.scale(S,S);g.imageSmoothingQuality='high';
+const Ge=(await J('gestos_grandes/gestos.json')).gestos;for(const p of Object.values(Ge))p.i=await I('gestos_grandes/'+p.img);
+const lee=async n=>{const r=await J(n+'/rig.json');for(const k of ['partes','caras','altos','extra'])for(const p of Object.values(r[k]||{}))p.i=await I(n+'/'+p.img);return r};
+const D=p=>g.drawImage(p.i,-p.px,-p.py,p.w,p.h),gesto=(n,x,y,e)=>{g.save();g.translate(x,y);g.scale(e,e);D(Ge[n]);g.restore()};
+const fig=(r,x,y,o={})=>{const P={...r.partes};for(const k of o.sin||[])delete P[k];const h=k=>{const p=r.partes[k];if(p.padre)h(p.padre);g.translate(p.x,p.y);g.rotate((o.pose?.[k]??0)+(p.rot||0));if(o.dx?.[k])g.translate(o.dx[k],0)};
+ const L=Object.entries(P).map(([k,p])=>[p.z,()=>{h(k);D(p);if(r.caras&&k==(r.cara_en||'cabeza'))D(r.caras[o.cara||'normal'])}]);
+ if(r.rostro)L.push([3.5,()=>{h('cuerpo');const e=r.rostro;e.ojos.forEach(p=>{gesto('ojo',...p,e.escala);gesto('pupila',p[0]+1,p[1],e.escala)});gesto(o.boca||'boca_contenta',...e.boca,e.escala)}]);
+ if(o.jinete)L.push([5,()=>{h('cuerpo');fig(o.jinete,r.asiento.x,r.asiento.y,{cara:'feliz',pose:{brazo_i:1.2,brazo_d:-1.1}})}]);
+ L.sort((a,b)=>a[0]-b[0]).forEach(([,f])=>{g.save();g.translate(x,y);f();g.restore()})};
+const ex=(r,k,x,y)=>{g.save();g.translate(x,y);D(r.extra[k]);g.restore()};
+if(Q=='jefes'){const N={};for(const n of ['jefe2_brocoli','jefe3_cebollas','jefe4_remolacha','jefe5_berenjena','jefe6_chiles','jefe7_tren','jefe7_vagon','jefe8_repollo'])N[n]=await lee(n);const c=N.jefe3_cebollas,h=N.jefe6_chiles,k=N.jefe8_repollo;
+ fig(N.jefe2_brocoli,120,300);const cb=(x,y,s,o)=>{g.save();g.translate(x,y);g.scale(s,s);fig(c,0,0,o);g.restore()};cb(290,140,1.05,{sin:['lazo','chupete','flotador','lagrimas']});cb(380,140,.95,{sin:['bigote','chupete','flotador'],boca:'boca_grita'});cb(455,140,.65,{sin:['bigote','lazo','lagrimas']});
+ fig(N.jefe4_remolacha,310,300);ex(N.jefe4_remolacha,'mancha',395,190);fig(N.jefe5_berenjena,470,300,{sin:[]});ex(N.jefe5_berenjena,'estrella_hoja',545,190);
+ fig(h,610,140,{sin:['tambor','maraca_i','maraca_d']});fig(h,725,140,{sin:['guitarra','gafas','maraca_i','maraca_d']});fig(h,840,140,{sin:['guitarra','gafas','tambor'],boca:'boca_grita'});ex(h,'nota',675,55);
+ fig(N.jefe7_tren,750,300);for(let x=560;x<900;x+=72)ex(N.jefe7_tren,'riel',x+20,303);fig(N.jefe7_vagon,600-10,300);
+ fig(k,120,490);fig(k,370,490,{sin:['puerta'],dx:{capa3_i:-26,capa3_d:26},pose:{capa3_i:-.35,capa3_d:.35},boca:'boca_nervios'});fig(k,630,490,{sin:['puerta','capa3_i','capa3_d','bandera_i','bandera_d','capa2_i','capa2_d'],pose:{capa1_i:-.55,capa1_d:.55},dx:{capa1_i:-14,capa1_d:14},boca:'boca_nervios'})}
+if(Q=='vecinos'){let i=0;for(const n of ['cangrejo','puercoespin','cabra','nutria','murcielago','colibri','tapir','iguana','buho']){const r=await lee(n);['normal','feliz','guau'].forEach((c,j)=>fig(r,60+i*105,120+j*130,{cara:c}));if(r.extra)0;i++}}
+if(Q=='vehiculos'){const N={};for(const n of ['balsa','tuca_vuelo','canoa','sandia','hamaca','teleferico','vagoneta','cohete','paraguas','coati','capibara','rana','jaguar','armadillo','perezoso'])N[n]=await lee(n);
+ [['balsa','coati',110,180],['tuca_vuelo','rana',330,190],['canoa','capibara',560,180],['sandia','armadillo',740,180],['hamaca','perezoso',110,400],['teleferico','jaguar',290,400],['vagoneta','coati',440,400],['cohete','jaguar',640,400],['paraguas','rana',850,340]].forEach(([v,a,x,y])=>v=='paraguas'?(fig(N[v],x,y-94),fig(N[a],x,y,{cara:'feliz',pose:{brazo_i:2.7,brazo_d:-2.7}})):fig(N[v],x,y,{jinete:N[a]}))}
+document.title='ok'</script>
