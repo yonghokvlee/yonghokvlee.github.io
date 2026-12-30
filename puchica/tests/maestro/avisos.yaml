@@ -1,0 +1,16 @@
+appId: com.yonghokvlee.puchica
+---
+- launchApp: { clearState: true, permissions: { notifications: allow } }
+- extendedWaitUntil: { visible: { id: "saltar" }, timeout: 60000 }
+- tapOn: { id: "saltar" }
+- tapOn: { id: "reto" }
+- tapOn: { id: "arrancar" }
+- repeat:
+    times: 5
+    commands:
+      - tapOn: { id: "op-0" }
+      - tapOn: { id: "siguiente" }
+- extendedWaitUntil: { visible: { id: "avisar" }, timeout: 10000 }
+- tapOn: { id: "avisar" }
+- assertNotVisible: { id: "avisar" }
+- takeScreenshot: 6-avisos

@@ -8,8 +8,14 @@ maestro test tests/maestro/jugar.yaml --test-output-dir pruebas
 sensor() { adb emu sensor set acceleration "$1"; sleep 1.5; }
 sensor 9.8:0:0
 maestro test tests/maestro/inclinar-1.yaml --test-output-dir pruebas
+sensor 0:0:-9.8; sensor 9.8:0:0   # ensayo: al suelo
+sensor 0:0:9.8;  sensor 9.8:0:0   # ensayo: al cielo
+maestro test tests/maestro/cuenta.yaml --test-output-dir pruebas
 sensor 0:0:-9.8; sensor 9.8:0:0   # pantalla al suelo: cabal
 sensor 0:0:9.8;  sensor 9.8:0:0   # pantalla al cielo: paso
 sensor 0:0:-9.8; sensor 9.8:0:0   # cabal
 maestro test tests/maestro/inclinar-2.yaml --test-output-dir pruebas
+# El aviso diario queda programado para siete días, y de verdad sale a las siete.
+maestro test tests/maestro/avisos.yaml --test-output-dir pruebas
+adb shell dumpsys alarm > pruebas/alarmas.txt; test "$(grep -cE 'Alarm\{.*com.yonghokvlee.puchica' pruebas/alarmas.txt)" -ge 7
 adb logcat -d -b crash > pruebas/fallas.txt; test ! -s pruebas/fallas.txt

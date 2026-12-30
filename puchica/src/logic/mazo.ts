@@ -9,17 +9,17 @@ export function barajar<T>(xs: readonly T[], rng: Rng = Math.random): T[] {
   return a;
 }
 
-/** Saca n elementos sin repetir ninguno hasta que se acaba el mazo. `vistos` se puede guardar. */
+/**
+ * Saca n elementos sin repetir. `vistos` va del más viejo al más reciente y se puede guardar.
+ * Si ya no hay nuevos, salen los que llevan más tiempo sin verse: nunca vuelve algo de hace un rato.
+ */
 export function sacar(ids: readonly string[], vistos: readonly string[], n: number, rng: Rng = Math.random) {
-  const ya = new Set(vistos);
-  const libres = barajar(ids.filter((i) => !ya.has(i)), rng);
-  if (libres.length >= n) {
-    const cartas = libres.slice(0, n);
-    return { cartas, vistos: [...vistos, ...cartas] };
+  const ya = new Set(vistos), mios = new Set(ids);
+  const cartas = barajar(ids.filter((i) => !ya.has(i)), rng).slice(0, n), falta = n - cartas.length;
+  if (falta > 0) {
+    const viejas = vistos.filter((v) => mios.has(v));
+    cartas.push(...barajar(viejas.slice(0, Math.max(falta, Math.ceil(viejas.length / 2))), rng).slice(0, falta));
   }
-  // Se acabó: usa lo que queda y vuelve a barajar solo las cartas de este mazo.
-  const propias = new Set(ids);
-  const resto = barajar(ids.filter((i) => !libres.includes(i)), rng).slice(0, n - libres.length);
-  const cartas = [...libres, ...resto];
-  return { cartas, vistos: [...vistos.filter((v) => !propias.has(v)), ...cartas] };
+  return { cartas, vistos: marcar(vistos, cartas) };
 }
+export const marcar = (vistos: readonly string[], nuevas: readonly string[]) => [...vistos.filter((v) => !nuevas.includes(v)), ...nuevas];

@@ -7,6 +7,9 @@
 | El Impostor | 한 명만 비밀 단어를 모른다. 3~12명 |
 | En la Frente | 폰을 이마에 대고 맞히기. 기울여서 정답·패스 |
 | ¿Qué tan chapín? | 과테말라 퀴즈 10문제, 결과 카드 공유 |
+| Reto del día | 모두 같은 5문제, 연속 기록, 결과를 단톡방에 공유 |
+
+화면은 스페인어와 영어를 지원합니다. 과테말라 단어는 번역하지 않고 영어 뜻을 밑에 붙입니다. 하루 20 km 목표, 레벨 5단계, 스티커 12개, 원하는 사람만 켜는 하루 한 번 알림(7일 안 열면 멈춤)이 있습니다.
 
 ## 실행
 
@@ -14,6 +17,8 @@
 npm ci
 npx expo start        # 개발
 npm run score         # 100점 채점 (기준: docs/평가기준.md)
+node scripts/simular.mjs      # 연령별 가상 플레이어 만 판, 고치기 전후 비교
+node scripts/textos.mjs       # Play에 붙여넣을 문구 출력
 ```
 
 `npm run score`의 E7(5점)은 GitHub Actions `puchica-android`가 **현재 코드로** 성공해야 나옵니다.
@@ -21,13 +26,13 @@ npm run score         # 100점 채점 (기준: docs/평가기준.md)
 ## Google Play 출시 순서
 
 1. [Play Console](https://play.google.com/console/signup) 가입 (1회 US$25, 본인 확인 필요).
-2. 설정 → 결제 프로필: 유료 앱을 팔려면 판매자 계정이 필요합니다.
-3. **앱 만들기**: 이름 `¡Púchica! Juegos Chapines`, 언어 스페인어(라틴아메리카), 유형 **앱**, **유료**.
-   유료 앱은 나중에 무료로 바꿀 수 있지만, 무료로 낸 앱은 유료로 못 바꿉니다.
+2. 수익 창출 질문에는 **아니요**. 광고·유료·앱 내 결제가 없으므로 판매자 결제 프로필도 만들지 않습니다.
+3. **앱 만들기**: 이름 `¡Púchica! Juegos Chapines`, 언어 스페인어(라틴아메리카), 유형 **게임**, **무료**. 카테고리는 단어(Word).
+   무료로 낸 앱은 유료로 못 바꿉니다. 유료판을 내려면 별도 앱이어야 합니다.
 4. **비공개 테스트** 트랙에 서명된 `.aab` 업로드.
 5. 스토어 등록정보: 문구는 `store/ficha.json`, 이미지는 `store/play/`.
 6. 앱 콘텐츠: 광고 없음, 수집 데이터 없음, 콘텐츠 등급 설문, 타겟 연령, 개인정보처리방침 주소.
-7. 가격 US$0.99, 국가 과테말라.
+7. 국가 과테말라.
 8. 2023-11-13 이후 만든 **개인 계정**은 [테스터 12명이 14일 연속 참여](https://support.google.com/googleplay/android-developer/answer/14151465)한 뒤에야 정식 출시를 신청할 수 있습니다.
 
 서명 키(`.keystore`)는 저장소에 올리지 않습니다. 업데이트할 때마다 같은 키가 필요하니 따로 보관하세요.
@@ -37,7 +42,7 @@ npm run score         # 100점 채점 (기준: docs/평가기준.md)
 **직접 해야 하는 일** (Apple이 본인 확인을 요구합니다)
 
 1. [Apple Developer Program](https://developer.apple.com/programs/enroll/) 가입 (연 US$99). 개인 계정이면 스토어에 **실명이 판매자로 공개**됩니다.
-2. App Store Connect → 비즈니스: **유료 앱 계약, 세금, 은행 정보** 등록. 이게 없으면 유료 앱을 팔 수 없습니다.
+2. App Store Connect → 비즈니스: 무료 앱이면 유료 앱 계약은 필요 없습니다.
 3. Certificates, Identifiers & Profiles → Identifiers: `com.yonghokvlee.puchica` 등록. 출시 후에는 못 바꿉니다.
 4. App Store Connect → 앱 → **+ 신규 앱**: iOS, 기본 언어 스페인어(멕시코), 위 번들 ID, SKU `puchica`.
 5. 사용자 및 액세스 → 통합 → App Store Connect API: **관리(Admin)** 권한 팀 키 생성, `.p8` 파일 다운로드(한 번만 가능).
@@ -50,7 +55,7 @@ npm run score         # 100점 채점 (기준: docs/평가기준.md)
 
 **마지막 확인** (App Store Connect 화면에서)
 
-8. 가격 US$0.99, 판매 국가 과테말라, 연령 등급 설문, 앱 개인정보 "데이터를 수집하지 않음"을 입력하고 빌드를 골라 **심사에 제출**.
+8. 가격 무료, 판매 국가 과테말라, 연령 등급 설문, 앱 개인정보 "데이터를 수집하지 않음"을 입력하고 빌드를 골라 **심사에 제출**.
 
 7번은 인증 정보가 없어 아직 실제로 돌려보지 못했습니다. 개인정보·지원 페이지는 이 브랜치가 `main`에 합쳐져야 열립니다.
 

@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { CATEGORIAS } from './data/palabras';
+import { tr } from './idioma';
+import { REGLAS } from './reglas';
 import { C, F } from './tema';
 
 export function T({ children, style, ...r }: { children: ReactNode; style?: StyleProp<TextStyle>; accessibilityRole?: 'header'; testID?: string; numberOfLines?: number }) {
@@ -25,15 +27,15 @@ export function Boton({ texto, onPress, tono = 'sol', style, testID, disabled }:
   </Pressable>;
 }
 
-export function Atras({ onPress, etiqueta = 'Regresar' }: { onPress: () => void; etiqueta?: string }) {
+export function Atras({ onPress, etiqueta = tr('Regresar') }: { onPress: () => void; etiqueta?: string }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} testID="atras" onPress={onPress} style={e.atras}>
     <Svg width={24} height={24} viewBox="0 0 24 24"><Path d="M15 4 L7 12 L15 20" stroke={C.blanco} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
   </Pressable>;
 }
 
 /** Pantalla a todo color con franjas pintadas arriba y botón fijo abajo. */
-export function Pantalla({ color, titulo, salir, pie, children, centrado }: {
-  color: string; titulo?: string; salir?: () => void; pie?: ReactNode; children: ReactNode; centrado?: boolean;
+export function Pantalla({ color, titulo, salir, pie, children, centrado, parte, lista }: {
+  color: string; titulo?: string; salir?: () => void; pie?: ReactNode; children: ReactNode; centrado?: boolean; parte?: number; lista?: Ref<ScrollViewInstance>;
 }) {
   const m = useSafeAreaInsets();
   return <View style={{ flex: 1, backgroundColor: color }}>
@@ -42,8 +44,9 @@ export function Pantalla({ color, titulo, salir, pie, children, centrado }: {
       <View style={{ flex: 1, alignItems: 'center' }}>{titulo ? <Letrero chico>{titulo}</Letrero> : null}</View>
       <View style={{ width: 44 }} />
     </View>
-    <View style={{ height: 5, backgroundColor: C.sol, marginTop: 10 }} /><View style={{ height: 3, backgroundColor: C.crema, marginTop: 4 }} />
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={[e.cuerpo, centrado && { flexGrow: 1, justifyContent: 'center' }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    {/* La franja amarilla también es la barra de avance. */}
+    <View style={{ height: parte === undefined ? 5 : 12, backgroundColor: parte === undefined ? C.sol : 'rgba(0,0,0,0.35)', marginTop: 10 }}>{parte === undefined ? null : <View testID="parte" style={{ height: 12, width: `${Math.max(0.04, parte) * 100}%`, backgroundColor: C.sol }} />}</View><View style={{ height: 3, backgroundColor: C.crema, marginTop: 4 }} />
+    <ScrollView ref={lista} style={{ flex: 1 }} contentContainerStyle={[e.cuerpo, centrado && { flexGrow: 1, justifyContent: 'center' }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <View style={e.ancho}>{children}</View>
     </ScrollView>
     {pie ? <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: Math.max(m.bottom, 16) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 10 }]}>{pie}</View></View> : null}
@@ -61,11 +64,48 @@ export function Ficha({ texto, activa, onPress, testID }: { texto: string; activ
   </Pressable>;
 }
 
+export function Pasos({ juego }: { juego: keyof typeof REGLAS }) {
+  return <View testID="reglas" style={{ gap: 8 }}>{REGLAS[juego].map((x, i) => <View key={x} style={{ flexDirection: 'row', gap: 12 }}>
+    <T style={{ fontFamily: F.grande, fontSize: 20, lineHeight: 26, width: 22, color: C.crema }}>{i + 1}</T>
+    <T style={{ flex: 1, fontSize: 19, lineHeight: 26, color: C.blanco }}>{tr(x)}</T>
+  </View>)}</View>;
+}
+/** Abiertas la primera vez; después quedan a un toque. */
+export function Reglas({ juego, sabe }: { juego: keyof typeof REGLAS; sabe: string[] }) {
+  const [ver, setVer] = useState(!sabe.includes(juego));
+  return <View style={{ marginTop: 10 }}>{ver ? <Pasos juego={juego} /> : <View style={e.filas}><Ficha testID="ver-reglas" texto={tr('¿Cómo se juega?')} activa={false} onPress={() => setVer(true)} /></View>}</View>;
+}
+
+/** El botón de regresar de Android, mientras `activo`. */
+export function useAtras(activo: boolean, fn: () => void) {
+  const ref = useRef(fn); ref.current = fn;
+  useEffect(() => {
+    if (!activo) return;
+    const s = BackHandler.addEventListener('hardwareBackPress', () => { ref.current(); return true; });
+    return () => s.remove();
+  }, [activo]);
+}
+const mismas = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
+/** Lo que casi nadie cambia queda guardado; a la vista solo si juegan niños. */
+export function Opciones({ elegidas, normales, onCambio, children }: { elegidas: string[]; normales: string[]; onCambio: (x: string[]) => void; children: ReactNode }) {
+  const [ver, setVer] = useState(false), ninos = mismas(NINOS, elegidas);
+  if (ver) return <>{children}</>;
+  return <View style={[e.filas, { marginTop: 18 }]}>
+    <Ficha testID="con-ninos" texto={tr('Con niños')} activa={ninos} onPress={() => onCambio(ninos ? normales : NINOS)} />
+    <Ficha testID="opciones" texto={tr('Más opciones')} activa={false} onPress={() => setVer(true)} />
+  </View>;
+}
+
+export const NINOS = ['animales', 'mimica', 'casa', 'navidad', 'oficios'];
 export function Categorias({ elegidas, onCambio }: { elegidas: string[]; onCambio: (x: string[]) => void }) {
+  const son = (x: string[]) => mismas(x, elegidas), todas = CATEGORIAS.map((c) => c.id);
   return <View style={e.filas}>
+    <Ficha testID="cat-ninos" texto={tr('Con niños')} activa={son(NINOS)} onPress={() => onCambio(NINOS)} />
+    <Ficha testID="cat-todas" texto={tr('Todas')} activa={son(todas)} onPress={() => onCambio(todas)} />
+    <View style={{ width: '100%', height: 0 }} />
     {CATEGORIAS.map((c) => {
       const si = elegidas.includes(c.id);
-      return <Ficha key={c.id} testID={`cat-${c.id}`} texto={c.nombre} activa={si}
+      return <Ficha key={c.id} testID={`cat-${c.id}`} texto={tr(c.nombre)} activa={si}
         onPress={() => { const n = si ? elegidas.filter((x) => x !== c.id) : [...elegidas, c.id]; if (n.length) onCambio(n); }} />;
     })}
   </View>;
